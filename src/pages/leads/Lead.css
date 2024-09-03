@@ -1,0 +1,34 @@
+button.btn.btn-primary {
+    margin-block: 10px;
+    margin-inline: 10px;
+}
+
+
+h5#staticBackdropLabel {
+    font-size: 1.2rem ;
+}
+
+label.form-label {
+    font-weight: 600;
+}
+
+button.btn-close {
+    font-size: 1.5rem;
+}
+
+button.navbar-user-link, button.avatar.avatar-sm.avatar-online.dropdown-toggle{
+    border: 1px solid black;
+    border-radius: 30px;
+}
+
+button.btn.btn-primary {
+    flex: none;
+}
+
+
+.custom-width-modal .modal-dialog{
+
+    --bs-modal-width: 900px !important;
+}
+
+

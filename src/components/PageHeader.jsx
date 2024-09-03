@@ -1,0 +1,82 @@
+import React from 'react'
+import { NavLink } from 'react-router-dom'
+
+export default function PageHeader({
+    title,
+    button_label,
+    button_label1,
+    button_label2,
+    button_label3,
+    link_to,
+    link_to1,
+    link_to2,
+    link_to3,
+    className,
+    className1,
+    className2,
+    className3,
+    buttonAttributes = {},
+    buttonAttributes1 = {},
+    buttonAttributes2 = {},
+    buttonAttributes3 = {}
+
+  }) {
+  return (
+    <>
+        <div className="header">
+            <div className="header-body">
+                <div className="row align-items-end">
+                    <div className="col">
+                        
+                        <h1 className="header-title">
+                            {title}
+                        </h1>
+                    </div>
+                    <div className="col-auto">
+                    {
+                        button_label !== undefined && button_label !== '' ?
+                        (
+                        <NavLink to={link_to} className={className}  {...buttonAttributes}>
+                            {button_label}
+                        </NavLink>
+                        )
+                        : ""
+                    }  
+
+                    {
+                        button_label1 !== undefined && button_label1 !== '' ?
+                        (
+                        <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
+                            {button_label1}
+                        </NavLink>
+                        )
+                        : ""
+                    }
+
+                    {
+                        button_label2 !== undefined && button_label2 !== '' ?
+                        (
+                        <NavLink to={link_to2} className={className2}  {...buttonAttributes2}>
+                            {button_label2}
+                        </NavLink>
+                        )
+                        : ""
+                    } 
+
+                    {
+                        button_label3 !== undefined && button_label3 !== '' ?
+                        (
+                        <NavLink to={link_to3} className={className3}  {...buttonAttributes3}>
+                            {button_label3}
+                        </NavLink>
+                        )
+                        : ""
+                    }   
+                    </div>
+                </div>  
+            </div>  
+        </div>
+
+    </>
+  )
+}
