@@ -1,41 +1,81 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 
-export default function PageHeader(data) {
+export default function PageHeader({
+    title,
+    button_label,
+    button_label1,
+    button_label2,
+    button_label3,
+    link_to,
+    link_to1,
+    link_to2,
+    link_to3,
+    className,
+    className1,
+    className2,
+    className3,
+    buttonAttributes = {},
+    buttonAttributes1 = {},
+    buttonAttributes2 = {},
+    buttonAttributes3 = {}
+
+  }) {
   return (
     <>
-        {/* <--HEADER --> */}
         <div className="header">
-            {/* <--Body --> */}
             <div className="header-body">
                 <div className="row align-items-end">
                     <div className="col">
-                        {/* <--Pretitle --> */}
-                        <h6 className="header-pretitle">
-                            Overview
-                        </h6>
-                        {/* <--Title --> */}
+                        
                         <h1 className="header-title">
-                            {data.title}
+                            {title}
                         </h1>
                     </div>
                     <div className="col-auto">
                     {
-                        data.button_label !== undefined && data.button_label !== '' ?
+                        button_label !== undefined && button_label !== '' ?
                         (
-                        <Link to={data.link_to} className="btn btn-primary lift">
-                            {data.button_label}
-                        </Link>
+                        <NavLink to={link_to} className={className}  {...buttonAttributes}>
+                            {button_label}
+                        </NavLink>
                         )
                         : ""
-                    }      
+                    }  
+
+                    {
+                        button_label1 !== undefined && button_label1 !== '' ?
+                        (
+                        <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
+                            {button_label1}
+                        </NavLink>
+                        )
+                        : ""
+                    }
+
+                    {
+                        button_label2 !== undefined && button_label2 !== '' ?
+                        (
+                        <NavLink to={link_to2} className={className2}  {...buttonAttributes2}>
+                            {button_label2}
+                        </NavLink>
+                        )
+                        : ""
+                    } 
+
+                    {
+                        button_label3 !== undefined && button_label3 !== '' ?
+                        (
+                        <NavLink to={link_to3} className={className3}  {...buttonAttributes3}>
+                            {button_label3}
+                        </NavLink>
+                        )
+                        : ""
+                    }   
                     </div>
                 </div>  
-                {/* <--/ .row --> */}
             </div>  
-            {/* <--/ .header-body --> */}
         </div>
-        {/* <--/ .header --> */}
 
     </>
   )
