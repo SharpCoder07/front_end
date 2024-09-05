@@ -4,10 +4,6 @@ button.btn.btn-primary {
 }
 
 
-h5#staticBackdropLabel {
-    font-size: 1.2rem ;
-}
-
 label.form-label {
     font-weight: 600;
 }
@@ -31,4 +27,24 @@ button.btn.btn-primary {
     --bs-modal-width: 900px !important;
 }
 
+.table-th-padding th {
+    padding: 0rem 0.5rem !important; 
+    
+  }
 
+  .table-th-padding thead th{
+
+    color: black;
+    font-weight:500 ;
+    font-size: 0.7rem;
+    background-color: #d3d3d3;
+
+  }
+
+  .require-asterisk::before{
+
+    content: "*";
+    color: red;
+    vertical-align: middle;
+
+  }

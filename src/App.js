@@ -8,7 +8,6 @@ import Profiling from './pages/profiling/Profiling';
 import CreateProfiling from './pages/profiling/CreateProfiling';
 import NoMatch from './pages/NoMatch';
 import EditProfiling from './pages/profiling/EditProfiling';
-import ImportLeads from './pages/leads/ImportLeads';
 import ViewProfile from './pages/profiling/ViewProfile';
 import Dashboard from './components/Dashboard';
 import "./App.css"
@@ -24,7 +23,6 @@ function App() {
         <Route path='profiling/view' element={<ViewProfile />} />
 
         <Route path='lead' element={<Lead />} />
-        <Route path='/importleads' element={<ImportLeads/>} />
         <Route path='lead/overview' element={<Lead />} />
         <Route path='lead/edit/:id' element={<Lead />} />
 

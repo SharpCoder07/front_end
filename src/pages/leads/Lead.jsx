@@ -1,24 +1,9 @@
-<<<<<<< HEAD
-import React from 'react'
-import Sidebar from '../../components/AppSidebar'
-import Header from '../../components/AppHeader'
-
-export default function Lead() {
-  return (
-    <>
-      <Sidebar />
-      <div className="main-content">
-        <Header title = 'Leads' />
-        <h1>Lead</h1>
-      </div>
-    </>
-  )
-}
-=======
 import React, { useState, useMemo } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink} from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
+import PageHeader from '../../components/PageHeader';
+
 import './Lead.css';
 
 const ImportLeads = () => {
@@ -35,12 +20,7 @@ const ImportLeads = () => {
   const rows = [
     
     { id: 1, name: 'Diksha Chib', email: 'diksha@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Sales & Servicing', company: 'Twitter', designation: 'Project Manager', source: 'Indiamart', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 2, name: 'Amit Arora', email: 'amit@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'IT & Solutions', company: 'Google', designation: 'Senior Developer', source: 'Cold Calling', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 3, name: 'Kunal Thakur', email: 'kunal@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 4, name: 'Sunil Pal', email: 'sunil@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Delivery Services', company: 'Delhivery', designation: 'Delivery Head', source: 'Justdial', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 5, name: 'Jacky Dagar', email: 'jacky@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 6, name: 'Jacky Dagar', email: 'jacky@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 7, name: 'Jacky Dagar', email: 'jacky@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
+    
     
   ];
 
@@ -109,8 +89,10 @@ const ImportLeads = () => {
               <div className="card-header">
 
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> + New Lead</button>
+
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Import Leads</button>
                 
-                <NavLink to={"/importleads"} className="btn btn-primary">Import Leads</NavLink>
+                
 
               </div>
 
@@ -377,12 +359,13 @@ const ImportLeads = () => {
             </div>
           </div>
 
+         {/* Add new lead Modal */}
 
           <div class="modal fade custom-width-modal " id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
             <div class="modal-dialog">
               <div class="modal-content ">
                 <div class="modal-header">
-                  <h5 class="modal-title" id="staticBackdropLabel">Add a new lead</h5>
+                  <h5 class="modal-title fs-2" id="staticBackdropLabel">Add a new lead</h5>
                   <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -487,10 +470,134 @@ const ImportLeads = () => {
             </div>
           </div>
 
+
+          {/* Import leads Modal */}
+
+          <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h1 class="modal-title fs-2" id="exampleModalLabel">.</h1>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                  <div className="container-fluid">
+                   
+                  <div className="card bg-light p-3 border-info lh-1 ">
+                  
+                  <p>1. Your CSV data should be in the format below. The first line of your CSV file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.</p>
+
+                  <p>2. If the column you are trying to import is date make sure that is formatted in format Y-m-d (2024-09-05).</p>
+
+                  <p>3. Based on your leads <span className='text-danger' >unique validation</span> configured options, the lead won't be imported if: <br/><br/>
+
+                     - Lead company already exists <br/><br/>
+
+                  If you still want to import all leads, uncheck all unique validation field</p>
+                  
+                  
+                
+                  </div> 
+                    
+                    <div className="row justify-content-center">
+                      <div className="col-12 ">
+                        <PageHeader title="Import Leads" button_label="Download Sample" href="/assets/sample_import_file.csv"  className="btn btn-success" download ="sample_import_file.csv" />
+                      </div>
+                      
+                      <div className='table-responsive'>
+                      <table className="table table-bordered table-responsiv table-th-padding" >
+                        <thead>
+                          <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Position</th>
+                            <th scope="col">Company</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Country</th>
+                            <th scope="col">Zip</th>
+                            <th scope="col">City</th>
+                            <th scope="col">State</th>
+                            <th scope="col">Address</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Source</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Website</th>
+                            <th scope="col">Phone Number</th>
+                            <th scope="col">Lead Value</th>
+
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                            <td>Sample Data</td>
+                          </tr>
+                          
+                        </tbody>
+                      </table>
+                      </div>
+
+                    </div>
+
+                    <div className="mb-4 mt-5">
+                      <label className="form-label require-asterisk"> Choose CSV File</label>
+                      <input className="form-control form-control-sm" id="formFileSm" type="file" />
+                    </div>
+
+                    <div className="mb-4">
+                    <label className="form-label "> Status (fallback)</label>
+                    <select class="form-select" aria-label="Default select example">
+                      <option selected value="1">Presales</option>
+                      <option value="2">Proposal</option>
+                      <option value="3">Follow up</option>
+                      <option value="4">Won</option>
+                      <option value="5">Lost</option>
+                      <option value="6">Invalid</option>
+                    </select>
+                    </div>
+
+                    <div className="mb-4">
+                    <label className="form-label"> Source (fallback)</label>
+                    <select class="form-select" aria-label="Default select example">
+                      <option selected value="1">Profiling</option>
+                      <option value="2">Proposal</option>
+                      <option value="3">Follow up</option>
+                      <option value="4">Won</option>
+                      <option value="5">Lost</option>
+                      <option value="6">Invalid</option>
+                    </select> 
+                    </div>
+
+                    <div>
+                      <button className='btn btn-primary'>Import</button>
+                      <button className='btn btn-primary'>Simulate Report</button>
+                    </div>
+
+                  </div>
+
+
+                </div>
+                
+              </div>
+            </div>
+          </div>
+
           
         </div>
       </div>
-      <Outlet />
     </>
   );
 };
@@ -500,4 +607,3 @@ export default ImportLeads;
 
                         
                
->>>>>>> 96a782f724e028e4f6dd5868ef2d83b3c3ad2750

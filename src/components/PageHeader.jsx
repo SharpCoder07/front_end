@@ -7,6 +7,8 @@ export default function PageHeader({
     button_label1,
     button_label2,
     button_label3,
+    href,
+    download,
     link_to,
     link_to1,
     link_to2,
@@ -28,20 +30,30 @@ export default function PageHeader({
                 <div className="row align-items-end">
                     <div className="col">
                         
-                        <h1 className="header-title">
+                        <h2 className="header-title">
                             {title}
-                        </h1>
+                        </h2>
                     </div>
                     <div className="col-auto">
                     {
                         button_label !== undefined && button_label !== '' ?
                         (
-                        <NavLink to={link_to} className={className}  {...buttonAttributes}>
-                            {button_label}
-                        </NavLink>
+                            href ? 
+                            (
+                                <a href={href} className={className} download={download}>
+                                    {button_label}
+                                </a>
+                            )
+                            :
+                            (
+                                <NavLink to={link_to} className={className} {...buttonAttributes}>
+                                    {button_label}
+                                </NavLink>
+                            )
                         )
                         : ""
-                    }  
+                    }
+
 
                     {
                         button_label1 !== undefined && button_label1 !== '' ?
