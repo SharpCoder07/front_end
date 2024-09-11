@@ -1,12 +1,18 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo,useEffect } from 'react';
+import axios from 'axios';
 import { NavLink} from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import PageHeader from '../../components/PageHeader';
-
+import { Modal, Button } from 'react-bootstrap';
 import './Lead.css';
+import ButtonComponent from './ButtonComponent';
+import CreateLead from './CreateLead';
 
-const ImportLeads = () => {
+
+const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
+
+
+const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
@@ -15,14 +21,37 @@ const ImportLeads = () => {
     score: '*',
     company: '*',
   });
-  const [selectedRows, setSelectedRows] = useState([]);
 
-  const rows = [
-    
-    { id: 1, name: 'Diksha Chib', email: 'diksha@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Sales & Servicing', company: 'Twitter', designation: 'Project Manager', source: 'Indiamart', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    
-    
-  ];
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [rows, setRows] = useState([]); 
+  const [loading, setLoading] = useState(true); 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
+
+
+   // Fetch data from API
+   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true); // Set loading to true before fetching data
+        const response = await axios.get(`${BASE_URL}/lead-table`); 
+        setRows(response.data); // Set fetched data to state
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false); // Set loading to false after fetching data
+      }
+    };
+
+    fetchData();
+  }, []); // Empty dependency array means this effect runs once when the component mounts
+
+
+
+
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -64,8 +93,10 @@ const ImportLeads = () => {
     const isChecked = e.target.checked;
     if (isChecked) {
       setSelectedRows(paginatedRows.map(row => row.id));
+      setShowConfirmModal(true);
     } else {
       setSelectedRows([]);
+      setShowConfirmModal(false);
     }
   };
 
@@ -77,26 +108,33 @@ const ImportLeads = () => {
     );
   };
 
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${BASE_URL}/lead/${id}`); 
+      setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
+      setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
+      setShowConfirmModal(false);
+    } catch (error) {
+      console.error('Error deleting record:', error);
+    }
+  };
+  
+
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
+
+ 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
-          <div className="card mt-5">
-              <div className="card-header">
+        <div>
+          <ButtonComponent onOpenModal={openModal}/>
+          {isModalOpen && <CreateLead onClose={closeModal} />}
+        </div>
 
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> + New Lead</button>
-
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Import Leads</button>
-                
-                
-
-              </div>
-
-          </div>
 
           <div className="row justify-content-center">
             <div className="col-12 ">
@@ -204,116 +242,149 @@ const ImportLeads = () => {
                         </div>
                       </div>
                     </div>
+                   
                     <div className="table-responsive">
-                      <table className="table table-sm table-hover table-nowrap card-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">
-                              <div className="form-check mb-n2">
-                               
-                                <input
-                                  className="form-check-input list-checkbox-all"
-                                  id="listCheckboxAll"
-                                  type="checkbox"
-                                  checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                  onChange={handleSelectAllChange}
-                                />
-                              </div>
-                            </th>
-                            <th colSpan={1} scope="col">
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-name">Name</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-email">Email</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-phone">Phone No</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-mobile">Mobile No</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-department">Department</NavLink>
-                            </th>
-                            <th colSpan={1} scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-company">Company</NavLink>
-                            </th>
-                            <th colSpan={1} scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-designation">Designation</NavLink>
-                            </th>
-                            <th colSpan={1} scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-source">Source</NavLink>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="list fs-base">
-                          {paginatedRows.map((row) => (
-                            <tr key={row.id}>
-                              <td>
-                                <div className="form-check">
+                      {loading ? ( // Show loading indicator while data is being fetched
+                        <div className="text-center">Loading...</div>
+                      ) : (
+                        <table className="table table-sm table-hover table-nowrap card-table">
+                          <thead>
+                            <tr>
+                              <th scope="col">
+                                <div className="form-check mb-n2">
                                   <input
-                                    className="form-check-input list-checkbox"
-                                    id={`listCheckbox${row.id}`}
+                                    className="form-check-input list-checkbox-all"
+                                    id="listCheckboxAll"
                                     type="checkbox"
-                                    checked={selectedRows.includes(row.id)}
-                                    onChange={() => handleCheckboxChange(row.id)}
+                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
+                                    onChange={handleSelectAllChange}
                                   />
                                 </div>
-                              </td>
-                              <td className="text-end">
-                                <div className="dropdown profiling-dropdown">
-                                  <NavLink
-                                    className="dropdown-ellipses dropdown-toggle"
-                                    to=""
-                                    role="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-haspopup="true"
-                                    aria-expanded="false"
-                                  >
-                                    <i className="fe fe-more-vertical" />
-                                  </NavLink>
-                                  <div className="dropdown-menu dropdown-menu-end">
-                                    <NavLink to="/profiling/viewprofile" className="dropdown-item">View</NavLink>
-                                    <NavLink to="/profiling/editprofiling" className="dropdown-item">Edit</NavLink>
-                                    <NavLink to="/" className="dropdown-item">Assign</NavLink>
-                                    <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
-                                  </div>
-                                </div>
-                              </td>
-                              <td>
-                                <div className="avatar avatar-xs align-middle me-2">
-                                  <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
-                                </div>
-                                <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
-                              </td>
-                              <td>
-                                <span className="tables-email">{row.email}</span>
-                              </td>
-                              <td>
-                                <span className="tables-phone">{row.phone}</span>
-                              </td>
-                              <td>
-                                <span className="tables-mobile">{row.mobile}</span>
-                              </td>
-                              <td>
-                                <span className="tables-department">{row.department}</span>
-                              </td>
-                              <td>
-                                <span className="tables-company">{row.company}</span>
-                              </td>
-                              <td>
-                                <span className="tables-designation">{row.designation}</span>
-                              </td>
-                              <td>
-                                <span className="tables-source">{row.source}</span>
-                              </td>
+                              </th>
+                              <th colSpan={1} scope="col">
+                              
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Name</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary">Email</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary">Phone No</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary">Mobile No</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Department</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Company</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Designation</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Source</NavLink>
+                              </th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody className="list fs-base">
+                            {paginatedRows.map((row) => (
+                              <tr key={row.id}>
+                                <td>
+                                  <div className="form-check">
+                                    <input
+                                      className="form-check-input list-checkbox"
+                                      id={`listCheckbox${row.id}`}
+                                      type="checkbox"
+                                      checked={selectedRows.includes(row.id)}
+                                      onChange={() => handleCheckboxChange(row.id)}
+                                    />
+                                  </div>
+                                </td>
+                                <td className="text-end">
+                                  <div className="dropdown profiling-dropdown">
+                                    <NavLink
+                                      className="dropdown-ellipses dropdown-toggle"
+                                      to=""
+                                      role="button"
+                                      data-bs-toggle="dropdown"
+                                      aria-haspopup="true"
+                                      aria-expanded="false"
+                                    >
+                                      <i className="fe fe-more-vertical" />
+                                    </NavLink>
+                                    <div className="dropdown-menu dropdown-menu-end">
+                                      <NavLink to="/profiling/view" className="dropdown-item">View</NavLink>
+                                      <NavLink to="/profiling/edit" className="dropdown-item">Edit</NavLink>
+                                      <NavLink to="/" className="dropdown-item">Assign</NavLink>
+                                      <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
+                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                                                e.preventDefault();
+                                                                                setSelectedRows([row.id]);
+                                                                                setShowConfirmModal(true);
+                                                                              }}>Delete
+                                      </NavLink>
+
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="avatar avatar-xs align-middle me-2">
+                                    <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
+                                  </div>
+                                  <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
+                                </td>
+                                <td>
+                                  <span className="tables-email">{row.email}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-phone">{row.phone}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-mobile">{row.mobile}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-department">{row.department}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-company">{row.company}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-designation">{row.designation}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.source}</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
                     </div>
+
+                    {/* Delete Confirmation Modal */}
+                    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
+                    <Modal.Header closeButton>
+                      <Modal.Title>Confirm Deletion</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
+                    <Modal.Footer>
+                      <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+                      <Button
+                        variant="danger"
+                        onClick={() => {
+
+                          handleDelete(selectedRows[0]);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </Modal.Footer>
+                    </Modal>
+
                     <div className="card-footer">
                       {totalPages > 1 && (
                         <nav aria-label="Page navigation">
@@ -353,247 +424,17 @@ const ImportLeads = () => {
                         </nav>
                       )}
                     </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-         {/* Add new lead Modal */}
-
-          <div class="modal fade custom-width-modal " id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-            <div class="modal-dialog">
-              <div class="modal-content ">
-                <div class="modal-header">
-                  <h5 class="modal-title fs-2" id="staticBackdropLabel">Add a new lead</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-
-                  <form class="row g-3">
-                    <div class="col-md-4">
-                      <label for="inputState" class="form-label">Status</label>
-                      <select id="inputState" class="form-select">
-                        <option selected>Select</option>
-                        <option>...</option>
-                      </select>
-                    </div>
-                    <div class="col-md-4">
-                      <label for="inputState" class="form-label">Source</label>
-                      <select id="inputState" class="form-select">
-                        <option selected>Select</option>
-                        <option>...</option>
-                      </select>
-                    </div>
-                    <div class="col-md-4">
-                      <label for="inputState" class="form-label">Assigned</label>
-                      <select id="inputState" class="form-select">
-                        <option selected>Select</option>
-                        <option>...</option>
-                      </select>
-                    </div>
-                    <div class="col-md-6">
-                      <label for="inputName" class="form-label">Name</label>
-                      <input type="email" class="form-control" id="inputName" />
-                    </div>
-                    <div class="col-md-6">
-                      <label for="inputAddress" class="form-label">Address</label>
-                      <input type="password" class="form-control" id="inputAddress" />
-                    </div>
-
-                    <div class="col-md-6">
-                      <label for="inputEmail4" class="form-label">Position</label>
-                      <input type="email" class="form-control" id="inputEmail4" />
-                    </div>
-                    <div class="col-md-6">
-                      <label for="inputPassword4" class="form-label">City</label>
-                      <input type="password" class="form-control" id="inputPassword4" />
-                    </div>
-
-                    <div class="col-md-6">
-                      <label for="inputEmail4" class="form-label">Email</label>
-                      <input type="email" class="form-control" id="inputEmail4" />
-                    </div>
-                    <div class="col-md-6">
-                      <label for="inputPassword4" class="form-label">State</label>
-                      <input type="password" class="form-control" id="inputPassword4" />
-                    </div>
-
-                    <div class="col-md-6">
-                      <label for="inputEmail4" class="form-label">Website</label>
-                      <input type="email" class="form-control" id="inputEmail4" />
-                    </div>
-                    <div class="col-md-6">
-                      <label for="inputState" class="form-label">Source</label>
-                      <select id="inputState" class="form-select">
-                        <option selected>Select</option>
-                        <option>...</option>
-                      </select>
-                    </div>
-
-                    <div class="col-md-6">
-                      <label for="inputEmail4" class="form-label">Phone</label>
-                      <input type="email" class="form-control" id="inputEmail4" />
-                    </div>
-                    <div class="col-md-6">
-                      <label for="inputPassword4" class="form-label">Zipcode</label>
-                      <input type="password" class="form-control" id="inputPassword4" />
-                    </div>
-
-                    <div class="col-12">
-                      <label for="inputAddress" class="form-label">Lead Value</label>
-                      <input type="text" class="form-control" id="inputAddress" />
-                    </div>
-                    <div class="col-12">
-                      <label for="inputAddress2" class="form-label">Company</label>
-                      <input type="text" class="form-control" id="inputAddress2" />
-                    </div>
-
-                    <div class="col-12">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="gridCheck" />
-                        <label class="form-check-label" for="gridCheck">
-                          Contacted Today
-                        </label>
-                      </div>
-                    </div>
-
-                  </form>
-
-
-                </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-light border-primary" data-bs-dismiss="modal">Close</button>
-                  <button type="button" class="btn btn-primary">Save</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-
-          {/* Import leads Modal */}
-
-          <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h1 class="modal-title fs-2" id="exampleModalLabel">.</h1>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-
-                  <div className="container-fluid">
-                   
-                  <div className="card bg-light p-3 border-info lh-1 ">
-                  
-                  <p>1. Your CSV data should be in the format below. The first line of your CSV file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.</p>
-
-                  <p>2. If the column you are trying to import is date make sure that is formatted in format Y-m-d (2024-09-05).</p>
-
-                  <p>3. Based on your leads <span className='text-danger' >unique validation</span> configured options, the lead won't be imported if: <br/><br/>
-
-                     - Lead company already exists <br/><br/>
-
-                  If you still want to import all leads, uncheck all unique validation field</p>
-                  
-                  
-                
-                  </div> 
-                    
-                    <div className="row justify-content-center">
-                      <div className="col-12 ">
-                        <PageHeader title="Import Leads" button_label="Download Sample" href="/assets/sample_import_file.csv"  className="btn btn-success" download ="sample_import_file.csv" />
-                      </div>
-                      
-                      <div className='table-responsive'>
-                      <table className="table table-bordered table-responsiv table-th-padding" >
-                        <thead>
-                          <tr>
-                            <th scope="col">Name</th>
-                            <th scope="col">Position</th>
-                            <th scope="col">Company</th>
-                            <th scope="col">Description</th>
-                            <th scope="col">Country</th>
-                            <th scope="col">Zip</th>
-                            <th scope="col">City</th>
-                            <th scope="col">State</th>
-                            <th scope="col">Address</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Source</th>
-                            <th scope="col">Email</th>
-                            <th scope="col">Website</th>
-                            <th scope="col">Phone Number</th>
-                            <th scope="col">Lead Value</th>
-
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                          </tr>
-                          
-                        </tbody>
-                      </table>
-                      </div>
-
-                    </div>
-
-                    <div className="mb-4 mt-5">
-                      <label className="form-label require-asterisk"> Choose CSV File</label>
-                      <input className="form-control form-control-sm" id="formFileSm" type="file" />
-                    </div>
-
-                    <div className="mb-4">
-                    <label className="form-label "> Status (fallback)</label>
-                    <select class="form-select" aria-label="Default select example">
-                      <option selected value="1">Presales</option>
-                      <option value="2">Proposal</option>
-                      <option value="3">Follow up</option>
-                      <option value="4">Won</option>
-                      <option value="5">Lost</option>
-                      <option value="6">Invalid</option>
-                    </select>
-                    </div>
-
-                    <div className="mb-4">
-                    <label className="form-label"> Source (fallback)</label>
-                    <select class="form-select" aria-label="Default select example">
-                      <option selected value="1">Profiling</option>
-                      <option value="2">Proposal</option>
-                      <option value="3">Follow up</option>
-                      <option value="4">Won</option>
-                      <option value="5">Lost</option>
-                      <option value="6">Invalid</option>
-                    </select> 
-                    </div>
-
-                    <div>
-                      <button className='btn btn-primary'>Import</button>
-                      <button className='btn btn-primary'>Simulate Report</button>
-                    </div>
 
                   </div>
-
-
                 </div>
-                
               </div>
             </div>
           </div>
+
+        
+
+
+        
 
           
         </div>
@@ -602,7 +443,7 @@ const ImportLeads = () => {
   );
 };
 
-export default ImportLeads;
+export default Lead;
 
 
                         

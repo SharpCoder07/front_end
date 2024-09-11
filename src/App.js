@@ -11,6 +11,8 @@ import EditProfiling from './pages/profiling/EditProfiling';
 import ViewProfile from './pages/profiling/ViewProfile';
 import Dashboard from './components/Dashboard';
 import "./App.css"
+import EditLead from './pages/leads/EditLead';
+
 
 
 function App() {
@@ -18,14 +20,13 @@ function App() {
       <Routes>
         <Route index path="/" name="Home" element={<Dashboard/>} />
         <Route path='profiling' element={<Profiling />} />
-        <Route path='profiling/edit' element={<EditProfiling />} />
+        <Route path='profiling/edit/:id' element={<EditProfiling />} />
         <Route path='profiling/create' element={<CreateProfiling />} />
-        <Route path='profiling/view' element={<ViewProfile />} />
+        <Route path='profiling/view/:id' element={<ViewProfile />} />
 
         <Route path='lead' element={<Lead />} />
-        <Route path='lead/overview' element={<Lead />} />
-        <Route path='lead/edit/:id' element={<Lead />} />
-
+        <Route path='lead/edit/:id' element={<EditLead />} />
+        <Route path='lead/view/:id' element={<ViewProfile />} />
 
         <Route path='user' element={<User />}/>
         <Route path='user/create' element={<User />}/>

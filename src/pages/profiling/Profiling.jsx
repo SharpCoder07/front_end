@@ -1,9 +1,14 @@
-import React, { useState, useMemo } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { NavLink } from 'react-router-dom';
+import axios from 'axios';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
+import { Modal, Button } from 'react-bootstrap';
 import './profiling.css';
+
+const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
+
 
 const Profiling = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -14,18 +19,26 @@ const Profiling = () => {
     company: '*',
   });
   const [selectedRows, setSelectedRows] = useState([]);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [rows, setRows] = useState([]); 
+  const [loading, setLoading] = useState(true); 
 
-  const rows = [
-    
-    { id: 1, name: 'Diksha Chib', email: 'diksha@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Sales & Servicing', company: 'Twitter', designation: 'Project Manager', source: 'Indiamart', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 2, name: 'Amit Arora', email: 'amit@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'IT & Solutions', company: 'Google', designation: 'Senior Developer', source: 'Cold Calling', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 3, name: 'Kunal Thakur', email: 'kunal@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 4, name: 'Sunil Pal', email: 'sunil@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Delivery Services', company: 'Delhivery', designation: 'Delivery Head', source: 'Justdial', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 5, name: 'Jacky Dagar', email: 'jacky@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 6, name: 'Jacky Dagar', email: 'jacky@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    { id: 7, name: 'Jacky Dagar', email: 'jacky@company.com', phone: '(011)-9568-3568', mobile: '(+91)-9568-3568', department: 'Customer Servicing', company: 'Microsoft', designation: 'Senior Associate', source: 'Sulekha', avatar: 'assets/img/avatars/profiles/avatar-1.jpg' },
-    
-  ];
+  // Fetch data from API
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true); // Set loading to true before fetching data
+        const response = await axios.get(`${BASE_URL}/profiling-table`); 
+        setRows(response.data); // Set fetched data to state
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false); // Set loading to false after fetching data
+      }
+    };
+
+    fetchData();
+  }, []); // Empty dependency array means this effect runs once when the component mounts
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -67,8 +80,10 @@ const Profiling = () => {
     const isChecked = e.target.checked;
     if (isChecked) {
       setSelectedRows(paginatedRows.map(row => row.id));
+      setShowConfirmModal(true);
     } else {
       setSelectedRows([]);
+      setShowConfirmModal(false);
     }
   };
 
@@ -80,6 +95,20 @@ const Profiling = () => {
     );
   };
 
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${BASE_URL}/profile/${id}`); 
+      setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
+      setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
+      setShowConfirmModal(false);
+    } catch (error) {
+      console.error('Error deleting record:', error);
+    }
+  };
+  
+
+
+
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   return (
@@ -90,8 +119,8 @@ const Profiling = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Profiling" button_label="Create Profiling" link_to="create" className ="btn btn-primary" />
-             
+              <PageHeader title="Profiling" button_label="Create Profiling" link_to="create" className="btn btn-primary" />
+              
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -196,130 +225,148 @@ const Profiling = () => {
                       </div>
                     </div>
                     <div className="table-responsive">
-                      <table className="table table-sm table-hover table-nowrap card-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">
-                              <div className="form-check mb-n2">
-                               
-                                <input
-                                  className="form-check-input list-checkbox-all"
-                                  id="listCheckboxAll"
-                                  type="checkbox"
-                                  checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                  onChange={handleSelectAllChange}
-                                />
-                              </div>
-                            </th>
-                            <th scope="col">
-                                 <div className="dropdown profiling-dropdown">
-                                  <NavLink
-                                    className="dropdown-ellipses dropdown-toggle"
-                                    to=""
-                                    role="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-haspopup="true"
-                                    aria-expanded="false"
-                                  >
-                                    <i className="fe fe-more-vertical" />
-                                  </NavLink>
-                                  <div className="dropdown-menu dropdown-menu-end">
-                                    <NavLink to="" className="dropdown-item">Delete All</NavLink>
-                                  </div>
-                                  </div>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-name">Name</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-email">Email</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-phone">Phone No</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-mobile">Mobile No</NavLink>
-                            </th>
-                            <th scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-department">Department</NavLink>
-                            </th>
-                            <th colSpan={1} scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-company">Company</NavLink>
-                            </th>
-                            <th colSpan={1} scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-designation">Designation</NavLink>
-                            </th>
-                            <th colSpan={1} scope="col">
-                              <NavLink to="" className="list-sort text-body-secondary" data-sort="tables-source">Source</NavLink>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="list fs-base">
-                          {paginatedRows.map((row) => (
-                            <tr key={row.id}>
-                              <td>
-                                <div className="form-check">
+                      {loading ? ( // Show loading indicator while data is being fetched
+                        <div className="text-center">Loading...</div>
+                      ) : (
+                        <table className="table table-sm table-hover table-nowrap card-table">
+                          <thead>
+                            <tr>
+                              <th scope="col">
+                                <div className="form-check mb-n2">
                                   <input
-                                    className="form-check-input list-checkbox"
-                                    id={`listCheckbox${row.id}`}
+                                    className="form-check-input list-checkbox-all"
+                                    id="listCheckboxAll"
                                     type="checkbox"
-                                    checked={selectedRows.includes(row.id)}
-                                    onChange={() => handleCheckboxChange(row.id)}
+                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
+                                    onChange={handleSelectAllChange}
                                   />
                                 </div>
-                              </td>
-                              <td className="text-end">
-                                <div className="dropdown profiling-dropdown">
-                                  <NavLink
-                                    className="dropdown-ellipses dropdown-toggle"
-                                    to=""
-                                    role="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-haspopup="true"
-                                    aria-expanded="false"
-                                  >
-                                    <i className="fe fe-more-vertical" />
-                                  </NavLink>
-                                  <div className="dropdown-menu dropdown-menu-end">
-                                    <NavLink to="/profiling/view" className="dropdown-item">View</NavLink>
-                                    <NavLink to="/profiling/edit" className="dropdown-item">Edit</NavLink>
-                                    <NavLink to="/" className="dropdown-item">Assign</NavLink>
-                                    <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
-                                  </div>
-                                </div>
-                              </td>
-                              <td>
-                                <div className="avatar avatar-xs align-middle me-2">
-                                  <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
-                                </div>
-                                <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
-                              </td>
-                              <td>
-                                <span className="tables-email">{row.email}</span>
-                              </td>
-                              <td>
-                                <span className="tables-phone">{row.phone}</span>
-                              </td>
-                              <td>
-                                <span className="tables-mobile">{row.mobile}</span>
-                              </td>
-                              <td>
-                                <span className="tables-department">{row.department}</span>
-                              </td>
-                              <td>
-                                <span className="tables-company">{row.company}</span>
-                              </td>
-                              <td>
-                                <span className="tables-designation">{row.designation}</span>
-                              </td>
-                              <td>
-                                <span className="tables-source">{row.source}</span>
-                              </td>
+                              </th>
+                              <th colSpan={1} scope="col">
+                              
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Name</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary">Email</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary">Phone No</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary">Mobile No</NavLink>
+                              </th>
+                              <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Department</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Company</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Designation</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Source</NavLink>
+                              </th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody className="list fs-base">
+                            {paginatedRows.map((row) => (
+                              <tr key={row.id}>
+                                <td>
+                                  <div className="form-check">
+                                    <input
+                                      className="form-check-input list-checkbox"
+                                      id={`listCheckbox${row.id}`}
+                                      type="checkbox"
+                                      checked={selectedRows.includes(row.id)}
+                                      onChange={() => handleCheckboxChange(row.id)}
+                                    />
+                                  </div>
+                                </td>
+                                <td className="text-end">
+                                  <div className="dropdown profiling-dropdown">
+                                    <NavLink
+                                      className="dropdown-ellipses dropdown-toggle"
+                                      to=""
+                                      role="button"
+                                      data-bs-toggle="dropdown"
+                                      aria-haspopup="true"
+                                      aria-expanded="false"
+                                    >
+                                      <i className="fe fe-more-vertical" />
+                                    </NavLink>
+                                    <div className="dropdown-menu dropdown-menu-end">
+                                      <NavLink to="/profiling/view" className="dropdown-item">View</NavLink>
+                                      <NavLink to="/profiling/edit" className="dropdown-item">Edit</NavLink>
+                                      <NavLink to="/" className="dropdown-item">Assign</NavLink>
+                                      <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
+                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                                                e.preventDefault();
+                                                                                setSelectedRows([row.id]);
+                                                                                setShowConfirmModal(true);
+                                                                              }}>Delete
+                                      </NavLink>
+
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="avatar avatar-xs align-middle me-2">
+                                    <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
+                                  </div>
+                                  <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
+                                </td>
+                                <td>
+                                  <span className="tables-email">{row.email}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-phone">{row.phone}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-mobile">{row.mobile}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-department">{row.department}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-company">{row.company}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-designation">{row.designation}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.source}</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
                     </div>
+
+                    {/* Delete Confirmation Modal */}
+                    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
+                    <Modal.Header closeButton>
+                      <Modal.Title>Confirm Deletion</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
+                    <Modal.Footer>
+                      <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+                      <Button
+                        variant="danger"
+                        onClick={() => {
+
+                          handleDelete(selectedRows[0]);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </Modal.Footer>
+                    </Modal>
+
+
                     <div className="card-footer">
                       {totalPages > 1 && (
                         <nav aria-label="Page navigation">
@@ -366,7 +413,6 @@ const Profiling = () => {
           </div>
         </div>
       </div>
-      <Outlet />
     </>
   );
 };

@@ -4,7 +4,7 @@ import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 
-const BASE_URL = 'https://example.com/api'; // Replace with your actual base URL
+const BASE_URL = ''; // Replace with your actual base URL
 
 const CreateProfiling = () => {
   const [formData, setFormData] = useState({
@@ -37,12 +37,9 @@ const CreateProfiling = () => {
     setErrors({});
 
     try {
-      const response = await axios.post(`${BASE_URL}/profiling`, {
-        data: formData
-      });
+      const response = await axios.post(`${BASE_URL}/profiling`, formData);
       if (response.status === 201) {
         alert('Profiling data stored successfully');
-        
         setFormData({
           name: '',
           email: '',
@@ -62,9 +59,11 @@ const CreateProfiling = () => {
     } catch (error) {
       if (error.response) {
         if (error.response.status === 422) {
-          setErrors(error.response.data.errors);
+          setErrors(error.response.data.errors || {});
         } else if (error.response.status === 500) {
           alert('Internal Server Error');
+        } else {
+          alert(`Unexpected Error: ${error.response.status}`);
         }
       } else {
         alert('Network Error');
@@ -85,11 +84,9 @@ const CreateProfiling = () => {
               <PageHeader title='Create Profiling' />
 
               <div className="card p-4">
-                {/* Form */}
                 <form onSubmit={handleSubmit}>
                   <div className="row justify-content-between align-items-center">
                     <div className="col-12 col-md-6">
-                      {/* Name */}
                       <div className="form-group">
                         <label className="form-label">Name</label>
                         <input
@@ -104,7 +101,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Email address */}
                       <div className="form-group">
                         <label className="mb-1 form-label">Email address</label>
                         <input
@@ -119,7 +115,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Phone no */}
                       <div className="form-group">
                         <label className="mb-1 form-label">Phone no</label>
                         <input
@@ -134,7 +129,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Mobile No */}
                       <div className="form-group">
                         <label className="mb-1 form-label">Mobile No</label>
                         <input
@@ -149,7 +143,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Address */}
                       <div className="form-group">
                         <label className="form-label">Address</label>
                         <textarea
@@ -163,7 +156,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* City */}
                       <div className="form-group">
                         <label className="form-label">City</label>
                         <input
@@ -177,7 +169,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* State */}
                       <div className="form-group">
                         <label className="form-label">State</label>
                         <input
@@ -191,7 +182,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Country */}
                       <div className="form-group">
                         <label className="form-label">Country</label>
                         <input
@@ -205,10 +195,8 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                   </div>
-                  {/* / .row */}
                   <div className="row">
                     <div className="col-12 col-md-6">
-                      {/* Company */}
                       <div className="form-group">
                         <label className="form-label">Company</label>
                         <input
@@ -223,7 +211,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Department */}
                       <div className="form-group">
                         <label className="form-label">Department</label>
                         <input
@@ -237,7 +224,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Designation */}
                       <div className="form-group">
                         <label className="form-label">Designation</label>
                         <input
@@ -250,9 +236,7 @@ const CreateProfiling = () => {
                         {errors.designation && <div className="text-danger">{errors.designation}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
-                      {/* Source */}
                       <div className="form-group">
                         <label className="form-label">Source</label>
                         <input
@@ -266,7 +250,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12">
-                      {/* Description */}
                       <div className="form-group">
                         <label className="form-label">Description</label>
                         <textarea
@@ -280,8 +263,6 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                   </div>
-                  {/* / .row */}
-                  {/* Button */}
                   <button type="submit" className="btn btn-primary" disabled={loading}>
                     {loading ? 'Saving...' : 'Save'}
                   </button>

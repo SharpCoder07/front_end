@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useParams } from 'react-router-dom'; 
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 
+const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
+
 const EditProfiling = () => {
+  const { id } = useParams(); // Get id from route parameters
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -25,6 +29,21 @@ const EditProfiling = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  useEffect(() => {
+    // Fetch the profile data when the component mounts
+    const fetchProfileData = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}/profile/${id}`);
+        setFormData(response.data);
+      } catch (error) {
+        console.error('Error fetching profile data', error);
+        setErrorMessage('Failed to load profile data');
+      }
+    };
+
+    fetchProfileData();
+  }, [id]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -37,9 +56,7 @@ const EditProfiling = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.put('Base_url/profile/1', {
-        data: formData,
-      });
+      const response = await axios.put(`${BASE_URL}/profile/${id}`, formData);
 
       if (response.status === 200) {
         setSuccessMessage('Profiling data updated successfully');
@@ -47,7 +64,7 @@ const EditProfiling = () => {
       }
     } catch (error) {
       if (error.response && error.response.status === 422) {
-        setErrors(error.response.data.errors);
+        setErrors(error.response.data.errors || {});
         setSuccessMessage('');
       } else {
         setErrorMessage('Something went wrong');
@@ -66,7 +83,6 @@ const EditProfiling = () => {
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Edit Profiling" />
               <div className="card p-4">
-                {/* Form */}
                 <form onSubmit={handleSubmit}>
                   <div className="row justify-content-between align-items-center">
                     <div className="col-12 col-md-6">
@@ -81,7 +97,7 @@ const EditProfiling = () => {
                           value={formData.name}
                           onChange={handleChange}
                         />
-                        {errors.name && <div className="text-danger">{errors.name.error.isNotEmpty || errors.name.error.minLength}</div>}
+                        {errors.name && <div className="text-danger">{errors.name}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -96,6 +112,7 @@ const EditProfiling = () => {
                           value={formData.email}
                           onChange={handleChange}
                         />
+                        {errors.email && <div className="text-danger">{errors.email}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -110,6 +127,7 @@ const EditProfiling = () => {
                           value={formData.phone}
                           onChange={handleChange}
                         />
+                        {errors.phone && <div className="text-danger">{errors.phone}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -124,6 +142,7 @@ const EditProfiling = () => {
                           value={formData.mobile}
                           onChange={handleChange}
                         />
+                        {errors.mobile && <div className="text-danger">{errors.mobile}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -137,6 +156,7 @@ const EditProfiling = () => {
                           value={formData.address}
                           onChange={handleChange}
                         />
+                        {errors.address && <div className="text-danger">{errors.address}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -150,6 +170,7 @@ const EditProfiling = () => {
                           value={formData.city}
                           onChange={handleChange}
                         />
+                        {errors.city && <div className="text-danger">{errors.city}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -163,6 +184,7 @@ const EditProfiling = () => {
                           value={formData.state}
                           onChange={handleChange}
                         />
+                        {errors.state && <div className="text-danger">{errors.state}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -176,10 +198,10 @@ const EditProfiling = () => {
                           value={formData.country}
                           onChange={handleChange}
                         />
+                        {errors.country && <div className="text-danger">{errors.country}</div>}
                       </div>
                     </div>
                   </div>
-                  {/* / .row */}
                   <div className="row">
                     <div className="col-12 col-md-6">
                       {/* Company */}
@@ -193,6 +215,7 @@ const EditProfiling = () => {
                           value={formData.company}
                           onChange={handleChange}
                         />
+                        {errors.company && <div className="text-danger">{errors.company}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -206,6 +229,7 @@ const EditProfiling = () => {
                           value={formData.department}
                           onChange={handleChange}
                         />
+                        {errors.department && <div className="text-danger">{errors.department}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -219,9 +243,9 @@ const EditProfiling = () => {
                           value={formData.designation}
                           onChange={handleChange}
                         />
+                        {errors.designation && <div className="text-danger">{errors.designation}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       {/* Source */}
                       <div className="form-group">
@@ -233,6 +257,7 @@ const EditProfiling = () => {
                           value={formData.source}
                           onChange={handleChange}
                         />
+                        {errors.source && <div className="text-danger">{errors.source}</div>}
                       </div>
                     </div>
                     <div className="col-12">
@@ -246,11 +271,10 @@ const EditProfiling = () => {
                           value={formData.description}
                           onChange={handleChange}
                         />
+                        {errors.description && <div className="text-danger">{errors.description}</div>}
                       </div>
                     </div>
                   </div>
-                  {/* / .row */}
-                  {/* Button */}
                   <button type="submit" className="btn btn-primary">
                     Save
                   </button>
