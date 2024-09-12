@@ -5,7 +5,6 @@ import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
-import './profiling.css';
 
 const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
 

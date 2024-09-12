@@ -1,7 +1,6 @@
 import React, {useState} from 'react';
 import PageHeader from '../../components/PageHeader';
 import axios from 'axios';
-import './Lead.css';
 
 const CreateLead = () => {
 

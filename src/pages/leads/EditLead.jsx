@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
-import './Lead.css';
 
 const EditLead = () => {
   const { id: leadId } = useParams();
@@ -42,7 +41,7 @@ const EditLead = () => {
     const { id, value } = event.target;
     setLeadData(prevState => ({
       ...prevState,
-      [id.replace('input', '').toLowerCase()]: value
+      [id]: value    
     }));
   };
 
@@ -51,6 +50,14 @@ const EditLead = () => {
       setupdateStatus('Please fill out all required fields.');
       return;
     }
+
+    // const handleSubmit = async () => {
+    //   const { name, email, phone, company } = leadData;
+  
+    //   if (!name || !email || !phone || !company) {
+    //     setUpdateStatus('Please fill out all required fields.');
+    //     return;
+    //   }
 
     try {
       const response = await axios.put(`https://example.com/api/lead/${leadId}`, { data: leadData });
@@ -102,72 +109,72 @@ const EditLead = () => {
               <form className="row g-3">
                 <div className="col-md-4">
                   <label className="form-label">Status</label>
-                  <select id="inputStatus" className="form-select" value={leadData.status} onChange={handleInputChange}>
+                  <select id="status" className="form-select" value={leadData.status} onChange={handleInputChange}>
                     <option value="Select">Select</option>
                     <option value="">...</option>
                   </select>
                 </div>
                 <div className="col-md-4">
                   <label className="form-label">Source</label>
-                  <select id="inputSource" className="form-select" value={leadData.source} onChange={handleInputChange}>
+                  <select id="source" className="form-select" value={leadData.source} onChange={handleInputChange}>
                     <option value="Select">Select</option>
                     <option value="">...</option>
                   </select>
                 </div>
                 <div className="col-md-4">
                   <label className="form-label">Assigned</label>
-                  <select id="inputAssigned" className="form-select" value={leadData.assigned} onChange={handleInputChange}>
+                  <select id="assigned" className="form-select" value={leadData.assigned} onChange={handleInputChange}>
                     <option value="Select">Select</option>
                     <option value="">...</option>
                   </select>
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Name</label>
-                  <input type="text" className="form-control" id="inputName" value={leadData.name} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="name" value={leadData.name} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Address</label>
-                  <input type="text" className="form-control" id="inputAddress" value={leadData.address} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="address" value={leadData.address} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Designation</label>
-                  <input type="text" className="form-control" id="inputDesignation" value={leadData.designation} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="designation" value={leadData.designation} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">City</label>
-                  <input type="text" className="form-control" id="inputCity" value={leadData.city} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="city" value={leadData.city} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Email</label>
-                  <input type="email" className="form-control" id="inputEmail" value={leadData.email} onChange={handleInputChange} />
+                  <input type="email" className="form-control" id="email" value={leadData.email} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">State</label>
-                  <input type="text" className="form-control" id="inputState" value={leadData.state} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="state" value={leadData.state} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Website</label>
-                  <input type="text" className="form-control" id="inputWebsite" value={leadData.website} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="website" value={leadData.website} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Country</label>
-                  <input type="text" className="form-control" id="inputCountry" value={leadData.country} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="country" value={leadData.country} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Phone</label>
-                  <input type="text" className="form-control" id="inputPhone" value={leadData.phone} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="phone" value={leadData.phone} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Zipcode</label>
-                  <input type="text" className="form-control" id="inputZipcode" value={leadData.zipcode} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="zipcode" value={leadData.zipcode} onChange={handleInputChange} />
                 </div>
                 <div className="col-12">
                   <label className="form-label">Lead Value</label>
-                  <input type="text" className="form-control" id="inputLeadvalue" value={leadData.leadvalue} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="leadvalue" value={leadData.leadvalue} onChange={handleInputChange} />
                 </div>
                 <div className="col-12">
                   <label className="form-label">Company</label>
-                  <input type="text" className="form-control" id="inputCompany" value={leadData.company} onChange={handleInputChange} />
+                  <input type="text" className="form-control" id="company" value={leadData.company} onChange={handleInputChange} />
                 </div>
               </form>
             </div>

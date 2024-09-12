@@ -4,7 +4,6 @@ import { NavLink} from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
-import './Lead.css';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
 
