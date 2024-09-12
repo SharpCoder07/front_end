@@ -1,6 +1,4 @@
 import React from 'react'
-import Layout from './pages/Layout';
-import Dashboard from './pages/Dashboard';
 import Customer from './pages/customers/Customer';
 import Lead from './pages/leads/Lead';
 import Sale from './pages/sales/Sale';
@@ -10,18 +8,25 @@ import Profiling from './pages/profiling/Profiling';
 import CreateProfiling from './pages/profiling/CreateProfiling';
 import NoMatch from './pages/NoMatch';
 import EditProfiling from './pages/profiling/EditProfiling';
+import ViewProfile from './pages/profiling/ViewProfile';
+import Dashboard from './components/Dashboard';
+import "./App.css"
+import EditLead from './pages/leads/EditLead';
+
+
 
 function App() {
   return (
       <Routes>
-        <Route index path="/" name="Home" element={<Layout />} />
-        <Route path='dashboard' element={<Dashboard />}/>
+        <Route index path="/" name="Home" element={<Dashboard/>} />
         <Route path='profiling' element={<Profiling />} />
-          {/* <Route path='create' element={<CreateDailing />} /> */}
-          {/* <Route path="*" element={<NoMatch />} /> */}
-        {/* </Route> */}
-        <Route path='profiling/create' element={<CreateProfiling />} />
         <Route path='profiling/edit/:id' element={<EditProfiling />} />
+        <Route path='profiling/create' element={<CreateProfiling />} />
+        <Route path='profiling/view/:id' element={<ViewProfile />} />
+
+        <Route path='lead' element={<Lead />} />
+        <Route path='lead/edit/:id' element={<EditLead />} />
+        <Route path='lead/view/:id' element={<ViewProfile />} />
 
         <Route path='user' element={<User />}/>
         <Route path='user/create' element={<User />}/>
@@ -30,10 +35,6 @@ function App() {
         <Route path='customer' element={<Customer />}/>
         <Route path='customer/create' element={<Customer />}/>
         <Route path='customer/edit/:id' element={<Customer />}/>
-
-        <Route path='lead' element={<Lead />} />
-        <Route path='lead/create' element={<Lead />} />
-        <Route path='lead/edit/:id' element={<Lead />} />
 
         <Route path='sale' element={<Sale />} />
         <Route path='sale/create' element={<Sale />} />

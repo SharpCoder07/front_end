@@ -1,7 +1,7 @@
 import React from 'react'
-import Sidebar from '../components/AppSidebar'
-import Header from '../components/AppHeader'
-export default function Layout() {
+import Sidebar from './AppSidebar'
+import Header from './AppHeader'
+export default function Dashboard() {
     return (
         <>
             <Sidebar />
