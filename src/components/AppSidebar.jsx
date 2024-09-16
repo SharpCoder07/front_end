@@ -137,7 +137,7 @@ export default function Dashboard() {
                 </li>
 
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="">
+                  <NavLink className="nav-link" to="/customer">
                   <FaUsers size={20} style={{marginRight: 10}} /> Customers
                   </NavLink>
                 </li>
