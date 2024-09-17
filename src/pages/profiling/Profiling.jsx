@@ -321,7 +321,7 @@ const Profiling = () => {
                                   <span className="tables-email">{row.email}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-phone">{row.phone}</span>
+                                  <span className="tables-phone">{row.phone_no}</span>
                                 </td>
                                 <td>
                                   <span className="tables-mobile">{row.mobile}</span>

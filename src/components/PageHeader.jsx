@@ -7,7 +7,10 @@ export default function PageHeader({
     button_label1,
     button_label2,
     button_label3,
+    button_label4,
+    onButtonClick,
     href,
+    button_disabled,
     download,
     link_to,
     link_to1,
@@ -83,8 +86,16 @@ export default function PageHeader({
                         </NavLink>
                         )
                         : ""
-                    }   
-                    </div>
+                    } 
+
+                    
+                    {button_label4 && (
+                        <button onClick={onButtonClick} className="btn btn-primary" disabled={button_disabled}>
+                            {button_label4}
+                        </button>
+                    )}
+            
+                </div>
                 </div>  
             </div>  
         </div>
