@@ -288,7 +288,7 @@ const Customer = () => {
                                   <div className="dropdown profiling-dropdown">
                                     <NavLink
                                       className="dropdown-ellipses dropdown-toggle"
-                                      to=""
+                                      to="/customer/view/:id"
                                       role="button"
                                       data-bs-toggle="dropdown"
                                       aria-haspopup="true"
@@ -297,7 +297,7 @@ const Customer = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to="/customer/view" className="dropdown-item">View</NavLink>
+                                      <NavLink to="/customer/view/:id" className="dropdown-item">View</NavLink>
                                       <NavLink to="/customer/edit" className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
