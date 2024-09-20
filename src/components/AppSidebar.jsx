@@ -163,26 +163,26 @@ export default function Dashboard() {
                   <div className="collapse hide" id="sidebarConfiguration">
                     <ul className="nav nav-sm flex-column">
                       <li className="nav-item">
-                        <NavLink className="nav-link active" to="/">
-                        <MdOutlineLanguage size={20} style={{marginRight: 10}} />Language
+                        <NavLink className="nav-link active" to="/localization">
+                        <MdOutlineLanguage size={20} style={{marginRight: 10}} />Localization
                         </NavLink>
                       </li>
                       
 
                       <li className="nav-item">
-                        <NavLink className="nav-link" to="/">
+                        <NavLink className="nav-link" to="/tax">
                         <IoNewspaperOutline size={20} style={{marginRight: 10}} />Tax
                         </NavLink>
                       </li>
 
                       <li className="nav-item">
-                        <NavLink className="nav-link" to="/">
+                        <NavLink className="nav-link" to="/currency">
                         <GrCurrency size={20} style={{marginRight: 10}} />Currency
                         </NavLink>
                       </li>
 
                       <li className="nav-item">
-                        <NavLink className="nav-link" to="/">
+                        <NavLink className="nav-link" to="/settings">
                         <IoSettingsOutline size={20} style={{marginRight: 10}} />Settings
                         </NavLink>
                       </li>

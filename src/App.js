@@ -1,8 +1,8 @@
 import React from 'react'
+import {Routes, Route} from 'react-router-dom';
 import Dashboard from './components/Dashboard';
 import NoMatch from './pages/NoMatch';
 import "./App.css"
-import {Routes, Route} from 'react-router-dom';
 import Profiling from './pages/profiling/Profiling';
 import CreateProfiling from './pages/profiling/CreateProfiling';
 import EditProfiling from './pages/profiling/EditProfiling';
@@ -17,6 +17,8 @@ import EditCustomer from './pages/customers/EditCustomer';
 import ViewCustomer from './pages/customers/ViewCustomer';
 import Sale from './pages/sales/Sale';
 import User from './pages/users/User';
+import Localization from './pages/configurations/localization/Localization';
+import Currency from './pages/configurations/currency/Currency';
 
 
 function App() {
@@ -48,6 +50,10 @@ function App() {
         <Route path='sale' element={<Sale />} />
         <Route path='sale/create' element={<Sale />} />
         <Route path='sale/edit/:id' element={<Sale />} />
+
+        <Route path='localization' element = {<Localization/>}/>
+        <Route path='currency' element = {<Currency/>}/>
+
         
         <Route path="*" element={<NoMatch />} />
       </Routes>
