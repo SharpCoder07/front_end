@@ -6,33 +6,32 @@ import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import RequestHandler from '../RequestHandler';
 
-const TIMEZONE_API_URL = 'http://worldtimeapi.org/api/timezone';
+const currency_API_URL = 'http://worldtimeapi.org/api/timezone';
 const CONFIG_API_URL = 'Base_url';
 
 const Currency = () => {
     const { currencyId } = useParams();
     const [formData, setFormData] = useState({
-        dateFormat: '',
-        timeFormat: '',
-        timeZone: '',
-        languageFormat: '',
+
+        currency: ''
+       
     });
-    const [timezones, setTimezones] = useState([]);
+    const [currencies, setCurrencies] = useState([]);
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
     const [isEditing, setIsEditing] = useState(false);
 
     useEffect(() => {
-        const fetchTimezones = async () => {
+        const fetchCurrencies = async () => {
             setLoading(true);
             try {
-                const response = await axios.get(TIMEZONE_API_URL);
-                setTimezones(response.data.map(timezone => ({
-                    id: timezone,
-                    name: timezone,
+                const response = await axios.get(currency_API_URL);
+                setCurrencies(response.data.map(currency => ({
+                    id: currency,
+                    name: currency,
                 })));
             } catch (error) {
-                console.error('Failed to fetch timezones:', error);
+                console.error('Failed to fetch currencies:', error);
             } finally {
                 setLoading(false);
             }
@@ -45,10 +44,9 @@ const Currency = () => {
                     const response = await axios.get(`${CONFIG_API_URL}/configurations/${currencyId}`);
                     if (response.data) {
                         setFormData({
-                            dateFormat: response.data.dateFormat,
-                            timeFormat: response.data.timeFormat,
-                            timeZone: response.data.timeZone,
-                            languageFormat: response.data.languageFormat,
+                            
+                            currency: response.data.currency,
+                            
                         });
                         setIsEditing(true);
                     }
@@ -60,7 +58,7 @@ const Currency = () => {
             }
         };
 
-        fetchTimezones();
+        fetchCurrencies();
         fetchConfiguration();
     }, [currencyId]);
 
@@ -74,10 +72,7 @@ const Currency = () => {
 
     const validateForm = () => {
         const newErrors = {};
-        if (!formData.dateFormat) newErrors.dateFormat = 'Date format is required';
-        if (!formData.timeFormat) newErrors.timeFormat = 'Time format is required';
-        if (!formData.timeZone) newErrors.timeZone = 'Timezone is required';
-        if (!formData.languageFormat) newErrors.languageFormat = 'Language is required';
+        if (!formData.currency) newErrors.currency = 'currency is required';
         return newErrors;
     };
 
@@ -89,7 +84,7 @@ const Currency = () => {
             return;
         }
 
-        const requestBody = RequestHandler(formData, "configuration 1", "optional");
+        const requestBody = RequestHandler(formData, "currency", "optional");
         console.log(requestBody);
 
         setLoading(true);
@@ -102,10 +97,8 @@ const Currency = () => {
                 alert(response.data.data.message);
 
                 setFormData({
-                    dateFormat: '',
-                    timeFormat: '',
-                    timeZone: '',
-                    languageFormat: '',
+                    currency: '',
+                
                 });
             }
         } catch (error) {
@@ -144,18 +137,18 @@ const Currency = () => {
                                             <div className="form-group">
                                                 <label className="form-label">Default Currency</label>
                                                 <select
-                                                    name="timeZone"
+                                                    name="currency"
                                                     className="form-select"
-                                                    aria-label="Default Timezone"
+                                                    aria-label="Default currency"
                                                     onChange={handleChange}
-                                                    value={formData.timeZone}
+                                                    value={formData.currency}
                                                 >
                                                     <option value="">Select Currency</option>
-                                                    {timezones.map(timezone => (
-                                                        <option key={timezone.id} value={timezone.id}>{timezone.name}</option>
+                                                    {currencies.map(currency => (
+                                                        <option key={currency.id} value={currency.id}>{currency.name}</option>
                                                     ))}
                                                 </select>
-                                                {errors.timeZone && <div className="text-danger">{errors.timeZone}</div>}
+                                                {errors.currency && <div className="text-danger">{errors.currency}</div>}
                                                 <hr />
                                             </div>
                                         </div>
