@@ -14,7 +14,7 @@ const Currency = () => {
     const [formData, setFormData] = useState({
 
         currency: ''
-       
+
     });
     const [currencies, setCurrencies] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -44,9 +44,9 @@ const Currency = () => {
                     const response = await axios.get(`${CONFIG_API_URL}/configurations/${currencyId}`);
                     if (response.data) {
                         setFormData({
-                            
+
                             currency: response.data.currency,
-                            
+
                         });
                         setIsEditing(true);
                     }
@@ -98,7 +98,7 @@ const Currency = () => {
 
                 setFormData({
                     currency: '',
-                
+
                 });
             }
         } catch (error) {
@@ -130,8 +130,8 @@ const Currency = () => {
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit}>
                                     <div className="row">
-                                        
-                                        
+
+
                                         {/* Currency Select */}
                                         <div className="col-12 col-md-12">
                                             <div className="form-group">
@@ -152,7 +152,7 @@ const Currency = () => {
                                                 <hr />
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                     <button type="submit" className="btn btn-primary" disabled={loading}>
                                         {loading ? 'Saving...' : 'Save'}

@@ -19,6 +19,7 @@ import Sale from './pages/sales/Sale';
 import User from './pages/users/User';
 import Localization from './pages/configurations/localization/Localization';
 import Currency from './pages/configurations/currency/Currency';
+import GeneralSettings from './pages/configurations/general settings/GeneralSettings';
 
 
 function App() {
@@ -53,6 +54,8 @@ function App() {
 
         <Route path='localization' element = {<Localization/>}/>
         <Route path='currency' element = {<Currency/>}/>
+        <Route path='generalsettings' element = {<GeneralSettings/>}/>
+
 
         
         <Route path="*" element={<NoMatch />} />

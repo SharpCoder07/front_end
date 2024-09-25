@@ -182,8 +182,8 @@ export default function Dashboard() {
                       </li>
 
                       <li className="nav-item">
-                        <NavLink className="nav-link" to="/settings">
-                        <IoSettingsOutline size={20} style={{marginRight: 10}} />Settings
+                        <NavLink className="nav-link" to="/generalsettings">
+                        <IoSettingsOutline size={20} style={{marginRight: 10}} />General Settings
                         </NavLink>
                       </li>
                     </ul>
