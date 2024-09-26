@@ -141,6 +141,22 @@ const GeneralSettings = () => {
                                 <form onSubmit={handleSubmit}>
                                     <div className="row">
                                         <div className="col-12 col-md-12">
+                                        <div className="form-group">
+                                                <label className="form-label">Company Logo</label>
+                                                <input
+                                                    type="file"
+                                                    className="form-control"
+                                                    onChange={handleImageChange}
+                                                    accept="image/*"
+                                                />
+                                                <hr />
+                                        </div>
+                                        {imagePreview && (
+                                                <div className="form-group">
+                                                    
+                                                    <img src={imagePreview} alt="Preview" style={{ width: '200px', height: 'auto' }} />
+                                                </div>
+                                        )}
                                             <div className="form-group">
                                                 <label className="form-label">Company Name</label>
                                                 <input
@@ -165,21 +181,7 @@ const GeneralSettings = () => {
                                                 {errors.companyDomain && <div className="text-danger">{errors.companyDomain}</div>}
                                                 <hr />
                                             </div>
-                                            <div className="form-group">
-                                                <label className="form-label">Company Logo</label>
-                                                <input
-                                                    type="file"
-                                                    className="form-control"
-                                                    onChange={handleImageChange}
-                                                    accept="image/*"
-                                                />
-                                            </div>
-                                            {imagePreview && (
-                                                <div className="form-group">
-                                                    <label className="form-label">Image Preview</label>
-                                                    <img src={imagePreview} alt="Preview" style={{ width: '100%', height: 'auto' }} />
-                                                </div>
-                                            )}
+                                            
                                         </div>
                                     </div>
                                     <button type="submit" className="btn btn-primary" disabled={loading}>
