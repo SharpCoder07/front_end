@@ -66,6 +66,8 @@ const ModuleSettings = () => {
     setLoading(true);
     try {
       const requestBody = await RequestHandler(formData, "Module Settings", "Module", null, true);
+      console.log(requestBody)
+
       await configurationService.createConfiguration(requestBody); 
 
       console.log('Form submitted:', requestBody);

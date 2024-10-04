@@ -23,21 +23,19 @@ import Currency from './pages/configurations/currency/Currency';
 import GeneralSettings from './pages/configurations/general settings/GeneralSettings';
 import ModuleSettings from './pages/configurations/module settings/ModuleSettings';
 
+const BASE_URL = 'baseurl/api'; 
 
 function App() {
 
   const [moduleSettings, setModuleSettings] = useState(null);
-  const [sidebarData, setSidebarData] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const settingsResponse = await axios.get('/api/modulesettings');
+        const settingsResponse = await axios.get(BASE_URL);
         setModuleSettings(settingsResponse.data);
 
 
-        const sidebarResponse = await axios.get('/api/sidebardata');
-        setSidebarData(sidebarResponse.data);
       } catch (error) {
         console.error('Error fetching data:', error);
       }
