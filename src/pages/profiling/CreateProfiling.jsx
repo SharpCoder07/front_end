@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-
-const BASE_URL = ''; // Replace with your actual base URL
+import profilingService from '../../Services/ProfilingService';
 
 const CreateProfiling = () => {
   const [formData, setFormData] = useState({
@@ -37,7 +35,7 @@ const CreateProfiling = () => {
     setErrors({});
 
     try {
-      const response = await axios.post(`${BASE_URL}/profiling`, formData);
+      const response = await profilingService.createProfiling(formData);
       if (response.status === 201) {
         alert('Profiling data stored successfully');
         setFormData({

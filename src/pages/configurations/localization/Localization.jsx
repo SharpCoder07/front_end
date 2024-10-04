@@ -5,9 +5,9 @@ import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import RequestHandler from '../RequestHandler';
+import configurationService from '../../../Services/ConfigurationsServices';
 
 const TIMEZONE_API_URL = 'http://worldtimeapi.org/api/timezone';
-const CONFIG_API_URL = 'http://98.70.125.62/api/v1';
 
 const Localization = () => {
     const { localizationId } = useParams();
@@ -42,7 +42,7 @@ const Localization = () => {
             if (localizationId) {
                 setLoading(true);
                 try {
-                    const response = await axios.get(`${CONFIG_API_URL}/configurations/${localizationId}`);
+                    const response = await configurationService.getConfiguration(localizationId);
                     if (response.data) {
                         setFormData({
                             dateFormat: response.data.dateFormat,
@@ -89,14 +89,14 @@ const Localization = () => {
             return;
         }
 
-        const requestBody = RequestHandler(formData, "configuration 1", "optional");
+        const requestBody = RequestHandler(formData, "configuration 1", "optional", null, true);
         console.log(requestBody);
 
         setLoading(true);
         try {
             const response = isEditing
-                ? await axios.put(`${CONFIG_API_URL}/configurations/${localizationId}`, requestBody)
-                : await axios.post(CONFIG_API_URL, requestBody);
+            ? await configurationService.updateConfiguration(localizationId, requestBody)
+            : await configurationService.createConfiguration(requestBody);
 
             if (response.data.status) {
                 alert(response.data.data.message);

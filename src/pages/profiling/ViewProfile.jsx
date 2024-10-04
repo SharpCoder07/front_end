@@ -1,13 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom'; 
 import Sidebar from '../../components/AppSidebar';
 import Header from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-
-
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
-
+import profilingService from '../../Services/ProfilingService';
 
 function ViewProfile() {
     const { id } = useParams(); 
@@ -18,7 +14,7 @@ function ViewProfile() {
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                const response = await axios.get(`${BASE_URL}/profile/${id}`); 
+                const response = await profilingService.getProfiling(id); 
                 if (response.data.status) {
                     setProfile(response.data.data);
                 } else {

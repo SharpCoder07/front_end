@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import PageHeader from '../../components/PageHeader';
-import axios from 'axios';
+import leadsService from '../../Services/LeadsService';
 
 const CreateLead = () => {
 
@@ -41,7 +41,7 @@ const CreateLead = () => {
     console.log('Submitting lead data:', leadData);
   
     try {
-      const response = await axios.post('https://example.com/api/lead', { data: leadData });
+      const response = await leadsService.createLeads(leadData);
       console.log('API response:', response);
   
       if (response.data.status) {
@@ -94,12 +94,7 @@ const handleFileUpload = async () => {
   formData.append('file', selectedFile);
 
   try {
-    const response = await axios.post('https://example.com/api/profiling/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-
+    const response = await leadsService.uploadFile(formData);
     if (response.data.status) {
       setUploadStatus('File uploaded successfully.');
     } else {

@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import RequestHandler from '../RequestHandler';
-
-const CONFIG_API_URL = 'http://98.70.125.62/api/v1';
+import configurationService from '../../../Services/ConfigurationsServices';
 
 const GeneralSettings = () => {
     const { generalId } = useParams();
@@ -25,7 +23,7 @@ const GeneralSettings = () => {
             if (generalId) {
                 setLoading(true);
                 try {
-                    const response = await axios.get(`${CONFIG_API_URL}/configurations/${generalId}`);
+                    const response = await configurationService.getConfiguration(generalId);
                     if (response.data) {
                         setFormData({
                             companyName: response.data.companyName,
@@ -63,46 +61,40 @@ const GeneralSettings = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErrors({});
-    
+
         const formErrors = validateForm();
         if (Object.keys(formErrors).length > 0) {
             setErrors(formErrors);
             return;
         }
-    
+
         const logoPath = image ? `uploads/${image.name}` : '';
-        const requestBody = RequestHandler(formData, "General Settings", "settings", logoPath);
-    
+        const requestBody = RequestHandler(formData, "General Settings", "settings", logoPath,true);
+
         console.log(requestBody)
-    
+
         const formDataToSend = new FormData();
         for (const key in requestBody.data) {
             formDataToSend.append(key, JSON.stringify(requestBody.data[key]));
         }
-    
+
         if (image) {
             formDataToSend.append('image', image);
         }
-    
+
         setLoading(true);
         try {
             let response;
             if (isEditing) {
-               
-                response = await axios.put(`${CONFIG_API_URL}/configurations/${generalId}`, formDataToSend, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data'
-                    }
-                });
-            } else {
+
+                response = await configurationService.updateConfiguration(generalId, formDataToSend);
                 
-                response = await axios.post(`${CONFIG_API_URL}/configurations`, formDataToSend, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data'
-                    }
-                });
+            } else {
+
+                response = await configurationService.createConfiguration(formDataToSend);
+
             }
-    
+
             if (response.data && response.data.status) {
                 alert(response.data.data.message);
                 setFormData({
@@ -126,7 +118,7 @@ const GeneralSettings = () => {
             setLoading(false);
         }
     };
-    
+
 
     return (
         <>
@@ -141,7 +133,7 @@ const GeneralSettings = () => {
                                 <form onSubmit={handleSubmit}>
                                     <div className="row">
                                         <div className="col-12 col-md-12">
-                                        <div className="form-group">
+                                            <div className="form-group">
                                                 <label className="form-label">Company Logo</label>
                                                 <input
                                                     type="file"
@@ -150,13 +142,13 @@ const GeneralSettings = () => {
                                                     accept="image/*"
                                                 />
                                                 <hr />
-                                        </div>
-                                        {imagePreview && (
+                                            </div>
+                                            {imagePreview && (
                                                 <div className="form-group">
-                                                    
+
                                                     <img src={imagePreview} alt="Preview" style={{ width: '200px', height: 'auto' }} />
                                                 </div>
-                                        )}
+                                            )}
                                             <div className="form-group">
                                                 <label className="form-label">Company Name</label>
                                                 <input
@@ -181,7 +173,7 @@ const GeneralSettings = () => {
                                                 {errors.companyDomain && <div className="text-danger">{errors.companyDomain}</div>}
                                                 <hr />
                                             </div>
-                                            
+
                                         </div>
                                     </div>
                                     <button type="submit" className="btn btn-primary" disabled={loading}>

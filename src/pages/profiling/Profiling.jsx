@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
-import axios from 'axios';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
+import profilingService from '../../Services/ProfilingService';
 
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
 
 
 const Profiling = () => {
@@ -22,12 +21,11 @@ const Profiling = () => {
   const [rows, setRows] = useState([]); 
   const [loading, setLoading] = useState(true); 
 
-  // Fetch data from API
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true); // Set loading to true before fetching data
-        const response = await axios.get(`${BASE_URL}/profiling-table`); 
+        const response = await profilingService.getAllProfiling(); 
         setRows(response.data); // Set fetched data to state
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -96,7 +94,7 @@ const Profiling = () => {
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`${BASE_URL}/profile/${id}`); 
+      await profilingService.deleteProfiling(id);
       setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
       setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
       setShowConfirmModal(false);

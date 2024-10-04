@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom';
+import leadsService from '../../Services/LeadsService';
 
 const EditLead = () => {
   const { id: leadId } = useParams();
@@ -25,15 +25,19 @@ const EditLead = () => {
 
   useEffect(() => {
     if (leadId) {
-      axios.get(`https://example.com/api/lead/${leadId}`)
-        .then(response => {
+      const fetchLead = async () => {
+        try {
+          const response = await leadsService.getLeads(leadId);
           if (response.data.status) {
             setLeadData(response.data.data.lead);
           } else {
             setupdateStatus('Failed to fetch lead data.');
           }
-        })
-        .catch(error => setupdateStatus('An error occurred: ' + error.message));
+        } catch (error) {
+          setupdateStatus('An error occurred: ' + error.message);
+        }
+      };
+      fetchLead();
     }
   }, [leadId]);
 
@@ -51,19 +55,13 @@ const EditLead = () => {
       return;
     }
 
-    // const handleSubmit = async () => {
-    //   const { name, email, phone, company } = leadData;
-  
-    //   if (!name || !email || !phone || !company) {
-    //     setUpdateStatus('Please fill out all required fields.');
-    //     return;
-    //   }
+    
 
     try {
-      const response = await axios.put(`https://example.com/api/lead/${leadId}`, { data: leadData });
+      const response = await leadsService.updateLeads(leadId, leadData);
       if (response.data.status) {
         setupdateStatus('Lead updated successfully.');
-        // Optionally, reset form fields here or redirect user
+       
         setLeadData({
           status: '',
           source: '',

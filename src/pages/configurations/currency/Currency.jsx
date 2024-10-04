@@ -5,9 +5,9 @@ import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import RequestHandler from '../RequestHandler';
+import configurationService from '../../../Services/ConfigurationsServices';
 
 const currency_API_URL = 'http://worldtimeapi.org/api/timezone';
-const CONFIG_API_URL = 'Base_url';
 
 const Currency = () => {
     const { currencyId } = useParams();
@@ -41,7 +41,7 @@ const Currency = () => {
             if (currencyId) {
                 setLoading(true);
                 try {
-                    const response = await axios.get(`${CONFIG_API_URL}/configurations/${currencyId}`);
+                    const response = await configurationService.getConfiguration(currencyId);
                     if (response.data) {
                         setFormData({
 
@@ -84,14 +84,14 @@ const Currency = () => {
             return;
         }
 
-        const requestBody = RequestHandler(formData, "currency", "optional");
+        const requestBody = RequestHandler(formData, "currency", "optional" , null , true);
         console.log(requestBody);
 
         setLoading(true);
         try {
             const response = isEditing
-                ? await axios.put(`${CONFIG_API_URL}/configurations/${currencyId}`, requestBody)
-                : await axios.post(CONFIG_API_URL, requestBody);
+            ? await configurationService.updateConfiguration(currencyId, requestBody)
+            : await configurationService.createConfiguration(requestBody);
 
             if (response.data.status) {
                 alert(response.data.data.message);

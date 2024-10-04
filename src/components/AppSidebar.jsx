@@ -1,90 +1,54 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import logo from "./logo.png";
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage } from "react-icons/md";
-import { CiViewTable } from "react-icons/ci";
 import { AiOutlineProfile } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
-import { FaUsers, FaRegUser } from "react-icons/fa";
+import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
-import { FaAngleDown } from 'react-icons/fa'; 
+import { VscFileSubmodule } from "react-icons/vsc";
+import axios from 'axios';
 
-const navItems = [
-  {
-    label: 'Dashboard',
-    link: '/',
-    icon: <MdDashboard size={20} style={{ marginRight: 10 }} />
-  },
-  {
-    label: 'Profiling',
-    link: '/profiling',
-    icon: <AiOutlineProfile size={20} style={{ marginRight: 10 }} />
-  },
-  {
-    label: 'Leads',
-    icon: <MdOutlineLeaderboard size={20} style={{ marginRight: 10 }} />,
-    subItems: [
-      {
-        label: 'Lead Overview',
-        link: '/lead',
-        icon: <CiViewTable size={20} style={{ marginRight: 10 }} />
-      }
-      
-    ]
-  },
-  {
-    label: 'Sales',
-    link: '',
-    icon: <LiaSellsy size={20} style={{ marginRight: 10 }} />
-  },
-  {
-    label: 'Customers',
-    link: '/customer',
-    icon: <FaUsers size={20} style={{ marginRight: 10 }} />
-  },
-  {
-    label: 'User',
-    link: '',
-    icon: <FaRegUser size={20} style={{ marginRight: 10 }} />
-  },
-  {
-    label: 'Configuration',
-    icon: <GrDocumentConfig size={20} style={{ marginRight: 10 }} />,
-    subItems: [
-      {
-        label: 'Localization',
-        link: '/localization',
-        icon: <MdOutlineLanguage size={20} style={{ marginRight: 10 }} />
-      },
-      {
-        label: 'Tax',
-        link: '/tax',
-        icon: <IoNewspaperOutline size={20} style={{ marginRight: 10 }} />
-      },
-      {
-        label: 'Currency',
-        link: '/currency',
-        icon: <GrCurrency size={20} style={{ marginRight: 10 }} />
-      },
-      {
-        label: 'General Settings',
-        link: '/generalsettings',
-        icon: <IoSettingsOutline size={20} style={{ marginRight: 10 }} />
-      }
-    ]
-  }
-];
+
+const iconMap = {
+  MdDashboard: MdDashboard,
+  AiOutlineProfile: AiOutlineProfile,
+  MdOutlineLeaderboard: MdOutlineLeaderboard,
+  LiaSellsy: LiaSellsy,
+  FaUsers: FaUsers,
+  FaRegUser: FaRegUser,
+  GrDocumentConfig: GrDocumentConfig,
+  MdOutlineLanguage: MdOutlineLanguage,
+  IoNewspaperOutline: IoNewspaperOutline,
+  GrCurrency: GrCurrency,
+  IoSettingsOutline: IoSettingsOutline,
+  VscFileSubmodule: VscFileSubmodule,
+};
 
 export default function Dashboard() {
   const [collapsed, setCollapsed] = useState({});
+  const [navItems, setNavItems] = useState([]);
 
   const toggleCollapse = (label) => {
     setCollapsed((prev) => ({
       ...prev,
-      [label]: !prev[label]
+      [label]: !prev[label],
     }));
   };
+
+  useEffect(() => {
+    const fetchNavItems = async () => {
+      try {
+        const response = await axios.get('http://localhost:3000/PostData.json');
+        setNavItems(response.data);
+      } catch (error) {
+        console.error("Error fetching navigation items:", error);
+      }
+    };
+
+    fetchNavItems();
+  }, []);
 
   return (
     <div data-bs-theme="">
@@ -121,14 +85,15 @@ export default function Dashboard() {
                         role="button"
                         aria-expanded={collapsed[item.label] ? "true" : "false"}
                       >
-                        {item.icon} {item.label} <FaAngleDown style={{ marginLeft: 'auto' }} />
+                        {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
+                        <FaAngleDown style={{ marginLeft: '20px', fontSize: '20px' }} />
                       </a>
                       <div className={`collapse ${collapsed[item.label] ? "show" : ""}`} id={`sidebar${item.label}`}>
                         <ul className="nav nav-sm flex-column">
                           {item.subItems.map((subItem, subIndex) => (
                             <li className="nav-item" key={subIndex}>
                               <NavLink className="nav-link" to={subItem.link}>
-                                {subItem.icon} {subItem.label}
+                                {React.createElement(iconMap[subItem.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {subItem.label}
                               </NavLink>
                             </li>
                           ))}
@@ -137,11 +102,13 @@ export default function Dashboard() {
                     </>
                   ) : (
                     <NavLink className="nav-link" to={item.link}>
-                      {item.icon} {item.label}
+                      {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
                     </NavLink>
                   )}
                 </li>
               ))}
+
+
             </ul>
           </div>
         </div>

@@ -65,3 +65,15 @@ button.btn.btn-primary {
     margin-bottom: 0px !important;
   }
   
+
+  /* Module settings */
+
+  .form-switch>.form-check-input {
+    height: 1.2rem !important;
+    /* margin-top:0; */
+}
+
+.form-switch .form-check-input {
+
+  width: 2.5rem !important;
+}
