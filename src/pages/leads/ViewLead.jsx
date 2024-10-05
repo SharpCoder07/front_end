@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom'; 
 import Sidebar from '../../components/AppSidebar';
 import Header from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-
-
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
+import leadsService from '../../Services/LeadsService';
 
 
 function ViewLead() {
@@ -18,7 +15,7 @@ function ViewLead() {
     useEffect(() => {
         const fetchLead = async () => {
             try {
-                const response = await axios.get(`${BASE_URL}/lead/${id}`); 
+                const response = await leadsService.getLeads(id); 
                 if (response.data.status) {
                     setLead(response.data.data);
                 } else {

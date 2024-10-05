@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom'; 
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
+import customersService from "../../Services/CustomersService"
 
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
 
 const EditCustomer = () => {
   const { id } = useParams(); 
@@ -31,7 +30,7 @@ const EditCustomer = () => {
   useEffect(() => {
     const fetchCustomerData = async () => {
       try {
-        const response = await axios.get(`${BASE_URL}/company/${id}`);
+        const response = await customersService.getCustomers(id); 
         setFormData(response.data);
       } catch (error) {
         console.error('Error fetching customer data', error);
@@ -54,7 +53,7 @@ const EditCustomer = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.put(`${BASE_URL}/company/${id}`, formData);
+      const response = await customersService.updateCustomers(id, formData); 
 
       if (response.status === 200) {
         setSuccessMessage('Customer data updated successfully');

@@ -1,13 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom'; 
 import Sidebar from '../../components/AppSidebar';
 import Header from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-
-
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
-
+import customersService from "../../Services/CustomersService"
 
 function ViewCustomer() {
     const { id } = useParams(); 
@@ -18,7 +14,7 @@ function ViewCustomer() {
     useEffect(() => {
         const fetchCustomer = async () => {
             try {
-                const response = await axios.get(`${BASE_URL}/company/${id}`); 
+                const response = await customersService.getCustomers(id);
                 if (response.data.status) {
                     setCustomer(response.data.data);
                 } else {
@@ -34,7 +30,7 @@ function ViewCustomer() {
         if (id) {
             fetchCustomer();
         }
-    }, [id]); // Re-fetch when ID changes
+    }, [id]);
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;

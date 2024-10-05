@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
-import axios from 'axios';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
-
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
+import customersService from "../../Services/CustomersService"
 
 
 const Customer = () => {
@@ -27,7 +25,7 @@ const Customer = () => {
     const fetchData = async () => {
       try {
         setLoading(true); // Set loading to true before fetching data
-        const response = await axios.get(`${BASE_URL}/company-table`); 
+        const response = await customersService.getAllCustomers(); 
         setRows(response.data); // Set fetched data to state
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -96,7 +94,7 @@ const Customer = () => {
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`${BASE_URL}/company/${id}`); 
+      await customersService.deleteCustomers(id); 
       setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
       setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
       setShowConfirmModal(false);
@@ -288,7 +286,7 @@ const Customer = () => {
                                   <div className="dropdown profiling-dropdown">
                                     <NavLink
                                       className="dropdown-ellipses dropdown-toggle"
-                                      to=""
+                                      to="/customer/view/:id"
                                       role="button"
                                       data-bs-toggle="dropdown"
                                       aria-haspopup="true"
@@ -297,7 +295,7 @@ const Customer = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to="/customer/view" className="dropdown-item">View</NavLink>
+                                      <NavLink to="/customer/view/:id" className="dropdown-item">View</NavLink>
                                       <NavLink to="/customer/edit" className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
