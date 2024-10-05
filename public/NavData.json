@@ -1,0 +1,59 @@
+{
+  "data": {
+    "modules": [
+      {
+        "name": "Dashboard",
+        "child": [
+          "Dashboard 1",
+          "Dashboard 2"
+        ]
+      },
+      {
+        "name": "Profiling",
+        "child": [
+          "Profiling 1",
+          "Profiling 2"
+        ]
+      },
+      {
+        "name": "Leads",
+        "child": [
+          "Leads 1",
+          "Leads 2"
+        ]
+      },
+      {
+        "name": "Sales",
+        "child": [
+          "Sales 1",
+          "Sales 2"
+        ]
+      },
+      {
+        "name": "Customers",
+        "child": [
+          "Customers 1",
+          "Customers 2"
+        ]
+      },
+      {
+        "name": "Users",
+        "child": [
+          "Users 1",
+          "Users 2"
+        ]
+      },
+
+      {
+        "name": "Configuration",
+        "child": [
+          "Localizaton",
+          "Tax",
+          "Currency",
+          "General Settings",
+          "Module Settings"
+        ]
+      }
+    ]
+  }
+}

@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom'; 
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
+import profilingService from '../../Services/ProfilingService';
 
 const EditProfiling = () => {
-  const { id } = useParams(); // Get id from route parameters
+  const { id } = useParams(); 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -33,7 +31,7 @@ const EditProfiling = () => {
     // Fetch the profile data when the component mounts
     const fetchProfileData = async () => {
       try {
-        const response = await axios.get(`${BASE_URL}/profile/${id}`);
+        const response = await profilingService.getProfiling(id);
         setFormData(response.data);
       } catch (error) {
         console.error('Error fetching profile data', error);
@@ -56,7 +54,7 @@ const EditProfiling = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.put(`${BASE_URL}/profile/${id}`, formData);
+      const response = await profilingService.updateProfiling(id, formData);
 
       if (response.status === 200) {
         setSuccessMessage('Profiling data updated successfully');

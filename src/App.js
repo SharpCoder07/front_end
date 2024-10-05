@@ -1,8 +1,9 @@
-import React from 'react'
+import React,{useState,useEffect} from 'react'
+import axios from 'axios'; 
+import { Routes, Route } from 'react-router-dom';
 import Dashboard from './components/Dashboard';
 import NoMatch from './pages/NoMatch';
 import "./App.css"
-import {Routes, Route} from 'react-router-dom';
 import Profiling from './pages/profiling/Profiling';
 import CreateProfiling from './pages/profiling/CreateProfiling';
 import EditProfiling from './pages/profiling/EditProfiling';
@@ -17,40 +18,105 @@ import EditCustomer from './pages/customers/EditCustomer';
 import ViewCustomer from './pages/customers/ViewCustomer';
 import Sale from './pages/sales/Sale';
 import User from './pages/users/User';
+import Localization from './pages/configurations/localization/Localization';
+import Currency from './pages/configurations/currency/Currency';
+import GeneralSettings from './pages/configurations/general settings/GeneralSettings';
+import ModuleSettings from './pages/configurations/module settings/ModuleSettings';
 
+const BASE_URL = 'baseurl/api'; 
 
 function App() {
+
+  const [moduleSettings, setModuleSettings] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const settingsResponse = await axios.get(BASE_URL);
+        setModuleSettings(settingsResponse.data);
+
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+
+  const isRouteDisabled = (routeName) => {
+    const route = moduleSettings?.data.value.find(item => item.name === routeName);
+    return route ? route.value : false;
+  };
+
+
+
+
   return (
-      <Routes>
-        <Route index path="/" name="Home" element={<Dashboard/>} />
-        <Route path='profiling' element={<Profiling />} />
-        <Route path='profiling/create' element={<CreateProfiling />} />
-        <Route path='profiling/edit/:id' element={<EditProfiling />} />
-        <Route path='profiling/view/:id' element={<ViewProfile />} />
+    <Routes>
+      <Route index path="/" name="Home" element={<Dashboard />} />
 
 
-        <Route path='lead' element={<Lead />} />
-        <Route path='lead/create' element={<CreateLead />} />
-        <Route path='lead/edit/:id' element={<EditLead />} />
-        <Route path='lead/view/:id' element={<ViewLead />} />
+      {/* Profiling */}
+      {!isRouteDisabled("Profiling") && (
+        <>
+          <Route path='profiling' element={<Profiling />} />
+          <Route path='profiling/create' element={<CreateProfiling />} />
+          <Route path='profiling/edit/:id' element={<EditProfiling />} />
+          <Route path='profiling/view/:id' element={<ViewProfile />} />
+        </>
+      )}
 
 
-        <Route path='customer' element={<Customer />}/>
-        <Route path='customer/create' element={<CreateCustomer/>}/>
-        <Route path='customer/edit/:id' element={<EditCustomer />}/>
-        <Route path='customer/view/:id' element={<ViewCustomer />}/>
+      {/* Leads */}
+      {!isRouteDisabled("Leads") && (
+        <>
+          <Route path='leads' element={<Lead />} />
+          <Route path='leads/create' element={<CreateLead />} />
+          <Route path='leads/edit/:id' element={<EditLead />} />
+          <Route path='leads/view/:id' element={<ViewLead />} />
+        </>
+      )}
 
 
-        <Route path='user' element={<User />}/>
-        <Route path='user/create' element={<User />}/>
-        <Route path='user/edit/:id' element={<User />}/>
+      {/* Customers */}
+      {!isRouteDisabled("Customers") && (
+        <>
+          <Route path='customers' element={<Customer />} />
+          <Route path='customers/create' element={<CreateCustomer />} />
+          <Route path='customers/edit/:id' element={<EditCustomer />} />
+          <Route path='customers/view/:id' element={<ViewCustomer />} />
+        </>
+      )}
 
-        <Route path='sale' element={<Sale />} />
-        <Route path='sale/create' element={<Sale />} />
-        <Route path='sale/edit/:id' element={<Sale />} />
-        
-        <Route path="*" element={<NoMatch />} />
-      </Routes>
+
+      {/* Users */}
+      {!isRouteDisabled("Users") && (
+        <>
+          <Route path='users' element={<User />} />
+          <Route path='users/create' element={<User />} />
+          <Route path='users/edit/:id' element={<User />} />
+        </>
+      )}
+
+      {/* Sales */}
+      {!isRouteDisabled("Sales") && (
+        <>
+          <Route path='sales' element={<Sale />} />
+          <Route path='sales/create' element={<Sale />} />
+          <Route path='sales/edit/:id' element={<Sale />} />
+        </>
+      )}
+
+      {/* Configurations */}
+      {!isRouteDisabled("Localization") && <Route path='localization' element={<Localization />} />}
+      {!isRouteDisabled("Currency") && <Route path='currency' element={<Currency />} />}
+      {!isRouteDisabled("General Settings") && <Route path='general-settings' element={<GeneralSettings />} />}
+      {!isRouteDisabled("Module Settings") && <Route path='module-settings' element={<ModuleSettings />} />}
+
+      <Route path="*" element={<NoMatch />} />
+    </Routes>
   )
 }
 

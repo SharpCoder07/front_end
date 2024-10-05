@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
+import customersService from "../../Services/CustomersService"
 
-const BASE_URL = ''; // Replace with your actual base URL
 
 const CreateCustomer = () => {
   const [formData, setFormData] = useState({
@@ -63,10 +62,11 @@ const CreateCustomer = () => {
     e.preventDefault();
     setLoading({ ...loading, customer: true });
     setErrors({});
-    setIsCustomerCreated(false); // Reset success state
+    setIsCustomerCreated(false); 
 
     try {
-      const response = await axios.post(`${BASE_URL}/company`, formData);
+      const response = await customersService.createCustomers(formData);
+
       if (response.status === 201) {
         const customer = response.data;
         alert('Customer saved successfully');
@@ -102,7 +102,7 @@ const CreateCustomer = () => {
     const dataToSend = { ...billingData, customerId };
 
     try {
-      const response = await axios.post(`${BASE_URL}/billing-address`, dataToSend);
+      const response = await customersService.createBillingAddress(dataToSend); 
       if (response.status === 201) {
         alert('Billing address saved successfully');
         setBillingData({
@@ -129,7 +129,7 @@ const CreateCustomer = () => {
     const dataToSend = { ...shippingData, customerId };
 
     try {
-      const response = await axios.post(`${BASE_URL}/shipping-address`, dataToSend);
+      const response = await customersService.createShippingAddress(dataToSend); 
       if (response.status === 201) {
         alert('Shipping address saved successfully');
         setShippingData({

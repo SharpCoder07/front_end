@@ -1,15 +1,11 @@
 import React, { useState, useMemo,useEffect } from 'react';
-import axios from 'axios';
 import { NavLink} from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
-
-
-const BASE_URL = 'https://your-api-base-url.com'; // Replace with your actual base URL
-
+import leadsService from '../../Services/LeadsService';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -31,17 +27,16 @@ const Lead = () => {
   const closeModal = () => setIsModalOpen(false);
 
 
-   // Fetch data from API
    useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true); // Set loading to true before fetching data
-        const response = await axios.get(`${BASE_URL}/lead-table`); 
-        setRows(response.data); // Set fetched data to state
+        setLoading(true); 
+        const response = await leadsService.getAllLeads(); 
+        setRows(response.data); 
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
-        setLoading(false); // Set loading to false after fetching data
+        setLoading(false); 
       }
     };
 
@@ -109,7 +104,7 @@ const Lead = () => {
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`${BASE_URL}/lead/${id}`); 
+      await leadsService.deleteLeads(id); // Use the service
       setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
       setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
       setShowConfirmModal(false);
