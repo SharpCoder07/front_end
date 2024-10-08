@@ -38,10 +38,24 @@ const CreateLead = () => {
       return;
     }
 
-    console.log('Submitting lead data:', leadData);
+
+    const requestBody = {
+      data: {
+        name: leadData.name,
+        email: leadData.email,
+        phone: leadData.phone,
+        company: leadData.company,
+        value: leadData.value,
+        tags: leadData.tags,
+        lastContact: leadData.lastContact,
+        source: leadData.source,
+      },
+    };
+
+    console.log('Submitting lead data:', requestBody);
   
     try {
-      const response = await leadsService.createLeads(leadData);
+      const response = await leadsService.createLeads(requestBody);
       console.log('API response:', response);
   
       if (response.data.status) {
@@ -126,21 +140,34 @@ const handleFileUpload = async () => {
                   <label className="form-label">Status</label>
                   <select id="inputStatus" className="form-select" value={leadData.status} onChange={handleInputChange}>
                     <option value="Select">Select</option>
-                    <option value="">...</option>
+                    <option value="">Open</option>
+                    <option value="">Closed</option>
+                    <option value="">Pending</option>
+                    <option value="">converted</option>
+                    <option value="">loose</option>
+
+
+
                   </select>
                 </div>
                 <div className="col-md-4">
                   <label className="form-label">Source</label>
                   <select id="inputSource" className="form-select" value={leadData.source} onChange={handleInputChange}>
                     <option value="Select">Select</option>
-                    <option value="">...</option>
+                    <option value="">Indiamart</option>
+                    <option value="">Just dial</option>
+                    <option value="">Website</option>
+                    <option value="">cold calling</option>
+
                   </select>
                 </div>
                 <div className="col-md-4">
                   <label className="form-label">Assigned</label>
                   <select id="inputAssigned" className="form-select" value={leadData.assigned} onChange={handleInputChange}>
                     <option value="Select">Select</option>
-                    <option value="">...</option>
+                    <option value="">Ajeet</option>
+                    <option value="">Sumit</option>
+
                   </select>
                 </div>
                 <div className="col-md-6">

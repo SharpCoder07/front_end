@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'baseurl/api'; 
+const BASE_URL = 'http://127.0.0.1:3001/api/v1'; 
 
 const configurationService = {
   createConfiguration: async (data) => {

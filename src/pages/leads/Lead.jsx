@@ -1,5 +1,5 @@
-import React, { useState, useMemo,useEffect } from 'react';
-import { NavLink} from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
@@ -19,24 +19,25 @@ const Lead = () => {
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [rows, setRows] = useState([]); 
-  const [loading, setLoading] = useState(true); 
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
 
 
-   useEffect(() => {
+  useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true); 
-        const response = await leadsService.getAllLeads(); 
-        setRows(response.data); 
+        setLoading(true);
+        const response = await leadsService.getAllLeads();
+        setRows(response.data.data.leads);
+        console.log(response)
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
-        setLoading(false); 
+        setLoading(false);
       }
     };
 
@@ -112,27 +113,27 @@ const Lead = () => {
       console.error('Error deleting record:', error);
     }
   };
-  
+
 
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
 
- 
+
   return (
     <>
       <AppSidebar />
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
-        <div>
-          <ButtonComponent onOpenModal={openModal}/>
-          {isModalOpen && <CreateLead onClose={closeModal} />}
-        </div>
+          <div>
+            <ButtonComponent onOpenModal={openModal} />
+            {isModalOpen && <CreateLead onClose={closeModal} />}
+          </div>
 
 
           <div className="row justify-content-center">
             <div className="col-12 ">
-             
+
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -236,7 +237,7 @@ const Lead = () => {
                         </div>
                       </div>
                     </div>
-                   
+
                     <div className="table-responsive">
                       {loading ? ( // Show loading indicator while data is being fetched
                         <div className="text-center">Loading...</div>
@@ -256,31 +257,44 @@ const Lead = () => {
                                 </div>
                               </th>
                               <th colSpan={1} scope="col">
-                              
+
                               </th>
                               <th scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary" >Name</NavLink>
                               </th>
                               <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Email</NavLink>
+                                <NavLink to="" className="list-sort text-body-secondary">Address</NavLink>
                               </th>
                               <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Phone No</NavLink>
+                                <NavLink to="" className="list-sort text-body-secondary">Designation</NavLink>
                               </th>
                               <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Mobile No</NavLink>
+                                <NavLink to="" className="list-sort text-body-secondary">City</NavLink>
                               </th>
                               <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Department</NavLink>
+                                <NavLink to="" className="list-sort text-body-secondary" >Email</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >State</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Website</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Country</NavLink>
+                              </th>
+
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Phone</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Zipcode</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Leadvalue</NavLink>
                               </th>
                               <th colSpan={1} scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary" >Company</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Designation</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Source</NavLink>
                               </th>
                             </tr>
                           </thead>
@@ -311,46 +325,61 @@ const Lead = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to="/profiling/view" className="dropdown-item">View</NavLink>
-                                      <NavLink to="/profiling/edit" className="dropdown-item">Edit</NavLink>
+                                      <NavLink to={`/leads/view/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/leads/edit/${row.id}`} className="dropdown-item">Edit</NavLink>                                      
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                                                                e.preventDefault();
-                                                                                setSelectedRows([row.id]);
-                                                                                setShowConfirmModal(true);
-                                                                              }}>Delete
+                                        e.preventDefault();
+                                        setSelectedRows([row.id]);
+                                        setShowConfirmModal(true);
+                                      }}>Delete
                                       </NavLink>
 
                                     </div>
                                   </div>
                                 </td>
-                                <td>
+                                {/* <td>
                                   <div className="avatar avatar-xs align-middle me-2">
                                     <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
                                   </div>
                                   <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
+                                </td> */}
+                                <td>
+                                  <span className="tables-name">{row.name}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-email">{row.email}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-phone">{row.phone}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-mobile">{row.mobile}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-department">{row.department}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-company">{row.company}</span>
+                                  <span className="tables-address">{row.address}</span>
                                 </td>
                                 <td>
                                   <span className="tables-designation">{row.designation}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.source}</span>
+                                  <span className="tables-department">{row.city}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-company">{row.email}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-designation">{row.state}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.website}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.country}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.phone}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.zipcode}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.leadvalue}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.company}</span>
                                 </td>
                               </tr>
                             ))}
@@ -361,22 +390,22 @@ const Lead = () => {
 
                     {/* Delete Confirmation Modal */}
                     <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
-                    <Modal.Header closeButton>
-                      <Modal.Title>Confirm Deletion</Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
-                    <Modal.Footer>
-                      <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
+                      <Modal.Header closeButton>
+                        <Modal.Title>Confirm Deletion</Modal.Title>
+                      </Modal.Header>
+                      <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
+                      <Modal.Footer>
+                        <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+                        <Button
+                          variant="danger"
+                          onClick={() => {
 
-                          handleDelete(selectedRows[0]);
-                        }}
-                      >
-                        Delete
-                      </Button>
-                    </Modal.Footer>
+                            handleDelete(selectedRows[0]);
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      </Modal.Footer>
                     </Modal>
 
                     <div className="card-footer">
@@ -425,12 +454,12 @@ const Lead = () => {
             </div>
           </div>
 
-        
 
 
-        
 
-          
+
+
+
         </div>
       </div>
     </>
@@ -440,5 +469,5 @@ const Lead = () => {
 export default Lead;
 
 
-                        
-               
+
+

@@ -95,6 +95,7 @@ const EditLead = () => {
 
   return (
     <>
+
       {/* Add new lead Modal */}
       <div className="modal fade custom-width-modal" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="staticBackdropLabel" aria-hidden="true">
         <div className="modal-dialog">

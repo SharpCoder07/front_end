@@ -1,5 +1,5 @@
-import React,{useState,useEffect} from 'react'
-import axios from 'axios'; 
+import React from 'react'
+
 import { Routes, Route } from 'react-router-dom';
 import Dashboard from './components/Dashboard';
 import NoMatch from './pages/NoMatch';
@@ -23,33 +23,9 @@ import Currency from './pages/configurations/currency/Currency';
 import GeneralSettings from './pages/configurations/general settings/GeneralSettings';
 import ModuleSettings from './pages/configurations/module settings/ModuleSettings';
 
-const BASE_URL = 'baseurl/api'; 
+
 
 function App() {
-
-  const [moduleSettings, setModuleSettings] = useState(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const settingsResponse = await axios.get(BASE_URL);
-        setModuleSettings(settingsResponse.data);
-
-
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-
-  const isRouteDisabled = (routeName) => {
-    const route = moduleSettings?.data.value.find(item => item.name === routeName);
-    return route ? route.value : false;
-  };
-
 
 
 
@@ -58,62 +34,44 @@ function App() {
       <Route index path="/" name="Home" element={<Dashboard />} />
 
 
-      {/* Profiling */}
-      {!isRouteDisabled("Profiling") && (
-        <>
-          <Route path='profiling' element={<Profiling />} />
-          <Route path='profiling/create' element={<CreateProfiling />} />
-          <Route path='profiling/edit/:id' element={<EditProfiling />} />
-          <Route path='profiling/view/:id' element={<ViewProfile />} />
-        </>
-      )}
 
 
-      {/* Leads */}
-      {!isRouteDisabled("Leads") && (
-        <>
-          <Route path='leads' element={<Lead />} />
-          <Route path='leads/create' element={<CreateLead />} />
-          <Route path='leads/edit/:id' element={<EditLead />} />
-          <Route path='leads/view/:id' element={<ViewLead />} />
-        </>
-      )}
+      <Route path='profiling' element={<Profiling />} />
+      <Route path='profiling/create' element={<CreateProfiling />} />
+      <Route path='profiling/edit/:id' element={<EditProfiling />} />
+      <Route path='profiling/view/:id' element={<ViewProfile />} />
 
 
-      {/* Customers */}
-      {!isRouteDisabled("Customers") && (
-        <>
-          <Route path='customers' element={<Customer />} />
-          <Route path='customers/create' element={<CreateCustomer />} />
-          <Route path='customers/edit/:id' element={<EditCustomer />} />
-          <Route path='customers/view/:id' element={<ViewCustomer />} />
-        </>
-      )}
+
+      <Route path='leads' element={<Lead />} />
+      <Route path='leads/create' element={<CreateLead />} />
+      <Route path='leads/edit/:id' element={<EditLead />} />
+      <Route path='leads/view/:id' element={<ViewLead />} />
 
 
-      {/* Users */}
-      {!isRouteDisabled("Users") && (
-        <>
-          <Route path='users' element={<User />} />
-          <Route path='users/create' element={<User />} />
-          <Route path='users/edit/:id' element={<User />} />
-        </>
-      )}
 
-      {/* Sales */}
-      {!isRouteDisabled("Sales") && (
-        <>
-          <Route path='sales' element={<Sale />} />
-          <Route path='sales/create' element={<Sale />} />
-          <Route path='sales/edit/:id' element={<Sale />} />
-        </>
-      )}
 
-      {/* Configurations */}
-      {!isRouteDisabled("Localization") && <Route path='localization' element={<Localization />} />}
-      {!isRouteDisabled("Currency") && <Route path='currency' element={<Currency />} />}
-      {!isRouteDisabled("General Settings") && <Route path='general-settings' element={<GeneralSettings />} />}
-      {!isRouteDisabled("Module Settings") && <Route path='module-settings' element={<ModuleSettings />} />}
+      <Route path='customers' element={<Customer />} />
+      <Route path='customers/create' element={<CreateCustomer />} />
+      <Route path='customers/edit/:id' element={<EditCustomer />} />
+      <Route path='customers/view/:id' element={<ViewCustomer />} />
+
+
+
+      <Route path='users' element={<User />} />
+      <Route path='users/create' element={<User />} />
+      <Route path='users/edit/:id' element={<User />} />
+
+
+
+      <Route path='sales' element={<Sale />} />
+      <Route path='sales/create' element={<Sale />} />
+      <Route path='sales/edit/:id' element={<Sale />} />
+
+      <Route path='localization' element={<Localization />} />
+      <Route path='currency' element={<Currency />} />
+      <Route path='general-settings' element={<GeneralSettings />} />
+      <Route path='module-settings' element={<ModuleSettings />} />
 
       <Route path="*" element={<NoMatch />} />
     </Routes>

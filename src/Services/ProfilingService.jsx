@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'baseurl/api'; 
+const BASE_URL = 'http://127.0.0.1:3001/api/v1'; 
 
 const profilingService = {
   createProfiling: async (data) => {
@@ -20,7 +20,7 @@ const profilingService = {
   },
 
   getAllProfiling: async () => {
-    return await axios.get(`${BASE_URL}/profiling-table`); 
+    return await axios.post(`${BASE_URL}/profiling-table`); 
   }
 };
 

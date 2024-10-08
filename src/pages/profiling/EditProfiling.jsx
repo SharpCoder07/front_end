@@ -28,11 +28,11 @@ const EditProfiling = () => {
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
-    // Fetch the profile data when the component mounts
+    
     const fetchProfileData = async () => {
       try {
         const response = await profilingService.getProfiling(id);
-        setFormData(response.data);
+        setFormData(response.data.data);
       } catch (error) {
         console.error('Error fetching profile data', error);
         setErrorMessage('Failed to load profile data');
@@ -122,7 +122,7 @@ const EditProfiling = () => {
                           name="phone"
                           required
                           className="form-control"
-                          value={formData.phone}
+                          value={formData.phone_no}
                           onChange={handleChange}
                         />
                         {errors.phone && <div className="text-danger">{errors.phone}</div>}
@@ -137,7 +137,7 @@ const EditProfiling = () => {
                           name="mobile"
                           required
                           className="form-control"
-                          value={formData.mobile}
+                          value={formData.mobile_no}
                           onChange={handleChange}
                         />
                         {errors.mobile && <div className="text-danger">{errors.mobile}</div>}
@@ -258,20 +258,7 @@ const EditProfiling = () => {
                         {errors.source && <div className="text-danger">{errors.source}</div>}
                       </div>
                     </div>
-                    <div className="col-12">
-                      {/* Description */}
-                      <div className="form-group">
-                        <label className="form-label">Description</label>
-                        <textarea
-                          name="description"
-                          className="form-control"
-                          rows={3}
-                          value={formData.description}
-                          onChange={handleChange}
-                        />
-                        {errors.description && <div className="text-danger">{errors.description}</div>}
-                      </div>
-                    </div>
+                    
                   </div>
                   <button type="submit" className="btn btn-primary">
                     Save
