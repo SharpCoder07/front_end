@@ -323,7 +323,7 @@ const Profiling = () => {
                                   <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
                                 </td> */}
                                 <td>
-                                  <span className="tables-email">{row.name}</span>
+                               <NavLink to={`/profiling/view/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-email">{row.email}</span>

@@ -10,8 +10,8 @@ const EditProfiling = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    phone: '',
-    mobile: '',
+    phone_no: '',
+    mobile_no: '',
     address: '',
     city: '',
     state: '',
@@ -53,8 +53,29 @@ const EditProfiling = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const requestBody = {
+      data: {
+        name: formData.name,
+        email: formData.email,
+        phone_no : formData.phone_no,
+        mobile_no : formData.mobile_no,
+        address : formData.address,
+        city : formData.city,
+        state : formData.state,
+        country: formData.country,
+        company: formData.company,
+        department: formData.department,
+        designation: formData.designation,
+        source: formData.source,
+        description: formData.description,
+        
+      },
+    };
+
+
     try {
-      const response = await profilingService.updateProfiling(id, formData);
+      const response = await profilingService.updateProfiling(id, requestBody);
+      console.log(response)
 
       if (response.status === 200) {
         setSuccessMessage('Profiling data updated successfully');
@@ -119,13 +140,13 @@ const EditProfiling = () => {
                         <label className="mb-1">Phone no</label>
                         <input
                           type="text"
-                          name="phone"
+                          name="phone_no"
                           required
                           className="form-control"
                           value={formData.phone_no}
                           onChange={handleChange}
                         />
-                        {errors.phone && <div className="text-danger">{errors.phone}</div>}
+                        {errors.phone_no && <div className="text-danger">{errors.phone_no}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -134,13 +155,13 @@ const EditProfiling = () => {
                         <label className="mb-1">Mobile No</label>
                         <input
                           type="text"
-                          name="mobile"
+                          name="mobile_no"
                           required
                           className="form-control"
                           value={formData.mobile_no}
                           onChange={handleChange}
                         />
-                        {errors.mobile && <div className="text-danger">{errors.mobile}</div>}
+                        {errors.mobile_no && <div className="text-danger">{errors.mobile_no}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

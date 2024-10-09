@@ -31,7 +31,7 @@ function ViewLead() {
         if (id) {
             fetchLead();
         }
-    }, [id]); // Re-fetch when ID changes
+    }, [id]); 
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
@@ -51,7 +51,8 @@ function ViewLead() {
                             button_label1="Edit" 
                             button_label2="Assign" 
                             button_label3="Re-assign" 
-                            link_to1={`/leads/edit/${id}`} 
+                            link_to1={`/leads/edit/${id}`}
+                             
                             buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
                             buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
                             buttonAttributes3={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#reassignModal' }} 
@@ -82,15 +83,10 @@ function ViewLead() {
                                                 <div className="col-12">
                                                     <div className="form-group">
                                                         <label className="form-label">Landline:</label>
-                                                        &nbsp;<label>{lead.phone_no}</label>
+                                                        &nbsp;<label>{lead.phone}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Mobile:</label>
-                                                        &nbsp;<label>{lead.mobile_no}</label>
-                                                    </div>
-                                                </div>
+                                                
                                                 <div className="col-12">
                                                     <div className="form-group">
                                                         <label className="form-label">Address:</label>

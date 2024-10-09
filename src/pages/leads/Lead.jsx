@@ -346,7 +346,7 @@ const Lead = () => {
                                   <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
                                 </td> */}
                                 <td>
-                                  <span className="tables-name">{row.name}</span>
+                                <NavLink to={`/leads/view/${row.id}`}><span className="tables-name">{row.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-address">{row.address}</span>
@@ -376,7 +376,7 @@ const Lead = () => {
                                   <span className="tables-source">{row.zipcode}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.leadvalue}</span>
+                                  <span className="tables-source">{row.value}</span>
                                 </td>
                                 <td>
                                   <span className="tables-source">{row.company}</span>
