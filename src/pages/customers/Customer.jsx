@@ -20,23 +20,23 @@ const Customer = () => {
   const [rows, setRows] = useState([]); 
   const [loading, setLoading] = useState(true); 
 
-  // Fetch data from API
+ 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true); // Set loading to true before fetching data
+        setLoading(true); 
         const response = await customersService.getAllCustomers(); 
-        setRows(response.data); // Set fetched data to state
+        setRows(response.data.data.company); 
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
-        setLoading(false); // Set loading to false after fetching data
+        setLoading(false); 
       }
     };
 
     fetchData();
-  }, []); // Empty dependency array means this effect runs once when the component mounts
-
+  }, []); 
+  
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
       const matchesSearchTerm = row.company.toLowerCase().includes(searchTerm.toLowerCase());
@@ -103,13 +103,12 @@ const Customer = () => {
     }
   };
   
-
-
-
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
+
+  
       <AppSidebar />
       <div className="main-content">
         <AppHeader />
@@ -222,7 +221,7 @@ const Customer = () => {
                       </div>
                     </div>
                     <div className="table-responsive">
-                      {loading ? ( // Show loading indicator while data is being fetched
+                      {loading ? ( 
                         <div className="text-center">Loading...</div>
                       ) : (
                         <table className="table table-sm table-hover table-nowrap card-table">
@@ -266,6 +265,7 @@ const Customer = () => {
                               <th colSpan={1} scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary" >Zipcode</NavLink>
                               </th>
+
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -323,7 +323,7 @@ const Customer = () => {
                                   <span className="tables-website">{row.website}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-groups">{row.groups}</span>
+                                  <span className="tables-groups">{row.group}</span>
                                 </td>
                                 <td>
                                   <span className="tables-currency">{row.currency}</span>

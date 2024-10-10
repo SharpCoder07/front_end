@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://127.0.0.1:3001/api/v1'; 
+const BASE_URL = process.env.REACT_APP_API_URL;
 
 const customersService = {
   createCustomers: async (data) => {
@@ -20,7 +20,7 @@ const customersService = {
   },
 
   getAllCustomers: async () => {
-    return await axios.get(`${BASE_URL}/company-table`); 
+    return await axios.post(`${BASE_URL}/company-table`); 
   },
 
   createBillingAddress: async (data) => {
