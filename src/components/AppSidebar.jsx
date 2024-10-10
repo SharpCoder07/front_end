@@ -81,7 +81,7 @@ export default function Dashboard() {
                       <a
                         className="nav-link"
                         href="#"
-                        onClick={() => toggleCollapse(item.label)}
+                        onClick={() => toggleCollapse(item.label)  }
                         role="button"
                         aria-expanded={collapsed[item.label] ? "true" : "false"}
                       >

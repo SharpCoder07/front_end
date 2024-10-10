@@ -16,10 +16,11 @@ const CreateLead = () => {
           email: '',
           state: '',
           website: '',
+          department: '',
           country: '',
           phone: '',
           zipcode: '',
-          leadvalue: '',
+          value: '',
           company: ''
   });
 
@@ -38,10 +39,35 @@ const CreateLead = () => {
       return;
     }
 
-    console.log('Submitting lead data:', leadData);
+
+    const requestBody = {
+      data: {
+        status: leadData.status,
+        source: leadData.source,
+        assigned: leadData.assigned,
+        name: leadData.name,
+        address: leadData.address,
+        designation: leadData.designation,
+        city: leadData.city,
+        email: leadData.email,
+        state: leadData.state,
+        website: leadData.website,
+        website: leadData.department,
+        country: leadData.country,
+        phone: leadData.phone,
+        zipcode: leadData.zipcode,
+        value: leadData.value,
+        company: leadData.company,
+        
+      },
+    };
+    
+    
+
+    console.log('Submitting lead data:', requestBody);
   
     try {
-      const response = await leadsService.createLeads(leadData);
+      const response = await leadsService.createLeads(requestBody);
       console.log('API response:', response);
   
       if (response.data.status) {
@@ -58,10 +84,11 @@ const CreateLead = () => {
           email: '',
           state: '',
           website: '',
+          department: '',
           country: '',
           phone: '',
           zipcode: '',
-          leadvalue: '',
+          value: '',
           company: ''
         });
       } else {
@@ -122,25 +149,30 @@ const handleFileUpload = async () => {
             <div className="modal-body">
 
               <form className="row g-3">
+              <div className="col-md-4">
+              <label className="form-label">Status</label>
+              <select id="inputStatus" className="form-select" value={leadData.status} onChange={handleInputChange}>
+                <option value="select">Select</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+                <option value="converted">Converted</option>
+                <option value="lost">Lost</option>
+              </select>
+              </div>
+
                 <div className="col-md-4">
-                  <label className="form-label">Status</label>
-                  <select id="inputStatus" className="form-select" value={leadData.status} onChange={handleInputChange}>
-                    <option value="Select">Select</option>
-                    <option value="">...</option>
-                  </select>
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label">Source</label>
-                  <select id="inputSource" className="form-select" value={leadData.source} onChange={handleInputChange}>
-                    <option value="Select">Select</option>
-                    <option value="">...</option>
-                  </select>
+                  
+                  <label  className="form-label">Source</label>
+                  <input type="text" className="form-control" id="inputSource" value={leadData.source} onChange={handleInputChange} />
+                
                 </div>
                 <div className="col-md-4">
                   <label className="form-label">Assigned</label>
                   <select id="inputAssigned" className="form-select" value={leadData.assigned} onChange={handleInputChange}>
-                    <option value="Select">Select</option>
-                    <option value="">...</option>
+                    <option value="select">Select</option>
+                    <option value="ajeet">Ajeet</option>
+                    <option value="sumit">Sumit</option>
+
                   </select>
                 </div>
                 <div className="col-md-6">
@@ -175,6 +207,10 @@ const handleFileUpload = async () => {
                   <input type="text" className="form-control" id="inputWebsite" value={leadData.website} onChange={handleInputChange} />
                 </div>
                 <div className="col-md-6">
+                  <label className="form-label">Department</label>
+                  <input type="text" className="form-control" id="inputDepartment" value={leadData.department} onChange={handleInputChange} />
+                </div>
+                <div className="col-md-6">
                   <label className="form-label">Country</label>
                   <input type="text" className="form-control" id="inputCountry" value={leadData.country} onChange={handleInputChange}/>
                 </div>
@@ -190,7 +226,7 @@ const handleFileUpload = async () => {
 
                 <div className="col-12">
                   <label className="form-label">Lead Value</label>
-                  <input type="text" className="form-control" id="inputLeadvalue" value={leadData.leadvalue} onChange={handleInputChange}/>
+                  <input type="text" className="form-control" id="inputvalue" value={leadData.value} onChange={handleInputChange}/>
                 </div>
                 <div className="col-12">
                   <label className="form-label">Company</label>

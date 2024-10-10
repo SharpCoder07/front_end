@@ -64,8 +64,32 @@ const CreateCustomer = () => {
     setErrors({});
     setIsCustomerCreated(false); 
 
+
+    const requestBody = {
+      data: {
+        company: formData.companyName,
+        vatNumber: formData.vatNumber,
+        phone: formData.phone,
+        website: formData.website,
+        group: formData.group,
+        currency: formData.currency,
+        address: formData.address, 
+        zipCode: formData.zipCode, 
+        city: formData.city, 
+        state: formData.state, 
+        country: formData.country, 
+        
+      },
+    };
+
+
+   
+
+    console.log('Submitting lead data:', requestBody);
+
+
     try {
-      const response = await customersService.createCustomers(formData);
+      const response = await customersService.createCustomers(requestBody);
 
       if (response.status === 201) {
         const customer = response.data;

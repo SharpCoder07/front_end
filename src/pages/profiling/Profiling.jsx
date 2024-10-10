@@ -7,8 +7,8 @@ import { Modal, Button } from 'react-bootstrap';
 import profilingService from '../../Services/ProfilingService';
 
 
-
 const Profiling = () => {
+
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
@@ -18,24 +18,31 @@ const Profiling = () => {
   });
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [rows, setRows] = useState([]); 
-  const [loading, setLoading] = useState(true); 
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true); // Set loading to true before fetching data
-        const response = await profilingService.getAllProfiling(); 
-        setRows(response.data); // Set fetched data to state
+        setLoading(true);
+        const response = await profilingService.getAllProfiling();
+        console.log(response);
+        if (response.status && Array.isArray(response.data.data.data)) {
+          setRows(response.data.data.data); // Access the correct nested array
+        } else {
+          console.error('Fetched data is not an array:', response.data);
+          setRows([]); // Reset to an empty array or handle the error as needed
+        }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
-        setLoading(false); // Set loading to false after fetching data
+        setLoading(false);
       }
     };
 
     fetchData();
   }, []); // Empty dependency array means this effect runs once when the component mounts
+
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -102,7 +109,7 @@ const Profiling = () => {
       console.error('Error deleting record:', error);
     }
   };
-  
+
 
 
 
@@ -117,7 +124,7 @@ const Profiling = () => {
           <div className="row justify-content-center">
             <div className="col-12 ">
               <PageHeader title="Profiling" button_label="Create Profiling" link_to="create" className="btn btn-primary" />
-              
+
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -240,7 +247,7 @@ const Profiling = () => {
                                 </div>
                               </th>
                               <th colSpan={1} scope="col">
-                              
+
                               </th>
                               <th scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary" >Name</NavLink>
@@ -295,25 +302,28 @@ const Profiling = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to="/profiling/view" className="dropdown-item">View</NavLink>
-                                      <NavLink to="/profiling/edit" className="dropdown-item">Edit</NavLink>
+                                      <NavLink to={`/profiling/view/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/profiling/edit/${row.id}`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                                                                e.preventDefault();
-                                                                                setSelectedRows([row.id]);
-                                                                                setShowConfirmModal(true);
-                                                                              }}>Delete
+                                        e.preventDefault();
+                                        setSelectedRows([row.id]);
+                                        setShowConfirmModal(true);
+                                      }}>Delete
                                       </NavLink>
 
                                     </div>
                                   </div>
                                 </td>
-                                <td>
+                                {/* <td>
                                   <div className="avatar avatar-xs align-middle me-2">
                                     <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
                                   </div>
                                   <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
+                                </td> */}
+                                <td>
+                               <NavLink to={`/profiling/view/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-email">{row.email}</span>
@@ -322,7 +332,7 @@ const Profiling = () => {
                                   <span className="tables-phone">{row.phone_no}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-mobile">{row.mobile}</span>
+                                  <span className="tables-mobile">{row.mobile_no}</span>
                                 </td>
                                 <td>
                                   <span className="tables-department">{row.department}</span>
@@ -345,22 +355,22 @@ const Profiling = () => {
 
                     {/* Delete Confirmation Modal */}
                     <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
-                    <Modal.Header closeButton>
-                      <Modal.Title>Confirm Deletion</Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
-                    <Modal.Footer>
-                      <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
+                      <Modal.Header closeButton>
+                        <Modal.Title>Confirm Deletion</Modal.Title>
+                      </Modal.Header>
+                      <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
+                      <Modal.Footer>
+                        <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+                        <Button
+                          variant="danger"
+                          onClick={() => {
 
-                          handleDelete(selectedRows[0]);
-                        }}
-                      >
-                        Delete
-                      </Button>
-                    </Modal.Footer>
+                            handleDelete(selectedRows[0]);
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      </Modal.Footer>
                     </Modal>
 
 

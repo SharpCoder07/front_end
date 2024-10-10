@@ -14,11 +14,11 @@ const ModuleSettings = () => {
   useEffect(() => {
     const fetchModules = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/NavData.json'); 
-        // const response = await configurationService.getAllConfiguration(); 
+        // const response = await axios.get('http://localhost:3000/NavData.json'); 
+        const response = await configurationService.getAllModules(); 
 
         const jsonData = response.data; 
-        setModules(jsonData.data.modules);
+        setModules(jsonData.data);
 
         const initialFormData = {};
         jsonData.data.modules.forEach(module => {

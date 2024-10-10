@@ -8,8 +8,8 @@ const CreateProfiling = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    phone: '',
-    mobile: '',
+    phone_no: '',
+    mobile_no: '',
     address: '',
     city: '',
     state: '',
@@ -18,7 +18,6 @@ const CreateProfiling = () => {
     department: '',
     designation: '',
     source: '',
-    description: ''
   });
 
   const [errors, setErrors] = useState({});
@@ -35,14 +34,16 @@ const CreateProfiling = () => {
     setErrors({});
 
     try {
-      const response = await profilingService.createProfiling(formData);
+      const response = await profilingService.createProfiling({ data: formData });
+      console.log('API Response:', response); 
+
       if (response.status === 201) {
         alert('Profiling data stored successfully');
         setFormData({
           name: '',
           email: '',
-          phone: '',
-          mobile: '',
+          phone_no: '',
+          mobile_no: '',
           address: '',
           city: '',
           state: '',
@@ -51,15 +52,19 @@ const CreateProfiling = () => {
           department: '',
           designation: '',
           source: '',
-          description: ''
         });
       }
     } catch (error) {
       if (error.response) {
         if (error.response.status === 422) {
-          setErrors(error.response.data.errors || {});
+          const errorFields = error.response.data.errors || [];
+          const formattedErrors = {};
+          errorFields.forEach(({ field, error }) => {
+            formattedErrors[field] = Object.values(error).join(' ');
+          });
+          setErrors(formattedErrors);
         } else if (error.response.status === 500) {
-          alert('Internal Server Error');
+          alert('Internal Server Error: Something went wrong');
         } else {
           alert(`Unexpected Error: ${error.response.status}`);
         }
@@ -117,13 +122,13 @@ const CreateProfiling = () => {
                         <label className="mb-1 form-label">Phone no</label>
                         <input
                           type="tel"
-                          name="phone"
-                          value={formData.phone}
+                          name="phone_no"
+                          value={formData.phone_no}
                           onChange={handleChange}
                           required
                           className="form-control"
                         />
-                        {errors.phone && <div className="text-danger">{errors.phone}</div>}
+                        {errors.phone_no && <div className="text-danger">{errors.phone_no}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -131,13 +136,13 @@ const CreateProfiling = () => {
                         <label className="mb-1 form-label">Mobile No</label>
                         <input
                           type="tel"
-                          name="mobile"
-                          value={formData.mobile}
+                          name="mobile_no"
+                          value={formData.mobile_no}
                           onChange={handleChange}
                           required
                           className="form-control"
                         />
-                        {errors.mobile && <div className="text-danger">{errors.mobile}</div>}
+                        {errors.mobile_no && <div className="text-danger">{errors.mobile_no}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -245,19 +250,6 @@ const CreateProfiling = () => {
                           className="form-control"
                         />
                         {errors.source && <div className="text-danger">{errors.source}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12">
-                      <div className="form-group">
-                        <label className="form-label">Description</label>
-                        <textarea
-                          name="description"
-                          value={formData.description}
-                          onChange={handleChange}
-                          className="form-control"
-                          rows={3}
-                        />
-                        {errors.description && <div className="text-danger">{errors.description}</div>}
                       </div>
                     </div>
                   </div>
