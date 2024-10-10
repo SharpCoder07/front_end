@@ -30,7 +30,7 @@ function ViewProfile() {
         if (id) {
             fetchProfile();
         }
-    }, [id]); // Re-fetch when ID changes
+    }, [id]); 
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;

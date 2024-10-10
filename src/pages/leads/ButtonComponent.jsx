@@ -8,9 +8,9 @@ const ButtonComponent = ({ onOpenModal }) => {
       <div className="card mt-5">
         <div className="card-header">
 
-          <button onClick={onOpenModal} type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> + New Lead</button>
+          <button onClick={onOpenModal} type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> + New Lead</button>
 
-          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Import Leads</button>
+          <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Import Leads</button>
 
 
         </div>

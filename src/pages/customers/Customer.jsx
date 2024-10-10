@@ -295,8 +295,8 @@ const Customer = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to="/customer/view/:id" className="dropdown-item">View</NavLink>
-                                      <NavLink to="/customer/edit" className="dropdown-item">Edit</NavLink>
+                                      <NavLink to={`/customer/view/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/customer/edit/${row.id}`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
@@ -310,10 +310,8 @@ const Customer = () => {
                                   </div>
                                 </td>
                                 <td>
-                                  <div className="avatar avatar-xs align-middle me-2">
-                                    <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
-                                  </div>
-                                  <NavLink className="tables-company text-reset" to="">{row.company}</NavLink>
+                                 
+                                <NavLink to={`/customer/view/${row.id}`}> <span className="tables-company text-reset" to="">{row.company}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-vatNumber">{row.vatNumber}</span>

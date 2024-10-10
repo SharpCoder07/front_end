@@ -1,26 +1,26 @@
 import axios from 'axios';
 
-const BASE_URL = 'baseurl/api'; 
+const BASE_URL = 'http://127.0.0.1:3001/api/v1'; 
 
 const customersService = {
   createCustomers: async (data) => {
-    return await axios.post(`${BASE_URL}/customers`, data);
+    return await axios.post(`${BASE_URL}/company`, data);
   },
   
   updateCustomers: async (id, data) => {
-    return await axios.put(`${BASE_URL}/customers/${id}`, data);
+    return await axios.put(`${BASE_URL}/company/${id}`, data);
   },
   
   deleteCustomers: async (id) => {
-    return await axios.delete(`${BASE_URL}/customers/${id}`);
+    return await axios.delete(`${BASE_URL}/company/${id}`);
   },
   
   getCustomers: async (id) => {
-    return await axios.get(`${BASE_URL}/customers/${id}`);
+    return await axios.get(`${BASE_URL}/company/${id}`);
   },
 
   getAllCustomers: async () => {
-    return await axios.get(`${BASE_URL}/customers-table`); 
+    return await axios.get(`${BASE_URL}/company-table`); 
   },
 
   createBillingAddress: async (data) => {
