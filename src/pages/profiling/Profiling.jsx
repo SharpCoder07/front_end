@@ -28,10 +28,10 @@ const Profiling = () => {
         const response = await profilingService.getAllProfiling();
         console.log(response);
         if (response.status && Array.isArray(response.data.data.data)) {
-          setRows(response.data.data.data); // Access the correct nested array
+          setRows(response.data.data.data); 
         } else {
           console.error('Fetched data is not an array:', response.data);
-          setRows([]); // Reset to an empty array or handle the error as needed
+          setRows([]); 
         }
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -41,7 +41,7 @@ const Profiling = () => {
     };
 
     fetchData();
-  }, []); // Empty dependency array means this effect runs once when the component mounts
+  }, []); 
 
 
   const filteredRows = useMemo(() => {
