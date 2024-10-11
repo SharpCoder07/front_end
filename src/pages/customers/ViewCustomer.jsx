@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import Sidebar from '../../components/AppSidebar';
 import Header from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import customersService from "../../Services/CustomersService"
+import customersService from "../../services/CustomersService"
 
 function ViewCustomer() {
     const { id } = useParams(); 

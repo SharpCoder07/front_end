@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
-import customersService from "../../Services/CustomersService"
+import customersService from "../../services/CustomersService"
 
 
 const Customer = () => {

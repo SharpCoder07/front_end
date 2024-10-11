@@ -3,7 +3,7 @@ import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import RequestHandler from '../RequestHandler';
-import configurationService from '../../../Services/ConfigurationsServices';
+import configurationService from '../../../services/ConfigurationsServices';
 
 const ModuleSettings = () => {
   const [formData, setFormData] = useState({});
