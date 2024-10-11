@@ -26,15 +26,13 @@ const Profiling = () => {
       try {
         setLoading(true);
         const response = await profilingService.getAllProfiling();
-        console.log(response);
-        if (response.status && Array.isArray(response.data.data.data)) {
+        if (response.status === 200 && response.data.success) {
           setRows(response.data.data.data); 
         } else {
-          console.error('Fetched data is not an array:', response.data);
-          setRows([]); 
+          console.error('Error in response data:', response.data);
         }
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error in fetching data:', error);
       } finally {
         setLoading(false);
       }
