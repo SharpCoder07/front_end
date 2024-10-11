@@ -25,7 +25,7 @@ const iconMap = {
   IoSettingsOutline: IoSettingsOutline,
   VscFileSubmodule: VscFileSubmodule,
 };
-const BASE_URL = process.env.REACT_APP_BASE_URL;
+
 export default function Dashboard() {
   const [collapsed, setCollapsed] = useState({});
   const [navItems, setNavItems] = useState([]);
@@ -40,6 +40,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchNavItems = async () => {
       try {
+        console.log(navigaion);
         setNavItems(navigaion);
       } catch (error) {
         console.error("Error fetching navigation items:", error);
@@ -77,16 +78,15 @@ export default function Dashboard() {
                 <li className="nav-item" key={index}>
                   {item.subItems ? (
                     <>
-                      <a
+                      <button
                         className="nav-link"
-                        href={BASE_URL}
+                        href="#"
                         onClick={() => toggleCollapse(item.label)  }
-                        role="button"
                         aria-expanded={collapsed[item.label] ? "true" : "false"}
                       >
                         {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
                         <FaAngleDown style={{ marginLeft: '20px', fontSize: '20px' }} />
-                      </a>
+                      </button>
                       <div className={`collapse ${collapsed[item.label] ? "show" : ""}`} id={`sidebar${item.label}`}>
                         <ul className="nav nav-sm flex-column">
                           {item.subItems.map((subItem, subIndex) => (

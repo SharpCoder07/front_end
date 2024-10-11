@@ -3,8 +3,12 @@ import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import profilingService from '../../services/ProfilingService';
+import { useNavigate } from 'react-router-dom';
+
 
 const CreateProfiling = () => {
+
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -53,6 +57,8 @@ const CreateProfiling = () => {
           designation: '',
           source: '',
         });
+
+        navigate('/profiling');
       }
     } catch (error) {
       if (error.response) {
