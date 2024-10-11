@@ -6,7 +6,7 @@ import { Modal, Button } from 'react-bootstrap';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
 import ImportLeads from './ImportLeads';
-import leadsService from '../../Services/LeadsService';
+import leadsService from '../../services/LeadsService';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');

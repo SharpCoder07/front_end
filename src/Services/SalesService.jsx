@@ -20,7 +20,7 @@ const salesService = {
   },
 
   getAllSales: async () => {
-    return await axios.get(`${BASE_URL}/sales-table`); 
+    return await axios.get(`${BASE_URL}/sales`); 
   }
 };
 

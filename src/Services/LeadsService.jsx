@@ -20,7 +20,7 @@ const leadsService = {
   },
 
   getAllLeads: async () => {
-    return await axios.post(`${BASE_URL}/lead-table`); 
+    return await axios.get(`${BASE_URL}/lead`); 
   },
 
   uploadFile: async (formData) => {

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import leadsService from '../../Services/LeadsService';
+import leadsService from '../../services/LeadsService';
 
 const CreateLead = () => {
 

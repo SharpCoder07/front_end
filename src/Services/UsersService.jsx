@@ -20,7 +20,7 @@ const usersService = {
   },
 
   getAllUsers: async () => {
-    return await axios.get(`${BASE_URL}/users-table`); 
+    return await axios.get(`${BASE_URL}/users`); 
   }
 };
 

@@ -46,7 +46,7 @@ const profilingService = {
 
   getAllProfiling: async () => {
     try{
-      return await axios.post(`${BASE_URL}profiling-table`, axiosConfig); 
+      return await axios.get(`${BASE_URL}profiling`, axiosConfig); 
     }catch(error){
       console.log("Error in getting profilings.", [error]);
       throw new Error(error.message);
