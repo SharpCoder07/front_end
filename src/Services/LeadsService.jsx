@@ -23,8 +23,8 @@ const leadsService = {
     return await axios.post(`${BASE_URL}/lead-table`); 
   },
 
-  uploadFile: async (fileData) => {
-    return await axios.post(`${BASE_URL}/profiling/upload`, fileData, {
+  uploadFile: async (formData) => {
+    return await axios.post(`${BASE_URL}/lead/upload`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },

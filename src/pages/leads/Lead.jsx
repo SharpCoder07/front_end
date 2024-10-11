@@ -5,6 +5,7 @@ import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
+import ImportLeads from './ImportLeads';
 import leadsService from '../../Services/LeadsService';
 
 const Lead = () => {
@@ -21,11 +22,14 @@ const Lead = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCreateLeadModalOpen, setCreateLeadModalOpen] = useState(false);
+  const [isImportLeadsModalOpen, setImportLeadsModalOpen] = useState(false);
 
-  const openModal = () => setIsModalOpen(true);
-  const closeModal = () => setIsModalOpen(false);
+  const openCreateLeadModal = () => setCreateLeadModalOpen(true);
+  const closeCreateLeadModal = () => setCreateLeadModalOpen(false);
 
+  const openImportLeadsModal = () => setImportLeadsModalOpen(true);
+  const closeImportLeadsModal = () => setImportLeadsModalOpen(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -42,7 +46,7 @@ const Lead = () => {
     };
 
     fetchData();
-  }, []); // Empty dependency array means this effect runs once when the component mounts
+  }, []); 
 
 
 
@@ -125,10 +129,20 @@ const Lead = () => {
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
-          <div>
-            <ButtonComponent onOpenModal={openModal} />
-            {isModalOpen && <CreateLead onClose={closeModal} />}
-          </div>
+        <div>
+      <ButtonComponent
+        onOpenCreateLeadModal={openCreateLeadModal}
+        onOpenImportLeadsModal={openImportLeadsModal}
+      />
+
+      {isCreateLeadModalOpen && (
+        <CreateLead onClose={closeCreateLeadModal} />
+      )}
+
+      {isImportLeadsModalOpen && (
+        <ImportLeads onClose={closeImportLeadsModal} />
+      )}
+    </div>
 
 
           <div className="row justify-content-center">

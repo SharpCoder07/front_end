@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom'; 
+import { useParams } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -7,20 +7,20 @@ import customersService from "../../Services/CustomersService"
 
 
 const EditCustomer = () => {
-  const { id } = useParams(); 
+  const { id } = useParams();
   const [formData, setFormData] = useState({
     company: '',
     vatNumber: '',
     phone: '',
     website: '',
-    group: '',
+    groups: '',
     currency: '',
     address: '',
     zipCode: '',
     city: '',
     state: '',
     country: '',
-    
+
   });
 
   const [errors, setErrors] = useState({});
@@ -30,8 +30,8 @@ const EditCustomer = () => {
   useEffect(() => {
     const fetchCustomerData = async () => {
       try {
-        const response = await customersService.getCustomers(id); 
-        setFormData(response.data);
+        const response = await customersService.getCustomers(id);
+        setFormData(response.data.data);
       } catch (error) {
         console.error('Error fetching customer data', error);
         setErrorMessage('Failed to load customer data');
@@ -52,8 +52,27 @@ const EditCustomer = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+
+    const requestBody = {
+      data: {
+        company: formData.companyName,
+        vatNumber: formData.vatNumber,
+        phone: formData.phone,
+        website: formData.website,
+        groups: formData.groups,
+        currency: formData.currency,
+        address: formData.address,
+        zipCode: formData.zipCode,
+        city: formData.city,
+        state: formData.state,
+        country: formData.country,
+
+      },
+    };
+
+
     try {
-      const response = await customersService.updateCustomers(id, formData); 
+      const response = await customersService.updateCustomers(id, requestBody);
 
       if (response.status === 200) {
         setSuccessMessage('Customer data updated successfully');
@@ -150,10 +169,10 @@ const EditCustomer = () => {
                           name="group"
                           className="form-control"
                           rows={1}
-                          value={formData.group}
+                          value={formData.groups}
                           onChange={handleChange}
                         />
-                        {errors.group && <div className="text-danger">{errors.group}</div>}
+                        {errors.groups && <div className="text-danger">{errors.groups}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -243,7 +262,7 @@ const EditCustomer = () => {
                         {errors.country && <div className="text-danger">{errors.country}</div>}
                       </div>
                     </div>
-                    
+
                   </div>
                   <button type="submit" className="btn btn-primary">
                     Save

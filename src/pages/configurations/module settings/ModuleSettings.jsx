@@ -13,7 +13,7 @@ const ModuleSettings = () => {
   useEffect(() => {
     const fetchModules = async () => {
       try {
-        // const response = await axios.get('http://localhost:3000/NavData.json'); 
+        // const response = await axios.get('http://localhost:3000/ModuleData.json'); 
         const response = await configurationService.getAllModules(); 
 
         const jsonData = response.data; 

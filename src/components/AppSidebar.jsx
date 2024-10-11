@@ -40,7 +40,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchNavItems = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/PostData.json');
+        const response = await axios.get('http://localhost:3000/NavigationData.json');
         setNavItems(response.data);
       } catch (error) {
         console.error("Error fetching navigation items:", error);
