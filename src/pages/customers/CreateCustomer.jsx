@@ -71,7 +71,7 @@ const CreateCustomer = () => {
         vatNumber: formData.vatNumber,
         phone: formData.phone,
         website: formData.website,
-        group: formData.group,
+        groups: formData.groups,
         currency: formData.currency,
         address: formData.address, 
         zipCode: formData.zipCode, 
@@ -81,12 +81,6 @@ const CreateCustomer = () => {
         
       },
     };
-
-
-   
-
-    console.log('Submitting lead data:', requestBody);
-
 
     try {
       const response = await customersService.createCustomers(requestBody);
@@ -295,13 +289,13 @@ const CreateCustomer = () => {
                           <div className="form-group">
                             <label className="form-label">Group</label>
                             <textarea
-                              name="group"
-                              value={formData.group}
+                              name="groups"
+                              value={formData.groups}
                               onChange={handleChange}
                               className="form-control"
                               rows={1}
                             />
-                            {errors.group && <div className="text-danger">{errors.group}</div>}
+                            {errors.groups && <div className="text-danger">{errors.groups}</div>}
                           </div>
                         </div>
                         <div className="col-12 col-md-6 mb-4">

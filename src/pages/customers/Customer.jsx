@@ -14,12 +14,13 @@ const Customer = () => {
   const [filters, setFilters] = useState({
     groups: '*',
     company: '*',
+    vatNumber: '*',
   });
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]); 
   const [loading, setLoading] = useState(true); 
-
+   
  
   useEffect(() => {
     const fetchData = async () => {
@@ -286,7 +287,7 @@ const Customer = () => {
                                   <div className="dropdown profiling-dropdown">
                                     <NavLink
                                       className="dropdown-ellipses dropdown-toggle"
-                                      to="/customer/view/:id"
+                                      to={`/customers/view/${row.id}`}
                                       role="button"
                                       data-bs-toggle="dropdown"
                                       aria-haspopup="true"
@@ -295,8 +296,8 @@ const Customer = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/customer/view/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/customer/edit/${row.id}`} className="dropdown-item">Edit</NavLink>
+                                      <NavLink to={`/customers/view/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/customers/edit/${row.id}`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
@@ -311,7 +312,7 @@ const Customer = () => {
                                 </td>
                                 <td>
                                  
-                                <NavLink to={`/customer/view/${row.id}`}> <span className="tables-company text-reset" to="">{row.company}</span></NavLink>
+                                <NavLink to={`/customers/view/${row.id}`}> <span className="tables-company text-reset" to="">{row.company}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-vatNumber">{row.vatNumber}</span>
@@ -323,7 +324,7 @@ const Customer = () => {
                                   <span className="tables-website">{row.website}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-groups">{row.group}</span>
+                                  <span className="tables-groups">{row.groups}</span>
                                 </td>
                                 <td>
                                   <span className="tables-currency">{row.currency}</span>

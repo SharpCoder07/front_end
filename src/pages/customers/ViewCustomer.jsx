@@ -48,7 +48,7 @@ function ViewCustomer() {
                             button_label1="Edit" 
                             button_label2="Assign" 
                             button_label3="Re-assign" 
-                            link_to1={`/customer/edit/${id}`} 
+                            link_to1={`/customers/edit/${id}`} 
                             buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
                             buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
                             buttonAttributes3={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#reassignModal' }} 

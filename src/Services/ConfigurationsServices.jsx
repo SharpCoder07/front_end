@@ -21,7 +21,7 @@ const configurationService = {
   
 
   getAllConfiguration: async () => {
-    return await axios.post(`${BASE_URL}/configurations-table`); 
+    return await axios.get(`${BASE_URL}/configurations`); 
   },
 
   getAllModules: async () => {
