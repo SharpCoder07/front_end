@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import leadsService from '../../Services/LeadsService';
+import leadsService from '../../services/LeadsService';
 
 const EditLead = () => {
     const { id: leadId } = useParams();

@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import profilingService from '../../Services/ProfilingService';
+import profilingService from '../../services/ProfilingService';
 
 const EditProfiling = () => {
   const { id } = useParams(); 

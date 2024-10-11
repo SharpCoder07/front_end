@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import profilingService from '../../Services/ProfilingService';
+import profilingService from '../../services/ProfilingService';
 
 const CreateProfiling = () => {
   const [formData, setFormData] = useState({

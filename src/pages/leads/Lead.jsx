@@ -5,7 +5,7 @@ import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
-import leadsService from '../../Services/LeadsService';
+import leadsService from '../../services/LeadsService';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');

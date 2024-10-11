@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import customersService from "../../Services/CustomersService"
+import customersService from "../../services/CustomersService"
 
 
 const EditCustomer = () => {

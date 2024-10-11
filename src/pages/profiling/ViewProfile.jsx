@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import Sidebar from '../../components/AppSidebar';
 import Header from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import profilingService from '../../Services/ProfilingService';
+import profilingService from '../../services/ProfilingService';
 
 function ViewProfile() {
     const { id } = useParams(); 

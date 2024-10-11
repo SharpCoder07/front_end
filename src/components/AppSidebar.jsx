@@ -8,7 +8,7 @@ import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
 import { VscFileSubmodule } from "react-icons/vsc";
-import axios from 'axios';
+import { navigaion } from '../navigation';
 
 
 const iconMap = {
@@ -25,7 +25,7 @@ const iconMap = {
   IoSettingsOutline: IoSettingsOutline,
   VscFileSubmodule: VscFileSubmodule,
 };
-
+const BASE_URL = process.env.REACT_APP_BASE_URL;
 export default function Dashboard() {
   const [collapsed, setCollapsed] = useState({});
   const [navItems, setNavItems] = useState([]);
@@ -40,8 +40,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchNavItems = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/PostData.json');
-        setNavItems(response.data);
+        setNavItems(navigaion);
       } catch (error) {
         console.error("Error fetching navigation items:", error);
       }
@@ -80,7 +79,7 @@ export default function Dashboard() {
                     <>
                       <a
                         className="nav-link"
-                        href="#"
+                        href={BASE_URL}
                         onClick={() => toggleCollapse(item.label)  }
                         role="button"
                         aria-expanded={collapsed[item.label] ? "true" : "false"}
@@ -96,7 +95,7 @@ export default function Dashboard() {
                                 {React.createElement(iconMap[subItem.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {subItem.label}
                               </NavLink>
                             </li>
-                          ))}
+                          ))} 
                         </ul>
                       </div>
                     </>

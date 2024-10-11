@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import PageHeader from '../../components/PageHeader';
-import leadsService from '../../Services/LeadsService';
+import leadsService from '../../services/LeadsService';
 
 const CreateLead = () => {
 
@@ -52,7 +52,7 @@ const CreateLead = () => {
         email: leadData.email,
         state: leadData.state,
         website: leadData.website,
-        website: leadData.department,
+        department: leadData.department,
         country: leadData.country,
         phone: leadData.phone,
         zipcode: leadData.zipcode,

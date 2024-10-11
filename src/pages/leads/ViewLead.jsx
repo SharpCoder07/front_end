@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import Sidebar from '../../components/AppSidebar';
 import Header from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import leadsService from '../../Services/LeadsService';
+import leadsService from '../../services/LeadsService';
 
 
 function ViewLead() {

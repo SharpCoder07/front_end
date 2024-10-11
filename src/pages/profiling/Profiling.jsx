@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
-import profilingService from '../../Services/ProfilingService';
+import profilingService from '../../services/ProfilingService';
 
 
 const Profiling = () => {
