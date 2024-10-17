@@ -3,14 +3,18 @@ import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import customersService from "../../services/CustomersService";
+import { useNavigate } from 'react-router-dom';
+
 
 const CreateCustomer = () => {
+
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     companyName: '',
     vatNumber: '',
     phone: '',
     website: '',
-    group: '',
+    groups: '',
     currency: '',
     address: '',
     zipCode: '',
@@ -38,7 +42,7 @@ const CreateCustomer = () => {
         vatNumber: formData.vatNumber,
         phone: formData.phone,
         website: formData.website,
-        group: formData.group,
+        groups: formData.groups,
         currency: formData.currency,
         address: formData.address,
         zipCode: formData.zipCode,
@@ -47,6 +51,8 @@ const CreateCustomer = () => {
         country: formData.country,
       },
     };
+
+
 
     try {
       const response = await customersService.createCustomers(requestBody);
@@ -58,7 +64,7 @@ const CreateCustomer = () => {
           vatNumber: '',
           phone: '',
           website: '',
-          group: '',
+          groups: '',
           currency: '',
           address: '',
           zipCode: '',
@@ -67,6 +73,8 @@ const CreateCustomer = () => {
           country: ''
         });
         setErrors({});
+
+        navigate('/customers');
 
       }
     } catch (error) {
@@ -166,15 +174,15 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6 mb-4">
                         <div className="form-group">
-                          <label className="form-label">Group</label>
+                          <label className="form-label">Groups</label>
                           <textarea
-                            name="group"
-                            value={formData.group}
+                            name="groups"
+                            value={formData.groups}
                             onChange={handleChange}
                             className="form-control"
                             rows={1}
                           />
-                          {errors.group && <div className="text-danger">{errors.group}</div>}
+                          {errors.groups && <div className="text-danger">{errors.groups}</div>}
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-4">

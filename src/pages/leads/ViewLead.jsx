@@ -16,7 +16,7 @@ function ViewLead() {
         const fetchLead = async () => {
             try {
                 const response = await leadsService.getLeads(id); 
-                if (response.data.status) {
+                if (response.status) {
                     setLead(response.data.data);
                 } else {
                     setError(response.data.message);
@@ -51,7 +51,7 @@ function ViewLead() {
                             button_label1="Edit" 
                             button_label2="Assign" 
                             button_label3="Re-assign" 
-                            link_to1={`/leads/edit/${id}`}
+                            link_to1={`/leads/${id}/edit`}
                              
                             buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
                             buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
@@ -69,44 +69,44 @@ function ViewLead() {
                                         <form>
                                             <div className="row">
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Name:</label>
                                                         &nbsp;<label>{lead.name}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Email:</label>
                                                         &nbsp;<label>{lead.email}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Landline:</label>
                                                         &nbsp;<label>{lead.phone}</label>
                                                     </div>
                                                 </div>
                                                 
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Address:</label>
                                                         &nbsp;<label>{lead.address}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">City:</label>
                                                         &nbsp;<label>{lead.city}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">State:</label>
                                                         &nbsp;<label>{lead.state}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Country:</label>
                                                         &nbsp;<label>{lead.country}</label>
                                                     </div>
@@ -114,31 +114,31 @@ function ViewLead() {
                                             </div>
                                             <div className="row">
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Company:</label>
                                                         &nbsp;<label>{lead.company}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Department:</label>
                                                         &nbsp;<label>{lead.department}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Designation:</label>
                                                         &nbsp;<label>{lead.designation}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Source:</label>
                                                         &nbsp;<label>{lead.source}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Description:</label>
                                                         &nbsp;<label>{lead.description || 'No description available'}</label>
                                                     </div>

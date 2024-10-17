@@ -40,7 +40,6 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchNavItems = async () => {
       try {
-        console.log(navigaion);
         setNavItems(navigaion);
       } catch (error) {
         console.error("Error fetching navigation items:", error);

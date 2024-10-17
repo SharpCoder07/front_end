@@ -1,21 +1,52 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom'; 
-import Sidebar from '../../components/AppSidebar';
-import Header from '../../components/AppHeader';
+import AppSidebar from '../../components/AppSidebar';
+import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import customersService from "../../services/CustomersService"
+import { Modal, Button } from 'react-bootstrap';
+import customersService from "../../services/CustomersService";
+import billingShippingService from "../../services/BillingShippingService";
+import { useParams, useNavigate, NavLink } from 'react-router-dom';
 
-function ViewCustomer() {
-    const { id } = useParams(); 
+const ViewCustomer = () => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState('viewCustomer');
     const [customer, setCustomer] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
+
+    const companyId = parseInt(id);
+    const [billingAddresses, setBillingAddresses] = useState([]);
+    const [shippingAddresses, setShippingAddresses] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [addressId, setAddressId] = useState(null);
+    const [addressType, setAddressType] = useState('');
+
+
+    const [billingData, setBillingData] = useState({
+        address: '',
+        zipCode: '',
+        city: '',
+        state: '',
+        country: ''
+    });
+
+    const [shippingData, setShippingData] = useState({
+        address: '',
+        zipCode: '',
+        city: '',
+        state: '',
+        country: ''
+    });
+
+    const [loadingAddress, setLoadingAddress] = useState({ billing: false, shipping: false });
 
     useEffect(() => {
         const fetchCustomer = async () => {
             try {
                 const response = await customersService.getCustomers(id);
-                if (response.data.status) {
+                if (response.status) {
                     setCustomer(response.data.data);
                 } else {
                     setError(response.data.message);
@@ -23,7 +54,7 @@ function ViewCustomer() {
             } catch (error) {
                 setError('Something went wrong');
             } finally {
-                setLoading(false);
+                setLoadingCustomer(false);
             }
         };
 
@@ -32,147 +63,437 @@ function ViewCustomer() {
         }
     }, [id]);
 
-    if (loading) return <p>Loading...</p>;
+
+    useEffect(() => {
+        const fetchAddresses = async () => {
+            try {
+                const billingResponse = await billingShippingService.getBillingAddress(companyId);
+                const shippingResponse = await billingShippingService.getShippingAddress(companyId);
+                setBillingAddresses(billingResponse.data.data);
+                setShippingAddresses(shippingResponse.data.data);
+            } catch (err) {
+                setError(`Failed to fetch addresses: ${err.message}`);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchAddresses();
+    }, [companyId]);
+
+    if (loading) {
+        return <div>Loading...</div>; // Display a loading message or spinner
+    }
+
+    const handleDelete = async () => {
+        if (!addressId) return;
+        try {
+            if (addressType === 'billing') {
+                await billingShippingService.deleteBillingAddress(companyId, addressId);
+                setBillingAddresses(billingAddresses.filter(address => address.id !== addressId));
+            } else if (addressType === 'shipping') {
+                await billingShippingService.deleteShippingAddress(companyId, addressId);
+                setShippingAddresses(shippingAddresses.filter(address => address.id !== addressId));
+            }
+        } catch (err) {
+            setError(`Failed to delete address: ${err.message}`);
+        } finally {
+            setShowConfirmModal(false);
+            setAddressId(null);
+            setAddressType('');
+        }
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        if (activeTab === 'billing') {
+            setBillingData((prev) => ({ ...prev, [name]: value }));
+        } else {
+            setShippingData((prev) => ({ ...prev, [name]: value }));
+        }
+    };
+
+    const handleBillingSubmit = async (e) => {
+        e.preventDefault();
+        setLoadingAddress((prev) => ({ ...prev, billing: true }));
+        try {
+            const payload = {
+                data: [
+                    {
+                        company_id: parseInt(id),
+                        address: billingData.address,
+                        city: billingData.city,
+                        state: billingData.state,
+                        country: billingData.country,
+                        zipcode: billingData.zipCode
+                    }
+                ]
+            };
+            const response = await billingShippingService.createBillingAddress(payload);
+            alert(response.data.message);
+            navigate(`/customers/${id}/all-addresses/`);
+        } catch (error) {
+            const message = error.response?.data?.data?.message || 'Error saving billing address!';
+            alert(message);
+        } finally {
+            setLoadingAddress((prev) => ({ ...prev, billing: false }));
+        }
+    };
+
+    const handleShippingSubmit = async (e) => {
+        e.preventDefault();
+        setLoadingAddress((prev) => ({ ...prev, shipping: true }));
+        try {
+            const payload = {
+                data: [
+                    {
+                        company_id: parseInt(id),
+                        address: shippingData.address,
+                        city: shippingData.city,
+                        state: shippingData.state,
+                        country: shippingData.country,
+                        zipcode: shippingData.zipCode
+                    }
+                ]
+            };
+            const response = await billingShippingService.createShippingAddress(payload);
+            alert(response.data.message);
+            navigate(`/customers/${id}/all-addresses/`);
+        } catch (error) {
+            const message = error.response?.data?.data?.message || 'Error saving shipping address!';
+            alert(message);
+        } finally {
+            setLoadingAddress((prev) => ({ ...prev, shipping: false }));
+        }
+    };
+
+    if (loadingCustomer) return <p>Loading customer...</p>;
     if (error) return <p>Error: {error}</p>;
 
     return (
         <>
-            <Sidebar />
+            <AppSidebar />
             <div className="main-content">
-                <Header />
+                <AppHeader />
                 <div className="container-fluid">
-                    <div className="row">
-                        <PageHeader 
-                            title='Customer Profiling'
-                            button_label="Call Logs" 
-                            button_label1="Edit" 
-                            button_label2="Assign" 
-                            button_label3="Re-assign" 
-                            link_to1={`/customers/edit/${id}`} 
-                            buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
-                            buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
-                            buttonAttributes3={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#reassignModal' }} 
-                            className="btn btn-primary mx-1" 
-                            className1="btn btn-secondary me-1" 
-                            className2="btn btn-success me-1" 
-                            className3="btn btn-dark" 
-                        />
+                    <div className="row justify-content-center">
+                        <div className="col-12 col-lg-10 col-xl-12">
+                            <PageHeader
+                                title='Customer Details'
+                                button_label="Call Logs"
+                                button_label1="Edit Customer"
+                                button_label2="Assign"
+                                link_to1={`/customers/${id}/edit`}
+                                buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }}
+                                buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }}
+                                className="btn btn-primary mx-1"
+                                className1="btn btn-secondary me-1"
+                                className2="btn btn-success me-1"
 
-                        <div className="container">
-                            <div className="row">
-                                <div className="col-12 col-md-12 col-lg-8 mb-4">
-                                    <div className="card p-4">
-                                        <form>
-                                            <div className="row">
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Company Name:</label>
-                                                        &nbsp;<label>{customer.company}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">VAT Number:</label>
-                                                        &nbsp;<label>{customer.vatNumber}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Phone:</label>
-                                                        &nbsp;<label>{customer.phone}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Website:</label>
-                                                        &nbsp;<label>{customer.website}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Groups:</label>
-                                                        &nbsp;<label>{customer.groups}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Currency:</label>
-                                                        &nbsp;<label>{customer.currency}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Address:</label>
-                                                        &nbsp;<label>{customer.address}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">City:</label>
-                                                        &nbsp;<label>{customer.city}</label>
-                                                    </div>
+                            />
+                            <div className="container-fluid">
+                                <div className="card row p-4">
+                                    <header className="header">
+                                        <div className="header-body">
+                                            <div className="row align-items-end">
+                                                <div className="col-auto">
+                                                    <ul className="nav nav-tabs header-tabs">
+                                                        <li className="nav-item">
+                                                            <button
+                                                                type='button'
+                                                                className={`nav-link text-center ${activeTab === 'viewCustomer' ? 'active' : ''}`}
+                                                                onClick={() => setActiveTab('viewCustomer')}
+                                                            >
+                                                                View Customer
+                                                            </button>
+                                                        </li>
+
+                                                        {billingAddresses.length > 0 || shippingAddresses.length > 0 ? (
+                                                        <li className="nav-item">
+                                                            <button
+                                                                type='button'
+                                                                className={`nav-link text-center ${activeTab === 'allAddresses' ? 'active' : ''}`}
+                                                                onClick={() => setActiveTab('allAddresses')}
+                                                            >
+                                                                All Addresses
+                                                            </button>
+                                                        </li>
+
+                                                        ) : (
+                                                        <>
+                                                            <li className="nav-item">
+                                                                <button
+                                                                    type='button'
+                                                                    className={`nav-link text-center ${activeTab === 'billing' ? 'active' : ''}`}
+                                                                    onClick={() => setActiveTab('billing')}
+                                                                >
+                                                                    Billing Address
+                                                                </button>
+                                                            </li>
+                                                            <li className="nav-item">
+                                                                <button
+                                                                    type='button'
+                                                                    className={`nav-link text-center ${activeTab === 'shipping' ? 'active' : ''}`}
+                                                                    onClick={() => setActiveTab('shipping')}
+                                                                >
+                                                                    Shipping Address
+                                                                </button>
+                                                            </li>
+                                                        </>
+                                                        )}
+
+                                                    </ul>
                                                 </div>
                                             </div>
-                                            <div className="row">
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">State:</label>
-                                                        &nbsp;<label>{customer.state}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Zipcode:</label>
-                                                        &nbsp;<label>{customer.zipCode}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group">
-                                                        <label className="form-label">Country:</label>
-                                                        &nbsp;<label>{customer.country}</label>
-                                                    </div>
-                                                </div>
-                                                
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-
-                                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <div className="card">
-                                        <div className="card-header">
-                                            <h4 className="card-header-title">Recent Activity</h4>
-                                            <a className="small" href="#!">View all</a>
                                         </div>
-                                        <div className="card-body">
-                                            <div className="list-group list-group-flush list-group-activity my-n3">
-                                                {/* Example static content */}
-                                                <div className="list-group-item">
-                                                    <div className="row">
-                                                        <div className="col-auto">
-                                                            <div className="avatar avatar-sm">
-                                                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
-                                                                    <i className="fe fe-mail"></i>
+                                    </header>
+
+                                    <div className="tab-content">
+                                        {activeTab === 'Customer' && (
+                                            <div className="row">
+                                                <div className="col-12 col-md-12 col-lg-8 mb-4">
+                                                    <div className="card p-4">
+                                                        <p className='d-flex justify-content-between'><strong>Company Name:</strong> {customer.company}</p>
+                                                        <p className='d-flex justify-content-between'><strong>VAT Number:</strong> {customer.vatNumber}</p>
+                                                        <p className='d-flex justify-content-between'><strong>Phone:</strong> {customer.phone}</p>
+                                                        <p className='d-flex justify-content-between'><strong>Website:</strong> {customer.website}</p>
+                                                        <p className='d-flex justify-content-between'><strong>Groups:</strong> {customer.groups}</p>
+                                                        <p className='d-flex justify-content-between'><strong>Currency:</strong> {customer.currency}</p>
+                                                        <p className='d-flex justify-content-between'><strong>Address:</strong> {customer.address}</p>
+                                                        <p className='d-flex justify-content-between'><strong>City:</strong> {customer.city}</p>
+                                                        <p className='d-flex justify-content-between'><strong>State:</strong> {customer.state}</p>
+                                                        <p className='d-flex justify-content-between'><strong>Zipcode:</strong> {customer.zipCode}</p>
+                                                        <p className='d-flex justify-content-between'><strong>Country:</strong> {customer.country}</p>
+                                                    </div>
+                                                </div>
+
+                                                {/* Recent Activity Section */}
+
+                                                <div className="col-12 col-md-12 col-lg-4 mb-4">
+                                                    <div className="card">
+                                                        <div className="card-header">
+                                                            <h4 className="card-header-title">Recent Activity</h4>
+                                                            <a className="small" href="#!">View all</a>
+                                                        </div>
+                                                        <div className="card-body">
+                                                            <div className="list-group list-group-flush list-group-activity my-n3">
+                                                                {/* Example static content */}
+                                                                <div className="list-group-item">
+                                                                    <div className="row">
+                                                                        <div className="col-auto">
+                                                                            <div className="avatar avatar-sm">
+                                                                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
+                                                                                    <i className="fe fe-mail"></i>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="col ms-n2">
+                                                                            <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
+                                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24 hour period</p>
+                                                                            <small className="text-body-secondary">2m ago</small>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
+                                                                {/* Add more list-group items as needed */}
                                                             </div>
                                                         </div>
-                                                        <div className="col ms-n2">
-                                                            <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
-                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24 hour period</p>
-                                                            <small className="text-body-secondary">2m ago</small>
-                                                        </div>
                                                     </div>
                                                 </div>
-                                                {/* Add more list-group items as needed */}
+
                                             </div>
-                                        </div>
+                                        )}
+
+                                        {activeTab === 'allAddresses' && (
+
+
+
+                                            <div>
+
+
+                                                {/* Billing Addresses Section */}
+                                                <h2>Billing Addresses</h2>
+                                                <div className="row">
+                                                    {billingAddresses.length === 0 ? (
+                                                        <div>No billing addresses found.</div>
+                                                    ) : (
+                                                        billingAddresses.map((address) => (
+                                                            <div key={address.id} className="col-12 col-lg-4 mb-4">
+                                                                <div className="card">
+                                                                    <div className="card-body text-center">
+                                                                        <div className="dropdown card-dropdown">
+                                                                            <NavLink className="dropdown-ellipses dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                <i className="fe fe-more-vertical"></i>
+                                                                            </NavLink>
+
+                                                                            <div className="dropdown-menu dropdown-menu-end">
+                                                                                <NavLink to={`/${id}/address/edit`} className="dropdown-item" state={{ addressId: address.id, addressType: 'billing' }}>Edit</NavLink >
+
+                                                                                <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                                                    e.preventDefault();
+                                                                                    setAddressId(address.id);
+                                                                                    setAddressType('billing');
+                                                                                    setShowConfirmModal(true);
+                                                                                }}>Delete</NavLink>
+
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <h2 className="card-title">Address</h2>
+                                                                        <hr />
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>Address:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.address}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>City:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.city}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>State:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.state}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>Country:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.country}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>Zipcode:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.zipcode}</small></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        ))
+                                                    )}
+                                                </div>
+
+                                                {/* Shipping Addresses Section */}
+                                                <h2>Shipping Addresses</h2>
+                                                <div className="row">
+                                                    {shippingAddresses.length === 0 ? (
+                                                        <div>No shipping addresses found.</div>
+                                                    ) : (
+                                                        shippingAddresses.map((address) => (
+                                                            <div key={address.id} className="col-12 col-lg-4 mb-4">
+                                                                <div className="card">
+                                                                    <div className="card-body text-center">
+                                                                        <div className="dropdown card-dropdown">
+                                                                            <NavLink className="dropdown-ellipses dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                <i className="fe fe-more-vertical"></i>
+                                                                            </NavLink>
+
+                                                                            <div className="dropdown-menu dropdown-menu-end">
+                                                                                <NavLink to={`/${id}/address/edit`} className="dropdown-item" state={{ addressId: address.id, addressType: 'shipping' }}>Edit</NavLink>
+
+                                                                                <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                                                    e.preventDefault();
+                                                                                    setAddressId(address.id);
+                                                                                    setAddressType('shipping');
+                                                                                    setShowConfirmModal(true);
+                                                                                }}>Delete</NavLink>
+
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <h2 className="card-title">Address</h2>
+                                                                        <hr />
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>Address:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.address}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>City:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.city}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>State:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.state}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>Country:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.country}</small></div>
+                                                                        </div>
+                                                                        <div className='row align-items-center justify-content-between'>
+                                                                            <div className='col-auto'><small><b>Zipcode:</b></small></div>
+                                                                            <div className='col-auto'><small>{address.zipcode}</small></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        ))
+                                                    )}
+                                                </div>
+                                            </div>
+
+
+                                        )}
+                                        {activeTab === 'billing' && (
+                                            <div className="billing-content">
+                                                <form id="billing-form" onSubmit={handleBillingSubmit}>
+                                                    <div className="row">
+                                                        {['address', 'zipCode', 'city', 'state', 'country'].map((field) => (
+                                                            <div key={field} className="col-12 col-md-6 mb-4">
+                                                                <div className="form-group">
+                                                                    <label className="form-label">{field.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())}</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        name={field}
+                                                                        value={billingData[field]}
+                                                                        onChange={handleChange}
+                                                                        required
+                                                                        className="form-control"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                    <button
+                                                        type="submit"
+                                                        className="btn btn-primary"
+                                                        disabled={loadingAddress.billing}
+                                                    >
+                                                        {loadingAddress.billing ? 'Saving...' : 'Save Billing Address'}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        )}
+                                        {activeTab === 'shipping' && (
+                                            <div className="shipping-content">
+                                                <form id="shipping-form" onSubmit={handleShippingSubmit}>
+                                                    <div className="row">
+                                                        {['address', 'zipCode', 'city', 'state', 'country'].map((field) => (
+                                                            <div key={field} className="col-12 col-md-6 mb-4">
+                                                                <div className="form-group">
+                                                                    <label className="form-label">{field.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())}</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        name={field}
+                                                                        value={shippingData[field]}
+                                                                        onChange={handleChange}
+                                                                        required
+                                                                        className="form-control"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                    <button
+                                                        type="submit"
+                                                        className="btn btn-primary"
+                                                        disabled={loadingAddress.shipping}
+                                                    >
+                                                        {loadingAddress.shipping ? 'Saving...' : 'Save Shipping Address'}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
-                            <hr className="my-5" />
                         </div>
                     </div>
                 </div>
+
 
                 {/* Modals */}
                 {/* Call Logs Modal */}
@@ -215,7 +536,7 @@ function ViewCustomer() {
                                 <form>
                                     <div className="mb-3">
                                         <label htmlFor="searchInput" className="form-label">Search:</label>
-                                        <input type="text" className="form-control" id="searchInput" placeholder="Search..."/>
+                                        <input type="text" className="form-control" id="searchInput" placeholder="Search..." />
                                     </div>
                                 </form>
                             </div>
@@ -226,28 +547,18 @@ function ViewCustomer() {
                     </div>
                 </div>
 
-                {/* Re-assign Modal */}
-                <div className="modal fade" id="reassignModal" tabindex="-1" aria-labelledby="reassignModalLabel" aria-hidden="true">
-                    <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h1 className="modal-title fs-3" id="reassignModalLabel">Re-assign</h1>
-                                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div className="modal-body">
-                                <form>
-                                    <div className="mb-3">
-                                        <label htmlFor="reassignInput" className="form-label">Search:</label>
-                                        <input type="text" className="form-control" id="reassignInput" placeholder="Search..."/>
-                                    </div>
-                                </form>
-                            </div>
-                            <div className="modal-footer">
-                                <button type="button" className="btn btn-primary">Re-assign</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+
+                {/* Delete Confirmation Modal */}
+                <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
+                    <Modal.Header closeButton>
+                        <Modal.Title>Confirm Deletion</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
+                    <Modal.Footer>
+                        <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+                        <Button variant="danger" onClick={handleDelete}>Delete</Button>
+                    </Modal.Footer>
+                </Modal>
             </div>
         </>
     );

@@ -300,8 +300,8 @@ const Profiling = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/profiling/view/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/profiling/edit/${row.id}`} className="dropdown-item">Edit</NavLink>
+                                      <NavLink to={`/profiling/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/profiling/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
@@ -321,7 +321,7 @@ const Profiling = () => {
                                   <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
                                 </td> */}
                                 <td>
-                               <NavLink to={`/profiling/view/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
+                               <NavLink to={`/profiling/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-email">{row.email}</span>

@@ -23,13 +23,7 @@ const customersService = {
     return await axios.get(`${API_BASE_URL}/company`); 
   },
 
-  createBillingAddress: async (data) => {
-    return await axios.post(`${API_BASE_URL}/billing-address`, data);
-  },
-
-  createShippingAddress: async (data) => {
-    return await axios.post(`${API_BASE_URL}/shipping-address`, data);
-  }
+  
 
 };
 

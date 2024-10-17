@@ -339,8 +339,8 @@ const Lead = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/leads/view/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/leads/edit/${row.id}`} className="dropdown-item">Edit</NavLink>                                      
+                                      <NavLink to={`/leads/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/leads/${row.id}/edit`} className="dropdown-item">Edit</NavLink>                                      
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
@@ -360,7 +360,7 @@ const Lead = () => {
                                   <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
                                 </td> */}
                                 <td>
-                                <NavLink to={`/leads/view/${row.id}`}><span className="tables-name">{row.name}</span></NavLink>
+                                <NavLink to={`/leads/${row.id}`}><span className="tables-name">{row.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-address">{row.address}</span>
