@@ -32,10 +32,8 @@ const EditLead = () => {
             if (leadId) {
                 try {
                     const response = await leadsService.getLeads(leadId);
-                    if (response.data.status) {
+                    if (response.status) {
                         setLeadData(response.data.data);
-
-                        console.log(response.data.data)
                     } else {
                         setUpdateStatus('Failed to fetch lead data.');
                     }
@@ -88,7 +86,7 @@ const EditLead = () => {
 
         try {
             const response = await leadsService.updateLeads(leadId, requestBody);
-            if (response.data.status) {
+            if (response.status) {
                 setUpdateStatus('Lead updated successfully.');
 
 

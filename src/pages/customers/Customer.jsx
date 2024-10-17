@@ -287,7 +287,7 @@ const Customer = () => {
                                   <div className="dropdown profiling-dropdown">
                                     <NavLink
                                       className="dropdown-ellipses dropdown-toggle"
-                                      to={`/customers/view/${row.id}`}
+                                      to={`/customers/${row.id}`}
                                       role="button"
                                       data-bs-toggle="dropdown"
                                       aria-haspopup="true"
@@ -296,8 +296,8 @@ const Customer = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/customers/view/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/customers/edit/${row.id}`} className="dropdown-item">Edit</NavLink>
+                                      <NavLink to={`/customers/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/customers/${row.id}/edit`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
@@ -312,7 +312,7 @@ const Customer = () => {
                                 </td>
                                 <td>
                                  
-                                <NavLink to={`/customers/view/${row.id}`}> <span className="tables-company text-reset" to="">{row.company}</span></NavLink>
+                                <NavLink to={`/customers/${row.id}`}> <span className="tables-company text-reset" to="">{row.company}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-vatNumber">{row.vatNumber}</span>

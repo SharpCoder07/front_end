@@ -15,6 +15,7 @@ import Customer from './pages/customers/Customer';
 import CreateCustomer from './pages/customers/CreateCustomer'
 import EditCustomer from './pages/customers/EditCustomer';
 import ViewCustomer from './pages/customers/ViewCustomer';
+import EditAddress from './pages/customers/EditAddress';
 import Sale from './pages/sales/Sale';
 import User from './pages/users/User';
 import Localization from './pages/configurations/localization/Localization';
@@ -30,26 +31,27 @@ function App() {
 
       <Route path='profiling' element={<Profiling />} />
       <Route path='profiling/create' element={<CreateProfiling />} />
-      <Route path='profiling/edit/:id' element={<EditProfiling />} />
-      <Route path='profiling/view/:id' element={<ViewProfile />} />
+      <Route path='profiling/:id/edit' element={<EditProfiling />} />
+      <Route path='profiling/:id' element={<ViewProfile />} />
 
       <Route path='leads' element={<Lead />} />
       <Route path='leads/create' element={<CreateLead />} />
-      <Route path='leads/edit/:id' element={<EditLead />} />
-      <Route path='leads/view/:id' element={<ViewLead />} />
+      <Route path='leads/:id/edit' element={<EditLead />} />
+      <Route path='leads/:id' element={<ViewLead />} />
 
       <Route path='customers' element={<Customer />} />
       <Route path='customers/create' element={<CreateCustomer />} />
-      <Route path='customers/edit/:id' element={<EditCustomer />} />
-      <Route path='customers/view/:id' element={<ViewCustomer />} />
+      <Route path='customers/:id/edit' element={<EditCustomer />} />
+      <Route path='customers/:id' element={<ViewCustomer />} />
+      <Route path=':id/address/edit/' element={<EditAddress />} />
 
       <Route path='users' element={<User />} />
       <Route path='users/create' element={<User />} />
-      <Route path='users/edit/:id' element={<User />} />
+      <Route path='users/:id/edit' element={<User />} />
 
       <Route path='sales' element={<Sale />} />
       <Route path='sales/create' element={<Sale />} />
-      <Route path='sales/edit/:id' element={<Sale />} />
+      <Route path='sales/:id/edit' element={<Sale />} />
 
       <Route path='localization' element={<Localization />} />
       <Route path='currency' element={<Currency />} />

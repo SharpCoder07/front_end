@@ -15,7 +15,7 @@ function ViewProfile() {
         const fetchProfile = async () => {
             try {
                 const response = await profilingService.getProfiling(id); 
-                if (response.data.status) {
+                if (response.status) {
                     setProfile(response.data.data);
                 } else {
                     setError(response.data.message);
@@ -48,7 +48,7 @@ function ViewProfile() {
                             button_label1="Edit" 
                             button_label2="Assign" 
                             button_label3="Re-assign" 
-                            link_to1={`/profiling/edit/${id}`} 
+                            link_to1={`/profiling/${id}/edit`} 
                             buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
                             buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
                             buttonAttributes3={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#reassignModal' }} 
@@ -65,49 +65,49 @@ function ViewProfile() {
                                         <form>
                                             <div className="row">
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Name:</label>
                                                         &nbsp;<label>{profile.name}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Email:</label>
                                                         &nbsp;<label>{profile.email}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Landline:</label>
                                                         &nbsp;<label>{profile.phone_no}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Mobile:</label>
                                                         &nbsp;<label>{profile.mobile_no}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Address:</label>
                                                         &nbsp;<label>{profile.address}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">City:</label>
                                                         &nbsp;<label>{profile.city}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">State:</label>
                                                         &nbsp;<label>{profile.state}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Country:</label>
                                                         &nbsp;<label>{profile.country}</label>
                                                     </div>
@@ -115,31 +115,31 @@ function ViewProfile() {
                                             </div>
                                             <div className="row">
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Company:</label>
                                                         &nbsp;<label>{profile.company}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Department:</label>
                                                         &nbsp;<label>{profile.department}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Designation:</label>
                                                         &nbsp;<label>{profile.designation}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Source:</label>
                                                         &nbsp;<label>{profile.source}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Description:</label>
                                                         &nbsp;<label>{profile.description || 'No description available'}</label>
                                                     </div>

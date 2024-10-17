@@ -15,15 +15,16 @@ export const navigaion =[
       "icon": "MdOutlineLeaderboard"
     },
     {
-      "label": "Sales",
-      "link": "/sales",
-      "icon": "LiaSellsy"
-    },
-    {
       "label": "Customers",
       "link": "/customers",
       "icon": "FaUsers"
     },
+    {
+      "label": "Sales",
+      "link": "/sales",
+      "icon": "LiaSellsy"
+    },
+    
     {
       "label": "Users",
       "link": "/users",
