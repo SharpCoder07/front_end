@@ -102,7 +102,6 @@ const EditAddress = () => {
                           </label>
                           <input
                             type="text"
-                            maxLength={6}
                             {...register(field, {
                               required: {
                                 value: true,
@@ -113,11 +112,8 @@ const EditAddress = () => {
                                 minLength: {
                                   value: 6,
                                   message: 'The zipcode must be a 6-digit number.',
-                                },
-                                pattern: {
-                                  value: /^\d+$/,
-                                  message: 'Zipcode must be a number conforming to the specified constraints',
                                 }
+                                
                               })
                             })}
                             className={`form-control ${errors[field] ? 'is-invalid' : ''}`}
