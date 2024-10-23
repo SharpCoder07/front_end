@@ -49,14 +49,22 @@ const Lead = () => {
   }, []); 
 
 
-
-
-
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const matchesSearchTerm = row.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesDepartment = filters.department === '*' || row.department === filters.department;
-      const matchesCompany = filters.company === '*' || row.company === filters.company;
+      const term = searchTerm.toLowerCase();
+      const matchesSearchTerm = 
+      row.name.toLowerCase().includes(term) ||
+      row.address.toLowerCase().includes(term) ||
+      row.designation.toLowerCase().includes(term) || 
+      row.city.toLowerCase().includes(term) ||
+      row.email.toLowerCase().includes(term) ||
+      row.state.toLowerCase().includes(term) ||
+      row.website.toLowerCase().includes(term) ||
+      row.phone.toString().includes(term) ||
+      row.zipcode.toLowerCase().includes(term) ||
+      row.company.toLowerCase().includes(term);
+      const matchesDepartment = filters.department === '*' || row.department.toLowerCase() === filters.department.toLowerCase();
+      const matchesCompany = filters.company === '*' || row.company.toLowerCase() === filters.company.toLowerCase();
       return matchesSearchTerm && matchesDepartment && matchesCompany;
     });
   }, [searchTerm, filters, rows]);
