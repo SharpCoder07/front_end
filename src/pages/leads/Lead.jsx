@@ -476,12 +476,6 @@ const Lead = () => {
             </div>
           </div>
 
-
-
-
-
-
-
         </div>
       </div>
     </>

@@ -8,6 +8,8 @@ import billingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink} from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
+import { FaRegEdit } from "react-icons/fa";
+import { IoIosAddCircleOutline } from "react-icons/io";
 
 
 const ViewCustomer = () => {
@@ -166,19 +168,19 @@ const ViewCustomer = () => {
                             <PageHeader
                                 title='Customer Details'
                                 button_label="Call Logs"
-                                button_label1="Edit Customer"
+                                // button_label1={<MdEditSquare />}
                                 button_label2="Assign"
-                                link_to1={`/customers/${id}/edit`}
+                                // link_to1={`/customers/${id}/edit`}
                                 buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }}
                                 buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }}
                                 className="btn btn-primary mx-1"
-                                className1="btn btn-secondary me-1"
-                                className2="btn btn-success me-1"
+                                // className1="btn btn-secondary me-1"
+                                className2="btn btn-info me-1 "
 
                             />
                             <div className="container-fluid">
-                                <div className="card row p-4">
-                                    <header className="header">
+                                <div className=" row">
+                                    <header className="header ">
                                         <div className="header-body">
                                             <div className="row align-items-end">
                                                 <div className="col-auto">
@@ -229,6 +231,15 @@ const ViewCustomer = () => {
 
                                                     </ul>
                                                 </div>
+                                                
+                                                {activeTab === 'Customer' && (
+                                                <div>
+                                                    <NavLink className='float-end' to={`/customers/${id}/edit`}>
+                                                        <FaRegEdit size={20} />
+                                                    </NavLink>
+                                                </div>
+                                                )}
+
                                             </div>
                                         </div>
                                     </header>
@@ -297,12 +308,12 @@ const ViewCustomer = () => {
 
                                                 {/* Billing Addresses Section */}
                                                 <div className='d-flex justify-content-between align-items-center'>
-                                                <h2>Billing Addresses</h2>
+                                                <h2 className='mb-0'>Billing Addresses</h2>
                                                 <button type='button'
                                                 className= {` text-center btn btn-primary ${activeTab === 'billing' ? 'active' : ''}`}
-                                                onClick={() => setActiveTab('billing')}>Add more billing address
+                                                onClick={() => setActiveTab('billing')}><IoIosAddCircleOutline size={20} /> Add more
                                                 </button>
-                                                </div>
+                                                </div><hr />
                                                 <div className="row">
                                                     {billingAddresses.length === 0 ? (
                                                         <div>No billing addresses found.</div>
@@ -356,16 +367,16 @@ const ViewCustomer = () => {
                                                             </div>
                                                         ))
                                                     )}
-                                                </div>
+                                                </div><hr />
 
                                                 {/* Shipping Addresses Section */}
                                                 <div className='d-flex justify-content-between align-items-center'>
-                                                <h2>Shipping Addresses</h2>
+                                                <h2 className='mb-0'>Shipping Addresses</h2>
                                                 <button type='button'
                                                 className= {` text-center btn btn-primary ${activeTab === 'shipping' ? 'active' : ''}`}
-                                                onClick={() => setActiveTab('shipping')}>Add more shipping address
+                                                onClick={() => setActiveTab('shipping')}><IoIosAddCircleOutline size={20} /> Add more
                                                 </button>
-                                                </div>
+                                                </div><hr />
                                                 <div className="row">
                                                     {shippingAddresses.length === 0 ? (
                                                         <div>No shipping addresses found.</div>
