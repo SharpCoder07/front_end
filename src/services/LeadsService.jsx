@@ -1,26 +1,61 @@
 import axios from 'axios';
+const axiosConfig = {
+  headers: {
+    'Content-Type': 'application/json',
+  },
+};
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
 const leadsService = {
   createLeads: async (data) => {
-    return await axios.post(`${BASE_URL}/lead`, data);
+    try {
+      return await axios.post(`${BASE_URL}/lead`, data, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in creating lead.", [error]);
+      throw new Error(error.message);
+    }
   },
-  
+
   updateLeads: async (id, data) => {
-    return await axios.put(`${BASE_URL}/lead/${id}`, data);
+    try {
+      return await axios.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
+    } catch (error) {
+
+      console.log("Error in updating lead.", [error]);
+      throw new Error(error.message);
+    }
   },
-  
+
   deleteLeads: async (id) => {
-    return await axios.delete(`${BASE_URL}/lead/${id}`);
+    try {
+      return await axios.delete(`${BASE_URL}/lead/${id}`, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in deleting leads.", [error]);
+      throw new Error(error.message);
+    }
   },
-  
+
   getLeads: async (id) => {
-    return await axios.get(`${BASE_URL}/lead/${id}`);
+    try {
+      return await axios.get(`${BASE_URL}/lead/${id}`, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in getting lead detail.", [error]);
+      throw new Error(error.message);
+    }
   },
 
   getAllLeads: async () => {
-    return await axios.get(`${BASE_URL}/lead`); 
+    try {
+      return await axios.get(`${BASE_URL}/lead`, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in getting leads.", [error]);
+      throw new Error(error.message);
+    }
   },
 
   uploadFile: async (formData) => {

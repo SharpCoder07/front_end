@@ -29,7 +29,7 @@ const customersService = {
   
   deleteCustomers: async (id) => {
     try{
-    return await axios.delete(`${API_BASE_URL}/company/${id}`);
+    return await axios.delete(`${API_BASE_URL}/company/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in deleting customers.", [error]);
       throw new Error(error.message);
@@ -38,7 +38,7 @@ const customersService = {
   
   getCustomers: async (id) => {
     try{
-    return await axios.get(`${API_BASE_URL}/company/${id}`);
+    return await axios.get(`${API_BASE_URL}/company/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in getting customer details.", [error]);
       throw new Error(error.message);
@@ -47,7 +47,7 @@ const customersService = {
 
   getAllCustomers: async () => {
     try{
-    return await axios.get(`${API_BASE_URL}/company`); 
+    return await axios.get(`${API_BASE_URL}/company`, axiosConfig); 
     }catch(error){
       console.log("Error in getting customers.", [error]);
       throw new Error(error.message);
