@@ -59,11 +59,18 @@ const leadsService = {
   },
 
   uploadFile: async (formData) => {
-    return await axios.post(`${BASE_URL}/lead/upload`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    try {
+      return await axios.post(`${BASE_URL}/lead/upload`, formData, {
+        ...axiosConfig, 
+        headers: {
+          ...axiosConfig.headers, // Preserve existing headers
+          'Content-Type': 'multipart/form-data', // Override Content-Type for file upload
+        },
+      });
+    } catch (error) {
+      console.log("Error in uploading file.", [error]);
+      throw new Error(error.message);
+    }
   }
 };
 
