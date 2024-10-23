@@ -40,9 +40,18 @@ const Customer = () => {
   
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const matchesSearchTerm = row.company.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesVatNumber = filters.vatNumber === '*' || row.vatNumber === filters.vatNumber;
-      const matchesGroups = filters.groups === '*' || row.groups === filters.groups;
+      const term = searchTerm.toLowerCase();
+      const matchesSearchTerm = 
+      row.company.toLowerCase().includes(term) ||
+      row.vatNumber.toLowerCase().includes(term)||
+      row.phone.toString().includes(term) ||
+      row.website.toLowerCase().includes(term) ||
+      row.groups.toLowerCase().includes(term) ||
+      row.currency.toLowerCase().includes(term)||
+      row.address.toLowerCase().includes(term)
+      row.zipCode.toLowerCase().includes(term);
+      const matchesVatNumber = filters.vatNumber === '*' || row.vatNumber.toLowerCase() === filters.vatNumber.toLowerCase();
+      const matchesGroups = filters.groups === '*' || row.groups.toLowerCase() === filters.groups.toLowerCase();
       return matchesSearchTerm && matchesVatNumber && matchesGroups;
     });
   }, [searchTerm, filters, rows]);

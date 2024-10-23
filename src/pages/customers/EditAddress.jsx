@@ -1,24 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { toast, ToastContainer } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import billingShippingService from '../../services/BillingShippingService';
+import 'react-toastify/dist/ReactToastify.css';
 
 const EditAddress = () => {
-  const { id } = useParams(); 
-  const location = useLocation(); // Use useLocation to get the state passed from the NavLink
-  const addressId = location.state?.addressId; // Get the addressId from the location state
-  const addressType = location.state?.addressType; // Get the addressType from the location state
+  const { id } = useParams();
+  const location = useLocation();
+  const addressId = location.state?.addressId;
+  const addressType = location.state?.addressType;
   const companyId = parseInt(id);
 
-  const [addressData, setAddressData] = useState({
-    address: '',
-    zipcode: '',
-    city: '',
-    state: '',
-    country: ''
-  });
+  const { register, handleSubmit, formState: { errors }, reset } = useForm();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -35,9 +32,8 @@ const EditAddress = () => {
         if (addressType === 'billing') {
           response = await billingShippingService.getBillingAddress(companyId);
           const billingAddress = response.data.data.find(addr => addr.id === addressId);
-
           if (billingAddress) {
-            setAddressData(billingAddress);
+            reset(billingAddress);
           } else {
             setError('Billing address not found.');
           }
@@ -45,7 +41,7 @@ const EditAddress = () => {
           response = await billingShippingService.getShippingAddress(companyId);
           const shippingAddress = response.data.data.find(addr => addr.id === addressId);
           if (shippingAddress) {
-            setAddressData(shippingAddress);
+            reset(shippingAddress);
           } else {
             setError('Shipping address not found.');
           }
@@ -58,48 +54,36 @@ const EditAddress = () => {
     };
 
     fetchAddress();
-  }, [companyId, addressId, addressType]);
+  }, [companyId, addressId, addressType, reset]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setAddressData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleAddressSubmit = async (e) => {
-    e.preventDefault();
+  const onSubmit = async (data) => {
     try {
-      const data = {
-        data: [
-          {
-            company_id: companyId,
-            id: addressId,
-            address: addressData.address,
-            city: addressData.city,
-            state: addressData.state,
-            country: addressData.country,
-            zipcode: addressData.zipcode,
-          }
-        ]
+      const payload = {
+        data: [{
+          company_id: companyId,
+          id: addressId,
+          ...data,
+        }]
       };
-      
+
       if (addressType === 'billing') {
-        await billingShippingService.updateBillingAddress(data);
+        await billingShippingService.updateBillingAddress(payload);
       } else if (addressType === 'shipping') {
-        await billingShippingService.updateShippingAddress(data);
+        await billingShippingService.updateShippingAddress(payload);
       }
 
-      alert('Address updated successfully!');
+      toast.success('Address updated successfully!');
     } catch (error) {
-      alert(`Error saving address: ${error.message}`);
+      toast.error(`Error saving address: ${error.message}`);
     }
-};
-
+  };
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
 
   return (
     <>
+      <ToastContainer />
       <AppSidebar />
       <div className="main-content">
         <AppHeader />
@@ -108,7 +92,7 @@ const EditAddress = () => {
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title={`Edit ${addressType === 'billing' ? 'Billing' : 'Shipping'} Address`} />
               <div className="card row p-4">
-                <form onSubmit={handleAddressSubmit}>
+                <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     {['address', 'zipcode', 'city', 'state', 'country'].map((field) => (
                       <div key={field} className="col-12 col-md-6 mb-4">
@@ -118,12 +102,27 @@ const EditAddress = () => {
                           </label>
                           <input
                             type="text"
-                            name={field}
-                            value={addressData[field] || ''}
-                            onChange={handleChange}
-                            required
-                            className="form-control"
+                            maxLength={6}
+                            {...register(field, {
+                              required: {
+                                value: true,
+                                message: `${field.charAt(0).toUpperCase() + field.slice(1)} field is required.`
+                              },
+                              ...(field === 'zipcode' && {
+                                
+                                minLength: {
+                                  value: 6,
+                                  message: 'The zipcode must be a 6-digit number.',
+                                },
+                                pattern: {
+                                  value: /^\d+$/,
+                                  message: 'Zipcode must be a number conforming to the specified constraints',
+                                }
+                              })
+                            })}
+                            className={`form-control ${errors[field] ? 'is-invalid' : ''}`}
                           />
+                          {errors[field] && <span className="text-danger">{errors[field].message}</span>}
                         </div>
                       </div>
                     ))}

@@ -5,6 +5,7 @@ const API_BASE_URL = process.env.REACT_APP_API_URL;
 const billingShippingService = {
 
     createBillingAddress: async (data) => {
+        console.log('data', data);
         return await axios.post(`${API_BASE_URL}/billing-address`, data);
     },
 

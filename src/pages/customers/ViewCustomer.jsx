@@ -5,16 +5,18 @@ import PageHeader from '../../components/PageHeader';
 import { Modal, Button } from 'react-bootstrap';
 import customersService from "../../services/CustomersService";
 import billingShippingService from "../../services/BillingShippingService";
-import { useParams, useNavigate, NavLink } from 'react-router-dom';
+import { useParams, NavLink} from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { ToastContainer, toast } from 'react-toastify';
+
 
 const ViewCustomer = () => {
     const { id } = useParams();
-    const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState('viewCustomer');
+    const [activeTab, setActiveTab] = useState('Customer');
     const [customer, setCustomer] = useState(null);
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
-
+    const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const companyId = parseInt(id);
     const [billingAddresses, setBillingAddresses] = useState([]);
     const [shippingAddresses, setShippingAddresses] = useState([]);
@@ -24,28 +26,11 @@ const ViewCustomer = () => {
     const [addressType, setAddressType] = useState('');
 
 
-    const [billingData, setBillingData] = useState({
-        address: '',
-        zipCode: '',
-        city: '',
-        state: '',
-        country: ''
-    });
-
-    const [shippingData, setShippingData] = useState({
-        address: '',
-        zipCode: '',
-        city: '',
-        state: '',
-        country: ''
-    });
-
-    const [loadingAddress, setLoadingAddress] = useState({ billing: false, shipping: false });
-
     useEffect(() => {
         const fetchCustomer = async () => {
             try {
                 const response = await customersService.getCustomers(id);
+                console.log(response)
                 if (response.status) {
                     setCustomer(response.data.data);
                 } else {
@@ -82,7 +67,7 @@ const ViewCustomer = () => {
     }, [companyId]);
 
     if (loading) {
-        return <div>Loading...</div>; // Display a loading message or spinner
+        return <div>Loading...</div>; 
     }
 
     const handleDelete = async () => {
@@ -95,8 +80,10 @@ const ViewCustomer = () => {
                 await billingShippingService.deleteShippingAddress(companyId, addressId);
                 setShippingAddresses(shippingAddresses.filter(address => address.id !== addressId));
             }
+            toast.success("Address deleted successfully!");
+
         } catch (err) {
-            setError(`Failed to delete address: ${err.message}`);
+            toast.error(`Failed to delete address: ${err.message}`);
         } finally {
             setShowConfirmModal(false);
             setAddressId(null);
@@ -104,67 +91,64 @@ const ViewCustomer = () => {
         }
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        if (activeTab === 'billing') {
-            setBillingData((prev) => ({ ...prev, [name]: value }));
-        } else {
-            setShippingData((prev) => ({ ...prev, [name]: value }));
-        }
-    };
 
-    const handleBillingSubmit = async (e) => {
-        e.preventDefault();
-        setLoadingAddress((prev) => ({ ...prev, billing: true }));
+    
+
+    const onBillingSubmit = async (data) => {
+
+        console.log(data)
         try {
             const payload = {
-                data: [
-                    {
-                        company_id: parseInt(id),
-                        address: billingData.address,
-                        city: billingData.city,
-                        state: billingData.state,
-                        country: billingData.country,
-                        zipcode: billingData.zipCode
-                    }
-                ]
+                data: [{
+                    company_id: parseInt(id),
+                    address: data.address,
+                    city: data.city,
+                    state: data.state,
+                    country: data.country,
+                    zipcode: parseInt(data.zipCode)
+                }]
             };
+
             const response = await billingShippingService.createBillingAddress(payload);
-            alert(response.data.message);
-            navigate(`/customers/${id}/all-addresses/`);
+            reset();
+            toast.success(response.data.message);
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+
+
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving billing address!';
-            alert(message);
-        } finally {
-            setLoadingAddress((prev) => ({ ...prev, billing: false }));
+            toast.error(message);
         }
     };
 
-    const handleShippingSubmit = async (e) => {
-        e.preventDefault();
-        setLoadingAddress((prev) => ({ ...prev, shipping: true }));
+    const onShippingSubmit = async (data) => {
+        console.log(data)
         try {
             const payload = {
-                data: [
-                    {
-                        company_id: parseInt(id),
-                        address: shippingData.address,
-                        city: shippingData.city,
-                        state: shippingData.state,
-                        country: shippingData.country,
-                        zipcode: shippingData.zipCode
-                    }
-                ]
+                data: [{
+                    company_id: parseInt(id),
+                    address: data.address,
+                    city: data.city,
+                    state: data.state,
+                    country: data.country,
+                    zipcode: parseInt(data.zipCode)
+                }]
             };
+
             const response = await billingShippingService.createShippingAddress(payload);
-            alert(response.data.message);
-            navigate(`/customers/${id}/all-addresses/`);
+            reset();
+            toast.success(response.data.message);
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+            
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving shipping address!';
-            alert(message);
-        } finally {
-            setLoadingAddress((prev) => ({ ...prev, shipping: false }));
+            toast.error(message);
         }
+    
     };
 
     if (loadingCustomer) return <p>Loading customer...</p>;
@@ -172,6 +156,7 @@ const ViewCustomer = () => {
 
     return (
         <>
+             <ToastContainer />
             <AppSidebar />
             <div className="main-content">
                 <AppHeader />
@@ -201,10 +186,10 @@ const ViewCustomer = () => {
                                                         <li className="nav-item">
                                                             <button
                                                                 type='button'
-                                                                className={`nav-link text-center ${activeTab === 'viewCustomer' ? 'active' : ''}`}
-                                                                onClick={() => setActiveTab('viewCustomer')}
+                                                                className={`nav-link text-center ${activeTab === 'Customer' ? 'active' : ''}`}
+                                                                onClick={() => setActiveTab('Customer')}
                                                             >
-                                                                View Customer
+                                                                Customer
                                                             </button>
                                                         </li>
 
@@ -311,7 +296,13 @@ const ViewCustomer = () => {
 
 
                                                 {/* Billing Addresses Section */}
+                                                <div className='d-flex justify-content-between align-items-center'>
                                                 <h2>Billing Addresses</h2>
+                                                <button type='button'
+                                                className= {` text-center btn btn-primary ${activeTab === 'billing' ? 'active' : ''}`}
+                                                onClick={() => setActiveTab('billing')}>Add more billing address
+                                                </button>
+                                                </div>
                                                 <div className="row">
                                                     {billingAddresses.length === 0 ? (
                                                         <div>No billing addresses found.</div>
@@ -368,7 +359,13 @@ const ViewCustomer = () => {
                                                 </div>
 
                                                 {/* Shipping Addresses Section */}
+                                                <div className='d-flex justify-content-between align-items-center'>
                                                 <h2>Shipping Addresses</h2>
+                                                <button type='button'
+                                                className= {` text-center btn btn-primary ${activeTab === 'shipping' ? 'active' : ''}`}
+                                                onClick={() => setActiveTab('shipping')}>Add more shipping address
+                                                </button>
+                                                </div>
                                                 <div className="row">
                                                     {shippingAddresses.length === 0 ? (
                                                         <div>No shipping addresses found.</div>
@@ -429,60 +426,98 @@ const ViewCustomer = () => {
                                         )}
                                         {activeTab === 'billing' && (
                                             <div className="billing-content">
-                                                <form id="billing-form" onSubmit={handleBillingSubmit}>
+                                                <form id="billing-form" onSubmit={handleSubmit(onBillingSubmit)}>
                                                     <div className="row">
-                                                        {['address', 'zipCode', 'city', 'state', 'country'].map((field) => (
-                                                            <div key={field} className="col-12 col-md-6 mb-4">
-                                                                <div className="form-group">
-                                                                    <label className="form-label">{field.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())}</label>
-                                                                    <input
-                                                                        type="text"
-                                                                        name={field}
-                                                                        value={billingData[field]}
-                                                                        onChange={handleChange}
-                                                                        required
-                                                                        className="form-control"
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                        ))}
+                                                    {['address', 'city', 'state', 'country'].map((field) => (
+                                                <div key={field} className="col-12 col-md-6 mb-4">
+                                                    <div className="form-group">
+                                                        <label className="form-label">{field.charAt(0).toUpperCase() + field.slice(1)}</label>
+                                                        <input
+                                                            type="text"
+                                                            {...register(field, { required: { value: true, message: `The ${field} field is required.` } })}
+                                                            className="form-control"
+                                                        />
+                                                        {errors[field] && (
+                                                            <small className="text-danger">{errors[field].message}</small>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+
+                                            <div className="col-12 col-md-6 mb-4">
+                                                <div className="form-group">
+                                                    <label className="form-label">Zip Code</label>
+                                                    <input
+                                                        type="text"
+                                                        maxLength={6}
+                                                        {...register("zipCode", {
+                                                            required: { value: true, message: "The zip Code field is required." },
+                                                            minLength: { value: 6, message: "The zip Code must be a 6-digit number." },
+                                                            pattern: { value: /^[0-9]+$/, message: "zip Code must be a number conforming to the specified constraints" }
+                                                        })}
+                                                        className="form-control"
+                                                    />
+                                                    {errors.zipCode && (
+                                                        <small className="text-danger">{errors.zipCode.message}</small>
+                                                    )}
+                                                </div>
+                                            </div>
                                                     </div>
                                                     <button
                                                         type="submit"
                                                         className="btn btn-primary"
-                                                        disabled={loadingAddress.billing}
+                                                        
                                                     >
-                                                        {loadingAddress.billing ? 'Saving...' : 'Save Billing Address'}
+                                                        Save Billing Address
                                                     </button>
                                                 </form>
                                             </div>
                                         )}
                                         {activeTab === 'shipping' && (
                                             <div className="shipping-content">
-                                                <form id="shipping-form" onSubmit={handleShippingSubmit}>
-                                                    <div className="row">
-                                                        {['address', 'zipCode', 'city', 'state', 'country'].map((field) => (
-                                                            <div key={field} className="col-12 col-md-6 mb-4">
-                                                                <div className="form-group">
-                                                                    <label className="form-label">{field.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())}</label>
-                                                                    <input
-                                                                        type="text"
-                                                                        name={field}
-                                                                        value={shippingData[field]}
-                                                                        onChange={handleChange}
-                                                                        required
-                                                                        className="form-control"
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                        ))}
+                                                <form id="shipping-form" onSubmit={handleSubmit(onShippingSubmit)}>
+                                                <div className="row">
+                                                    {['address', 'city', 'state', 'country'].map((field) => (
+                                                <div key={field} className="col-12 col-md-6 mb-4">
+                                                    <div className="form-group">
+                                                        <label className="form-label">{field.charAt(0).toUpperCase() + field.slice(1)}</label>
+                                                        <input
+                                                            type="text"
+                                                            {...register(field, { required: { value: true, message: `The ${field} field is required.` } })}
+                                                            className="form-control"
+                                                        />
+                                                        {errors[field] && (
+                                                            <small className="text-danger">{errors[field].message}</small>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+
+                                            <div className="col-12 col-md-6 mb-4">
+                                                <div className="form-group">
+                                                    <label className="form-label">Zip Code</label>
+                                                    <input
+                                                        type="text"
+                                                        maxLength={6}
+                                                        {...register("zipCode", {
+                                                            required: { value: true, message: "The zip Code field is required." },
+                                                            minLength: { value: 6, message: "The zip Code must be a 6-digit number." },
+                                                            pattern: { value: /^[0-9]+$/, message: "zip Code must be a number conforming to the specified constraints" }
+                                                        })}
+                                                        className="form-control"
+                                                    />
+                                                    {errors.zipCode && (
+                                                        <small className="text-danger">{errors.zipCode.message}</small>
+                                                    )}
+                                                </div>
+                                            </div>
                                                     </div>
                                                     <button
                                                         type="submit"
                                                         className="btn btn-primary"
-                                                        disabled={loadingAddress.shipping}
+                                                        
                                                     >
-                                                        {loadingAddress.shipping ? 'Saving...' : 'Save Shipping Address'}
+                                                        Save Shipping Address
                                                     </button>
                                                 </form>
                                             </div>
