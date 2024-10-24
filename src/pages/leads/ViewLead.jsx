@@ -191,7 +191,7 @@ function ViewLead() {
 
                 {/* Modals */}
                 {/* Call Logs Modal */}
-                <div className="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-dialog-centered">
                         <div className="modal-content">
                             <div className="modal-header">
@@ -202,7 +202,7 @@ function ViewLead() {
                                 <form>
                                     <div className="mb-3">
                                         <select className="form-select" aria-label="Default select example">
-                                            <option selected>-- Select Call Status --</option>
+                                            <option defaultValue={''}>-- Select Call Status --</option>
                                             <option value="1">Connected</option>
                                             <option value="2">Disconnected</option>
                                             <option value="3">Not Reachable</option>
@@ -219,7 +219,7 @@ function ViewLead() {
                 </div>
 
                 {/* Assign Modal */}
-                <div className="modal fade" id="assignModal" tabindex="-1" aria-labelledby="assignModalLabel" aria-hidden="true">
+                <div className="modal fade" id="assignModal" aria-labelledby="assignModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-dialog-centered">
                         <div className="modal-content">
                             <div className="modal-header">
