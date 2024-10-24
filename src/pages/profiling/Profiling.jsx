@@ -218,6 +218,7 @@ const Profiling = () => {
                                           name="company"
                                           value={filters.company}
                                           onChange={handleFilterChange}
+                                          
                                         >
                                           <option value="*">All</option>
                                           <option value="Twitter">Twitter</option>

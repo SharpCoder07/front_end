@@ -37,7 +37,6 @@ const Lead = () => {
         setLoading(true);
         const response = await leadsService.getAllLeads();
         setRows(response.data.data.leads);
-        console.log(response)
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
