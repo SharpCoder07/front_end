@@ -22,8 +22,8 @@ const Lead = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isCreateLeadModalOpen, setCreateLeadModalOpen] = useState(false);
-  const [isImportLeadsModalOpen, setImportLeadsModalOpen] = useState(false);
+  const [isCreateLeadModalOpen, setCreateLeadModalOpen] = useState(true);
+  const [isImportLeadsModalOpen, setImportLeadsModalOpen] = useState(true);
 
   const openCreateLeadModal = () => setCreateLeadModalOpen(true);
   const closeCreateLeadModal = () => setCreateLeadModalOpen(false);
