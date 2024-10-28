@@ -16,6 +16,9 @@ const CreateLead = () => {
       const response = await leadsService.createLeads(requestBody);
       console.log('API response:', response);
       toast.success('Lead created successfully!');
+      setTimeout(() => {
+        window.location.reload();
+    }, 2000);
     } catch (error) {
       console.log('An error occurred: ' + error.message);
       toast.error('An error occurred while creating the lead.');
@@ -65,14 +68,13 @@ const CreateLead = () => {
 
                 <div className="col-md-4">
                   <label className="form-label">Assigned</label>
-                  <select {...register('assigned', { 
-                    required: 'The assigned field is required.' })} 
+                  <select {...register('assigned')} 
                     className="form-select">
                     <option value="">Select</option>
                     <option value="ajeet">Ajeet</option>
                     <option value="sumit">Sumit</option>
                   </select>
-                  {errors.assigned && <p className="text-danger">{errors.assigned.message}</p>}
+                  
                 </div>
 
                 <div className="col-md-6">

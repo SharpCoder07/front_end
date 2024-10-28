@@ -9,6 +9,7 @@ import profilingService from '../../services/ProfilingService';
 const Profiling = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
+  const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
     department: '',
     company: '',
@@ -50,7 +51,6 @@ const Profiling = () => {
         row.name.toLowerCase().includes(term) ||
         row.email.toLowerCase().includes(term) ||
         row.phone_no.toString().includes(term) ||
-        row.mobile_no.toString().includes(term) ||
         row.company.toLowerCase().includes(term) ||
         row.department.toLowerCase().includes(term) ||
         row.designation.toLowerCase().includes(term) ||
@@ -67,12 +67,19 @@ const Profiling = () => {
     });
   }, [searchTerm, appliedFilters, rows]);
 
+  const paginatedRows = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+    return filteredRows.slice(startIndex, endIndex);
+  }, [filteredRows, currentPage, itemsPerPage]);
+
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
   };
 
   const handleItemsPerPageChange = (e) => {
     setItemsPerPage(e.target.value);
+    setCurrentPage(1);
   };
 
   const handleFilterChange = (e) => {
@@ -86,6 +93,10 @@ const Profiling = () => {
   const handleFilterSubmit = (e) => {
     e.preventDefault();
     setAppliedFilters(filters); 
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
   };
 
   const handleSelectAllChange = (e) => {
@@ -128,6 +139,8 @@ const Profiling = () => {
       console.error('Error deleting records:', error);
     }
   };
+
+  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
@@ -189,9 +202,6 @@ const Profiling = () => {
                             <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
-                                {/* <button className="btn btn-sm btn-link text-reset d-none" type="reset">
-                                  <small>Clear filters</small>
-                                </button> */}
                               </div>
                               <div className="card-body">
                                 <div className="list-group list-group-flush mt-n4 ">
@@ -293,6 +303,7 @@ const Profiling = () => {
                                   <input
                                     className="form-check-input"
                                     type="checkbox"
+                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
                                     onChange={handleSelectAllChange}
                                     disabled={rows.length === 0}
                                   />
@@ -310,7 +321,7 @@ const Profiling = () => {
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
-                            {filteredRows.map((row) => (
+                            {paginatedRows.map((row) => (
                               <tr key={row.id}>
                                 <td>
                                   <div className="form-check">
@@ -397,6 +408,46 @@ const Profiling = () => {
                         </Button>
                       </Modal.Footer>
                     </Modal>
+
+                    <div className="card-footer">
+                      {totalPages > 1 && (
+                        <nav aria-label="Page navigation">
+                          <ul className="pagination">
+                            <li className="page-item">
+                              <button
+                                className="page-link"
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                              >
+                                Previous
+                              </button>
+                            </li>
+                            {[...Array(totalPages)].map((_, index) => (
+                              <li
+                                key={index}
+                                className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
+                              >
+                                <button
+                                  className="page-link"
+                                  onClick={() => handlePageChange(index + 1)}
+                                >
+                                  {index + 1}
+                                </button>
+                              </li>
+                            ))}
+                            <li className="page-item">
+                              <button
+                                className="page-link"
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === totalPages}
+                              >
+                                Next
+                              </button>
+                            </li>
+                          </ul>
+                        </nav>
+                      )}
+                    </div>
 
                   </div>
                 </div>
