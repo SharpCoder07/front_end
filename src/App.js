@@ -22,12 +22,13 @@ import Localization from './pages/configurations/localization/Localization';
 import Currency from './pages/configurations/currency/Currency';
 import GeneralSettings from './pages/configurations/general settings/GeneralSettings';
 import ModuleSettings from './pages/configurations/module settings/ModuleSettings';
+import Login from './pages/auth/Login';
 
 function App() {
 
   return (
     <Routes>
-      <Route index path="/" name="Home" element={<Dashboard />} />
+      <Route index path="/" name="Home" element={<Login />} />
 
       <Route path='profiling' element={<Profiling />} />
       <Route path='profiling/create' element={<CreateProfiling />} />
