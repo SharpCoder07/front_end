@@ -7,7 +7,7 @@ const axiosConfig = {
 };
 const BASE_URL = process.env.REACT_APP_API_URL;
 
-const profilingService = {
+const ProfilingService = {
   createProfiling: async (data) => {
     try{
       return await axios.post(`${BASE_URL}/profiling`, data, axiosConfig);
@@ -54,4 +54,4 @@ const profilingService = {
   }
 };
 
-export default profilingService;
+export default ProfilingService;

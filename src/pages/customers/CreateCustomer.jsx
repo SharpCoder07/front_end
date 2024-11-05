@@ -4,7 +4,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import customersService from "../../services/CustomersService";
+import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -34,7 +34,7 @@ const CreateCustomer = () => {
     };
 
     try {
-      const response = await customersService.createCustomers(requestBody);
+      const response = await CustomersService.createCustomers(requestBody);
 
       if (response.status === 201) {
         toast.success('Customer created successfully');

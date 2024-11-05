@@ -5,7 +5,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import billingShippingService from '../../services/BillingShippingService';
+import BillingShippingService from '../../services/BillingShippingService';
 import 'react-toastify/dist/ReactToastify.css';
 
 const EditAddress = () => {
@@ -30,7 +30,7 @@ const EditAddress = () => {
 
         let response;
         if (addressType === 'billing') {
-          response = await billingShippingService.getBillingAddress(companyId);
+          response = await BillingShippingService.getBillingAddress(companyId);
           const billingAddress = response.data.data.find(addr => addr.id === addressId);
           if (billingAddress) {
             reset(billingAddress);
@@ -38,7 +38,7 @@ const EditAddress = () => {
             setError('Billing address not found.');
           }
         } else if (addressType === 'shipping') {
-          response = await billingShippingService.getShippingAddress(companyId);
+          response = await BillingShippingService.getShippingAddress(companyId);
           const shippingAddress = response.data.data.find(addr => addr.id === addressId);
           if (shippingAddress) {
             reset(shippingAddress);
@@ -67,9 +67,9 @@ const EditAddress = () => {
       };
 
       if (addressType === 'billing') {
-        await billingShippingService.updateBillingAddress(payload);
+        await BillingShippingService.updateBillingAddress(payload);
       } else if (addressType === 'shipping') {
-        await billingShippingService.updateShippingAddress(payload);
+        await BillingShippingService.updateShippingAddress(payload);
       }
 
       toast.success('Address updated successfully!');

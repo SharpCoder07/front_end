@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
-import customersService from "../../services/CustomersService"
+import CustomersService from "../../services/CustomersService"
 
 
 const Customer = () => {
@@ -30,7 +30,7 @@ const Customer = () => {
     const fetchData = async () => {
       try {
         setLoading(true); 
-        const response = await customersService.getAllCustomers(); 
+        const response = await CustomersService.getAllCustomers(); 
         setRows(response.data.data.company); 
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -126,7 +126,7 @@ const Customer = () => {
     try {
       
       for (const id of ids) {
-        await customersService.deleteCustomers(id);
+        await CustomersService.deleteCustomers(id);
       }
       
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));

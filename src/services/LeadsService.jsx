@@ -7,7 +7,7 @@ const axiosConfig = {
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
-const leadsService = {
+const LeadsService = {
   createLeads: async (data) => {
     try {
       return await axios.post(`${BASE_URL}/lead`, data, axiosConfig);
@@ -74,4 +74,4 @@ const leadsService = {
   }
 };
 
-export default leadsService;
+export default LeadsService;

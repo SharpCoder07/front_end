@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import leadsService from '../../services/LeadsService';
+import LeadsService from '../../services/LeadsService';
 import PageHeader from '../../components/PageHeader';
 
 const ImportLeads = () => {
@@ -20,7 +20,7 @@ const ImportLeads = () => {
     formData.append('file', selectedFile);
 
     try {
-      const response = await leadsService.uploadFile(formData);
+      const response = await LeadsService.uploadFile(formData);
       if (response.data.status) {
         setUploadStatus('File uploaded successfully.');
       } else {
