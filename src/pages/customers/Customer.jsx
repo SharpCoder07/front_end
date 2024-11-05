@@ -12,10 +12,14 @@ const Customer = () => {
   const [itemsPerPage, setItemsPerPage] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
-    groups: '*',
-    company: '*',
-    vatNumber: '*',
+    company: '',
+    vatNumber: '',
+    phone : '',
+    groups: '',
+    status : ''
   });
+
+  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]); 
@@ -50,11 +54,15 @@ const Customer = () => {
       row.currency.toLowerCase().includes(term)||
       row.address.toLowerCase().includes(term)
       row.zipCode.toLowerCase().includes(term);
-      const matchesVatNumber = filters.vatNumber === '*' || row.vatNumber.toLowerCase() === filters.vatNumber.toLowerCase();
-      const matchesGroups = filters.groups === '*' || row.groups.toLowerCase() === filters.groups.toLowerCase();
-      return matchesSearchTerm && matchesVatNumber && matchesGroups;
+       
+      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
+      const matchesVatNumber = appliedFilters.vatNumber === '' || row.vatNumber.toLowerCase() === appliedFilters.vatNumber.toLowerCase();
+      const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
+      const matchesGroups = appliedFilters.groups === '' || row.groups.toLowerCase() === appliedFilters.groups.toLowerCase();
+      const matchesStatus = appliedFilters.status === '' || row.status.toLowerCase().includes(appliedFilters.status.toLowerCase());
+      return matchesSearchTerm && matchesCompany && matchesVatNumber && matchesPhone && matchesGroups && matchesStatus;
     });
-  }, [searchTerm, filters, rows]);
+  }, [searchTerm, appliedFilters, rows]);
 
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -79,6 +87,11 @@ const Customer = () => {
     }));
   };
 
+  const handleFilterSubmit = (e) => {
+    e.preventDefault();
+    setAppliedFilters(filters); 
+  };
+
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
   };
@@ -100,16 +113,28 @@ const Customer = () => {
         ? prevSelectedRows.filter(id => id !== rowId)
         : [...prevSelectedRows, rowId]
     );
+
+    if (!selectedRows.includes(rowId)) {
+      setShowConfirmModal(true);
+    } else if (selectedRows.length === 1) {
+      setShowConfirmModal(false);
+    }
   };
 
-  const handleDelete = async (id) => {
+ 
+  const handleDelete = async (ids) => {
     try {
-      await customersService.deleteCustomers(id); 
-      setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
-      setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
+      
+      for (const id of ids) {
+        await customersService.deleteCustomers(id);
+      }
+      
+      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
+      
+      setSelectedRows([]);
       setShowConfirmModal(false);
     } catch (error) {
-      console.error('Error deleting record:', error);
+      console.error('Error deleting records:', error);
     }
   };
   
@@ -157,7 +182,7 @@ const Customer = () => {
                             >
                               <option value="5">5 per page</option>
                               <option value="10">10 per page</option>
-                              <option value="All">All</option>
+                              <option value="All">All Records</option>
                             </select>
                           </form>
                         </div>
@@ -173,57 +198,68 @@ const Customer = () => {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card">
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
-                                <button className="btn btn-sm btn-link text-reset d-none" type="reset">
-                                  <small>Clear filters</small>
-                                </button>
                               </div>
                               <div className="card-body">
-                                <div className="list-group list-group-flush mt-n4 mb-4">
+                                <div className="list-group list-group-flush mt-n4 ">
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col">
-                                        <small>Groups</small>
-                                      </div>
-                                      <div className="col-auto">
-                                        <select
-                                          className="form-select form-select-sm"
-                                          name="groups"
-                                          value={filters.groups}
-                                          onChange={handleFilterChange}
-                                        >
-                                          <option value="*">All</option>
-                                          <option value="Customer Servicing">Customer Servicing</option>
-                                          <option value="Delivery Services">Delivery Services</option>
-                                          <option value="IT & Solutions">IT & Solutions</option>
-                                        </select>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col">
-                                        <small>Company</small>
-                                      </div>
-                                      <div className="col-auto">
-                                        <select
-                                          className="form-select form-select-sm"
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
                                           name="company"
                                           value={filters.company}
                                           onChange={handleFilterChange}
-                                        >
-                                          <option value="*">All</option>
-                                          <option value="Twitter">Twitter</option>
-                                          <option value="Google">Google</option>
-                                          <option value="Microsoft">Microsoft</option>
-                                          <option value="Delhivery">Delhivery</option>
-                                        </select>
+                                          placeholder="Enter Company"
+                                        />  
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="vatNumber"
+                                          value={filters.vatNumber}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter VAT Number"
+                                        />
                                       </div>
                                     </div>
                                   </div>
+                                  
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="phone"
+                                          value={filters.phone}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Phone"
+                                        />
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="groups"
+                                          value={filters.groups}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Groups"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                
+                                  
                                 </div>
+                              </div>
+                              <div className="card-footer">
+                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
                               </div>
                             </form>
                           </div>

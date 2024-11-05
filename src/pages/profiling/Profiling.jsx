@@ -6,16 +6,19 @@ import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
 import profilingService from '../../services/ProfilingService';
 
-
 const Profiling = () => {
-
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
-    department: '*',
-    company: '*',
+    department: '',
+    company: '',
+    name: '',
+    email: '',
+    mobile: '',
+    source: '',
   });
+  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
@@ -27,7 +30,7 @@ const Profiling = () => {
         setLoading(true);
         const response = await profilingService.getAllProfiling();
         if (response.status === 200 && response.data.success) {
-          setRows(response.data.data.data); 
+          setRows(response.data.data.data);
         } else {
           console.error('Error in response data:', response.data);
         }
@@ -39,26 +42,30 @@ const Profiling = () => {
     };
 
     fetchData();
-  }, []); 
-
+  }, []);
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
       const term = searchTerm.toLowerCase();
-      const matchesSearchTerm = 
-      row.name.toLowerCase().includes(term) ||
-      row.email.toLowerCase().includes(term) ||
-      row.phone_no.toString().includes(term) || 
-      row.mobile_no.toString().includes(term) ||
-      row.company.toLowerCase().includes(term) ||
-      row.department.toLowerCase().includes(term) ||
-      row.designation.toLowerCase().includes(term) ||
-      row.source.toLowerCase().includes(term);
-      const matchesDepartment = filters.department === '*' || row.department.toLowerCase() === filters.department.toLowerCase();
-      const matchesCompany = filters.company === '*' || row.company.toLowerCase() === filters.company.toLowerCase();
-      return matchesSearchTerm && matchesDepartment && matchesCompany;
+      const matchesSearchTerm =
+        row.name.toLowerCase().includes(term) ||
+        row.email.toLowerCase().includes(term) ||
+        row.phone_no.toString().includes(term) ||
+        row.company.toLowerCase().includes(term) ||
+        row.department.toLowerCase().includes(term) ||
+        row.designation.toLowerCase().includes(term) ||
+        row.source.toLowerCase().includes(term);
+
+      const matchesDepartment = appliedFilters.department === '' || row.department.toLowerCase() === appliedFilters.department.toLowerCase();
+      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
+      const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
+      const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
+      const matchesMobile = appliedFilters.mobile === '' || row.mobile_no.toString().includes(appliedFilters.mobile);
+      const matchesSource = appliedFilters.source === '' || row.source.toLowerCase().includes(appliedFilters.source.toLowerCase());
+
+      return matchesSearchTerm && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesSource;
     });
-  }, [searchTerm, filters, rows]);
+  }, [searchTerm, appliedFilters, rows]);
 
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -83,14 +90,19 @@ const Profiling = () => {
     }));
   };
 
+  const handleFilterSubmit = (e) => {
+    e.preventDefault();
+    setAppliedFilters(filters); 
+  };
+
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
   };
 
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
-    if (isChecked) {
-      setSelectedRows(paginatedRows.map(row => row.id));
+    if (isChecked && filteredRows.length > 0) {
+      setSelectedRows(filteredRows.map(row => row.id));
       setShowConfirmModal(true);
     } else {
       setSelectedRows([]);
@@ -104,21 +116,29 @@ const Profiling = () => {
         ? prevSelectedRows.filter(id => id !== rowId)
         : [...prevSelectedRows, rowId]
     );
-  };
 
-  const handleDelete = async (id) => {
-    try {
-      await profilingService.deleteProfiling(id);
-      setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
-      setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
+    if (!selectedRows.includes(rowId)) {
+      setShowConfirmModal(true);
+    } else if (selectedRows.length === 1) {
       setShowConfirmModal(false);
-    } catch (error) {
-      console.error('Error deleting record:', error);
     }
   };
 
-
-
+  const handleDelete = async (ids) => {
+    try {
+      
+      for (const id of ids) {
+        await profilingService.deleteProfiling(id);
+      }
+      
+      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
+      
+      setSelectedRows([]);
+      setShowConfirmModal(false);
+    } catch (error) {
+      console.error('Error deleting records:', error);
+    }
+  };
 
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
@@ -162,7 +182,7 @@ const Profiling = () => {
                             >
                               <option value="5">5 per page</option>
                               <option value="10">10 per page</option>
-                              <option value="All">All</option>
+                              <option value="All">All Records</option>
                             </select>
                           </form>
                         </div>
@@ -172,115 +192,132 @@ const Profiling = () => {
                               className="btn btn-sm btn-white"
                               type="button"
                               data-bs-toggle="dropdown"
-                              data-bs-auto-close="outside"
+                              data-bs-auto-close="inside"
                               aria-haspopup="true"
                               aria-expanded="false"
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card">
+
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
-                                <button className="btn btn-sm btn-link text-reset d-none" type="reset">
-                                  <small>Clear filters</small>
-                                </button>
                               </div>
                               <div className="card-body">
-                                <div className="list-group list-group-flush mt-n4 mb-4">
+                                <div className="list-group list-group-flush mt-n4 ">
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col">
-                                        <small>Department</small>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="name"
+                                          value={filters.name}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter name"
+                                        />  
                                       </div>
-                                      <div className="col-auto">
-                                        <select
-                                          className="form-select form-select-sm"
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="email"
+                                          value={filters.email}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter email"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="mobile"
+                                          value={filters.mobile}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter mobile"
+                                        />
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="source"
+                                          value={filters.source}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter source"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
                                           name="department"
                                           value={filters.department}
                                           onChange={handleFilterChange}
-                                        >
-                                          <option value="*">All</option>
-                                          <option value="Customer Servicing">Customer Servicing</option>
-                                          <option value="Delivery Services">Delivery Services</option>
-                                          <option value="IT & Solutions">IT & Solutions</option>
-                                        </select>
+                                          placeholder="Enter department"
+                                        />
                                       </div>
-                                    </div>
-                                  </div>
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col">
-                                        <small>Company</small>
-                                      </div>
-                                      <div className="col-auto">
-                                        <select
-                                          className="form-select form-select-sm"
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
                                           name="company"
                                           value={filters.company}
                                           onChange={handleFilterChange}
-                                          
-                                        >
-                                          <option value="*">All</option>
-                                          <option value="Twitter">Twitter</option>
-                                          <option value="Google">Google</option>
-                                          <option value="Microsoft">Microsoft</option>
-                                          <option value="Delhivery">Delhivery</option>
-                                        </select>
+                                          placeholder="Enter company"
+                                        />
                                       </div>
                                     </div>
                                   </div>
+                                  
                                 </div>
+                              </div>
+                              <div className="card-footer">
+                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
                               </div>
                             </form>
                           </div>
                         </div>
                       </div>
                     </div>
+
                     <div className="table-responsive">
-                      {loading ? ( // Show loading indicator while data is being fetched
-                        <div className="text-center">Loading...</div>
+                      {loading ? (
+                        <div>Loading...</div>
                       ) : (
-                        <table className="table table-sm table-hover table-nowrap card-table">
+                        <table className="table table-hover table-sm">
                           <thead>
                             <tr>
                               <th scope="col">
-                                <div className="form-check mb-n2">
+                                <div className="form-check">
                                   <input
-                                    className="form-check-input list-checkbox-all"
-                                    id="listCheckboxAll"
+                                    className="form-check-input"
                                     type="checkbox"
                                     checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
                                     onChange={handleSelectAllChange}
+                                    disabled={rows.length === 0}
                                   />
                                 </div>
                               </th>
-                              <th colSpan={1} scope="col">
-
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Name</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Email</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Phone No</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Mobile No</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Department</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Company</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Designation</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Source</NavLink>
-                              </th>
+                              <th scope="col" />
+                              <th scope="col">Name</th>
+                              <th scope="col">Email</th>
+                              <th scope="col">Phone No</th>
+                              <th scope="col">Mobile No</th>
+                              <th scope="col">Department</th>
+                              <th scope="col">Company</th>
+                              <th scope="col">Designation</th>
+                              <th scope="col">Source</th>
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -313,25 +350,17 @@ const Profiling = () => {
                                       <NavLink to={`/profiling/${row.id}`} className="dropdown-item">View</NavLink>
                                       <NavLink to={`/profiling/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
-                                      <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                         e.preventDefault();
                                         setSelectedRows([row.id]);
                                         setShowConfirmModal(true);
                                       }}>Delete
                                       </NavLink>
-
                                     </div>
                                   </div>
                                 </td>
-                                {/* <td>
-                                  <div className="avatar avatar-xs align-middle me-2">
-                                    <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
-                                  </div>
-                                  <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
-                                </td> */}
                                 <td>
-                               <NavLink to={`/profiling/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
+                                  <NavLink to={`/profiling/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-email">{row.email}</span>
@@ -372,15 +401,13 @@ const Profiling = () => {
                         <Button
                           variant="danger"
                           onClick={() => {
-
-                            handleDelete(selectedRows[0]);
+                            handleDelete(selectedRows);
                           }}
                         >
                           Delete
                         </Button>
                       </Modal.Footer>
                     </Modal>
-
 
                     <div className="card-footer">
                       {totalPages > 1 && (
@@ -421,6 +448,7 @@ const Profiling = () => {
                         </nav>
                       )}
                     </div>
+
                   </div>
                 </div>
               </div>
