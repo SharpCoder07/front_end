@@ -6,7 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import profilingService from '../../services/ProfilingService';
+import ProfilingService from '../../services/ProfilingService';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -15,7 +15,7 @@ const EditProfiling = () => {
   useEffect(() => {
     const fetchProfileData = async () => {
       try {
-        const response = await profilingService.getProfiling(id);
+        const response = await ProfilingService.getProfiling(id);
         const profileData = response.data.data;
 
         reset(profileData);
@@ -33,7 +33,7 @@ const EditProfiling = () => {
     const requestBody = { data };
 
     try {
-      const response = await profilingService.updateProfiling(id, requestBody);
+      const response = await ProfilingService.updateProfiling(id, requestBody);
       if (response.status === 200) {
         toast.success('Profiling data updated successfully');
       }

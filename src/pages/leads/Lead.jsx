@@ -6,7 +6,7 @@ import { Modal, Button } from 'react-bootstrap';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
 import ImportLeads from './ImportLeads';
-import leadsService from '../../services/LeadsService';
+import LeadsService from '../../services/LeadsService';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -39,7 +39,7 @@ const Lead = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await leadsService.getAllLeads();
+        const response = await LeadsService.getAllLeads();
         setRows(response.data.data.leads);
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -141,7 +141,7 @@ const Lead = () => {
     try {
       
       for (const id of ids) {
-        await leadsService.deleteLeads(id);
+        await LeadsService.deleteLeads(id);
       }
       
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));

@@ -7,7 +7,7 @@ const axiosConfig = {
 
 const API_BASE_URL = process.env.REACT_APP_API_URL;
 
-const billingShippingService = {
+const BillingShippingService = {
 
     createBillingAddress: async (data) => {
         try {
@@ -91,4 +91,4 @@ const billingShippingService = {
 
 };
 
-export default billingShippingService;
+export default BillingShippingService;

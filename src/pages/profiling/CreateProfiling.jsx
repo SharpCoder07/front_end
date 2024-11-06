@@ -2,7 +2,7 @@ import React from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import profilingService from '../../services/ProfilingService';
+import ProfilingService from '../../services/ProfilingService';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +14,7 @@ const CreateProfiling = () => {
 
   const onSubmit = async (data) => {
     try {
-      const response = await profilingService.createProfiling({ data });
+      const response = await ProfilingService.createProfiling({ data });
       console.log('API Response:', response);
 
       if (response.status === 201) {

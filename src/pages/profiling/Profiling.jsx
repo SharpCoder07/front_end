@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
-import profilingService from '../../services/ProfilingService';
+import ProfilingService from '../../services/ProfilingService';
 
 const Profiling = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -28,7 +28,7 @@ const Profiling = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await profilingService.getAllProfiling();
+        const response = await ProfilingService.getAllProfiling();
         if (response.status === 200 && response.data.success) {
           setRows(response.data.data.data);
         } else {
@@ -128,7 +128,7 @@ const Profiling = () => {
     try {
       
       for (const id of ids) {
-        await profilingService.deleteProfiling(id);
+        await ProfilingService.deleteProfiling(id);
       }
       
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));

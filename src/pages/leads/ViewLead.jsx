@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams,NavLink } from 'react-router-dom'; 
-import Sidebar from '../../components/AppSidebar';
-import Header from '../../components/AppHeader';
+import AppSidebar from '../../components/AppSidebar';
+import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import leadsService from '../../services/LeadsService';
+import LeadsService from '../../services/LeadsService';
 import { FaRegEdit } from "react-icons/fa";
 
 
@@ -17,7 +17,7 @@ function ViewLead() {
     useEffect(() => {
         const fetchLead = async () => {
             try {
-                const response = await leadsService.getLeads(id); 
+                const response = await LeadsService.getLeads(id); 
                 if (response.status) {
                     setLead(response.data.data);
                 } else {
@@ -41,10 +41,10 @@ function ViewLead() {
     return (
         <>
         
-            <Sidebar />
+            <AppSidebar />
 
             <div className="main-content">
-                <Header />
+                <AppHeader />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader 

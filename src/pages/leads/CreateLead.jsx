@@ -1,6 +1,6 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import leadsService from '../../services/LeadsService';
+import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -13,7 +13,7 @@ const CreateLead = () => {
     console.log('Submitting lead data:', requestBody);
 
     try {
-      const response = await leadsService.createLeads(requestBody);
+      const response = await LeadsService.createLeads(requestBody);
       console.log('API response:', response);
       toast.success('Lead created successfully!');
       setTimeout(() => {

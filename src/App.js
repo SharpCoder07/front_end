@@ -18,10 +18,12 @@ import ViewCustomer from './pages/customers/ViewCustomer';
 import EditAddress from './pages/customers/EditAddress';
 import Sale from './pages/sales/Sale';
 import User from './pages/users/User';
-import Localization from './pages/configurations/localization/Localization';
-import Currency from './pages/configurations/currency/Currency';
-import GeneralSettings from './pages/configurations/general settings/GeneralSettings';
-import ModuleSettings from './pages/configurations/module settings/ModuleSettings';
+import Tasks from './pages/tasks/Tasks';
+import CreateTask from './pages/tasks/CreateTask'
+import Localization from './pages/configurations/Localization';
+import Currency from './pages/configurations/Currency';
+import GeneralSettings from './pages/configurations/GeneralSettings';
+import ModuleSettings from './pages/configurations/ModuleSettings';
 
 function App() {
 
@@ -52,6 +54,10 @@ function App() {
       <Route path='sales' element={<Sale />} />
       <Route path='sales/create' element={<Sale />} />
       <Route path='sales/:id/edit' element={<Sale />} />
+
+      <Route path='tasks' element={<Tasks />} />
+      <Route path='tasks/create' element={<CreateTask />} />
+      <Route path='tasks/:id/edit' element={<Tasks />} />
 
       <Route path='localization' element={<Localization />} />
       <Route path='currency' element={<Currency />} />

@@ -7,7 +7,7 @@ const axiosConfig = {
 
 const API_BASE_URL = process.env.REACT_APP_API_URL;
 
-const customersService = {
+const CustomersService = {
   createCustomers: async (data) => {
 
     try {
@@ -59,4 +59,4 @@ const customersService = {
 
 };
 
-export default customersService;
+export default CustomersService;
