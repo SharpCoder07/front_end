@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
@@ -7,10 +7,10 @@ const axiosConfig = {
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
-const configurationService = {
+const ConfigurationService = {
   createConfiguration: async (data) => {
     try {
-      return await axios.post(`${BASE_URL}/configurations`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/configurations`, data, axiosConfig);
     } catch (error) {
 
       console.log("Error in creating configuration.", [error]);
@@ -20,7 +20,7 @@ const configurationService = {
 
   updateConfiguration: async (id, data) => {
     try {
-      return await axios.put(`${BASE_URL}/configurations/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}/configurations/${id}`, data, axiosConfig);
     } catch (error) {
 
       console.log("Error in updating configuration.", [error]);
@@ -30,7 +30,7 @@ const configurationService = {
 
   deleteConfiguration: async (id) => {
     try {
-      return await axios.delete(`${BASE_URL}/configurations/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/configurations/${id}`, axiosConfig);
     } catch (error) {
 
       console.log("Error in deleting configuration.", [error]);
@@ -40,17 +40,16 @@ const configurationService = {
 
   getConfiguration: async (id) => {
     try {
-      return await axios.get(`${BASE_URL}/configurations/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/configurations/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting configuration detail.", [error]);
       throw new Error(error.message);
     }
   },
 
-
   getAllConfiguration: async () => {
     try {
-      return await axios.get(`${BASE_URL}/configurations`, axiosConfig);
+      return await api.get(`${BASE_URL}/configurations`, axiosConfig);
     } catch (error) {
       console.log("Error in getting configurations.", [error]);
       throw new Error(error.message);
@@ -59,13 +58,12 @@ const configurationService = {
 
   getAllModules: async () => {
     try {
-      return await axios.get(`${BASE_URL}/modules`, axiosConfig);
+      return await api.get(`${BASE_URL}/modules`, axiosConfig);
     } catch (error) {
 
       console.log("Error in getting modules.", [error]);
       throw new Error(error.message);
     }
   }
-};
-
-export default configurationService;
+}
+export default ConfigurationService;

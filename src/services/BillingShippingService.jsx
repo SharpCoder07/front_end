@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api';
 const axiosConfig = {
     headers: {
         'Content-Type': 'application/json',
@@ -7,11 +7,11 @@ const axiosConfig = {
 
 const API_BASE_URL = process.env.REACT_APP_API_URL;
 
-const billingShippingService = {
+const BillingShippingService = {
 
     createBillingAddress: async (data) => {
         try {
-            return await axios.post(`${API_BASE_URL}/billing-address`, data, axiosConfig);
+            return await api.post(`${API_BASE_URL}/billing-address`, data, axiosConfig);
         } catch (error) {
             console.log("Error in creating billing address.", [error]);
             throw new Error(error.message);
@@ -20,7 +20,7 @@ const billingShippingService = {
 
     updateBillingAddress: async (data) => {
         try {
-            return await axios.put(`${API_BASE_URL}/billing-address`, data, axiosConfig);
+            return await api.put(`${API_BASE_URL}/billing-address`, data, axiosConfig);
         } catch (error) {
             console.log("Error in updating billing address.", [error]);
             throw new Error(error.message);
@@ -30,7 +30,7 @@ const billingShippingService = {
 
     deleteBillingAddress: async (addressId) => {
         try {
-            return await axios.delete(`${API_BASE_URL}/billing-address/${addressId}`, axiosConfig);
+            return await api.delete(`${API_BASE_URL}/billing-address/${addressId}`, axiosConfig);
         } catch (error) {
 
             console.log("Error in deleting billing address.", [error]);
@@ -40,7 +40,7 @@ const billingShippingService = {
 
     getBillingAddress: async (id) => {
         try {
-            return await axios.get(`${API_BASE_URL}/billing-address/${id}`, axiosConfig);
+            return await api.get(`${API_BASE_URL}/billing-address/${id}`, axiosConfig);
         } catch (error) {
 
             console.log("Error in getting billing address.", [error]);
@@ -50,7 +50,7 @@ const billingShippingService = {
 
     createShippingAddress: async (data) => {
         try {
-            return await axios.post(`${API_BASE_URL}/shipping-address`, data, axiosConfig);
+            return await api.post(`${API_BASE_URL}/shipping-address`, data, axiosConfig);
         } catch (error) {
 
             console.log("Error in creating shipping-address.", [error]);
@@ -60,7 +60,7 @@ const billingShippingService = {
 
     updateShippingAddress: async (data) => {
         try {
-            return await axios.put(`${API_BASE_URL}/shipping-address`, data, axiosConfig);
+            return await api.put(`${API_BASE_URL}/shipping-address`, data, axiosConfig);
         } catch (error) {
 
             console.log("Error in updating shipping address.", [error]);
@@ -70,7 +70,7 @@ const billingShippingService = {
 
     deleteShippingAddress: async (addressId) => {
         try {
-            return await axios.delete(`${API_BASE_URL}/shipping-address/${addressId}`, axiosConfig);
+            return await api.delete(`${API_BASE_URL}/shipping-address/${addressId}`, axiosConfig);
         } catch (error) {
             console.log("Error in deleting shipping address.", [error]);
             throw new Error(error.message);
@@ -79,7 +79,7 @@ const billingShippingService = {
 
     getShippingAddress: async (id) => {
         try {
-            return await axios.get(`${API_BASE_URL}/shipping-address/${id}`, axiosConfig);
+            return await api.get(`${API_BASE_URL}/shipping-address/${id}`, axiosConfig);
         } catch (error) {
 
             console.log("Error in getting shipping address.", [error]);
@@ -87,8 +87,5 @@ const billingShippingService = {
         }
     },
 
-
-
-};
-
-export default billingShippingService;
+}
+export default BillingShippingService;

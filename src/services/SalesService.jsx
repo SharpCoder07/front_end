@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
@@ -7,10 +7,10 @@ const axiosConfig = {
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
-const salesService = {
+const SalesService = {
   createSales: async (data) => {
     try {
-      return await axios.post(`${BASE_URL}/sales`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/sales`, data, axiosConfig);
     } catch (error) {
       console.log("Error in creating sale.", [error]);
       throw new Error(error.message);
@@ -19,7 +19,7 @@ const salesService = {
 
   updateSales: async (id, data) => {
     try {
-      return await axios.put(`${BASE_URL}/sales/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}/sales/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating sale.", [error]);
       throw new Error(error.message);
@@ -28,7 +28,7 @@ const salesService = {
 
   deleteSales: async (id) => {
     try {
-      return await axios.delete(`${BASE_URL}/sales/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/sales/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting sale.", [error]);
       throw new Error(error.message);
@@ -37,7 +37,7 @@ const salesService = {
 
   getSales: async (id) => {
     try {
-      return await axios.get(`${BASE_URL}/sales/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/sales/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting sale detail.", [error]);
       throw new Error(error.message);
@@ -46,7 +46,7 @@ const salesService = {
 
   getAllSales: async () => {
     try {
-      return await axios.get(`${BASE_URL}/sales`, axiosConfig);
+      return await api.get(`${BASE_URL}/sales`, axiosConfig);
     } catch (error) {
       console.log("Error in getting sales.", [error]);
       throw new Error(error.message);
@@ -54,4 +54,4 @@ const salesService = {
   }
 };
 
-export default salesService;
+export default SalesService;

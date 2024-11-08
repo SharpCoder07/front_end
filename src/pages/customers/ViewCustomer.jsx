@@ -3,8 +3,8 @@ import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import { Modal, Button } from 'react-bootstrap';
-import customersService from "../../services/CustomersService";
-import billingShippingService from "../../services/BillingShippingService";
+import CustomersService from "../../services/CustomersService";
+import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink} from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
@@ -31,7 +31,7 @@ const ViewCustomer = () => {
     useEffect(() => {
         const fetchCustomer = async () => {
             try {
-                const response = await customersService.getCustomers(id);
+                const response = await CustomersService.getCustomers(id);
                 if (response.status) {
                     setCustomer(response.data.data);
                 } else {
@@ -53,8 +53,8 @@ const ViewCustomer = () => {
     useEffect(() => {
         const fetchAddresses = async () => {
             try {
-                const billingResponse = await billingShippingService.getBillingAddress(companyId);
-                const shippingResponse = await billingShippingService.getShippingAddress(companyId);
+                const billingResponse = await BillingShippingService.getBillingAddress(companyId);
+                const shippingResponse = await BillingShippingService.getShippingAddress(companyId);
                 setBillingAddresses(billingResponse.data.data);
                 setShippingAddresses(shippingResponse.data.data);
             } catch (err) {
@@ -75,10 +75,10 @@ const ViewCustomer = () => {
         if (!addressId) return;
         try {
             if (addressType === 'billing') {
-                await billingShippingService.deleteBillingAddress(companyId, addressId);
+                await BillingShippingService.deleteBillingAddress(companyId, addressId);
                 setBillingAddresses(billingAddresses.filter(address => address.id !== addressId));
             } else if (addressType === 'shipping') {
-                await billingShippingService.deleteShippingAddress(companyId, addressId);
+                await BillingShippingService.deleteShippingAddress(companyId, addressId);
                 setShippingAddresses(shippingAddresses.filter(address => address.id !== addressId));
             }
             toast.success("Address deleted successfully!");
@@ -110,7 +110,7 @@ const ViewCustomer = () => {
                 }]
             };
 
-            const response = await billingShippingService.createBillingAddress(payload);
+            const response = await BillingShippingService.createBillingAddress(payload);
             reset();
             toast.success(response.data.message);
             setTimeout(() => {
@@ -138,7 +138,7 @@ const ViewCustomer = () => {
                 }]
             };
 
-            const response = await billingShippingService.createShippingAddress(payload);
+            const response = await BillingShippingService.createShippingAddress(payload);
             reset();
             toast.success(response.data.message);
             setTimeout(() => {

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
@@ -7,10 +7,10 @@ const axiosConfig = {
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
-const leadsService = {
+const LeadsService = {
   createLeads: async (data) => {
     try {
-      return await axios.post(`${BASE_URL}/lead`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/lead`, data, axiosConfig);
     } catch (error) {
 
       console.log("Error in creating lead.", [error]);
@@ -20,7 +20,7 @@ const leadsService = {
 
   updateLeads: async (id, data) => {
     try {
-      return await axios.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
+      return await api.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
     } catch (error) {
 
       console.log("Error in updating lead.", [error]);
@@ -30,7 +30,7 @@ const leadsService = {
 
   deleteLeads: async (id) => {
     try {
-      return await axios.delete(`${BASE_URL}/lead/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/lead/${id}`, axiosConfig);
     } catch (error) {
 
       console.log("Error in deleting leads.", [error]);
@@ -40,7 +40,7 @@ const leadsService = {
 
   getLeads: async (id) => {
     try {
-      return await axios.get(`${BASE_URL}/lead/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/lead/${id}`, axiosConfig);
     } catch (error) {
 
       console.log("Error in getting lead detail.", [error]);
@@ -50,7 +50,7 @@ const leadsService = {
 
   getAllLeads: async () => {
     try {
-      return await axios.get(`${BASE_URL}/lead`, axiosConfig);
+      return await api.get(`${BASE_URL}/lead`, axiosConfig);
     } catch (error) {
 
       console.log("Error in getting leads.", [error]);
@@ -60,7 +60,7 @@ const leadsService = {
 
   uploadFile: async (formData) => {
     try {
-      return await axios.post(`${BASE_URL}/lead/upload`, formData, {
+      return await api.post(`${BASE_URL}/lead/upload`, formData, {
         ...axiosConfig, 
         headers: {
           ...axiosConfig.headers, // Preserve existing headers
@@ -74,4 +74,4 @@ const leadsService = {
   }
 };
 
-export default leadsService;
+export default LeadsService;

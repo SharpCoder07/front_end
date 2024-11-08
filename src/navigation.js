@@ -1,7 +1,7 @@
 export const navigaion =[
     {
       "label": "Dashboard",
-      "link": "/",
+      "link": "/dashboard",
       "icon": "MdDashboard"
     },
     {
@@ -30,6 +30,13 @@ export const navigaion =[
       "link": "/users",
       "icon": "FaRegUser"
     },
+
+    {
+      "label": "Tasks",
+      "link": "/tasks",
+      "icon": "MdTaskAlt"
+    },
+
     {
       "label": "Configurations",
       "icon": "GrDocumentConfig",

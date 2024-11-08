@@ -10,10 +10,12 @@ const API_BASE_URL = process.env.REACT_APP_API_URL;
 const AuthService = {
     login: async(creds) => {
         try{
-            return await axios.post(`${API_BASE_URL}/auth/login`, creds, axiosConfig);
+            const response = await axios.post(`${API_BASE_URL}/auth/login`, creds, axiosConfig);
+            return response;
         }catch(error){
-            console.log("Error in login.", [error]);
-            return new Error(error.response.data.message);
+            console.log("Error in login.", [error.response]);
+            const errorMessage = error.response?.data?.message || "An unknown error occurred during login";
+            throw new Error(errorMessage);
         }
     }
 }

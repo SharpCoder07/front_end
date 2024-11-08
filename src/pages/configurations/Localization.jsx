@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
-import AppSidebar from '../../../components/AppSidebar';
-import AppHeader from '../../../components/AppHeader';
-import PageHeader from '../../../components/PageHeader';
-import RequestHandler from '../RequestHandler';
-import configurationService from '../../../services/ConfigurationsServices';
+import AppSidebar from '../../components/AppSidebar';
+import AppHeader from '../../components/AppHeader';
+import PageHeader from '../../components/PageHeader';
+import RequestHandler from './RequestHandler';
+import configurationService from '../../services/ConfigurationsServices';
 
 const TIMEZONE_API_URL = 'http://worldtimeapi.org/api/timezone';
 

@@ -1,26 +1,66 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import leadsService from '../../services/LeadsService';
+import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { useNavigate } from 'react-router-dom';
+import { Modal } from 'bootstrap';
 
 const CreateLead = () => {
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const navigate = useNavigate();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const [isCreateLeadModalOpen, setIsCreateLeadModalOpen] = useState(true);
+  const modalRef = useRef(null);
+
+  // Function to close the modal
+  const closeModal = () => {
+    const modalInstance = modalRef.current;
+    if (modalInstance) {
+      modalInstance.hide();
+      const backdrop = document.querySelector('.modal-backdrop');
+      if (backdrop) {
+        backdrop.remove();
+      }
+    }
+  };
+
+  useEffect(() => {
+    // Initialize modal instance
+    const modalElement = document.getElementById('createLeadModal');
+    modalRef.current = new Modal(modalElement);
+
+    if (!isCreateLeadModalOpen) {
+      setIsCreateLeadModalOpen(true);
+      modalRef.current.show();
+    } else {
+      modalRef.current.hide();
+    }
+
+    return () => {
+      // Clean up modal instance on unmount
+      if (modalRef.current) {
+        modalRef.current.dispose();
+        const backdrop = document.querySelector('.modal-backdrop');
+        console.log(backdrop)
+        if (backdrop) {
+          backdrop.remove();
+        }
+      }
+    };
+  }, [isCreateLeadModalOpen]);
 
   const onSubmit = async (data) => {
     const requestBody = { data };
-
-    console.log('Submitting lead data:', requestBody);
-
     try {
-      const response = await leadsService.createLeads(requestBody);
-      console.log('API response:', response);
+      await LeadsService.createLeads(requestBody);
       toast.success('Lead created successfully!');
+      reset();
       setTimeout(() => {
-        window.location.reload();
-    }, 2000);
+        navigate('/leads');
+      }, 100);
+      closeModal()
     } catch (error) {
-      console.log('An error occurred: ' + error.message);
+      console.log('Error in creating new lead:',  [error]);
       toast.error('An error occurred while creating the lead.');
     }
   };
@@ -33,7 +73,8 @@ const CreateLead = () => {
   return (
     <>
       <ToastContainer />
-      <div className="modal fade custom-width-modal" id="createLeadModal" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+      {isCreateLeadModalOpen && (
+      <div className="modal fade custom-width-modal" id="createLeadModal" >
         <div className="modal-dialog">
           <div className="modal-content">
             <div className="modal-header">
@@ -74,9 +115,7 @@ const CreateLead = () => {
                     <option value="ajeet">Ajeet</option>
                     <option value="sumit">Sumit</option>
                   </select>
-                  
                 </div>
-
                 <div className="col-md-6">
                   <label className="form-label">Name</label>
                   <input
@@ -108,7 +147,6 @@ const CreateLead = () => {
                   />
                   {errors.email && <p className="text-danger">{errors.email.message}</p>}
                 </div>
-
                 <div className="col-md-6">
                   <label className="form-label">Phone</label>
                   <input
@@ -183,7 +221,7 @@ const CreateLead = () => {
                 </div>
 
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-light border-primary" data-bs-dismiss="modal">Close</button>
+                  <button type="button" className="btn btn-light border-primary" data-bs-dismiss="modal" >Close</button>
                   <button type="submit" className="btn btn-primary">Save Lead</button>
                 </div>
               </form>
@@ -191,6 +229,7 @@ const CreateLead = () => {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 }

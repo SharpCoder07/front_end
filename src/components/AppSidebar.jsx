@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import logo from "./logo.png";
-import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage } from "react-icons/md";
+import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt } from "react-icons/md";
 import { AiOutlineProfile } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
 import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
@@ -24,9 +24,10 @@ const iconMap = {
   GrCurrency: GrCurrency,
   IoSettingsOutline: IoSettingsOutline,
   VscFileSubmodule: VscFileSubmodule,
+  MdTaskAlt : MdTaskAlt,
 };
 
-export default function Dashboard() {
+export default function AppSidebar() {
   const [collapsed, setCollapsed] = useState({});
   const [navItems, setNavItems] = useState([]);
 
@@ -66,7 +67,7 @@ export default function Dashboard() {
           </button>
 
           {/* Brand */}
-          <NavLink className="navbar-brand" to="/">
+          <NavLink className="navbar-brand" to="/dashboard">
             <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
           </NavLink>
 

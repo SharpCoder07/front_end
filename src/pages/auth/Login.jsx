@@ -1,17 +1,27 @@
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function Login(){
     const {register, handleSubmit, formState: {errors}} = useForm();
     const [error, setError] = useState('');
     const [alert, setAlert] = useState(false);
     const [showPassword, setShowPassword] = useState(true);
+    const {auth, login} = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
+
     const handleLogin = async (data) => {
         try{
             const response = await AuthService.login({data});
             if(response.status === 200 ){
-                console.log(response);
+                console.log(response.data);
+                login(response.data.data.token);
+                setTimeout(() => {
+                    navigate(location.state?.from?.pathname || "/dashboard");
+                }, 1000)   
             }else{
                 setAlert(true);
                 setError(response.message)
@@ -19,17 +29,20 @@ export default function Login(){
             }
         }catch(error){
             setAlert(true);
-            setError('An error occurred during login');
+            setError(error.message);
             console.error("Error on login:", error);
         }
     }
     const handleShowPassword = async (data) => {
         setShowPassword(!showPassword);
-        console.log(showPassword)
     }
     useEffect(() => {
+        if (auth) {
+            const redirectTo = location.state?.from?.pathname || "/dashboard";
+            navigate(redirectTo, { replace: true });
+        }
        document.getElementsByTagName('body')[0].className = 'd-flex align-items-center bg-auth border-top border-top-2 border-primary'; 
-    });
+    }, [auth, navigate, location]);
 
     return (
         <>
@@ -50,7 +63,7 @@ export default function Login(){
                             <label className="form-label">
                             Email Address
                             </label>
-                            <input type="email" {...register('email', {required: "Email is required", validate: value => typeof value === 'string' || 'Email should be string and email format' })} className={`form-control ${errors.email ? 'is-invalid' : ''}`} placeholder="name@example.com"/>
+                            <input type="email" {...register('email', {required: "Email is required", pattern: {value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, message: "Please enter a valid email address"}})} className={`form-control ${errors.email ? 'is-invalid' : ''}`} placeholder="name@example.com"/>
                             {errors.email && <div className="text-danger">{errors.email.message}</div>}
                         </div>
                         <div className="form-group">

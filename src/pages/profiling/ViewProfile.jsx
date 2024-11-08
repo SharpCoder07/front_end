@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams,NavLink } from 'react-router-dom'; 
-import Sidebar from '../../components/AppSidebar';
-import Header from '../../components/AppHeader';
+import AppSidebar from '../../components/AppSidebar';
+import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import profilingService from '../../services/ProfilingService';
+import ProfilingService from '../../services/ProfilingService';
 import { FaRegEdit } from "react-icons/fa";
 
 
@@ -16,7 +16,8 @@ function ViewProfile() {
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                const response = await profilingService.getProfiling(id); 
+                const response = await ProfilingService.getProfiling(id); 
+                console.log(response);
                 if (response.status) {
                     setProfile(response.data.data);
                 } else {
@@ -39,9 +40,9 @@ function ViewProfile() {
 
     return (
         <>
-            <Sidebar />
+            <AppSidebar />
             <div className="main-content">
-                <Header />
+                <AppHeader />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader 

@@ -5,7 +5,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import customersService from "../../services/CustomersService";
+import CustomersService from "../../services/CustomersService";
 import 'react-toastify/dist/ReactToastify.css';
 
 const EditCustomer = () => {
@@ -21,7 +21,7 @@ const EditCustomer = () => {
   useEffect(() => {
     const fetchCustomerData = async () => {
       try {
-        const response = await customersService.getCustomers(id);
+        const response = await CustomersService.getCustomers(id);
         const customerData = response.data.data;
         reset(customerData);
       } catch (error) {
@@ -51,7 +51,7 @@ const EditCustomer = () => {
     };
 
     try {
-      const response = await customersService.updateCustomers(id, requestBody);
+      const response = await CustomersService.updateCustomers(id, requestBody);
       if (response.status === 200) {
         toast.success('Customer data updated successfully');
       }

@@ -6,7 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import leadsService from '../../services/LeadsService';
+import LeadsService from '../../services/LeadsService';
 
 const EditLead = () => {
     const { id: leadId } = useParams();
@@ -20,7 +20,7 @@ const EditLead = () => {
     useEffect(() => {
         const fetchLead = async () => {
             if (leadId) {
-                const response = await leadsService.getLeads(leadId);
+                const response = await LeadsService.getLeads(leadId);
                 if (response.status) {
                     const leadData = response.data.data;
                     reset(leadData);
@@ -36,7 +36,7 @@ const EditLead = () => {
         };
 
         try {
-            await leadsService.updateLeads(leadId, requestBody);
+            await LeadsService.updateLeads(leadId, requestBody);
             toast.success('Lead updated successfully!');
         } catch (error) {
             toast.error('Failed to update lead: ' + (error.message || 'Unknown error'));
