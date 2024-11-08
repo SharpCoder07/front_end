@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
@@ -10,7 +10,7 @@ const BASE_URL = process.env.REACT_APP_API_URL;
 const LeadsService = {
   createLeads: async (data) => {
     try {
-      return await axios.post(`${BASE_URL}/lead`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/lead`, data, axiosConfig);
     } catch (error) {
 
       console.log("Error in creating lead.", [error]);
@@ -20,7 +20,7 @@ const LeadsService = {
 
   updateLeads: async (id, data) => {
     try {
-      return await axios.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
+      return await api.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
     } catch (error) {
 
       console.log("Error in updating lead.", [error]);
@@ -30,7 +30,7 @@ const LeadsService = {
 
   deleteLeads: async (id) => {
     try {
-      return await axios.delete(`${BASE_URL}/lead/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/lead/${id}`, axiosConfig);
     } catch (error) {
 
       console.log("Error in deleting leads.", [error]);
@@ -40,7 +40,7 @@ const LeadsService = {
 
   getLeads: async (id) => {
     try {
-      return await axios.get(`${BASE_URL}/lead/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/lead/${id}`, axiosConfig);
     } catch (error) {
 
       console.log("Error in getting lead detail.", [error]);
@@ -50,7 +50,7 @@ const LeadsService = {
 
   getAllLeads: async () => {
     try {
-      return await axios.get(`${BASE_URL}/lead`, axiosConfig);
+      return await api.get(`${BASE_URL}/lead`, axiosConfig);
     } catch (error) {
 
       console.log("Error in getting leads.", [error]);
@@ -60,7 +60,7 @@ const LeadsService = {
 
   uploadFile: async (formData) => {
     try {
-      return await axios.post(`${BASE_URL}/lead/upload`, formData, {
+      return await api.post(`${BASE_URL}/lead/upload`, formData, {
         ...axiosConfig, 
         headers: {
           ...axiosConfig.headers, // Preserve existing headers

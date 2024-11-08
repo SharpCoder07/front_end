@@ -17,6 +17,7 @@ function ViewProfile() {
         const fetchProfile = async () => {
             try {
                 const response = await ProfilingService.getProfiling(id); 
+                console.log(response);
                 if (response.status) {
                     setProfile(response.data.data);
                 } else {

@@ -15,7 +15,6 @@ const CreateProfiling = () => {
   const onSubmit = async (data) => {
     try {
       const response = await ProfilingService.createProfiling({ data });
-      console.log('API Response:', response);
 
       if (response.status === 201) {
         toast.success('Profiling data created successfully');

@@ -1,7 +1,7 @@
 export const navigaion =[
     {
       "label": "Dashboard",
-      "link": "/",
+      "link": "/dashboard",
       "icon": "MdDashboard"
     },
     {

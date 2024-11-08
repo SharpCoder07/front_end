@@ -26,14 +26,6 @@ const Lead = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isCreateLeadModalOpen, setCreateLeadModalOpen] = useState(true);
-  const [isImportLeadsModalOpen, setImportLeadsModalOpen] = useState(true);
-
-  const openCreateLeadModal = () => setCreateLeadModalOpen(true);
-  const closeCreateLeadModal = () => setCreateLeadModalOpen(false);
-
-  const openImportLeadsModal = () => setImportLeadsModalOpen(true);
-  const closeImportLeadsModal = () => setImportLeadsModalOpen(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -64,7 +56,7 @@ const Lead = () => {
         row.state.toLowerCase().includes(term) ||
         row.website.toLowerCase().includes(term) ||
         row.phone.toString().includes(term) ||
-        row.zipcode.toLowerCase().includes(term) ||
+        row.zipcode?.toLowerCase().includes(term) ||
         row.company.toLowerCase().includes(term) ||
         row.source.toLowerCase().includes(term);
 
@@ -165,21 +157,15 @@ const Lead = () => {
         <AppHeader />
         <div className="container-fluid">
           <div>
-            <ButtonComponent
-              onOpenCreateLeadModal={openCreateLeadModal}
-              onOpenImportLeadsModal={openImportLeadsModal}
-            />
-
-            {isCreateLeadModalOpen && (
-              <CreateLead onClose={closeCreateLeadModal} />
-            )}
-
-            {isImportLeadsModalOpen && (
-              <ImportLeads onClose={closeImportLeadsModal} />
-            )}
+            <div className="card mt-5">
+              <div className="card-header">
+                <ButtonComponent id={'#createLeadModal'} name={'New Lead'}/>
+                <ButtonComponent id={'#importLeadsModal'} name={'Import Leads'}/>
+              </div>
+            </div>
+            <CreateLead />
+            <ImportLeads/>
           </div>
-
-
           <div className="row justify-content-center">
             <div className="col-12 ">
 
@@ -309,9 +295,6 @@ const Lead = () => {
                                       </div>
                                     </div>
                                   </div>
-
-
-
                                 </div>
                               </div>
                               <div className="card-footer">
@@ -467,7 +450,7 @@ const Lead = () => {
                                 </td>
 
                                 <td>
-                                  <span className="tables-source">{row.zipcode}</span>
+                                  <span className="tables-source">{row.zipcode ?? '' }</span>
                                 </td>
                                 <td>
                                   <span className="tables-source">{row.value}</span>

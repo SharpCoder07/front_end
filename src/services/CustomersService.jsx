@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
@@ -11,7 +11,7 @@ const CustomersService = {
   createCustomers: async (data) => {
 
     try {
-      return await axios.post(`${API_BASE_URL}/company`, data, axiosConfig);
+      return await api.post(`${API_BASE_URL}/company`, data, axiosConfig);
     } catch (error) {
       console.log("Error in creating customers.", [error]);
       throw new Error(error.message);
@@ -20,7 +20,7 @@ const CustomersService = {
   
   updateCustomers: async (id, data) => {
     try{
-    return await axios.put(`${API_BASE_URL}/company/${id}`, data,axiosConfig);
+      return await api.put(`${API_BASE_URL}/company/${id}`, data,axiosConfig);
     }catch (error) {
       console.log("Error in updating customers.", [error]);
       throw new Error(error.message);
@@ -29,7 +29,7 @@ const CustomersService = {
   
   deleteCustomers: async (id) => {
     try{
-    return await axios.delete(`${API_BASE_URL}/company/${id}`, axiosConfig);
+      return await api.delete(`${API_BASE_URL}/company/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in deleting customers.", [error]);
       throw new Error(error.message);
@@ -38,7 +38,7 @@ const CustomersService = {
   
   getCustomers: async (id) => {
     try{
-    return await axios.get(`${API_BASE_URL}/company/${id}`, axiosConfig);
+      return await api.get(`${API_BASE_URL}/company/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in getting customer details.", [error]);
       throw new Error(error.message);
@@ -47,16 +47,11 @@ const CustomersService = {
 
   getAllCustomers: async () => {
     try{
-    return await axios.get(`${API_BASE_URL}/company`, axiosConfig); 
+      return await api.get(`${API_BASE_URL}/company`, axiosConfig); 
     }catch(error){
       console.log("Error in getting customers.", [error]);
       throw new Error(error.message);
-
     }
   },
-
-  
-
-};
-
+}
 export default CustomersService;

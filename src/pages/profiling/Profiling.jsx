@@ -24,23 +24,23 @@ const Profiling = () => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const response = await ProfilingService.getAllProfiling();
-        if (response.status === 200 && response.data.success) {
-          setRows(response.data.data.data);
-        } else {
-          console.error('Error in response data:', response.data);
-        }
-      } catch (error) {
-        console.error('Error in fetching data:', error);
-      } finally {
-        setLoading(false);
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const response = await ProfilingService.getAllProfiling();
+      if (response.status === 200 && response.data.success) {
+        setRows(response.data.data.data);
+      } else {
+        console.error('Error in fetching profillings data:', response);
       }
-    };
+    } catch (error) {
+      return new Error(error.message)
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchData();
   }, []);
 

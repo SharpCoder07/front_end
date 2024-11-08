@@ -17,28 +17,27 @@ const CreateCustomer = () => {
   } = useForm();
 
   const onSubmit = async (data) => {
-    const requestBody = {
-      data: {
-        company: data.companyName,
-        vatNumber: data.vatNumber,
-        phone: data.phone,
-        website: data.website,
-        groups: data.groups,
-        currency: data.currency,
-        address: data.address,
-        zipCode: data.zipCode,
-        city: data.city,
-        state: data.state,
-        country: data.country,
-      },
-    };
+    // const requestBody = 
+    // {
+    //   data: {
+    //     company: data.companyName,
+    //     vatNumber: data.vatNumber,
+    //     phone: data.phone,
+    //     website: data.website,
+    //     groups: data.groups,
+    //     currency: data.currency,
+    //     address: data.address,
+    //     zipCode: data.zipCode,
+    //     city: data.city,
+    //     state: data.state,
+    //     country: data.country,
+    //   },
+    // };
 
     try {
-      const response = await CustomersService.createCustomers(requestBody);
-
+      const response = await CustomersService.createCustomers({data});
       if (response.status === 201) {
         toast.success('Customer created successfully');
-
         setTimeout(() => {
           navigate('/customers');
         }, 2000);
@@ -48,10 +47,8 @@ const CreateCustomer = () => {
     }
   };
 
- 
-
-   // Function to only allow numbers
-   const handleInputChange = (e) => {
+  // Function to only allow numbers
+  const handleInputChange = (e) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
 

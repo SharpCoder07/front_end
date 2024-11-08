@@ -67,7 +67,7 @@ export default function AppSidebar() {
           </button>
 
           {/* Brand */}
-          <NavLink className="navbar-brand" to="/">
+          <NavLink className="navbar-brand" to="/dashboard">
             <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
           </NavLink>
 
