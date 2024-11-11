@@ -1,74 +1,71 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom'; 
+import React, { useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { toast, ToastContainer } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import customersService from "../../Services/CustomersService"
-
+import CustomersService from "../../services/CustomersService";
+import 'react-toastify/dist/ReactToastify.css';
 
 const EditCustomer = () => {
-  const { id } = useParams(); 
-  const [formData, setFormData] = useState({
-    company: '',
-    vatNumber: '',
-    phone: '',
-    website: '',
-    group: '',
-    currency: '',
-    address: '',
-    zipCode: '',
-    city: '',
-    state: '',
-    country: '',
-    
-  });
+  const { id } = useParams();
 
-  const [errors, setErrors] = useState({});
-  const [successMessage, setSuccessMessage] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm();
 
   useEffect(() => {
     const fetchCustomerData = async () => {
       try {
-        const response = await customersService.getCustomers(id); 
-        setFormData(response.data);
+        const response = await CustomersService.getCustomers(id);
+        const customerData = response.data.data;
+        reset(customerData);
       } catch (error) {
         console.error('Error fetching customer data', error);
-        setErrorMessage('Failed to load customer data');
+        toast.error('Failed to load customer data');
       }
     };
 
     fetchCustomerData();
-  }, [id]);
+  }, [id, reset]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const onSubmit = async (data) => {
+    const requestBody = {
+      data: {
+        company: data.company,
+        vatNumber: data.vatNumber,
+        phone: data.phone,
+        website: data.website,
+        groups: data.groups,
+        currency: data.currency,
+        address: data.address,
+        zipCode: data.zipCode,
+        city: data.city,
+        state: data.state,
+        country: data.country,
+      },
+    };
 
     try {
-      const response = await customersService.updateCustomers(id, formData); 
-
+      const response = await CustomersService.updateCustomers(id, requestBody);
       if (response.status === 200) {
-        setSuccessMessage('Customer data updated successfully');
-        setErrorMessage('');
+        toast.success('Customer data updated successfully');
       }
+
+      
     } catch (error) {
-      if (error.response && error.response.status === 422) {
-        setErrors(error.response.data.errors || {});
-        setSuccessMessage('');
-      } else {
-        setErrorMessage('Something went wrong');
-        setSuccessMessage('');
-      }
+      toast.error('Something went wrong');
     }
   };
+
+    // Function to only allow numbers
+    const handleInputChange = (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+    };
 
   return (
     <>
@@ -80,7 +77,7 @@ const EditCustomer = () => {
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Edit Customer" />
               <div className="card p-4">
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
                     <div className="col-12 col-md-6">
                       {/* Company Name */}
@@ -88,13 +85,10 @@ const EditCustomer = () => {
                         <label className="form-label">Company Name</label>
                         <input
                           type="text"
-                          name="company"
-                          required
-                          className="form-control"
-                          value={formData.company}
-                          onChange={handleChange}
+                          {...register('company', { required: 'The company name field is required.', validate: value => typeof value === 'string' || 'Company must be a string.' })}
+                          className={`form-control ${errors.company ? 'is-invalid' : ''}`}
                         />
-                        {errors.company && <div className="text-danger">{errors.company}</div>}
+                        {errors.company && <div className="text-danger">{errors.company.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -103,13 +97,9 @@ const EditCustomer = () => {
                         <label className="mb-1">VAT Number</label>
                         <input
                           type="text"
-                          name="vatNumber"
-                          required
+                          {...register('vatNumber')}
                           className="form-control"
-                          value={formData.vatNumber}
-                          onChange={handleChange}
                         />
-                        {errors.vatNumber && <div className="text-danger">{errors.vatNumber}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -117,29 +107,37 @@ const EditCustomer = () => {
                       <div className="form-group">
                         <label className="mb-1">Phone no</label>
                         <input
-                          type="text"
-                          name="phone"
-                          required
-                          className="form-control"
-                          value={formData.phone}
-                          onChange={handleChange}
-                        />
-                        {errors.phone && <div className="text-danger">{errors.phone}</div>}
+                            type="tel"
+                            maxLength={10}
+                            {...register('phone',{
+                              required: "The phone number field is required.",
+                              minLength: {
+                                value: 10,
+                                message: "The phone number must be 10 digits number"
+                              },
+                              maxLength: {
+                                value: 10,
+                                message: "The phone number must be 10 digits number"
+                              },
+                              pattern: {
+                                value: /^[0-9]+$/,
+                                message: "Phone number must contain only digits"
+                              }
+                            })}
+                            onInput={handleInputChange}
+                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                          />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Mobile No */}
+                      {/* Website */}
                       <div className="form-group">
                         <label className="mb-1">Website</label>
                         <input
                           type="text"
-                          name="website"
-                          required
+                          {...register('website')}
                           className="form-control"
-                          value={formData.website}
-                          onChange={handleChange}
                         />
-                        {errors.website && <div className="text-danger">{errors.website}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -147,13 +145,10 @@ const EditCustomer = () => {
                       <div className="form-group">
                         <label className="form-label">Group</label>
                         <textarea
-                          name="group"
+                          {...register('groups')}
                           className="form-control"
                           rows={1}
-                          value={formData.group}
-                          onChange={handleChange}
                         />
-                        {errors.group && <div className="text-danger">{errors.group}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -162,12 +157,17 @@ const EditCustomer = () => {
                         <label className="form-label">Currency</label>
                         <input
                           type="text"
-                          name="currency"
-                          className="form-control"
-                          value={formData.currency}
-                          onChange={handleChange}
+                          {...register('currency', {
+                            required: 'The currency field is required.',
+                            maxLength: {
+                              value: 9,
+                              message: 'The currency must be less than 10 characters.',
+                            },
+                            validate: value => typeof value === 'string' || 'Currency must be a string.',
+                          })}
+                          className={`form-control ${errors.currency ? 'is-invalid' : ''}`}
                         />
-                        {errors.currency && <div className="text-danger">{errors.currency}</div>}
+                        {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -176,12 +176,9 @@ const EditCustomer = () => {
                         <label className="form-label">Address</label>
                         <input
                           type="text"
-                          name="address"
+                          {...register('address')}
                           className="form-control"
-                          value={formData.address}
-                          onChange={handleChange}
                         />
-                        {errors.address && <div className="text-danger">{errors.address}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -190,12 +187,10 @@ const EditCustomer = () => {
                         <label className="form-label">Zipcode</label>
                         <input
                           type="text"
-                          name="zipCode"
-                          className="form-control"
-                          value={formData.zipCode}
-                          onChange={handleChange}
-                        />
-                        {errors.zipCode && <div className="text-danger">{errors.zipCode}</div>}
+                          maxLength={6}
+                          {...register('zipCode')}
+                          onInput={handleInputChange}
+                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`}                        />
                       </div>
                     </div>
                   </div>
@@ -206,13 +201,10 @@ const EditCustomer = () => {
                         <label className="form-label">City</label>
                         <input
                           type="text"
-                          name="city"
-                          required
-                          className="form-control"
-                          value={formData.city}
-                          onChange={handleChange}
+                          {...register('city', { required: 'City is required.' })}
+                          className={`form-control ${errors.city ? 'is-invalid' : ''}`}
                         />
-                        {errors.city && <div className="text-danger">{errors.city}</div>}
+                        {errors.city && <div className="text-danger">{errors.city.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -221,12 +213,9 @@ const EditCustomer = () => {
                         <label className="form-label">State</label>
                         <input
                           type="text"
-                          name="state"
+                          {...register('state')}
                           className="form-control"
-                          value={formData.state}
-                          onChange={handleChange}
                         />
-                        {errors.state && <div className="text-danger">{errors.state}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -235,22 +224,17 @@ const EditCustomer = () => {
                         <label className="form-label">Country</label>
                         <input
                           type="text"
-                          name="country"
+                          {...register('country')}
                           className="form-control"
-                          value={formData.country}
-                          onChange={handleChange}
                         />
-                        {errors.country && <div className="text-danger">{errors.country}</div>}
                       </div>
                     </div>
-                    
                   </div>
                   <button type="submit" className="btn btn-primary">
                     Save
                   </button>
                 </form>
-                {successMessage && <div className="alert alert-success mt-3">{successMessage}</div>}
-                {errorMessage && <div className="alert alert-danger mt-3">{errorMessage}</div>}
+                <ToastContainer />
               </div>
             </div>
           </div>

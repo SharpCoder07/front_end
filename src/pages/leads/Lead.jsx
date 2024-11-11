@@ -5,35 +5,34 @@ import AppSidebar from '../../components/AppSidebar';
 import { Modal, Button } from 'react-bootstrap';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
-import leadsService from '../../Services/LeadsService';
+import ImportLeads from './ImportLeads';
+import LeadsService from '../../services/LeadsService';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
-    department: '*',
-    score: '*',
-    company: '*',
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    department: '',
+    source: ''
   });
 
+  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const openModal = () => setIsModalOpen(true);
-  const closeModal = () => setIsModalOpen(false);
-
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await leadsService.getAllLeads();
+        const response = await LeadsService.getAllLeads();
         setRows(response.data.data.leads);
-        console.log(response)
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -42,20 +41,36 @@ const Lead = () => {
     };
 
     fetchData();
-  }, []); // Empty dependency array means this effect runs once when the component mounts
-
-
-
+  }, []);
 
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const matchesSearchTerm = row.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesDepartment = filters.department === '*' || row.department === filters.department;
-      const matchesCompany = filters.company === '*' || row.company === filters.company;
-      return matchesSearchTerm && matchesDepartment && matchesCompany;
+      const term = searchTerm.toLowerCase();
+      const matchesSearchTerm =
+        row.name.toLowerCase().includes(term) ||
+        row.address.toLowerCase().includes(term) ||
+        row.designation.toLowerCase().includes(term) ||
+        row.city.toLowerCase().includes(term) ||
+        row.email.toLowerCase().includes(term) ||
+        row.state.toLowerCase().includes(term) ||
+        row.website.toLowerCase().includes(term) ||
+        row.phone.toString().includes(term) ||
+        row.zipcode?.toLowerCase().includes(term) ||
+        row.company.toLowerCase().includes(term) ||
+        row.source.toLowerCase().includes(term);
+
+
+      const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
+      const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
+      const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
+      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
+      const matchesDepartment = appliedFilters.department === '' || row.department.toLowerCase() === appliedFilters.department.toLowerCase();
+      const matchesSource = appliedFilters.source === '' || row.source.toLowerCase().includes(appliedFilters.source.toLowerCase());
+      return matchesSearchTerm && matchesName && matchesEmail && matchesPhone && matchesCompany && matchesDepartment && matchesSource;
+
     });
-  }, [searchTerm, filters, rows]);
+  }, [searchTerm, appliedFilters, rows]);
 
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -80,13 +95,18 @@ const Lead = () => {
     }));
   };
 
+  const handleFilterSubmit = (e) => {
+    e.preventDefault();
+    setAppliedFilters(filters);
+  };
+
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
   };
 
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
-    if (isChecked) {
+    if (isChecked && filteredRows.length > 0) {
       setSelectedRows(paginatedRows.map(row => row.id));
       setShowConfirmModal(true);
     } else {
@@ -101,16 +121,27 @@ const Lead = () => {
         ? prevSelectedRows.filter(id => id !== rowId)
         : [...prevSelectedRows, rowId]
     );
+
+    if (!selectedRows.includes(rowId)) {
+      setShowConfirmModal(true);
+    } else if (selectedRows.length === 1) {
+      setShowConfirmModal(false);
+    }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (ids) => {
     try {
-      await leadsService.deleteLeads(id); // Use the service
-      setRows(prevRows => prevRows.filter(row => row.id !== id)); // Update state to remove the deleted row
-      setSelectedRows(prevSelectedRows => prevSelectedRows.filter(selectedId => selectedId !== id)); // Remove from selected rows
+      
+      for (const id of ids) {
+        await LeadsService.deleteLeads(id);
+      }
+      
+      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
+      
+      setSelectedRows([]);
       setShowConfirmModal(false);
     } catch (error) {
-      console.error('Error deleting record:', error);
+      console.error('Error deleting records:', error);
     }
   };
 
@@ -126,11 +157,15 @@ const Lead = () => {
         <AppHeader />
         <div className="container-fluid">
           <div>
-            <ButtonComponent onOpenModal={openModal} />
-            {isModalOpen && <CreateLead onClose={closeModal} />}
+            <div className="card mt-5">
+              <div className="card-header">
+                <ButtonComponent id={'#createLeadModal'} name={'New Lead'}/>
+                <ButtonComponent id={'#importLeadsModal'} name={'Import Leads'}/>
+              </div>
+            </div>
+            <CreateLead />
+            <ImportLeads/>
           </div>
-
-
           <div className="row justify-content-center">
             <div className="col-12 ">
 
@@ -164,7 +199,7 @@ const Lead = () => {
                             >
                               <option value="5">5 per page</option>
                               <option value="10">10 per page</option>
-                              <option value="All">All</option>
+                              <option value="All">All Records</option>
                             </select>
                           </form>
                         </div>
@@ -180,57 +215,90 @@ const Lead = () => {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card">
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
-                                <button className="btn btn-sm btn-link text-reset d-none" type="reset">
-                                  <small>Clear filters</small>
-                                </button>
                               </div>
                               <div className="card-body">
-                                <div className="list-group list-group-flush mt-n4 mb-4">
+                                <div className="list-group list-group-flush mt-n4 ">
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col">
-                                        <small>Department</small>
-                                      </div>
-                                      <div className="col-auto">
-                                        <select
-                                          className="form-select form-select-sm"
-                                          name="department"
-                                          value={filters.department}
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="name"
+                                          value={filters.name}
                                           onChange={handleFilterChange}
-                                        >
-                                          <option value="*">All</option>
-                                          <option value="Customer Servicing">Customer Servicing</option>
-                                          <option value="Delivery Services">Delivery Services</option>
-                                          <option value="IT & Solutions">IT & Solutions</option>
-                                        </select>
+                                          placeholder="Enter Name"
+                                        />
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="email"
+                                          value={filters.email}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Email"
+                                        />
                                       </div>
                                     </div>
                                   </div>
+
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col">
-                                        <small>Company</small>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="phone"
+                                          value={filters.phone}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Phone"
+                                        />
                                       </div>
-                                      <div className="col-auto">
-                                        <select
-                                          className="form-select form-select-sm"
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
                                           name="company"
                                           value={filters.company}
                                           onChange={handleFilterChange}
-                                        >
-                                          <option value="*">All</option>
-                                          <option value="Twitter">Twitter</option>
-                                          <option value="Google">Google</option>
-                                          <option value="Microsoft">Microsoft</option>
-                                          <option value="Delhivery">Delhivery</option>
-                                        </select>
+                                          placeholder="Enter Company"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="department"
+                                          value={filters.department}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Department"
+                                        />
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control form-control-sm"
+                                          name="source"
+                                          value={filters.source}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Source"
+                                        />
                                       </div>
                                     </div>
                                   </div>
                                 </div>
+                              </div>
+                              <div className="card-footer">
+                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
                               </div>
                             </form>
                           </div>
@@ -253,6 +321,8 @@ const Lead = () => {
                                     type="checkbox"
                                     checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
                                     onChange={handleSelectAllChange}
+                                    disabled={rows.length === 0}
+
                                   />
                                 </div>
                               </th>
@@ -263,6 +333,15 @@ const Lead = () => {
                                 <NavLink to="" className="list-sort text-body-secondary" >Name</NavLink>
                               </th>
                               <th scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Email</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Phone</NavLink>
+                              </th>
+                              <th colSpan={1} scope="col">
+                                <NavLink to="" className="list-sort text-body-secondary" >Company</NavLink>
+                              </th>
+                              <th scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary">Address</NavLink>
                               </th>
                               <th scope="col">
@@ -271,9 +350,7 @@ const Lead = () => {
                               <th scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary">City</NavLink>
                               </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Email</NavLink>
-                              </th>
+
                               <th colSpan={1} scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary" >State</NavLink>
                               </th>
@@ -284,9 +361,7 @@ const Lead = () => {
                                 <NavLink to="" className="list-sort text-body-secondary" >Country</NavLink>
                               </th>
 
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Phone</NavLink>
-                              </th>
+
                               <th colSpan={1} scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary" >Zipcode</NavLink>
                               </th>
@@ -294,8 +369,9 @@ const Lead = () => {
                                 <NavLink to="" className="list-sort text-body-secondary" >Leadvalue</NavLink>
                               </th>
                               <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Company</NavLink>
+                                <NavLink to="" className="list-sort text-body-secondary" >Source</NavLink>
                               </th>
+
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -325,8 +401,8 @@ const Lead = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/leads/view/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/leads/edit/${row.id}`} className="dropdown-item">Edit</NavLink>                                      
+                                      <NavLink to={`/leads/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/leads/${row.id}/edit`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
@@ -339,14 +415,19 @@ const Lead = () => {
                                     </div>
                                   </div>
                                 </td>
-                                {/* <td>
-                                  <div className="avatar avatar-xs align-middle me-2">
-                                    <img className="avatar-img rounded-circle" src={row.avatar} alt={row.name} />
-                                  </div>
-                                  <NavLink className="tables-name text-reset" to="">{row.name}</NavLink>
-                                </td> */}
+
                                 <td>
-                                <NavLink to={`/leads/view/${row.id}`}><span className="tables-name">{row.name}</span></NavLink>
+                                  <NavLink to={`/leads/${row.id}`}><span className="tables-name">{row.name}</span></NavLink>
+                                </td>
+                                <td>
+                                  <span className="tables-company">{row.email}</span>
+                                </td>
+                                <td>
+
+                                  <span className="tables-source">{row.phone}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.company}</span>
                                 </td>
                                 <td>
                                   <span className="tables-address">{row.address}</span>
@@ -355,11 +436,9 @@ const Lead = () => {
                                   <span className="tables-designation">{row.designation}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-department">{row.city}</span>
+                                  <span className="tables-city">{row.city}</span>
                                 </td>
-                                <td>
-                                  <span className="tables-company">{row.email}</span>
-                                </td>
+
                                 <td>
                                   <span className="tables-designation">{row.state}</span>
                                 </td>
@@ -369,18 +448,17 @@ const Lead = () => {
                                 <td>
                                   <span className="tables-source">{row.country}</span>
                                 </td>
+
                                 <td>
-                                  <span className="tables-source">{row.phone}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-source">{row.zipcode}</span>
+                                  <span className="tables-source">{row.zipcode ?? '' }</span>
                                 </td>
                                 <td>
                                   <span className="tables-source">{row.value}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.company}</span>
+                                  <span className="tables-source">{row.source}</span>
                                 </td>
+
                               </tr>
                             ))}
                           </tbody>
@@ -400,7 +478,7 @@ const Lead = () => {
                           variant="danger"
                           onClick={() => {
 
-                            handleDelete(selectedRows[0]);
+                            handleDelete(selectedRows);
                           }}
                         >
                           Delete
@@ -453,12 +531,6 @@ const Lead = () => {
               </div>
             </div>
           </div>
-
-
-
-
-
-
 
         </div>
       </div>

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom';
-import Dashboard from './components/Dashboard';
+import Dashboard from './pages/Dashboard';
 import NoMatch from './pages/NoMatch';
 import "./App.css"
 import Profiling from './pages/profiling/Profiling';
@@ -15,49 +15,63 @@ import Customer from './pages/customers/Customer';
 import CreateCustomer from './pages/customers/CreateCustomer'
 import EditCustomer from './pages/customers/EditCustomer';
 import ViewCustomer from './pages/customers/ViewCustomer';
+import EditAddress from './pages/customers/EditAddress';
 import Sale from './pages/sales/Sale';
 import User from './pages/users/User';
-import Localization from './pages/configurations/localization/Localization';
-import Currency from './pages/configurations/currency/Currency';
-import GeneralSettings from './pages/configurations/general settings/GeneralSettings';
-import ModuleSettings from './pages/configurations/module settings/ModuleSettings';
+import Localization from './pages/configurations/Localization';
+import Currency from './pages/configurations/Currency';
+import GeneralSettings from './pages/configurations/GeneralSettings';
+import ModuleSettings from './pages/configurations/ModuleSettings';
+import Login from './pages/auth/Login';
+import Tasks from './pages/tasks/Tasks';
+import CreateTask from './pages/tasks/CreateTask'
+import { AuthProvider } from './contexts/AuthContext';
+import PrivateRoute from './PriavateRoute';
 
 function App() {
 
   return (
-    <Routes>
-      <Route index path="/" name="Home" element={<Dashboard />} />
+    <AuthProvider>
+      <Routes>
+        <Route index path="/" name="Login" element={<Login />} />
+        <Route element={<PrivateRoute />}>
+          <Route path='/dashboard' element={<Dashboard />} />
+          <Route path='/profiling' element={<Profiling />} />
+          <Route path='profiling/create' element={<CreateProfiling />} />
+          <Route path='profiling/:id/edit' element={<EditProfiling />} />
+          <Route path='profiling/:id' element={<ViewProfile />} />
 
-      <Route path='profiling' element={<Profiling />} />
-      <Route path='profiling/create' element={<CreateProfiling />} />
-      <Route path='profiling/edit/:id' element={<EditProfiling />} />
-      <Route path='profiling/view/:id' element={<ViewProfile />} />
+          <Route path='leads' element={<Lead />} />
+          <Route path='leads/create' element={<CreateLead />} />
+          <Route path='leads/:id/edit' element={<EditLead />} />
+          <Route path='leads/:id' element={<ViewLead />} />
 
-      <Route path='leads' element={<Lead />} />
-      <Route path='leads/create' element={<CreateLead />} />
-      <Route path='leads/edit/:id' element={<EditLead />} />
-      <Route path='leads/view/:id' element={<ViewLead />} />
+          <Route path='customers' element={<Customer />} />
+          <Route path='customers/create' element={<CreateCustomer />} />
+          <Route path='customers/:id/edit' element={<EditCustomer />} />
+          <Route path='customers/:id' element={<ViewCustomer />} />
+          <Route path=':id/address/edit/' element={<EditAddress />} />
 
-      <Route path='customers' element={<Customer />} />
-      <Route path='customers/create' element={<CreateCustomer />} />
-      <Route path='customers/edit/:id' element={<EditCustomer />} />
-      <Route path='customers/view/:id' element={<ViewCustomer />} />
+          <Route path='users' element={<User />} />
+          <Route path='users/create' element={<User />} />
+          <Route path='users/:id/edit' element={<User />} />
 
-      <Route path='users' element={<User />} />
-      <Route path='users/create' element={<User />} />
-      <Route path='users/edit/:id' element={<User />} />
+          <Route path='sales' element={<Sale />} />
+          <Route path='sales/create' element={<Sale />} />
+          <Route path='sales/:id/edit' element={<Sale />} />
 
-      <Route path='sales' element={<Sale />} />
-      <Route path='sales/create' element={<Sale />} />
-      <Route path='sales/edit/:id' element={<Sale />} />
+          <Route path='tasks' element={<Tasks />} />
+          <Route path='tasks/create' element={<CreateTask />} />
+          <Route path='tasks/:id/edit' element={<Tasks />} />
 
-      <Route path='localization' element={<Localization />} />
-      <Route path='currency' element={<Currency />} />
-      <Route path='general-settings' element={<GeneralSettings />} />
-      <Route path='module-settings' element={<ModuleSettings />} />
-
-      <Route path="*" element={<NoMatch />} />
-    </Routes>
+          <Route path='localization' element={<Localization />} />
+          <Route path='currency' element={<Currency />} />
+          <Route path='general-settings' element={<GeneralSettings />} />
+          <Route path='module-settings' element={<ModuleSettings />} />
+        </Route>
+        <Route path="*" element={<NoMatch />} />
+      </Routes>
+    </AuthProvider> 
   )
 }
 

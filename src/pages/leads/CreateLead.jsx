@@ -1,386 +1,237 @@
-import React, {useState} from 'react';
-import PageHeader from '../../components/PageHeader';
-import leadsService from '../../Services/LeadsService';
+import React, { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import LeadsService from '../../services/LeadsService';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { useNavigate } from 'react-router-dom';
+import { Modal } from 'bootstrap';
 
 const CreateLead = () => {
+  const navigate = useNavigate();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const [isCreateLeadModalOpen, setIsCreateLeadModalOpen] = useState(true);
+  const modalRef = useRef(null);
 
-  const [leadData, setLeadData] = useState({
-
-          status: '',
-          source: '',
-          assigned: '',
-          name: '',
-          address: '',
-          designation: '',
-          city: '',
-          email: '',
-          state: '',
-          website: '',
-          department: '',
-          country: '',
-          phone: '',
-          zipcode: '',
-          value: '',
-          company: ''
-  });
-
-  const handleInputChange = (event) => {
-    const { id, value } = event.target;
-    setLeadData(prevState => ({
-      ...prevState,
-      [id.replace('input', '').toLowerCase()]: value
-    }));
-  };
-
-
-  const handleSubmit = async () => {
-    if (!leadData.name || !leadData.email || !leadData.phone || !leadData.company) {
-      setUploadStatus('Please fill out all required fields.');
-      return;
-    }
-
-
-    const requestBody = {
-      data: {
-        status: leadData.status,
-        source: leadData.source,
-        assigned: leadData.assigned,
-        name: leadData.name,
-        address: leadData.address,
-        designation: leadData.designation,
-        city: leadData.city,
-        email: leadData.email,
-        state: leadData.state,
-        website: leadData.website,
-        website: leadData.department,
-        country: leadData.country,
-        phone: leadData.phone,
-        zipcode: leadData.zipcode,
-        value: leadData.value,
-        company: leadData.company,
-        
-      },
-    };
-    
-    
-
-    console.log('Submitting lead data:', requestBody);
-  
-    try {
-      const response = await leadsService.createLeads(requestBody);
-      console.log('API response:', response);
-  
-      if (response.data.status) {
-        setUploadStatus('Lead created successfully.');
-
-        setLeadData({
-          status: '',
-          source: '',
-          assigned: '',
-          name: '',
-          address: '',
-          designation: '',
-          city: '',
-          email: '',
-          state: '',
-          website: '',
-          department: '',
-          country: '',
-          phone: '',
-          zipcode: '',
-          value: '',
-          company: ''
-        });
-      } else {
-        setUploadStatus('Lead creation failed: ' + response.data.message);
+  // Function to close the modal
+  const closeModal = () => {
+    const modalInstance = modalRef.current;
+    if (modalInstance) {
+      modalInstance.hide();
+      const backdrop = document.querySelector('.modal-backdrop');
+      if (backdrop) {
+        backdrop.remove();
       }
-    } catch (error) {
-      setUploadStatus('An error occurred: ' + error.message);
     }
   };
-  
-  
-  
 
-  const [uploadStatus, setUploadStatus] = useState('');
-  const [selectedFile, setSelectedFile] = useState(null);
+  useEffect(() => {
+    // Initialize modal instance
+    const modalElement = document.getElementById('createLeadModal');
+    modalRef.current = new Modal(modalElement);
 
- // Handle file selection
- const handleFileChange = (event) => {
-  setSelectedFile(event.target.files[0]);
-};
-
-// Handle file upload
-const handleFileUpload = async () => {
-  if (!selectedFile) {
-    setUploadStatus('Please select a file first.');
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append('file', selectedFile);
-
-  try {
-    const response = await leadsService.uploadFile(formData);
-    if (response.data.status) {
-      setUploadStatus('File uploaded successfully.');
+    if (!isCreateLeadModalOpen) {
+      setIsCreateLeadModalOpen(true);
+      modalRef.current.show();
     } else {
-      setUploadStatus('File upload failed: ' + response.data.message);
+      modalRef.current.hide();
     }
-  } catch (error) {
-    setUploadStatus('An error occurred: ' + error.message);
-  }
-};
 
+    return () => {
+      // Clean up modal instance on unmount
+      if (modalRef.current) {
+        modalRef.current.dispose();
+        const backdrop = document.querySelector('.modal-backdrop');
+        console.log(backdrop)
+        if (backdrop) {
+          backdrop.remove();
+        }
+      }
+    };
+  }, [isCreateLeadModalOpen]);
+
+  const onSubmit = async (data) => {
+    const requestBody = { data };
+    try {
+      await LeadsService.createLeads(requestBody);
+      toast.success('Lead created successfully!');
+      reset();
+      setTimeout(() => {
+        navigate('/leads');
+      }, 100);
+      closeModal()
+    } catch (error) {
+      console.log('Error in creating new lead:',  [error]);
+      toast.error('An error occurred while creating the lead.');
+    }
+  };
+
+  // Function to only allow numbers
+  const handleInputChange = (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+  };
 
   return (
-
     <>
-
-      {/* Add new lead Modal */}
-
-      <div className="modal fade custom-width-modal " id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false"  aria-labelledby="staticBackdropLabel" aria-hidden="true">
+      <ToastContainer />
+      {isCreateLeadModalOpen && (
+      <div className="modal fade custom-width-modal" id="createLeadModal" >
         <div className="modal-dialog">
-          <div className="modal-content ">
+          <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title fs-2" id="staticBackdropLabel">Add a new lead</h5>
               <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div className="modal-body">
-
-              <form className="row g-3">
-              <div className="col-md-4">
-              <label className="form-label">Status</label>
-              <select id="inputStatus" className="form-select" value={leadData.status} onChange={handleInputChange}>
-                <option value="select">Select</option>
-                <option value="open">Open</option>
-                <option value="closed">Closed</option>
-                <option value="converted">Converted</option>
-                <option value="lost">Lost</option>
-              </select>
-              </div>
+              <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
+                <div className="col-md-4">
+                  <label className="form-label">Status</label>
+                  <select {...register('status', { 
+                    required: 'The status must be open, converted, or closed.' })} 
+                    className="form-select">
+                    <option value="">Select</option>
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                    <option value="converted">Converted</option>
+                  </select>
+                  {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                </div>
 
                 <div className="col-md-4">
-                  
-                  <label  className="form-label">Source</label>
-                  <input type="text" className="form-control" id="inputSource" value={leadData.source} onChange={handleInputChange} />
-                
+                  <label className="form-label">Source</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    {...register('source', { 
+                      required: 'The source field is required.' })}
+                  />
+                  {errors.source && <p className="text-danger">{errors.source.message}</p>}
                 </div>
+
                 <div className="col-md-4">
                   <label className="form-label">Assigned</label>
-                  <select id="inputAssigned" className="form-select" value={leadData.assigned} onChange={handleInputChange}>
-                    <option value="select">Select</option>
+                  <select {...register('assigned')} 
+                    className="form-select">
+                    <option value="">Select</option>
                     <option value="ajeet">Ajeet</option>
                     <option value="sumit">Sumit</option>
-
                   </select>
                 </div>
                 <div className="col-md-6">
-                  <label  className="form-label">Name</label>
-                  <input type="text" className="form-control" id="inputName" value={leadData.name} onChange={handleInputChange} />
+                  <label className="form-label">Name</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    {...register('name', {
+                      required: 'The name field is required.',
+                      minLength: {
+                        value: 3,
+                        message: 'The name must be at least 3 characters.'
+                      }
+                    })}
+                  />
+                  {errors.name && <p className="text-danger">{errors.name.message}</p>}
+                </div>
+
+                <div className="col-md-6">
+                  <label className="form-label">Email</label>
+                  <input
+                    type="email"
+                    className="form-control"
+                    {...register('email', {
+                      required: 'The email field is required.',
+                      pattern: {
+                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                        message: 'Email must be a valid email address.'
+                      }
+                    })}
+                  />
+                  {errors.email && <p className="text-danger">{errors.email.message}</p>}
                 </div>
                 <div className="col-md-6">
+                  <label className="form-label">Phone</label>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    {...register('phone', {
+                      required: 'The phone number field is required.',
+                      minLength: {
+                        value: 10,
+                        message: "The phone number must be 10 digits number"
+                      },
+                      maxLength: {
+                        value: 10,
+                        message: "The phone number must be 10 digits number"
+                      },
+                      pattern: {
+                        value: /^[0-9]+$/,
+                        message: "Phone number must contain only digits"
+                      }
+                      
+                    })}
+                    onInput={handleInputChange}
+                    className={`form-control ${errors.phone_no ? 'is-invalid' : ''}`}
+
+                  />
+                  {errors.phone && <p className="text-danger">{errors.phone.message}</p>}
+                </div>
+
+                <div className="col-md-6">
                   <label className="form-label">Address</label>
-                  <input type="text" className="form-control" id="inputAddress" value={leadData.address} onChange={handleInputChange} />
+                  <input type="text" className="form-control" {...register('address')} />
                 </div>
 
                 <div className="col-md-6">
                   <label className="form-label">Designation</label>
-                  <input type="text" className="form-control" id="inputDesignation" value={leadData.designation} onChange={handleInputChange}/>
-                </div>
-                <div className="col-md-6">
-                  <label className="form-label">City</label>
-                  <input type="text" className="form-control" id="inputCity" value={leadData.city} onChange={handleInputChange} />
+                  <input type="text" className="form-control" {...register('designation')} />
                 </div>
 
                 <div className="col-md-6">
-                  <label  className="form-label">Email</label>
-                  <input type="email" className="form-control" id="inputEmail" value={leadData.email} onChange={handleInputChange}/>
+                  <label className="form-label">City</label>
+                  <input type="text" className="form-control" {...register('city')} />
                 </div>
+
                 <div className="col-md-6">
                   <label className="form-label">State</label>
-                  <input type="text" className="form-control" id="inputState" value={leadData.state} onChange={handleInputChange}/>
+                  <input type="text" className="form-control" {...register('state')} />
                 </div>
 
                 <div className="col-md-6">
                   <label className="form-label">Website</label>
-                  <input type="text" className="form-control" id="inputWebsite" value={leadData.website} onChange={handleInputChange} />
-                </div>
-                <div className="col-md-6">
-                  <label className="form-label">Department</label>
-                  <input type="text" className="form-control" id="inputDepartment" value={leadData.department} onChange={handleInputChange} />
-                </div>
-                <div className="col-md-6">
-                  <label className="form-label">Country</label>
-                  <input type="text" className="form-control" id="inputCountry" value={leadData.country} onChange={handleInputChange}/>
+                  <input type="text" className="form-control" {...register('website')} />
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label">Phone</label>
-                  <input type="text" className="form-control" id="inputPhone" value={leadData.phone} onChange={handleInputChange}/>
+                  <label className="form-label">Department</label>
+                  <input type="text" className="form-control" {...register('department')} />
                 </div>
+
                 <div className="col-md-6">
-                  <label className="form-label">Zipcode</label>
-                  <input type="text" className="form-control" id="inputZipcode" value={leadData.zipcode} onChange={handleInputChange}/>
+                  <label className="form-label">Country</label>
+                  <input type="text" className="form-control" {...register('country')} />
                 </div>
 
                 <div className="col-12">
                   <label className="form-label">Lead Value</label>
-                  <input type="text" className="form-control" id="inputvalue" value={leadData.value} onChange={handleInputChange}/>
+                  <input type="text" className="form-control" {...register('value')} />
                 </div>
+
                 <div className="col-12">
                   <label className="form-label">Company</label>
-                  <input type="text" className="form-control" id="inputCompany" value={leadData.company} onChange={handleInputChange} />
+                  <input type="text" className="form-control" {...register('company')} />
                 </div>
 
-      
-
+                <div className="modal-footer">
+                  <button type="button" className="btn btn-light border-primary" data-bs-dismiss="modal" >Close</button>
+                  <button type="submit" className="btn btn-primary">Save Lead</button>
+                </div>
               </form>
-
-
-            </div>
-            <div className="modal-footer">
-              <button type="button" className="btn btn-light border-primary" data-bs-dismiss="modal">Close</button>
-              <button type="button" className="btn btn-primary" onClick={handleSubmit}>Save</button>
             </div>
           </div>
         </div>
       </div>
-
-
-
-
-        {/* Import leads Modal */}
-
-        <div className="modal fade" id="exampleModal"  aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div className="modal-dialog modal-xl">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h1 className="modal-title fs-2" id="exampleModalLabel">.</h1>
-                  <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div className="modal-body">
-
-                  <div className="container-fluid">
-                   
-                  <div className="card bg-light p-3 border-info lh-1 ">
-                  
-                  <p>1. Your CSV data should be in the format below. The first line of your CSV file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.</p>
-
-                  <p>2. If the column you are trying to import is date make sure that is formatted in format Y-m-d (2024-09-05).</p>
-
-                  <p>3. Based on your leads <span className='text-danger' >unique validation</span> configured options, the lead won't be imported if: <br/><br/>
-
-                     - Lead company already exists <br/><br/>
-
-                  If you still want to import all leads, uncheck all unique validation field</p>
-                  
-                  
-                
-                  </div> 
-                    
-                    <div className="row justify-content-center">
-                      <div className="col-12 ">
-                        <PageHeader title="Import Leads" button_label="Download Sample" href="/assets/sample_import_file.csv"  className="btn btn-success" download ="sample_import_file.csv" />
-                      </div>
-                      
-                      <div className='table-responsive'>
-                      <table className="table table-bordered table-responsiv table-th-padding" >
-                        <thead>
-                          <tr>
-                            <th scope="col">Name</th>
-                            <th scope="col">Position</th>
-                            <th scope="col">Company</th>
-                            <th scope="col">Description</th>
-                            <th scope="col">Country</th>
-                            <th scope="col">Zip</th>
-                            <th scope="col">City</th>
-                            <th scope="col">State</th>
-                            <th scope="col">Address</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Source</th>
-                            <th scope="col">Email</th>
-                            <th scope="col">Website</th>
-                            <th scope="col">Phone Number</th>
-                            <th scope="col">Lead Value</th>
-
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                            <td>Sample Data</td>
-                          </tr>
-                          
-                        </tbody>
-                      </table>
-                      </div>
-
-                    </div>
-
-                    <div className="mb-4 mt-5">
-                      <label className="form-label require-asterisk"> Choose CSV File</label>
-                      <input className="form-control form-control-sm" id="formFileSm" type="file" onChange={handleFileChange} />
-                    </div>
-
-                    <div className="mb-4">
-                    <label className="form-label "> Status (fallback)</label>
-                    <select className="form-select" aria-label="Default select example">
-                      <option value="1">Presales</option>
-                      <option value="2">Proposal</option>
-                      <option value="3">Follow up</option>
-                      <option value="4">Won</option>
-                      <option value="5">Lost</option>
-                      <option value="6">Invalid</option>
-                    </select>
-                    </div>
-
-                    <div className="mb-4">
-                    <label className="form-label"> Source (fallback)</label>
-                    <select className="form-select" aria-label="Default select example">
-                      <option value="1">Profiling</option>
-                      <option value="2">Proposal</option>
-                      <option value="3">Follow up</option>
-                      <option value="4">Won</option>
-                      <option value="5">Lost</option>
-                      <option value="6">Invalid</option>
-                    </select> 
-                    </div>
-
-                    <div>
-                      <button className='btn btn-primary' onClick={handleFileUpload}>Import</button>
-                      <button className='btn btn-primary'>Simulate Report</button>
-                    </div>
-
-                    {uploadStatus && <div className="mt-3">{uploadStatus}</div>}
-
-
-                  </div>
-
-
-                </div>
-                
-              </div>
-            </div>
-          </div>
-
-
-
+      )}
     </>
-  )
+  );
 }
 
-export default CreateLead
+export default CreateLead;

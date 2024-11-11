@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom'; 
-import Sidebar from '../../components/AppSidebar';
-import Header from '../../components/AppHeader';
+import { useParams,NavLink } from 'react-router-dom'; 
+import AppSidebar from '../../components/AppSidebar';
+import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import leadsService from '../../Services/LeadsService';
+import LeadsService from '../../services/LeadsService';
+import { FaRegEdit } from "react-icons/fa";
+
 
 
 function ViewLead() {
@@ -15,8 +17,8 @@ function ViewLead() {
     useEffect(() => {
         const fetchLead = async () => {
             try {
-                const response = await leadsService.getLeads(id); 
-                if (response.data.status) {
+                const response = await LeadsService.getLeads(id); 
+                if (response.status) {
                     setLead(response.data.data);
                 } else {
                     setError(response.data.message);
@@ -39,74 +41,77 @@ function ViewLead() {
     return (
         <>
         
-            <Sidebar />
+            <AppSidebar />
 
             <div className="main-content">
-                <Header />
+                <AppHeader />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader 
                             title='Customer Lead'
                             button_label="Call Logs" 
-                            button_label1="Edit" 
+                            // button_label1="Edit" 
                             button_label2="Assign" 
-                            button_label3="Re-assign" 
-                            link_to1={`/leads/edit/${id}`}
+                            // link_to1={`/leads/${id}/edit`}
                              
                             buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
                             buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
-                            buttonAttributes3={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#reassignModal' }} 
                             className="btn btn-primary mx-1" 
-                            className1="btn btn-secondary me-1" 
-                            className2="btn btn-success me-1" 
+                            // className1="btn btn-secondary me-1" 
+                            className2="btn btn-info me-1" 
                             className3="btn btn-dark" 
                         />
 
-                        <div className="container">
+                        <div className="container card p-5">
+                        <div>
+                        <NavLink className='float-end pb-4' to={`/leads/${id}/edit`}>
+                            <FaRegEdit size={20} />
+                        </NavLink>
+                        </div>
                             <div className="row">
                                 <div className="col-12 col-md-12 col-lg-8 mb-4">
                                     <div className="card p-4">
                                         <form>
                                             <div className="row">
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Name:</label>
                                                         &nbsp;<label>{lead.name}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Email:</label>
                                                         &nbsp;<label>{lead.email}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Landline:</label>
                                                         &nbsp;<label>{lead.phone}</label>
                                                     </div>
                                                 </div>
                                                 
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Address:</label>
                                                         &nbsp;<label>{lead.address}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">City:</label>
                                                         &nbsp;<label>{lead.city}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">State:</label>
                                                         &nbsp;<label>{lead.state}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Country:</label>
                                                         &nbsp;<label>{lead.country}</label>
                                                     </div>
@@ -114,31 +119,31 @@ function ViewLead() {
                                             </div>
                                             <div className="row">
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Company:</label>
                                                         &nbsp;<label>{lead.company}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Department:</label>
                                                         &nbsp;<label>{lead.department}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Designation:</label>
                                                         &nbsp;<label>{lead.designation}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Source:</label>
                                                         &nbsp;<label>{lead.source}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
-                                                    <div className="form-group">
+                                                    <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Description:</label>
                                                         &nbsp;<label>{lead.description || 'No description available'}</label>
                                                     </div>
@@ -186,7 +191,7 @@ function ViewLead() {
 
                 {/* Modals */}
                 {/* Call Logs Modal */}
-                <div className="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-dialog-centered">
                         <div className="modal-content">
                             <div className="modal-header">
@@ -197,7 +202,7 @@ function ViewLead() {
                                 <form>
                                     <div className="mb-3">
                                         <select className="form-select" aria-label="Default select example">
-                                            <option selected>-- Select Call Status --</option>
+                                            <option defaultValue={''}>-- Select Call Status --</option>
                                             <option value="1">Connected</option>
                                             <option value="2">Disconnected</option>
                                             <option value="3">Not Reachable</option>
@@ -214,7 +219,7 @@ function ViewLead() {
                 </div>
 
                 {/* Assign Modal */}
-                <div className="modal fade" id="assignModal" tabindex="-1" aria-labelledby="assignModalLabel" aria-hidden="true">
+                <div className="modal fade" id="assignModal" aria-labelledby="assignModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-dialog-centered">
                         <div className="modal-content">
                             <div className="modal-header">
@@ -236,28 +241,7 @@ function ViewLead() {
                     </div>
                 </div>
 
-                {/* Re-assign Modal */}
-                <div className="modal fade" id="reassignModal" tabindex="-1" aria-labelledby="reassignModalLabel" aria-hidden="true">
-                    <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h1 className="modal-title fs-3" id="reassignModalLabel">Re-assign</h1>
-                                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div className="modal-body">
-                                <form>
-                                    <div className="mb-3">
-                                        <label htmlFor="reassignInput" className="form-label">Search:</label>
-                                        <input type="text" className="form-control" id="reassignInput" placeholder="Search..."/>
-                                    </div>
-                                </form>
-                            </div>
-                            <div className="modal-footer">
-                                <button type="button" className="btn btn-primary">Re-assign</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+               
             </div>
         </>
     );

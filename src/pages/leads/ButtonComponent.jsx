@@ -1,27 +1,15 @@
 import React from 'react';
 
-const ButtonComponent = ({ onOpenModal }) => {
-  
+const ButtonComponent = (props) => {
   return (
-
-    <>
-      <div className="card mt-5">
-        <div className="card-header">
-
-          <button onClick={onOpenModal} type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> + New Lead</button>
-
-          <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Import Leads</button>
-
-
-        </div>
-
-      </div>
-
-
-    </>
-
-
-
+    <button
+      type="button"
+      className="btn btn-primary"
+      data-bs-toggle="modal"
+      data-bs-target={props.id}
+    >
+      {props.name}
+    </button>
   );
 };
 

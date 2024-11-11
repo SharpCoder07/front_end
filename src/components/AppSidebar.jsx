@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import logo from "./logo.png";
-import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage } from "react-icons/md";
+import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt } from "react-icons/md";
 import { AiOutlineProfile } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
 import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
 import { VscFileSubmodule } from "react-icons/vsc";
-import axios from 'axios';
+import { navigaion } from '../navigation';
 
 
 const iconMap = {
@@ -24,9 +24,10 @@ const iconMap = {
   GrCurrency: GrCurrency,
   IoSettingsOutline: IoSettingsOutline,
   VscFileSubmodule: VscFileSubmodule,
+  MdTaskAlt : MdTaskAlt,
 };
 
-export default function Dashboard() {
+export default function AppSidebar() {
   const [collapsed, setCollapsed] = useState({});
   const [navItems, setNavItems] = useState([]);
 
@@ -40,8 +41,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchNavItems = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/PostData.json');
-        setNavItems(response.data);
+        setNavItems(navigaion);
       } catch (error) {
         console.error("Error fetching navigation items:", error);
       }
@@ -67,7 +67,7 @@ export default function Dashboard() {
           </button>
 
           {/* Brand */}
-          <NavLink className="navbar-brand" to="/">
+          <NavLink className="navbar-brand" to="/dashboard">
             <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
           </NavLink>
 
@@ -78,16 +78,15 @@ export default function Dashboard() {
                 <li className="nav-item" key={index}>
                   {item.subItems ? (
                     <>
-                      <a
+                      <button
                         className="nav-link"
                         href="#"
                         onClick={() => toggleCollapse(item.label)  }
-                        role="button"
                         aria-expanded={collapsed[item.label] ? "true" : "false"}
                       >
                         {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
                         <FaAngleDown style={{ marginLeft: '20px', fontSize: '20px' }} />
-                      </a>
+                      </button>
                       <div className={`collapse ${collapsed[item.label] ? "show" : ""}`} id={`sidebar${item.label}`}>
                         <ul className="nav nav-sm flex-column">
                           {item.subItems.map((subItem, subIndex) => (
@@ -96,7 +95,7 @@ export default function Dashboard() {
                                 {React.createElement(iconMap[subItem.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {subItem.label}
                               </NavLink>
                             </li>
-                          ))}
+                          ))} 
                         </ul>
                       </div>
                     </>

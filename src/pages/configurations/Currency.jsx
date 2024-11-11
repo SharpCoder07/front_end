@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
-import AppSidebar from '../../../components/AppSidebar';
-import AppHeader from '../../../components/AppHeader';
-import PageHeader from '../../../components/PageHeader';
-import RequestHandler from '../RequestHandler';
-import configurationService from '../../../Services/ConfigurationsServices';
+import AppSidebar from '../../components/AppSidebar';
+import AppHeader from '../../components/AppHeader';
+import PageHeader from '../../components/PageHeader';
+import RequestHandler from './RequestHandler';
+import configurationService from '../../services/ConfigurationsServices';
 
 const currency_API_URL = 'http://worldtimeapi.org/api/timezone';
 
@@ -26,6 +26,7 @@ const Currency = () => {
             setLoading(true);
             try {
                 const response = await axios.get(currency_API_URL);
+                console.log(response.data)
                 setCurrencies(response.data.map(currency => ({
                     id: currency,
                     name: currency,
@@ -144,6 +145,7 @@ const Currency = () => {
                                                     value={formData.currency}
                                                 >
                                                     <option value="">Select Currency</option>
+                                                    
                                                     {currencies.map(currency => (
                                                         <option key={currency.id} value={currency.id}>{currency.name}</option>
                                                     ))}

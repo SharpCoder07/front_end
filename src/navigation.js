@@ -1,7 +1,7 @@
-[
+export const navigaion =[
     {
       "label": "Dashboard",
-      "link": "/",
+      "link": "/dashboard",
       "icon": "MdDashboard"
     },
     {
@@ -15,20 +15,28 @@
       "icon": "MdOutlineLeaderboard"
     },
     {
-      "label": "Sales",
-      "link": "/sales",
-      "icon": "LiaSellsy"
-    },
-    {
       "label": "Customers",
       "link": "/customers",
       "icon": "FaUsers"
     },
     {
+      "label": "Sales",
+      "link": "/sales",
+      "icon": "LiaSellsy"
+    },
+    
+    {
       "label": "Users",
       "link": "/users",
       "icon": "FaRegUser"
     },
+
+    {
+      "label": "Tasks",
+      "link": "/tasks",
+      "icon": "MdTaskAlt"
+    },
+
     {
       "label": "Configurations",
       "icon": "GrDocumentConfig",

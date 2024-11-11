@@ -1,99 +1,56 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom'; 
+import React, { useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import profilingService from '../../Services/ProfilingService';
+import ProfilingService from '../../services/ProfilingService';
 
 const EditProfiling = () => {
-  const { id } = useParams(); 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone_no: '',
-    mobile_no: '',
-    address: '',
-    city: '',
-    state: '',
-    country: '',
-    company: '',
-    department: '',
-    designation: '',
-    source: '',
-    description: '',
-  });
-
-  const [errors, setErrors] = useState({});
-  const [successMessage, setSuccessMessage] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const { id } = useParams();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
   useEffect(() => {
-    
     const fetchProfileData = async () => {
       try {
-        const response = await profilingService.getProfiling(id);
-        setFormData(response.data.data);
+        const response = await ProfilingService.getProfiling(id);
+        const profileData = response.data.data;
+
+        reset(profileData);
+       
       } catch (error) {
         console.error('Error fetching profile data', error);
-        setErrorMessage('Failed to load profile data');
+        toast.error('Error fetching profile data');
       }
     };
 
     fetchProfileData();
-  }, [id]);
+  }, [id, reset]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const requestBody = {
-      data: {
-        name: formData.name,
-        email: formData.email,
-        phone_no : formData.phone_no,
-        mobile_no : formData.mobile_no,
-        address : formData.address,
-        city : formData.city,
-        state : formData.state,
-        country: formData.country,
-        company: formData.company,
-        department: formData.department,
-        designation: formData.designation,
-        source: formData.source,
-        description: formData.description,
-        
-      },
-    };
-
+  const onSubmit = async (data) => {
+    const requestBody = { data };
 
     try {
-      const response = await profilingService.updateProfiling(id, requestBody);
-      console.log(response)
-
+      const response = await ProfilingService.updateProfiling(id, requestBody);
       if (response.status === 200) {
-        setSuccessMessage('Profiling data updated successfully');
-        setErrorMessage('');
+        toast.success('Profiling data updated successfully');
       }
     } catch (error) {
-      if (error.response && error.response.status === 422) {
-        setErrors(error.response.data.errors || {});
-        setSuccessMessage('');
-      } else {
-        setErrorMessage('Something went wrong');
-        setSuccessMessage('');
-      }
+      console.error('Something went wrong', error);
+      toast.error('Something went wrong while updating the data');
     }
+  };
+
+  // Function to only allow numbers
+  const handleInputChange = (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
 
   return (
     <>
+      <ToastContainer />
       <AppSidebar />
       <div className="main-content">
         <AppHeader />
@@ -102,191 +59,169 @@ const EditProfiling = () => {
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Edit Profiling" />
               <div className="card p-4">
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
                     <div className="col-12 col-md-6">
-                      {/* Name */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">Name</label>
                         <input
                           type="text"
-                          name="name"
-                          required
-                          className="form-control"
-                          value={formData.name}
-                          onChange={handleChange}
+                          {...register('name', { required: 'The name field is required.', minLength: { value: 3, message: 'Name must be longer than or equal to 3 characters' } })}
+                          className={`form-control ${errors.name ? 'is-invalid' : ''}`}
                         />
-                        {errors.name && <div className="text-danger">{errors.name}</div>}
+                        {errors.name && <div className="invalid-feedback">{errors.name.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Email address */}
-                      <div className="form-group">
-                        <label className="mb-1">Email address</label>
+                      <div className="form-group pb-4">
+                        <label className="form-label">Email address</label>
                         <input
                           type="email"
-                          name="email"
-                          required
-                          className="form-control"
-                          value={formData.email}
-                          onChange={handleChange}
+                          {...register('email', { required: 'The email field is required.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' } })}
+                          className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                         />
-                        {errors.email && <div className="text-danger">{errors.email}</div>}
+                        {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Phone no */}
-                      <div className="form-group">
-                        <label className="mb-1">Phone no</label>
+                      <div className="form-group pb-4">
+                        <label className="form-label">Phone No</label>
                         <input
                           type="text"
-                          name="phone_no"
-                          required
-                          className="form-control"
-                          value={formData.phone_no}
-                          onChange={handleChange}
+                          {...register('phone_no', {
+                            required: 'The phone number field is required.',
+                            minLength: {
+                              value: 10,
+                              message: "The phone number must be 10 digits long"
+                            },
+                            maxLength: {
+                              value: 10,
+                              message: "The phone number must be 10 digits long"
+                            },
+                            pattern: { 
+                            value: /^[0-9]{10}$/, 
+                            message: 'Phone number must be exactly 10 digits.' }
+                          })}
+
+                          onInput={handleInputChange}
+                          className={`form-control ${errors.phone_no ? 'is-invalid' : ''}`}
                         />
-                        {errors.phone_no && <div className="text-danger">{errors.phone_no}</div>}
+                        {errors.phone_no && <div className="invalid-feedback">{errors.phone_no.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Mobile No */}
-                      <div className="form-group">
-                        <label className="mb-1">Mobile No</label>
+                      <div className="form-group pb-4">
+                        <label className="form-label">Mobile No</label>
                         <input
                           type="text"
-                          name="mobile_no"
-                          required
-                          className="form-control"
-                          value={formData.mobile_no}
-                          onChange={handleChange}
+                          {...register('mobile_no', {
+                            required: 'The mobile number field is required.',
+                            minLength: {
+                              value: 10,
+                              message: "The mobile number must be 10 digits long"
+                            },
+                            maxLength: {
+                              value: 10,
+                              message: "The mobile number must be 10 digits long"
+                            },
+                            pattern: { 
+                            value: /^[0-9]{10}$/, 
+                            message: 'Mobile number must be exactly 10 digits.' }
+                          })}
+                          onInput={handleInputChange}
+                          className={`form-control ${errors.mobile_no ? 'is-invalid' : ''}`}
                         />
-                        {errors.mobile_no && <div className="text-danger">{errors.mobile_no}</div>}
+                        {errors.mobile_no && <div className="invalid-feedback">{errors.mobile_no.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Address */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">Address</label>
                         <textarea
-                          name="address"
+                          {...register('address')}
                           className="form-control"
                           rows={1}
-                          value={formData.address}
-                          onChange={handleChange}
                         />
-                        {errors.address && <div className="text-danger">{errors.address}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* City */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">City</label>
                         <input
                           type="text"
-                          name="city"
+                          {...register('city')}
                           className="form-control"
-                          value={formData.city}
-                          onChange={handleChange}
                         />
-                        {errors.city && <div className="text-danger">{errors.city}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* State */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">State</label>
                         <input
                           type="text"
-                          name="state"
+                          {...register('state')}
                           className="form-control"
-                          value={formData.state}
-                          onChange={handleChange}
                         />
-                        {errors.state && <div className="text-danger">{errors.state}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Country */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">Country</label>
                         <input
                           type="text"
-                          name="country"
+                          {...register('country')}
                           className="form-control"
-                          value={formData.country}
-                          onChange={handleChange}
                         />
-                        {errors.country && <div className="text-danger">{errors.country}</div>}
                       </div>
                     </div>
                   </div>
                   <div className="row">
                     <div className="col-12 col-md-6">
-                      {/* Company */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">Company</label>
                         <input
                           type="text"
-                          name="company"
-                          required
-                          className="form-control"
-                          value={formData.company}
-                          onChange={handleChange}
+                          {...register('company', { required: 'The company field is required.' })}
+                          className={`form-control ${errors.company ? 'is-invalid' : ''}`}
                         />
-                        {errors.company && <div className="text-danger">{errors.company}</div>}
+                        {errors.company && <div className="invalid-feedback">{errors.company.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Department */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">Department</label>
                         <input
                           type="text"
-                          name="department"
+                          {...register('department')}
                           className="form-control"
-                          value={formData.department}
-                          onChange={handleChange}
                         />
-                        {errors.department && <div className="text-danger">{errors.department}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Designation */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">Designation</label>
                         <input
                           type="text"
-                          name="designation"
+                          {...register('designation')}
                           className="form-control"
-                          value={formData.designation}
-                          onChange={handleChange}
                         />
-                        {errors.designation && <div className="text-danger">{errors.designation}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      {/* Source */}
-                      <div className="form-group">
+                      <div className="form-group pb-4">
                         <label className="form-label">Source</label>
                         <input
                           type="text"
-                          name="source"
+                          {...register('source')}
                           className="form-control"
-                          value={formData.source}
-                          onChange={handleChange}
                         />
-                        {errors.source && <div className="text-danger">{errors.source}</div>}
                       </div>
                     </div>
-                    
                   </div>
                   <button type="submit" className="btn btn-primary">
                     Save
                   </button>
                 </form>
-                {successMessage && <div className="alert alert-success mt-3">{successMessage}</div>}
-                {errorMessage && <div className="alert alert-danger mt-3">{errorMessage}</div>}
               </div>
             </div>
           </div>

@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios'; 
-import AppSidebar from '../../../components/AppSidebar';
-import AppHeader from '../../../components/AppHeader';
-import PageHeader from '../../../components/PageHeader';
-import RequestHandler from '../RequestHandler';
-import configurationService from '../../../Services/ConfigurationsServices';
+import AppSidebar from '../../components/AppSidebar';
+import AppHeader from '../../components/AppHeader';
+import PageHeader from '../../components/PageHeader';
+import RequestHandler from './RequestHandler';
+import configurationService from '../../services/ConfigurationsServices';
 
 const ModuleSettings = () => {
   const [formData, setFormData] = useState({});
@@ -14,7 +13,7 @@ const ModuleSettings = () => {
   useEffect(() => {
     const fetchModules = async () => {
       try {
-        // const response = await axios.get('http://localhost:3000/NavData.json'); 
+        // const response = await axios.get('http://localhost:3000/ModuleData.json'); 
         const response = await configurationService.getAllModules(); 
 
         const jsonData = response.data; 
