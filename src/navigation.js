@@ -28,7 +28,19 @@ export const navigaion =[
     {
       "label": "Users",
       "link": "/users",
-      "icon": "FaRegUser"
+      "icon": "FaUsers",
+      "subItems": [
+        {
+          "label": "User",
+          "link": "/user",
+          "icon": "FaRegUser"
+        },
+        {
+          "label": "Role",
+          "link": "/role",
+          "icon": "RiShieldUserFill"
+        },
+      ]
     },
 
     {

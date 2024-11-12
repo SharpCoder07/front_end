@@ -11,7 +11,6 @@ const api = axios.create({
 api.interceptors.request.use(
     async (config) => {
         const token = localStorage.getItem('_token');
-        console.log(token);
         if(isTokenExpired(token)){
             const newToken = await refreshToken();
             config.headers['Authorization'] = `Bearer ${newToken}`;
