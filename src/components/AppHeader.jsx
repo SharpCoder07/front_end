@@ -8,7 +8,6 @@ export default function AppHeader() {
     const {logout} = useAuth();
     
     useEffect(() => {
-        console.log(dropdownRef.current);
         if(dropdownRef.current){
             const menu = dropdownRef.current;
             if(isOpen){

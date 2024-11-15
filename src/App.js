@@ -27,6 +27,8 @@ import Tasks from './pages/tasks/Tasks';
 import CreateTask from './pages/tasks/CreateTask'
 import { AuthProvider } from './contexts/AuthContext';
 import PrivateRoute from './PriavateRoute';
+import CreateUser from './pages/users/CreateUser';
+import EditUser from './pages/users/EditUser';
 
 function App() {
 
@@ -52,9 +54,9 @@ function App() {
           <Route path='customers/:id' element={<ViewCustomer />} />
           <Route path=':id/address/edit/' element={<EditAddress />} />
 
-          <Route path='users' element={<User />} />
-          <Route path='users/create' element={<User />} />
-          <Route path='users/:id/edit' element={<User />} />
+          <Route path='user' element={<User />} />
+          <Route path='user/create' element={<CreateUser />} />
+          <Route path='user/:id/edit' element={<EditUser />} />
 
           <Route path='sales' element={<Sale />} />
           <Route path='sales/create' element={<Sale />} />
