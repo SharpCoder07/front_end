@@ -199,7 +199,7 @@ const Profiling = () => {
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
 
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit}>
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
                               </div>
@@ -210,7 +210,7 @@ const Profiling = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="name"
                                           value={filters.name}
                                           onChange={handleFilterChange}
@@ -220,7 +220,7 @@ const Profiling = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="email"
                                           value={filters.email}
                                           onChange={handleFilterChange}
@@ -235,7 +235,7 @@ const Profiling = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="mobile"
                                           value={filters.mobile}
                                           onChange={handleFilterChange}
@@ -245,7 +245,7 @@ const Profiling = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="source"
                                           value={filters.source}
                                           onChange={handleFilterChange}
@@ -260,7 +260,7 @@ const Profiling = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="department"
                                           value={filters.department}
                                           onChange={handleFilterChange}
@@ -270,7 +270,7 @@ const Profiling = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="company"
                                           value={filters.company}
                                           onChange={handleFilterChange}

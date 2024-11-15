@@ -4,7 +4,7 @@ const ButtonComponent = (props) => {
   return (
     <button
       type="button"
-      className="btn btn-primary"
+      className="btn btn-primary mx-2"
       data-bs-toggle="modal"
       data-bs-target={props.id}
     >

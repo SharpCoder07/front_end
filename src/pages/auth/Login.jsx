@@ -14,23 +14,29 @@ export default function Login(){
     const location = useLocation();
 
     const handleLogin = async (data) => {
-        try{
+        // try{
+            console.log("aaaaaaaaaaaaaaaa")
+
             const response = await AuthService.login({data});
+            console.log(response)
+
             if(response.status === 200 ){
                 login(response.data.data.token);
                 setTimeout(() => {
                     navigate(location.state?.from?.pathname || "/dashboard");
                 }, 1000)   
             }else{
+                console.log("eeeeeeeeeeeeeeeeeeeeeeeeeee")
+                console.log(response)
                 setAlert(true);
                 setError(response.message)
                 console.log("alert is " + alert);
             }
-        }catch(error){
-            setAlert(true);
-            setError(error.message);
-            console.error("Error on login:", error);
-        }
+        // }catch(error){
+        //     setAlert(true);
+        //     setError(error.message);
+        //     console.error("Error on login:", error);
+        // }
     }
     const handleShowPassword = async (data) => {
         setShowPassword(!showPassword);
