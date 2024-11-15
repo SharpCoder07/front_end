@@ -25,7 +25,7 @@ const CreateUser = () => {
       toast.success('User created successfully!');
       setTimeout(() => {
         navigate('/user');
-      }, 2000);
+      }, 1000);
     }catch(error){
       if(error.errors){
         error.errors.forEach((fieldError) => {
@@ -72,7 +72,7 @@ const CreateUser = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
-                title='Customer'
+                title='User'
                 button_label4=""
                 link_to1=""
                 button_disabled=""
