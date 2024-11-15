@@ -21,7 +21,6 @@ export default function Login(){
             console.log(response)
 
             if(response.status === 200 ){
-                console.log(response.data);
                 login(response.data.data.token);
                 setTimeout(() => {
                     navigate(location.state?.from?.pathname || "/dashboard");

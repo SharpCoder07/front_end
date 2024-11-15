@@ -1,7 +1,27 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext';
 
 export default function AppHeader() {
+    const dropdownRef = useRef(null);
+    const [isOpen, setIsOpen] = useState(false);
+    const {logout} = useAuth();
+    
+    useEffect(() => {
+        if(dropdownRef.current){
+            const menu = dropdownRef.current;
+            if(isOpen){
+                menu.classList.add('show');
+            }else{
+                menu.classList.remove('show');
+            }
+        }
+    }, [isOpen]);
+
+    const toggleDropDown = () => {
+        setIsOpen((prevState) => !prevState);
+    }
+
   return (
     <>
         <nav className="navbar navbar-expand-md navbar-light d-none d-md-flex" id="topbar">
@@ -15,156 +35,6 @@ export default function AppHeader() {
                         <div className="input-group-text">
                             <i className="fe fe-search"></i>
                         </div>
-                        {/* <--Menu --> */}
-                        <div className="dropdown-menu dropdown-menu-card">
-                            <div className="card-body">
-                                {/* <--List group --> */}
-                                <div className="list-group list-group-flush list-group-focus list my-n3">
-                                    <a className="list-group-item" href="team-overview.html">
-                                        <div className="row align-items-center">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar">
-                                                    <img src="/assets/img/avatars/teams/team-logo-1.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Title --> */}
-                                                <h4 className="text-body text-focus mb-1 name">
-                                                    Airbnb
-                                                </h4>
-                                                {/* <--Time --> */}
-                                                <p className="small text-body-secondary mb-0">
-                                                    <span className="fe fe-clock"></span>
-                                                    <time dateTime="2018-05-24">Updated 2hr ago</time>
-                                                </p>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item" href="team-overview.html">
-                                        <div className="row align-items-center">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar">
-                                                    <img src="/assets/img/avatars/teams/team-logo-2.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Title --> */}
-                                                <h4 className="text-body text-focus mb-1 name">
-                                                    Medium Corporation
-                                                </h4>
-                                                {/* <--Time --> */}
-                                                <p className="small text-body-secondary mb-0">
-                                                    <span className="fe fe-clock"></span>
-                                                    <time dateTime="2018-05-24">Updated 2hr ago</time>
-                                                </p>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item" href="project-overview.html">
-                                        <div className="row align-items-center">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-4by3">
-                                                    <img src="/assets/img/avatars/projects/project-1.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Title --> */}
-                                                <h4 className="text-body text-focus mb-1 name">
-                                                    Homepage Redesign
-                                                </h4>
-                                                {/* <--Time --> */}
-                                                <p className="small text-body-secondary mb-0">
-                                                    <span className="fe fe-clock"></span>
-                                                    <time dateTime="2018-05-24">Updated 4hr ago</time>
-                                                </p>
-                                            </div>
-                                        </div>  
-                                        {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item" href="project-overview.html">
-                                        <div className="row align-items-center">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-4by3">
-                                                    <img src="/assets/img/avatars/projects/project-2.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Title --> */}
-                                                <h4 className="text-body text-focus mb-1 name">
-                                                    Travels & Time
-                                                </h4>
-                                                {/* <--Time --> */}
-                                                <p className="small text-body-secondary mb-0">
-                                                    <span className="fe fe-clock"></span>
-                                                    <time dateTime="2018-05-24">Updated 4hr ago</time>
-                                                </p>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item" href="project-overview.html">
-                                        <div className="row align-items-center">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-4by3">
-                                                    <img src="/assets/img/avatars/projects/project-3.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Title --> */}
-                                                <h4 className="text-body text-focus mb-1 name">
-                                                    Safari Exploration
-                                                </h4>
-                                                {/* <--Time --> */}
-                                                <p className="small text-body-secondary mb-0">
-                                                    <span className="fe fe-clock"></span>
-                                                    <time dateTime="2018-05-24">Updated 4hr ago</time>
-                                                </p>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item" href="profile-posts.html">
-                                        <div className="row align-items-center">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar">
-                                                    <img src="/assets/img/avatars/profiles/avatar-1.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Title --> */}
-                                                <h4 className="text-body text-focus mb-1 name">
-                                                    Dianna Smiley
-                                                </h4>
-                                                {/* <--Status --> */}
-                                                <p className="text-body small mb-0"><span className="text-success">●</span> Online</p>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item" href="profile-posts.html">
-                                        <div className="row align-items-center">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar">
-                                                    <img src="/assets/img/avatars/profiles/avatar-2.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Title --> */}
-                                                <h4 className="text-body text-focus mb-1 name">
-                                                    Ab Hadley
-                                                </h4>
-                                                {/* <--Status --> */}
-                                                <p className="text-body small mb-0"><span className="text-danger">●</span> Offline</p>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>  {/* <--/ .dropdown-menu --> */}
                     </div>
                 </form>
                 {/* <--User --> */}
@@ -213,167 +83,25 @@ export default function AppHeader() {
                                             </div>
                                         </div>  {/* <--/ .row --> */}
                                     </a>
-                                    <a className="list-group-item text-reset" href="#!">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-sm">
-                                                    <img src="/assets/img/avatars/profiles/avatar-2.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Content --> */}
-                                                <div className="small">
-                                                    <strong>Ab Hadley</strong> reacted to your post with a 😍
-                                                </div>
-                                                {/* <--Time --> */}
-                                                <small className="text-body-secondary">
-                                                    2m ago
-                                                </small>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item text-reset" href="#!">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-sm">
-                                                    <img src="/assets/img/avatars/profiles/avatar-3.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Content --> */}
-                                                <div className="small">
-                                                    <strong>Adolfo Hess</strong> commented
-                                                    <blockquote className="mb-0">
-                                                        “I don’t think this really makes sense to do without approval from Johnathan
-                                                        since he’s the one...”
-                                                    </blockquote>
-                                                </div>
-                                                {/* <--Time --> */}
-                                                <small className="text-body-secondary">
-                                                    2m ago
-                                                </small>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item text-reset" href="#!">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-sm">
-                                                    <img src="/assets/img/avatars/profiles/avatar-4.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Content --> */}
-                                                <div className="small"><strong>Daniela Dewitt</strong> subscribed to you.</div>
-                                                {/* <--Time --> */}
-                                                <small className="text-body-secondary">
-                                                    2m ago
-                                                </small>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item text-reset" href="#!">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-sm">
-                                                    <img src="/assets/img/avatars/profiles/avatar-5.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Content --> */}
-                                                <div className="small">
-                                                    <strong>Miyah Myles</strong> shared your post with Ryu Duke, Glen Rouse, and 3 others.
-                                                </div>
-                                                {/* <--Time --> */}
-                                                <small className="text-body-secondary">
-                                                    2m ago
-                                                </small>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item text-reset" href="#!">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-sm">
-                                                    <img src="/assets/img/avatars/profiles/avatar-6.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Content --> */}
-                                                <div className="small">
-                                                    <strong>Ryu Duke</strong> reacted to your post with a 😍
-                                                </div>
-                                                {/* <--Time --> */}
-                                                <small className="text-body-secondary">
-                                                    2m ago
-                                                </small>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item text-reset" href="#!">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-sm">
-                                                    <img src="/assets/img/avatars/profiles/avatar-7.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Content --> */}
-                                                <div className="small">
-                                                    <strong>Glen Rouse</strong> commented
-                                                    <blockquote className="mb-0">
-                                                        “I don’t think this really makes sense to do without approval from Johnathan
-                                                        since he’s the one...”
-                                                    </blockquote>
-                                                </div>
-                                                {/* <--Time --> */}
-                                                <small className="text-body-secondary">
-                                                    2m ago
-                                                </small>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
-                                    <a className="list-group-item text-reset" href="#!">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                {/* <--Avatar --> */}
-                                                <div className="avatar avatar-sm">
-                                                    <img src="/assets/img/avatars/profiles/avatar-8.jpg" alt="..." className="avatar-img rounded" />
-                                                </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                {/* <--Content --> */}
-                                                <div className="small"><strong>Grace Gross</strong> subscribed to you.</div>
-                                                {/* <--Time --> */}
-                                                <small className="text-body-secondary">
-                                                    2m ago
-                                                </small>
-                                            </div>
-                                        </div>  {/* <--/ .row --> */}
-                                    </a>
                                 </div>
                             </div>
-                        </div>  {/* <--/ .dropdown-menu --> */}
+                        </div>
                     </div>
                     {/* <--Dropdown --> */}
                     <div className="dropdown">
                         {/* <--Toggle --> */}
-                        <button  className="avatar avatar-sm avatar-online dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <button type='button' className="avatar avatar-sm avatar-online dropdown-toggle show" onClick={toggleDropDown} aria-haspopup="true" aria-expanded={isOpen ? "true" : "false"}>
                             <img src="/assets/img/avatars/profiles/avatar-1.jpg" alt="..." className="avatar-img rounded" />
                         </button >
-                        {/* <--Menu --> */}
-                        <div className="dropdown-menu dropdown-menu-end">
-                            <Link to="/" className="dropdown-item">Profile</Link>
-                            <Link to="/" className="dropdown-item">Settings</Link>
-                            <hr className="dropdown-divider" />
-                            <Link to="/" className="dropdown-item">Logout</Link>
-                        </div>
+                        { isOpen && (
+                            <div className="dropdown-menu dropdown-menu-end" ref={dropdownRef} data-bs-popper="static">
+                                <Link to="/" className="dropdown-item">Profile</Link>
+                                <Link to="/" className="dropdown-item">Settings</Link>
+                                <hr className="dropdown-divider" />
+                                <Link to="/" onClick={logout} className="dropdown-item">Logout</Link>
+                            </div>
+                            )
+                        }
                     </div>
                 </div>
             </div>

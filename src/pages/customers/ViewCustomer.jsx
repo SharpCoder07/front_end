@@ -31,7 +31,7 @@ const ViewCustomer = () => {
     useEffect(() => {
         const fetchCustomer = async () => {
             try {
-                const response = await CustomersService.getCustomers(id);
+                const response = await CustomersService.get(id);
                 if (response.status) {
                     setCustomer(response.data.data);
                 } else {
