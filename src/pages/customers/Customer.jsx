@@ -30,8 +30,8 @@ const Customer = () => {
     const fetchData = async () => {
       try {
         setLoading(true); 
-        const response = await CustomersService.getAllCustomers(); 
-        setRows(response.data.data.company); 
+        const response = await CustomersService.getAll(); 
+        setRows(response.data.data); 
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -137,7 +137,6 @@ const Customer = () => {
       console.error('Error deleting records:', error);
     }
   };
-  
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   return (

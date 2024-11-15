@@ -17,7 +17,6 @@ export default function Login(){
         try{
             const response = await AuthService.login({data});
             if(response.status === 200 ){
-                console.log(response.data);
                 login(response.data.data.token);
                 setTimeout(() => {
                     navigate(location.state?.from?.pathname || "/dashboard");

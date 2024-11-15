@@ -1,5 +1,5 @@
-import axios from "axios";
 import { jwtDecode } from "jwt-decode";
+import api from "../api";
 const BASE_URL = process.env.REACT_APP_API_URL;
 
 // Utility function to check if the token is expired
@@ -16,7 +16,7 @@ export const isTokenExpired = (token) => {
 
 export const refreshToken = async() => {
     try{
-        const response = await axios.post(`${BASE_URL}/auth/refresh-token`, {withCredentials: true});
+        const response = await api.post(`${BASE_URL}/auth/refresh-token`, {}, {withCredentials: true});
         const newToken = response.data.data.token;
         localStorage.setItem('_token', newToken);
 
