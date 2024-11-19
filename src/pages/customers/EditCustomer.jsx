@@ -21,7 +21,7 @@ const EditCustomer = () => {
   useEffect(() => {
     const fetchCustomerData = async () => {
       try {
-        const response = await CustomersService.getCustomers(id);
+        const response = await CustomersService.get(id);
         const customerData = response.data.data;
         reset(customerData);
       } catch (error) {
@@ -34,30 +34,13 @@ const EditCustomer = () => {
   }, [id, reset]);
 
   const onSubmit = async (data) => {
-    const requestBody = {
-      data: {
-        company: data.company,
-        vatNumber: data.vatNumber,
-        phone: data.phone,
-        website: data.website,
-        groups: data.groups,
-        currency: data.currency,
-        address: data.address,
-        zipCode: data.zipCode,
-        city: data.city,
-        state: data.state,
-        country: data.country,
-      },
-    };
-
     try {
-      const response = await CustomersService.updateCustomers(id, requestBody);
+      const response = await CustomersService.update(id, {data});
       if (response.status === 200) {
         toast.success('Customer data updated successfully');
       }
-
-      
     } catch (error) {
+      console.log(error)
       toast.error('Something went wrong');
     }
   };

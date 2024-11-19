@@ -2,13 +2,14 @@ import { createContext, useContext, useEffect, useState, } from "react";
 import { isTokenExpired, refreshToken } from "../utils/TokenUtils";
 
 const AuthContext = createContext();
+const CHECK_TOKEN_INTERVAL = 25;
 
 export const AuthProvider = ({children}) => {
     const [auth, setAuth] = useState(!!localStorage.getItem('_token'));    
 
     useEffect(() => {
         checkToken();
-        const interval = setInterval(checkToken, 5 * 60 * 1000)
+        const interval = setInterval(checkToken, CHECK_TOKEN_INTERVAL * 60 * 1000)
         return () => clearInterval(interval);
     }, []);
     
