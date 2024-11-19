@@ -19,14 +19,15 @@ const CreateCustomer = () => {
   const onSubmit = async (data) => {
   
     try {
-      const response = await CustomersService.createCustomers({data});
+      const response = await CustomersService.create({data});
       if (response.status === 201) {
         toast.success('Customer created successfully');
         setTimeout(() => {
           navigate('/customers');
-        }, 2000);
+        }, 1000);
       }
     } catch (error) {
+      console.log(error)
       toast.error('An error occurred. Please try again.');
     }
   };

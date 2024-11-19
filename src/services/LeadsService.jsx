@@ -2,13 +2,14 @@ import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache'
   },
 };
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
 const LeadsService = {
-  createLeads: async (data) => {
+  create: async (data) => {
     try {
       return await api.post(`${BASE_URL}/lead`, data, axiosConfig);
     } catch (error) {
@@ -18,7 +19,7 @@ const LeadsService = {
     }
   },
 
-  updateLeads: async (id, data) => {
+  update: async (id, data) => {
     try {
       return await api.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
     } catch (error) {
@@ -28,7 +29,7 @@ const LeadsService = {
     }
   },
 
-  deleteLeads: async (id) => {
+  delete: async (id) => {
     try {
       return await api.delete(`${BASE_URL}/lead/${id}`, axiosConfig);
     } catch (error) {
@@ -38,7 +39,7 @@ const LeadsService = {
     }
   },
 
-  getLeads: async (id) => {
+  get: async (id) => {
     try {
       return await api.get(`${BASE_URL}/lead/${id}`, axiosConfig);
     } catch (error) {
@@ -48,7 +49,7 @@ const LeadsService = {
     }
   },
 
-  getAllLeads: async () => {
+  getAll: async () => {
     try {
       return await api.get(`${BASE_URL}/lead`, axiosConfig);
     } catch (error) {

@@ -22,7 +22,7 @@ const ViewCustomer = () => {
     const companyId = parseInt(id);
     const [billingAddresses, setBillingAddresses] = useState([]);
     const [shippingAddresses, setShippingAddresses] = useState([]);
-    const [loading, setLoading] = useState(true);
+    // const [loading, setLoading] = useState(true);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [addressId, setAddressId] = useState(null);
     const [addressType, setAddressType] = useState('');
@@ -32,6 +32,7 @@ const ViewCustomer = () => {
         const fetchCustomer = async () => {
             try {
                 const response = await CustomersService.get(id);
+                console.log(response)
                 if (response.status) {
                     setCustomer(response.data.data);
                 } else {
@@ -50,24 +51,24 @@ const ViewCustomer = () => {
     }, [id]);
 
 
-    useEffect(() => {
-        const fetchAddresses = async () => {
-            try {
-                const billingResponse = await BillingShippingService.getBillingAddress(companyId);
-                const shippingResponse = await BillingShippingService.getShippingAddress(companyId);
-                setBillingAddresses(billingResponse.data.data);
-                setShippingAddresses(shippingResponse.data.data);
-            } catch (err) {
-                setError(`Failed to fetch addresses: ${err.message}`);
-            } finally {
-                setLoading(false);
-            }
-        };
+    // useEffect(() => {
+    //     const fetchAddresses = async () => {
+    //         try {
+    //             const billingResponse = await BillingShippingService.getBillingAddress(companyId);
+    //             const shippingResponse = await BillingShippingService.getShippingAddress(companyId);
+    //             setBillingAddresses(billingResponse.data.data);
+    //             setShippingAddresses(shippingResponse.data.data);
+    //         } catch (err) {
+    //             setError(`Failed to fetch addresses: ${err.message}`);
+    //         } finally {
+    //             setLoading(false);
+    //         }
+    //     };
 
-        fetchAddresses();
-    }, [companyId]);
+    //     fetchAddresses();
+    // }, [companyId]);
 
-    if (loading) {
+    if (loadingCustomer) {
         return <div>Loading...</div>; 
     }
 
