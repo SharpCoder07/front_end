@@ -19,7 +19,7 @@ const TasksService = {
   
   updateTask: async (id, data) => {
     try{
-      return await api.put(`${BASE_URL}/task/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}task/${id}`, data, axiosConfig);
     }catch(error){
       console.log("Error in updating task.", [error]);
       throw new Error(error.message);
@@ -37,7 +37,7 @@ const TasksService = {
   
   getTask: async (id) => {
     try{
-      return await api.get(`${BASE_URL}/task/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}task/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in getting task detail.", [error]);
       throw new Error(error.message);

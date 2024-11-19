@@ -24,7 +24,9 @@ import GeneralSettings from './pages/configurations/GeneralSettings';
 import ModuleSettings from './pages/configurations/ModuleSettings';
 import Login from './pages/auth/Login';
 import Tasks from './pages/tasks/Tasks';
-import CreateTask from './pages/tasks/CreateTask'
+import CreateTask from './pages/tasks/CreateTask';
+import EditTask from './pages/tasks/EditTask';
+import ViewTask from './pages/tasks/ViewTask'
 import { AuthProvider } from './contexts/AuthContext';
 import PrivateRoute from './PriavateRoute';
 
@@ -62,7 +64,9 @@ function App() {
 
           <Route path='tasks' element={<Tasks />} />
           <Route path='tasks/create' element={<CreateTask />} />
-          <Route path='tasks/:id/edit' element={<Tasks />} />
+          <Route path='tasks/:id/edit' element={<EditTask />} />
+          <Route path='tasks/:id' element={<ViewTask />} />
+
 
           <Route path='localization' element={<Localization />} />
           <Route path='currency' element={<Currency />} />

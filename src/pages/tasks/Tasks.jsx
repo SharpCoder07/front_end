@@ -296,6 +296,8 @@ const Tasks = () => {
                               <th scope="col">Priority</th>
                               <th scope="col">Tags</th>
                               <th scope="col">Description</th>
+                              <th scope="col">Attachment</th>
+
 
                             </tr>
                           </thead>
@@ -314,7 +316,7 @@ const Tasks = () => {
                                   </div>
                                 </td>
                                 <td className="text-end">
-                                  <div className="dropdown profiling-dropdown">
+                                  <div className="dropdown task-dropdown">
                                     <NavLink
                                       className="dropdown-ellipses dropdown-toggle"
                                       to=""
@@ -326,8 +328,8 @@ const Tasks = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/profiling/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/profiling/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
+                                      <NavLink to={`/tasks/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/tasks/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                         e.preventDefault();
@@ -339,7 +341,7 @@ const Tasks = () => {
                                   </div>
                                 </td>
                                 <td>
-                                  <NavLink to={`/task/${row.id}`}><span className="tables-subject">{row.subject}</span></NavLink>
+                                  <NavLink to={`/tasks/${row.id}`}><span className="tables-subject">{row.subject}</span></NavLink>
                                 </td>
                                 
                                 <td>
@@ -351,9 +353,17 @@ const Tasks = () => {
                                 <td>
                                   <span className="tables-priority">{row.priority}</span>
                                 </td>
+
+                                <td>
+                                  <span className="tables-priority">{row.tags}</span>
+                                </td>
                                 
                                 <td>
                                   <span className="tables-description">{row.description}</span>
+                                </td>
+
+                                <td>
+                                  <span className="tables-description">{row.attachment}</span>
                                 </td>
                               </tr>
                             ))}

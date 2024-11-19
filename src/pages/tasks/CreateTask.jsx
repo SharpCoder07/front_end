@@ -95,15 +95,10 @@ const CreateTask = () => {
     newTags.splice(newPos, 0, tag);
     setTags(newTags);
   };
-
-
-
   const onSubmit = async (data) => {
     setLoading(true);
 
     const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
-
-
     const requestBody = {
       data: {
         company_id: companyId ? companyId : 1,
@@ -121,8 +116,6 @@ const CreateTask = () => {
       }
     };
      
-
-
     try {
       const response = await TasksService.createTask(requestBody);
 
@@ -189,6 +182,12 @@ const CreateTask = () => {
                             onChange={handleFileChange}
                           />
                         </div>
+                        {/* Display the file name if a file is selected */}
+                        {attachment && (
+                          <div className="mt-2">
+                            <strong className='text-danger'>Selected File:</strong> {attachment.name}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -316,20 +315,16 @@ const CreateTask = () => {
                             tags: 'mt-3', 
                             selected: 'pe', 
                             tagInputField: 'form-control mt-2', 
-                            remove: 'btn btn-danger btn-sm mx-2',
-                            
+                            remove: 'btn btn-danger btn-sm mx-2', 
                           }}
-
                         />
                       </div>
                     </div>
                   </div>
-
                   <hr />
-
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>
-                      {loading ? 'Saving...' : 'Create Task'}
+                      {loading ? 'Saving...' : 'Create'}
                     </button>
                   </div>
                 </form>
