@@ -31,8 +31,8 @@ const Lead = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await LeadsService.getAllLeads();
-        setRows(response.data.data.leads);
+        const response = await LeadsService.getAll();
+        setRows(response.data.data);
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -42,7 +42,6 @@ const Lead = () => {
 
     fetchData();
   }, []);
-
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -74,7 +73,7 @@ const Lead = () => {
 
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 100);
     return filteredRows.slice(startIndex, endIndex);
   }, [filteredRows, currentPage, itemsPerPage]);
 
@@ -107,7 +106,7 @@ const Lead = () => {
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
     if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(paginatedRows.map(row => row.id));
+      setSelectedRows(rows.map(row => row.id));
       setShowConfirmModal(true);
     } else {
       setSelectedRows([]);
@@ -145,10 +144,7 @@ const Lead = () => {
     }
   };
 
-
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
-
-
+  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 100)));
 
   return (
     <>
@@ -375,7 +371,7 @@ const Lead = () => {
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
-                            {paginatedRows.map((row) => (
+                            {rows.map((row) => (
                               <tr key={row.id}>
                                 <td>
                                   <div className="form-check">

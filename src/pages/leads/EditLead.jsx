@@ -20,7 +20,7 @@ const EditLead = () => {
     useEffect(() => {
         const fetchLead = async () => {
             if (leadId) {
-                const response = await LeadsService.getLeads(leadId);
+                const response = await LeadsService.get(leadId);
                 if (response.status) {
                     const leadData = response.data.data;
                     reset(leadData);
@@ -36,7 +36,7 @@ const EditLead = () => {
         };
 
         try {
-            await LeadsService.updateLeads(leadId, requestBody);
+            await LeadsService.update(leadId, requestBody);
             toast.success('Lead updated successfully!');
         } catch (error) {
             toast.error('Failed to update lead: ' + (error.message || 'Unknown error'));

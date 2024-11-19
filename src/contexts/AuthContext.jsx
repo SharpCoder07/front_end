@@ -17,6 +17,7 @@ export const AuthProvider = ({children}) => {
         const token = localStorage.getItem('_token');
         if(token) {
             if(isTokenExpired(token)){
+                console.log("tokenExpired")
                 await refreshToken();
             }else{
                 setAuth(true);
