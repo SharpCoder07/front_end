@@ -239,7 +239,7 @@ export default function User() {
                                   </div>
                                 </td>
                                 <td>
-                                  <NavLink to={`/user/${row.id}/edit`}> <span className="tables-company text-reset" to="">{row.company_id}</span></NavLink>
+                                  <NavLink to={`/user/${row.id}/edit`}> <span className="tables-company text-reset" to="">{row.company.company}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-vatNumber">{row.name}</span>
