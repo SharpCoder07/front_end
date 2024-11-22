@@ -52,12 +52,12 @@ const CreateLead = () => {
   const onSubmit = async (data) => {
     const requestBody = { data };
     try {
-      await LeadsService.createLeads(requestBody);
+      await LeadsService.create(requestBody);
       toast.success('Lead created successfully!');
       reset();
       setTimeout(() => {
         navigate('/leads');
-      }, 100);
+      }, 1000);
       closeModal()
     } catch (error) {
       console.log('Error in creating new lead:',  [error]);

@@ -9,6 +9,7 @@ import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
 import { VscFileSubmodule } from "react-icons/vsc";
 import { navigaion } from '../navigation';
+import { RiShieldUserFill } from 'react-icons/ri';
 
 
 const iconMap = {
@@ -18,6 +19,7 @@ const iconMap = {
   LiaSellsy: LiaSellsy,
   FaUsers: FaUsers,
   FaRegUser: FaRegUser,
+  RiShieldUserFill: RiShieldUserFill,
   GrDocumentConfig: GrDocumentConfig,
   MdOutlineLanguage: MdOutlineLanguage,
   IoNewspaperOutline: IoNewspaperOutline,

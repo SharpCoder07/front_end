@@ -17,7 +17,7 @@ function ViewLead() {
     useEffect(() => {
         const fetchLead = async () => {
             try {
-                const response = await LeadsService.getLeads(id); 
+                const response = await LeadsService.get(id); 
                 if (response.status) {
                     setLead(response.data.data);
                 } else {

@@ -17,32 +17,17 @@ const CreateCustomer = () => {
   } = useForm();
 
   const onSubmit = async (data) => {
-    // const requestBody = 
-    // {
-    //   data: {
-    //     company: data.companyName,
-    //     vatNumber: data.vatNumber,
-    //     phone: data.phone,
-    //     website: data.website,
-    //     groups: data.groups,
-    //     currency: data.currency,
-    //     address: data.address,
-    //     zipCode: data.zipCode,
-    //     city: data.city,
-    //     state: data.state,
-    //     country: data.country,
-    //   },
-    // };
-
+  
     try {
-      const response = await CustomersService.createCustomers({data});
+      const response = await CustomersService.create({data});
       if (response.status === 201) {
         toast.success('Customer created successfully');
         setTimeout(() => {
           navigate('/customers');
-        }, 2000);
+        }, 1000);
       }
     } catch (error) {
+      console.log(error)
       toast.error('An error occurred. Please try again.');
     }
   };
@@ -75,13 +60,13 @@ const CreateCustomer = () => {
                           <label className="form-label">Company Name</label>
                           <input
                             type="text"
-                            {...register('companyName', {
+                            {...register('company', {
                               required: 'The company name field is required.',
                               validate: value => typeof value === 'string' || 'Company must be a string'
                             })}
                             className={`form-control ${errors.companyName ? 'is-invalid' : ''}`}
                           />
-                          {errors.companyName && <div className="text-danger">{errors.companyName.message}</div>}
+                          {errors.company && <div className="text-danger">{errors.company.message}</div>}
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-4">

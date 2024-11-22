@@ -31,8 +31,8 @@ const Lead = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await LeadsService.getAllLeads();
-        setRows(response.data.data.leads);
+        const response = await LeadsService.getAll();
+        setRows(response.data.data);
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -42,7 +42,6 @@ const Lead = () => {
 
     fetchData();
   }, []);
-
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -74,7 +73,7 @@ const Lead = () => {
 
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 100);
     return filteredRows.slice(startIndex, endIndex);
   }, [filteredRows, currentPage, itemsPerPage]);
 
@@ -107,7 +106,7 @@ const Lead = () => {
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
     if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(paginatedRows.map(row => row.id));
+      setSelectedRows(rows.map(row => row.id));
       setShowConfirmModal(true);
     } else {
       setSelectedRows([]);
@@ -145,10 +144,7 @@ const Lead = () => {
     }
   };
 
-
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
-
-
+  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 100)));
 
   return (
     <>
@@ -215,7 +211,7 @@ const Lead = () => {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit}>
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
                               </div>
@@ -226,7 +222,7 @@ const Lead = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="name"
                                           value={filters.name}
                                           onChange={handleFilterChange}
@@ -236,7 +232,7 @@ const Lead = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="email"
                                           value={filters.email}
                                           onChange={handleFilterChange}
@@ -251,7 +247,7 @@ const Lead = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="phone"
                                           value={filters.phone}
                                           onChange={handleFilterChange}
@@ -261,7 +257,7 @@ const Lead = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="company"
                                           value={filters.company}
                                           onChange={handleFilterChange}
@@ -276,7 +272,7 @@ const Lead = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="department"
                                           value={filters.department}
                                           onChange={handleFilterChange}
@@ -286,7 +282,7 @@ const Lead = () => {
                                       <div className="col-6">
                                         <input
                                           type="text"
-                                          className="form-control form-control-sm"
+                                          className="form-control"
                                           name="source"
                                           value={filters.source}
                                           onChange={handleFilterChange}
@@ -375,7 +371,7 @@ const Lead = () => {
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
-                            {paginatedRows.map((row) => (
+                            {rows.map((row) => (
                               <tr key={row.id}>
                                 <td>
                                   <div className="form-check">
@@ -404,7 +400,6 @@ const Lead = () => {
                                       <NavLink to={`/leads/${row.id}`} className="dropdown-item">View</NavLink>
                                       <NavLink to={`/leads/${row.id}/edit`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="/" className="dropdown-item">Assign</NavLink>
-                                      <NavLink to="/" className="dropdown-item">Re-assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                         e.preventDefault();
                                         setSelectedRows([row.id]);
