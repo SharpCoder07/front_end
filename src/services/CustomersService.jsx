@@ -11,7 +11,7 @@ const API_BASE_URL = process.env.REACT_APP_API_URL;
 const CustomersService = {
   create: async (data) => {
     try {
-      return await api.post(`${API_BASE_URL}/company`, data, axiosConfig);
+      return await api.post(`${API_BASE_URL}/customers`, data, axiosConfig);
     } catch (error) {
       console.log("Error in creating customers.", [error]);
       throw new Error(error.message);
@@ -20,7 +20,7 @@ const CustomersService = {
   
   update: async (id, data) => {
     try{
-      return await api.put(`${API_BASE_URL}/company/${id}`, data,axiosConfig);
+      return await api.put(`${API_BASE_URL}/customers/${id}`, data,axiosConfig);
     }catch (error) {
       console.log("Error in updating customers.", [error]);
       throw new Error(error.message);
@@ -29,7 +29,7 @@ const CustomersService = {
   
   delete: async (id) => {
     try{
-      return await api.delete(`${API_BASE_URL}/company/${id}`, axiosConfig);
+      return await api.delete(`${API_BASE_URL}/customers/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in deleting customers.", [error]);
       throw new Error(error.message);
@@ -38,7 +38,7 @@ const CustomersService = {
   
   get: async (id) => {
     try{
-      return await api.get(`${API_BASE_URL}/company/${id}`, axiosConfig);
+      return await api.get(`${API_BASE_URL}/customers/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in getting customer details.", [error]);
       throw new Error(error.message);
@@ -47,7 +47,7 @@ const CustomersService = {
 
   getAll: async () => {
     try{
-      return await api.get(`${API_BASE_URL}/company`, axiosConfig); 
+      return await api.get(`${API_BASE_URL}/customers`, axiosConfig); 
     }catch(error){
       console.log("Error in getting customers.", [error]);
       throw new Error(error.message);
@@ -55,7 +55,7 @@ const CustomersService = {
   },
   listAll: async (query) => {
     try{
-      return await api.get(`${API_BASE_URL}/company-list`, {params:{search: query}}, axiosConfig); 
+      return await api.get(`${API_BASE_URL}/customers-list`, {params:{search: query}}, axiosConfig); 
     }catch(error){
       console.log("Error in getting customer list", [error]);
       throw new Error(error.message);

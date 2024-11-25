@@ -25,7 +25,7 @@ export default function Login(){
             }else{
                 setAlert(true);
                 setError(response.message)
-                console.log("alert is " + alert);
+                console.log(response.message);
             }
         }catch(error){
             setAlert(true);
@@ -48,44 +48,44 @@ export default function Login(){
         <>
             <div className="container">
                 <div className="row justify-content-center">
-                <div className="col-12 col-md-5 col-xl-4 my-5">
-                    <h1 className="display-4 text-center mb-3">
-                    Sign in
-                    </h1>
-                    {alert && (
-                        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                            <strong> {error}!</strong>
-                            <button type="button" onClick={() =>setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    )}
-                    <form onSubmit={handleSubmit(handleLogin)}>
-                        <div className="form-group">
-                            <label className="form-label">
-                            Email Address
-                            </label>
-                            <input type="email" {...register('email', {required: "Email is required", pattern: {value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, message: "Please enter a valid email address"}})} className={`form-control ${errors.email ? 'is-invalid' : ''}`} placeholder="name@example.com"/>
-                            {errors.email && <div className="text-danger">{errors.email.message}</div>}
-                        </div>
-                        <div className="form-group">
-                            <label className="form-label">
-                                Password
-                            </label>
-                            <a href="password-reset-cover.html" className="form-text small text-body-secondary">
-                                Forgot password?
-                            </a>
-                            <div className="input-group input-group-merge">
-                                <input type={!showPassword ? "text" : "password"} {...register('password', {required: "Password is required"})} className={`form-control ${errors.password ? 'is-invalid' : ''}`} placeholder="Enter your password" />
-                                <span className="input-group-text">
-                                    <i className={`fe fe-eye${!showPassword ? '-off' : ''}`} onClick={handleShowPassword} role="button" style={{ cursor: 'pointer' }}></i>
-                                </span>
-                            </div>
-                            {errors.password && <div className="text-danger">{errors.password.message}</div>}
-                        </div>
-                        <button className="btn btn-lg w-100 btn-primary mb-3">
+                        <div className="col-12 col-md-5 col-xl-4 my-5">
+                            <h1 className="display-4 text-center mb-3">
                             Sign in
-                        </button>
-                    </form>
-                </div>
+                            </h1>
+                            {alert && (
+                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <strong> {error}!</strong>
+                                    <button type="button" onClick={() =>setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            )}
+                            <form onSubmit={handleSubmit(handleLogin)}>
+                                <div className="form-group">
+                                    <label className="form-label">
+                                    Email Address
+                                    </label>
+                                    <input type="email" {...register('email', {required: "Email is required", pattern: {value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, message: "Please enter a valid email address"}})} className={`form-control ${errors.email ? 'is-invalid' : ''}`} placeholder="name@example.com"/>
+                                    {errors.email && <div className="text-danger">{errors.email.message}</div>}
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">
+                                        Password
+                                    </label>
+                                    <a href="password-reset-cover.html" className="form-text small text-body-secondary">
+                                        Forgot password?
+                                    </a>
+                                    <div className="input-group input-group-merge">
+                                        <input type={!showPassword ? "text" : "password"} {...register('password', {required: "Password is required"})} className={`form-control ${errors.password ? 'is-invalid' : ''}`} placeholder="Enter your password" />
+                                        <span className="input-group-text">
+                                            <i className={`fe fe-eye${!showPassword ? '-off' : ''}`} onClick={handleShowPassword} role="button" style={{ cursor: 'pointer' }}></i>
+                                        </span>
+                                    </div>
+                                    {errors.password && <div className="text-danger">{errors.password.message}</div>}
+                                </div>
+                                <button className="btn btn-lg w-100 btn-primary mb-3">
+                                    Sign in
+                                </button>
+                            </form>
+                        </div>
                 </div>
             </div>
         </>
