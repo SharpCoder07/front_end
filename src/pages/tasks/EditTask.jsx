@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -16,13 +16,12 @@ import { BsTagsFill } from "react-icons/bs";
 const EditTask = () => {
   const { id } = useParams();
   const { register, handleSubmit, formState: { errors }, control, getValues, setValue, reset } = useForm();
-  const [AssigneeList, setAssigneeList] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [assigneeList, setAssigneeList] = useState([]);
+  const [typeOptions, setTypeOptions] = useState([]);
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
-  const [typeOptions, setTypeOptions] = useState([]);
-  const [taskData, setTaskData] = useState(null);
-
+  const [loading, setLoading] = useState(false);
+  
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -30,151 +29,106 @@ const EditTask = () => {
     { value: 'urgent', label: 'Urgent' }
   ];
 
-  useEffect(() => {
-    const fetchTaskData = async () => {
-      try {
-        const response = await TasksService.getTask(id);
-        const data = response.data.data;
-        
-        if (data) {
-          setTaskData(data);
-          const formattedAssignees = (data.assignees || []).map(assignee => ({
-            value: assignee.id,
-            label: assignee.name,
-          })) || [];
+  const fetchData = useCallback(async () => {
+    try {
+      const taskResponse = await TasksService.getTask(id);
+      const assigneeResponse = await UsersService.getAll();
+      const typeResponse = await ConfigurationsService.getAllModules();
 
-          setAssigneeList(formattedAssignees);
-    
-          const formattedType = typeOptions.find(option => option.value === data.type) || null;
+      const taskData = taskResponse.data.data;
+      const assignees = assigneeResponse.data.data;
+      const modules = typeResponse.data.data;
 
-    
-          const formattedTags = Array.isArray(data.tags) ? data.tags.map(tag => ({ text: tag })) : [];
-    
-          const isPublic = data.is_public !== undefined ? data.is_public : false;
-          const isBillable = data.is_billable !== undefined ? data.is_billable : false;
-    
-          setTags(formattedTags);
-
-          reset({
-            subject: data.subject || '',
-            description: data.description || '',
-            priority: options.find(option => option.value === data.priority) || options[1],
-            assignees: formattedAssignees,
-            start_date: data.start_date ? data.start_date.slice(0, 10) : '',
-            due_date: data.due_date ? data.due_date.slice(0, 10) : '',
-            is_public: isPublic,
-            is_billable: isBillable,
-            tags: formattedTags,
-            type: formattedType,
-            attachment: data.attachment || null,  
-          });
-        } else {
-          console.error("Task data is empty or undefined");
-          toast.error('Task data is empty or undefined');
-        }
-      } catch (error) {
-        console.error('Error fetching task data', error);
-        toast.error('Error fetching task data');
-      }
-    };
-
-    // Fetch assignees
-    const fetchAssignees = async () => {
-      try {
-        const response = await UsersService.getAllUsers();
-        const assignees = response.data.data;
-        const formattedAssigneeList = assignees.map((assignee) => ({
+      if (taskData) {
+        const formattedAssignees = (taskData.assignees || []).map(assignee => ({
           value: assignee.id,
-          label: assignee.name,
-        }));
-        setAssigneeList(formattedAssigneeList);
-      } catch (err) {
-        toast.error('Failed to load assignees');
-      }
-    };
-
-    // Fetch task types
-    const fetchType = async () => {
-      try {
-        const response = await ConfigurationsService.getAllModules();
-        const modules = response.data.data;
-        const formattedType = modules.map((module, index) => ({
-          value: index.toString(),
-          label: module.name,
+          label: assignee.name
         }));
 
-        formattedType.forEach(item => {
-          console.log(item.label);
-      });
-        setTypeOptions(formattedType);
+        setAssigneeList(assignees.map(assignee => ({
+          value: assignee.id,
+          label: assignee.name
+        })));
         
-      } catch (err) {
-        toast.error('Failed to load types');
-      }
-    };
+        setTypeOptions(modules.map((module, index) => ({
+          value: index.toString(),
+          label: module.name
+        })));
 
-    fetchTaskData();
-    fetchAssignees();
-    fetchType();
-  }, [id]);
+        reset({
+          ...taskData,
+          priority: options.find(option => option.value === taskData.priority) || options[1],
+          assignees: formattedAssignees,
+          tags: Array.isArray(taskData.tags) ? taskData.tags.map(tag => ({ text: tag })) : [],
+          start_date: taskData.start_date?.slice(0, 10) || '',
+          due_date: taskData.due_date?.slice(0, 10) || '',
+          is_public: taskData.is_public ?? false,
+          is_billable: taskData.is_billable ?? false,
+          type: taskData.type ? { label: taskData.type, value: taskData.type } : null,
+          attachment: taskData.attachment || null
+        });
+      } else {
+        toast.error('Task data is empty or undefined');
+      }
+    } catch (error) {
+      console.error('Error fetching data', error);
+      toast.error('Error fetching data');
+    }
+  }, [id, reset]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setAttachment(file); 
-    }
+    if (file) setAttachment(file);
   };
 
   const handleTagDelete = (index) => {
-    const newTags = tags.filter((_, i) => i !== index);
-    setTags(newTags);
+    setTags(tags.filter((_, i) => i !== index));
   };
 
   const handleTagAddition = (tag) => {
-    const newTags = [...tags, tag];
-    setTags(newTags);
+    setTags(prevTags => [...prevTags, tag]);
   };
 
   const handleTagDrag = (tag, currPos, newPos) => {
-    const newTags = tags.slice();
-    newTags.splice(currPos, 1);
-    newTags.splice(newPos, 0, tag);
-    setTags(newTags);
+    const updatedTags = [...tags];
+    updatedTags.splice(currPos, 1);
+    updatedTags.splice(newPos, 0, tag);
+    setTags(updatedTags);
   };
 
   const onSubmit = async (data) => {
     setLoading(true);
-    let attachmentUrl = null;
-
+    const attachmentUrl = attachment ? `https://example.com/${attachment.name}` : null;
     
-    if (attachment) {
-      attachmentUrl = 'https://example.com/' + attachment.name; 
-    }
-
     const requestBody = {
       data: {
         company_id: 1,
         type: data.type?.label,
         is_public: data.is_public,
         is_billable: data.is_billable,
-        attachment: attachmentUrl || data.attachment,  
+        attachment: attachmentUrl || data.attachment,
         subject: data.subject,
         start_date: data.start_date,
         due_date: data.due_date,
         assignees: data.assignees?.map(assignee => assignee.value),
         tags: tags.map(tag => tag.text),
         description: data.description,
+        priority: data.priority?.value
       }
     };
 
     try {
       const response = await TasksService.updateTask(id, requestBody);
       if (response.status === 200) {
-        toast.success('Task data updated successfully');
+        toast.success('Task updated successfully');
       }
     } catch (error) {
-      console.error('Something went wrong', error);
-      toast.error('Something went wrong while updating the data');
+      console.error('Error updating task', error);
+      toast.error('Something went wrong while updating the task');
     } finally {
       setLoading(false);
     }
@@ -192,6 +146,7 @@ const EditTask = () => {
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
+                    {/* Form Controls */}
                     <div className="col-md-6">
                       <div className="form-check form-check-inline">
                         <input
@@ -215,33 +170,30 @@ const EditTask = () => {
 
                     <hr className="my-5" />
 
+                    {/* File Input */}
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Attach File</label>
-                        <div className="input-group">
-                          <input
-                            type="file"
-                            className="form-control"
-                            id="inputGroupFile01"
-                            onChange={handleFileChange}
-                          />
-                        </div>
-                        {taskData?.attachment ? (
+                        <input
+                          type="file"
+                          className="form-control"
+                          onChange={handleFileChange}
+                        />
+                        {attachment && (
                           <div className="mt-2">
-                            <strong className='text-danger'>Current Attachment:</strong> {taskData.attachment}
+                            <strong className="text-danger">Current Attachment:</strong> {attachment.name}
                           </div>
-                        ) : null}
+                        )}
                       </div>
                     </div>
 
+                    {/* Task Form Fields */}
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Subject</label>
                         <input
                           type="text"
-                          {...register('subject', {
-                            required: "The subject field is required.",
-                          })}
+                          {...register('subject', { required: "Subject is required" })}
                           className={`form-control ${errors.subject ? 'is-invalid' : ''}`}
                         />
                         {errors.subject && <div className="invalid-feedback">{errors.subject.message}</div>}
@@ -280,13 +232,13 @@ const EditTask = () => {
                       </div>
                     </div>
 
+                    {/* Priority, Assignees, Type */}
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Priority</label>
                         <Controller
                           name="priority"
                           control={control}
-                          rules={{ required: "Priority is required" }}
                           render={({ field }) => <Select {...field} options={options} />}
                         />
                         {errors.priority && <div className="invalid-feedback">{errors.priority.message}</div>}
@@ -303,7 +255,8 @@ const EditTask = () => {
                             <Select
                               {...field}
                               isMulti
-                              options={AssigneeList}
+                              options={assigneeList}
+                              value={field.value}
                               closeMenuOnSelect={false}
                             />
                           )}
@@ -322,7 +275,6 @@ const EditTask = () => {
                             <Select {...field} options={typeOptions} />
                           )}
                         />
-                        {errors.type && <div className="invalid-feedback">{errors.type.message}</div>}
                       </div>
                     </div>
 
@@ -337,11 +289,10 @@ const EditTask = () => {
                       </div>
                     </div>
 
-                    {/* Tags Input Section */}
+                    {/* Description & Tags */}
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-
                         <ReactTags
                           tags={tags}
                           handleDelete={handleTagDelete}
@@ -359,6 +310,7 @@ const EditTask = () => {
                       </div>
                     </div>
                   </div>
+
                   <hr />
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>

@@ -14,9 +14,9 @@ import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
 
 
-const CreateTask = () => {
+  const CreateTask = () => {
   const navigate = useNavigate();
-  const { companyId } = useParams();
+  const { customerId } = useParams();
   const { register, handleSubmit, formState: { errors }, control, getValues, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -36,7 +36,7 @@ const CreateTask = () => {
   useEffect(() => {
     const fetchAssignees = async () => {
       try {
-        const response = await UsersService.getAllUsers();
+        const response = await UsersService.getAll();
         const assignees = response.data.data;
 
         const formattedAssigneeList = assignees.map((assignee) => ({
@@ -101,7 +101,7 @@ const CreateTask = () => {
     const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
     const requestBody = {
       data: {
-        company_id: companyId ? companyId : 1,
+        customer_id: customerId ? customerId : 1,
         type: data.type?.label,
         is_public: data.is_public,
         is_billable: data.is_billable,

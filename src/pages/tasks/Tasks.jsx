@@ -297,6 +297,7 @@ const Tasks = () => {
                               <th scope="col">Tags</th>
                               <th scope="col">Description</th>
                               <th scope="col">Attachment</th>
+                              <th scope="col">Assignees</th>
 
 
                             </tr>
@@ -364,6 +365,9 @@ const Tasks = () => {
 
                                 <td>
                                   <span className="tables-description">{row.attachment}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-description">{row.assignees}</span>
                                 </td>
                               </tr>
                             ))}

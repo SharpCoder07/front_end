@@ -1,23 +1,33 @@
 import React, { useState, useEffect } from 'react';
-import { useParams,NavLink } from 'react-router-dom'; 
+import { useParams, NavLink } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import { FaRegEdit } from "react-icons/fa";
-
+import { useForm } from 'react-hook-form';
+import CallLogService from '../../services/CallLogService';
 
 function ViewTask() {
-    const { id } = useParams(); 
+    const { id } = useParams();
     const [task, setTask] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [selectedStatus, setSelectedStatus] = useState('');
+    const [statusData, setStatusData] = useState('');
+    const { register, handleSubmit, formState: { errors } } = useForm();
+    const [callLogData, setCallLogData] = useState({
+        status: '',
+        feedback_type: '',
+        response: '',
+        remarks: '',
+        date: '',
+    });
 
     useEffect(() => {
         const fetchTask = async () => {
             try {
-                const response = await TasksService.getTask(id); 
-                console.log(response);
+                const response = await TasksService.getTask(id);
                 if (response.status) {
                     setTask(response.data.data);
                 } else {
@@ -33,10 +43,106 @@ function ViewTask() {
         if (id) {
             fetchTask();
         }
-    }, [id]); 
+    }, [id]);
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
+
+    const onSubmit = async (data) => {
+        try {
+            const payload = {
+                type: "leads",
+                task_id: id,
+                status: callLogData.status,
+                feedback_type: callLogData.feedback_type,
+                response: callLogData.response,
+                remarks: callLogData.remarks,
+                rescheduled_at: callLogData.date,
+            };
+
+            const response = await CallLogService.createLog(payload);
+
+            console.log(payload)
+
+            if (response.status === 200) {
+                alert('Call log saved successfully!');
+            } else {
+                alert('Failed to save call log');
+            }
+        } catch (error) {
+            console.error('Error submitting data:', error);
+            alert('Something went wrong while saving the data');
+        }
+    };
+
+    const handleStatusChange = (e) => {
+        const value = e.target.value;
+        setSelectedStatus(value);
+        setCallLogData(prevState => ({ ...prevState, status: value }));
+        if (value === '1' || value === '2') {
+            setStatusData(
+                <div>
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                        <div className="form-group">
+                            <label htmlFor="rescheduleDate" className="form-label">Reschedule Date & Time</label>
+                            <input
+                                type="date"
+                                className="form-control mb-2"
+                                id="rescheduleDate"
+                                {...register('date', { required: 'Date is required' })}
+                                onChange={(e) => setCallLogData({ ...callLogData, date: e.target.value })}
+                            />
+                            {errors.date && <p className="text-danger">{errors.date.message}</p>}
+                        </div>
+
+                        <div className="form-group mt-3">
+                            <textarea
+                                className="form-control"
+                                id="callRemark"
+                                rows="2"
+                                placeholder="Call Remark"
+                                {...register('remarks', { required: 'Remark is required' })}
+                                onChange={(e) => setCallLogData({ ...callLogData, remarks: e.target.value })}
+                            ></textarea>
+                            {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
+                        </div>
+
+                        {value === '1' && (
+                            <div className="form-group mt-3">
+                                <select
+                                    className="form-select"
+                                    {...register('feedback_type', { required: 'Feedback type is required' })}
+                                    onChange={(e) => setCallLogData({ ...callLogData, feedback_type: e.target.value })}
+                                >
+                                    <option value="">Select Feedback Type</option>
+                                    <option value="positive">Positive</option>
+                                    <option value="negative">Negative</option>
+                                    <option value="neutral">Neutral</option>
+                                </select>
+                                {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
+                            </div>
+                        )}
+
+                        <div className="form-group mt-3">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Response"
+                                {...register('response')}
+                                onChange={(e) => setCallLogData({ ...callLogData, response: e.target.value })}
+                            />
+                        </div>
+
+                        <div className="form-group mt-3">
+                            <button type="submit" className="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                </div>
+            );
+        } else {
+            setStatusData(null);
+        }
+    };
 
     return (
         <>
@@ -45,23 +151,22 @@ function ViewTask() {
                 <AppHeader />
                 <div className="container-fluid">
                     <div className="row">
-                        <PageHeader 
-                            title='Task'
-                            button_label="Call Logs" 
-                            button_label2="Assign" 
-                            buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
-                            buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
-                            className="btn btn-primary mx-1" 
-                            className2="btn btn-info me-1" 
-                            className3="btn btn-dark" 
+                        <PageHeader
+                            title="Task"
+                            button_label="Call Logs"
+                            button_label2="Assign"
+                            buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }}
+                            buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }}
+                            className="btn btn-primary mx-1"
+                            className2="btn btn-info me-1"
+                            className3="btn btn-dark"
                         />
-
                         <div className="container card p-5">
-                        <div>
-                        <NavLink className='float-end pb-4' to={`/tasks/${id}/edit`}>
-                            <FaRegEdit size={20} />
-                        </NavLink>
-                        </div>
+                            <div>
+                                <NavLink className="float-end pb-4" to={`/tasks/${id}/edit`}>
+                                    <FaRegEdit size={20} />
+                                </NavLink>
+                            </div>
                             <div className="row">
                                 <div className="col-12 col-md-12 col-lg-8 mb-4">
                                     <div className="card p-4">
@@ -70,98 +175,63 @@ function ViewTask() {
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Subject:</label>
-                                                        &nbsp;<label>{task.subject}</label>
+                                                        <label>{task.subject}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Start Date:</label>
-                                                        &nbsp;<label>{task.start_date}</label>
+                                                        <label>{task.start_date}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Due Date:</label>
-                                                        &nbsp;<label>{task.due_date}</label>
+                                                        <label>{task.due_date}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Priority:</label>
-                                                        &nbsp;<label>{task.priority}</label>
+                                                        <label>{task.priority}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Tags:</label>
-                                                        &nbsp;<label>{task.tags}</label>
+                                                        <label>{task.tags}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Description:</label>
-                                                        &nbsp;<label>{task.description}</label>
+                                                        <label>{task.description}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Type:</label>
-                                                        &nbsp;<label>{task.type}</label>
+                                                        <label>{task.type}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Attachment:</label>
-                                                        &nbsp;<label>{task.attachment}</label>
+                                                        <label>{task.attachment}</label>
                                                     </div>
                                                 </div>
-                                               
                                             </div>
-                                            
-                                           
                                         </form>
                                     </div>
                                 </div>
-
-                                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <div className="card">
-                                        <div className="card-header">
-                                            <h4 className="card-header-title">Recent Activity</h4>
-                                            <a className="small" href="#!">View all</a>
-                                        </div>
-                                        <div className="card-body">
-                                            <div className="list-group list-group-flush list-group-activity my-n3">
-                                                {/* Example static content */}
-                                                <div className="list-group-item">
-                                                    <div className="row">
-                                                        <div className="col-auto">
-                                                            <div className="avatar avatar-sm">
-                                                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
-                                                                    <i className="fe fe-mail"></i>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="col ms-n2">
-                                                            <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
-                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24 hour period</p>
-                                                            <small className="text-body-secondary">2m ago</small>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                {/* Add more list-group items as needed */}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
-                            <hr className="my-5" />
                         </div>
                     </div>
                 </div>
 
                 {/* Modals */}
                 {/* Call Logs Modal */}
-                <div className="modal fade" id="exampleModal"  aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-dialog-centered">
                         <div className="modal-content">
                             <div className="modal-header">
@@ -171,18 +241,24 @@ function ViewTask() {
                             <div className="modal-body">
                                 <form>
                                     <div className="mb-3">
-                                        <select className="form-select" aria-label="Default select example">
-                                            <option defaultValue={""}>-- Select Call Status --</option>
+                                        <select className="form-select"
+                                            aria-label="Default select example"
+                                            value={selectedStatus}
+                                            onChange={handleStatusChange}>
+                                            <option value="">-- Select Call Status --</option>
                                             <option value="1">Connected</option>
                                             <option value="2">Disconnected</option>
                                             <option value="3">Not Reachable</option>
                                             <option value="4">Invalid No</option>
                                         </select>
                                     </div>
+                                    <div className="mt-3">
+                                        {statusData && <p>{statusData}</p>}
+                                    </div>
                                 </form>
                             </div>
                             <div className="modal-footer">
-                                <button type="button" className="btn btn-primary">Save</button>
+                                <button type="submit" className="btn btn-primary">Save</button>
                             </div>
                         </div>
                     </div>
@@ -200,7 +276,7 @@ function ViewTask() {
                                 <form>
                                     <div className="mb-3">
                                         <label htmlFor="searchInput" className="form-label">Search:</label>
-                                        <input type="text" className="form-control" id="searchInput" placeholder="Search..."/>
+                                        <input type="text" className="form-control" id="searchInput" placeholder="Search..." />
                                     </div>
                                 </form>
                             </div>
@@ -210,8 +286,6 @@ function ViewTask() {
                         </div>
                     </div>
                 </div>
-
-                
             </div>
         </>
     );
