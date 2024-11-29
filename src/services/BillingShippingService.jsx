@@ -13,7 +13,7 @@ const BillingShippingService = {
         try {
             return await api.post(`${API_BASE_URL}/billing-address`, data, axiosConfig);
         } catch (error) {
-            console.log("Error in creating billing address.", [error]);
+            console.log("Error in create billing address.", [error]);
             throw new Error(error.message);
         }
     },
@@ -22,9 +22,8 @@ const BillingShippingService = {
         try {
             return await api.put(`${API_BASE_URL}/billing-address`, data, axiosConfig);
         } catch (error) {
-            console.log("Error in updating billing address.", [error]);
+            console.log("Error in update billing address.", [error]);
             throw new Error(error.message);
-
         }
     },
 
@@ -33,7 +32,7 @@ const BillingShippingService = {
             return await api.delete(`${API_BASE_URL}/billing-address/${addressId}`, axiosConfig);
         } catch (error) {
 
-            console.log("Error in deleting billing address.", [error]);
+            console.log("Error in delete billing address.", [error]);
             throw new Error(error.message);
         }
     },
@@ -43,7 +42,7 @@ const BillingShippingService = {
             return await api.get(`${API_BASE_URL}/billing-address/${id}`, axiosConfig);
         } catch (error) {
 
-            console.log("Error in getting billing address.", [error]);
+            console.log("Error in get billing address.", [error]);
             throw new Error(error.message);
         }
     },
@@ -53,7 +52,7 @@ const BillingShippingService = {
             return await api.post(`${API_BASE_URL}/shipping-address`, data, axiosConfig);
         } catch (error) {
 
-            console.log("Error in creating shipping-address.", [error]);
+            console.log("Error in create shipping-address.", [error]);
             throw new Error(error.message);
         }
     },
@@ -63,7 +62,7 @@ const BillingShippingService = {
             return await api.put(`${API_BASE_URL}/shipping-address`, data, axiosConfig);
         } catch (error) {
 
-            console.log("Error in updating shipping address.", [error]);
+            console.log("Error in update shipping address.", [error]);
             throw new Error(error.message);
         }
     },
@@ -72,7 +71,7 @@ const BillingShippingService = {
         try {
             return await api.delete(`${API_BASE_URL}/shipping-address/${addressId}`, axiosConfig);
         } catch (error) {
-            console.log("Error in deleting shipping address.", [error]);
+            console.log("Error in delete shipping address.", [error]);
             throw new Error(error.message);
         }
     },
@@ -82,7 +81,7 @@ const BillingShippingService = {
             return await api.get(`${API_BASE_URL}/shipping-address/${id}`, axiosConfig);
         } catch (error) {
 
-            console.log("Error in getting shipping address.", [error]);
+            console.log("Error in get shipping address.", [error]);
             throw new Error(error.message);
         }
     },

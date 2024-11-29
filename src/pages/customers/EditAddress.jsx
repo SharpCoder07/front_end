@@ -124,7 +124,7 @@ const EditAddress = () => {
                     ))}
                   </div>
                   <button type="submit" className="btn btn-primary">
-                    Save {addressType === 'billing' ? 'Billing' : 'Shipping'} Address
+                    Save
                   </button>
                 </form>
               </div>

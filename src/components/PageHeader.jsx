@@ -36,7 +36,6 @@ export default function PageHeader({
             <div className="header-body">
                 <div className="row align-items-end">
                     <div className="col">
-                        
                         <h2 className="header-title">
                             {title}
                         </h2>

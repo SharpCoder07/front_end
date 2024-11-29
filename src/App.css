@@ -14,9 +14,10 @@ button.btn.btn-primary {
 label.form-label {
     font-weight: 600;
 }
-/* button.btn-close {
-    font-size: 1.5rem;
-} */
+.btn-delete, .btn-edit {
+    float:right;
+    width: auto;
+}   
 button.navbar-user-link, button.avatar.avatar-sm.avatar-online.dropdown-toggle{
     border: 1px solid black;
     border-radius: 30px;
