@@ -44,34 +44,34 @@ const CreateRole = () => {
                         )}
                         <div className="container-fluid">
                             <div className="card row p-4">
-                            <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
-                                <div className="row">
-                                    <div className="col-12 col-md-12 mb-4">
-                                        <div className="form-group">
-                                        <label className="form-label">Name</label>
-                                        <input
-                                            type="text"
-                                            {...register('name', {
-                                            required: 'The name field is required.',
-                                            validate: value => typeof value === 'string' || 'Name must be a string'
-                                            })}
-                                            className={`form-control ${errors.name ? 'is-invalid' : ''}`}
-                                        />
-                                        {errors.name && <div className="text-danger">{errors.name.message}</div>}
+                                <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
+                                    <div className="row">
+                                        <div className="col-12 col-md-12 mb-4">
+                                            <div className="form-group">
+                                            <label className="form-label">Name</label>
+                                            <input
+                                                type="text"
+                                                {...register('name', {
+                                                required: 'The name field is required.',
+                                                validate: value => typeof value === 'string' || 'Name must be a string'
+                                                })}
+                                                className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                                            />
+                                            {errors.name && <div className="text-danger">{errors.name.message}</div>}
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-12">
+                                            <div className="form-group pb-4">
+                                            <label className="mb-1 form-label">Label</label>
+                                            <input type="text" {...register('label' )} className={`form-control ${errors.label ? 'is-invalid' : ''}`}/>
+                                            {errors.label && <div className="invalid-feedback">{errors.label.message}</div>}
+                                            </div>
                                         </div>
                                     </div>
-                                    <div className="col-12 col-md-12">
-                                        <div className="form-group pb-4">
-                                        <label className="mb-1 form-label">Label</label>
-                                        <input type="text" {...register('label' )} className={`form-control ${errors.label ? 'is-invalid' : ''}`}/>
-                                        {errors.label && <div className="invalid-feedback">{errors.label.message}</div>}
-                                        </div>
-                                    </div>
-                                </div>
-                                <button type="submit" className="btn btn-primary">
-                                Save
-                                </button>
-                            </form>
+                                    <button type="submit" className="btn btn-primary">
+                                    Save
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
