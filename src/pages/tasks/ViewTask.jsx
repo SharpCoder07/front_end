@@ -5,24 +5,19 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import { FaRegEdit } from "react-icons/fa";
-import { useForm } from 'react-hook-form';
-import CallLogService from '../../services/CallLogService';
+import 'react-toastify/dist/ReactToastify.css';
+import { useForm, Controller } from 'react-hook-form';
+import Select from 'react-select';
+import UsersService from '../../services/UsersService';
+import { toast , ToastContainer} from 'react-toastify';
 
 function ViewTask() {
     const { id } = useParams();
     const [task, setTask] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [selectedStatus, setSelectedStatus] = useState('');
-    const [statusData, setStatusData] = useState('');
-    const { register, handleSubmit, formState: { errors } } = useForm();
-    const [callLogData, setCallLogData] = useState({
-        status: '',
-        feedback_type: '',
-        response: '',
-        remarks: '',
-        date: '',
-    });
+    const { formState: { errors }, control, handleSubmit } = useForm();
+    const [AssigneeList, setAssigneeList] = useState([]);
 
     useEffect(() => {
         const fetchTask = async () => {
@@ -40,109 +35,51 @@ function ViewTask() {
             }
         };
 
-        if (id) {
-            fetchTask();
-        }
+        const fetchAssignees = async () => {
+            try {
+                const response = await UsersService.getAll();
+                const assignees = response.data.data;
+
+                const formattedAssigneeList = assignees.map((assignee) => ({
+                    value: assignee.id,
+                    label: assignee.name,
+                }));
+
+                setAssigneeList(formattedAssigneeList);
+            } catch (err) {
+                toast.error('Failed to load assignees');
+            }
+        };
+
+        fetchTask();
+        fetchAssignees();
     }, [id]);
+
+    const onSubmit = async (data) => {
+        const assigneeIds = data.assignee.map((assignee) => assignee.value);
+        const requestBody = {
+            data: {
+                assignee: assigneeIds
+            }
+        };
+        try {
+
+            const response = await TasksService.taskAssignToUser(id, requestBody);
+
+            if (response.status === 200) {
+                toast.success('Task assigned to user successfully');
+            } else {
+                toast.error('Failed to assign task');
+            }
+        } catch (error) {
+
+            toast.error('An error occurred. Please try again.');
+        }
+    };
+
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
-
-    const onSubmit = async (data) => {
-        try {
-            const payload = {
-                type: "leads",
-                task_id: id,
-                status: callLogData.status,
-                feedback_type: callLogData.feedback_type,
-                response: callLogData.response,
-                remarks: callLogData.remarks,
-                rescheduled_at: callLogData.date,
-            };
-
-            const response = await CallLogService.createLog(payload);
-
-            console.log(payload)
-
-            if (response.status === 200) {
-                alert('Call log saved successfully!');
-            } else {
-                alert('Failed to save call log');
-            }
-        } catch (error) {
-            console.error('Error submitting data:', error);
-            alert('Something went wrong while saving the data');
-        }
-    };
-
-    const handleStatusChange = (e) => {
-        const value = e.target.value;
-        setSelectedStatus(value);
-        setCallLogData(prevState => ({ ...prevState, status: value }));
-        if (value === '1' || value === '2') {
-            setStatusData(
-                <div>
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                        <div className="form-group">
-                            <label htmlFor="rescheduleDate" className="form-label">Reschedule Date & Time</label>
-                            <input
-                                type="date"
-                                className="form-control mb-2"
-                                id="rescheduleDate"
-                                {...register('date', { required: 'Date is required' })}
-                                onChange={(e) => setCallLogData({ ...callLogData, date: e.target.value })}
-                            />
-                            {errors.date && <p className="text-danger">{errors.date.message}</p>}
-                        </div>
-
-                        <div className="form-group mt-3">
-                            <textarea
-                                className="form-control"
-                                id="callRemark"
-                                rows="2"
-                                placeholder="Call Remark"
-                                {...register('remarks', { required: 'Remark is required' })}
-                                onChange={(e) => setCallLogData({ ...callLogData, remarks: e.target.value })}
-                            ></textarea>
-                            {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
-                        </div>
-
-                        {value === '1' && (
-                            <div className="form-group mt-3">
-                                <select
-                                    className="form-select"
-                                    {...register('feedback_type', { required: 'Feedback type is required' })}
-                                    onChange={(e) => setCallLogData({ ...callLogData, feedback_type: e.target.value })}
-                                >
-                                    <option value="">Select Feedback Type</option>
-                                    <option value="positive">Positive</option>
-                                    <option value="negative">Negative</option>
-                                    <option value="neutral">Neutral</option>
-                                </select>
-                                {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
-                            </div>
-                        )}
-
-                        <div className="form-group mt-3">
-                            <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Response"
-                                {...register('response')}
-                                onChange={(e) => setCallLogData({ ...callLogData, response: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="form-group mt-3">
-                            <button type="submit" className="btn btn-primary">Save</button>
-                        </div>
-                    </form>
-                </div>
-            );
-        } else {
-            setStatusData(null);
-        }
-    };
 
     return (
         <>
@@ -153,13 +90,9 @@ function ViewTask() {
                     <div className="row">
                         <PageHeader
                             title="Task"
-                            button_label="Call Logs"
                             button_label2="Assign"
-                            buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }}
                             buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }}
-                            className="btn btn-primary mx-1"
                             className2="btn btn-info me-1"
-                            className3="btn btn-dark"
                         />
                         <div className="container card p-5">
                             <div>
@@ -199,7 +132,14 @@ function ViewTask() {
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Tags:</label>
-                                                        <label>{task.tags}</label>
+                                                        <label>
+                                                            {task.tags ?
+                                                                Array.isArray(JSON.parse(task.tags)) ?
+                                                                    JSON.parse(task.tags).join(", ")
+                                                                    : "Invalid tags format"
+                                                                : "No tags available"
+                                                            }
+                                                        </label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
@@ -220,45 +160,45 @@ function ViewTask() {
                                                         <label>{task.attachment}</label>
                                                     </div>
                                                 </div>
+                                                <div className="col-12">
+                                                    <div className="form-group d-flex justify-content-between">
+                                                        <label className="form-label">Assignees:</label>
+                                                        <label>{task.users && task.users.length > 0 ? task.users.map(user => user.name).join(", ") : "No assignees"}</label>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </form>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                {/* Modals */}
-                {/* Call Logs Modal */}
-                <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h1 className="modal-title fs-3" id="exampleModalLabel">Call Logs</h1>
-                                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div className="modal-body">
-                                <form>
-                                    <div className="mb-3">
-                                        <select className="form-select"
-                                            aria-label="Default select example"
-                                            value={selectedStatus}
-                                            onChange={handleStatusChange}>
-                                            <option value="">-- Select Call Status --</option>
-                                            <option value="1">Connected</option>
-                                            <option value="2">Disconnected</option>
-                                            <option value="3">Not Reachable</option>
-                                            <option value="4">Invalid No</option>
-                                        </select>
+                                <div className="col-12 col-md-12 col-lg-4 mb-4">
+                                    <div className="card">
+                                        <div className="card-header">
+                                            <h4 className="card-header-title">Recent Activity</h4>
+                                            <a className="small" href="#!">View all</a>
+                                        </div>
+                                        <div className="card-body">
+                                            <div className="list-group list-group-flush list-group-activity my-n3">
+                                                <div className="list-group-item">
+                                                    <div className="row">
+                                                        <div className="col-auto">
+                                                            <div className="avatar avatar-sm">
+                                                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
+                                                                    <i className="fe fe-mail"></i>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col ms-n2">
+                                                            <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
+                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24 hour period</p>
+                                                            <small className="text-body-secondary">2m ago</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="mt-3">
-                                        {statusData && <p>{statusData}</p>}
-                                    </div>
-                                </form>
-                            </div>
-                            <div className="modal-footer">
-                                <button type="submit" className="btn btn-primary">Save</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -273,19 +213,34 @@ function ViewTask() {
                                 <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div className="modal-body">
-                                <form>
-                                    <div className="mb-3">
-                                        <label htmlFor="searchInput" className="form-label">Search:</label>
-                                        <input type="text" className="form-control" id="searchInput" placeholder="Search..." />
+                                <form onSubmit={handleSubmit(onSubmit)}>
+                                    <div className="col-12 col-md-12">
+                                        <div className="form-group pb-4">
+                                            <Controller
+                                                name="assignee"
+                                                control={control}
+                                                defaultValue={[]}
+                                                rules={{ required: "At least one assignee is required" }} // Add validation
+                                                render={({ field }) => (
+                                                    <Select
+                                                        {...field}
+                                                        isMulti
+                                                        options={AssigneeList}
+                                                    />
+                                                )}
+                                            />
+                                            {errors.assignee && <div className="invalid-feedback">{errors.assignee.message}</div>}
+                                        </div>
+                                    </div>
+                                    <div className="modal-footer">
+                                        <button type="submit" className="btn btn-primary">Assign</button>
                                     </div>
                                 </form>
-                            </div>
-                            <div className="modal-footer">
-                                <button type="button" className="btn btn-primary">Assign</button>
                             </div>
                         </div>
                     </div>
                 </div>
+                <ToastContainer />
             </div>
         </>
     );

@@ -13,8 +13,7 @@ import Select from 'react-select';
 import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
 
-
-  const CreateTask = () => {
+const CreateTask = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
   const { register, handleSubmit, formState: { errors }, control, getValues, setValue } = useForm();
@@ -22,7 +21,7 @@ import { BsTagsFill } from "react-icons/bs";
   const [loading, setLoading] = useState(false);
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
-
+  const [typeOptions, setTypeOptions] = useState([]);
 
   const options = [
     { value: 'low', label: 'Low' },
@@ -30,8 +29,6 @@ import { BsTagsFill } from "react-icons/bs";
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ];
-
-  const [typeOptions, setTypeOptions] = useState([]);
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -57,8 +54,8 @@ import { BsTagsFill } from "react-icons/bs";
 
         console.log(modules)
 
-        const formattedType = modules.map((module,index) => ({
-          value:index.toString(),
+        const formattedType = modules.map((module, index) => ({
+          value: index.toString(),
           label: module.name,
         }));
 
@@ -101,21 +98,21 @@ import { BsTagsFill } from "react-icons/bs";
     const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
     const requestBody = {
       data: {
-        customer_id: customerId ? customerId : 1,
+        customer_id: customerId || 1,
+        attachment: attachmentUrl,
+        assignees: data.assignees?.map(assignee => assignee.value) || [],
+        tags: tags.map(tag => tag.text),
+        priority: data.priority?.value,
         type: data.type?.label,
         is_public: data.is_public,
         is_billable: data.is_billable,
-        attachment: attachmentUrl,
         subject: data.subject,
         start_date: data.start_date,
         due_date: data.due_date,
-        priority: data.priority?.value,
-        assignees: data.assignees?.map(assignee => assignee.value),
-        tags: tags.map(tag => tag.text),
         description: data.description,
       }
     };
-     
+
     try {
       const response = await TasksService.createTask(requestBody);
 
@@ -281,7 +278,7 @@ import { BsTagsFill } from "react-icons/bs";
                             <Select
                               {...field}
                               options={typeOptions}
-                              isClearable={true}  
+                              isClearable={true}
                             />
                           )}
                         />
@@ -312,10 +309,10 @@ import { BsTagsFill } from "react-icons/bs";
                           handleDrag={handleTagDrag}
                           allowNew={true}
                           classNames={{
-                            tags: 'mt-3', 
-                            selected: 'pe', 
-                            tagInputField: 'form-control mt-2', 
-                            remove: 'btn btn-danger btn-sm mx-2', 
+                            tags: 'mt-3',
+                            selected: 'pe',
+                            tagInputField: 'form-control mt-2',
+                            remove: 'btn btn-danger btn-sm mx-2',
                           }}
                         />
                       </div>

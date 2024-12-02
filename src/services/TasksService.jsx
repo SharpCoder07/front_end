@@ -51,6 +51,15 @@ const TasksService = {
       console.log("Error in getting tasks.", [error]);
       throw new Error(error.message);
     }
+  },
+
+  taskAssignToUser: async (id, assignees) => {
+    try{
+      return await api.post(`${BASE_URL}/assign/${id}`, assignees , axiosConfig); 
+    }catch(error){
+      console.log("Error in assigning tasks.", [error]);
+      throw new Error(error.message);
+    }
   }
 };
 

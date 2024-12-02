@@ -75,8 +75,7 @@ function App() {
           <Route path='tasks/create' element={<CreateTask />} />
           <Route path='tasks/:id/edit' element={<EditTask />} />
           <Route path='tasks/:id' element={<ViewTask />} />
-
-
+          
           <Route path='localization' element={<Localization />} />
           <Route path='currency' element={<Currency />} />
           <Route path='general-settings' element={<GeneralSettings />} />

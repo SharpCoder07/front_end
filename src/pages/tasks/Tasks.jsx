@@ -5,21 +5,20 @@ import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import TasksService from '../../services/TasksService'
-
 const Tasks = () => {
-
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({
-    subject: ''
-    
+  const [filters, setFilters] = useState({ 
+    subject: '' ,
+    priority: '',
+    tags: '', 
   });
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
     try {
@@ -45,13 +44,14 @@ const Tasks = () => {
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
       const term = searchTerm.toLowerCase();
-      const matchesSearchTerm =
-        row.subject.toLowerCase().includes(term)
-        
+      const matchesSearchTerm = row.subject.toLowerCase().includes(term) ||
+                                row.priority.toLowerCase().includes(term) ||
+                                row.assignees.toLowerCase().includes(term) ||
+                                row.tags.toLowerCase().includes(term);
       const matchesSubject = appliedFilters.subject === '' || row.subject.toLowerCase() === appliedFilters.subject.toLowerCase();
-      
-
-      return matchesSearchTerm && matchesSubject ;
+      const matchesPriority = appliedFilters.priority === '' || row.priority.toLowerCase() === appliedFilters.priority.toLowerCase();
+      const matchesTags = appliedFilters.tags === '' || row.tags.toLowerCase().includes(appliedFilters.tags.toLowerCase());
+      return matchesSearchTerm && matchesSubject && matchesPriority && matchesTags;
     });
   }, [searchTerm, appliedFilters, rows]);
 
@@ -80,7 +80,7 @@ const Tasks = () => {
 
   const handleFilterSubmit = (e) => {
     e.preventDefault();
-    setAppliedFilters(filters); 
+    setAppliedFilters(filters);
   };
 
   const handlePageChange = (newPage) => {
@@ -114,13 +114,13 @@ const Tasks = () => {
 
   const handleDelete = async (ids) => {
     try {
-      
+
       for (const id of ids) {
         await TasksService.deleteTask(id);
       }
-      
+
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      
+
       setSelectedRows([]);
       setShowConfirmModal(false);
     } catch (error) {
@@ -129,7 +129,6 @@ const Tasks = () => {
   };
 
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
-
 
   return (
     <div>
@@ -143,7 +142,6 @@ const Tasks = () => {
             <div className="col-12">
               <PageHeader title="Task Summary" button_label="Create Task" link_to="create" className="btn btn-primary" />
               <div className="card p-4">
-
                 <div className="row">
                   {/* Task Not Started */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
@@ -152,7 +150,6 @@ const Tasks = () => {
                       <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
                     </div>
                   </div>
-
                   {/* Task In Progress */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
                     <div className='border-end pe-3'>
@@ -160,7 +157,6 @@ const Tasks = () => {
                       <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
                     </div>
                   </div>
-
                   {/* Task Testing */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
                     <div className='border-end pe-3'>
@@ -168,7 +164,6 @@ const Tasks = () => {
                       <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
                     </div>
                   </div>
-
                   {/* Task Awaiting Feedback */}
                   <div className="col-md-3 col-sm-4 col-6 mb-3">
                     <div className='border-end pe-3'>
@@ -176,7 +171,6 @@ const Tasks = () => {
                       <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
                     </div>
                   </div>
-
                   {/* Task Complete */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
                     <div className=''>
@@ -186,9 +180,7 @@ const Tasks = () => {
                   </div>
                 </div>
                 <hr />
-
               </div>
-
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -252,14 +244,37 @@ const Tasks = () => {
                                           value={filters.subject}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Subject"
-                                        />  
+                                        />
                                       </div>
-                                      
+
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="priority"
+                                          value={filters.priority}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Priority"
+                                        />
+                                      </div>
                                     </div>
                                   </div>
-                                  
-                                 
-                                  
+
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="tags"
+                                          value={filters.tags}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Tags"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                               <div className="card-footer">
@@ -298,8 +313,6 @@ const Tasks = () => {
                               <th scope="col">Description</th>
                               <th scope="col">Attachment</th>
                               <th scope="col">Assignees</th>
-
-
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -344,7 +357,7 @@ const Tasks = () => {
                                 <td>
                                   <NavLink to={`/tasks/${row.id}`}><span className="tables-subject">{row.subject}</span></NavLink>
                                 </td>
-                                
+
                                 <td>
                                   <span className="tables-start_date">{row.start_date}</span>
                                 </td>
@@ -354,20 +367,22 @@ const Tasks = () => {
                                 <td>
                                   <span className="tables-priority">{row.priority}</span>
                                 </td>
-
                                 <td>
-                                  <span className="tables-priority">{row.tags}</span>
+                                  <span className="tables-priority">{row.tags ?
+                                    Array.isArray(JSON.parse(row.tags)) ?
+                                      JSON.parse(row.tags).join(", ")
+                                      : "Invalid tags format"
+                                    : "No tags available"}
+                                  </span>
                                 </td>
-                                
                                 <td>
                                   <span className="tables-description">{row.description}</span>
                                 </td>
-
                                 <td>
                                   <span className="tables-description">{row.attachment}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-description">{row.assignees}</span>
+                                  <span className="tables-description">{row.users && row.users.length > 0 ? row.users.map(user => user.name).join(", ") : "No assignees"}</span>
                                 </td>
                               </tr>
                             ))}

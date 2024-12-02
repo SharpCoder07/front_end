@@ -51,7 +51,17 @@ const CallLogService = {
       console.log("Error in getting call-logss data.", [error]);
       throw error;
     }
+  },
+
+  getLogByType: async (type, id) => {
+    try {
+      return await api.get(`${BASE_URL}/call-logs/${type}/${id}`, axiosConfig);  
+    } catch (error) {
+      console.log("Error in getting call-logs data.", [error]);
+      throw error;
+    }
   }
+  
 };
 
 export default CallLogService;

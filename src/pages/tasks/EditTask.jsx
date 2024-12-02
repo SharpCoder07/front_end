@@ -21,7 +21,7 @@ const EditTask = () => {
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
-  
+
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -39,26 +39,33 @@ const EditTask = () => {
       const assignees = assigneeResponse.data.data;
       const modules = typeResponse.data.data;
 
+      console.log("modules" ,modules)
+      console.log("assignelist" ,assigneeList)
+
+
+
       if (taskData) {
-        const formattedAssignees = (taskData.assignees || []).map(assignee => ({
-          value: assignee.id,
-          label: assignee.name
-        }));
+
 
         setAssigneeList(assignees.map(assignee => ({
           value: assignee.id,
           label: assignee.name
         })));
-        
+
         setTypeOptions(modules.map((module, index) => ({
           value: index.toString(),
           label: module.name
         })));
 
+        setAttachment(taskData.attachment || null);
+
         reset({
           ...taskData,
           priority: options.find(option => option.value === taskData.priority) || options[1],
-          assignees: formattedAssignees,
+          assignees: taskData.users.map(user => ({
+            value: user.id,
+            label: user.name
+          })),
           tags: Array.isArray(taskData.tags) ? taskData.tags.map(tag => ({ text: tag })) : [],
           start_date: taskData.start_date?.slice(0, 10) || '',
           due_date: taskData.due_date?.slice(0, 10) || '',
@@ -103,7 +110,7 @@ const EditTask = () => {
   const onSubmit = async (data) => {
     setLoading(true);
     const attachmentUrl = attachment ? `https://example.com/${attachment.name}` : null;
-    
+
     const requestBody = {
       data: {
         company_id: 1,
@@ -114,7 +121,7 @@ const EditTask = () => {
         subject: data.subject,
         start_date: data.start_date,
         due_date: data.due_date,
-        assignees: data.assignees?.map(assignee => assignee.value),
+        assignees: data.assignees.map(assignee => assignee.value), // Mapping selected assignees to their IDs
         tags: tags.map(tag => tag.text),
         description: data.description,
         priority: data.priority?.value
@@ -179,11 +186,16 @@ const EditTask = () => {
                           className="form-control"
                           onChange={handleFileChange}
                         />
-                        {attachment && (
-                          <div className="mt-2">
-                            <strong className="text-danger">Current Attachment:</strong> {attachment.name}
-                          </div>
+                       {attachment && (
+                      <div className="mt-2">
+                        <strong className="text-danger">Current Attachment:</strong>
+                        {attachment.name ? (
+                          <span>{attachment.name}</span>
+                        ) : (
+                          <a href={attachment} target="_blank" rel="noopener noreferrer">{attachment}</a>
                         )}
+                      </div>
+                      )}
                       </div>
                     </div>
 
@@ -256,7 +268,6 @@ const EditTask = () => {
                               {...field}
                               isMulti
                               options={assigneeList}
-                              value={field.value}
                               closeMenuOnSelect={false}
                             />
                           )}
@@ -300,11 +311,11 @@ const EditTask = () => {
                           handleDrag={handleTagDrag}
                           allowNew={true}
                           classNames={{
-                            tags: 'mt-3', 
-                            selected: 'pe', 
-                            tagInputField: 'form-control mt-2', 
+                            tags: 'mt-3',
+                            selected: 'pe',
+                            tagInputField: 'form-control mt-2',
                             remove: 'btn btn-danger btn-sm mx-2',
-                            placeholder:"Add a tag"
+                            placeholder: "Add a tag"
                           }}
                         />
                       </div>
