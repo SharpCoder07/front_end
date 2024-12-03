@@ -1,12 +1,16 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 const AddressFormComponent = (props) => {
-    const { register, handleSubmit, formState: { errors }, reset } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset } = useForm({defaultValues: props.editData});
+    
     const handleCancel = () => {
         props.toggleView(props.tab, 'card');
     };
-
+    useEffect(() => {
+        reset(props.editData || {});
+    }, [props.editData, reset]);
+    
     const onFormSubmit = (data) => {
         props.onSubmit(data)
         reset();
@@ -60,7 +64,7 @@ const AddressFormComponent = (props) => {
                             type="submit"
                             className="btn btn-primary mx-1"
                         >
-                            Save
+                           {props.editData?.id ? 'Update' : 'Save'}     
                         </button>
                         <button
                             type="submit"

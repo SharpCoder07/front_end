@@ -1,9 +1,24 @@
-import React from "react";
-import { Link, NavLink } from "react-router-dom";
+import React, { useState } from "react";
+import ConfirmDelete from "../../../modals/ConfirmDelete";
 
-const AddressCardComponent = ({addresses, type, toggleView  }) => {
+const AddressCardComponent = ({addresses, type, toggleView, onDelete  }) => {
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [addressId, setAddressId] = React.useState(null);
+    const [addressType, setAddressType] = React.useState(null);
+
     const handleAddMore = () => {
         toggleView(type, 'form')
+    }
+    const handleEditAddress = (address) => {
+        toggleView(type, 'form', address);
+    }
+    const handleDeleteAddress = (id) => {
+        setAddressId(id)
+        setAddressType(type)
+        setShowConfirmModal(true);
+    }
+    const handleCancel = () => {
+        setShowConfirmModal(false);
     }
     return (
         <>
@@ -21,10 +36,17 @@ const AddressCardComponent = ({addresses, type, toggleView  }) => {
                     <div className="card-body">
                     { addresses.map((address) => (
                         <div key={address.id} className="toast" role="alert" aria-live="assertive" aria-atomic="true" style={{ display: 'inline-block', opacity: 1, visibility: 'visible', margin:'5px' }}>
-                            <div className="toast-header">
-                            {/* <NavLink to={`/${address.customer_id}/address/${address.id}/edit`} className="dropdown-item" state={{ addressId: address.id, addressType: type }}>Edit</NavLink > */}
-                                <button type="button" className="btn-edit" data-bs-dismiss="toast" aria-label="Edit"></button>
-                                <button type="button" className="btn-delete" data-bs-dismiss="toast" aria-label="Delete"></button>
+                            <div className="toast-header justify-content-end">
+                                <button className="fe fe-edit" onClick={() => handleEditAddress(address)} >
+                                </button > 
+                                {' | '}
+                                <button 
+                                    className="fe fe-trash" 
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        handleDeleteAddress(address.id)
+                                    }
+                                }></button >
                             </div>
                             <div className="toast-body">
                                 <div className='row align-items-center justify-content-between'>
@@ -52,27 +74,11 @@ const AddressCardComponent = ({addresses, type, toggleView  }) => {
                     ))}
                     </div>
                 </div>
-
-                {/* <div className="card">
-                    <div className="card-body text-center">
-                        <div className="dropdown card-dropdown">
-                            <NavLink className="dropdown-ellipses dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i className="fe fe-more-vertical"></i>
-                            </NavLink>
-                            <div className="dropdown-menu dropdown-menu-end">
-                                <NavLink to={`/${address.customer_id}/address/${address.id}/edit`} className="dropdown-item" state={{ addressId: address.id, addressType: type }}>Edit</NavLink >
-                                <NavLink to="#" className="dropdown-item" 
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                    }}
-                                >
-                                    Delete
-                                </NavLink>
-                            </div>
-                        </div>
-                    </div>
-                </div> */}
             </div>
+                { showConfirmModal &&( 
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onCinfirm={onDelete} addressId={addressId} addressType={addressType}/>
+                    )
+                }
         </>
     )
 }
