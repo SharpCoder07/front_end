@@ -37,7 +37,7 @@ const ViewCustomer = () => {
             setAddressState((prevState) => (
             {
                 ...prevState, 
-                billing: {
+                [type]: {
                     ...prevState[type],
                     isCardVisible: isCard,
                     isFormVisible: isForm,
@@ -55,12 +55,8 @@ const ViewCustomer = () => {
                 if (response.status) {
                     const customerData = response.data.data;
                     setCustomer(customerData);
-                    if(customerData.billingaddresses?.length < 1){
-                        setAddress('billing', customerData.billingaddresses, false, true)
-                    }
-                    if(customerData.shippingaddresses?.length < 1){
-                        setAddress('shipping', customerData.shippingaddresses, false, true)
-                    }
+                    setAddress('billing', customerData.billingaddresses, false, true)
+                    setAddress('shipping', customerData.shippingaddresses, false, true)
                 } else {
                     setError(response.data.message);
                 }
@@ -89,9 +85,7 @@ const ViewCustomer = () => {
                     ...prevCustomer,
                     billingaddresses: updatedAddresses
                 }));
-                if(updatedAddresses.length < 1){
-                    setAddress('billing', updatedAddresses, false, true)
-                }
+                setAddress('billing', updatedAddresses, false, true)
                toast.success("Address deleted successfully!");
             } else if (addressType === 'shipping') {
                 await BillingShippingService.deleteShippingAddress(addressId);
@@ -101,9 +95,7 @@ const ViewCustomer = () => {
                         shippingaddresses: updatedAddresses
                     })
                 );
-                if(updatedAddresses.length < 1){
-                    setAddress('shipping', updatedAddresses, false, true)
-                }
+                setAddress('shipping', updatedAddresses, false, true)
                 toast.success("Address deleted successfully!");
             }else{
                 console.log("Address not found");
@@ -278,7 +270,6 @@ const ViewCustomer = () => {
 
     const renderAddress = (tab, addresses, onSubmit) => {
         const tabState = addressState[tab];
-
         return tabState.isCardVisible && customer[`${tab}addresses`]?.length ? (
             <AddressCardComponent 
                 addresses={addresses} 
