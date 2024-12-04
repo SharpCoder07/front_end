@@ -10,6 +10,7 @@ import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
 import AssignTaskModal from './Modals/AssignModal';
 import ChangeStatusModal from './Modals/ChangeStatus'
+import {Button } from 'react-bootstrap';
 function ViewTask() {
   const { id } = useParams();
   const [task, setTask] = useState(null);
@@ -81,19 +82,20 @@ function ViewTask() {
         assignee: assigneeIds
       }
     };
-    
+
     try {
       const response = await TasksService.taskAssignToUser(id, requestBody);
-      
+
       if (response.status === 200) {
-        // Assuming the response contains updated task data, including assignees
-        setTask(prevTask => ({
-          ...prevTask,
-          users: response.data.data.users // Update the task's 'users' with the new assignees
-        }));
-        
+        const taskResponse = await TasksService.getTask(id);
+        if (taskResponse.status) {
+          setTask(taskResponse.data.data);
+        } else {
+          toast.error('Failed to update task');
+        }
+
         toast.success('Task assigned to user successfully');
-        handleCloseAssignModal();  // Close the modal on success
+        handleCloseAssignModal();
       } else {
         toast.error('Failed to assign task');
       }
@@ -101,23 +103,23 @@ function ViewTask() {
       toast.error('An error occurred. Please try again.');
     }
   };
-  
+
+
 
   const onSubmitStatus = async (data) => {
     try {
       const requestBody = {
         data: {
-          status: data.status ? data.status.value : null // Only send the value, not the whole object
+          status: data.status ? data.status.value : null
         }
       };
 
       const response = await TasksService.changeTaskStatus(id, requestBody);
 
       if (response.status === 200) {
-        // Update the task with the new status
         setTask(prevTask => ({ ...prevTask, status: data.status.value }));
         toast.success('Task status updated successfully');
-        handleCloseStatusModal();  // Close the modal on success
+        handleCloseStatusModal();
       } else {
         toast.error('Failed to update task status');
       }
@@ -138,11 +140,8 @@ function ViewTask() {
           <div className="row">
             <PageHeader
               title="Task"
-              button_label="Change Task Status"
               button_label2="Assign"
-              buttonAttributes={{ onClick: handleShowStatusModal }}
               buttonAttributes2={{ onClick: handleShowAssignModal }}
-              className="btn btn-primary me-1"
               className2="btn btn-info me-1"
             />
             <div className="container card p-5">
@@ -152,116 +151,124 @@ function ViewTask() {
                 </NavLink>
               </div>
               <div className="row">
-                                <div className="col-12 col-md-12 col-lg-8 mb-4">
-                                    <div className="card p-4">
-                                        <form>
-                                            <div className="row">
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Subject:</label>
-                                                        <label>{task.subject}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Start Date:</label>
-                                                        <label>{task.start_date}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Due Date:</label>
-                                                        <label>{task.due_date}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Priority:</label>
-                                                        <label>{task.priority}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Tags:</label>
-                                                        <label>
-                                                            {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Description:</label>
-                                                        <label>{task.description}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Type:</label>
-                                                        <label>{task.type}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Attachment:</label>
-                                                        <label>{task.attachment}</label>
-                                                    </div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Assignees:</label>
-                                                        <label>{task.users && task.users.length > 0 ? task.users.map(user => user.name).join(", ") : "No assignees"}</label>
-                                                    </div>
-                                                </div>
-
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Task Status:</label>
-                                                        <label>{task.status}</label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-
-                                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <div className="card">
-                                        <div className="card-header">
-                                            <h4 className="card-header-title">Recent Activity</h4>
-                                            <a className="small" href="#!">View all</a>
-                                        </div>
-                                        <div className="card-body">
-                                            <div className="list-group list-group-flush list-group-activity my-n3">
-                                                <div className="list-group-item">
-                                                    <div className="row">
-                                                        <div className="col-auto">
-                                                            <div className="avatar avatar-sm">
-                                                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
-                                                                    <i className="fe fe-mail"></i>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="col ms-n2">
-                                                            <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
-                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24-hour period</p>
-                                                            <small className="text-body-secondary">2m ago</small>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                <div className="col-12 col-md-12 col-lg-8 mb-4">
+                  <div className="card p-4">
+                    <form>
+                      <div className="row">
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Subject:</label>
+                            <label>{task.subject}</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Start Date:</label>
+                            <label>{task.start_date}</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Due Date:</label>
+                            <label>{task.due_date}</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Priority:</label>
+                            <label>{task.priority}</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Tags:</label>
+                            <label>
+                              {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
+                            </label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Description:</label>
+                            <label>{task.description}</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Type:</label>
+                            <label>{task.type}</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Attachment:</label>
+                            <label>{task.attachment}</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label">Assignees:</label>
+                            <label className="form-label">
+                              {task.users && task.users.length > 0
+                                ? task.users.map(user => user.name).join(", ")
+                                : "No assignees"}
+                            </label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between align-items-center">
+                            <label className="form-label">Task Status:</label>
+                            <div>
+                            <label>{task.status}</label>
+                            <span><Button size="sm" className="btnC">
+                                  <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button>
+                            </span>
                             </div>
+                          </div>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+
+                <div className="col-12 col-md-12 col-lg-4 mb-4">
+                  <div className="card">
+                    <div className="card-header">
+                      <h4 className="card-header-title">Recent Activity</h4>
+                      <a className="small" href="#!">View all</a>
+                    </div>
+                    <div className="card-body">
+                      <div className="list-group list-group-flush list-group-activity my-n3">
+                        <div className="list-group-item">
+                          <div className="row">
+                            <div className="col-auto">
+                              <div className="avatar avatar-sm">
+                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
+                                  <i className="fe fe-mail"></i>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col ms-n2">
+                              <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
+                              <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24-hour period</p>
+                              <small className="text-body-secondary">2m ago</small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Assign Task Modal */}
-        <AssignTaskModal 
-          show={showAssignModal} 
-          handleClose={handleCloseAssignModal} 
-          handleSubmit={handleSubmit} 
+        <AssignTaskModal
+          show={showAssignModal}
+          handleClose={handleCloseAssignModal}
+          handleSubmit={handleSubmit}
           control={control}
           AssigneeList={AssigneeList}
           onSubmit={onSubmit}
@@ -269,12 +276,12 @@ function ViewTask() {
         />
 
         {/* Change Status Modal */}
-        <ChangeStatusModal 
-          show={showStatusModal} 
-          handleClose={handleCloseStatusModal} 
-          handleSubmit={handleStatusSubmit} 
-          control={statusControl} 
-          status={status} 
+        <ChangeStatusModal
+          show={showStatusModal}
+          handleClose={handleCloseStatusModal}
+          handleSubmit={handleStatusSubmit}
+          control={statusControl}
+          status={status}
           onSubmit={onSubmitStatus}
           errors={errors}
         />

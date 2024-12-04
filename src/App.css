@@ -53,3 +53,18 @@ button.btn.btn-primary {
 .form-switch .form-check-input {
   width: 2.5rem !important;
 }
+
+/* task */
+
+.btnC:hover{
+
+    background: #fff !important;
+    color: #2C7BE5;
+}
+
+.btnC{
+    background: #fff !important;
+    color: #2C7BE5;
+    border: none;
+
+}
