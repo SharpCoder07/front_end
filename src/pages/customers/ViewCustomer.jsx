@@ -7,35 +7,45 @@ import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink} from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import { FaRegEdit } from "react-icons/fa";
-import { IoIosAddCircleOutline } from "react-icons/io";
 import AddressFormComponent from './components/AddressFormComponent';
 import AddressCardComponent from './components/AddressCardComponent';
-
 
 const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
-    const [customer, setCustomer] = useState(null);
+    const [customer, setCustomer] = useState({billingaddresses: [], shippingaddresses: []});
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
-    const companyId = parseInt(id);
-    const [billingAddresses, setBillingAddresses] = useState([]);
-    const [shippingAddresses, setShippingAddresses] = useState([]);
-    const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [addressId, setAddressId] = useState(null);
-    const [addressType, setAddressType] = useState('');
     const [addressState, setAddressState] = useState({
-        billing: { isCardVisible: true, isFormVisible: false},
-        shipping: {isCardVisible:true, isFormVisible: false}
+        billing: { isCardVisible: true, isFormVisible: false, editData: {}},
+        shipping: {isCardVisible:true, isFormVisible: false, editData: {}}
     });
-    const toggleAddressView = (tab, view) => {
+
+    const toggleAddressView = (tab, view, editData = {}) => {
         setAddressState((prevState) => ({
             ...prevState,
             [tab]: {
                 isCardVisible: view === 'card',
-                isFormVisible: view === 'form'
+                isFormVisible: view === 'form',
+                editData 
             }
         }))
+    }
+
+    const setAddress = (type, addresses, isCard, isForm) => {
+        if(addresses?.length < 1){
+            setAddressState((prevState) => (
+            {
+                ...prevState, 
+                [type]: {
+                    ...prevState[type],
+                    isCardVisible: isCard,
+                    isFormVisible: isForm,
+                    editData: prevState[type].editData
+                }
+            }
+            ))
+        }
     }
 
     useEffect(() => {
@@ -43,7 +53,10 @@ const ViewCustomer = () => {
             try {
                 const response = await CustomersService.get(id);
                 if (response.status) {
-                    setCustomer(response.data.data);
+                    const customerData = response.data.data;
+                    setCustomer(customerData);
+                    setAddress('billing', customerData.billingaddresses, false, true)
+                    setAddress('shipping', customerData.shippingaddresses, false, true)
                 } else {
                     setError(response.data.message);
                 }
@@ -58,38 +71,62 @@ const ViewCustomer = () => {
         if (id) {
             fetchCustomer();
         }
+
     }, [id]);
 
-
-    if (loadingCustomer) {
-        return <div>Loading...</div>; 
-    }
-    const handleDelete = async () => {
+    const onDelete = async (addressId, addressType) => {
         if (!addressId) return;
         try {
+            let updatedAddresses;
             if (addressType === 'billing') {
-                await BillingShippingService.deleteBillingAddress(companyId, addressId);
-                setBillingAddresses(billingAddresses.filter(address => address.id !== addressId));
+                await BillingShippingService.deleteBillingAddress(addressId);
+                updatedAddresses = customer.billingaddresses.filter(address => address.id !== addressId);
+                setCustomer(prevCustomer => ({
+                    ...prevCustomer,
+                    billingaddresses: updatedAddresses
+                }));
+                setAddress('billing', updatedAddresses, false, true)
+               toast.success("Address deleted successfully!");
             } else if (addressType === 'shipping') {
-                await BillingShippingService.deleteShippingAddress(companyId, addressId);
-                setShippingAddresses(shippingAddresses.filter(address => address.id !== addressId));
+                await BillingShippingService.deleteShippingAddress(addressId);
+                updatedAddresses = customer.shippingaddresses.filter(address => address.id !== addressId);
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        shippingaddresses: updatedAddresses
+                    })
+                );
+                setAddress('shipping', updatedAddresses, false, true)
+                toast.success("Address deleted successfully!");
+            }else{
+                console.log("Address not found");
+                toast.error("Address not found!");
             }
-            toast.success("Address deleted successfully!");
-
         } catch (err) {
+            console.log("Error in delete address", err);
             toast.error(`Failed to delete address: ${err.message}`);
-        } finally {
-            setShowConfirmModal(false);
-            setAddressId(null);
-            setAddressType('');
-        }
+        } 
     };
 
     const onBillingSubmit = async (data) => {
         try {
-            const response = await BillingShippingService.createBillingAddress({data});
-            toast.success(response.data.message);
-            setBillingAddresses((prevAddresses) => [...prevAddresses, response.data.data]);
+            if(addressState.billing.editData.id){
+                const updateBillingAddress = await BillingShippingService.updateBillingAddress({data});
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        billingaddresses: prevCustomer.billingaddresses.map(address => address.id === data.id ? data : address)
+                    })
+                );
+                toast.success(updateBillingAddress.data.message);
+            }else{
+                const createBillingAddress = await BillingShippingService.createBillingAddress({data});
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        billingaddresses: [...prevCustomer.billingaddresses, createBillingAddress.data.data]
+                    })
+                );
+                toast.success(createBillingAddress.data.message);
+            }
+
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving billing address!';
             toast.error(message);
@@ -98,9 +135,23 @@ const ViewCustomer = () => {
 
     const onShippingSubmit = async (data) => {
         try {
-            const response = await BillingShippingService.createShippingAddress({data});
-            toast.success(response.data.message);
-            setShippingAddresses((prevAddresses) => [...prevAddresses, response.data.data]);
+            if(addressState.billing.editData.id){
+                const updateShippingAddress = await BillingShippingService.updateShippingAddress({data});
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        billingaddresses: prevCustomer.billingaddresses.map(address => address.id === data.id ? data : address)
+                    })
+                );
+                toast.success(updateShippingAddress.data.message);
+            }else{
+                const createShippingAddress = await BillingShippingService.createShippingAddress({data});
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        billingaddresses: [...prevCustomer.billingaddresses, createShippingAddress.data.data]
+                    })
+                );
+                toast.success(createShippingAddress.data.message);
+            }
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving shipping address!';
             toast.error(message);
@@ -193,7 +244,15 @@ const ViewCustomer = () => {
                                         Shipping Address
                                     </button>
                                 </li>
-
+                                <li className="nav-item">
+                                    <button
+                                        type='button'
+                                        className={`nav-link text-center ${activeTab === 'contact' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('contact')}
+                                    >
+                                        Contacts
+                                    </button>
+                                </li>
                             </ul>
                         </div>
                         {activeTab === 'Customer' && (
@@ -211,17 +270,18 @@ const ViewCustomer = () => {
 
     const renderAddress = (tab, addresses, onSubmit) => {
         const tabState = addressState[tab];
-
         return tabState.isCardVisible && customer[`${tab}addresses`]?.length ? (
             <AddressCardComponent 
                 addresses={addresses} 
                 type={tab} 
                 toggleView={toggleAddressView}
+                onDelete={onDelete}
             />
         ) : (
             tabState.isFormVisible && (
                 <AddressFormComponent 
                     customerId={customer.id} 
+                    editData={tabState.editData}
                     onSubmit={onSubmit} 
                     toggleView={toggleAddressView}
                     tab={tab}

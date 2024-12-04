@@ -13,7 +13,7 @@ const EditAddress = () => {
   const location = useLocation();
   const addressId = location.state?.addressId;
   const addressType = location.state?.addressType;
-  const companyId = parseInt(id);
+  const customerId = parseInt(id);
 
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
   const [loading, setLoading] = useState(true);
@@ -30,7 +30,8 @@ const EditAddress = () => {
 
         let response;
         if (addressType === 'billing') {
-          response = await BillingShippingService.getBillingAddress(companyId);
+          response = await BillingShippingService.getBillingAddress(addressId);
+          console.log(response);
           const billingAddress = response.data.data.find(addr => addr.id === addressId);
           if (billingAddress) {
             reset(billingAddress);
@@ -38,7 +39,7 @@ const EditAddress = () => {
             setError('Billing address not found.');
           }
         } else if (addressType === 'shipping') {
-          response = await BillingShippingService.getShippingAddress(companyId);
+          response = await BillingShippingService.getShippingAddress(addressId);
           const shippingAddress = response.data.data.find(addr => addr.id === addressId);
           if (shippingAddress) {
             reset(shippingAddress);
@@ -54,16 +55,16 @@ const EditAddress = () => {
     };
 
     fetchAddress();
-  }, [companyId, addressId, addressType, reset]);
+  }, [customerId, addressId, addressType, reset]);
 
   const onSubmit = async (data) => {
     try {
       const payload = {
-        data: [{
-          company_id: companyId,
+        data: {
+          customer_id: customerId,
           id: addressId,
           ...data,
-        }]
+        }
       };
 
       if (addressType === 'billing') {
