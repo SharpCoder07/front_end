@@ -11,7 +11,7 @@ const BASE_URL = process.env.REACT_APP_API_URL;
 const LeadsService = {
   create: async (data) => {
     try {
-      return await api.post(`${BASE_URL}/lead`, data, axiosConfig);
+      return await api.post(`${BASE_URL}lead`, data, axiosConfig);
     } catch (error) {
 
       console.log("Error in creating lead.", [error]);
@@ -41,7 +41,7 @@ const LeadsService = {
 
   get: async (id) => {
     try {
-      return await api.get(`${BASE_URL}/lead/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}lead/${id}`, axiosConfig);
     } catch (error) {
 
       console.log("Error in getting lead detail.", [error]);
@@ -51,7 +51,7 @@ const LeadsService = {
 
   getAll: async () => {
     try {
-      return await api.get(`${BASE_URL}/lead`, axiosConfig);
+      return await api.get(`${BASE_URL}lead`, axiosConfig);
     } catch (error) {
 
       console.log("Error in getting leads.", [error]);

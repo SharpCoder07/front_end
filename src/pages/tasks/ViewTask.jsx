@@ -5,102 +5,153 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import { FaRegEdit } from "react-icons/fa";
-import 'react-toastify/dist/ReactToastify.css';
-import { useForm, Controller } from 'react-hook-form';
-import Select from 'react-select';
+import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
-import { toast , ToastContainer} from 'react-toastify';
-
+import { toast, ToastContainer } from 'react-toastify';
+import AssignTaskModal from './Modals/AssignModal';
+import ChangeStatusModal from './Modals/ChangeStatus'
 function ViewTask() {
-    const { id } = useParams();
-    const [task, setTask] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const { formState: { errors }, control, handleSubmit } = useForm();
-    const [AssigneeList, setAssigneeList] = useState([]);
+  const { id } = useParams();
+  const [task, setTask] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const { formState: { errors }, control, handleSubmit } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
 
-    useEffect(() => {
-        const fetchTask = async () => {
-            try {
-                const response = await TasksService.getTask(id);
-                if (response.status) {
-                    setTask(response.data.data);
-                } else {
-                    setError(response.data.message);
-                }
-            } catch (error) {
-                setError('Something went wrong');
-            } finally {
-                setLoading(false);
-            }
-        };
+  const [AssigneeList, setAssigneeList] = useState([]);
+  const status = [
+    { value: 'not_started', label: 'Not Started' },
+    { value: 'in_progress', label: 'In Progress' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'on_hold', label: 'On Hold' },
+    { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
+    { value: 'testing', label: 'Testing' },
+  ];
 
-        const fetchAssignees = async () => {
-            try {
-                const response = await UsersService.getAll();
-                const assignees = response.data.data;
+  // Modal state management
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [showStatusModal, setShowStatusModal] = useState(false);
 
-                const formattedAssigneeList = assignees.map((assignee) => ({
-                    value: assignee.id,
-                    label: assignee.name,
-                }));
+  const handleCloseAssignModal = () => setShowAssignModal(false);
+  const handleShowAssignModal = () => setShowAssignModal(true);
 
-                setAssigneeList(formattedAssigneeList);
-            } catch (err) {
-                toast.error('Failed to load assignees');
-            }
-        };
+  const handleCloseStatusModal = () => setShowStatusModal(false);
+  const handleShowStatusModal = () => setShowStatusModal(true);
 
-        fetchTask();
-        fetchAssignees();
-    }, [id]);
-
-    const onSubmit = async (data) => {
-        const assigneeIds = data.assignee.map((assignee) => assignee.value);
-        const requestBody = {
-            data: {
-                assignee: assigneeIds
-            }
-        };
-        try {
-
-            const response = await TasksService.taskAssignToUser(id, requestBody);
-
-            if (response.status === 200) {
-                toast.success('Task assigned to user successfully');
-            } else {
-                toast.error('Failed to assign task');
-            }
-        } catch (error) {
-
-            toast.error('An error occurred. Please try again.');
+  useEffect(() => {
+    const fetchTask = async () => {
+      try {
+        const response = await TasksService.getTask(id);
+        if (response.status) {
+          setTask(response.data.data);
+        } else {
+          setError(response.data.message);
         }
+      } catch (error) {
+        setError('Something went wrong');
+      } finally {
+        setLoading(false);
+      }
     };
 
+    const fetchAssignees = async () => {
+      try {
+        const response = await UsersService.getAll();
+        const assignees = response.data.data;
 
-    if (loading) return <p>Loading...</p>;
-    if (error) return <p>Error: {error}</p>;
+        const formattedAssigneeList = assignees.map((assignee) => ({
+          value: assignee.id,
+          label: assignee.name,
+        }));
 
-    return (
-        <>
-            <AppSidebar />
-            <div className="main-content">
-                <AppHeader />
-                <div className="container-fluid">
-                    <div className="row">
-                        <PageHeader
-                            title="Task"
-                            button_label2="Assign"
-                            buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }}
-                            className2="btn btn-info me-1"
-                        />
-                        <div className="container card p-5">
-                            <div>
-                                <NavLink className="float-end pb-4" to={`/tasks/${id}/edit`}>
-                                    <FaRegEdit size={20} />
-                                </NavLink>
-                            </div>
-                            <div className="row">
+        setAssigneeList(formattedAssigneeList);
+      } catch (err) {
+        toast.error('Failed to load assignees');
+      }
+    };
+
+    fetchTask();
+    fetchAssignees();
+  }, [id]);
+
+  const onSubmit = async (data) => {
+    const assigneeIds = data.assignee.map((assignee) => assignee.value);
+    const requestBody = {
+      data: {
+        assignee: assigneeIds
+      }
+    };
+    
+    try {
+      const response = await TasksService.taskAssignToUser(id, requestBody);
+      
+      if (response.status === 200) {
+        // Assuming the response contains updated task data, including assignees
+        setTask(prevTask => ({
+          ...prevTask,
+          users: response.data.data.users // Update the task's 'users' with the new assignees
+        }));
+        
+        toast.success('Task assigned to user successfully');
+        handleCloseAssignModal();  // Close the modal on success
+      } else {
+        toast.error('Failed to assign task');
+      }
+    } catch (error) {
+      toast.error('An error occurred. Please try again.');
+    }
+  };
+  
+
+  const onSubmitStatus = async (data) => {
+    try {
+      const requestBody = {
+        data: {
+          status: data.status ? data.status.value : null // Only send the value, not the whole object
+        }
+      };
+
+      const response = await TasksService.changeTaskStatus(id, requestBody);
+
+      if (response.status === 200) {
+        // Update the task with the new status
+        setTask(prevTask => ({ ...prevTask, status: data.status.value }));
+        toast.success('Task status updated successfully');
+        handleCloseStatusModal();  // Close the modal on success
+      } else {
+        toast.error('Failed to update task status');
+      }
+    } catch (error) {
+      toast.error('An error occurred while updating the task status');
+    }
+  };
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
+
+  return (
+    <>
+      <AppSidebar />
+      <div className="main-content">
+        <AppHeader />
+        <div className="container-fluid">
+          <div className="row">
+            <PageHeader
+              title="Task"
+              button_label="Change Task Status"
+              button_label2="Assign"
+              buttonAttributes={{ onClick: handleShowStatusModal }}
+              buttonAttributes2={{ onClick: handleShowAssignModal }}
+              className="btn btn-primary me-1"
+              className2="btn btn-info me-1"
+            />
+            <div className="container card p-5">
+              <div>
+                <NavLink className="float-end pb-4" to={`/tasks/${id}/edit`}>
+                  <FaRegEdit size={20} />
+                </NavLink>
+              </div>
+              <div className="row">
                                 <div className="col-12 col-md-12 col-lg-8 mb-4">
                                     <div className="card p-4">
                                         <form>
@@ -133,12 +184,7 @@ function ViewTask() {
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Tags:</label>
                                                         <label>
-                                                            {task.tags ?
-                                                                Array.isArray(JSON.parse(task.tags)) ?
-                                                                    JSON.parse(task.tags).join(", ")
-                                                                    : "Invalid tags format"
-                                                                : "No tags available"
-                                                            }
+                                                            {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
                                                         </label>
                                                     </div>
                                                 </div>
@@ -166,6 +212,13 @@ function ViewTask() {
                                                         <label>{task.users && task.users.length > 0 ? task.users.map(user => user.name).join(", ") : "No assignees"}</label>
                                                     </div>
                                                 </div>
+
+                                                <div className="col-12">
+                                                    <div className="form-group d-flex justify-content-between">
+                                                        <label className="form-label">Task Status:</label>
+                                                        <label>{task.status}</label>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </form>
                                     </div>
@@ -190,7 +243,7 @@ function ViewTask() {
                                                         </div>
                                                         <div className="col ms-n2">
                                                             <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
-                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24 hour period</p>
+                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24-hour period</p>
                                                             <small className="text-body-secondary">2m ago</small>
                                                         </div>
                                                     </div>
@@ -200,50 +253,36 @@ function ViewTask() {
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Assign Modal */}
-                <div className="modal fade" id="assignModal" aria-labelledby="assignModalLabel" aria-hidden="true">
-                    <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h1 className="modal-title fs-3" id="assignModalLabel">Assign</h1>
-                                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div className="modal-body">
-                                <form onSubmit={handleSubmit(onSubmit)}>
-                                    <div className="col-12 col-md-12">
-                                        <div className="form-group pb-4">
-                                            <Controller
-                                                name="assignee"
-                                                control={control}
-                                                defaultValue={[]}
-                                                rules={{ required: "At least one assignee is required" }} // Add validation
-                                                render={({ field }) => (
-                                                    <Select
-                                                        {...field}
-                                                        isMulti
-                                                        options={AssigneeList}
-                                                    />
-                                                )}
-                                            />
-                                            {errors.assignee && <div className="invalid-feedback">{errors.assignee.message}</div>}
-                                        </div>
-                                    </div>
-                                    <div className="modal-footer">
-                                        <button type="submit" className="btn btn-primary">Assign</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <ToastContainer />
             </div>
-        </>
-    );
+          </div>
+        </div>
+
+        {/* Assign Task Modal */}
+        <AssignTaskModal 
+          show={showAssignModal} 
+          handleClose={handleCloseAssignModal} 
+          handleSubmit={handleSubmit} 
+          control={control}
+          AssigneeList={AssigneeList}
+          onSubmit={onSubmit}
+          errors={errors}
+        />
+
+        {/* Change Status Modal */}
+        <ChangeStatusModal 
+          show={showStatusModal} 
+          handleClose={handleCloseStatusModal} 
+          handleSubmit={handleStatusSubmit} 
+          control={statusControl} 
+          status={status} 
+          onSubmit={onSubmitStatus}
+          errors={errors}
+        />
+
+        <ToastContainer />
+      </div>
+    </>
+  );
 }
 
 export default ViewTask;

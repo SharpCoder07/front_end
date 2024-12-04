@@ -19,6 +19,16 @@ const Tasks = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [taskCounts, setTaskCounts] = useState({
+    not_started: 0,
+    in_progress: 0,
+    completed: 0,
+    on_hold: 0,
+    canceled: 0,
+    awaiting_feedback: 0,
+    testing: 0,
+  });
+  
 
   const fetchData = async () => {
     try {
@@ -37,8 +47,27 @@ const Tasks = () => {
     }
   };
 
+  const fetchTaskCounts = async () => {
+    try {
+      const response = await TasksService.getTaskCount();
+      if (response.status === 200 && response.data.success) {
+        const counts = response.data.data.reduce((acc, { status, count }) => {
+          acc[status] = count;
+          return acc;
+        }, {});
+        setTaskCounts(counts);
+      } else {
+        console.error('Error fetching task counts:', response);
+      }
+    } catch (error) {
+      console.error('Error in fetching task counts:', error);
+    }
+  };
+  
+
   useEffect(() => {
     fetchData();
+    fetchTaskCounts();
   }, []);
 
   const filteredRows = useMemo(() => {
@@ -146,36 +175,36 @@ const Tasks = () => {
                   {/* Task Not Started */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
                     <div className='border-end pe-3'>
-                      <h3 className='text-muted'><span className='text-secondary'>0</span> Not Started</h3>
-                      <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
+                      <h3 className='text-muted'><span className='text-secondary'>{taskCounts.not_started}</span> Not Started</h3>
+                      <p>Tasks assigned to me: <span className='text-secondary'>{taskCounts.not_started}</span></p>
                     </div>
                   </div>
                   {/* Task In Progress */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
                     <div className='border-end pe-3'>
-                      <h3 className='text-info'><span className='text-secondary'>0</span> In Progress</h3>
-                      <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
+                      <h3 className='text-info'><span className='text-secondary'>{taskCounts.in_progress}</span> In Progress</h3>
+                      <p>Tasks assigned to me: <span className='text-secondary'>{taskCounts.in_progress}</span></p>
                     </div>
                   </div>
                   {/* Task Testing */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
                     <div className='border-end pe-3'>
-                      <h3 className='text-primary'><span className='text-secondary'>0</span> Testing</h3>
-                      <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
+                      <h3 className='text-primary'><span className='text-secondary'>{taskCounts.testing}</span> Testing</h3>
+                      <p>Tasks assigned to me: <span className='text-secondary'>{taskCounts.testing}</span></p>
                     </div>
                   </div>
                   {/* Task Awaiting Feedback */}
                   <div className="col-md-3 col-sm-4 col-6 mb-3">
                     <div className='border-end pe-3'>
-                      <h3 className='text-warning'><span className='text-secondary'>0</span> Awaiting Feedback</h3>
-                      <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
+                      <h3 className='text-warning'><span className='text-secondary'>{taskCounts.awaiting_feedback}</span> Awaiting Feedback</h3>
+                      <p>Tasks assigned to me: <span className='text-secondary'>{taskCounts.awaiting_feedback}</span></p>
                     </div>
                   </div>
                   {/* Task Complete */}
                   <div className="col-md-2 col-sm-4 col-6 mb-3">
                     <div className=''>
-                      <h3 className='text-success'><span className='text-secondary'>0</span> Complete</h3>
-                      <p>Tasks assigned to me: <span className='text-secondary'>0</span></p>
+                      <h3 className='text-success'><span className='text-secondary'>{taskCounts.completed}</span> Completed</h3>
+                      <p>Tasks assigned to me: <span className='text-secondary'>{taskCounts.completed}</span></p>
                     </div>
                   </div>
                 </div>
@@ -313,6 +342,8 @@ const Tasks = () => {
                               <th scope="col">Description</th>
                               <th scope="col">Attachment</th>
                               <th scope="col">Assignees</th>
+                              <th scope="col">Task Status</th>
+
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -383,6 +414,9 @@ const Tasks = () => {
                                 </td>
                                 <td>
                                   <span className="tables-description">{row.users && row.users.length > 0 ? row.users.map(user => user.name).join(", ") : "No assignees"}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-description">{row.status}</span>
                                 </td>
                               </tr>
                             ))}

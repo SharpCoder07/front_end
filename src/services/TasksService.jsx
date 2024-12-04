@@ -10,7 +10,7 @@ const BASE_URL = process.env.REACT_APP_API_URL;
 const TasksService = {
   createTask: async (data) => {
     try{
-      return await api.post(`${BASE_URL}/task`, data, axiosConfig);
+      return await api.post(`${BASE_URL}task`, data, axiosConfig);
     }catch(error){
       console.log("Error in creating task.", [error]);
       throw new Error(error.message);
@@ -19,7 +19,7 @@ const TasksService = {
   
   updateTask: async (id, data) => {
     try{
-      return await api.put(`${BASE_URL}/task/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}task/${id}`, data, axiosConfig);
     }catch(error){
       console.log("Error in updating task.", [error]);
       throw new Error(error.message);
@@ -28,7 +28,7 @@ const TasksService = {
   
   deleteTask: async (id) => {
     try{
-      return await api.delete(`${BASE_URL}/task/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}task/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in deleting task.", [error]);
       throw new Error(error.message);
@@ -37,7 +37,7 @@ const TasksService = {
   
   getTask: async (id) => {
     try{
-      return await api.get(`${BASE_URL}/task/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}task/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in getting task detail.", [error]);
       throw new Error(error.message);
@@ -46,7 +46,7 @@ const TasksService = {
 
   getAllTasks: async () => {
     try{
-      return await api.get(`${BASE_URL}/task`, axiosConfig); 
+      return await api.get(`${BASE_URL}task`, axiosConfig); 
     }catch(error){
       console.log("Error in getting tasks.", [error]);
       throw new Error(error.message);
@@ -55,12 +55,30 @@ const TasksService = {
 
   taskAssignToUser: async (id, assignees) => {
     try{
-      return await api.post(`${BASE_URL}/assign/${id}`, assignees , axiosConfig); 
+      return await api.post(`${BASE_URL}assign/${id}`, assignees , axiosConfig); 
     }catch(error){
       console.log("Error in assigning tasks.", [error]);
       throw new Error(error.message);
     }
-  }
+  },
+
+  getTaskCount: async () => {
+    try{
+      return await api.get(`${BASE_URL}task-count`, axiosConfig); 
+    }catch(error){
+      console.log("Error in getting task count.", [error]);
+      throw new Error(error.message);
+    }
+  },
+
+  changeTaskStatus: async (id, data) => {
+    try{
+      return await api.post(`${BASE_URL}change-status/${id}`, data, axiosConfig);
+    }catch(error){
+      console.log("Error in changing task status.", [error]);
+      throw new Error(error.message);
+    }
+  },
 };
 
 export default TasksService;
