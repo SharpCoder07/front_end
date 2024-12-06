@@ -16,7 +16,7 @@ import { BsTagsFill } from "react-icons/bs";
 const CreateTask = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
-  const { register, handleSubmit, formState: { errors }, control, getValues, setValue } = useForm();
+  const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [attachment, setAttachment] = useState(null);
@@ -31,6 +31,8 @@ const CreateTask = () => {
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ];
+
+  const startDate = watch('start_date')
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -219,7 +221,7 @@ const CreateTask = () => {
                             }
                           })}
                           className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
-                          min={today}
+                          min={today || startDate}
                         />
                         {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
                       </div>
@@ -232,7 +234,7 @@ const CreateTask = () => {
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
                           className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
-                          min={today}
+                          min={startDate}
                         />
                         {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
                       </div>
