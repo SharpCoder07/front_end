@@ -22,6 +22,8 @@ const CreateTask = () => {
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
+  const today = new Date().toISOString().split('T')[0];
+
 
   const options = [
     { value: 'low', label: 'Low' },
@@ -217,6 +219,7 @@ const CreateTask = () => {
                             }
                           })}
                           className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                          min={today}
                         />
                         {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
                       </div>
@@ -229,6 +232,7 @@ const CreateTask = () => {
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
                           className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
+                          min={today}
                         />
                         {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
                       </div>

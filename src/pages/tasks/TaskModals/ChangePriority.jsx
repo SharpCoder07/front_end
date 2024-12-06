@@ -3,35 +3,33 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 
-const AssignTaskModal = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubmit, errors }) => {
+const ChangePriorityModal = ({ show, handleClose, handleSubmit, control, priority, onSubmit, errors }) => {
   return (
     <Modal show={show} onHide={handleClose}>
       <Modal.Header closeButton>
-        <Modal.Title>Assign Task</Modal.Title>
+        <Modal.Title>Change Task Priority</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="col-12 col-md-12">
             <div className="form-group pb-4">
               <Controller
-                name="assignee"
+                name="priority"
                 control={control}
-                defaultValue={[]}
-                rules={{ required: "At least one assignee is required" }}
+                rules={{ required: "Priority is required" }}
                 render={({ field }) => (
                   <Select
                     {...field}
-                    isMulti
-                    options={AssigneeList}
+                    options={priority}
                   />
                 )}
               />
-              {errors.assignee && <div className="invalid-feedback">{errors.assignee.message}</div>}
+              {errors.priority && <div className="invalid-feedback">{errors.priority.message}</div>}
             </div>
           </div>
           <div className="modal-footer">
             <Button variant="secondary" onClick={handleClose}>Close</Button>
-            <Button type="submit" variant="primary">Assign</Button>
+            <Button type="submit" variant="primary">Save</Button>
           </div>
         </form>
       </Modal.Body>
@@ -39,4 +37,4 @@ const AssignTaskModal = ({ show, handleClose, handleSubmit, control, AssigneeLis
   );
 };
 
-export default AssignTaskModal;
+export default ChangePriorityModal;

@@ -21,6 +21,7 @@ const EditTask = () => {
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
+  const today = new Date().toISOString().split('T')[0];
 
   const options = [
     { value: 'low', label: 'Low' },
@@ -34,19 +35,11 @@ const EditTask = () => {
       const taskResponse = await TasksService.getTask(id);
       const assigneeResponse = await UsersService.getAll();
       const typeResponse = await ConfigurationsService.getAllModules();
-
       const taskData = taskResponse.data.data;
       const assignees = assigneeResponse.data.data;
       const modules = typeResponse.data.data;
 
-      console.log("modules" ,modules)
-      console.log("assignelist" ,assigneeList)
-
-
-
       if (taskData) {
-
-
         setAssigneeList(assignees.map(assignee => ({
           value: assignee.id,
           label: assignee.name
@@ -66,7 +59,9 @@ const EditTask = () => {
             value: user.id,
             label: user.name
           })),
-          tags: Array.isArray(taskData.tags) ? taskData.tags.map(tag => ({ text: tag })) : [],
+          tags: Array.isArray(taskData.tags) 
+          ? taskData.tags.map(tag => ({ text: tag }))
+          : [],          
           start_date: taskData.start_date?.slice(0, 10) || '',
           due_date: taskData.due_date?.slice(0, 10) || '',
           is_public: taskData.is_public ?? false,
@@ -121,7 +116,7 @@ const EditTask = () => {
         subject: data.subject,
         start_date: data.start_date,
         due_date: data.due_date,
-        assignees: data.assignees.map(assignee => assignee.value), // Mapping selected assignees to their IDs
+        assignees: data.assignees.map(assignee => assignee.value),
         tags: tags.map(tag => tag.text),
         description: data.description,
         priority: data.priority?.value
@@ -227,6 +222,7 @@ const EditTask = () => {
                             }
                           })}
                           className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                          min={today}
                         />
                         {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
                       </div>
@@ -239,6 +235,7 @@ const EditTask = () => {
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
                           className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
+                          min={today}
                         />
                         {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
                       </div>

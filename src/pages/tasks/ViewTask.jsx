@@ -8,8 +8,9 @@ import { FaRegEdit } from "react-icons/fa";
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
-import AssignTaskModal from './Modals/AssignModal';
-import ChangeStatusModal from './Modals/ChangeStatus'
+import AssignTaskModal from './TaskModals/AssignModal';
+import ChangeStatusModal from './TaskModals/ChangeStatus';
+import ChangePriorityModal from './TaskModals/ChangePriority';
 import {Button } from 'react-bootstrap';
 function ViewTask() {
   const { id } = useParams();
@@ -18,6 +19,8 @@ function ViewTask() {
   const [error, setError] = useState(null);
   const { formState: { errors }, control, handleSubmit } = useForm();
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
+
 
   const [AssigneeList, setAssigneeList] = useState([]);
   const status = [
@@ -29,15 +32,27 @@ function ViewTask() {
     { value: 'testing', label: 'Testing' },
   ];
 
+  const priority = [
+    { value: 'low', label: 'Low' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'high', label: 'High' },
+    { value: 'urgent', label: 'Urgent' }
+  ];
+
   // Modal state management
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
+  const [showPriorityModal, setShowPriorityModal] = useState(false);
+
 
   const handleCloseAssignModal = () => setShowAssignModal(false);
   const handleShowAssignModal = () => setShowAssignModal(true);
 
   const handleCloseStatusModal = () => setShowStatusModal(false);
   const handleShowStatusModal = () => setShowStatusModal(true);
+
+  const handleClosePriorityModal = () => setShowPriorityModal(false);
+  const handleShowPriorityModal = () => setShowPriorityModal(true);
 
   useEffect(() => {
     const fetchTask = async () => {
@@ -128,6 +143,28 @@ function ViewTask() {
     }
   };
 
+  const onSubmitPriority = async (data) => {
+    try {
+      const requestBody = {
+        data: {
+          priority: data.priority ? data.priority.value : null
+        }
+      };
+
+      const response = await TasksService.changeTaskPriority(id, requestBody);
+
+      if (response.status === 200) {
+        setTask(prevTask => ({ ...prevTask, priority: data.priority.value }));
+        toast.success('Task priority updated successfully');
+        handleClosePriorityModal();
+      } else {
+        toast.error('Failed to update task priority');
+      }
+    } catch (error) {
+      toast.error('An error occurred while updating the task priority');
+    }
+  };
+
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
 
@@ -175,12 +212,6 @@ function ViewTask() {
                         </div>
                         <div className="col-12">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Priority:</label>
-                            <label>{task.priority}</label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
                             <label className="form-label">Tags:</label>
                             <label>
                               {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
@@ -213,6 +244,17 @@ function ViewTask() {
                                 ? task.users.map(user => user.name).join(", ")
                                 : "No assignees"}
                             </label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group d-flex justify-content-between align-items-center">
+                            <label className="form-label">Priority:</label>
+                            <div>
+                            <label>{task.priority}</label>
+                            <span><Button size="sm" className="btnC">
+                                  <FaRegEdit size={15} onClick={handleShowPriorityModal} /></Button>
+                            </span>
+                            </div>
                           </div>
                         </div>
                         <div className="col-12">
@@ -283,6 +325,17 @@ function ViewTask() {
           control={statusControl}
           status={status}
           onSubmit={onSubmitStatus}
+          errors={errors}
+        />
+
+         {/* Change Status Modal */}
+         <ChangePriorityModal
+          show={showPriorityModal}
+          handleClose={handleClosePriorityModal}
+          handleSubmit={handlePrioritySubmit}
+          control={priorityControl}
+          priority={priority}
+          onSubmit={onSubmitPriority}
           errors={errors}
         />
 
