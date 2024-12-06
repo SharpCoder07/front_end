@@ -1,7 +1,7 @@
 import React from "react";
 import { Modal, Button } from "react-bootstrap";
 
-const ConfirmDelete = ({show, onCancel, onCinfirm, addressId, addressType}) => {
+const ConfirmDelete = ({show, onCancel, onConfirm, id, type}) => {
     return (
         <>
         {/* Delete Confirmation Modal */}
@@ -16,7 +16,7 @@ const ConfirmDelete = ({show, onCancel, onCinfirm, addressId, addressType}) => {
                     variant="danger" 
                     onClick={(e) => {
                         e.preventDefault() 
-                        onCinfirm(addressId, addressType)
+                        onConfirm(id, type)
                         }
                     }
                 >Delete</Button>
