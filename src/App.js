@@ -15,7 +15,6 @@ import Customer from './pages/customers/Customer';
 import CreateCustomer from './pages/customers/CreateCustomer'
 import EditCustomer from './pages/customers/EditCustomer';
 import ViewCustomer from './pages/customers/ViewCustomer';
-import EditAddress from './pages/customers/EditAddress';
 import Sale from './pages/sales/Sale';
 import User from './pages/users/User';
 import Localization from './pages/configurations/Localization';
@@ -56,7 +55,6 @@ function App() {
           <Route path='customers/create' element={<CreateCustomer />} />
           <Route path='customers/:id/edit' element={<EditCustomer />} />
           <Route path='customers/:id' element={<ViewCustomer />} />
-          <Route path=':id/address/:id/edit/' element={<EditAddress />} />
 
           <Route path='user' element={<User />} />
           <Route path='user/create' element={<CreateUser />} />

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import ConfirmDelete from "../../../modals/ConfirmDelete";
 
-const AddressCardComponent = ({addresses, type, toggleView, onDelete  }) => {
+const AddressCardComponent = ({company, addresses, type, toggleView, onDelete  }) => {
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [addressId, setAddressId] = React.useState(null);
     const [addressType, setAddressType] = React.useState(null);
@@ -25,14 +25,24 @@ const AddressCardComponent = ({addresses, type, toggleView, onDelete  }) => {
         <>
             <div className="col-12 col-lg-12 mb-4">
                 <div className="card">
-                    <div className="card-header d-flex justify-content-end">
-                    {type === 'billing' ? 'Billing Addresses' : 'Shipping Addresses'}
-                        <button 
-                            className="btn btn-primary btn-sm" 
-                            onClick={handleAddMore} 
-                        >
-                            Add More
-                        </button >
+                    <div className="card-header">
+                        <div className="card-title">
+                            <div className="row align-items-end">
+                                <div className="col">
+                                    <h2 className="header-title">
+                                        {company}
+                                    </h2>
+                                </div>
+                                <div className="col-auto">
+                                    <button 
+                                        className="btn btn-primary btn-sm" 
+                                        onClick={handleAddMore} 
+                                    >
+                                        Add More
+                                    </button >
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div className="card-body">
                     { addresses.map((address) => (
@@ -77,7 +87,7 @@ const AddressCardComponent = ({addresses, type, toggleView, onDelete  }) => {
                 </div>
             </div>
                 { showConfirmModal &&( 
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onCinfirm={onDelete} addressId={addressId} addressType={addressType}/>
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={onDelete} id={addressId} type={addressType}/>
                     )
                 }
         </>

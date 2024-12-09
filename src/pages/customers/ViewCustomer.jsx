@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
-import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink} from 'react-router-dom';
@@ -9,37 +8,41 @@ import { ToastContainer, toast } from 'react-toastify';
 import { FaRegEdit } from "react-icons/fa";
 import AddressFormComponent from './components/AddressFormComponent';
 import AddressCardComponent from './components/AddressCardComponent';
+import EmployeeForm from './components/EmployeeForm';
+import EmployeeList from './components/EmployeeList';
+import EmployeeService from '../../services/EmployeeService';
 
 const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
-    const [customer, setCustomer] = useState({billingaddresses: [], shippingaddresses: []});
+    const [customer, setCustomer] = useState({billingaddresses: [], shippingaddresses: [], employees: []});
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
-    const [addressState, setAddressState] = useState({
-        billing: { isCardVisible: true, isFormVisible: false, editData: {}},
-        shipping: {isCardVisible:true, isFormVisible: false, editData: {}}
+    const [tabState, setTabState] = useState({
+        billing: { isListVisible: true, isFormVisible: false, editData: {}},
+        shipping: {isListVisible:true, isFormVisible: false, editData: {}},
+        contact: {isListVisible:true, isFormVisible: false, editData: {}}
     });
 
-    const toggleAddressView = (tab, view, editData = {}) => {
-        setAddressState((prevState) => ({
+    const toggleView = (tab, view, editData = {}) => {
+        setTabState((prevState) => ({
             ...prevState,
             [tab]: {
-                isCardVisible: view === 'card',
+                isListVisible: view === 'card',
                 isFormVisible: view === 'form',
                 editData 
             }
         }))
     }
 
-    const setAddress = (type, addresses, isCard, isForm) => {
-        if(addresses?.length < 1){
-            setAddressState((prevState) => (
+    const setTab = (type, data, isList, isForm) => {
+        if(data?.length < 1){
+            setTabState((prevState) => (
             {
                 ...prevState, 
                 [type]: {
                     ...prevState[type],
-                    isCardVisible: isCard,
+                    isListVisible: isList,
                     isFormVisible: isForm,
                     editData: prevState[type].editData
                 }
@@ -55,8 +58,9 @@ const ViewCustomer = () => {
                 if (response.status) {
                     const customerData = response.data.data;
                     setCustomer(customerData);
-                    setAddress('billing', customerData.billingaddresses, false, true)
-                    setAddress('shipping', customerData.shippingaddresses, false, true)
+                    setTab('billing', customerData.billingaddresses, false, true)
+                    setTab('shipping', customerData.shippingaddresses, false, true)
+                    setTab('contact', customerData.employees, false, true)
                 } else {
                     setError(response.data.message);
                 }
@@ -71,45 +75,54 @@ const ViewCustomer = () => {
         if (id) {
             fetchCustomer();
         }
-
     }, [id]);
 
-    const onDelete = async (addressId, addressType) => {
-        if (!addressId) return;
+    const onDelete = async (id, type) => {
+        if (!id) return;
         try {
-            let updatedAddresses;
-            if (addressType === 'billing') {
-                await BillingShippingService.deleteBillingAddress(addressId);
-                updatedAddresses = customer.billingaddresses.filter(address => address.id !== addressId);
+            let updatedData;
+            if (type === 'billing') {
+                await BillingShippingService.deleteBillingAddress(id);
+                updatedData = customer.billingaddresses.filter(address => address.id !== id);
                 setCustomer(prevCustomer => ({
                     ...prevCustomer,
-                    billingaddresses: updatedAddresses
+                    billingaddresses: updatedData
                 }));
-                setAddress('billing', updatedAddresses, false, true)
+                setTab('billing', updatedData, false, true)
                toast.success("Address deleted successfully!");
-            } else if (addressType === 'shipping') {
-                await BillingShippingService.deleteShippingAddress(addressId);
-                updatedAddresses = customer.shippingaddresses.filter(address => address.id !== addressId);
+            } else if (type === 'shipping') {
+                await BillingShippingService.deleteShippingAddress(id);
+                updatedData = customer.shippingaddresses.filter(address => address.id !== id);
                 setCustomer(prevCustomer => ({
                         ...prevCustomer,
-                        shippingaddresses: updatedAddresses
+                        shippingaddresses: updatedData
                     })
                 );
-                setAddress('shipping', updatedAddresses, false, true)
+                setTab('shipping', updatedData, false, true)
                 toast.success("Address deleted successfully!");
+            }else if (type === 'contact') {
+                await EmployeeService.delete(id);
+                updatedData = customer.employees.filter(employee => employee.id !== id);
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        employees: updatedData
+                    })
+                );
+                setTab('contact', updatedData, false, true)
+                toast.success("Contact deleted successfully!");
             }else{
-                console.log("Address not found");
-                toast.error("Address not found!");
+                console.log("Some error");
+                toast.error("Some error!");
             }
         } catch (err) {
-            console.log("Error in delete address", err);
-            toast.error(`Failed to delete address: ${err.message}`);
+            console.log("Error in deleting", err);
+            toast.error(`Failed to deleting: ${err.message}`);
         } 
     };
 
     const onBillingSubmit = async (data) => {
         try {
-            if(addressState.billing.editData.id){
+            if(tabState.billing.editData.id){
                 const updateBillingAddress = await BillingShippingService.updateBillingAddress({data});
                 setCustomer(prevCustomer => ({
                         ...prevCustomer,
@@ -135,7 +148,7 @@ const ViewCustomer = () => {
 
     const onShippingSubmit = async (data) => {
         try {
-            if(addressState.billing.editData.id){
+            if(tabState.billing.editData.id){
                 const updateShippingAddress = await BillingShippingService.updateShippingAddress({data});
                 setCustomer(prevCustomer => ({
                         ...prevCustomer,
@@ -157,6 +170,49 @@ const ViewCustomer = () => {
             toast.error(message);
         }
     
+    };
+
+    const onContactSubmit = async (data) => {
+        try {
+            if(tabState.contact.editData.id){
+                console.log("update")
+                const updateContact = await EmployeeService.update(tabState.contact.editData.id, {data});
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        employees: prevCustomer.employees.map(employee => employee.id === data.id ? updateContact.data.data : employee)
+                    })
+                );
+                toast.success(updateContact.data.message);
+                toggleView('contact', 'card'); 
+
+            }else{
+                console.log("create")
+                const createContact = await EmployeeService.create({data});
+                console.log("createContact", createContact)
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        employees: [...prevCustomer.employees, createContact.data.data]
+                    })
+                );
+                toast.success(createContact.data.message);
+                toggleView('contact', 'card'); 
+
+            }
+        } catch (error) {
+            if(error.errors){
+                error.errors.forEach((fieldError) => {
+                console.log(fieldError.message.isNotEmpty)
+                setError(fieldError.field, {
+                    type: 'manual',
+                    message: fieldError.message.isNotEmpty
+                })
+                });
+            }else{
+                console.log("Error in contact data", error);
+                const message = error.response?.data?.data?.message || 'Error saving contact!';
+                toast.error(message);
+            }
+        }
     };
 
     const renderCustomer = (customer) => {
@@ -269,27 +325,53 @@ const ViewCustomer = () => {
     }
 
     const renderAddress = (tab, addresses, onSubmit) => {
-        const tabState = addressState[tab];
-        return tabState.isCardVisible && customer[`${tab}addresses`]?.length ? (
+        const tabCurrentState = tabState[tab];
+        return tabCurrentState.isListVisible && customer[`${tab}addresses`]?.length ? (
             <AddressCardComponent 
+                company={customer.company}
                 addresses={addresses} 
                 type={tab} 
-                toggleView={toggleAddressView}
+                toggleView={toggleView}
                 onDelete={onDelete}
             />
         ) : (
-            tabState.isFormVisible && (
+            tabCurrentState.isFormVisible && (
                 <AddressFormComponent 
+                    company={customer.company}
                     customerId={customer.id} 
-                    editData={tabState.editData}
+                    editData={tabCurrentState.editData}
                     onSubmit={onSubmit} 
-                    toggleView={toggleAddressView}
+                    toggleView={toggleView}
                     tab={tab}
                 />
             )
         );
     }
 
+    const renderContact = (tab, employees, onSubmit) => {
+        const tabCurrentState = tabState[tab];
+        return tabCurrentState.isListVisible && customer[`employees`]?.length ? (
+            <EmployeeList
+                company={customer.company}
+                customerId={customer.id} 
+                employees={employees} 
+                type={tab} 
+                toggleView={toggleView}
+                onDelete={onDelete}
+            />
+        ) : (
+            tabCurrentState.isFormVisible && (
+                <EmployeeForm
+                    company={customer.company}
+                    customerId={customer.id} 
+                    editData={tabCurrentState.editData}
+                    onSubmit={onSubmit} 
+                    toggleView={toggleView}
+                    tab={tab}
+                />
+            )
+        )
+    }
     if (loadingCustomer) return <p>Loading customer...</p>;
     if (error) return <p>Error: {error}</p>;
     return (
@@ -301,38 +383,20 @@ const ViewCustomer = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader
-                                title='Customer Details'
-                                button_label="Call Logs"
-                                // button_label1={<MdEditSquare />}
-                                button_label2="Assign"
-                                // link_to1={`/customers/${id}/edit`}
-                                buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }}
-                                buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }}
-                                className="btn btn-primary mx-1"
-                                // className1="btn btn-secondary me-1"
-                                className2="btn btn-info me-1 "
-
-                            />
                             <div className="container-fluid">
                                 <div className=" row">
                                     {renderContentHeader(activeTab)}
                                     <div className="tab-content">
-                                        {activeTab === 'Customer' && (
-                                            renderCustomer(customer)
-                                        )}
+                                        {activeTab === 'Customer' && (renderCustomer(customer))}
                                         {activeTab === 'billing' && renderAddress('billing', customer.billingaddresses, onBillingSubmit)}
                                         {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
+                                        {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                {/* Modals */}
-                {/* Call Logs Modal */}
-                {/* Assign Modal */}
-                {/* Delete Confirmation Modal */}
             </div>
         </>
     );
