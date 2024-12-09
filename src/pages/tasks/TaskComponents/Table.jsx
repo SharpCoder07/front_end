@@ -1,9 +1,14 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import {NavLink } from 'react-router-dom';
 import DeleteModal from '../TaskModals/DeleteModal';
+import AssignTaskModal from '../TaskModals/AssignModal';
+import UsersService from '../../../services/UsersService';
+import TasksService from '../../../services/TasksService';
+import { useForm } from 'react-hook-form';
+import { toast, ToastContainer } from 'react-toastify';
 
 const Table = ({
-  paginatedRows,
+  filteredRows,
   loading,
   selectedRows,
   setSelectedRows,
@@ -14,12 +19,71 @@ const Table = ({
   currentPage,
   setCurrentPage,
   itemsPerPage,
+  updateTaskInRows
 }) => {
-  const totalPages = Math.ceil(paginatedRows.length / (itemsPerPage === 'All' ? paginatedRows.length : parseInt(itemsPerPage, 10)));
+  const [task, setTask] = useState(null);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [AssigneeList, setAssigneeList] = useState([]);
+  const { formState: { errors }, control, handleSubmit } = useForm();
+
+  useEffect(() => {
+    const fetchAssignees = async () => {
+      try {
+        const response = await UsersService.getAll();
+        const formattedAssigneeList = response.data.data.map(assignee => ({
+          value: assignee.id,
+          label: assignee.name,
+        }));
+        setAssigneeList(formattedAssigneeList);
+      } catch (err) {
+        console.error('Failed to load assignees');
+      }
+    };
+
+    fetchAssignees();
+  }, []);
+
+  const onSubmit = async (data) => {
+    const assigneeIds = data.assignee.map((assignee) => assignee.value);
+    const requestBody = {
+      data: {
+        assignee: assigneeIds,
+      },
+    };
+
+    try {
+      const taskId = selectedRows[0];
+      const response = await TasksService.taskAssignToUser(taskId, requestBody);
+
+      if (response.status === 200) {
+        const taskResponse = await TasksService.getTask(taskId);
+        if (taskResponse.status) {
+          setTask(taskResponse.data.data);
+          updateTaskInRows(taskResponse.data.data);
+        } else {
+          toast.error('Failed to update task');
+        }
+
+        toast.success('Task assigned to user successfully');
+        handleCloseAssignModal();
+      } else {
+        toast.error('Failed to assign task');
+      }
+    } catch (error) {
+      toast.error('An error occurred. Please try again.');
+    }
+  };
+
+  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
   const endIndex = startIndex + parseInt(itemsPerPage, 10);
-  const currentRows = paginatedRows.slice(startIndex, endIndex);
+  const currentRows = filteredRows.slice(startIndex, endIndex);
+
+  const handleShowAssignModal = (taskId) => {
+    setSelectedRows([taskId]);
+    setShowAssignModal(true);}
+  const handleCloseAssignModal = () => setShowAssignModal(false);
 
   return (
     <div className="table-responsive">
@@ -35,18 +99,18 @@ const Table = ({
                     <input
                       className="form-check-input"
                       type="checkbox"
-                      checked={selectedRows.length === (paginatedRows || []).length && (paginatedRows || []).length > 0}
+                      checked={selectedRows.length === (filteredRows || []).length && (filteredRows || []).length > 0}
                       onChange={(e) => {
                         const isChecked = e.target.checked;
                         if (isChecked) {
-                          setSelectedRows(paginatedRows.map(row => row.id));
+                          setSelectedRows(filteredRows.map(row => row.id));
                           setShowConfirmModal(true);
                         } else {
                           setSelectedRows([]);
                           setShowConfirmModal(false);
                         }
                       }}
-                      disabled={(paginatedRows || []).length === 0}
+                      disabled={(filteredRows || []).length === 0}
                     />
                   </div>
                 </th>
@@ -54,11 +118,11 @@ const Table = ({
                 <th scope="col">Subject</th>
                 <th scope="col">Start Date</th>
                 <th scope="col">Due Date</th>
-                <th scope="col">Attachment</th>
                 <th scope="col">Description</th>
                 <th scope="col">Priority</th>
                 <th scope="col">Assignees</th>
                 <th scope="col">Task Status</th>
+                <th scope="col">Attachment</th>
               </tr>
             </thead>
             <tbody className="list fs-base">
@@ -92,6 +156,7 @@ const Table = ({
                         <NavLink to={`/tasks/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
                         <NavLink to="#" className="dropdown-item" onClick={(e) => {
                           e.preventDefault();
+                          handleShowAssignModal(row.id);
                         }}>Assign</NavLink>
                         <NavLink to="#" className="dropdown-item" onClick={(e) => {
                           e.preventDefault();
@@ -111,9 +176,6 @@ const Table = ({
                     <span className="tables-due_date">{row.due_date}</span>
                   </td>
                   <td>
-                    <span className="tables-description">{row.attachment}</span>
-                  </td>
-                  <td>
                     <span className="tables-description">{row.description}</span>
                   </td>
                   <td>
@@ -125,10 +187,15 @@ const Table = ({
                   <td>
                     <span className="tables-description">{row.status}</span>
                   </td>
+                  <td>
+                    <span className="tables-description">{row.attachment}</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <ToastContainer />
+
           {showConfirmModal && (
             <DeleteModal
               selectedRows={selectedRows}
@@ -136,6 +203,18 @@ const Table = ({
               handleDelete={handleDelete}
             />
           )}
+
+          {/* Assign Task Modal */}
+          <AssignTaskModal
+            show={showAssignModal}
+            handleClose={handleCloseAssignModal}
+            handleSubmit={handleSubmit}
+            control={control}
+            AssigneeList={AssigneeList}
+            onSubmit={onSubmit}
+            errors={errors}
+          />
+
           {totalPages > 1 && (
             <div className="card-footer">
               <nav aria-label="Page navigation">
@@ -150,12 +229,8 @@ const Table = ({
                     </button>
                   </li>
                   {[...Array(totalPages)].map((_, index) => (
-                    <li key={index}
-                      className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
-                    >
-                      <button className="page-link"
-                        onClick={() => setCurrentPage(index + 1)}
-                      >
+                    <li key={index} className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}>
+                      <button className="page-link" onClick={() => setCurrentPage(index + 1)}>
                         {index + 1}
                       </button>
                     </li>

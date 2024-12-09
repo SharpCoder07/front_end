@@ -104,6 +104,12 @@ const Tasks = () => {
     }
   };
 
+  const updateTaskInRows = (updatedTask) => {
+    setRows(prevRows => 
+      prevRows.map(row => (row.id === updatedTask.id ? updatedTask : row))
+    );
+  };
+
   return (
     <div>
       <AppSidebar />
@@ -220,7 +226,7 @@ const Tasks = () => {
                     </div>
 
                     <Table
-                      paginatedRows={filteredRows}
+                      filteredRows={filteredRows}
                       loading={loading}
                       selectedRows={selectedRows}
                       setSelectedRows={setSelectedRows}
@@ -231,6 +237,7 @@ const Tasks = () => {
                       currentPage={currentPage}
                       setCurrentPage={setCurrentPage}
                       itemsPerPage={itemsPerPage}
+                      updateTaskInRows={updateTaskInRows}
                     />
                   </div>
                 </div>
