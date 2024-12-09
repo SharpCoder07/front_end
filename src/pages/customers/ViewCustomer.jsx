@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
-import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink} from 'react-router-dom';
@@ -11,11 +10,12 @@ import AddressFormComponent from './components/AddressFormComponent';
 import AddressCardComponent from './components/AddressCardComponent';
 import EmployeeForm from './components/EmployeeForm';
 import EmployeeList from './components/EmployeeList';
+import EmployeeService from '../../services/EmployeeService';
 
 const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
-    const [customer, setCustomer] = useState({billingaddresses: [], shippingaddresses: []});
+    const [customer, setCustomer] = useState({billingaddresses: [], shippingaddresses: [], employees: []});
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
     const [tabState, setTabState] = useState({
@@ -75,39 +75,48 @@ const ViewCustomer = () => {
         if (id) {
             fetchCustomer();
         }
-
     }, [id]);
 
-    const onDelete = async (addressId, addressType) => {
-        if (!addressId) return;
+    const onDelete = async (id, type) => {
+        if (!id) return;
         try {
-            let updatedAddresses;
-            if (addressType === 'billing') {
-                await BillingShippingService.deleteBillingAddress(addressId);
-                updatedAddresses = customer.billingaddresses.filter(address => address.id !== addressId);
+            let updatedData;
+            if (type === 'billing') {
+                await BillingShippingService.deleteBillingAddress(id);
+                updatedData = customer.billingaddresses.filter(address => address.id !== id);
                 setCustomer(prevCustomer => ({
                     ...prevCustomer,
-                    billingaddresses: updatedAddresses
+                    billingaddresses: updatedData
                 }));
-                setTab('billing', updatedAddresses, false, true)
+                setTab('billing', updatedData, false, true)
                toast.success("Address deleted successfully!");
-            } else if (addressType === 'shipping') {
-                await BillingShippingService.deleteShippingAddress(addressId);
-                updatedAddresses = customer.shippingaddresses.filter(address => address.id !== addressId);
+            } else if (type === 'shipping') {
+                await BillingShippingService.deleteShippingAddress(id);
+                updatedData = customer.shippingaddresses.filter(address => address.id !== id);
                 setCustomer(prevCustomer => ({
                         ...prevCustomer,
-                        shippingaddresses: updatedAddresses
+                        shippingaddresses: updatedData
                     })
                 );
-                setTab('shipping', updatedAddresses, false, true)
+                setTab('shipping', updatedData, false, true)
                 toast.success("Address deleted successfully!");
+            }else if (type === 'contact') {
+                await EmployeeService.delete(id);
+                updatedData = customer.employees.filter(employee => employee.id !== id);
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        employees: updatedData
+                    })
+                );
+                setTab('contact', updatedData, false, true)
+                toast.success("Contact deleted successfully!");
             }else{
-                console.log("Address not found");
-                toast.error("Address not found!");
+                console.log("Some error");
+                toast.error("Some error!");
             }
         } catch (err) {
-            console.log("Error in delete address", err);
-            toast.error(`Failed to delete address: ${err.message}`);
+            console.log("Error in deleting", err);
+            toast.error(`Failed to deleting: ${err.message}`);
         } 
     };
 
@@ -165,12 +174,45 @@ const ViewCustomer = () => {
 
     const onContactSubmit = async (data) => {
         try {
-           console.log(data);
+            if(tabState.contact.editData.id){
+                console.log("update")
+                const updateContact = await EmployeeService.update(tabState.contact.editData.id, {data});
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        employees: prevCustomer.employees.map(employee => employee.id === data.id ? updateContact.data.data : employee)
+                    })
+                );
+                toast.success(updateContact.data.message);
+                toggleView('contact', 'card'); 
+
+            }else{
+                console.log("create")
+                const createContact = await EmployeeService.create({data});
+                console.log("createContact", createContact)
+                setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        employees: [...prevCustomer.employees, createContact.data.data]
+                    })
+                );
+                toast.success(createContact.data.message);
+                toggleView('contact', 'card'); 
+
+            }
         } catch (error) {
-            const message = error.response?.data?.data?.message || 'Error saving shipping address!';
-            toast.error(message);
+            if(error.errors){
+                error.errors.forEach((fieldError) => {
+                console.log(fieldError.message.isNotEmpty)
+                setError(fieldError.field, {
+                    type: 'manual',
+                    message: fieldError.message.isNotEmpty
+                })
+                });
+            }else{
+                console.log("Error in contact data", error);
+                const message = error.response?.data?.data?.message || 'Error saving contact!';
+                toast.error(message);
+            }
         }
-    
     };
 
     const renderCustomer = (customer) => {
@@ -307,10 +349,8 @@ const ViewCustomer = () => {
     }
 
     const renderContact = (tab, employees, onSubmit) => {
-        console.log(employees)
         const tabCurrentState = tabState[tab];
         return tabCurrentState.isListVisible && customer[`employees`]?.length ? (
-            
             <EmployeeList
                 company={customer.company}
                 customerId={customer.id} 
@@ -318,7 +358,6 @@ const ViewCustomer = () => {
                 type={tab} 
                 toggleView={toggleView}
                 onDelete={onDelete}
-
             />
         ) : (
             tabCurrentState.isFormVisible && (
@@ -329,7 +368,6 @@ const ViewCustomer = () => {
                     onSubmit={onSubmit} 
                     toggleView={toggleView}
                     tab={tab}
-
                 />
             )
         )

@@ -1,16 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import DepartmentService from "../../../services/DepartmentService";
-import { toast, ToastContainer } from "react-toastify";
-import EmployeeService from "../../../services/EmployeeService";
+import { ToastContainer } from "react-toastify";
 
 const EmployeeForm = (props) => {
-    const {register, handleSubmit, control, setValue, setError, reset, formState: {errors}} = useForm({
-        defaultValues: {
-            department_id: "",
-            designation_id: "",
-            is_contact_person: false
-        }
+    const {register, handleSubmit, control, setValue, reset, formState: {errors}} = useForm({
+        defaultValues: props.editData
     });
     const [departments, setDepartments] = useState([]);
     const [selectedDesignations, setSelectedDesignations] = useState([]);
@@ -18,51 +13,40 @@ const EmployeeForm = (props) => {
     
     const onSubmit = async(data) => {
         try{
-            console.log(data);
-            await EmployeeService.create({data});
+            props.onSubmit(data)
             reset();
-            setTimeout(() => {
-                props.toggleView(props.tab, 'card');
-            }, 1000)
         }catch(error){
-      if(error.errors){
-        error.errors.forEach((fieldError) => {
-          console.log(fieldError.message.isNotEmpty)
-          setError(fieldError.field, {
-            type: 'manual',
-            message: fieldError.message.isNotEmpty
-          })
-        });
-      }else{
-        console.log('Error in add contact Person:',  [error]);
-        toast.error('Error in add contact Person');
-      }
             console.log("Error in add contact person", error)
         }
     }
 
-    const fetchDepartments = async() => {
-        try{
-            const response = await DepartmentService.listAll();
-            const departmentData = response.data.data;
-            setDepartments(departmentData);
-        }catch(error){
-            console.error("Error in get departments", error);
-        }
-    }
-
     useEffect(() => {
+        const fetchDepartments = async() => {
+            try{
+                const response = await DepartmentService.listAll();
+                const departmentData = response.data.data;
+                setDepartments(departmentData);
+                if (props.editData?.department_id) {
+                        const selectedDepartment = departmentData.find(dept => dept.id === props.editData.department_id);
+                        setSelectedDesignations(selectedDepartment?.designations || []);
+                }
+                reset(props.editData || {});
+            }catch(error){
+                console.error("Error in get departments", error);
+            }
+        }
+
         fetchDepartments();
-    }, [])
+    }, [props.editData, reset])
 
     const handleDepartmentChange = (department_id) =>{
-        setValue('designation_id');
+        setValue('designation_id', '');
         if(!department_id){
             setSelectedDesignations([]);
             return ;
         }
         const selectedDepartment = departments.find((department) => department.id === parseInt(department_id, 10));
-        setSelectedDesignations(selectedDepartment ? selectedDepartment.designations : []);
+        setSelectedDesignations(selectedDepartment?.designations || []);
     }
     const handlePhoneInputChange = (e) => {
         e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
@@ -255,6 +239,7 @@ const EmployeeForm = (props) => {
                                                     value={field.value || ""}
                                                     disabled={!selectedDesignations.length}
                                                     className="form-select">
+                                                    <option value="">Select Designation</option>
                                                     { selectedDesignations.map((designation) => (
                                                         <option key={designation.id} value={designation.id}>{designation.name}</option>
                                                     ))

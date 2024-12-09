@@ -86,7 +86,7 @@ const AddressCardComponent = ({company, addresses, type, toggleView, onDelete  }
                 </div>
             </div>
                 { showConfirmModal &&( 
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onCinfirm={onDelete} addressId={addressId} addressType={addressType}/>
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={onDelete} id={addressId} type={addressType}/>
                     )
                 }
         </>
