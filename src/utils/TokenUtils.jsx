@@ -34,6 +34,7 @@ export const getUser = async() => {
     const token = localStorage.getItem("_token");
     if (token) {
         const user = jwtDecode(token);
+        if (!user || !user.id) throw new Error("Invalid token payload");
         return user
     }else{
       return null;
