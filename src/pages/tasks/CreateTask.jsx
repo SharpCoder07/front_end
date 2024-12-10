@@ -81,7 +81,7 @@ const CreateTask = () => {
   };
 
   const handleTagDelete = (index) => {
-    const newTags = tags.filter((tag, i) => i !== index);
+    const newTags = tags.filter((_, i) => i !== index);
     setTags(newTags);
   };
 
@@ -102,18 +102,13 @@ const CreateTask = () => {
     const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
     const requestBody = {
       data: {
+        ...data,
         customer_id: customerId || 1,
         attachment: attachmentUrl,
         assignees: data.assignees?.map(assignee => assignee.value) || [],
         tags: tags.map(tag => tag.text),
         priority: data.priority?.value,
         type: data.type?.label,
-        is_public: data.is_public,
-        is_billable: data.is_billable,
-        subject: data.subject,
-        start_date: data.start_date,
-        due_date: data.due_date,
-        description: data.description,
       }
     };
 

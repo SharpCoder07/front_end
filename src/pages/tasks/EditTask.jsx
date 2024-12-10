@@ -59,9 +59,7 @@ const EditTask = () => {
             value: user.id,
             label: user.name
           })),
-          tags: Array.isArray(taskData.tags) 
-          ? taskData.tags.map(tag => ({ text: tag }))
-          : [],          
+          tags: Array.isArray(taskData.tags) ? taskData.tags.map(tag => ({ text: tag })): [],          
           start_date: taskData.start_date?.slice(0, 10) || '',
           due_date: taskData.due_date?.slice(0, 10) || '',
           is_public: taskData.is_public ?? false,
