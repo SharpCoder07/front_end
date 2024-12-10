@@ -16,6 +16,7 @@ const AddressFormComponent = (props) => {
         reset();
         props.toggleView(props.tab, 'card');
     }
+    console.log("test address form component")
     return (
         <>
             <div className="container-fluid">

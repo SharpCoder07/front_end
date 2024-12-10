@@ -13,15 +13,16 @@ import Select from 'react-select';
 import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
 
-
 const CreateTask = () => {
   const navigate = useNavigate();
-  const { companyId } = useParams();
-  const { register, handleSubmit, formState: { errors }, control, getValues, setValue } = useForm();
+  const { customerId } = useParams();
+  const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
+  const [typeOptions, setTypeOptions] = useState([]);
+  const today = new Date().toISOString().split('T')[0];
 
 
   const options = [
@@ -31,12 +32,12 @@ const CreateTask = () => {
     { value: 'urgent', label: 'Urgent' }
   ];
 
-  const [typeOptions, setTypeOptions] = useState([]);
+  const startDate = watch('start_date')
 
   useEffect(() => {
     const fetchAssignees = async () => {
       try {
-        const response = await UsersService.getAllUsers();
+        const response = await UsersService.getAll();
         const assignees = response.data.data;
 
         const formattedAssigneeList = assignees.map((assignee) => ({
@@ -57,8 +58,8 @@ const CreateTask = () => {
 
         console.log(modules)
 
-        const formattedType = modules.map((module,index) => ({
-          value:index.toString(),
+        const formattedType = modules.map((module, index) => ({
+          value: index.toString(),
           label: module.name,
         }));
 
@@ -95,33 +96,26 @@ const CreateTask = () => {
     newTags.splice(newPos, 0, tag);
     setTags(newTags);
   };
-
-
-
   const onSubmit = async (data) => {
     setLoading(true);
 
     const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
-
-
     const requestBody = {
       data: {
-        company_id: companyId ? companyId : 1,
+        customer_id: customerId || 1,
+        attachment: attachmentUrl,
+        assignees: data.assignees?.map(assignee => assignee.value) || [],
+        tags: tags.map(tag => tag.text),
+        priority: data.priority?.value,
         type: data.type?.label,
         is_public: data.is_public,
         is_billable: data.is_billable,
-        attachment: attachmentUrl,
         subject: data.subject,
         start_date: data.start_date,
         due_date: data.due_date,
-        priority: data.priority?.value,
-        assignees: data.assignees?.map(assignee => assignee.value),
-        tags: tags.map(tag => tag.text),
         description: data.description,
       }
     };
-     
-
 
     try {
       const response = await TasksService.createTask(requestBody);
@@ -189,6 +183,12 @@ const CreateTask = () => {
                             onChange={handleFileChange}
                           />
                         </div>
+                        {/* Display the file name if a file is selected */}
+                        {attachment && (
+                          <div className="mt-2">
+                            <strong className='text-danger'>Selected File:</strong> {attachment.name}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -221,6 +221,7 @@ const CreateTask = () => {
                             }
                           })}
                           className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                          min={today || startDate}
                         />
                         {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
                       </div>
@@ -233,6 +234,7 @@ const CreateTask = () => {
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
                           className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
+                          min={startDate}
                         />
                         {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
                       </div>
@@ -282,7 +284,7 @@ const CreateTask = () => {
                             <Select
                               {...field}
                               options={typeOptions}
-                              isClearable={true}  
+                              isClearable={true}
                             />
                           )}
                         />
@@ -313,23 +315,19 @@ const CreateTask = () => {
                           handleDrag={handleTagDrag}
                           allowNew={true}
                           classNames={{
-                            tags: 'mt-3', 
-                            selected: 'pe', 
-                            tagInputField: 'form-control mt-2', 
+                            tags: 'mt-3',
+                            selected: 'pe',
+                            tagInputField: 'form-control mt-2',
                             remove: 'btn btn-danger btn-sm mx-2',
-                            
                           }}
-
                         />
                       </div>
                     </div>
                   </div>
-
                   <hr />
-
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>
-                      {loading ? 'Saving...' : 'Create Task'}
+                      {loading ? 'Saving...' : 'Create'}
                     </button>
                   </div>
                 </form>
