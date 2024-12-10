@@ -28,3 +28,18 @@ export const refreshToken = async() => {
         localStorage.removeItem("_token");
     }
 }
+
+export const getUser = async() => {
+  try{
+    const token = localStorage.getItem("_token");
+    if (token) {
+        const user = jwtDecode(token);
+        return user
+    }else{
+      return null;
+    }
+  }catch(error){
+    console.error("Error in fetching user details", error)
+    return null;
+  }
+}
