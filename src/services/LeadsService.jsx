@@ -64,8 +64,8 @@ const LeadsService = {
       return await api.post(`${BASE_URL}/lead/upload`, formData, {
         ...axiosConfig, 
         headers: {
-          ...axiosConfig.headers, // Preserve existing headers
-          'Content-Type': 'multipart/form-data', // Override Content-Type for file upload
+          ...axiosConfig.headers, 
+          'Content-Type': 'multipart/form-data',
         },
       });
     } catch (error) {

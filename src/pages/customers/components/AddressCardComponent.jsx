@@ -20,6 +20,7 @@ const AddressCardComponent = ({company, addresses, type, toggleView, onDelete  }
     const handleCancel = () => {
         setShowConfirmModal(false);
     }
+
     return (
         <>
             <div className="col-12 col-lg-12 mb-4">
