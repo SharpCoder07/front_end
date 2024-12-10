@@ -11,6 +11,7 @@ import AddressCardComponent from './components/AddressCardComponent';
 import EmployeeForm from './components/EmployeeForm';
 import EmployeeList from './components/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
+import { useAuth } from '../../contexts/AuthContext';
 
 const ViewCustomer = () => {
     const { id } = useParams();
@@ -23,6 +24,7 @@ const ViewCustomer = () => {
         shipping: {isListVisible:true, isFormVisible: false, editData: {}},
         contact: {isListVisible:true, isFormVisible: false, editData: {}}
     });
+    const {user} = useAuth(); 
 
     const toggleView = (tab, view, editData = {}) => {
         setTabState((prevState) => ({
@@ -380,6 +382,7 @@ const ViewCustomer = () => {
             <AppSidebar />
             <div className="main-content">
                 <AppHeader />
+                <h1>User is {user?.id}</h1>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
