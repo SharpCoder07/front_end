@@ -35,6 +35,8 @@ export const AuthProvider = ({children}) => {
 
                 }
             }else{
+                const userData = await getUser();
+                setUser(userData);
                 setAuth(true);
             }
         }else{
