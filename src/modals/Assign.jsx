@@ -3,7 +3,7 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 
-const AssignModal = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubmit, errors }) => {
+const Assign = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubmit, errors }) => {
   return (
     <Modal show={show} onHide={handleClose}>
       <Modal.Header closeButton>
@@ -39,4 +39,4 @@ const AssignModal = ({ show, handleClose, handleSubmit, control, AssigneeList, o
   );
 };
 
-export default AssignModal;
+export default Assign;
