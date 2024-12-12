@@ -7,15 +7,16 @@ import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate} from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
+import { useAuth } from '../../contexts/AuthContext';
+
 
 const CreateTask = () => {
   const navigate = useNavigate();
-  const { customerId } = useParams();
   const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -23,6 +24,8 @@ const CreateTask = () => {
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const today = new Date().toISOString().split('T')[0];
+  const {user} = useAuth(); 
+
 
 
   const options = [
@@ -103,7 +106,7 @@ const CreateTask = () => {
     const requestBody = {
       data: {
         ...data,
-        customer_id: customerId || 1,
+        customer_id: user.id,
         attachment: attachmentUrl,
         assignees: data.assignees?.map(assignee => assignee.value) || [],
         tags: tags.map(tag => tag.text),

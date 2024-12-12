@@ -8,7 +8,7 @@ import { FaRegEdit } from "react-icons/fa";
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
-import AssignTaskModal from './TaskModals/AssignModal';
+import Assign from '../../modals/Assign';
 import ChangeStatusModal from './TaskModals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
 import {Button } from 'react-bootstrap';
@@ -43,7 +43,6 @@ function ViewTask() {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showPriorityModal, setShowPriorityModal] = useState(false);
-
 
   const handleCloseAssignModal = () => setShowAssignModal(false);
   const handleShowAssignModal = () => setShowAssignModal(true);
@@ -196,7 +195,7 @@ function ViewTask() {
                           <div className="form-group d-flex justify-content-between">
                             <label className="form-label">Subject:</label>
                             <label>{task.subject}</label>
-                          </div>
+                          </div> 
                         </div>
                         <div className="col-12">
                           <div className="form-group d-flex justify-content-between">
@@ -307,7 +306,7 @@ function ViewTask() {
         </div>
 
         {/* Assign Task Modal */}
-        <AssignTaskModal
+        <Assign
           show={showAssignModal}
           handleClose={handleCloseAssignModal}
           handleSubmit={handleSubmit}

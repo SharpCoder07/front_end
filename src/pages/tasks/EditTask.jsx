@@ -12,6 +12,8 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
+import { useAuth } from '../../contexts/AuthContext';
+
 
 const EditTask = () => {
   const { id } = useParams();
@@ -22,6 +24,8 @@ const EditTask = () => {
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
   const today = new Date().toISOString().split('T')[0];
+  const {user} = useAuth(); 
+
 
   const options = [
     { value: 'low', label: 'Low' },
@@ -106,7 +110,7 @@ const EditTask = () => {
 
     const requestBody = {
       data: {
-        company_id: 1,
+        customer_id: user.id,
         type: data.type?.label,
         is_public: data.is_public,
         is_billable: data.is_billable,
