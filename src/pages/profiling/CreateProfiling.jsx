@@ -1,20 +1,51 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
+import UsersService from '../../services/UsersService';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
+import Select from 'react-select';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, control, formState: { errors } } = useForm();
+  const [AssigneeList, setAssigneeList] = useState();
+
+  useEffect(() => {
+    const fetchAssignees = async () => {
+      try {
+        const response = await UsersService.getAll();
+        const assignees = response.data.data;
+
+        const formattedAssigneeList = assignees.map((assignee) => ({
+          value: assignee.id,
+          label: assignee.name,
+        }));
+
+        setAssigneeList(formattedAssigneeList);
+      } catch (err) {
+        toast.error('Failed to load assignees');
+      }
+    };
+
+    fetchAssignees();
+  }, []);
 
   const onSubmit = async (data) => {
+
+    const requestBody = {
+      data: {
+        ...data,
+        assigned_to: data.assigned_to.value
+      }
+    };
+
     try {
-      const response = await ProfilingService.createProfiling({ data });
+      const response = await ProfilingService.createProfiling(requestBody);
 
       if (response.status === 201) {
         toast.success('Profiling data created successfully');
@@ -45,12 +76,72 @@ const CreateProfiling = () => {
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
+                    <div className="row mb-4">
+                      <div className="col-md-4">
+                        <label className="form-label">Status</label>
+                        <select {...register('status')}
+                          className="form-select">
+                          <option value="">Select</option>
+                          <option value="verified">Verified</option>
+                          <option value="unverified">Unverified</option>
+                        </select>
+                        {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                      </div>
+
+                      <div className="col-md-4">
+                        <label className="form-label">Source</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register('source', {
+                            required: 'The source field is required.'
+                          })}
+                        />
+                        {errors.source && <p className="text-danger">{errors.source.message}</p>}
+                      </div>
+                      <div className="col-md-4">
+                        <div className="form-group">
+                          <label className="form-label">Assigned To</label>
+                          <Controller
+                            name="assigned_to"
+                            control={control}
+                            defaultValue=""
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={AssigneeList}
+                                closeMenuOnSelect={true}
+                                isClearable={true}
+                              />
+                            )}
+                          />
+                          {errors.assigned_to && <div className="invalid-feedback">{errors.assigned_to.message}</div>}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group pb-4">
+                        <label className="form-label">Product Name</label>
+                        <input
+                          type="text"
+                          {...register('product_name', {
+                            required: "The product name field is required.",
+                            minLength: {
+                              value: 3,
+                              message: "Product Name must be longer than or equal to 3 characters"
+                            }
+                          })}
+                          className={`form-control ${errors.product_name ? 'is-invalid' : ''}`}
+                        />
+                        {errors.product_name && <div className="invalid-feedback">{errors.product_name.message}</div>}
+                      </div>
+                    </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="form-label">Name</label>
                         <input
                           type="text"
-                          {...register('name', { 
+                          {...register('name', {
                             required: "The name field is required.",
                             minLength: {
                               value: 3,
@@ -67,7 +158,7 @@ const CreateProfiling = () => {
                         <label className="mb-1 form-label">Email address</label>
                         <input
                           type="email"
-                          {...register('email', { 
+                          {...register('email', {
                             required: "The email field is required.",
                             pattern: {
                               value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
@@ -85,7 +176,7 @@ const CreateProfiling = () => {
                         <input
                           type="tel"
                           maxLength={10}
-                          {...register('phone_no', { 
+                          {...register('phone_no', {
                             required: "The phone number field is required.",
                             minLength: {
                               value: 10,
@@ -112,7 +203,7 @@ const CreateProfiling = () => {
                         <input
                           type="tel"
                           maxLength={10}
-                          {...register('mobile_no', { 
+                          {...register('mobile_no', {
                             required: "The mobile number field is required.",
                             minLength: {
                               value: 10,
@@ -173,8 +264,6 @@ const CreateProfiling = () => {
                         />
                       </div>
                     </div>
-                  </div>
-                  <div className="row">
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="form-label">Company</label>
@@ -207,15 +296,16 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Source</label>
+                        <label className="form-label">Zip Code</label>
                         <input
                           type="text"
-                          {...register('source')}
+                          {...register('zipcode')}
                           className="form-control"
                         />
                       </div>
                     </div>
                   </div>
+
                   <button type="submit" className="btn btn-primary">
                     Save Profile
                   </button>

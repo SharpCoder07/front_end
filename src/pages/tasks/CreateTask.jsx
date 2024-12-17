@@ -7,15 +7,16 @@ import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate} from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
+import { useAuth } from '../../contexts/AuthContext';
+
 
 const CreateTask = () => {
   const navigate = useNavigate();
-  const { customerId } = useParams();
   const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -23,6 +24,8 @@ const CreateTask = () => {
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const today = new Date().toISOString().split('T')[0];
+  const {user} = useAuth(); 
+
 
 
   const options = [
@@ -81,7 +84,7 @@ const CreateTask = () => {
   };
 
   const handleTagDelete = (index) => {
-    const newTags = tags.filter((tag, i) => i !== index);
+    const newTags = tags.filter((_, i) => i !== index);
     setTags(newTags);
   };
 
@@ -102,18 +105,13 @@ const CreateTask = () => {
     const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
     const requestBody = {
       data: {
-        customer_id: customerId || 1,
+        ...data,
+        customer_id: user.id,
         attachment: attachmentUrl,
         assignees: data.assignees?.map(assignee => assignee.value) || [],
         tags: tags.map(tag => tag.text),
         priority: data.priority?.value,
         type: data.type?.label,
-        is_public: data.is_public,
-        is_billable: data.is_billable,
-        subject: data.subject,
-        start_date: data.start_date,
-        due_date: data.due_date,
-        description: data.description,
       }
     };
 

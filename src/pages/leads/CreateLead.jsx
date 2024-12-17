@@ -92,6 +92,8 @@ const CreateLead = () => {
                     <option value="open">Open</option>
                     <option value="closed">Closed</option>
                     <option value="converted">Converted</option>
+                    <option value="lost">Lost</option>
+
                   </select>
                   {errors.status && <p className="text-danger">{errors.status.message}</p>}
                 </div>

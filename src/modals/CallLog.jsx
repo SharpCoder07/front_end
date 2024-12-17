@@ -1,35 +1,44 @@
-import React from "react";
+import React from 'react'
+import { Modal, Button } from 'react-bootstrap';
 
-const CallLog = () => {
+
+const CallLog = ({show, handleClose,handleSubmit,onSubmit,register,errors,selectedStatus,handleCallLog,statusData}) => {
     return (
-        <>
-            <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content">
-                        <div className="modal-header">
-                            <h1 className="modal-title fs-3" id="exampleModalLabel">Call Logs</h1>
-                            <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <Modal show={show} onHide={handleClose}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Call Logs</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                        <div className="mb-3">
+                            <select
+                                className="form-select"
+                                {...register('status', { required: 'Status is required' })}
+                                value={selectedStatus}
+                                onChange={handleCallLog}
+                            >
+                                <option value="">-- Select Call Status --</option>
+                                <option value="connected">Connected</option>
+                                <option value="disconnected">Disconnected</option>
+                                <option value="not_reachable">Not Reachable</option>
+                                <option value="invalid_no">Invalid No</option>
+                            </select>
+                            {errors.status && <p className="text-danger">{errors.status.message}</p>}
                         </div>
-                        <div className="modal-body">
-                            <form>
-                                <div className="mb-3">
-                                    <select className="form-select" aria-label="Default select example">
-                                        <option defaultValue={''}>-- Select Call Status --</option>
-                                        <option value="1">Connected</option>
-                                        <option value="2">Disconnected</option>
-                                        <option value="3">Not Reachable</option>
-                                        <option value="4">Invalid No</option>
-                                    </select>
-                                </div>
-                            </form>
+                        <div className="mt-3">
+                            {statusData}
                         </div>
                         <div className="modal-footer">
-                            <button type="button" className="btn btn-primary">Save</button>
+                            <Button variant="secondary" onClick={handleClose}>Close</Button>
+                            <Button type="submit" variant="primary">Save</Button>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </>
-    )             
+                        
+                    </form>
+                    
+
+                </Modal.Body>
+            </Modal>
+    )
 }
+
 export default CallLog;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams,NavLink } from 'react-router-dom'; 
+import { useParams, NavLink } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -7,25 +7,35 @@ import ProfilingService from '../../services/ProfilingService';
 import { FaRegEdit } from "react-icons/fa";
 import { ToastContainer, toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
-import CallLogs from '../../components/CallLogs';
 import CallLogService from '../../services/CallLogService';
-
+import Assign from '../../modals/Assign';
+import UsersService from '../../services/UsersService';
+import LogsTable from '../../components/LogsTable'
+import CallLog from '../../modals/CallLog';
 
 function ViewProfile() {
-    const { id } = useParams(); 
+    const { id } = useParams();
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState('');
     const [statusData, setStatusData] = useState('');
     const { register, handleSubmit, formState: { errors } } = useForm();
+    const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
     const [callLogData, setCallLogData] = useState({});
+    const [AssigneeList, setAssigneeList] = useState([]);
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const handleCloseAssignModal = () => setShowAssignModal(false);
+    const handleShowAssignModal = () => setShowAssignModal(true);
+    const [showCallLogModal, setShowCallLogModal] = useState(false);
+    const handleCloseCallLogModal = () => setShowCallLogModal(false);
+    const handleShowCallLogModal = () => { setShowCallLogModal(true); }
+
 
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                const response = await ProfilingService.getProfiling(id); 
-                console.log(response);
+                const response = await ProfilingService.getProfiling(id);
                 if (response.status) {
                     setProfile(response.data.data);
                 } else {
@@ -38,10 +48,26 @@ function ViewProfile() {
             }
         };
 
-        if (id) {
-            fetchProfile();
-        }
-    }, [id]); 
+        const fetchAssignees = async () => {
+            try {
+                const response = await UsersService.getAll();
+                const assignees = response.data.data;
+
+                const formattedAssigneeList = assignees.map((assignee) => ({
+                    value: assignee.id,
+                    label: assignee.name,
+                }));
+
+                setAssigneeList(formattedAssigneeList);
+            } catch (err) {
+                toast.error('Failed to load assignees');
+            }
+        };
+
+        fetchProfile();
+        fetchAssignees();
+
+    }, [id]);
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
@@ -65,7 +91,9 @@ function ViewProfile() {
             const response = await CallLogService.createLog(requestBody);
 
             if (response.status === 201) {
+                handleCloseCallLogModal();
                 toast.success('Call log saved successfully!');
+
             } else {
                 toast.error('Failed to save call log');
             }
@@ -74,7 +102,36 @@ function ViewProfile() {
         }
     };
 
-    const handleStatusChange = (e) => {
+    const onSubmitAssignee = async (data) => {
+        const assigneeId = data.assignee.map((assignee) => assignee.value);
+        const requestBody = {
+            data: {
+                assigned_to: assigneeId
+            }
+        };
+
+        try {
+            const response = await ProfilingService.profilingAssignToUser(id, requestBody);
+
+            if (response.status === 200) {
+                const assignResponse = await ProfilingService.getProfiling(id);
+                if (assignResponse.status) {
+                    setProfile(assignResponse.data.data);
+                } else {
+                    toast.error('Failed to update profile');
+                }
+
+                toast.success('Profile assigned to user successfully');
+                handleCloseAssignModal();
+            } else {
+                toast.error('Failed to assign profile');
+            }
+        } catch (error) {
+            toast.error('An error occurred. Please try again.');
+        }
+    };
+
+    const handleCallLog = (e) => {
         const value = e.target.value;
         setSelectedStatus(value);
         setCallLogData(prevState => ({ ...prevState, status: value }));
@@ -133,10 +190,6 @@ function ViewProfile() {
                             </select>
                             {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
                         </div>
-
-                        <div className="form-group mt-3">
-                            <button type="submit" className="btn btn-primary">Save</button>
-                        </div>
                     </form>
                 </div>
             );
@@ -152,31 +205,34 @@ function ViewProfile() {
                 <AppHeader />
                 <div className="container-fluid">
                     <div className="row">
-                        <PageHeader 
+                        <PageHeader
                             title='Customer Profiling'
-                            button_label="Call Logs" 
-                            // button_label1="Edit" 
-                            button_label2="Assign" 
-                            // link_to1={`/profiling/${id}/edit`} 
-                            buttonAttributes={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#exampleModal' }} 
-                            buttonAttributes2={{ 'data-bs-toggle': 'modal', 'data-bs-target': '#assignModal' }} 
-                            className="btn btn-primary mx-1" 
-                            // className1="btn btn-secondary me-1" 
-                            className2="btn btn-info me-1" 
-                            className3="btn btn-dark" 
+                            button_label="Call Logs"
+                            button_label2="Assign"
+                            buttonAttributes={{ onClick: handleShowCallLogModal }}
+                            buttonAttributes2={{ onClick: handleShowAssignModal }}
+                            className="btn btn-primary mx-1"
+                            className2="btn btn-info me-1"
+                            className3="btn btn-dark"
                         />
 
                         <div className="container card p-5">
-                        <div>
-                        <NavLink className='float-end pb-4' to={`/profiling/${id}/edit`}>
-                            <FaRegEdit size={20} />
-                        </NavLink>
-                        </div>
+                            <div>
+                                <NavLink className='float-end pb-4' to={`/profiling/${id}/edit`}>
+                                    <FaRegEdit size={20} />
+                                </NavLink>
+                            </div>
                             <div className="row">
                                 <div className="col-12 col-md-12 col-lg-8 mb-4">
                                     <div className="card p-4">
                                         <form>
                                             <div className="row">
+                                                <div className="col-12">
+                                                    <div className="form-group d-flex justify-content-between">
+                                                        <label className="form-label">Product Name:</label>
+                                                        &nbsp;<label>{profile.product_name}</label>
+                                                    </div>
+                                                </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Name:</label>
@@ -191,13 +247,13 @@ function ViewProfile() {
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Landline:</label>
-                                                        &nbsp;<label>{profile.phone_no}</label>
+                                                        <label className="form-label">Phone No:</label>
+                                                        &nbsp;<label>{profile.phone}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Mobile:</label>
+                                                        <label className="form-label">Mobile No:</label>
                                                         &nbsp;<label>{profile.mobile_no}</label>
                                                     </div>
                                                 </div>
@@ -217,6 +273,12 @@ function ViewProfile() {
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">State:</label>
                                                         &nbsp;<label>{profile.state}</label>
+                                                    </div>
+                                                </div>
+                                                <div className="col-12">
+                                                    <div className="form-group d-flex justify-content-between">
+                                                        <label className="form-label">Zipcode:</label>
+                                                        &nbsp;<label>{profile.zipcode}</label>
                                                     </div>
                                                 </div>
                                                 <div className="col-12">
@@ -253,8 +315,14 @@ function ViewProfile() {
                                                 </div>
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Description:</label>
-                                                        &nbsp;<label>{profile.description || 'No description available'}</label>
+                                                        <label className="form-label">Status:</label>
+                                                        &nbsp;<label>{profile.status}</label>
+                                                    </div>
+                                                </div>
+                                                <div className="col-12">
+                                                    <div className="form-group d-flex justify-content-between">
+                                                        <label className="form-label">Assigned To:</label>
+                                                        &nbsp;<label>{profile.assignedTo.name}</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -298,67 +366,36 @@ function ViewProfile() {
                     </div>
                 </div>
 
-                {/* Modals */}
                 {/* Call Logs Modal */}
-                <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h1 className="modal-title fs-3" id="exampleModalLabel">Call Logs</h1>
-                                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div className="modal-body">
 
-                                <div className="mb-3">
-                                    <select
-                                        className="form-select"
-                                        {...register('status', { required: 'Status is required' })}
-                                        value={selectedStatus}
-                                        onChange={handleStatusChange}
-                                    >
-                                        <option value="">-- Select Call Status --</option>
-                                        <option value="connected">Connected</option>
-                                        <option value="disconnected">Disconnected</option>
-                                        <option value="not_reachable">Not Reachable</option>
-                                        <option value="invalid_no">Invalid No</option>
-                                    </select>
-                                    {errors.status && <p className="text-danger">{errors.status.message}</p>}
-                                </div>
-                                <div className="mt-3">
-                                    {statusData}
-                                </div>
+                <CallLog
+                    show={showCallLogModal}
+                    handleClose={handleCloseCallLogModal}
+                    handleSubmit={handleSubmit}
+                    onSubmit={onSubmit}
+                    register={register}
+                    errors={errors}
+                    selectedStatus={selectedStatus}
+                    handleCallLog={handleCallLog}
+                    statusData={statusData}
 
-                            </div>
+                />
 
-                        </div>
-                    </div>
-                </div>
 
-                {/* Assign Modal */}
-                <div className="modal fade" id="assignModal" aria-labelledby="assignModalLabel" aria-hidden="true">
-                    <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h1 className="modal-title fs-3" id="assignModalLabel">Assign</h1>
-                                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div className="modal-body">
-                                <form>
-                                    <div className="mb-3">
-                                        <label htmlFor="searchInput" className="form-label">Search:</label>
-                                        <input type="text" className="form-control" id="searchInput" placeholder="Search..."/>
-                                    </div>
-                                </form>
-                            </div>
-                            <div className="modal-footer">
-                                <button type="button" className="btn btn-primary">Assign</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <ToastContainer />  
+                {/* Assign Task Modal */}
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleCloseAssignModal}
+                    handleSubmit={handleAssigneeSubmit}
+                    control={assigneeControl}
+                    AssigneeList={AssigneeList}
+                    onSubmit={onSubmitAssignee}
+                    errors={errors}
+                />
+
+                <ToastContainer />
             </div>
-            <CallLogs taskType={"profilings"} />
+            <LogsTable taskType={"profilings"} />
         </>
     );
 }

@@ -51,7 +51,16 @@ const ProfilingService = {
       console.log("Error in getting profilings data.", [error]);
       throw error;
     }
-  }
+  },
+
+  profilingAssignToUser: async (id, assignees) => {
+    try{
+      return await api.post(`${BASE_URL}/profiling/assign/${id}`, assignees , axiosConfig); 
+    }catch(error){
+      console.log("Error in assigning profiling.", [error]);
+      throw new Error(error.message);
+    }
+  },
 };
 
 export default ProfilingService;
