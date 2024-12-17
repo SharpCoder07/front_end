@@ -12,7 +12,7 @@ const UsersService = {
 
   create: async (data) => {
     try {
-      const user = await api.post(`${BASE_URL}user`, data, axiosConfig);
+      const user = await api.post(`${BASE_URL}/user`, data, axiosConfig);
       return user; 
     } catch (error) {
       if(error.response.status === 422){
@@ -26,7 +26,7 @@ const UsersService = {
 
   update: async (id, data) => {
     try {
-      return await api.put(`${BASE_URL}user/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}/user/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating user.", [error]);
       throw new Error(error.message);
@@ -35,7 +35,7 @@ const UsersService = {
 
   delete: async (id) => {
     try {
-      return await api.delete(`${BASE_URL}user/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/user/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting user.", [error]);
       throw new Error(error.message);
@@ -44,7 +44,7 @@ const UsersService = {
 
   get: async (id) => {
     try {
-      return await api.get(`${BASE_URL}user/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/user/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting user detail.", [error]);
       throw new Error(error.message);
@@ -53,7 +53,7 @@ const UsersService = {
 
   getAll: async () => {
     try {
-      return await api.get(`${BASE_URL}user`, axiosConfig);
+      return await api.get(`${BASE_URL}/user`, axiosConfig);
     } catch (error) {
       console.log("Error in getting users.", [error]);
       throw new Error(error.message);

@@ -29,7 +29,7 @@ export const AuthProvider = ({children}) => {
                         setAuth(true);
                     } else {
                         console.error("Failed to refresh token or token still invalid.");
-                        logout(); // Log out if refresh fails or token invalid
+                        logout();
                     }
                 }catch(error){
 
