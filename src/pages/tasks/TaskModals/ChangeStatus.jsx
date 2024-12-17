@@ -1,0 +1,40 @@
+import React from 'react';
+import { Modal, Button } from 'react-bootstrap';
+import { Controller } from 'react-hook-form';
+import Select from 'react-select';
+
+const ChangeStatusModal = ({ show, handleClose, handleSubmit, control, status, onSubmit, errors }) => {
+  return (
+    <Modal show={show} onHide={handleClose}>
+      <Modal.Header closeButton>
+        <Modal.Title>Change Task Status</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="col-12 col-md-12">
+            <div className="form-group pb-4">
+              <Controller
+                name="status"
+                control={control}
+                rules={{ required: "Status is required" }}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={status}
+                  />
+                )}
+              />
+              {errors.status && <div className="invalid-feedback">{errors.status.message}</div>}
+            </div>
+          </div>
+          <div className="modal-footer">
+            <Button variant="secondary" onClick={handleClose}>Close</Button>
+            <Button type="submit" variant="primary">Save</Button>
+          </div>
+        </form>
+      </Modal.Body>
+    </Modal>
+  );
+};
+
+export default ChangeStatusModal;

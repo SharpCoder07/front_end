@@ -5,6 +5,10 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import { FaRegEdit } from "react-icons/fa";
+import { ToastContainer, toast } from 'react-toastify';
+import { useForm } from 'react-hook-form';
+import CallLogs from '../../components/CallLogs';
+import CallLogService from '../../services/CallLogService';
 
 
 function ViewProfile() {
@@ -12,6 +16,10 @@ function ViewProfile() {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [selectedStatus, setSelectedStatus] = useState('');
+    const [statusData, setStatusData] = useState('');
+    const { register, handleSubmit, formState: { errors } } = useForm();
+    const [callLogData, setCallLogData] = useState({});
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -37,6 +45,105 @@ function ViewProfile() {
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
+
+    const onSubmit = async (data) => {
+
+        try {
+            const requestBody = {
+                data: {
+                    type: "profilings",
+                    type_id: parseInt(id),
+                    status: data.status,
+                    feedback_type: data.feedback_type || "negative",
+                    response: data.response,
+                    remarks: data.remarks,
+                    rescheduled_at: data.date,
+                }
+            };
+
+
+            const response = await CallLogService.createLog(requestBody);
+
+            if (response.status === 201) {
+                toast.success('Call log saved successfully!');
+            } else {
+                toast.error('Failed to save call log');
+            }
+        } catch (error) {
+            toast.error('Something went wrong while saving the data');
+        }
+    };
+
+    const handleStatusChange = (e) => {
+        const value = e.target.value;
+        setSelectedStatus(value);
+        setCallLogData(prevState => ({ ...prevState, status: value }));
+        if (value === 'connected' || value === 'disconnected') {
+            setStatusData(
+                <div>
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                        <div className="form-group">
+                            <label htmlFor="rescheduleDate" className="form-label">Reschedule Date & Time</label>
+                            <input
+                                type="date"
+                                className="form-control mb-2"
+                                id="rescheduleDate"
+                                {...register('date', { required: 'Date is required' })}
+                                onChange={(e) => setCallLogData({ ...callLogData, date: e.target.value })}
+                            />
+                            {errors.date && <p className="text-danger">{errors.date.message}</p>}
+                        </div>
+
+                        <div className="form-group mt-3">
+                            <textarea
+                                className="form-control"
+                                id="callRemark"
+                                rows="2"
+                                placeholder="Call Remark"
+                                {...register('remarks', { required: 'Remark is required' })}
+                                onChange={(e) => setCallLogData({ ...callLogData, remarks: e.target.value })}
+                            ></textarea>
+                            {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
+                        </div>
+
+                        {value === 'connected' && (
+                            <div className="form-group mt-3">
+                                <select
+                                    className="form-select"
+                                    {...register('feedback_type', { required: 'Feedback type is required' })}
+                                    onChange={(e) => setCallLogData({ ...callLogData, feedback_type: e.target.value })}
+                                >
+                                    <option value="">Select Feedback Type</option>
+                                    <option value="positive">Positive</option>
+                                    <option value="negative">Negative</option>
+                                </select>
+                                {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
+                            </div>
+                        )}
+
+                        <div className="form-group mt-3">
+                            <select
+                                className="form-select"
+                                {...register('response', { required: 'response type is required' })}
+                                onChange={(e) => setCallLogData({ ...callLogData, response: e.target.value })}
+                            >
+                                <option value="">Select Response Type</option>
+                                <option value="interested">Interested</option>
+                                <option value="not_interested">Not Interested</option>
+                            </select>
+                            {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
+                        </div>
+
+                        <div className="form-group mt-3">
+                            <button type="submit" className="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                </div>
+            );
+        } else {
+            setStatusData(null);
+        }
+    };
 
     return (
         <>
@@ -193,7 +300,7 @@ function ViewProfile() {
 
                 {/* Modals */}
                 {/* Call Logs Modal */}
-                <div className="modal fade" id="exampleModal"  aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-dialog-centered">
                         <div className="modal-content">
                             <div className="modal-header">
@@ -201,21 +308,28 @@ function ViewProfile() {
                                 <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div className="modal-body">
-                                <form>
-                                    <div className="mb-3">
-                                        <select className="form-select" aria-label="Default select example">
-                                            <option defaultValue={""}>-- Select Call Status --</option>
-                                            <option value="1">Connected</option>
-                                            <option value="2">Disconnected</option>
-                                            <option value="3">Not Reachable</option>
-                                            <option value="4">Invalid No</option>
-                                        </select>
-                                    </div>
-                                </form>
+
+                                <div className="mb-3">
+                                    <select
+                                        className="form-select"
+                                        {...register('status', { required: 'Status is required' })}
+                                        value={selectedStatus}
+                                        onChange={handleStatusChange}
+                                    >
+                                        <option value="">-- Select Call Status --</option>
+                                        <option value="connected">Connected</option>
+                                        <option value="disconnected">Disconnected</option>
+                                        <option value="not_reachable">Not Reachable</option>
+                                        <option value="invalid_no">Invalid No</option>
+                                    </select>
+                                    {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                                </div>
+                                <div className="mt-3">
+                                    {statusData}
+                                </div>
+
                             </div>
-                            <div className="modal-footer">
-                                <button type="button" className="btn btn-primary">Save</button>
-                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -242,9 +356,9 @@ function ViewProfile() {
                         </div>
                     </div>
                 </div>
-
-                
+                <ToastContainer />  
             </div>
+            <CallLogs taskType={"profilings"} />
         </>
     );
 }

@@ -5,7 +5,6 @@ const BASE_URL = process.env.REACT_APP_API_URL;
 // Utility function to check if the token is expired
 export const isTokenExpired = (token) => {
   if (!token) return true;
-  console.log("istoken expired check token", token)
   try {
     const { exp } = jwtDecode(token);
     return exp < (Date.now() / 1000) + 60;
@@ -18,24 +17,30 @@ export const isTokenExpired = (token) => {
 export const refreshToken = async() => {
     try{
         const response = await axios.post(`${BASE_URL}/auth/refresh-token`, {}, {withCredentials: true});
-        console.log("full response", response)
         const newToken = response?.data?.data?.token;
-        console.log("new token", newToken);
-
-        console.log("Before removing token:", localStorage.getItem('_token'));
-        
         localStorage.removeItem('_token');
-
-        console.log("After removing token:", localStorage.getItem('_token')); 
         if (!newToken) {
-            throw new Error("Token not found in API response");
+          throw new Error("Token not found in API response");
         }
         localStorage.setItem('_token', newToken);
-        console.log("New token set:", localStorage.getItem('_token'));
-
-
     }catch(error){
         console.error('Error in refreshing token', [error]);
         localStorage.removeItem("_token");
     }
+}
+
+export const getUser = async() => {
+  try{
+    const token = localStorage.getItem("_token");
+    if (token) {
+        const user = jwtDecode(token);
+        if (!user || !user.id) throw new Error("Invalid token payload");
+        return user
+    }else{
+      return null;
+    }
+  }catch(error){
+    console.error("Error in fetching user details", error)
+    return null;
+  }
 }

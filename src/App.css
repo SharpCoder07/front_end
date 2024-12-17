@@ -14,9 +14,10 @@ button.btn.btn-primary {
 label.form-label {
     font-weight: 600;
 }
-/* button.btn-close {
-    font-size: 1.5rem;
-} */
+.btn-delete, .btn-edit {
+    float:right;
+    width: auto;
+}   
 button.navbar-user-link, button.avatar.avatar-sm.avatar-online.dropdown-toggle{
     border: 1px solid black;
     border-radius: 30px;
@@ -51,4 +52,19 @@ button.btn.btn-primary {
 }
 .form-switch .form-check-input {
   width: 2.5rem !important;
+}
+
+/* task */
+
+.btnC:hover{
+
+    background: #fff !important;
+    color: #2C7BE5;
+}
+
+.btnC{
+    background: #fff !important;
+    color: #2C7BE5;
+    border: none;
+
 }

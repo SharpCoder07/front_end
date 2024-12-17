@@ -51,7 +51,43 @@ const TasksService = {
       console.log("Error in getting tasks.", [error]);
       throw new Error(error.message);
     }
-  }
+  },
+
+  taskAssignToUser: async (id, assignees) => {
+    try{
+      return await api.post(`${BASE_URL}/assign/${id}`, assignees , axiosConfig); 
+    }catch(error){
+      console.log("Error in assigning tasks.", [error]);
+      throw new Error(error.message);
+    }
+  },
+
+  getTaskCount: async () => {
+    try{
+      return await api.get(`${BASE_URL}/task-count`, axiosConfig); 
+    }catch(error){
+      console.log("Error in getting task count.", [error]);
+      throw new Error(error.message);
+    }
+  },
+
+  changeTaskStatus: async (id, data) => {
+    try{
+      return await api.post(`${BASE_URL}/change-status/${id}`, data, axiosConfig);
+    }catch(error){
+      console.log("Error in changing task status.", [error]);
+      throw new Error(error.message);
+    }
+  },
+
+  changeTaskPriority: async (id, data) => {
+    try{
+      return await api.post(`${BASE_URL}/change-priority/${id}`, data, axiosConfig);
+    }catch(error){
+      console.log("Error in changing task priority.", [error]);
+      throw new Error(error.message);
+    }
+  },
 };
 
 export default TasksService;
