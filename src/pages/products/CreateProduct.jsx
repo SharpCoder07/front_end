@@ -8,25 +8,37 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
+import Select from "react-select";
 
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, formState: { errors }, reset, } = useForm();
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const [selectedType, setSelectedType] = useState(null);
+    const [selectedStatus, setSelectedStatus] = useState(null);
+
+    const productTypeOptions = [
+        { value: 'product', label: 'Product' },
+        { value: 'service', label: 'Service' }
+    ]
+
+    const statusOptions = [
+        { value: 'active', label: 'Active' },
+        { value: 'inactive', label: 'Inactive' }
+    ]
     const categoryOptions = async () => {
         try {
             const categoryList = await CategoryService.listAll();
-            console.log("categoryList", categoryList.data.data)
-            if(categoryList && Array.isArray(categoryList.data.data)){
+            if (categoryList && Array.isArray(categoryList.data.data)) {
                 return categoryList.data.data.map(category => ({
-                  value: category.id,
-                  label:category.name
+                    value: category.id,
+                    label: category.name
                 }));
-              }else{
+            } else {
                 console.error('Expected an array in categoryList.data.data, but got:', categoryList.data);
                 return [];
-              }
+            }
         } catch (error) {
             console.error("Error fetching categories:", error);
             return [];
@@ -104,6 +116,55 @@ const CreateProduct = () => {
                                     </div>
                                     <div className="col-12 col-md-6 mb-4">
                                         <div className="form-group">
+                                            <label className="form-label">Type</label>
+                                            <Controller
+                                                name="type"
+                                                control={control}
+                                                rules={{ required: "Product type is required" }}
+                                                render={({ field }) => (
+                                                    <Select
+                                                        {...field}
+                                                        options={productTypeOptions}
+                                                        onChange={(selectedOption) => {
+                                                            setSelectedType(selectedOption);
+                                                            field.onChange(selectedOption ? selectedOption.value : null);
+                                                        }}
+                                                        value={selectedType}
+                                                        placeholder="Select a product type"
+                                                    />
+                                                )}
+                                            />
+                                            {errors.type && <div className="text-danger">{errors.type.message}</div>}
+                                        </div>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <div className="form-group">
+                                            <label className="form-label">SKU</label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                {...register("sku", { required: true })}
+                                            />
+                                            {errors.sku && (
+                                                <span className="text-danger">SKU is required</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <div className="form-group">
+                                            <label className="form-label">Identification Code</label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                {...register("identification_code", { required: true })}
+                                            />
+                                            {errors.identification_code && (
+                                                <span className="text-danger">ID Code is required</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <div className="form-group">
                                             <label className="form-label">Quantity</label>
                                             <input
                                                 type="number"
@@ -117,28 +178,84 @@ const CreateProduct = () => {
                                     </div>
                                     <div className="col-12 col-md-6 mb-4">
                                         <div className="form-group">
-                                            <label className="form-label">Price</label>
+                                            <label className="form-label">Display Price</label>
                                             <input
-                                                type="number"
+                                                type="text"
                                                 className="form-control"
-                                                {...register("price", { required: true })}
+                                                {...register("display_price", { required: true })}
                                             />
-                                            {errors.price && (
-                                                <span className="text-danger">Price is required</span>
+                                            {errors.display_price && (
+                                                <span className="text-danger">Display Price is required</span>
                                             )}
                                         </div>
                                     </div>
                                     <div className="col-12 col-md-6 mb-4">
                                         <div className="form-group">
-                                            <label className="form-label">Description</label>
+                                            <label className="form-label">Selling Price</label>
                                             <input
                                                 type="text"
                                                 className="form-control"
-                                                {...register("description", { required: true })}
+                                                {...register("selling_price", { required: true })}
                                             />
-                                            {errors.description && (
-                                                <span className="text-danger">Description is required</span>
+                                            {errors.selling_price && (
+                                                <span className="text-danger">Selling Price is required</span>
                                             )}
+                                        </div>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <div className="form-group">
+                                            <label className="form-label">Weight</label>
+                                            <input
+                                                type="number"
+                                                className="form-control"
+                                                {...register("weight", { required: true })}
+                                            />
+                                            {errors.weight && (
+                                                <span className="text-danger">Weight is required</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <div className="form-group">
+                                            <label className="form-label">Status</label>
+                                            <Controller
+                                                name="status"
+                                                control={control}
+                                                rules={{ required: "Status is required" }}
+                                                render={({ field }) => (
+                                                    <Select
+                                                        {...field}
+                                                        options={statusOptions}
+                                                        onChange={(selectedOption) => {
+                                                            setSelectedType(selectedOption);
+                                                            field.onChange(selectedOption ? selectedOption.value : null);
+                                                        }}
+                                                        value={selectedStatus}
+                                                        placeholder="Select status"
+                                                    />
+                                                )}
+                                            />
+                                            {errors.status && <div className="text-danger">{errors.status.message}</div>}
+                                        </div>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <div className="form-group">
+                                            <label className="form-label">Description</label>
+                                            <textarea
+                                                className="form-control"
+                                                name="description"
+                                                rows={3}
+                                                cols={6}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <div className="form-group">
+                                            <label className="form-label">Image</label>
+                                            <input
+                                                type="file"
+                                                className="form-control"
+                                            />
                                         </div>
                                     </div>
                                 </div>
