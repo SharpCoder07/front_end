@@ -28,6 +28,7 @@ const Profiling = () => {
     try {
       setLoading(true);
       const response = await ProfilingService.getAllProfiling();
+      console.log(response.data.data.data)
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.data);
       } else {
@@ -39,6 +40,8 @@ const Profiling = () => {
       setLoading(false);
     }
   };
+
+ 
 
   useEffect(() => {
     fetchData();
@@ -310,14 +313,23 @@ const Profiling = () => {
                                 </div>
                               </th>
                               <th scope="col" />
+                              <th scope="col">Product Name</th>
                               <th scope="col">Name</th>
                               <th scope="col">Email</th>
                               <th scope="col">Phone No</th>
                               <th scope="col">Mobile No</th>
-                              <th scope="col">Department</th>
                               <th scope="col">Company</th>
+                              <th scope="col">Department</th>
                               <th scope="col">Designation</th>
                               <th scope="col">Source</th>
+                              <th scope="col">Zipcode</th>
+                              <th scope="col">Status</th>
+                              <th scope="col">Address</th>
+                              <th scope="col">City</th>
+                              <th scope="col">State</th>
+                              <th scope="col">Country</th>
+                              <th scope="col">Assigned To</th>
+
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -360,22 +372,25 @@ const Profiling = () => {
                                   </div>
                                 </td>
                                 <td>
+                                <span className="tables-product">{row.product_name || 'no product'}</span>
+                                </td>
+                                <td>
                                   <NavLink to={`/profiling/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-email">{row.email}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-phone">{row.phone_no}</span>
+                                  <span className="tables-phone">{row.phone}</span>
                                 </td>
                                 <td>
                                   <span className="tables-mobile">{row.mobile_no}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-department">{row.department}</span>
+                                  <span className="tables-company">{row.company}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-company">{row.company}</span>
+                                  <span className="tables-department">{row.department}</span>
                                 </td>
                                 <td>
                                   <span className="tables-designation">{row.designation}</span>
@@ -383,6 +398,30 @@ const Profiling = () => {
                                 <td>
                                   <span className="tables-source">{row.source}</span>
                                 </td>
+                                <td>
+                                  <span className="tables-source">{row.zipcode}</span>
+                                </td> 
+                                <td>
+                                  <span className="tables-source">{row.status}</span>
+                                </td> 
+                                <td>
+                                  <span className="tables-source">{row.address}</span>
+                                </td> 
+                                <td>
+                                  <span className="tables-source">{row.city}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.state}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-source">{row.country}</span>
+                                </td>   
+                                <td>
+                                   {row.assignedTo ? (
+                                   <span className="tables-description">{row.assignedTo.name}</span>
+                                    ) : (
+                                   <span className="tables-description">No assignees</span> )}
+                                </td>  
                               </tr>
                             ))}
                           </tbody>

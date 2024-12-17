@@ -20,9 +20,8 @@ function ViewTask() {
   const { formState: { errors }, control, handleSubmit } = useForm();
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
-
-
   const [AssigneeList, setAssigneeList] = useState([]);
+  
   const status = [
     { value: 'not_started', label: 'Not Started' },
     { value: 'in_progress', label: 'In Progress' },

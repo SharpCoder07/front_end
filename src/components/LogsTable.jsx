@@ -4,7 +4,7 @@ import AppSidebar from './AppSidebar';
 import CallLogService from '../services/CallLogService';
 import { useParams } from 'react-router-dom';
 
-const CallLogs = ({taskType}) => {
+const LogsTable = ({taskType}) => {
   const [rows, setRows] = useState([]); 
   const [loading, setLoading] = useState(true);
   const{id} = useParams();
@@ -94,8 +94,9 @@ const CallLogs = ({taskType}) => {
           </div>
         </div>
       </div>
+      
     </>
   );
 };
 
-export default CallLogs;
+export default LogsTable;

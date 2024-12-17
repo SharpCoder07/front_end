@@ -7,7 +7,7 @@ import LeadsService from '../../services/LeadsService';
 import { FaRegEdit } from "react-icons/fa";
 import { ToastContainer, toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
-import CallLogs from '../../components/CallLogs';
+import LogsTable from '../../components/LogsTable';
 import CallLogService from '../../services/CallLogService';
 
 
@@ -355,7 +355,7 @@ function ViewLead() {
                 </div>
                 <ToastContainer /> 
             </div>
-            <CallLogs taskType={"leads"} />
+            <LogsTable taskType={"leads"} />
         </>
     );
 }
