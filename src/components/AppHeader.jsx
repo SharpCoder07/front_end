@@ -30,7 +30,7 @@ export default function AppHeader() {
                 <form className="form-inline me-4 d-none d-md-flex">
                     <div className="input-group input-group-flush input-group-merge input-group-reverse" data-list='{"valueNames": ["name"]}'>
                         {/* <--Input --> */}
-                        <input type="search" className="form-control dropdown-toggle list-search" data-bs-toggle="dropdown" placeholder="Search" aria-label="Search" />
+                        {/* <input type="search" className="form-control dropdown-toggle list-search" data-bs-toggle="dropdown" placeholder="Search" aria-label="Search" /> */}
                         {/* <--Prepend --> */}
                         <div className="input-group-text">
                             <i className="fe fe-search"></i>

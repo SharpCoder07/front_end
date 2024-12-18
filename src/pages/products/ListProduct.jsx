@@ -5,8 +5,8 @@ import ProductService from "../../services/ProductService"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { BsFillTrashFill, BsPencil } from "react-icons/bs";
-import  EditProductModal  from "./EditProductModal"
-import { ToastContainer } from "react-toastify"
+import EditProductModal from "./EditProductModal"
+import { ToastContainer, toast } from "react-toastify"
 
 const ListProduct = () => {
     const [rows, setRows] = useState([]);
@@ -36,6 +36,25 @@ const ListProduct = () => {
         setShowEditModal(true);
         setSelectedProduct(products)
     }
+    const handleDeleteClick = async (product) => {
+        const isConfirmed = window.confirm("Are you sure you want to delete this product?");
+        if (!isConfirmed) return;
+        try {
+            const response = await ProductService.delete(product.id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            } else {
+                console.error("Error in deleting product", response);
+                toast.error(response?.message);
+            }
+
+        } catch (error) {
+            console.error("Error in deleting product", error)
+            toast.error(error.message);
+            setError(error);
+        }
+    }
 
     const handleClose = () => {
         setShowEditModal(false);
@@ -61,11 +80,11 @@ const ListProduct = () => {
                         <div className="col-12 ">
                             <PageHeader title="Product" button_label="Add New" link_to="create" className="btn btn-primary" />
                             {alert && (
-                            <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                <strong> {error}!</strong>
-                                <button type="button" onClick={() =>setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        )}
+                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <strong> {error}!</strong>
+                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            )}
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
@@ -90,9 +109,9 @@ const ListProduct = () => {
                                             </div>
                                         </div>
                                         <div className="table-responsive">
-                                        {loading && (
-                                            <div className="text-center">Loading...</div>
-                                        )}
+                                            {loading && (
+                                                <div className="text-center">Loading...</div>
+                                            )}
                                             <table className="table table-sm table-nowrap">
                                                 <thead>
                                                     <tr>
@@ -115,7 +134,7 @@ const ListProduct = () => {
                                                                 <td>{row.type}</td>
                                                                 <td>{row.identification_code}</td>
                                                                 <td>{row.sku}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil/></Link> | <Link to=''><BsFillTrashFill/></Link></td>
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>
                                                         ))
                                                     ) : (
@@ -133,7 +152,7 @@ const ListProduct = () => {
                     </div>
                 </div>
             </div>
-            <EditProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose}  handleSave={handleSave} />
+            <EditProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
             <ToastContainer />
         </>
     )

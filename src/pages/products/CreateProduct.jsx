@@ -69,8 +69,8 @@ const CreateProduct = () => {
                         {/* <div className="col-12"> */}
                         <PageHeader
                             title='Create Products'
-                            button_label4=""
-                            link_to1=""
+                            button_label1="Back"
+                            link_to1="/products"
                             button_disabled=""
                         />
                         <div className="card p-4">
@@ -249,10 +249,7 @@ const CreateProduct = () => {
                                     <div className="col-12 col-md-6 mb-4">
                                         <div className="form-group">
                                             <label className="form-label">Image</label>
-                                            <input
-                                                type="file"
-                                                className="form-control"
-                                            />
+
                                         </div>
                                     </div>
                                     <div className="row">
