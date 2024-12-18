@@ -10,6 +10,7 @@ import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
 import Select from "react-select";
 import { useDropzone } from 'react-dropzone';
+import { useNavigate } from "react-router-dom";
 
 
 
@@ -20,6 +21,8 @@ const CreateProduct = () => {
     const [selectedType, setSelectedType] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState(null);
     const [files, setFiles] = useState([]);
+    const navigate = useNavigate();
+
 
 
     const productTypeOptions = [
@@ -50,22 +53,9 @@ const CreateProduct = () => {
     }
 
     const onSubmit = async (data) => {
-        console.log('data', data);
         setLoading(true);
         try {
-            const formData = new FormData();
-            formData.append("name", data.name);
-            formData.append("quantity", data.quantity);
-            formData.append("sku", data.sku);
-            formData.append("identification_code", data.identification_code);
-            formData.append("weight", data.weight);
-            formData.append("description", data.description);
-            formData.append("display_price", data.display_price);
-            formData.append("selling_price", data.selling_price);
-            formData.append("status", data.status);
-            formData.append("type", data.type);
-            formData.append("category_id", data.category_id?.value);
-            files.forEach(file => formData.append('images', file));
+            // files.forEach(file => data.append('images', file));
             const response = await ProductService.create({ data: data });
             toast.success(response?.data?.message);
             reset();
@@ -100,7 +90,7 @@ const CreateProduct = () => {
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
-                    <PageHeader title='Create Product' button_label4="" link_to1="" button_disabled="" />
+                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" button_disabled="" />
                     <div className="row mt-5">
                         <div className="col-12 col-xl-8">
                             <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
@@ -203,7 +193,7 @@ const CreateProduct = () => {
                                             </div>
                                         </div>
                                         <button type="submit" className="btn btn-primary" disabled={loading}>
-                                            {loading ? 'Creating...' : 'Create Product'}
+                                            {loading ? 'Saving...' : 'Save'}
                                         </button>
                                         {loading && (
                                             <div className="mt-3">
@@ -212,6 +202,7 @@ const CreateProduct = () => {
                                                 </div>
                                             </div>
                                         )}
+                                        <button type="button" className="btn btn-link" onClick={() => navigate(-1)}> Cancel </button>
                                     </div>
                                 </div>
                             </form>
@@ -265,19 +256,6 @@ const CreateProduct = () => {
                                         <div className="col-12 col-md-12 mb-3">
                                             <div className="form-group">
                                                 <label htmlFor="status">Status</label>
-                                                {/* <Controller
-                                                    name="status"
-                                                    control={control}
-                                                    value={selectedStatus}
-                                                    render={({ field }) => (
-                                                        <Select
-                                                            {...field}
-                                                            options={statusOptions}
-                                                        />
-                                                    )}
-                                                    placeholder="Select status"
-                                                    rules={{ required: "Status is required" }}
-                                                /> */}
                                                 <Controller
                                                     name="status"
                                                     control={control}
