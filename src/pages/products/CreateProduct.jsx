@@ -47,9 +47,8 @@ const CreateProduct = () => {
     const onSubmit = async (data) => {
         setLoading(true);
         try {
-            const response = await ProductService.create(data);
-            console.log("Product created:", response);
-            toast.success("Product created successfully!");
+            const response = await ProductService.create({data});
+            toast.success(response?.data?.message);
             reset();
         } catch (error) {
             console.error("Error creating product:", error);
@@ -169,6 +168,8 @@ const CreateProduct = () => {
                                             <input
                                                 type="number"
                                                 className="form-control"
+                                                name="quantity"
+                                                min={0}
                                                 {...register("quantity", { required: true })}
                                             />
                                             {errors.quantity && (
@@ -207,12 +208,10 @@ const CreateProduct = () => {
                                             <label className="form-label">Weight</label>
                                             <input
                                                 type="number"
+                                                name="weight"
+                                                min={0}
                                                 className="form-control"
-                                                {...register("weight", { required: true })}
                                             />
-                                            {errors.weight && (
-                                                <span className="text-danger">Weight is required</span>
-                                            )}
                                         </div>
                                     </div>
                                     <div className="col-12 col-md-6 mb-4">
@@ -221,13 +220,12 @@ const CreateProduct = () => {
                                             <Controller
                                                 name="status"
                                                 control={control}
-                                                rules={{ required: "Status is required" }}
                                                 render={({ field }) => (
                                                     <Select
                                                         {...field}
                                                         options={statusOptions}
                                                         onChange={(selectedOption) => {
-                                                            setSelectedType(selectedOption);
+                                                            setSelectedStatus(selectedOption);
                                                             field.onChange(selectedOption ? selectedOption.value : null);
                                                         }}
                                                         value={selectedStatus}
@@ -235,17 +233,16 @@ const CreateProduct = () => {
                                                     />
                                                 )}
                                             />
-                                            {errors.status && <div className="text-danger">{errors.status.message}</div>}
                                         </div>
                                     </div>
+                                   
                                     <div className="col-12 col-md-6 mb-4">
                                         <div className="form-group">
-                                            <label className="form-label">Description</label>
-                                            <textarea
+                                            <label className="form-label">Image</label>
+                                            <input
+                                                type="file"
+                                                name="image"
                                                 className="form-control"
-                                                name="description"
-                                                rows={3}
-                                                cols={6}
                                             />
                                         </div>
                                     </div>
@@ -257,6 +254,19 @@ const CreateProduct = () => {
                                                 className="form-control"
                                             />
                                         </div>
+                                    </div>
+                                    <div className="row">
+                                    <div className="col-12 col-md-12 mb-4">
+                                        <div className="form-group">
+                                            <label className="form-label">Description</label>
+                                            <textarea
+                                                className="form-control"
+                                                name="description"
+                                                rows={3}
+                                                cols={6}
+                                            />
+                                        </div>
+                                    </div>
                                     </div>
                                 </div>
                                 <div className="row">
