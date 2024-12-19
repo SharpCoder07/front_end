@@ -1,15 +1,14 @@
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, Controller } from "react-hook-form";
+import CategoryService from "../../services/CategoryService";
+import AsyncSelect from 'react-select/async';
+
 
 const EditProductModal = ({ data, show, handleSave, handleClose }) => {
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors }, control } = useForm();
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
-  // Pre-populate form values when `data` changes
+
   useEffect(() => {
     if (data) {
       setValue("name", data.name);
@@ -23,20 +22,44 @@ const EditProductModal = ({ data, show, handleSave, handleClose }) => {
       setValue("image", data.image);
       setValue("weight", data.weight);
       setValue("description", data.description);
+
+      if (data.category) {
+        setSelectedCategory({
+          value: data.category.id,
+          label: data.category.name,
+        });
+      }
     }
   }, [data, setValue]);
 
-  // Form submission handler
   const onSubmit = (formData) => {
     handleSave(formData); // Save updated data
-    handleClose(); // Close modal
+    handleClose();
   };
+
+  const categoryOptions = async () => {
+    try {
+      const categoryList = await CategoryService.listAll();
+      if (categoryList && Array.isArray(categoryList.data.data)) {
+        return categoryList.data.data.map(category => ({
+          value: category.id,
+          label: category.name
+        }));
+      } else {
+        console.error('Expected an array in categoryList.data.data, but got:', categoryList.data);
+        return [];
+      }
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      return [];
+    }
+  }
 
   return (
     <>
       {show && (
         <div
-          className={`modal fade show`}
+          className={`modal ${show ? "show" : "fadeIn"} d-block`}
           style={{ display: "block" }}
           aria-modal="true"
           role="dialog"
@@ -73,11 +96,25 @@ const EditProductModal = ({ data, show, handleSave, handleClose }) => {
                   {/* Category Field */}
                   <div className="col-md-6">
                     <label className="form-label">Category</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      {...register("category")}
+                    <Controller
+                      name="category_id"
+                      control={control}
+                      rules={{ required: "Category is required" }}
+                      render={({ field }) => (
+                        <AsyncSelect
+                          {...field}
+                          cacheOptions
+                          defaultOptions
+                          loadOptions={categoryOptions}
+                          onChange={(selectedOption) => {
+                            setSelectedCategory(selectedOption);
+                            field.onChange(selectedOption ? selectedOption.value : null);
+                          }}
+                          value={selectedCategory}
+                          placeholder="Select a category" />
+                      )}
                     />
+                    {errors.category_id && <span className="text-danger">Category is required</span>}
                   </div>
 
                   {/* Quantity */}
@@ -170,7 +207,7 @@ const EditProductModal = ({ data, show, handleSave, handleClose }) => {
                       Close
                     </button>
                     <button type="submit" className="btn btn-primary">
-                      Save Changes
+                      Update
                     </button>
                   </div>
                 </form>

@@ -20,7 +20,7 @@ class AzureService {
       const blockBlobClient = containerClient.getBlockBlobClient(blobName);
 
       await blockBlobClient.uploadBrowserData(file);
-      return `${this.containerUrl}/${blobName}`;
+      return `${this.containerUrl}/${blobName}` || null;
     } catch (error) {
       console.error("Error uploading file to Azure:", error);
       throw error;

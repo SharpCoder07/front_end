@@ -14,7 +14,7 @@ const ProductService = {
       return await api.post(`${BASE_URL}/products`, data, axiosConfig);
     } catch (error) {
       console.log("Error in creating product.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 

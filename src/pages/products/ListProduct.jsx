@@ -7,6 +7,8 @@ import { Link } from "react-router-dom"
 import { BsFillTrashFill, BsPencil } from "react-icons/bs";
 import EditProductModal from "./EditProductModal"
 import { ToastContainer, toast } from "react-toastify"
+// import ConfirmDelete from "../../../modals/ConfirmDelete";
+
 
 const ListProduct = () => {
     const [rows, setRows] = useState([]);
@@ -15,6 +17,10 @@ const ListProduct = () => {
     const [selectedProduct, setSelectedProduct] = useState({});
     const [showEditModal, setShowEditModal] = useState(false);
     const [alert, setAlert] = useState(false);
+    // const [moduleType, setModuleType] = useState(false);
+    // const [productId, setProductId] = useState(null);
+    // const [showConfirmModal, setShowConfirmModal] = useState(false);
+
 
     const fetchProducts = async () => {
         try {
@@ -36,6 +42,9 @@ const ListProduct = () => {
         setShowEditModal(true);
         setSelectedProduct(products)
     }
+    // const handleCancel = () => {
+    //     setShowConfirmModal(false);
+    // }
     const handleDeleteClick = async (product) => {
         const isConfirmed = window.confirm("Are you sure you want to delete this product?");
         if (!isConfirmed) return;
@@ -153,6 +162,10 @@ const ListProduct = () => {
                 </div>
             </div>
             <EditProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
+            {/* { showConfirmModal &&(
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={onDelete} id={productId} type={moduleType}/>
+                    )
+                } */}
             <ToastContainer />
         </>
     )

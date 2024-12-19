@@ -9,8 +9,8 @@ import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
 import Select from "react-select";
-import { useDropzone } from 'react-dropzone';
 import { useNavigate } from "react-router-dom";
+import UploadFile from "../../components/UploadFile";
 
 
 
@@ -20,10 +20,8 @@ const CreateProduct = () => {
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [selectedType, setSelectedType] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState(null);
-    const [files, setFiles] = useState([]);
+    const [uploadedUrls, setUploadedUrls] = useState([]);
     const navigate = useNavigate();
-
-
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -51,37 +49,23 @@ const CreateProduct = () => {
             return [];
         }
     }
+    const handleFileUpload = (urls) => {
+        setUploadedUrls(urls);
+      };
 
     const onSubmit = async (data) => {
         setLoading(true);
         try {
-            // files.forEach(file => data.append('images', file));
+            data.image = uploadedUrls ?? '';
             const response = await ProductService.create({ data: data });
             toast.success(response?.data?.message);
             reset();
         } catch (error) {
             console.error("Error creating product:", error);
-            toast.error(error.response?.data?.message || "An error occurred!");
+            toast.error(error?.message || "An error occurred!");
         } finally {
             setLoading(false);
         }
-    };
-
-    const onDrop = (acceptedFiles) => {
-        const newFiles = Array.from(acceptedFiles);
-        setFiles((prevFiles) => [...prevFiles, ...newFiles]);
-    };
-    const { getRootProps, getInputProps } = useDropzone({
-        onDrop,
-        multiple: true,
-        accept: {
-            'image/jpeg': [],
-            'image/png': [],
-            'image/jpg': [],
-        },
-    });
-    const handleRemoveFile = (index) => {
-        setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
     };
 
     return (
@@ -128,8 +112,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="weight">Weight</label>
-                                                    <input type="text" {...register("weight", { required: true })} className="form-control" placeholder="Enter product weight" />
-                                                    {errors.weight && <span className="text-danger">Weight is required</span>}
+                                                    <input type="text" {...register("weight")} className="form-control" placeholder="Enter product weight" />
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
@@ -152,43 +135,7 @@ const CreateProduct = () => {
                                             </small>
                                             <div className="card">
                                                 <div className="card-body">
-                                                    <div {...getRootProps()} className="dropzone dropzone-multiple dz-clickable" data-dropzone="{&quot;url&quot;: &quot;https://&quot;}">
-                                                        <ul className="dz-preview dz-preview-multiple list-group list-group-lg list-group-flush"></ul>
-                                                        <div className="dz-default dz-message">
-                                                            <input {...getInputProps()} />
-                                                            <button className="dz-button" type="button">
-                                                                Drop files here to upload
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div className="file-preview">
-                                                        {files.length > 0 ? (
-                                                            files.map((file, index) => (
-                                                                <div key={index} className="file-item" style={{ display: "flex", alignItems: "center", marginBottom: "10px" }}>
-                                                                    <img
-                                                                        src={URL.createObjectURL(file)}
-                                                                        alt={file.name}
-                                                                        style={{ width: "90px", height: "90px", objectFit: "cover", marginRight: "10px" }}
-                                                                    />
-                                                                    <button
-                                                                        type="button"
-                                                                        style={{
-                                                                            background: "none",
-                                                                            border: "none",
-                                                                            color: "red",
-                                                                            cursor: "pointer",
-                                                                        }}
-                                                                        onClick={() => handleRemoveFile(index)}
-                                                                    >
-                                                                        Remove
-                                                                    </button>
-                                                                </div>
-                                                            ))
-                                                        ) : (
-                                                            <p></p>
-                                                        )}
-                                                    </div>
-
+                                                    <UploadFile folderName="products" onFileUpload={handleFileUpload}/>
                                                 </div>
                                             </div>
                                         </div>
@@ -334,7 +281,7 @@ const CreateProduct = () => {
                 </div>
             </div>
             <ToastContainer />
-        </>
+            </>
     );
 };
 
