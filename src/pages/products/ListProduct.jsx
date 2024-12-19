@@ -70,8 +70,11 @@ const ListProduct = () => {
     }
     const handleSave = async (data) => {
         try {
-            await ProductService.update(selectedProduct.id, { data });
-            fetchProducts();
+           const response = await ProductService.update(selectedProduct.id, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            }
             setShowEditModal(false);
         } catch (error) {
             console.error("Error in updating product", error)

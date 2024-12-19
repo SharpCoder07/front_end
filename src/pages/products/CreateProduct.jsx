@@ -12,8 +12,6 @@ import Select from "react-select";
 import { useNavigate } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
 
-
-
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, formState: { errors }, reset, } = useForm();
@@ -149,7 +147,7 @@ const CreateProduct = () => {
                                                 </div>
                                             </div>
                                         )}
-                                        <button type="button" className="btn btn-link" onClick={() => navigate(-1)}> Cancel </button>
+                                        <button type="button" className="btn btn-danger ms-2" onClick={() => navigate(-1)}> Cancel </button>
                                     </div>
                                 </div>
                             </form>

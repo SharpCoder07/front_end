@@ -55,7 +55,7 @@ export const navigation =[
         },
         {
           "label": "Categories",
-          "link": "/category",
+          "link": "/categories",
           "icon": "MdCategory"
         },
       ]
