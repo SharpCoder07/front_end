@@ -36,6 +36,7 @@ import ListProduct from './pages/products/ListProduct';
 import CreateProduct from './pages/products/CreateProduct';
 import ListCategory from './pages/categories/ListCategory';
 import CreateCategory from './pages/categories/CreateCategory';
+import EditCategory from './pages/categories/EditCategory';
 
 function App() {
 
@@ -89,6 +90,7 @@ function App() {
            {/* Categories Routes */}
            <Route path='categories' element={<ListCategory />}/>
           <Route path='categories/create' element={<CreateCategory />}/>
+          <Route path='categories/:id/edit' element={<EditCategory />}/>
 
         </Route>
         <Route path="*" element={<NoMatch />} />

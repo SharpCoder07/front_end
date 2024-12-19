@@ -6,12 +6,17 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import CategoryService from "../../services/CategoryService";
 import { toast, ToastContainer } from "react-toastify";
+import ConfirmDelete from "../../modals/ConfirmDelete";
+
 
 const ListCategory = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
     const [alert, setAlert] = useState(false);
     const [error, setError] = useState('');
+    const [categoryId, setCategoryId] = useState(null);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [moduleType, setModuleType] = useState(null);
 
     useEffect(() => {
         fetchCategories();
@@ -30,11 +35,13 @@ const ListCategory = () => {
     };
 
     const handleDelete = async (id) => {
+       if (!id) return;
         try {
-            const response = await CategoryService.deleteCategory(id);
+            const response = await CategoryService.delete(id);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 fetchCategories();
+                setShowConfirmModal(false);
             } else {
                 console.error("Error in deleting category", response);
                 toast.error(response?.data?.message);
@@ -45,12 +52,10 @@ const ListCategory = () => {
             console.log("Error in deleting category", error);
         }
     };
-   const handleEditClick = (row) => {
-        window.location.href = `/categories/${row.id}/edit`;
-    }
     const handleDeleteClick = (row) => {
-        handleDelete(row.id);
-        toast.success("Category deleted successfully");
+        setModuleType('category');
+        setCategoryId(row.id);
+        setShowConfirmModal(true);
     };
 
     useEffect(() => {
@@ -59,6 +64,9 @@ const ListCategory = () => {
         }, 3000);
         return () => clearTimeout(timer);
     })
+    const handleCancel = () => {
+        setShowConfirmModal(false);
+    }
     return (
         <>
             <AppSidebar />
@@ -117,7 +125,7 @@ const ListCategory = () => {
                                                                 <th scope="row">{index + 1}</th>
                                                                 <td>{row.name}</td>
                                                                 <td>{row.description}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
+                                                                <td><Link to={`/categories/${row.id}/edit`}><BsPencil /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>
                                                         ))
                                                     ) : (
@@ -135,6 +143,10 @@ const ListCategory = () => {
                     </div>
                 </div>
             </div>
+            { showConfirmModal &&( 
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={categoryId} type={moduleType}/>
+                    )
+                }
             <ToastContainer />
         </>
     );

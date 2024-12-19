@@ -1,0 +1,136 @@
+import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import AppHeader from "../../components/AppHeader";
+import AppSidebar from "../../components/AppSidebar";
+import PageHeader from "../../components/PageHeader";
+import CategoryService from "../../services/CategoryService";
+import { toast, ToastContainer } from "react-toastify";
+import { useNavigate, useParams } from "react-router-dom";
+
+const EditCategory = () => {
+    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const { id } = useParams();
+
+    useEffect(() => {
+        const fetchCategory = async () => {
+            try {
+                const response = await CategoryService.get(id);
+                if (response.status === 200) {
+                    reset(response?.data?.data);
+                } else {
+                    console.error("Error in fetching category", response);
+                    toast.error(response?.data?.message);
+                }
+            } catch (error) {
+                console.error("Error in fetching category", error);
+                toast.error(error?.message || "An error occurred");
+            }
+        };
+        fetchCategory();
+    }, [id, reset]);
+
+    const onSubmit = async (data) => {
+        setLoading(true);
+
+        try {
+            const response = await CategoryService.update(id, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+            } else {
+                console.error("Error in updating category", response);
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            console.error("Error in updating category", error);
+            toast.error(error?.message || "An error occurred");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <>
+            <AppSidebar />
+            <div className="main-content">
+                <AppHeader
+                    title="Update Category"
+                    button_label="Update Category"
+                    link_to="update"
+                />
+                <div className="container-fluid">
+                    <div className="row justify-content-center">
+                        <div className="col-12">
+                            <PageHeader
+                                title="Update Category"
+                                button_label1="Back"
+                                link_to1="/categories"
+                                button_disabled=""
+                            />
+                            <div className="row mt-5">
+                                <div className="col-12 col-xl-12">
+                                    <div className="card">
+                                        <div className="card-body">
+                                            <form onSubmit={handleSubmit(onSubmit)}>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Name</label>
+                                                    <input
+                                                        type="text"
+                                                        className={`form-control ${errors.name ? "is-invalid" : ""
+                                                            }`}
+                                                        {...register("name", {
+                                                            required: "Category name is required",
+                                                            maxLength: {
+                                                                value: 50,
+                                                                message: "Category name cannot exceed 50 characters",
+                                                            },
+                                                        })}
+                                                        placeholder="Enter category name"
+                                                    />
+                                                    {errors.name && (
+                                                        <p className="text-danger">{errors.name.message}</p>
+                                                    )}
+                                                </div>
+
+                                                <div className="mb-3">
+                                                    <label className="form-label">Description</label>
+                                                    <textarea
+                                                        className="form-control"
+                                                        {...register("description")}
+                                                        rows="3"
+                                                        placeholder="Enter description"
+                                                    ></textarea>
+                                                </div>
+                                                <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                    {loading ? 'Updating...' : 'Update'}
+                                                </button>
+                                                {loading && (
+                                                    <div className="mt-3">
+                                                        <div className="spinner-border text-primary" role="status">
+                                                            <span className="sr-only">Loading...</span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-danger ms-2"
+                                                    onClick={() => navigate(-1)}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <ToastContainer />
+        </>
+    );
+};
+
+export default EditCategory;
