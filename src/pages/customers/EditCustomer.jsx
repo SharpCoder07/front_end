@@ -80,7 +80,7 @@ const EditCustomer = () => {
                         <label className="mb-1">VAT Number</label>
                         <input
                           type="text"
-                          {...register('vatNumber')}
+                          {...register('gst_no')}
                           className="form-control"
                         />
                       </div>

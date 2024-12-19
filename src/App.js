@@ -34,6 +34,8 @@ import CreateRole from './pages/roles/CreateRole';
 import ListRole from './pages/roles/ListRole';
 import ListProduct from './pages/products/ListProduct';
 import CreateProduct from './pages/products/CreateProduct';
+import ListCategory from './pages/categories/ListCategory';
+import CreateCategory from './pages/categories/CreateCategory';
 
 function App() {
 
@@ -83,6 +85,11 @@ function App() {
 
           <Route path='products' element={<ListProduct />}/>
           <Route path='products/create' element={<CreateProduct />}/>
+
+           {/* Categories Routes */}
+           <Route path='categories' element={<ListCategory />}/>
+          <Route path='categories/create' element={<CreateCategory />}/>
+
         </Route>
         <Route path="*" element={<NoMatch />} />
       </Routes>

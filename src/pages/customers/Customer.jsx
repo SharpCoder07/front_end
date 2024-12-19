@@ -13,7 +13,7 @@ const Customer = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
     company: '',
-    vatNumber: '',
+    gst_no: '',
     phone : '',
     groups: '',
     status : ''
@@ -47,7 +47,7 @@ const Customer = () => {
       const term = searchTerm.toLowerCase();
       const matchesSearchTerm = 
       row.company.toLowerCase().includes(term) ||
-      row.vatNumber.toLowerCase().includes(term)||
+      row.gst_no.toLowerCase().includes(term)||
       row.phone.toString().includes(term) ||
       row.website.toLowerCase().includes(term) ||
       row.groups.toLowerCase().includes(term) ||
@@ -56,11 +56,11 @@ const Customer = () => {
       row.zipCode.toLowerCase().includes(term);
        
       const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
-      const matchesVatNumber = appliedFilters.vatNumber === '' || row.vatNumber.toLowerCase() === appliedFilters.vatNumber.toLowerCase();
+      const matchesGst_no = appliedFilters.gst_no === '' || row.gst_no.toLowerCase() === appliedFilters.gst_no.toLowerCase();
       const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
       const matchesGroups = appliedFilters.groups === '' || row.groups.toLowerCase() === appliedFilters.groups.toLowerCase();
       const matchesStatus = appliedFilters.status === '' || row.status.toLowerCase().includes(appliedFilters.status.toLowerCase());
-      return matchesSearchTerm && matchesCompany && matchesVatNumber && matchesPhone && matchesGroups && matchesStatus;
+      return matchesSearchTerm && matchesCompany && matchesGst_no && matchesPhone && matchesGroups && matchesStatus;
     });
   }, [searchTerm, appliedFilters, rows]);
 
@@ -219,10 +219,10 @@ const Customer = () => {
                                         <input
                                           type="text"
                                           className="form-control"
-                                          name="vatNumber"
-                                          value={filters.vatNumber}
+                                          name="gst_no"
+                                          value={filters.gst_no}
                                           onChange={handleFilterChange}
-                                          placeholder="Enter VAT Number"
+                                          placeholder="Enter GST Number"
                                         />
                                       </div>
                                     </div>
@@ -290,7 +290,7 @@ const Customer = () => {
                                 <NavLink to="" className="list-sort text-body-secondary" >Company Name</NavLink>
                               </th>
                               <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">VAT Number</NavLink>
+                                <NavLink to="" className="list-sort text-body-secondary">GST Number</NavLink>
                               </th>
                               <th scope="col">
                                 <NavLink to="" className="list-sort text-body-secondary">Phone No</NavLink>
@@ -358,7 +358,7 @@ const Customer = () => {
                                 <NavLink to={`/customers/${row.id}`}> <span className="tables-company text-reset" to="">{row.company}</span></NavLink>
                                 </td>
                                 <td>
-                                  <span className="tables-vatNumber">{row.vatNumber}</span>
+                                  <span className="tables-gst_no">{row.gst_no}</span>
                                 </td>
                                 <td>
                                   <span className="tables-phone">{row.phone}</span>
