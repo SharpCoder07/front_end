@@ -32,6 +32,8 @@ import CreateUser from './pages/users/CreateUser';
 import EditUser from './pages/users/EditUser';
 import CreateRole from './pages/roles/CreateRole';
 import ListRole from './pages/roles/ListRole';
+import ListProduct from './pages/products/ListProduct';
+import CreateProduct from './pages/products/CreateProduct';
 
 function App() {
 
@@ -76,6 +78,11 @@ function App() {
           <Route path='currency' element={<Currency />} />
           <Route path='general-settings' element={<GeneralSettings />} />
           <Route path='module-settings' element={<ModuleSettings />} />
+
+          {/* Product Routes */}
+
+          <Route path='products' element={<ListProduct />}/>
+          <Route path='products/create' element={<CreateProduct />}/>
         </Route>
         <Route path="*" element={<NoMatch />} />
       </Routes>
