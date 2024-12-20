@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
@@ -28,12 +27,6 @@ const CreateProduct = () => {
     const [tags, setTags] = useState([]);
     const navigate = useNavigate();
     const name = watch("name");
-
-    useEffect(() => {
-        if (name) {
-            setValue("sku", name.replace(/\s+/g, '-').toLowerCase());
-        }
-    }, [name, setValue]);
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -89,15 +82,24 @@ const CreateProduct = () => {
         }
     };
     const handleDelete = (index) => {
-        const newTags = tags.filter((_, i) => i !== index);
-        setTags(newTags);
-          };
+        if (index < 0 || index >= tags.length) {
+            console.error('Invalid tag index:', index);
+            return;
+        }
+        const updatedTags = tags.filter((_, i) => i !== index);
+        console.log('Updated Tags after Delete:', updatedTags); 
+        setTags(updatedTags);
+    };
 
-      const handleAddition = (tag) => {
-        setTags((prevTags) => {
-          return [...prevTags, tag];
-        });
-      };
+    const handleAddition = (tag) => {
+        console.log("Adding new tag:", tag);
+        if (!tags.some(existingTag => existingTag.text === tag.text)) {
+            const newTag = { id: new Date().getTime().toString(), text: tag.text };
+            setTags(prevTags => [...prevTags, newTag]);
+        } else {
+            console.log("Tag already exists:", tag); // Log duplicate tag
+        }
+    };
 
     return (
         <>
@@ -148,6 +150,18 @@ const CreateProduct = () => {
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
+                                                    <label htmlFor="tags">Tags</label>
+                                                    <ReactTags
+                                                        tags={tags}
+                                                        handleDelete={handleDelete}
+                                                        handleAddition={handleAddition}
+                                                        allowNew={true}
+                                                        classNames={{
+                                                            tags: "react-tags-wrapper",
+                                                            tagInputField: "form-control mt-2",
+                                                        }}
+                                                        placeholder="Add tags..."
+                                                    />
                                                 </div>
                                                 <label htmlFor="tags">Tags</label>
                                                 <ReactTags
