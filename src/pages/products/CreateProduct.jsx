@@ -9,8 +9,7 @@ import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
 import { useNavigate } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
-import { WithContext as ReactTags } from 'react-tag-input';
-
+import TagsInput from "../../components/TagsInput";
 
 
 const CreateProduct = () => {
@@ -37,6 +36,11 @@ const CreateProduct = () => {
         { value: 'drafted', label: 'Drafted' },
         { value: 'published', label: 'Published' }
     ]
+    useEffect(() => {
+        if (name) {
+            setValue("sku", name.toLowerCase().replace(/\s+/g, '-'));
+        }
+    }, [name, setValue]);
     const categoryOptions = async () => {
         try {
             const categoryList = await CategoryService.listAll();
@@ -79,24 +83,6 @@ const CreateProduct = () => {
             toast.error(error?.message || "An error occurred!");
         } finally {
             setLoading(false);
-        }
-    };
-    const handleDelete = (index) => {
-        if (index < 0 || index >= tags.length) {
-            console.error('Invalid tag index:', index);
-            return;
-        }
-        const updatedTags = tags.filter((_, i) => i !== index);
-        setTags(updatedTags);
-    };
-
-    const handleAddition = (tag) => {
-        console.log("Adding new tag:", tag);
-        if (!tags.some(existingTag => existingTag.text === tag.text)) {
-            const newTag = { id: new Date().getTime().toString(), text: tag.text };
-            setTags(prevTags => [...prevTags, newTag]);
-        } else {
-            console.log("Tag already exists:", tag); // Log duplicate tag
         }
     };
 
@@ -150,18 +136,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="tags">Tags</label>
-                                                    <ReactTags
-                                                        tags={tags}
-                                                        {...register("tags")}
-                                                        handleDelete={handleDelete}
-                                                        handleAddition={handleAddition}
-                                                        allowNew={true}
-                                                        classNames={{
-                                                            tags: "react-tags-wrapper",
-                                                            tagInputField: "form-control mt-2",
-                                                        }}
-                                                        placeholder="Add tags..."
-                                                    />
+                                                    <TagsInput />
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
