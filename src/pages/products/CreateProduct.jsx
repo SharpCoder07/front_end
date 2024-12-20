@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
@@ -16,7 +16,7 @@ import { WithContext as ReactTags } from 'react-tag-input';
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
-    const { register, handleSubmit, control, formState: { errors }, reset, } = useForm({
+    const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
         defaultValues: {
             in_stock: true,
         },
@@ -27,13 +27,13 @@ const CreateProduct = () => {
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
     const navigate = useNavigate();
-    const tagInputRef = useRef(null);  // Create a reference for the input field
+    const name = watch("name");
 
     useEffect(() => {
-        if (tagInputRef.current) {
-          tagInputRef.current.focus();
+        if (name) {
+            setValue("sku", name.replace(/\s+/g, '-').toLowerCase());
         }
-      }, [tags]);
+    }, [name, setValue]);
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -89,34 +89,15 @@ const CreateProduct = () => {
         }
     };
     const handleDelete = (index) => {
-        // setTags(prevState => prevState.filter((tag, i) => i !== index))
-        setTags((prevTags) => prevTags.filter((_, i) => i !== index));
-        console.log("delete ", tagInputRef.current)
+        const newTags = tags.filter((_, i) => i !== index);
+        setTags(newTags);
+          };
 
-        // Safe ref check to prevent errors
-        if (tagInputRef.current) {
-            try {
-                tagInputRef.current.focus();
-            } catch (error) {
-                console.warn("Focus failed:", error);
-            }
-        }
-    };
-
-    const onTagUpdate = (index, newTag) => {
-        const updatedTags = [...tags];
-        updatedTags.splice(index, 1, newTag);
-        setTags(updatedTags);
-    };
-
-    const handleAddition = (tag) => {
-        if (!tags.some((existingTag) => existingTag.text === tag.text)) {
-            setTags((prevTags) => [...prevTags, tag]);
-        }
-    };
-    const onClearAll = () => {
-        setTags([]);
-    };
+      const handleAddition = (tag) => {
+        setTags((prevTags) => {
+          return [...prevTags, tag];
+        });
+      };
 
     return (
         <>
@@ -148,7 +129,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
+                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU"/>
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                 </div>
                                             </div>
@@ -167,30 +148,21 @@ const CreateProduct = () => {
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
-
-                                                    <label htmlFor="tags">Tags</label>
-                                                    <ReactTags
-                                                        tags={tags}
-                                                        handleDelete={handleDelete}
-                                                        handleAddition={handleAddition}
-                                                        onTagUpdate={onTagUpdate}
-                                                        allowNew={true}
-                                                        classNames={{
-
-                                                            tags: "react-tags-wrapper",
-                                                            tagInputField: "form-control mt-2",
-                                                            remove: "btn btn-danger btn-sm mx-2",
-
-
-                                                            // tags: 'mt-3',
-                                                            // selected: 'pe',
-                                                            // tagInputField: 'form-control mt-2',
-                                                            // remove: 'btn btn-danger btn-sm mx-2',
-                                                        }}
-                                                        placeholder="Add tags..."
-                                                        ref={tagInputRef}
-                                                    />
                                                 </div>
+                                                <label htmlFor="tags">Tags</label>
+                                                <ReactTags
+                                                    tags={tags}
+                                                    handleDelete={handleDelete}
+                                                    handleAddition={handleAddition}
+                                                    allowNew={true}
+                                                    classNames={{
+                                                    tags: 'mt-3',
+                                                    selected: 'pe',
+                                                    tagInputField: 'form-control mt-2',
+                                                    remove: 'btn btn-danger btn-sm mx-2',
+                                                    }}
+                                                    placeholder="Add tags..."
+                                                />
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
