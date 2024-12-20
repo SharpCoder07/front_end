@@ -38,6 +38,8 @@ import ListCategory from './pages/categories/ListCategory';
 import CreateCategory from './pages/categories/CreateCategory';
 import EditCategory from './pages/categories/EditCategory';
 import EditProduct from './pages/products/EditProduct';
+import { ListGroup } from 'react-bootstrap';
+import CreateGroup from './pages/groups/CreateGroup';
 
 function App() {
 
@@ -84,15 +86,19 @@ function App() {
           <Route path='module-settings' element={<ModuleSettings />} />
 
           {/* Product Routes */}
-
           <Route path='products' element={<ListProduct />}/>
           <Route path='products/create' element={<CreateProduct />}/>
           <Route path='products/:id/edit' element={<EditProduct />}/>
 
            {/* Categories Routes */}
            <Route path='categories' element={<ListCategory />}/>
-          <Route path='categories/create' element={<CreateCategory />}/>
-          <Route path='categories/:id/edit' element={<EditCategory />}/>
+           <Route path='categories/create' element={<CreateCategory />}/>
+           <Route path='categories/:id/edit' element={<EditCategory />}/>
+
+          {/* Group Routes */}
+          <Route path='groups' element={<ListGroup />} />
+          <Route path='groups/create' element={<CreateGroup />} />
+          <Route path='groups/:id/edit' element={<CreateGroup />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />
