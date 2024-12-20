@@ -87,7 +87,6 @@ const CreateProduct = () => {
             return;
         }
         const updatedTags = tags.filter((_, i) => i !== index);
-        console.log('Updated Tags after Delete:', updatedTags); 
         setTags(updatedTags);
     };
 
@@ -131,7 +130,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU"/>
+                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                 </div>
                                             </div>
@@ -153,6 +152,7 @@ const CreateProduct = () => {
                                                     <label htmlFor="tags">Tags</label>
                                                     <ReactTags
                                                         tags={tags}
+                                                        {...register("tags")}
                                                         handleDelete={handleDelete}
                                                         handleAddition={handleAddition}
                                                         allowNew={true}
@@ -163,20 +163,6 @@ const CreateProduct = () => {
                                                         placeholder="Add tags..."
                                                     />
                                                 </div>
-                                                <label htmlFor="tags">Tags</label>
-                                                <ReactTags
-                                                    tags={tags}
-                                                    handleDelete={handleDelete}
-                                                    handleAddition={handleAddition}
-                                                    allowNew={true}
-                                                    classNames={{
-                                                    tags: 'mt-3',
-                                                    selected: 'pe',
-                                                    tagInputField: 'form-control mt-2',
-                                                    remove: 'btn btn-danger btn-sm mx-2',
-                                                    }}
-                                                    placeholder="Add tags..."
-                                                />
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
