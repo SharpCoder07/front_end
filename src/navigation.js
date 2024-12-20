@@ -1,4 +1,4 @@
-export const navigaion =[
+export const navigation =[
     {
       "label": "Dashboard",
       "link": "/dashboard",
@@ -39,6 +39,24 @@ export const navigaion =[
           "label": "Role",
           "link": "/role",
           "icon": "RiShieldUserFill"
+        },
+      ]
+    },
+
+    {
+      "label": "Items",
+      "link": "/items",
+      "icon": "MdOutlineShoppingBag",
+      "subItems": [
+        {
+          "label": "Products",
+          "link": "/products",
+          "icon": "MdOutlineInventory"
+        },
+        {
+          "label": "Categories",
+          "link": "/categories",
+          "icon": "MdCategory"
         },
       ]
     },

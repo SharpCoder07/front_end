@@ -223,7 +223,7 @@ const ViewCustomer = () => {
             <div className="col-12 col-md-12 col-lg-8 mb-4">
                 <div className="card p-4">
                     <p className='d-flex justify-content-between'><strong>Company Name:</strong> {customer.company}</p>
-                    <p className='d-flex justify-content-between'><strong>VAT Number:</strong> {customer.vatNumber}</p>
+                    <p className='d-flex justify-content-between'><strong>GST Number:</strong> {customer.gst_no}</p>
                     <p className='d-flex justify-content-between'><strong>Phone:</strong> {customer.phone}</p>
                     <p className='d-flex justify-content-between'><strong>Website:</strong> {customer.website}</p>
                     <p className='d-flex justify-content-between'><strong>Groups:</strong> {customer.groups}</p>

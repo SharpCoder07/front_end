@@ -1,0 +1,177 @@
+import AppSidebar from "../../components/AppSidebar"
+import AppHeader from "../../components/AppHeader"
+import PageHeader from "../../components/PageHeader"
+import ProductService from "../../services/ProductService"
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { BsFillTrashFill, BsPencil } from "react-icons/bs";
+import EditProductModal from "./EditProductModal"
+import { ToastContainer, toast } from "react-toastify"
+// import ConfirmDelete from "../../../modals/ConfirmDelete";
+
+
+const ListProduct = () => {
+    const [rows, setRows] = useState([]);
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState({});
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [alert, setAlert] = useState(false);
+    // const [moduleType, setModuleType] = useState(false);
+    // const [productId, setProductId] = useState(null);
+    // const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+
+    const fetchProducts = async () => {
+        try {
+            const products = await ProductService.getAll();
+            setRows(products?.data?.data?.data);
+        } catch (error) {
+            console.error("Error in fetching products", error)
+            setError(error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        fetchProducts()
+    }, [])
+
+    const handleEditClick = (products) => {
+        setShowEditModal(true);
+        setSelectedProduct(products)
+    }
+    // const handleCancel = () => {
+    //     setShowConfirmModal(false);
+    // }
+    const handleDeleteClick = async (product) => {
+        const isConfirmed = window.confirm("Are you sure you want to delete this product?");
+        if (!isConfirmed) return;
+        try {
+            const response = await ProductService.delete(product.id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            } else {
+                console.error("Error in deleting product", response);
+                toast.error(response?.message);
+            }
+
+        } catch (error) {
+            console.error("Error in deleting product", error)
+            toast.error(error.message);
+            setError(error);
+        }
+    }
+
+    const handleClose = () => {
+        setShowEditModal(false);
+    }
+    const handleSave = async (data) => {
+        try {
+           const response = await ProductService.update(selectedProduct.id, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            }
+            setShowEditModal(false);
+        } catch (error) {
+            console.error("Error in updating product", error)
+            setError(error);
+        }
+    }
+
+    return (
+        <>
+            <AppSidebar />
+            <div className="main-content">
+                <AppHeader title='Product' />
+                <div className="container-fluid">
+                    <div className="row justify-content-center">
+                        <div className="col-12 ">
+                            <PageHeader title="Product" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            {alert && (
+                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <strong> {error}!</strong>
+                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            )}
+                            <div className="tab-content">
+                                <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
+                                    <div className="card">
+                                        <div className="card-header">
+                                            <div className="row align-items-center">
+                                                <div className="col">
+                                                </div>
+                                                <div className="col-auto">
+                                                    <div className="dropdown">
+                                                        <button
+                                                            className="btn btn-sm btn-white"
+                                                            type="button"
+                                                            data-bs-toggle="dropdown"
+                                                            data-bs-auto-close="outside"
+                                                            aria-haspopup="true"
+                                                            aria-expanded="false"
+                                                        >
+                                                            <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="table-responsive">
+                                            {loading && (
+                                                <div className="text-center">Loading...</div>
+                                            )}
+                                            <table className="table table-sm table-nowrap">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">Name</th>
+                                                        <th scope="col">Category</th>
+                                                        <th scope="col">Type</th>
+                                                        <th scope="col">ID Code</th>
+                                                        <th scope="col">SKU</th>
+                                                        <th scope="col">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {Array.isArray(rows) && rows.length > 0 ? (
+                                                        rows.map((row, index) => (
+                                                            <tr key={row.id}>
+                                                                <th scope="row">{index + 1}</th>
+                                                                <td>{row.name}</td>
+                                                                <td>{row.category?.name}</td>
+                                                                <td>{row.type}</td>
+                                                                <td>{row.identification_code}</td>
+                                                                <td>{row.sku}</td>
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
+                                                            </tr>
+                                                        ))
+                                                    ) : (
+                                                        <tr>
+                                                            <td colSpan="6" className="text-center">No data available</td>
+                                                        </tr>
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <EditProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
+            {/* { showConfirmModal &&(
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={onDelete} id={productId} type={moduleType}/>
+                    )
+                } */}
+            <ToastContainer />
+        </>
+    )
+}
+
+export default ListProduct

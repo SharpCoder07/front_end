@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import logo from "./logo.png";
-import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt } from "react-icons/md";
+import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory } from "react-icons/md";
 import { AiOutlineProfile } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
 import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
 import { VscFileSubmodule } from "react-icons/vsc";
-import { navigaion } from '../navigation';
+import { navigation } from '../navigation';
 import { RiShieldUserFill } from 'react-icons/ri';
 
 
@@ -27,6 +27,10 @@ const iconMap = {
   IoSettingsOutline: IoSettingsOutline,
   VscFileSubmodule: VscFileSubmodule,
   MdTaskAlt : MdTaskAlt,
+  MdOutlineShoppingBag: MdOutlineShoppingBag,
+  MdCategory: MdCategory,
+  MdOutlineInventory: MdOutlineInventory
+
 };
 
 export default function AppSidebar() {
@@ -43,7 +47,7 @@ export default function AppSidebar() {
   useEffect(() => {
     const fetchNavItems = async () => {
       try {
-        setNavItems(navigaion);
+        setNavItems(navigation);
       } catch (error) {
         console.error("Error fetching navigation items:", error);
       }

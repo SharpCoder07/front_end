@@ -71,10 +71,10 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6 mb-4">
                         <div className="form-group">
-                          <label className="mb-1 form-label">VAT Number</label>
+                          <label className="mb-1 form-label">GST Number</label>
                           <input
                             type="text"
-                            {...register('vatNumber')}
+                            {...register('gst_no')}
                             className="form-control"
                           />
                         </div>

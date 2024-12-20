@@ -32,6 +32,12 @@ import CreateUser from './pages/users/CreateUser';
 import EditUser from './pages/users/EditUser';
 import CreateRole from './pages/roles/CreateRole';
 import ListRole from './pages/roles/ListRole';
+import ListProduct from './pages/products/ListProduct';
+import CreateProduct from './pages/products/CreateProduct';
+import ListCategory from './pages/categories/ListCategory';
+import CreateCategory from './pages/categories/CreateCategory';
+import EditCategory from './pages/categories/EditCategory';
+import EditProduct from './pages/products/EditProduct';
 
 function App() {
 
@@ -76,6 +82,18 @@ function App() {
           <Route path='currency' element={<Currency />} />
           <Route path='general-settings' element={<GeneralSettings />} />
           <Route path='module-settings' element={<ModuleSettings />} />
+
+          {/* Product Routes */}
+
+          <Route path='products' element={<ListProduct />}/>
+          <Route path='products/create' element={<CreateProduct />}/>
+          <Route path='products/:id/edit' element={<EditProduct />}/>
+
+           {/* Categories Routes */}
+           <Route path='categories' element={<ListCategory />}/>
+          <Route path='categories/create' element={<CreateCategory />}/>
+          <Route path='categories/:id/edit' element={<EditCategory />}/>
+
         </Route>
         <Route path="*" element={<NoMatch />} />
       </Routes>
