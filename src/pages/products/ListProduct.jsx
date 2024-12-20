@@ -4,11 +4,11 @@ import PageHeader from "../../components/PageHeader"
 import ProductService from "../../services/ProductService"
 import { useEffect, useState } from "react"
 import { Link, NavLink } from "react-router-dom"
-import { BsFillTrashFill, BsPencil } from "react-icons/bs";
-import EditProductModal from "./EditProductModal"
+import { BsFillTrashFill } from "react-icons/bs";
+import { FaEye } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify"
-// import ConfirmDelete from "../../../modals/ConfirmDelete";
-
+import ViewProductModal from "./ViewProductModal"
+import ConfirmDelete from "../../modals/ConfirmDelete";
 
 const ListProduct = () => {
     const [rows, setRows] = useState([]);
@@ -17,9 +17,9 @@ const ListProduct = () => {
     const [selectedProduct, setSelectedProduct] = useState({});
     const [showEditModal, setShowEditModal] = useState(false);
     const [alert, setAlert] = useState(false);
-    // const [moduleType, setModuleType] = useState(false);
-    // const [productId, setProductId] = useState(null);
-    // const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [moduleType, setModuleType] = useState(false);
+    const [productId, setProductId] = useState(null);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
 
 
     const fetchProducts = async () => {
@@ -42,17 +42,16 @@ const ListProduct = () => {
         setShowEditModal(true);
         setSelectedProduct(products)
     }
-    // const handleCancel = () => {
-    //     setShowConfirmModal(false);
-    // }
+    const handleCancel = () => {
+        setShowConfirmModal(false);
+    }
     const handleDeleteClick = async (product) => {
-        const isConfirmed = window.confirm("Are you sure you want to delete this product?");
-        if (!isConfirmed) return;
         try {
             const response = await ProductService.delete(product.id);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 fetchProducts();
+                setShowConfirmModal(false);
             } else {
                 console.error("Error in deleting product", response);
                 toast.error(response?.message);
@@ -63,6 +62,12 @@ const ListProduct = () => {
             toast.error(error.message);
             setError(error);
         }
+    }
+    const handleDelete = async (id) => {
+        if (!id) return;
+        setModuleType('product');
+        setProductId(id);
+        setShowConfirmModal(true);
     }
 
     const handleClose = () => {
@@ -146,7 +151,7 @@ const ListProduct = () => {
                                                                 <td>{row.type}</td>
                                                                 <td>{row.identification_code}</td>
                                                                 <td>{row.sku}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDelete(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>
                                                         ))
                                                     ) : (
@@ -164,11 +169,11 @@ const ListProduct = () => {
                     </div>
                 </div>
             </div>
-            <EditProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
-            {/* { showConfirmModal &&(
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={onDelete} id={productId} type={moduleType}/>
+            <ViewProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
+            { showConfirmModal &&(
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDeleteClick} id={productId} type={moduleType}/>
                     )
-                } */}
+                }
             <ToastContainer />
         </>
     )
