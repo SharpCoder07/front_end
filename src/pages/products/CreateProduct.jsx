@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
@@ -27,13 +26,6 @@ const CreateProduct = () => {
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
     const navigate = useNavigate();
-    const tagInputRef = useRef(null);  // Create a reference for the input field
-
-    useEffect(() => {
-        if (tagInputRef.current) {
-          tagInputRef.current.focus();
-        }
-      }, [tags]);
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -89,33 +81,23 @@ const CreateProduct = () => {
         }
     };
     const handleDelete = (index) => {
-        // setTags(prevState => prevState.filter((tag, i) => i !== index))
-        setTags((prevTags) => prevTags.filter((_, i) => i !== index));
-        console.log("delete ", tagInputRef.current)
-
-        // Safe ref check to prevent errors
-        if (tagInputRef.current) {
-            try {
-                tagInputRef.current.focus();
-            } catch (error) {
-                console.warn("Focus failed:", error);
-            }
+        if (index < 0 || index >= tags.length) {
+            console.error('Invalid tag index:', index);
+            return;
         }
-    };
-
-    const onTagUpdate = (index, newTag) => {
-        const updatedTags = [...tags];
-        updatedTags.splice(index, 1, newTag);
+        const updatedTags = tags.filter((_, i) => i !== index);
+        console.log('Updated Tags after Delete:', updatedTags); 
         setTags(updatedTags);
     };
 
     const handleAddition = (tag) => {
-        if (!tags.some((existingTag) => existingTag.text === tag.text)) {
-            setTags((prevTags) => [...prevTags, tag]);
+        console.log("Adding new tag:", tag);
+        if (!tags.some(existingTag => existingTag.text === tag.text)) {
+            const newTag = { id: new Date().getTime().toString(), text: tag.text };
+            setTags(prevTags => [...prevTags, newTag]);
+        } else {
+            console.log("Tag already exists:", tag); // Log duplicate tag
         }
-    };
-    const onClearAll = () => {
-        setTags([]);
     };
 
     return (
@@ -167,28 +149,17 @@ const CreateProduct = () => {
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
-
                                                     <label htmlFor="tags">Tags</label>
                                                     <ReactTags
                                                         tags={tags}
                                                         handleDelete={handleDelete}
                                                         handleAddition={handleAddition}
-                                                        onTagUpdate={onTagUpdate}
                                                         allowNew={true}
                                                         classNames={{
-
                                                             tags: "react-tags-wrapper",
                                                             tagInputField: "form-control mt-2",
-                                                            remove: "btn btn-danger btn-sm mx-2",
-
-
-                                                            // tags: 'mt-3',
-                                                            // selected: 'pe',
-                                                            // tagInputField: 'form-control mt-2',
-                                                            // remove: 'btn btn-danger btn-sm mx-2',
                                                         }}
                                                         placeholder="Add tags..."
-                                                        ref={tagInputRef}
                                                     />
                                                 </div>
                                             </div>

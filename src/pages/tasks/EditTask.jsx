@@ -313,7 +313,6 @@ const EditTask = () => {
                             tags: 'mt-3',
                             selected: 'pe',
                             tagInputField: 'form-control mt-2',
-                            remove: 'btn btn-danger btn-sm mx-2',
                             placeholder: "Add a tag"
                           }}
                         />
