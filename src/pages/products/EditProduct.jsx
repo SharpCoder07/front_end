@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
@@ -14,7 +14,11 @@ import UploadFile from "../../components/UploadFile";
 
 const EditProduct = () => {
     const [loading, setLoading] = useState(false);
-    const { register, handleSubmit, control, formState: { errors }, reset, } = useForm();
+    const { register, handleSubmit, control, formState: { errors }, reset } = useForm({
+        defaultValues: {
+            in_stock: true,
+        },
+    });
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [selectedType, setSelectedType] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState(null);
@@ -49,6 +53,25 @@ const EditProduct = () => {
             return [];
         }
     }
+
+    useEffect(() => {
+        const fetchProductsById = async () => {
+            try {
+                const response = await ProductService.get(id);
+                if (response.status === 200) {
+                    reset(response?.data?.data);
+                } else {
+                    console.error("Error in fetching product:", response);
+                    toast.error(response?.data?.message);
+                }
+            } catch (error) {
+                console.error("Error in fetching product:", error);
+                toast.error(error?.message || "An error occurred!");
+            }
+        };
+        fetchProductsById();
+    }, [id, reset]);
+    
     const handleFileUpload = (urls) => {
         setUploadedUrls(urls);
     };
@@ -60,11 +83,6 @@ const EditProduct = () => {
             const response = await ProductService.update(id, { data: data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                setSelectedCategory(null);
-                setSelectedType(null);
-                setSelectedStatus(null);
-                setUploadedUrls([]);
-                reset();
             } else {
                 console.error("Error in creating product:", response);
                 toast.error(response?.data?.message);
@@ -83,7 +101,7 @@ const EditProduct = () => {
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
-                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" button_disabled="" />
+                    <PageHeader title='Update Product' button_label1="Back" link_to1="/products" button_disabled="" />
                     <div className="row mt-5">
                         <div className="col-12 col-xl-8">
                             <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
@@ -127,7 +145,7 @@ const EditProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="description">Description</label>
-                                                    <textarea className="form-control" rows={4} placeholder="Enter product description"></textarea>
+                                                    <textarea className="form-control" {...register("description")} rows={4} placeholder="Enter product description"></textarea>
                                                 </div>
                                             </div>
                                         </div>

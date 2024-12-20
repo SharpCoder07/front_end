@@ -3,7 +3,7 @@ import AppHeader from "../../components/AppHeader"
 import PageHeader from "../../components/PageHeader"
 import ProductService from "../../services/ProductService"
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import { BsFillTrashFill, BsPencil } from "react-icons/bs";
 import EditProductModal from "./EditProductModal"
 import { ToastContainer, toast } from "react-toastify"
@@ -141,7 +141,7 @@ const ListProduct = () => {
                                                         rows.map((row, index) => (
                                                             <tr key={row.id}>
                                                                 <th scope="row">{index + 1}</th>
-                                                                <td>{row.name}</td>
+                                                                <td> <NavLink to={`/products/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row.category?.name}</td>
                                                                 <td>{row.type}</td>
                                                                 <td>{row.identification_code}</td>
