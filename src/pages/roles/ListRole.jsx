@@ -9,7 +9,7 @@ import EditRoleModal from "./EditRoleModal";
 import { toast, ToastContainer } from "react-toastify";
 const ListRole = () => {
     const [rows, setRows] = useState([]);
-    const [error, setError] = useState('');
+    const [errors, setErrors] = useState('');
     const [alert, setAlert] = useState(false);
     const [loading, setLoading] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
@@ -20,9 +20,9 @@ const ListRole = () => {
             const roles = await RolesService.getAll();
             setRows(roles.data.data);
         }catch(error){
-            console.error('Error in fetching roles:', error);
+            console.error('Error in fetching roles:', error.message);
             setAlert(true)
-            setError(error)
+            setErrors(error.message)
         }finally{
             setLoading(false)
         }
@@ -55,7 +55,7 @@ const ListRole = () => {
         }catch(error){
             console.error('Error in updating role', error);
             setAlert(true)
-            setError(error)
+            setErrors(error)
         }
     }
 
@@ -73,7 +73,7 @@ const ListRole = () => {
                         <PageHeader title="Role" button_label="Create Role" link_to="create" className="btn btn-primary" />
                         {alert && (
                             <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                <strong> {error}!</strong>
+                                <strong> {errors}!</strong>
                                 <button type="button" onClick={() =>setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         )}
@@ -114,14 +114,20 @@ const ListRole = () => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {rows.map((row, index) => (
+                                            {rows.length > 0 ? 
+                                                rows.map((row, index) => (
                                                     <tr key={row.id}>
                                                         <th scope="row">{++index}</th>
                                                         <td>{row.name}</td>
                                                         <td>{row.label}</td>
                                                         <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil/></Link> | <Link to=''><BsFillTrashFill/></Link></td>
                                                     </tr>
-                                                ))}
+                                                ))
+                                            :
+                                                <tr>
+                                                    <td> No data</td>
+                                                </tr>
+                                            }
                                             </tbody>
                                         </table>
                                     </div>

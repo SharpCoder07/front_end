@@ -19,7 +19,7 @@ const RolesService = {
         throw error.response.data;
       }else{
         console.log("Error in creating role.", [error]);
-        throw new Error(error);
+        throw new Error(error.message);
       }
     }
   },
@@ -55,7 +55,7 @@ const RolesService = {
     try {
       return await api.get(`${BASE_URL}/role`, axiosConfig);
     } catch (error) {
-      console.log("Error in getting roles.", [error]);
+      console.log("Error in fetch roles.", [error]);
       throw new Error(error.message);
     }
   }
