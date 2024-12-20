@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
@@ -16,7 +16,7 @@ import { WithContext as ReactTags } from 'react-tag-input';
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
-    const { register, handleSubmit, control, formState: { errors }, reset, } = useForm({
+    const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
         defaultValues: {
             in_stock: true,
         },
@@ -27,6 +27,13 @@ const CreateProduct = () => {
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
     const navigate = useNavigate();
+    const name = watch("name");
+
+    useEffect(() => {
+        if (name) {
+            setValue("sku", name.replace(/\s+/g, '-').toLowerCase());
+        }
+    }, [name, setValue]);
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -86,19 +93,10 @@ const CreateProduct = () => {
         setTags(newTags);
           };
 
-      const onTagUpdate = (index, newTag) => {
-        const updatedTags = [...tags];
-        updatedTags.splice(index, 1, newTag);
-        setTags(updatedTags);
-      };
-
       const handleAddition = (tag) => {
         setTags((prevTags) => {
           return [...prevTags, tag];
         });
-      };
-      const onClearAll = () => {
-        setTags([]);
       };
 
     return (
@@ -131,7 +129,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
+                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU"/>
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                 </div>
                                             </div>
