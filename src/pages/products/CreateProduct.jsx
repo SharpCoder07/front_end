@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
@@ -8,18 +8,32 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
-import Select from "react-select";
 import { useNavigate } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
+import { WithContext as ReactTags } from 'react-tag-input';
+
+
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
-    const { register, handleSubmit, control, formState: { errors }, reset, } = useForm();
+    const { register, handleSubmit, control, formState: { errors }, reset, } = useForm({
+        defaultValues: {
+            in_stock: true,
+        },
+    });
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [selectedType, setSelectedType] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
+    const [tags, setTags] = useState([]);
     const navigate = useNavigate();
+    const tagInputRef = useRef(null);  // Create a reference for the input field
+
+    useEffect(() => {
+        if (tagInputRef.current) {
+          tagInputRef.current.focus();
+        }
+      }, [tags]);
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -27,8 +41,8 @@ const CreateProduct = () => {
     ]
 
     const statusOptions = [
-        { value: 'active', label: 'Active' },
-        { value: 'inactive', label: 'Inactive' }
+        { value: 'drafted', label: 'Drafted' },
+        { value: 'published', label: 'Published' }
     ]
     const categoryOptions = async () => {
         try {
@@ -49,21 +63,59 @@ const CreateProduct = () => {
     }
     const handleFileUpload = (urls) => {
         setUploadedUrls(urls);
-      };
+    };
 
     const onSubmit = async (data) => {
         setLoading(true);
         try {
             data.image = uploadedUrls ?? '';
             const response = await ProductService.create({ data: data });
-            toast.success(response?.data?.message);
-            reset();
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                setSelectedCategory(null);
+                setSelectedType(null);
+                setSelectedStatus(null);
+                setUploadedUrls([]);
+                reset();
+            } else {
+                console.error("Error in creating product:", response);
+                toast.error(response?.data?.message);
+            }
         } catch (error) {
             console.error("Error creating product:", error);
             toast.error(error?.message || "An error occurred!");
         } finally {
             setLoading(false);
         }
+    };
+    const handleDelete = (index) => {
+        // setTags(prevState => prevState.filter((tag, i) => i !== index))
+        setTags((prevTags) => prevTags.filter((_, i) => i !== index));
+        console.log("delete ", tagInputRef.current)
+
+        // Safe ref check to prevent errors
+        if (tagInputRef.current) {
+            try {
+                tagInputRef.current.focus();
+            } catch (error) {
+                console.warn("Focus failed:", error);
+            }
+        }
+    };
+
+    const onTagUpdate = (index, newTag) => {
+        const updatedTags = [...tags];
+        updatedTags.splice(index, 1, newTag);
+        setTags(updatedTags);
+    };
+
+    const handleAddition = (tag) => {
+        if (!tags.some((existingTag) => existingTag.text === tag.text)) {
+            setTags((prevTags) => [...prevTags, tag]);
+        }
+    };
+    const onClearAll = () => {
+        setTags([]);
     };
 
     return (
@@ -110,7 +162,34 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="weight">Weight</label>
-                                                    <input type="text" {...register("weight")} className="form-control" placeholder="Enter product weight" />
+                                                    <input type="text" {...register("weight")} className="form-control" placeholder="Enter product weight" maxLength={10} />
+                                                </div>
+                                            </div>
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+
+                                                    <label htmlFor="tags">Tags</label>
+                                                    <ReactTags
+                                                        tags={tags}
+                                                        handleDelete={handleDelete}
+                                                        handleAddition={handleAddition}
+                                                        onTagUpdate={onTagUpdate}
+                                                        allowNew={true}
+                                                        classNames={{
+
+                                                            tags: "react-tags-wrapper",
+                                                            tagInputField: "form-control mt-2",
+                                                            remove: "btn btn-danger btn-sm mx-2",
+
+
+                                                            // tags: 'mt-3',
+                                                            // selected: 'pe',
+                                                            // tagInputField: 'form-control mt-2',
+                                                            // remove: 'btn btn-danger btn-sm mx-2',
+                                                        }}
+                                                        placeholder="Add tags..."
+                                                        ref={tagInputRef}
+                                                    />
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
@@ -133,7 +212,7 @@ const CreateProduct = () => {
                                             </small>
                                             <div className="card">
                                                 <div className="card-body">
-                                                    <UploadFile folderName="products" onFileUpload={handleFileUpload}/>
+                                                    <UploadFile folderName="products" onFileUpload={handleFileUpload} />
                                                 </div>
                                             </div>
                                         </div>
@@ -184,7 +263,7 @@ const CreateProduct = () => {
                                         <span className="mb-0">In stock</span>
                                         <div className="w-25 d-flex justify-content-end">
                                             <div className="form-check form-switch me-n3">
-                                                <input type="checkbox" className="form-check-input" />
+                                                <input type="checkbox" className="form-check-input"  {...register("in_stock")} />
                                             </div>
                                         </div>
                                     </div>
@@ -205,16 +284,19 @@ const CreateProduct = () => {
                                                     name="status"
                                                     control={control}
                                                     render={({ field }) => (
-                                                        <Select
+                                                        <select
                                                             {...field}
-                                                            options={statusOptions}
-                                                            onChange={(selectedOption) => {
-                                                                setSelectedStatus(selectedOption);
-                                                                field.onChange(selectedOption ? selectedOption.value : null);
-                                                            }}
-                                                            value={selectedStatus}
-                                                            placeholder="Select a status"
-                                                        />
+                                                            className="form-select"
+                                                            value={field.value || ""}
+                                                            onChange={(e) => field.onChange(e.target.value)}
+                                                        >
+                                                            <option value="" disabled>Select a status</option>
+                                                            {statusOptions.map((option) => (
+                                                                <option key={option.value} value={option.value}>
+                                                                    {option.label}
+                                                                </option>
+                                                            ))}
+                                                        </select>
                                                     )}
                                                 />
                                                 {errors.status && <span className="text-danger">Status is required</span>}
@@ -224,22 +306,25 @@ const CreateProduct = () => {
                                     <div className="row">
                                         <div className="col-12 col-md-12 mb-3">
                                             <div className="form-group">
-                                                <label htmlFor="type">Type</label>
+                                                <label htmlFor="type">Product Type</label>
                                                 <Controller
                                                     name="type"
                                                     control={control}
                                                     rules={{ required: "Product type is required" }}
                                                     render={({ field }) => (
-                                                        <Select
+                                                        <select
                                                             {...field}
-                                                            options={productTypeOptions}
-                                                            onChange={(selectedOption) => {
-                                                                setSelectedType(selectedOption);
-                                                                field.onChange(selectedOption ? selectedOption.value : null);
-                                                            }}
-                                                            value={selectedType}
-                                                            placeholder="Select a product type"
-                                                        />
+                                                            className="form-select"
+                                                            value={field.value || ""}
+                                                            onChange={(e) => field.onChange(e.target.value)}
+                                                        >
+                                                            <option value="" disabled>Select a type</option>
+                                                            {productTypeOptions.map((option) => (
+                                                                <option key={option.value} value={option.value}>
+                                                                    {option.label}
+                                                                </option>
+                                                            ))}
+                                                        </select>
                                                     )}
                                                 />
                                                 {errors.type && <span className="text-danger">Type is required</span>}
@@ -279,7 +364,7 @@ const CreateProduct = () => {
                 </div>
             </div>
             <ToastContainer />
-            </>
+        </>
     );
 };
 
