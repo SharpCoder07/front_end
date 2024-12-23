@@ -25,8 +25,8 @@ const CreateProduct = () => {
     const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
-    const [skuNotExist, setSkuNotExist] = useState(null);
-    const [skuExist, setSkuExist] = useState(null);
+    const [skuAvailable, setSkuAvailable] = useState(null);
+    const [skuNotAvailable, setSkuNotAvailable] = useState(null);
     const [isChecking, setIsChecking] = useState(false);
     const navigate = useNavigate();
     const name = watch("name");
@@ -44,8 +44,8 @@ const CreateProduct = () => {
     const validateSku = useCallback(
         debounce(async (sku) => {
             if (!sku) {
-                setSkuNotExist(null);
-                setSkuExist(null);
+                setSkuAvailable(null);
+                setSkuNotAvailable(null);
                 return;
             }
 
@@ -55,16 +55,16 @@ const CreateProduct = () => {
                 const response = await ProductService.checkUniqueSKU(sku);
 
                 if (response?.success) {
-                    setSkuNotExist(response?.data?.message);
-                    setSkuExist(null);
+                    setSkuAvailable(response?.data?.message);
+                    setSkuNotAvailable(null);
                 } else {
-                    setSkuExist(response?.data?.message || "This SKU already exists.");
-                    setSkuNotExist(null);
+                    setSkuNotAvailable(response?.data?.message || "This SKU already exists.");
+                    setSkuAvailable(null);
                 }
             } catch (error) {
                 console.error("Error in checking SKU:", error);
-                setSkuNotExist(error?.response?.data?.message || "Unable to validate SKU. Please try again later.");
-                setSkuExist(null);
+                setSkuAvailable(error?.response?.data?.message || "Unable to validate SKU. Please try again later.");
+                setSkuNotAvailable(null);
             } finally {
                 setIsChecking(false);
             }
@@ -114,8 +114,8 @@ const CreateProduct = () => {
                 setSelectedStatus(null);
                 setUploadedUrls([]);
                 setTags([]);
-                setSkuExist(null);
-                setSkuNotExist(null);
+                setSkuNotAvailable(null);
+                setSkuAvailable(null);
                 reset();
             } else {
                 console.error("Error in creating product:", response);
@@ -162,8 +162,8 @@ const CreateProduct = () => {
                                                     <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                     {isChecking && <div className="text-info">Checking SKU...</div>}
-                                                    {!isChecking && skuExist && <div className="text-danger">{skuExist}</div>}
-                                                    {!isChecking && skuNotExist && <div className="text-success">{skuNotExist}</div>}
+                                                    {!isChecking && skuNotAvailable && <div className="text-danger">{skuNotAvailable}</div>}
+                                                    {!isChecking && skuAvailable && <div className="text-success">{skuAvailable}</div>}
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
