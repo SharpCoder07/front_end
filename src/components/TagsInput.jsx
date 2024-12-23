@@ -1,35 +1,34 @@
-import React, { useState } from "react";
-import ReactTags from "react-tag-input";
+import React from "react";
+import { WithContext as ReactTags } from 'react-tag-input';
 
-const TagsInput = () => {
-    const [tags, setTags] = useState([]);
+const TagsInput = ({ tags, setTags }) => {
     const handleAddition = (tag) => {
-        setTags((prevTags) => {
-            return [...prevTags, tag];
-        });
+        if (!tags.some(existingTag => existingTag.text === tag.text)) {
+            const newTag = { id: new Date().getTime().toString(), text: tag.text };
+            setTags(prevTags => [...prevTags, newTag]);
+        } else {
+            console.log("Tag already exists:", tag);
+        }
     };
 
     const handleDelete = (index) => {
-        setTags(tags.filter((_, i) => i !== index));
+        if (index < 0 || index >= tags.length) {
+            return;
+        }
+        const updatedTags = tags.filter((_, i) => i !== index);
+        setTags(updatedTags);
     };
 
-    const onTagUpdate = (index, newTag) => {
-        setTags(tags.map((tag, i) => (i === index ? newTag : tag)));
-    };
     return (
         <>
-            <label htmlFor="tags">Tags</label>
             <ReactTags
                 tags={tags}
                 handleDelete={handleDelete}
                 handleAddition={handleAddition}
-                onTagUpdate={onTagUpdate}
                 allowNew={true}
                 classNames={{
-                    tags: 'mt-3',
-                    selected: 'pe',
-                    tagInputField: 'form-control mt-2',
-                    remove: 'btn btn-danger btn-sm mx-2',
+                    tags: "react-tags-wrapper",
+                    tagInputField: "form-control mt-2",
                 }}
                 placeholder="Add tags..."
             />

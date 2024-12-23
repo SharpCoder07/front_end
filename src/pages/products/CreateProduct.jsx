@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
@@ -9,8 +9,8 @@ import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
 import { useNavigate } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
-import { WithContext as ReactTags } from 'react-tag-input';
-
+import TagsInput from "../../components/TagsInput";
+import debounce from 'lodash.debounce';
 
 
 const CreateProduct = () => {
@@ -25,6 +25,9 @@ const CreateProduct = () => {
     const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
+    const [skuNotExist, setSkuNotExist] = useState(null);
+    const [skuExist, setSkuExist] = useState(null);
+    const [isChecking, setIsChecking] = useState(false);
     const navigate = useNavigate();
     const name = watch("name");
 
@@ -37,6 +40,46 @@ const CreateProduct = () => {
         { value: 'drafted', label: 'Drafted' },
         { value: 'published', label: 'Published' }
     ]
+
+    const validateSku = useCallback(
+        debounce(async (sku) => {
+            if (!sku) {
+                setSkuNotExist(null);
+                setSkuExist(null);
+                return;
+            }
+
+            setIsChecking(true);
+
+            try {
+                const response = await ProductService.checkUniqueSKU(sku);
+
+                if (response?.success) {
+                    setSkuNotExist(response?.data?.message);
+                    setSkuExist(null);
+                } else {
+                    setSkuExist(response?.data?.message || "This SKU already exists.");
+                    setSkuNotExist(null);
+                }
+            } catch (error) {
+                console.error("Error in checking SKU:", error);
+                setSkuNotExist(error?.response?.data?.message || "Unable to validate SKU. Please try again later.");
+                setSkuExist(null);
+            } finally {
+                setIsChecking(false);
+            }
+        }, 300),
+        []
+    );
+
+    useEffect(() => {
+        if (name) {
+            const slug = name.toLowerCase().replace(/\s+/g, '-');
+            setValue("sku", slug);
+            validateSku(slug);
+        }
+    }, [name, setValue, validateSku]);
+
     const categoryOptions = async () => {
         try {
             const categoryList = await CategoryService.listAll();
@@ -62,13 +105,17 @@ const CreateProduct = () => {
         setLoading(true);
         try {
             data.image = uploadedUrls ?? '';
-            const response = await ProductService.create({ data: data });
+            const tagsText = tags.map(tag => tag.text);
+            const response = await ProductService.create({ data: { ...data, tags: tagsText } });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setSelectedCategory(null);
                 setSelectedType(null);
                 setSelectedStatus(null);
                 setUploadedUrls([]);
+                setTags([]);
+                setSkuExist(null);
+                setSkuNotExist(null);
                 reset();
             } else {
                 console.error("Error in creating product:", response);
@@ -79,25 +126,6 @@ const CreateProduct = () => {
             toast.error(error?.message || "An error occurred!");
         } finally {
             setLoading(false);
-        }
-    };
-    const handleDelete = (index) => {
-        if (index < 0 || index >= tags.length) {
-            console.error('Invalid tag index:', index);
-            return;
-        }
-        const updatedTags = tags.filter((_, i) => i !== index);
-        console.log('Updated Tags after Delete:', updatedTags); 
-        setTags(updatedTags);
-    };
-
-    const handleAddition = (tag) => {
-        console.log("Adding new tag:", tag);
-        if (!tags.some(existingTag => existingTag.text === tag.text)) {
-            const newTag = { id: new Date().getTime().toString(), text: tag.text };
-            setTags(prevTags => [...prevTags, newTag]);
-        } else {
-            console.log("Tag already exists:", tag); // Log duplicate tag
         }
     };
 
@@ -117,7 +145,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="name">Name</label>
-                                                    <input type="text" {...register("name", { required: true })} className="form-control" placeholder="Enter product name" />
+                                                    <input type="text" {...register("name", { required: true })} className="form-control" placeholder="Enter product name" onBlur={e => validateSku(e.target.value)} />
                                                     {errors.name && <span className="text-danger">Name is required</span>}
                                                 </div>
                                             </div>
@@ -131,8 +159,11 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU"/>
+                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
+                                                    {isChecking && <div className="text-info">Checking SKU...</div>}
+                                                    {!isChecking && skuExist && <div className="text-danger">{skuExist}</div>}
+                                                    {!isChecking && skuNotExist && <div className="text-success">{skuNotExist}</div>}
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
@@ -151,32 +182,8 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="tags">Tags</label>
-                                                    <ReactTags
-                                                        tags={tags}
-                                                        handleDelete={handleDelete}
-                                                        handleAddition={handleAddition}
-                                                        allowNew={true}
-                                                        classNames={{
-                                                            tags: "react-tags-wrapper",
-                                                            tagInputField: "form-control mt-2",
-                                                        }}
-                                                        placeholder="Add tags..."
-                                                    />
+                                                    <TagsInput tags={tags} setTags={setTags} />
                                                 </div>
-                                                <label htmlFor="tags">Tags</label>
-                                                <ReactTags
-                                                    tags={tags}
-                                                    handleDelete={handleDelete}
-                                                    handleAddition={handleAddition}
-                                                    allowNew={true}
-                                                    classNames={{
-                                                    tags: 'mt-3',
-                                                    selected: 'pe',
-                                                    tagInputField: 'form-control mt-2',
-                                                    remove: 'btn btn-danger btn-sm mx-2',
-                                                    }}
-                                                    placeholder="Add tags..."
-                                                />
                                             </div>
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">

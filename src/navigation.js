@@ -60,6 +60,28 @@ export const navigation =[
         },
       ]
     },
+    {
+      "label": "Support",
+      "link": "/support",
+      "icon": "MdSupportAgent",
+      "subItems": [
+        {
+          "label": "Group",
+          "link": "/groups",
+          "icon": "MdGroupWork"
+        },
+        {
+          "label": "Checklist",
+          "link": "/checklists",
+          "icon": "VscChecklist"
+        },
+        {
+          "label": "Plans",
+          "link": "/plans",
+          "icon": "IoPaperPlaneOutline"
+        },
+      ]
+    },
 
     {
       "label": "Tasks",

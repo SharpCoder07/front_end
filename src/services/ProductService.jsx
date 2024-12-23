@@ -49,6 +49,14 @@ const ProductService = {
       console.log("Error in getting products", [error])
       throw new Error(error.message);
     }
+  },
+  checkUniqueSKU: async (sku) => {
+    try {
+      return await api.get(`${BASE_URL}/products/checksku/${sku}`, axiosConfig)
+    } catch (error) {
+      console.log("Error in getting products", [error])
+      throw new Error(error.message);
+    }
   }
 }
 
