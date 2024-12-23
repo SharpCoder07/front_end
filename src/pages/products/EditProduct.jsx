@@ -21,8 +21,6 @@ const EditProduct = () => {
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);
-    const [selectedType, setSelectedType] = useState(null);
-    const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
     const [skuAvailable, setSkuAvailable] = useState(false);
@@ -41,6 +39,7 @@ const EditProduct = () => {
         { value: 'published', label: 'Published' }
     ]
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const validateSku = useCallback(
         debounce(async (sku) => {
             if (!sku) {
@@ -62,7 +61,7 @@ const EditProduct = () => {
                 setIsChecking(false);
             }
         }, 1000),
-        []);
+        [setIsChecking, setSkuAvailable]);
 
         const formattedTags = (tags) => {
             if (typeof tags === "string") {

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, set } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
 import AppHeader from "../../components/AppHeader";
@@ -40,6 +40,7 @@ const CreateProduct = () => {
         { value: 'published', label: 'Published' }
     ]
 
+// eslint-disable-next-line react-hooks/exhaustive-deps
     const validateSku = useCallback(
         debounce(async (sku) => {
             if (!sku) {
@@ -61,7 +62,7 @@ const CreateProduct = () => {
                 setIsChecking(false);
             }
         }, 1000),
-        []
+        [setIsChecking, setSkuAvailable]
     );
 
     useEffect(() => {
