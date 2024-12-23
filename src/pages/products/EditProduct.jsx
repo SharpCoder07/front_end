@@ -135,11 +135,6 @@ const EditProduct = () => {
             const response = await ProductService.update(id, { data: { ...data, tags: tagsText } });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                setSelectedCategory(null);
-                setSelectedType(null);
-                setSelectedStatus(null);
-                setUploadedUrls([]);
-                setTags([]);
                 setSkuAvailable(false);
                 reset();
             } else {
