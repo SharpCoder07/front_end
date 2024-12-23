@@ -17,7 +17,7 @@ const EditProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
         defaultValues: {
-            in_stock: true,
+            in_stock: 1,
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -67,16 +67,16 @@ const EditProduct = () => {
         const formattedTags = (tags) => {
             if (typeof tags === "string") {
                 try {
-                    tags = JSON.parse(tags); // Parse the stringified array
+                    tags = JSON.parse(tags);
                 } catch (error) {
                     console.error("Error parsing tags:", error);
-                    tags = []; // Fallback to empty array
+                    tags = [];
                 }
             }
 
-            const timestamp = new Date().getTime(); // Generate a single timestamp
+            const timestamp = new Date().getTime();
             return tags?.map((tag, index) => ({
-                id: `${timestamp}-${index}`, // Use consistent timestamp
+                id: `${timestamp}-${index}`,
                 text: tag,
             })) || [];
         };
@@ -132,7 +132,7 @@ const EditProduct = () => {
         try {
             data.image = uploadedUrls ?? '';
             const tagsText = tags.map(tag => tag.text);
-            const response = await ProductService.create({ data: { ...data, tags: tagsText } });
+            const response = await ProductService.update(id, { data: { ...data, tags: tagsText } });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setSelectedCategory(null);
