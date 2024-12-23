@@ -25,8 +25,7 @@ const CreateProduct = () => {
     const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
-    const [skuAvailable, setSkuAvailable] = useState(null);
-    const [skuNotAvailable, setSkuNotAvailable] = useState(null);
+    const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
     const navigate = useNavigate();
     const name = watch("name");
@@ -44,31 +43,24 @@ const CreateProduct = () => {
     const validateSku = useCallback(
         debounce(async (sku) => {
             if (!sku) {
-                setSkuAvailable(null);
-                setSkuNotAvailable(null);
-                return;
+                setSkuAvailable(false);
+                return false;
             }
-
             setIsChecking(true);
-
             try {
                 const response = await ProductService.checkUniqueSKU(sku);
-
-                if (response?.success) {
-                    setSkuAvailable(response?.data?.message);
-                    setSkuNotAvailable(null);
+                if (response?.data?.success) {
+                    setSkuAvailable(true);
                 } else {
-                    setSkuNotAvailable(response?.data?.message || "This SKU already exists.");
-                    setSkuAvailable(null);
+                    setSkuAvailable(false);
                 }
             } catch (error) {
                 console.error("Error in checking SKU:", error);
-                setSkuAvailable(error?.response?.data?.message || "Unable to validate SKU. Please try again later.");
-                setSkuNotAvailable(null);
+                setSkuAvailable(false);
             } finally {
                 setIsChecking(false);
             }
-        }, 300),
+        }, 1000),
         []
     );
 
@@ -114,8 +106,7 @@ const CreateProduct = () => {
                 setSelectedStatus(null);
                 setUploadedUrls([]);
                 setTags([]);
-                setSkuNotAvailable(null);
-                setSkuAvailable(null);
+                setSkuAvailable(false);
                 reset();
             } else {
                 console.error("Error in creating product:", response);
@@ -162,8 +153,11 @@ const CreateProduct = () => {
                                                     <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                     {isChecking && <div className="text-info">Checking SKU...</div>}
-                                                    {!isChecking && skuNotAvailable && <div className="text-danger">{skuNotAvailable}</div>}
-                                                    {!isChecking && skuAvailable && <div className="text-success">{skuAvailable}</div>}
+                                                    {skuAvailable ? (
+                                                        <div className="text-success">Available</div>
+                                                    ) : (
+                                                        <div className="text-danger">Sku is not available. Please try another.</div>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
@@ -280,7 +274,7 @@ const CreateProduct = () => {
                                                         <select
                                                             {...field}
                                                             className="form-select"
-                                                            value={field.value || ""}
+                                                            value={field.value || selectedStatus}
                                                             onChange={(e) => field.onChange(e.target.value)}
                                                         >
                                                             <option value="" disabled>Select a status</option>
@@ -308,7 +302,7 @@ const CreateProduct = () => {
                                                         <select
                                                             {...field}
                                                             className="form-select"
-                                                            value={field.value || ""}
+                                                            value={field.value || selectedType}
                                                             onChange={(e) => field.onChange(e.target.value)}
                                                         >
                                                             <option value="" disabled>Select a type</option>
