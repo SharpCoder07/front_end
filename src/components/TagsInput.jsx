@@ -1,14 +1,13 @@
-import React, { useState } from "react";
+import React from "react";
 import { WithContext as ReactTags } from 'react-tag-input';
 
-const TagsInput = () => {
-    const [tags, setTags] = useState([]);
+const TagsInput = ({ tags, setTags }) => {
     const handleAddition = (tag) => {
         if (!tags.some(existingTag => existingTag.text === tag.text)) {
             const newTag = { id: new Date().getTime().toString(), text: tag.text };
             setTags(prevTags => [...prevTags, newTag]);
         } else {
-            console.log("Tag already exists:", tag); // Log duplicate tag
+            console.log("Tag already exists:", tag);
         }
     };
 
