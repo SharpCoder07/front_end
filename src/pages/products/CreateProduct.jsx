@@ -17,7 +17,7 @@ const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
         defaultValues: {
-            in_stock: true,
+            in_stock: 1,
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -25,8 +25,7 @@ const CreateProduct = () => {
     const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
-    const [skuNotExist, setSkuNotExist] = useState(null);
-    const [skuExist, setSkuExist] = useState(null);
+    const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
     const navigate = useNavigate();
     const name = watch("name");
@@ -41,35 +40,30 @@ const CreateProduct = () => {
         { value: 'published', label: 'Published' }
     ]
 
+// eslint-disable-next-line react-hooks/exhaustive-deps
     const validateSku = useCallback(
         debounce(async (sku) => {
             if (!sku) {
-                setSkuNotExist(null);
-                setSkuExist(null);
-                return;
+                setSkuAvailable(false);
+                return false;
             }
-
             setIsChecking(true);
-
             try {
                 const response = await ProductService.checkUniqueSKU(sku);
-
-                if (response?.success) {
-                    setSkuNotExist(response?.data?.message);
-                    setSkuExist(null);
+                if (response?.data?.success) {
+                    setValue('sku', response?.data?.data);
+                    setSkuAvailable(true);
                 } else {
-                    setSkuExist(response?.data?.message || "This SKU already exists.");
-                    setSkuNotExist(null);
+                    setSkuAvailable(false);
                 }
             } catch (error) {
                 console.error("Error in checking SKU:", error);
-                setSkuNotExist(error?.response?.data?.message || "Unable to validate SKU. Please try again later.");
-                setSkuExist(null);
+                setSkuAvailable(false);
             } finally {
                 setIsChecking(false);
             }
-        }, 300),
-        []
+        }, 1000),
+        [setIsChecking, setSkuAvailable]
     );
 
     useEffect(() => {
@@ -114,8 +108,7 @@ const CreateProduct = () => {
                 setSelectedStatus(null);
                 setUploadedUrls([]);
                 setTags([]);
-                setSkuExist(null);
-                setSkuNotExist(null);
+                setSkuAvailable(false);
                 reset();
             } else {
                 console.error("Error in creating product:", response);
@@ -162,8 +155,11 @@ const CreateProduct = () => {
                                                     <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                     {isChecking && <div className="text-info">Checking SKU...</div>}
-                                                    {!isChecking && skuExist && <div className="text-danger">{skuExist}</div>}
-                                                    {!isChecking && skuNotExist && <div className="text-success">{skuNotExist}</div>}
+                                                    {skuAvailable ? (
+                                                        <div className="text-success">Available</div>
+                                                    ) : (
+                                                        <div className="text-danger">Sku is not available. Please try another.</div>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
