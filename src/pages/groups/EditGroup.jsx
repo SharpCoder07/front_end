@@ -121,6 +121,20 @@ const EditGroup = () => {
                                                         placeholder="Enter description"
                                                     ></textarea>
                                                 </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Status</label>
+                                                    <select
+                                                        className="form-select"
+                                                        {...register("status", { required: "Status is required" })}
+                                                    >
+                                                        <option value="" selected disabled>-- Select Status --</option>
+                                                        <option value="active">Active</option>
+                                                        <option value="inactive">Inactive</option>
+                                                    </select>
+                                                    {errors.status && (
+                                                        <p className="text-danger">{errors.status.message}</p>
+                                                    )}
+                                                </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
                                                 </button>
