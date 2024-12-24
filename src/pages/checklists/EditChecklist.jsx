@@ -197,9 +197,8 @@ const EditCheckList = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
-    const [groups, setGroups] = useState([]); // List of groups
+    const [groups, setGroups] = useState([]);
 
-    // Fetch available groups
     const fetchGroups = async () => {
         setLoading(true);
         try {
@@ -345,7 +344,7 @@ const EditCheckList = () => {
                                                         className="form-select"
                                                         {...register("status", { required: "Status is required" })}
                                                     >
-                                                        <option value="" selected disabled>Select Status</option>
+                                                        <option value="" disabled>Select Status</option>
                                                         <option value="active">Active</option>
                                                         <option value="inactive">Inactive</option>
                                                     </select>

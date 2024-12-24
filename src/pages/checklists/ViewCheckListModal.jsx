@@ -6,9 +6,10 @@ const ViewCheckListModal = ({ data, show, handleClose }) => {
 
   useEffect(() => {
     if (data) {
-      setValue("name", data.name);
-      setValue("label", data.label);
-      setValue("description", data.description);
+      setValue("name", data?.name);
+      setValue("label", data?.label);
+      setValue("group", data?.group?.name)
+      setValue("description", data?.description);
     }
   }, [data, setValue]);
 
@@ -25,7 +26,7 @@ const ViewCheckListModal = ({ data, show, handleClose }) => {
             <div className="modal-content">
               {/* Header */}
               <div className="modal-header">
-                <h3 className="modal-title fs-2">View Group</h3>
+                <h3 className="modal-title fs-2">View CheckList</h3>
                 <button
                   type="button"
                   className="btn-close"
@@ -47,6 +48,12 @@ const ViewCheckListModal = ({ data, show, handleClose }) => {
                   <div className="col-md-6">
                     <label className="form-label">Label</label>
                     <div className="form-control-plaintext">{data?.label}</div>
+                  </div>
+
+                  {/* Group */}
+                  <div className="col-md-6">
+                    <label className="form-label">Group</label>
+                    <div className="form-control-plaintext">{data?.group?.name}</div>
                   </div>
 
                   {/* Description */}

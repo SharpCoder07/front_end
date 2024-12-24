@@ -83,7 +83,7 @@ const CreateChecklist = () => {
                                                         className={`form-select ${errors.group_id ? "is-invalid" : ""}`}
                                                         {...register("group_id", { required: "Group is required" })}
                                                     >
-                                                        <option value="" selected disabled>Select Group</option>
+                                                        <option value="" disabled>Select Group</option>
                                                         {groups.map((group) => (
                                                             <option key={group.id} value={group.id}>
                                                                 {group.name}

@@ -5,20 +5,19 @@ import PageHeader from '../../components/PageHeader'
 import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
-import GroupService from '../../services/GroupService';
 import CheckListService from '../../services/CheckListService';
 import ConfirmDelete from "../../modals/ConfirmDelete";
 import { toast, ToastContainer } from "react-toastify";
 import ViewCheckListModal from './ViewCheckListModal';
 
 
-const ListGroup = () => {
+const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [alert, setAlert] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [groupId, setGroupId] = useState(null);
+    const [checkListId, setCheckListId] = useState(null);
     const [moduleType, setModuleType] = useState(null);
     const [showViewModal, setShowViewModal] = useState(false);
     const [selectedGroup, setSelectedGroup] = useState({});
@@ -56,27 +55,26 @@ const ListGroup = () => {
         console.log(row);
     }
     const handleDeleteClick = (row) => {
-        setModuleType('category');
-        setGroupId(row.id);
+        setModuleType('checklist');
+        setCheckListId(row.id);
         setShowConfirmModal(true);
-        console.log(row);
     }
     const handleDelete = async (id) => {
         if (!id) return;
          try {
-             const response = await GroupService.delete(id);
+             const response = await CheckListService.delete(id);
              if (response.status === 200) {
                  toast.success(response?.data?.message);
                  fetchCheckLists();
                  setShowConfirmModal(false);
              } else {
-                 console.error("Error in deleting group", response);
+                 console.error("Error in deleting checklist", response);
                  toast.error(response?.data?.message);
              }
          } catch (error) {
              setError(error);
              toast.error(error.message);
-             console.log("Error in deleting group", error);
+             console.log("Error in deleting checklist", error);
          }
      };
 
@@ -162,7 +160,7 @@ const ListGroup = () => {
             </div>
             <ViewCheckListModal data={selectedGroup} show={showViewModal} handleClose={handleClose }/>
             { showConfirmModal &&(
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={groupId} type={moduleType}/>
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={checkListId} type={moduleType}/>
                     )
                 }
             <ToastContainer />
@@ -170,4 +168,4 @@ const ListGroup = () => {
     )
 }
 
-export default ListGroup
+export default ListCheckList
