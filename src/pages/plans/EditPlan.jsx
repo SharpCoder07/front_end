@@ -1,26 +1,51 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import PlanService from "../../services/PlanService";
+import GroupService from "../../services/GroupService";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate, useParams } from "react-router-dom";
+import GroupChecklist from "../../components/GroupChecklist";
 
 const EditPlan = () => {
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, formState: { errors }, control } = useForm();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
+    const [groupChecklist, setGroupChecklist] = useState([]);
     const { id } = useParams();
 
+    const fetchGroupsWithChecklists = async () => {
+        try {
+            const response = await GroupService.checklist();
+            if (response.status === 200) {
+                setGroupChecklist(response?.data?.data);
+            } else {
+                console.error("Error in fetching groups", response);
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            console.error("Error in fetching groups", error);
+            toast.error(error?.message || "An error occurred");
+        }
+    }
     const onSubmit = async (data) => {
         setLoading(true);
-
+        const selectedChecklistIds = [];
+        data.checklists.forEach(group => {
+            group.checklists.forEach(checklist => {
+                if (checklist.isChecked) {
+                    selectedChecklistIds.push(checklist.id);
+                }
+            });
+        });
+        data.checklists = selectedChecklistIds;
         try {
             const response = await PlanService.update(id, { data });
-            if (response.status === 201) {
+            if (response.status === 200) {
                 toast.success(response?.data?.message);
-                reset(response?.data?.data);
+                reset();
             } else {
                 console.error("Error in updating plan", response);
                 toast.error(response?.data?.message);
@@ -32,6 +57,46 @@ const EditPlan = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        const fetchPlan = async () => {
+            try {
+                const response = await PlanService.get(id);
+                if (response.status === 200) {
+                    const planData = response?.data?.data;
+                    const selectedChecklistIds = planData.checklists.map(checklist => checklist.id);
+                    const updatedGroups = groupChecklist.map(group => {
+                        return {
+                            ...group,
+                            checklists: group.checklists.map(checklist => {
+                                return {
+                                    ...checklist,
+                                    isChecked: selectedChecklistIds.includes(checklist.id),
+                                };
+                            }),
+                        };
+                    });
+                    reset({
+                        label: planData.label,
+                        name: planData.name,
+                        price: planData.price,
+                        billing_cycle: planData.billing_cycle,
+                        description: planData.description,
+                        checklists: updatedGroups,
+                    });
+                } else {
+                    console.error("Error in fetching plan", response);
+                    toast.error(response?.data?.message);
+                }
+            } catch (error) {
+                console.error("Error in fetching plan", error);
+                toast.error(error?.message || "An error occurred");
+            }
+        }
+
+        fetchGroupsWithChecklists();
+        fetchPlan();
+    }, [ id, reset]);
 
     return (
         <>
@@ -151,6 +216,10 @@ const EditPlan = () => {
                                                             placeholder="Enter description"
                                                         ></textarea>
                                                     </div>
+                                                </div>
+                                                <hr />
+                                                <div className="row">
+                                                    <GroupChecklist  control={control} data={groupChecklist} register={register} />
                                                 </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}

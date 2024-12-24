@@ -26,12 +26,13 @@ export const GroupChecklist = ({ control, data, register }) => {
                                     type="checkbox"
                                     className="form-check-input"
                                     {...register(`checklists.${groupIndex}.checklists.${checklistIndex}.isChecked`)}
-                                    id={`switch-${checklist.id}`} // Unique ID for each switch
-                                    value={checklist.id} // Store checklist ID in the checkbox value
+                                    id={`switch-${checklist.id}`}
+                                    value={checklist.id}
+                                    defaultChecked={checklist.isChecked}
                                 />
                                 <label 
                                     className="form-check-label"
-                                    htmlFor={`switch-${checklist.id}`} // Label for switch
+                                    htmlFor={`switch-${checklist.id}`}
                                 >
                                     {checklist.name}
                                 </label>
