@@ -6,12 +6,19 @@ import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import GroupService from '../../services/GroupService';
+import ConfirmDelete from "../../modals/ConfirmDelete";
+import { toast, ToastContainer } from "react-toastify";
+
 
 const ListGroup = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [alert, setAlert] = useState(false);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [groupId, setGroupId] = useState(null);
+    const [moduleType, setModuleType] = useState(null);
+
 
     const fetchGroups = async () => {
         try {
@@ -28,6 +35,10 @@ const ListGroup = () => {
             setLoading(false);
         }
     }
+    const handleCancel = () => {
+        setShowConfirmModal(false);
+    }
+
     useEffect(() => {
         fetchGroups();
     }, [])
@@ -35,19 +46,40 @@ const ListGroup = () => {
     const handleEditClick = (row) => {
         console.log(row);
     }
-    const handleDelete = (row) => {
+    const handleDeleteClick = (row) => {
+        setModuleType('category');
+        setGroupId(row.id);
+        setShowConfirmModal(true);
         console.log(row);
     }
+    const handleDelete = async (id) => {
+        if (!id) return;
+         try {
+             const response = await GroupService.delete(id);
+             if (response.status === 200) {
+                 toast.success(response?.data?.message);
+                 fetchGroups();
+                 setShowConfirmModal(false);
+             } else {
+                 console.error("Error in deleting category", response);
+                 toast.error(response?.data?.message);
+             }
+         } catch (error) {
+             setError(error);
+             toast.error(error.message);
+             console.log("Error in deleting category", error);
+         }
+     };
 
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='Group' />
+                <AppHeader title='Groups' />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Group" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="Groups" button_label="Add New" link_to="create" className="btn btn-primary" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -100,7 +132,7 @@ const ListGroup = () => {
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.name}</td>
                                                                 <td>{row.description}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDelete(row)}><BsFillTrashFill /></Link></td>
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>
                                                         ))
                                                     ) : (
@@ -118,6 +150,11 @@ const ListGroup = () => {
                     </div>
                 </div>
             </div>
+            { showConfirmModal &&(
+                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={groupId} type={moduleType}/>
+                    )
+                }
+            <ToastContainer />
         </>
     )
 }
