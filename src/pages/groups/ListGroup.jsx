@@ -8,6 +8,7 @@ import { Link, NavLink } from 'react-router-dom';
 import GroupService from '../../services/GroupService';
 import ConfirmDelete from "../../modals/ConfirmDelete";
 import { toast, ToastContainer } from "react-toastify";
+import ViewGroupModal from './ViewGroupModal';
 
 
 const ListGroup = () => {
@@ -18,6 +19,8 @@ const ListGroup = () => {
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [groupId, setGroupId] = useState(null);
     const [moduleType, setModuleType] = useState(null);
+    const [showViewModal, setShowViewModal] = useState(false);
+    const [selectedGroup, setSelectedGroup] = useState({});
 
 
     const fetchGroups = async () => {
@@ -38,12 +41,17 @@ const ListGroup = () => {
     const handleCancel = () => {
         setShowConfirmModal(false);
     }
+    const handleClose = () => {
+        setShowViewModal(false);
+    }
 
     useEffect(() => {
         fetchGroups();
     }, [])
 
     const handleEditClick = (row) => {
+        setSelectedGroup(row);
+        setShowViewModal(true);
         console.log(row);
     }
     const handleDeleteClick = (row) => {
@@ -150,6 +158,7 @@ const ListGroup = () => {
                     </div>
                 </div>
             </div>
+            <ViewGroupModal data={selectedGroup} show={showViewModal} handleClose={handleClose }/>
             { showConfirmModal &&(
                         <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={groupId} type={moduleType}/>
                     )
