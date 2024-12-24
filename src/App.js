@@ -38,8 +38,9 @@ import ListCategory from './pages/categories/ListCategory';
 import CreateCategory from './pages/categories/CreateCategory';
 import EditCategory from './pages/categories/EditCategory';
 import EditProduct from './pages/products/EditProduct';
-import { ListGroup } from 'react-bootstrap';
+import ListGroup from './pages/groups/ListGroup';
 import CreateGroup from './pages/groups/CreateGroup';
+import EditGroup from './pages/groups/EditGroup';
 
 function App() {
 
@@ -98,7 +99,7 @@ function App() {
           {/* Group Routes */}
           <Route path='groups' element={<ListGroup />} />
           <Route path='groups/create' element={<CreateGroup />} />
-          <Route path='groups/:id/edit' element={<CreateGroup />} />
+          <Route path='groups/:id/edit' element={<EditGroup />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />
