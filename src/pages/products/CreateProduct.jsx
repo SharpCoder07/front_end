@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useForm, Controller, set } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast, ToastContainer } from "react-toastify";
 import AppHeader from "../../components/AppHeader";
@@ -17,7 +17,7 @@ const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
         defaultValues: {
-            in_stock: true,
+            in_stock: 1,
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -51,6 +51,7 @@ const CreateProduct = () => {
             try {
                 const response = await ProductService.checkUniqueSKU(sku);
                 if (response?.data?.success) {
+                    setValue('sku', response?.data?.data);
                     setSkuAvailable(true);
                 } else {
                     setSkuAvailable(false);
@@ -275,7 +276,7 @@ const CreateProduct = () => {
                                                         <select
                                                             {...field}
                                                             className="form-select"
-                                                            value={field.value || selectedStatus}
+                                                            value={field.value || ""}
                                                             onChange={(e) => field.onChange(e.target.value)}
                                                         >
                                                             <option value="" disabled>Select a status</option>
@@ -303,7 +304,7 @@ const CreateProduct = () => {
                                                         <select
                                                             {...field}
                                                             className="form-select"
-                                                            value={field.value || selectedType}
+                                                            value={field.value || ""}
                                                             onChange={(e) => field.onChange(e.target.value)}
                                                         >
                                                             <option value="" disabled>Select a type</option>

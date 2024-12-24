@@ -15,9 +15,9 @@ import debounce from 'lodash.debounce';
 
 const EditProduct = () => {
     const [loading, setLoading] = useState(false);
-    const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
+    const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, getValues } = useForm({
         defaultValues: {
-            in_stock: 1,
+            in_stock: true,
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -26,7 +26,7 @@ const EditProduct = () => {
     const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
     const navigate = useNavigate();
-    const name = watch("name");
+    const sku = watch("sku");
     const { id } = useParams();
 
     const productTypeOptions = [
@@ -50,6 +50,7 @@ const EditProduct = () => {
             try {
                 const response = await ProductService.checkUniqueSKU(sku);
                 if (response?.data?.success) {
+                    setValue('sku', response?.data?.data);
                     setSkuAvailable(true);
                 } else {
                     setSkuAvailable(false);
@@ -80,30 +81,28 @@ const EditProduct = () => {
             })) || [];
         };
 
-    useEffect(() => {
-        if (name) {
-            const slug = name.toLowerCase().replace(/\s+/g, '-');
-            setValue("sku", slug);
-            validateSku(slug);
-        }
-        const fetchProductsById = async () => {
-            try {
-                const response = await ProductService.get(id);
-                if (response.status === 200) {
-                    const tags = formattedTags(response?.data?.data?.tags);
-                    setTags(tags);
-                    reset(response?.data?.data);
-                } else {
-                    console.error("Error in fetching product:", response);
-                    toast.error(response?.data?.message);
+        useEffect(() => {
+            const fetchProduct = async () => {
+                try {
+                    const response = await ProductService.get(id);
+                    if (response.status === 200) {
+                        const fetchedProduct = response?.data?.data;
+                        const tags = formattedTags(fetchedProduct?.tags);
+                        setTags(tags);
+                        reset(fetchedProduct);
+                        setSelectedCategory({
+                            value: fetchedProduct?.category?.id,
+                            label: fetchedProduct?.category?.name
+                        });
+                    } else {
+                        toast.error(response?.data?.message || 'Error fetching product');
+                    }
+                } catch (error) {
+                    toast.error(error?.message || "An error occurred!");
                 }
-            } catch (error) {
-                console.error("Error in fetching product:", error);
-                toast.error(error?.message || "An error occurred!");
-            }
-        };
-        fetchProductsById();
-    }, [name, setValue, validateSku, id, reset]);
+            };
+            fetchProduct();
+        }, [id, reset]);
 
     const categoryOptions = async () => {
         try {
@@ -154,7 +153,7 @@ const EditProduct = () => {
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
-                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" button_disabled="" />
+                    <PageHeader title='Edit Product' button_label1="Back" link_to1="/products" button_disabled="" />
                     <div className="row mt-5">
                         <div className="col-12 col-xl-8">
                             <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
@@ -164,7 +163,11 @@ const EditProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="name">Name</label>
-                                                    <input type="text" {...register("name", { required: true })} className="form-control" placeholder="Enter product name" onBlur={e => validateSku(e.target.value)} />
+                                                    <input type="text" {...register("name", { required: true })} className="form-control" placeholder="Enter product name" onBlur={(e) => {
+                                                            if (sku !== getValues("sku")) {
+                                                                setValue("sku", e.target.value.toLowerCase().replace(/\s+/g, '-'));
+                                                            }
+                                                        }} />
                                                     {errors.name && <span className="text-danger">Name is required</span>}
                                                 </div>
                                             </div>
@@ -178,13 +181,10 @@ const EditProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
+                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" onChange={(e) => validateSku(e.target.value)} />
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                     {isChecking && <div className="text-info">Checking SKU...</div>}
-                                                    {skuAvailable ? (
-                                                        <div className="text-success">Available</div>
-                                                    ) : (
-                                                        <div className="text-danger">Sku is not available. Please try another.</div>
+                                                    {skuAvailable && (<div className="text-success">Available</div>
                                                     )}
                                                 </div>
                                             </div>
