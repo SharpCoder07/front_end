@@ -1,0 +1,187 @@
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import AppHeader from "../../components/AppHeader";
+import AppSidebar from "../../components/AppSidebar";
+import PageHeader from "../../components/PageHeader";
+import PlanService from "../../services/PlanService";
+import { toast, ToastContainer } from "react-toastify";
+import { useNavigate, useParams } from "react-router-dom";
+
+const EditPlan = () => {
+    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const { id } = useParams();
+
+    const onSubmit = async (data) => {
+        setLoading(true);
+
+        try {
+            const response = await PlanService.update(id, { data });
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                reset(response?.data?.data);
+            } else {
+                console.error("Error in updating plan", response);
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            console.error("Error in updating plan", error);
+            toast.error(error?.message || "An error occurred");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <>
+            <AppSidebar />
+            <div className="main-content">
+                <AppHeader
+                    title="Edit Plan"
+                    button_label="Edit Plan"
+                    link_to="create"
+                />
+                <div className="container-fluid">
+                    <div className="row justify-content-center">
+                        <div className="col-12">
+                            <PageHeader
+                                title="Edit Plan"
+                                button_label1="Back"
+                                link_to1="/plans"
+                                button_disabled=""
+                            />
+                            <div className="row mt-5">
+                                <div className="col-12 col-xl-12">
+                                    <div className="card">
+                                        <div className="card-body">
+                                            <form onSubmit={handleSubmit(onSubmit)}>
+                                                <div className="row">
+                                                    {/* Label */}
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">Label</label>
+                                                        <input
+                                                            type="text"
+                                                            className={`form-control ${errors.label ? "is-invalid" : ""}`}
+                                                            {...register("label", {
+                                                                maxLength: {
+                                                                    value: 20,
+                                                                    message: "Plan label cannot exceed 20 characters",
+                                                                },
+                                                            })}
+                                                            placeholder="Enter label"
+                                                        />
+                                                        {errors.label && (
+                                                            <p className="text-danger">{errors.label.message}</p>
+                                                        )}
+                                                    </div>
+                                                    {/* Name */}
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">Name</label>
+                                                        <input
+                                                            type="text"
+                                                            className={`form-control ${errors.name ? "is-invalid" : ""}`}
+                                                            {...register("name", {
+                                                                required: "Plan name is required",
+                                                                maxLength: {
+                                                                    value: 60,
+                                                                    message: "Plan name cannot exceed 60 characters",
+                                                                },
+                                                            })}
+                                                            placeholder="Enter Plan name"
+                                                        />
+                                                        {errors.name && (
+                                                            <p className="text-danger">{errors.name.message}</p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="row">
+                                                    {/* Price */}
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">Price</label>
+                                                        <input
+                                                            type="number"
+                                                            className={`form-control ${errors.price ? "is-invalid" : ""}`}
+                                                            {...register("price", {
+                                                                maxLength: {
+                                                                    value: 20,
+                                                                    message: "Plan price cannot exceed 20 characters",
+                                                                },
+                                                            })}
+                                                            min={0}
+                                                            placeholder="Enter price"
+                                                        />
+                                                        {errors.price && (
+                                                            <p className="text-danger">{errors.price.message}</p>
+                                                        )}
+                                                    </div>
+                                                    {/* Billing Cycle */}
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">Billing Cycle</label>
+                                                        <select
+                                                            className={`form-select ${errors.billing_cycle ? "is-invalid" : ""}`}
+                                                            {...register("billing_cycle", {
+                                                                required: "Billing cycle is required",
+                                                            })}
+                                                        >
+                                                            <option value="">Select Billing Cycle</option>
+                                                            <option value="monthly">Monthly</option>
+                                                            <option value="3 monthly">3 Monthly</option>
+                                                            <option value="6 monthly">6 Monthly</option>
+                                                            <option value="yearly">Yearly</option>
+                                                        </select>
+                                                        {errors.billing_cycle && (
+                                                            <p className="text-danger">{errors.billing_cycle.message}</p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="row">
+                                                    {/* Description */}
+                                                    <div className="col-12 mb-3">
+                                                        <label className="form-label">Description</label>
+                                                        <textarea
+                                                            className={`form-control ${errors.description ? "is-invalid" : ""}`}
+                                                            {...register("description", {
+                                                                maxLength: {
+                                                                    value: 255,
+                                                                    message: "Description cannot exceed 255 characters",
+                                                                },
+                                                            })}
+                                                            rows="2"
+                                                            placeholder="Enter description"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                                <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                    {loading ? 'Saving...' : 'Save'}
+                                                </button>
+                                                {loading && (
+                                                    <div className="mt-3">
+                                                        <div className="spinner-border text-primary" role="status">
+                                                            <span className="sr-only">Loading...</span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-danger ms-2"
+                                                    onClick={() => navigate(-1)}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <ToastContainer />
+        </>
+    );
+};
+
+export default EditPlan;

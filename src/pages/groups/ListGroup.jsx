@@ -55,7 +55,7 @@ const ListGroup = () => {
         console.log(row);
     }
     const handleDeleteClick = (row) => {
-        setModuleType('category');
+        setModuleType('group');
         setGroupId(row.id);
         setShowConfirmModal(true);
         console.log(row);
@@ -69,13 +69,13 @@ const ListGroup = () => {
                  fetchGroups();
                  setShowConfirmModal(false);
              } else {
-                 console.error("Error in deleting category", response);
+                 console.error("Error in deleting group", response);
                  toast.error(response?.data?.message);
              }
          } catch (error) {
              setError(error);
              toast.error(error.message);
-             console.log("Error in deleting category", error);
+             console.log("Error in deleting group", error);
          }
      };
 

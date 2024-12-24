@@ -44,6 +44,9 @@ import EditGroup from './pages/groups/EditGroup';
 import ListChecklist from './pages/checklists/ListChecklist';
 import CreateChecklist from './pages/checklists/CreateChecklist';
 import EditChecklist from './pages/checklists/EditChecklist';
+import ListPlan from './pages/plans/ListPlan';
+import CreatePlan from './pages/plans/CreatePlan';
+import EditPlan from './pages/plans/EditPlan';
 
 function App() {
 
@@ -108,6 +111,11 @@ function App() {
           <Route path='checklists' element={<ListChecklist />} />
           <Route path='checklists/create' element={<CreateChecklist />} />
           <Route path='checklists/:id/edit' element={<EditChecklist />} />
+
+          {/* Plan Routes */}
+          <Route path='plans' element={<ListPlan />} />
+          <Route path='plans/create' element={<CreatePlan />} />
+          <Route path='plans/:id/edit' element={<EditPlan />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />
