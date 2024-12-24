@@ -38,7 +38,7 @@ const EditGroup = () => {
             const response = await GroupService.update(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                reset();
+                reset(response?.data?.data);
             } else {
                 console.error("Error in creating group", response);
                 toast.error(response?.data?.message);
