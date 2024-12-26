@@ -1,0 +1,63 @@
+import api from '../api';
+const axiosConfig = {
+  headers: {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache'
+  },
+};
+
+const BASE_URL = process.env.REACT_APP_API_URL;
+
+const PlanService = {
+  create: async (data) => {
+    try {
+      return await api.post(`${BASE_URL}/plans`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in creating group.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
+  update: async (id, data) => {
+    try {
+      return await api.put(`${BASE_URL}/plans/${id}`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in updating group.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  delete: async (id) => {
+    try {
+      return await api.delete(`${BASE_URL}/plans/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in deleting group.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  get: async (id) => {
+    try {
+      return await api.get(`${BASE_URL}/plans/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting group detail.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  getAll: async () => {
+    try {
+      return await api.get(`${BASE_URL}/plans`, axiosConfig)
+    } catch (error) {
+      console.log("Error in getting groups", [error])
+      throw new Error(error.message);
+    }
+  },
+  list: async () => {
+    try {
+      return await api.get(`${BASE_URL}/plans-list`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting groups list.", [error]);
+      throw new Error(error.message);
+    }
+  },
+}
+
+export default PlanService

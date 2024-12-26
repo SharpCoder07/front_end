@@ -50,6 +50,22 @@ const GroupService = {
       throw new Error(error.message);
     }
   },
+  list: async () => {
+    try {
+      return await api.get(`${BASE_URL}/groups-list`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting groups list.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  checklist: async () => {
+    try {
+      return await api.get(`${BASE_URL}/groups-with-checklists`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting group checklists.", [error]);
+      throw new Error(error.message);
+    }
+  },
 }
 
 export default GroupService

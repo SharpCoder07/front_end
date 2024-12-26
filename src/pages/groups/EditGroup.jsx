@@ -38,7 +38,7 @@ const EditGroup = () => {
             const response = await GroupService.update(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                reset();
+                reset(response?.data?.data);
             } else {
                 console.error("Error in creating group", response);
                 toast.error(response?.data?.message);
@@ -120,6 +120,20 @@ const EditGroup = () => {
                                                         rows="3"
                                                         placeholder="Enter description"
                                                     ></textarea>
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Status</label>
+                                                    <select
+                                                        className="form-select"
+                                                        {...register("status", { required: "Status is required" })}
+                                                    >
+                                                        <option value="" selected disabled>-- Select Status --</option>
+                                                        <option value="active">Active</option>
+                                                        <option value="inactive">Inactive</option>
+                                                    </select>
+                                                    {errors.status && (
+                                                        <p className="text-danger">{errors.status.message}</p>
+                                                    )}
                                                 </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
