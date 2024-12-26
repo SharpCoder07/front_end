@@ -19,7 +19,6 @@ const CreatePlan = () => {
         try {
             const response = await GroupService.checklist();
             if (response.status === 200) {
-                console.log('response', response?.data?.data)
                 setGroupChecklist(response?.data?.data);
             } else {
                 console.error("Error in fetching groups", response);
@@ -163,7 +162,42 @@ const CreatePlan = () => {
                                                             <p className="text-danger">{errors.billing_cycle.message}</p>
                                                         )}
                                                     </div>
+
                                                 </div>
+                                                <div className="row">
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">Level</label>
+                                                        <select
+                                                            className={`form-select ${errors.level ? "is-invalid" : ""}`}
+                                                            {...register("level", {
+                                                                required: "Level is required",
+                                                            })}
+                                                        >
+                                                            <option value="">Select Level</option>
+                                                            <option value="1">1</option>
+                                                            <option value="2">2</option>
+                                                            <option value="3">3</option>
+                                                        </select>
+                                                        {errors.level && (
+                                                            <p className="text-danger">{errors.level.message}</p>
+                                                        )}
+                                                    </div>
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">Status</label>
+                                                        <select
+                                                            className={`form-select ${errors.status ? "is-invalid" : ""}`}
+                                                            {...register("status")}
+                                                        >
+                                                            <option value="">Select Status</option>
+                                                            <option value="active">Active</option>
+                                                            <option value="inactive">Inactive</option>
+                                                        </select>
+                                                        {errors.status && (
+                                                            <p className="text-danger">{errors.status.message}</p>
+                                                        )}
+                                                    </div>
+                                                </div>
+
                                                 <div className="row">
                                                     {/* Description */}
                                                     <div className="col-12 mb-3">
@@ -182,7 +216,7 @@ const CreatePlan = () => {
                                                     </div>
                                                 </div>
                                                 <div className="row">
-                                                    <GroupChecklist  control={control} data={groupChecklist} register={register} />
+                                                    <GroupChecklist control={control} data={groupChecklist} register={register} />
                                                 </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
