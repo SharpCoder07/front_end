@@ -15,7 +15,7 @@ const EditPlan = () => {
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const { id } = useParams();
-
+useEffect(() => {
     const fetchGroupsWithChecklists = async () => {
         try {
             const response = await GroupService.checklist();
@@ -29,7 +29,9 @@ const EditPlan = () => {
             console.error("Error in fetching groups", error);
             toast.error(error?.message || "An error occurred");
         }
-    }
+    };
+    fetchGroupsWithChecklists();
+}, []);
     const onSubmit = async (data) => {
         setLoading(true);
         const selectedChecklistIds = [];
@@ -45,7 +47,7 @@ const EditPlan = () => {
             const response = await PlanService.update(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                reset();
+                reset(response?.data?.data);
             } else {
                 console.error("Error in updating plan", response);
                 toast.error(response?.data?.message);
@@ -94,9 +96,8 @@ const EditPlan = () => {
             }
         }
 
-        fetchGroupsWithChecklists();
         fetchPlan();
-    }, [ id, reset]);
+    }, [groupChecklist, id, reset]);
 
     return (
         <>
