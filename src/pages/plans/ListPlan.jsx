@@ -62,22 +62,22 @@ const ListPlan = () => {
     }
     const handleDelete = async (id) => {
         if (!id) return;
-         try {
-             const response = await PlanService.delete(id);
-             if (response.status === 200) {
-                 toast.success(response?.data?.message);
-                 fetchPlans();
-                 setShowConfirmModal(false);
-             } else {
-                 console.error("Error in deleting plans", response);
-                 toast.error(response?.data?.message);
-             }
-         } catch (error) {
-             setError(error);
-             toast.error(error.message);
-             console.log("Error in deleting plans", error);
-         }
-     };
+        try {
+            const response = await PlanService.delete(id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchPlans();
+                setShowConfirmModal(false);
+            } else {
+                console.error("Error in deleting plans", response);
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            setError(error);
+            toast.error(error.message);
+            console.log("Error in deleting plans", error);
+        }
+    };
 
     return (
         <>
@@ -113,6 +113,14 @@ const ListPlan = () => {
                                                         >
                                                             <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                                                         </button>
+                                                        <ul className="dropdown-menu">
+                                                            <li>
+                                                                <a className="dropdown-item" href="/page1">Option 1</a>
+                                                            </li>
+                                                            <li>
+                                                                <a className="dropdown-item" href="/page2">Option 2</a>
+                                                            </li>
+                                                        </ul>
                                                     </div>
                                                 </div>
                                             </div>
@@ -161,11 +169,11 @@ const ListPlan = () => {
                     </div>
                 </div>
             </div>
-            <ViewPlanModal data={selectedPlan} show={showViewModal} handleClose={handleClose }/>
-            { showConfirmModal &&(
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={planId} type={moduleType}/>
-                    )
-                }
+            <ViewPlanModal data={selectedPlan} show={showViewModal} handleClose={handleClose} />
+            {showConfirmModal && (
+                <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={planId} type={moduleType} />
+            )
+            }
             <ToastContainer />
         </>
     )

@@ -10,16 +10,21 @@ import { useNavigate } from "react-router-dom";
 import GroupChecklist from "../../components/GroupChecklist";
 
 const CreatePlan = () => {
-    const { register, handleSubmit, reset, formState: { errors }, control } = useForm();
+    const { register, handleSubmit, reset, formState: { errors }, control } = useForm({
+        defaultValues: {
+            checklists: [],
+            is_billing_cycle: false
+        },
+    });
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
+    const [isBillingCycle, setIsBillingCycle] = useState(false);
 
     const fetchGroupsWithChecklists = async () => {
         try {
             const response = await GroupService.checklist();
             if (response.status === 200) {
-                console.log('response', response?.data?.data)
                 setGroupChecklist(response?.data?.data);
             } else {
                 console.error("Error in fetching groups", response);
@@ -44,6 +49,7 @@ const CreatePlan = () => {
         try {
             const response = await PlanService.create({ data });
             if (response.status === 201) {
+                setIsBillingCycle(false);
                 toast.success(response?.data?.message);
                 reset();
             } else {
@@ -60,7 +66,7 @@ const CreatePlan = () => {
 
     useEffect(() => {
         fetchGroupsWithChecklists();
-    }, []);
+    }, [reset]);
 
     return (
         <>
@@ -125,45 +131,59 @@ const CreatePlan = () => {
                                                     </div>
                                                 </div>
                                                 <div className="row">
-                                                    {/* Price */}
                                                     <div className="col-12 col-md-6 mb-3">
-                                                        <label className="form-label">Price</label>
-                                                        <input
-                                                            type="number"
-                                                            className={`form-control ${errors.price ? "is-invalid" : ""}`}
-                                                            {...register("price", {
-                                                                maxLength: {
-                                                                    value: 20,
-                                                                    message: "Plan price cannot exceed 20 characters",
-                                                                },
-                                                            })}
-                                                            min={0}
-                                                            placeholder="Enter price"
-                                                        />
-                                                        {errors.price && (
-                                                            <p className="text-danger">{errors.price.message}</p>
-                                                        )}
-                                                    </div>
-                                                    {/* Billing Cycle */}
-                                                    <div className="col-12 col-md-6 mb-3">
-                                                        <label className="form-label">Billing Cycle</label>
-                                                        <select
-                                                            className={`form-select ${errors.billing_cycle ? "is-invalid" : ""}`}
-                                                            {...register("billing_cycle", {
-                                                                required: "Billing cycle is required",
-                                                            })}
-                                                        >
-                                                            <option value="">Select Billing Cycle</option>
-                                                            <option value="monthly">Monthly</option>
-                                                            <option value="3 monthly">3 Monthly</option>
-                                                            <option value="6 monthly">6 Monthly</option>
-                                                            <option value="yearly">Yearly</option>
-                                                        </select>
-                                                        {errors.billing_cycle && (
-                                                            <p className="text-danger">{errors.billing_cycle.message}</p>
-                                                        )}
+                                                        <div className="d-flex align-items-center pt-2">
+                                                            <label className="form-label">Is Billing Cycle</label>
+                                                            <div className="w-25 d-flex justify-content-end">
+                                                                <div className="form-check form-switch me-n3">
+                                                                    <input type="checkbox" className="form-check-input"  {...register("is_billing_cycle")} checked={isBillingCycle} onChange={(e) => setIsBillingCycle(e.target.checked)} />
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
+                                                {isBillingCycle && (
+                                                    <div className="row">
+                                                        {/* Price */}
+                                                        <div className="col-12 col-md-6 mb-3">
+                                                            <label className="form-label">Price</label>
+                                                            <input
+                                                                type="number"
+                                                                className={`form-control ${errors.price ? "is-invalid" : ""}`}
+                                                                {...register("price", {
+                                                                    maxLength: {
+                                                                        value: 20,
+                                                                        message: "Plan price cannot exceed 20 characters",
+                                                                    },
+                                                                })}
+                                                                min={0}
+                                                                placeholder="Enter price"
+                                                            />
+                                                            {errors.price && <p className="text-danger">{errors.price.message}</p>}
+                                                        </div>
+                                                        {/* Duration */}
+                                                        <div className="col-12 col-md-6 mb-3">
+                                                            <label className="form-label">Duration</label>
+                                                            <select
+                                                                className={`form-select ${errors.duration ? "is-invalid" : ""}`}
+                                                                {...register("duration", {
+                                                                    required: "Duration is required",
+                                                                })}
+                                                            >
+                                                                <option value="">Select Duration</option>
+                                                                <option value="monthly">Monthly</option>
+                                                                <option value="3 monthly">3 Monthly</option>
+                                                                <option value="6 monthly">6 Monthly</option>
+                                                                <option value="yearly">Yearly</option>
+                                                            </select>
+                                                            {errors.duration && <p className="text-danger">{errors.duration.message}</p>}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+
+
+
                                                 <div className="row">
                                                     {/* Description */}
                                                     <div className="col-12 mb-3">
@@ -181,8 +201,10 @@ const CreatePlan = () => {
                                                         ></textarea>
                                                     </div>
                                                 </div>
-                                                <div className="row">
-                                                    <GroupChecklist  control={control} data={groupChecklist} register={register} />
+                                                <div className="row mt-3">
+                                                    {/* Group Checklists */}
+                                                    <label className="form-label">Group Checklists</label>
+                                                    <GroupChecklist control={control} data={groupChecklist} register={register} />
                                                 </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
