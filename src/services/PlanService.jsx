@@ -58,6 +58,14 @@ const PlanService = {
       throw new Error(error.message);
     }
   },
+  subscriptionPlan: async () => {
+    try {
+      return await api.get(`${BASE_URL}/subscription-plans`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting subscription plans.", [error]);
+      throw new Error(error.message);
+    }
+  },
 }
 
 export default PlanService

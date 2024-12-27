@@ -11,18 +11,20 @@ import AddressCardComponent from './components/AddressCardComponent';
 import EmployeeForm from './components/EmployeeForm';
 import EmployeeList from './components/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
+import Subscription from './components/Subscription';
 import { useAuth } from '../../contexts/AuthContext';
 
 const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
-    const [customer, setCustomer] = useState({billingaddresses: [], shippingaddresses: [], employees: []});
+    const [customer, setCustomer] = useState({billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: []});
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
     const [tabState, setTabState] = useState({
         billing: { isListVisible: true, isFormVisible: false, editData: {}},
         shipping: {isListVisible:true, isFormVisible: false, editData: {}},
-        contact: {isListVisible:true, isFormVisible: false, editData: {}}
+        contact: {isListVisible:true, isFormVisible: false, editData: {}},
+        subscription: {isListVisible:true, isFormVisible: false, editData: {}}
     });
     const {user} = useAuth(); 
 
@@ -63,8 +65,9 @@ const ViewCustomer = () => {
                     setTab('billing', customerData.billingaddresses, false, true)
                     setTab('shipping', customerData.shippingaddresses, false, true)
                     setTab('contact', customerData.employees, false, true)
+                    setTab('subscription', customerData?.subscriptions, false, true)
                 } else {
-                    setError(response.data.message);
+                    setError(response?.data?.message);
                 }
             } catch (error) {
                 console.log("Some error occured", error);
@@ -311,6 +314,15 @@ const ViewCustomer = () => {
                                         Contacts
                                     </button>
                                 </li>
+                                <li className="nav-item">
+                                    <button
+                                        type='button'
+                                        className={`nav-link text-center ${activeTab === 'subscription' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('subscription')}
+                                    >
+                                        Subscription
+                                    </button>
+                                </li>
                             </ul>
                         </div>
                         {activeTab === 'Customer' && (
@@ -374,6 +386,30 @@ const ViewCustomer = () => {
             )
         )
     }
+    const renderSubscription = (tab, subscriptions, onSubmit) => {
+        const tabCurrentState = tabState[tab];
+        return tabCurrentState.isListVisible && customer[`subscriptions`]?.length ? (
+            <Subscription
+                company={customer.company}
+                customerId={customer.id}
+                subscriptions={subscriptions}
+                type={tab}
+                toggleView={toggleView}
+                onDelete={onDelete}
+            />
+        ) : (
+            tabCurrentState.isFormVisible && (
+                <Subscription
+                    company={customer.company}
+                    customerId={customer.id}
+                    editData={tabCurrentState.editData}
+                    onSubmit={onSubmit}
+                    toggleView={toggleView}
+                    tab={tab}
+                />
+            )
+        )
+    }
     if (loadingCustomer) return <p>Loading customer...</p>;
     if (error) return <p>Error: {error}</p>;
     return (
@@ -394,6 +430,7 @@ const ViewCustomer = () => {
                                         {activeTab === 'billing' && renderAddress('billing', customer.billingaddresses, onBillingSubmit)}
                                         {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
                                         {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
+                                        {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions, onContactSubmit))}
                                     </div>
                                 </div>
                             </div>
