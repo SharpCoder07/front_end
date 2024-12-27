@@ -127,7 +127,7 @@ const EditGroup = () => {
                                                         className="form-select"
                                                         {...register("status", { required: "Status is required" })}
                                                     >
-                                                        <option value="" selected disabled>-- Select Status --</option>
+                                                        <option value="">-- Select Status --</option>
                                                         <option value="active">Active</option>
                                                         <option value="inactive">Inactive</option>
                                                     </select>
