@@ -44,9 +44,9 @@ const ProfilingService = {
     }
   },
 
-  getAllProfiling: async () => {
+  getAllProfiling: async (type = "") => {
     try{
-      return await api.get(`${BASE_URL}/profiling`, axiosConfig); 
+      return await api.get(`${BASE_URL}/profiling?type=${type}`, axiosConfig); 
     }catch(error){
       console.log("Error in getting profilings data.", [error]);
       throw error;
@@ -61,6 +61,21 @@ const ProfilingService = {
       throw new Error(error.message);
     }
   },
+
+  uploadFile: async (formData) => {
+    try {
+      return await api.post(`${BASE_URL}profiling/upload`, formData, {
+        ...axiosConfig, 
+        headers: {
+          ...axiosConfig.headers, 
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+    } catch (error) {
+      console.log("Error in uploading file.", [error]);
+      throw new Error(error.message);
+    }
+  }
 };
 
 export default ProfilingService;

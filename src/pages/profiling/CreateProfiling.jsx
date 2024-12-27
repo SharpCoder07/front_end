@@ -92,19 +92,24 @@ const CreateProfiling = () => {
                         <label className="form-label">Source</label>
                         <input
                           type="text"
-                          className="form-control"
                           {...register('source', {
-                            required: 'The source field is required.'
+                            required: 'The source field is required.',
+                            minLength: {
+                              value: 3,
+                              message: "Source name must be longer than or equal to 3 characters"
+                            }
                           })}
+                          className={`form-control ${errors.source ? 'is-invalid' : ''}`}
                         />
-                        {errors.source && <p className="text-danger">{errors.source.message}</p>}
-                      </div>
+                        {errors.source && <div className="invalid-feedback">{errors.source.message}</div>}
+                          </div>
                       <div className="col-md-4">
                         <div className="form-group">
                           <label className="form-label">Assigned To</label>
                           <Controller
                             name="assigned_to"
                             control={control}
+                            rules={{ required: "Assigned To field is required" }}
                             defaultValue=""
                             render={({ field }) => (
                               <Select
@@ -115,7 +120,7 @@ const CreateProfiling = () => {
                               />
                             )}
                           />
-                          {errors.assigned_to && <div className="invalid-feedback">{errors.assigned_to.message}</div>}
+                          {errors.assigned_to && <div className="invalid-feedback d-block">{errors.assigned_to.message}</div>}
                         </div>
                       </div>
                     </div>
@@ -176,7 +181,7 @@ const CreateProfiling = () => {
                         <input
                           type="tel"
                           maxLength={10}
-                          {...register('phone_no', {
+                          {...register('phone', {
                             required: "The phone number field is required.",
                             minLength: {
                               value: 10,
@@ -298,10 +303,17 @@ const CreateProfiling = () => {
                       <div className="form-group pb-4">
                         <label className="form-label">Zip Code</label>
                         <input
-                          type="text"
-                          {...register('zipcode')}
-                          className="form-control"
-                        />
+                         maxLength={6}
+                         type="text"
+                          {...register('zipcode', {
+                            required: "The zipcode field is required.",
+                            minLength: {
+                              value: 6,
+                              message: "Zipcode must be longer than or equal to 6 numbers"
+                            }
+                            })}
+                          className={`form-control ${errors.zipcode ? 'is-invalid' : ''} `}/>
+                          {errors.zipcode && <div className="invalid-feedback">{errors.zipcode.message}</div>}
                       </div>
                     </div>
                   </div>

@@ -14,12 +14,16 @@ import { MdSupportAgent } from "react-icons/md";
 import { MdGroupWork } from "react-icons/md";
 import { VscChecklist } from "react-icons/vsc";
 import { IoPaperPlaneOutline } from "react-icons/io5";
-
-
+import { MdOutlinePendingActions } from "react-icons/md";
+import { MdOutlineVerifiedUser } from "react-icons/md";
+import { GoUnverified } from "react-icons/go";
 
 const iconMap = {
   MdDashboard: MdDashboard,
   AiOutlineProfile: AiOutlineProfile,
+  MdOutlinePendingActions : MdOutlinePendingActions,
+  MdOutlineVerifiedUser : MdOutlineVerifiedUser,
+  GoUnverified :GoUnverified,
   MdOutlineLeaderboard: MdOutlineLeaderboard,
   LiaSellsy: LiaSellsy,
   FaUsers: FaUsers,

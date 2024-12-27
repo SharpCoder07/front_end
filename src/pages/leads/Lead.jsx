@@ -7,6 +7,8 @@ import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
 import ImportLeads from './ImportLeads';
 import LeadsService from '../../services/LeadsService';
+import PageHeader from '../../components/PageHeader';
+
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -164,7 +166,6 @@ const Lead = () => {
           </div>
           <div className="row justify-content-center">
             <div className="col-12 ">
-
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">

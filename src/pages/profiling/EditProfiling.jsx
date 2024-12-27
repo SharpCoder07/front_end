@@ -1,36 +1,69 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
+import UsersService from '../../services/UsersService';
+import Select from 'react-select';
 
 const EditProfiling = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors } } = useForm();
+  const [assigneeList, setAssigneeList] = useState({});
+  const fetchData = useCallback(async () => {
+    try {
+      const profileResponse = await ProfilingService.getProfiling(id);
+      const assigneeResponse = await UsersService.getAll();
+      const profileData = profileResponse.data.data;
+      const assignees = assigneeResponse.data.data;
 
-  useEffect(() => {
-    const fetchProfileData = async () => {
-      try {
-        const response = await ProfilingService.getProfiling(id);
-        const profileData = response.data.data;
+      if (profileData) {
 
-        reset(profileData);
-       
-      } catch (error) {
-        console.error('Error fetching profile data', error);
-        toast.error('Error fetching profile data');
+        let assignedToData = {};
+        if (profileData.assignedTo) {
+          assignedToData = {
+            value: profileData.assignedTo.id, 
+            label: profileData.assignedTo.name
+          };
+        }
+  
+        setAssigneeList(
+          assignees.map((assignee) => ({
+            value: assignee.id,
+            label: assignee.name,
+          }))
+        );
+
+        reset({
+          ...profileData,
+          assigned_to: assignedToData, 
+        });
+      } else {
+        toast.error('Profile data is empty or undefined');
       }
-    };
-
-    fetchProfileData();
+    } catch (error) {
+      console.error('Error fetching data', error);
+      toast.error('Error fetching data');
+    }
   }, [id, reset]);
 
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+
   const onSubmit = async (data) => {
-    const requestBody = { data };
+    const requestBody = {
+      data: {
+        ...data,
+        assigned_to: data.assigned_to.value,
+
+      }
+    };
 
     try {
       const response = await ProfilingService.updateProfiling(id, requestBody);
@@ -50,7 +83,6 @@ const EditProfiling = () => {
 
   return (
     <>
-      <ToastContainer />
       <AppSidebar />
       <div className="main-content">
         <AppHeader />
@@ -61,6 +93,70 @@ const EditProfiling = () => {
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
+                    <div className="row mb-4">
+                      <div className="col-md-4">
+                        <label className="form-label">Status</label>
+                        <select {...register('status')}
+                          className="form-select">
+                          <option value="">Select</option>
+                          <option value="pending">Pending</option>
+                          <option value="verified">Verified</option>
+                          <option value="unverified">Unverified</option>
+                        </select>
+                        {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                      </div>
+
+                      <div className="col-md-4">
+                        <label className="form-label">Source</label>
+                        <input
+                          type="text"
+                          {...register('source', {
+                            required: 'The source field is required.'
+                          })}
+                          className={`form-control ${errors.source ? 'is-invalid' : ''} `}
+                        />
+                        {errors.source && <p className="invalid-feedback">{errors.source.message}</p>}
+                      </div>
+
+                      <div className="col-md-4">
+                        <div className="form-group">
+                          <label className="form-label">Assigned To</label>
+                          <Controller
+                            name="assigned_to"
+                            control={control}
+                            rules={{
+                              required: 'The Assigned To field is required.'
+                            }}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={assigneeList}
+                                closeMenuOnSelect={true}
+                                isClearable={true}
+                              />
+                            )}
+                          />
+                          {errors.assigned_to && <div className="invalid-feedback d-block">{errors.assigned_to.message}</div>}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group pb-4">
+                        <label className="form-label">Product Name</label>
+                        <input
+                          type="text"
+                          {...register('product_name', {
+                            required: "The product name field is required.",
+                            minLength: {
+                              value: 3,
+                              message: "Product Name must be longer than or equal to 3 characters"
+                            }
+                          })}
+                          className={`form-control ${errors.product_name ? 'is-invalid' : ''}`}
+                        />
+                        {errors.product_name && <div className="invalid-feedback">{errors.product_name.message}</div>}
+                      </div>
+                    </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="form-label">Name</label>
@@ -88,7 +184,7 @@ const EditProfiling = () => {
                         <label className="form-label">Phone No</label>
                         <input
                           type="text"
-                          {...register('phone_no', {
+                          {...register('phone', {
                             required: 'The phone number field is required.',
                             minLength: {
                               value: 10,
@@ -98,15 +194,16 @@ const EditProfiling = () => {
                               value: 10,
                               message: "The phone number must be 10 digits long"
                             },
-                            pattern: { 
-                            value: /^[0-9]{10}$/, 
-                            message: 'Phone number must be exactly 10 digits.' }
+                            pattern: {
+                              value: /^[0-9]{10}$/,
+                              message: 'Phone number must be exactly 10 digits.'
+                            }
                           })}
 
                           onInput={handleInputChange}
-                          className={`form-control ${errors.phone_no ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
                         />
-                        {errors.phone_no && <div className="invalid-feedback">{errors.phone_no.message}</div>}
+                        {errors.phone && <div className="invalid-feedback">{errors.phone.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -124,9 +221,10 @@ const EditProfiling = () => {
                               value: 10,
                               message: "The mobile number must be 10 digits long"
                             },
-                            pattern: { 
-                            value: /^[0-9]{10}$/, 
-                            message: 'Mobile number must be exactly 10 digits.' }
+                            pattern: {
+                              value: /^[0-9]{10}$/,
+                              message: 'Mobile number must be exactly 10 digits.'
+                            }
                           })}
                           onInput={handleInputChange}
                           className={`form-control ${errors.mobile_no ? 'is-invalid' : ''}`}
@@ -174,8 +272,6 @@ const EditProfiling = () => {
                         />
                       </div>
                     </div>
-                  </div>
-                  <div className="row">
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="form-label">Company</label>
@@ -209,19 +305,31 @@ const EditProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Source</label>
+                        <label className="form-label">Zip Code</label>
                         <input
+                          maxLength={6}
                           type="text"
-                          {...register('source')}
-                          className="form-control"
+                          {...register('zipcode', {
+                            required: "The zipcode field is required.",
+                            minLength: {
+                              value: 6,
+                              message: "Zipcode must be longer than or equal to 6 numbers"
+                            }
+                          })}
+                          className={`form-control ${errors.zipcode ? 'is-invalid' : ''} `}
                         />
+                        {errors.zipcode && <div className="invalid-feedback">{errors.zipcode.message}</div>}
+
                       </div>
                     </div>
                   </div>
+
                   <button type="submit" className="btn btn-primary">
                     Save
                   </button>
                 </form>
+                <hr className="my-5" />
+                <ToastContainer />
               </div>
             </div>
           </div>
