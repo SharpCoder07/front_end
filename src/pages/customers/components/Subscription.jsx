@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
 import PlanService from "../../../services/PlanService";
+import SubscriptionService from "../../../services/SubscriptionService";
 import { toast } from "react-toastify";
 
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState(null);
-    const [validities, setValidities] = useState({}); // Store validity for each plan
+    const [validities, setValidities] = useState({});
 
-    const validityOptions = ["Monthly", "3-Monthly", "Yearly"];
+    const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
 
     const fetchPlansWithGroupsAndChecklists = async () => {
         setLoading(true);
@@ -16,15 +17,12 @@ const Subscription = (props) => {
             const response = await PlanService.subscriptionPlan();
             if (response.status === 200) {
                 setPlans(response?.data?.data);
-
-                // Initialize validities state for all plans
                 const initialValidities = {};
                 response?.data?.data.forEach((plan) => {
-                    initialValidities[plan.id] = "Monthly";
+                    initialValidities[plan.id] = plan.duration;
                 });
                 setValidities(initialValidities);
             } else {
-                console.error("Error in fetching plans", response);
                 toast.error(response?.data?.message);
             }
         } catch (error) {
@@ -36,14 +34,67 @@ const Subscription = (props) => {
     };
 
     useEffect(() => {
-        fetchPlansWithGroupsAndChecklists();
-    }, []);
+        if (props.subscriptions?.length > 0) {
+            const activePlanIds = props.subscriptions
+                .filter((sub) => sub.status === "active")
+                .map((sub) => sub.plan.id);
 
-    const handlePlanSelection = (planId) => {
-        setSelectedPlan(planId);
-        toast.success(
-            `Plan ${planId} selected with ${validities[planId]} validity`
+            if (activePlanIds.length > 0) {
+                setSelectedPlan(activePlanIds[0]);
+            }
+        }
+        fetchPlansWithGroupsAndChecklists();
+    }, [props.subscriptions]);
+
+    const handlePlanSelection = async (planId) => {
+        const userConfirmed = window.confirm(
+            `Are you sure you want to select Plan ${planId} with ${validities[planId]} validity?`
         );
+        if (!userConfirmed) return;
+
+        try {
+            setLoading(true);
+
+            const validityInMonths =
+                validities[planId]?.toLowerCase() === "monthly"
+                    ? 1
+                    : validities[planId]?.toLowerCase() === "3 monthly"
+                    ? 3
+                    : validities[planId]?.toLowerCase() === "6 monthly"
+                    ? 6
+                    : validities[planId]?.toLowerCase() === "yearly"
+                    ? 12
+                    : 0;
+
+            if (validityInMonths === 0) {
+                toast.error("Invalid validity option selected.");
+                return;
+            }
+
+            const startDate = new Date();
+            const endDate = new Date(startDate);
+            endDate.setMonth(startDate.getMonth() + validityInMonths);
+
+            const data = {
+                plan_id: planId,
+                start_date: startDate.toISOString(),
+                end_date: endDate.toISOString(),
+                customer_id: props.customerId,
+            };
+
+            const response = await SubscriptionService.create({data});
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                setSelectedPlan(response?.data?.data?.plan_id);
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            console.error("Error in creating subscription:", error);
+            toast.error(error?.message || "An error occurred");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleValidityChange = (planId, value) => {
@@ -89,7 +140,13 @@ const Subscription = (props) => {
                                     )
                                     .map((plan) => (
                                         <div key={plan.id} className="col-md-6 col-lg-4 mb-4">
-                                            <div className="card h-100">
+                                            <div
+                                                className={`card h-100 shadow ${
+                                                    selectedPlan === plan.id
+                                                        ? "border border-success"
+                                                        : ""
+                                                }`}
+                                            >
                                                 <div className="card-header d-flex justify-content-between align-items-center">
                                                     <h4>{plan.name}</h4>
                                                 </div>
@@ -117,20 +174,26 @@ const Subscription = (props) => {
                                                     ))}
                                                 </div>
                                                 <div className="card-footer">
-                                                    <select
-                                                        className="form-select mb-2"
-                                                        value={validities[plan.id] || "Monthly"}
-                                                        onChange={(e) =>
-                                                            handleValidityChange(plan.id, e.target.value)
-                                                        }
-                                                    >
-                                                        {validityOptions.map((option, index) => (
-                                                            <option key={index} value={option}>
-                                                                {option}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-
+                                                    {!plan.is_billing_cycle && (
+                                                        <select
+                                                            className="form-select mb-2"
+                                                            value={validities[plan.id] || "Monthly"}
+                                                            onChange={(e) =>
+                                                                handleValidityChange(plan.id, e.target.value)
+                                                            }
+                                                        >
+                                                            {validityOptions.map((option, index) => (
+                                                                <option key={index} value={option}>
+                                                                    {option}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    )}
+                                                    {plan.is_billing_cycle && (
+                                                        <p className="text-muted">
+                                                            Duration: {plan?.duration}
+                                                        </p>
+                                                    )}
                                                     <button
                                                         className={`btn btn-sm ${
                                                             selectedPlan === plan.id
