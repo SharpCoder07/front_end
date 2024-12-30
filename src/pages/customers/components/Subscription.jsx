@@ -146,7 +146,7 @@ const Subscription = (props) => {
                                             <div
                                                 className={`card h-100 shadow ${
                                                     selectedPlan === plan.id
-                                                        ? "border border-success"
+                                                        ? "border border-secondary custom-shadow"
                                                         : ""
                                                 }`}
                                             >
@@ -200,8 +200,8 @@ const Subscription = (props) => {
                                                     <button
                                                         className={`btn btn-sm ${
                                                             selectedPlan === plan.id
-                                                                ? "btn-success"
-                                                                : "btn-primary"
+                                                                ? "btn-primary"
+                                                                : "btn-secondary"
                                                         } w-100`}
                                                         onClick={() => handlePlanSelection(plan.id)}
                                                     >
