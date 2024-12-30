@@ -8,7 +8,7 @@ const Subscription = (props) => {
     const [loading, setLoading] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState(null);
     const [validities, setValidities] = useState({});
-    const [planName, setPlanName] = useState("");
+    const [planName, setPlanName] = useState("No Active Plan");
 
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
 
@@ -87,7 +87,8 @@ const Subscription = (props) => {
             const response = await SubscriptionService.create({data});
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setSelectedPlan(response?.data?.data?.plan_id);
+                setSelectedPlan(response?.data?.data?.id);
+                setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
             } else {
                 toast.error(response?.data?.message);
             }
