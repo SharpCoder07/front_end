@@ -87,7 +87,7 @@ const Subscription = (props) => {
             const response = await SubscriptionService.create({data});
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setSelectedPlan(response?.data?.data?.id);
+                setSelectedPlan(response?.data?.data?.plan?.id);
                 setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
             } else {
                 toast.error(response?.data?.message);
