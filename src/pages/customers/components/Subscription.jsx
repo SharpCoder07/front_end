@@ -228,7 +228,7 @@ const Subscription = (props) => {
                 onCancel={ handleCancel }
                 onConfirm={ handlePlanSelection }
                 id={selectedPlanId}
-                heading="Plan"
+                heading="Confirm Plan"
                 content="Are you sure you want to select this plan?"
             />
         )}
