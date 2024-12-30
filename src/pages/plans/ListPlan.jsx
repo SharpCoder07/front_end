@@ -136,7 +136,7 @@ const ListPlan = () => {
                                                         <th scope="col">Name</th>
                                                         <th scope="col">Label</th>
                                                         <th scope="col">Price</th>
-                                                        <th scope="col">Billing Cycle</th>
+                                                        <th scope="col">Duration</th>
                                                         <th scope="col">Description</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
@@ -148,8 +148,8 @@ const ListPlan = () => {
                                                                 <th scope="row">{index + 1}</th>
                                                                 <td> <NavLink to={`/plans/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
-                                                                <td>{row?.price}</td>
-                                                                <td>{row?.billing_cycle}</td>
+                                                                <td>{row?.price || "Not Set"}</td>
+                                                                <td>{row?.duration || 0}</td>
                                                                 <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>

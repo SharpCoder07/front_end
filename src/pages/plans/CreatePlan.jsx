@@ -51,7 +51,16 @@ const CreatePlan = () => {
             if (response.status === 201) {
                 setIsBillingCycle(false);
                 toast.success(response?.data?.message);
-                reset();
+                reset({
+                    checklists:groupChecklist,
+                    is_billing_cycle: false,
+                    label: "",
+                    name: "",
+                    price: "",
+                    level: "",
+                    billing_cycle: "",
+                    description: "",
+                });
             } else {
                 console.error("Error in creating group", response);
                 toast.error(response?.data?.message);
@@ -151,6 +160,7 @@ const CreatePlan = () => {
                                                                 type="number"
                                                                 className={`form-control ${errors.price ? "is-invalid" : ""}`}
                                                                 {...register("price", {
+                                                                    required: isBillingCycle ? "Price is required" : false,
                                                                     maxLength: {
                                                                         value: 20,
                                                                         message: "Plan price cannot exceed 20 characters",
@@ -167,7 +177,7 @@ const CreatePlan = () => {
                                                             <select
                                                                 className={`form-select ${errors.duration ? "is-invalid" : ""}`}
                                                                 {...register("duration", {
-                                                                    required: "Duration is required",
+                                                                    required: isBillingCycle ? "Duration is required": false,
                                                                 })}
                                                             >
                                                                 <option value="">Select Duration</option>
