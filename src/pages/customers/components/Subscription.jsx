@@ -8,6 +8,7 @@ const Subscription = (props) => {
     const [loading, setLoading] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState(null);
     const [validities, setValidities] = useState({});
+    const [planName, setPlanName] = useState("");
 
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
 
@@ -41,6 +42,7 @@ const Subscription = (props) => {
 
             if (activePlanIds.length > 0) {
                 setSelectedPlan(activePlanIds[activePlanIds.length - 1]);
+                setPlanName(props.subscriptions[props.subscriptions.length - 1].plan.name + " Valid Till " + props.subscriptions[props.subscriptions.length - 1].end_date);
             }
         }
         fetchPlansWithGroupsAndChecklists();
@@ -120,7 +122,7 @@ const Subscription = (props) => {
                                     <h2 className="header-title">{props.company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button className="btn btn-primary btn-sm">Subscription</button>
+                                    <button className="btn btn-primary btn-sm">Active Plan: {planName}</button>
                                 </div>
                             </div>
                         </div>
