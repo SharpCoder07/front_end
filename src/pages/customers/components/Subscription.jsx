@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [selectedPlan, setSelectedPlan] = useState(null);
+    const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [validities, setValidities] = useState({});
     const [planName, setPlanName] = useState("No Active Plan");
 
@@ -41,7 +41,7 @@ const Subscription = (props) => {
                 .map((sub) => sub.plan.id);
 
             if (activePlanIds.length > 0) {
-                setSelectedPlan(activePlanIds[activePlanIds.length - 1]);
+                setSelectedPlanId(activePlanIds[activePlanIds.length - 1]);
                 setPlanName(props.subscriptions[props.subscriptions.length - 1].plan.name + " Valid Till " + props.subscriptions[props.subscriptions.length - 1].end_date);
             }
         }
@@ -61,12 +61,12 @@ const Subscription = (props) => {
                 validities[planId]?.toLowerCase() === "monthly"
                     ? 1
                     : validities[planId]?.toLowerCase() === "3 monthly"
-                    ? 3
-                    : validities[planId]?.toLowerCase() === "6 monthly"
-                    ? 6
-                    : validities[planId]?.toLowerCase() === "yearly"
-                    ? 12
-                    : 0;
+                        ? 3
+                        : validities[planId]?.toLowerCase() === "6 monthly"
+                            ? 6
+                            : validities[planId]?.toLowerCase() === "yearly"
+                                ? 12
+                                : 0;
 
             if (validityInMonths === 0) {
                 toast.error("Invalid validity option selected.");
@@ -84,10 +84,10 @@ const Subscription = (props) => {
                 customer_id: props.customerId,
             };
 
-            const response = await SubscriptionService.create({data});
+            const response = await SubscriptionService.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setSelectedPlan(response?.data?.data?.plan?.id);
+                setSelectedPlanId(response?.data?.data?.plan?.id);
                 setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
             } else {
                 toast.error(response?.data?.message);
@@ -138,17 +138,17 @@ const Subscription = (props) => {
                         ) : (
                             <div className="row">
                                 {plans
+                                    .sort((a, b) => (a.id === selectedPlanId ? -1 : b.id === selectedPlanId ? 1 : 0))
                                     .filter((plan) =>
                                         plan.groups.some((group) => group.checklists.length > 0)
                                     )
                                     .map((plan) => (
                                         <div key={plan.id} className="col-md-6 col-lg-4 mb-4">
                                             <div
-                                                className={`card h-100 shadow ${
-                                                    selectedPlan === plan.id
+                                                className={`card h-100 shadow ${selectedPlanId === plan.id
                                                         ? "border border-secondary custom-shadow"
                                                         : ""
-                                                }`}
+                                                    }`}
                                             >
                                                 <div className="card-header d-flex justify-content-between align-items-center">
                                                     <h4>{plan.name}</h4>
@@ -198,14 +198,13 @@ const Subscription = (props) => {
                                                         </p>
                                                     )}
                                                     <button
-                                                        className={`btn btn-sm ${
-                                                            selectedPlan === plan.id
+                                                        className={`btn btn-sm ${selectedPlanId === plan.id
                                                                 ? "btn-primary"
                                                                 : "btn-secondary"
-                                                        } w-100`}
+                                                            } w-100`}
                                                         onClick={() => handlePlanSelection(plan.id)}
                                                     >
-                                                        {selectedPlan === plan.id ? "Selected" : "Select Plan"}
+                                                        {selectedPlanId === plan.id ? "Selected" : "Select Plan"}
                                                     </button>
                                                 </div>
                                             </div>
