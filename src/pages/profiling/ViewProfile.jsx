@@ -322,7 +322,7 @@ function ViewProfile() {
                                                 <div className="col-12">
                                                     <div className="form-group d-flex justify-content-between">
                                                         <label className="form-label">Assigned To:</label>
-                                                        &nbsp;<label>{profile.assignedTo.name}</label>
+                                                        &nbsp;<label>{profile?.assignedTo?.name}</label>
                                                     </div>
                                                 </div>
                                             </div>
