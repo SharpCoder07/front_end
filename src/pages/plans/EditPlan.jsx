@@ -187,6 +187,7 @@ useEffect(() => {
                                                                 type="number"
                                                                 className={`form-control ${errors.price ? "is-invalid" : ""}`}
                                                                 {...register("price", {
+                                                                    required: isBillingCycle ? "Price is required" : false,
                                                                     maxLength: {
                                                                         value: 20,
                                                                         message: "Plan price cannot exceed 20 characters",
@@ -203,7 +204,7 @@ useEffect(() => {
                                                             <select
                                                                 className={`form-select ${errors.duration ? "is-invalid" : ""}`}
                                                                 {...register("duration", {
-                                                                    required: "Duration is required",
+                                                                    required: isBillingCycle? "Duration is required": false,
                                                                 })}
                                                             >
                                                                 <option value="">Select Duration</option>
