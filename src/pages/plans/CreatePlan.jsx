@@ -51,7 +51,16 @@ const CreatePlan = () => {
             if (response.status === 201) {
                 setIsBillingCycle(false);
                 toast.success(response?.data?.message);
-                reset();
+                reset({
+                    checklists:groupChecklist,
+                    is_billing_cycle: false,
+                    label: "",
+                    name: "",
+                    price: "",
+                    level: "",
+                    billing_cycle: "",
+                    description: "",
+                });
             } else {
                 console.error("Error in creating group", response);
                 toast.error(response?.data?.message);

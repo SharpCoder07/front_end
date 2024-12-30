@@ -4,11 +4,13 @@ import { useFieldArray } from 'react-hook-form';
 export const GroupChecklist = ({ control, data, register }) => {
     const { fields: groupFields, replace } = useFieldArray({
         control,
-        name: 'checklists', // This is where the dynamic groups are stored
+        name: 'checklists',
     });
 
     useEffect(() => {
-        replace(data); // Sync the provided data with the form state
+        if (data && data.length > 0) {
+            replace(data);
+        }
     }, [data, replace]);
 
     return (

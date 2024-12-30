@@ -87,7 +87,7 @@ useEffect(() => {
                         price: planData.price,
                         status: planData.status,
                         level: planData.level,
-                        billing_cycle: planData.billing_cycle,
+                        duration: planData.duration,
                         description: planData.description,
                         checklists: updatedGroups,
                     });
