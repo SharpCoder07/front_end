@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import PlanService from "../../../services/PlanService";
 import SubscriptionService from "../../../services/SubscriptionService";
 import { toast } from "react-toastify";
+import ConfirmModal from "../../../modals/ConfirmModal";
 
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);
@@ -9,6 +10,7 @@ const Subscription = (props) => {
     const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [validities, setValidities] = useState({});
     const [planName, setPlanName] = useState("No Active Plan");
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
 
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
 
@@ -49,14 +51,8 @@ const Subscription = (props) => {
     }, [props.subscriptions]);
 
     const handlePlanSelection = async (planId) => {
-        const userConfirmed = window.confirm(
-            `Are you sure you want to select Plan ${planId} with ${validities[planId]} validity?`
-        );
-        if (!userConfirmed) return;
-
         try {
             setLoading(true);
-
             const validityInMonths =
                 validities[planId]?.toLowerCase() === "monthly"
                     ? 1
@@ -89,6 +85,7 @@ const Subscription = (props) => {
                 toast.success(response?.data?.message);
                 setSelectedPlanId(response?.data?.data?.plan?.id);
                 setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
+                setShowConfirmModal(false);
             } else {
                 toast.error(response?.data?.message);
             }
@@ -107,7 +104,16 @@ const Subscription = (props) => {
         }));
     };
 
+    const handleCancel = () => {
+        setShowConfirmModal(false);
+    }
+    const handleConfirmModal = (id) => {
+        setSelectedPlanId(id);
+        setShowConfirmModal(true);
+    };
+
     return (
+        <>
         <div className="tab-content">
             <div
                 className="tab-pane fade show active"
@@ -202,7 +208,7 @@ const Subscription = (props) => {
                                                                 ? "btn-primary"
                                                                 : "btn-secondary"
                                                             } w-100`}
-                                                        onClick={() => handlePlanSelection(plan.id)}
+                                                        onClick={() => handleConfirmModal(plan.id)}
                                                     >
                                                         {selectedPlanId === plan.id ? "Selected" : "Select Plan"}
                                                     </button>
@@ -216,6 +222,17 @@ const Subscription = (props) => {
                 </div>
             </div>
         </div>
+        {showConfirmModal && (
+            <ConfirmModal
+                show={showConfirmModal}
+                onCancel={ handleCancel }
+                onConfirm={ handlePlanSelection }
+                id={selectedPlanId}
+                heading="Plan"
+                content="Are you sure you want to select this plan?"
+            />
+        )}
+        </>
     );
 };
 
