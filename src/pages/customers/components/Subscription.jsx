@@ -40,7 +40,7 @@ const Subscription = (props) => {
                 .map((sub) => sub.plan.id);
 
             if (activePlanIds.length > 0) {
-                setSelectedPlan(activePlanIds[0]);
+                setSelectedPlan(activePlanIds[activePlanIds.length - 1]);
             }
         }
         fetchPlansWithGroupsAndChecklists();
