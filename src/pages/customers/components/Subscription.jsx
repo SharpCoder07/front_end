@@ -146,7 +146,7 @@ const Subscription = (props) => {
                                         <div key={plan.id} className="col-md-6 col-lg-4 mb-4">
                                             <div
                                                 className={`card h-100 shadow ${selectedPlanId === plan.id
-                                                        ? "border border-secondary custom-shadow"
+                                                        ? "border border-primary custom-shadow"
                                                         : ""
                                                     }`}
                                             >
