@@ -568,6 +568,14 @@ const Profiling = ({ type }) => {
                       show={showImportModal}
                       handleClose={handleCloseImportModal}
                       refreshData = {refreshData}
+                      modalTitle="Import Profiling"
+                      pageHeaderTitle="Profiling Data"
+                      service={ProfilingService}
+                      statusOptions={[
+                        { value: 'verified', label: 'Verified' },
+                        { value: 'unverified', label: 'Unverified' },
+                        { value: 'pending', label: 'Pending' }
+                      ]}
                     />
 
                     <div className="card-footer">

@@ -4,7 +4,6 @@ import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
-import ImportLeads from './ImportLeads';
 import LeadsService from '../../services/LeadsService';
 import PageHeader from '../../components/PageHeader';
 import ConfirmDelete from '../../modals/ConfirmDelete';
@@ -39,6 +38,10 @@ const Lead = () => {
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
 
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const handleCloseCreateModal = () => setShowCreateModal(false);
+  const handleShowCreateModal = () => setShowCreateModal(true);
+
     const fetchData = async () => {
       try {
         setLoading(true);
@@ -47,7 +50,7 @@ const Lead = () => {
         if (response.status === 200 && response.data.success) {
           setRows(response.data.data);
         } else {
-          console.error('Error in fetching profillings data:', response);
+          console.error('Error in fetching leads data:', response);
         }
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -121,7 +124,6 @@ const Lead = () => {
         row.zipcode?.toLowerCase().includes(term) ||
         row.company.toLowerCase().includes(term) ||
         row.source.toLowerCase().includes(term);
-
 
       const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
       const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
@@ -235,16 +237,15 @@ const Lead = () => {
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
-        <PageHeader title="Leads" button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
-        className="btn btn-primary me-2" className1="btn btn-secondary" />          <div>
+        <PageHeader title="Leads" button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
+        className="btn btn-primary me-2" className1="btn btn-secondary" />          
+        <div>
             <div className="card mt-5">
               <div className="card-header">
-                <ButtonComponent id={'#createLeadModal'} name={'New Lead'}/>
-                <ButtonComponent id={'#importLeadsModal'} name={'Import Leads'}/>
+                <ButtonComponent onOpenModal={handleShowCreateModal} name={'New Lead'}/>
+                <ButtonComponent onOpenModal={handleShowImportModal} name={'Import Leads'}/>
               </div>
             </div>
-            <CreateLead />
-            <ImportLeads/>
           </div>
           <div className="row justify-content-center">
             <div className="col-12 ">
@@ -439,7 +440,7 @@ const Lead = () => {
                                   </div>
                                 </td>
                                 <td className="text-end">
-                                  <div className="dropdown profiling-dropdown">
+                                  <div className="dropdown lead-dropdown">
                                     <NavLink
                                       className="dropdown-ellipses dropdown-toggle"
                                       to=""
@@ -562,6 +563,23 @@ const Lead = () => {
                       show={showImportModal}
                       handleClose={handleCloseImportModal}
                       refreshData = {refreshData}
+                      modalTitle="Import Leads"
+                      pageHeaderTitle="Lead Data"
+                      service ={LeadsService}
+                      statusOptions={[
+                        { value: 'open', label: 'Open' },
+                        { value: 'converted', label: 'Converted' },
+                        { value: 'closed', label: 'Closed' },
+                        { value: 'lost', label: 'Lost' }
+                      ]}
+                    />
+                    
+                    {/* CreateLead Modal */}   
+                    <CreateLead
+                    show={showCreateModal}
+                    handleClose={handleCloseCreateModal}
+
+                    
                     />
 
                    
@@ -618,7 +636,3 @@ const Lead = () => {
 };
 
 export default Lead;
-
-
-
-

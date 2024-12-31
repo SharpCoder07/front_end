@@ -25,9 +25,11 @@ button.navbar-user-link, button.avatar.avatar-sm.avatar-online.dropdown-toggle{
 button.btn.btn-primary {
     flex: none;
 }
-.custom-width-modal .modal-dialog{
-  --bs-modal-width: 900px !important;
+
+.modal-lg, .modal-xl {
+    --bs-modal-width: 1000px !important;
 }
+
 .table-th-padding th {
     padding: 0rem 0.5rem !important; 
 }
@@ -37,11 +39,7 @@ button.btn.btn-primary {
     font-size: 0.7rem;
     background-color: #d3d3d3;
 }
-.require-asterisk::before{
-    content: "*";
-    color: red;
-    vertical-align: middle;
-}
+
 /* profiling css */
 .form-group{
   margin-bottom: 0px !important;
