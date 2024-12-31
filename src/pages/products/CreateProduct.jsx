@@ -158,7 +158,7 @@ const CreateProduct = () => {
                                                     {skuAvailable ? (
                                                         <div className="text-success">Available</div>
                                                     ) : (
-                                                        <div className="text-danger">Sku is not available. Please try another.</div>
+                                                        <div className="text-danger"></div>
                                                     )}
                                                 </div>
                                             </div>
