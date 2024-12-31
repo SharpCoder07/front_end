@@ -59,6 +59,15 @@ const LeadsService = {
     }
   },
 
+  leadAssignToUser: async (id, assignees) => {
+    try{
+      return await api.post(`${BASE_URL}/lead/assign/${id}`, assignees , axiosConfig); 
+    }catch(error){
+      console.log("Error in assigning lead.", [error]);
+      throw new Error(error.message);
+    }
+  },
+
   uploadFile: async (formData) => {
     try {
       return await api.post(`${BASE_URL}/lead/upload`, formData, {

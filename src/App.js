@@ -47,6 +47,8 @@ import EditChecklist from './pages/checklists/EditChecklist';
 import ListPlan from './pages/plans/ListPlan';
 import CreatePlan from './pages/plans/CreatePlan';
 import EditPlan from './pages/plans/EditPlan';
+import VerifiedProfiling from './pages/profiling/VerifiedProfiling';
+
 
 function App() {
 
@@ -57,6 +59,7 @@ function App() {
         <Route element={<PrivateRoute />}>
           <Route path='/dashboard' element={<Dashboard />} />
           <Route path='/profiling' element={<Profiling />} />
+          <Route path='/verified-data' element={<VerifiedProfiling />} />
           <Route path='profiling/create' element={<CreateProfiling />} />
           <Route path='profiling/:id/edit' element={<EditProfiling />} />
           <Route path='profiling/:id' element={<ViewProfile />} />
