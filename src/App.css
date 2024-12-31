@@ -1,75 +1,106 @@
-
 #root {
-  width: 100%;
-  height: 100%; /* Optional: If you also want full height */
-  box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    /* Optional: If you also want full height */
+    box-sizing: border-box;
 }
+
 .modal-footer {
     padding: 0px !important;
 }
+
 /* lead css */
 button.btn.btn-primary {
     margin-block: 10px;
 }
+
 label.form-label {
     font-weight: 600;
 }
-.btn-delete, .btn-edit {
-    float:right;
+
+.btn-delete,
+.btn-edit {
+    float: right;
     width: auto;
-}   
-button.navbar-user-link, button.avatar.avatar-sm.avatar-online.dropdown-toggle{
+}
+
+button.navbar-user-link,
+button.avatar.avatar-sm.avatar-online.dropdown-toggle {
     border: 1px solid black;
     border-radius: 30px;
 }
+
 button.btn.btn-primary {
     flex: none;
 }
-.custom-width-modal .modal-dialog{
-  --bs-modal-width: 900px !important;
+
+.custom-width-modal .modal-dialog {
+    --bs-modal-width: 900px !important;
 }
+
 .table-th-padding th {
-    padding: 0rem 0.5rem !important; 
+    padding: 0rem 0.5rem !important;
 }
-.table-th-padding thead th{
+
+.table-th-padding thead th {
     color: black;
-    font-weight:500 ;
+    font-weight: 500;
     font-size: 0.7rem;
     background-color: #d3d3d3;
 }
-.require-asterisk::before{
+
+.require-asterisk::before {
     content: "*";
     color: red;
     vertical-align: middle;
 }
+
 /* profiling css */
-.form-group{
-  margin-bottom: 0px !important;
+.form-group {
+    margin-bottom: 0px !important;
 }
+
 /* Module settings */
 .form-switch>.form-check-input {
     height: 1.2rem !important;
 }
+
 .form-switch .form-check-input {
-  width: 2.5rem !important;
+    width: 2.5rem !important;
 }
 
 /* task */
 
-.btnC:hover{
+.btnC:hover {
 
     background: #fff !important;
     color: #2C7BE5;
 }
 
-.btnC{
+.btnC {
     background: #fff !important;
     color: #2C7BE5;
     border: none;
 
 }
 
-.custom-shadow{
-        box-shadow: 0 10px 30px 10px rgba(0, 123, 255, 0.5)!important;
+.custom-shadow {
+    box-shadow: 0 10px 30px 10px rgba(0, 123, 255, 0.5) !important;
 
+}
+
+.custom-checklist-item {
+    position: relative;
+    list-style: none;
+    padding: 0;
+}
+
+.custom-checklist-item::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: green;
+    font-size: 1.2rem;
+    margin-left: -30px;
 }

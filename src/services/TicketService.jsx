@@ -1,0 +1,55 @@
+import api from '../api';
+const axiosConfig = {
+  headers: {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache'
+  },
+};
+
+const BASE_URL = process.env.REACT_APP_API_URL;
+
+const TicketService = {
+  create: async (data) => {
+    try {
+      return await api.post(`${BASE_URL}/tickets`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in creating ticket.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
+  update: async (id, data) => {
+    try {
+      return await api.put(`${BASE_URL}/tickets/${id}`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in updating ticket.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  delete: async (id) => {
+    try {
+      return await api.delete(`${BASE_URL}/tickets/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in deleting ticket.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  get: async (id) => {
+    try {
+      return await api.get(`${BASE_URL}/tickets/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting ticket detail.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  getAll: async () => {
+    try {
+      return await api.get(`${BASE_URL}/tickets`, axiosConfig)
+    } catch (error) {
+      console.log("Error in getting tickets", [error])
+      throw new Error(error.message);
+    }
+  },
+}
+
+export default TicketService

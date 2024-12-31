@@ -168,7 +168,7 @@ const Subscription = (props) => {
                                                                     {group.checklists.map((checklist) => (
                                                                         <li
                                                                             key={checklist.id}
-                                                                            className="text-muted"
+                                                                            className="custom-checklist-item text-muted"
                                                                         >
                                                                             {checklist.name}
                                                                         </li>
