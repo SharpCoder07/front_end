@@ -2,13 +2,17 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import { Modal, Button } from 'react-bootstrap';
 import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
 import ImportLeads from './ImportLeads';
 import LeadsService from '../../services/LeadsService';
 import PageHeader from '../../components/PageHeader';
-
+import ConfirmDelete from '../../modals/ConfirmDelete';
+import { toast, ToastContainer } from 'react-toastify';
+import { useForm } from 'react-hook-form';
+import UsersService from '../../services/UsersService';
+import Assign from '../../modals/Assign';
+import Import from '../../modals/Import';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -28,13 +32,23 @@ const Lead = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const { formState: { errors }, control, handleSubmit } = useForm();
+  const [AssigneeList, setAssigneeList] = useState([]);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const handleCloseImportModal = () => setShowImportModal(false);
+  const handleShowImportModal = () => setShowImportModal(true);
 
-  useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
         const response = await LeadsService.getAll();
-        setRows(response.data.data);
+        console.log(response.data.data)
+        if (response.status === 200 && response.data.success) {
+          setRows(response.data.data);
+        } else {
+          console.error('Error in fetching profillings data:', response);
+        }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -42,8 +56,55 @@ const Lead = () => {
       }
     };
 
+    const fetchAssignees = async () => {
+      try {
+        const response = await UsersService.getAll();
+        const formattedAssigneeList = response.data.data.map(assignee => ({
+          value: assignee.id,
+          label: assignee.name,
+        }));
+        setAssigneeList(formattedAssigneeList);
+      } catch (err) {
+        console.error('Failed to load assignees');
+      }
+    };
+
+    
+  useEffect(() => {
     fetchData();
+    fetchAssignees();
   }, []);
+
+  const onSubmit = async (data) => {
+    const assigneeIds = data.assignee.map((assignee) => assignee.value);
+    const requestBody = {
+      data: {
+        assigned_to: assigneeIds,
+      },
+    };
+
+    try {
+      const leadId = selectedRows[0];
+      const response = await LeadsService.leadAssignToUser(leadId, requestBody);
+
+      if (response.status === 200) {
+        const leadResponse = await LeadsService.get(leadId);
+        if (leadResponse.status) {
+          updateLeadInRows(leadResponse.data.data);
+        } else {
+          toast.error('Failed to update lead');
+        }
+
+        toast.success('lead assigned to user successfully');
+        handleCloseAssignModal();
+      } else {
+        toast.error('Failed to assign lead');
+      }
+    } catch (error) {
+      toast.error('An error occurred. Please try again.');
+    }
+  };
+
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -75,7 +136,7 @@ const Lead = () => {
 
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 100);
+    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
     return filteredRows.slice(startIndex, endIndex);
   }, [filteredRows, currentPage, itemsPerPage]);
 
@@ -138,15 +199,35 @@ const Lead = () => {
       }
       
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      
-      setSelectedRows([]);
+           
       setShowConfirmModal(false);
+      setSelectedRows([]);
     } catch (error) {
       console.error('Error deleting records:', error);
     }
   };
 
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 100)));
+  const handleShowAssignModal = (leadId) => {
+    setSelectedRows([leadId]);
+    setShowAssignModal(true);
+  }
+  const handleCloseAssignModal = () => {
+    setShowAssignModal(false);
+    setSelectedRows([]);
+  };
+
+
+  const updateLeadInRows = (updatedProfile) => {
+    setRows(prevRows =>
+      prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
+    );
+  };
+
+  const refreshData = () => {
+    fetchData(); 
+  };
+
+  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
@@ -154,7 +235,8 @@ const Lead = () => {
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
-          <div>
+        <PageHeader title="Leads" button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
+        className="btn btn-primary me-2" className1="btn btn-secondary" />          <div>
             <div className="card mt-5">
               <div className="card-header">
                 <ButtonComponent id={'#createLeadModal'} name={'New Lead'}/>
@@ -206,7 +288,7 @@ const Lead = () => {
                               className="btn btn-sm btn-white"
                               type="button"
                               data-bs-toggle="dropdown"
-                              data-bs-auto-close="outside"
+                              data-bs-auto-close="inside"
                               aria-haspopup="true"
                               aria-expanded="false"
                             >
@@ -304,75 +386,46 @@ const Lead = () => {
                     </div>
 
                     <div className="table-responsive">
-                      {loading ? ( // Show loading indicator while data is being fetched
+                      {loading ? (
                         <div className="text-center">Loading...</div>
                       ) : (
                         <table className="table table-sm table-hover table-nowrap card-table">
                           <thead>
                             <tr>
-                              <th scope="col">
-                                <div className="form-check mb-n2">
+                            <th scope="col">
+                                <div className="form-check">
                                   <input
-                                    className="form-check-input list-checkbox-all"
-                                    id="listCheckboxAll"
+                                    className="form-check-input"
                                     type="checkbox"
                                     checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                    onChange={handleSelectAllChange}
+                                    onChange={handleSelectAllChange}  
                                     disabled={rows.length === 0}
-
-                                  />
+                                    />
                                 </div>
                               </th>
-                              <th colSpan={1} scope="col">
-
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Name</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Email</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Phone</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Company</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Address</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Designation</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">City</NavLink>
-                              </th>
-
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >State</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Website</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Country</NavLink>
-                              </th>
-
-
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Zipcode</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Leadvalue</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Source</NavLink>
-                              </th>
+                              <th scope="col" />
+                              <th scope="col">Name</th>
+                              <th scope="col">Email</th>
+                              <th scope="col">Phone No</th>
+                              <th scope="col">Company</th>
+                              <th scope="col">Address</th>
+                              <th scope="col">City</th>
+                              <th scope="col">State</th>
+                              <th scope="col">Country</th>
+                              <th scope="col">Zipcode</th>
+                              <th scope="col">Lead Value</th>
+                              <th scope="col">Tags</th>
+                              <th scope="col">Status</th>
+                              <th scope="col">Source</th>
+                              <th scope="col">Designation</th>
+                              <th scope="col">Department</th>
+                              <th scope="col">Website</th>
+                              <th scope="col">Assigned To</th>
 
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
-                            {rows.map((row) => (
+                            {paginatedRows.map((row) => (
                               <tr key={row.id}>
                                 <td>
                                   <div className="form-check">
@@ -398,16 +451,19 @@ const Lead = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/leads/${row.id}`} className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/leads/${row.id}`} 
+                                      className="dropdown-item">View</NavLink>
                                       <NavLink to={`/leads/${row.id}/edit`} className="dropdown-item">Edit</NavLink>
-                                      <NavLink to="/" className="dropdown-item">Assign</NavLink>
+                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                        e.preventDefault();
+                                        handleShowAssignModal(row.id);
+                                      }}>Assign</NavLink>                                      
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                         e.preventDefault();
                                         setSelectedRows([row.id]);
                                         setShowConfirmModal(true);
                                       }}>Delete
                                       </NavLink>
-
                                     </div>
                                   </div>
                                 </td>
@@ -416,43 +472,56 @@ const Lead = () => {
                                   <NavLink to={`/leads/${row.id}`}><span className="tables-name">{row.name}</span></NavLink>
                                 </td>
                                 <td>
-                                  <span className="tables-company">{row.email}</span>
+                                  <span className="tables-email">{row.email}</span>
                                 </td>
                                 <td>
 
-                                  <span className="tables-source">{row.phone}</span>
+                                  <span className="tables-phone">{row.phone}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.company}</span>
+                                  <span className="tables-company">{row.company}</span>
                                 </td>
                                 <td>
                                   <span className="tables-address">{row.address}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-designation">{row.designation}</span>
-                                </td>
-                                <td>
                                   <span className="tables-city">{row.city}</span>
                                 </td>
-
                                 <td>
-                                  <span className="tables-designation">{row.state}</span>
+                                  <span className="tables-state">{row.state}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.website}</span>
+                                  <span className="tables-country">{row.country}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.country}</span>
-                                </td>
-
-                                <td>
-                                  <span className="tables-source">{row.zipcode ?? '' }</span>
+                                  <span className="tables-zipcode">{row.zipcode}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.value}</span>
+                                  <span className="tables-value">{row.value}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-tags">{row.tags}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-status">{row.status}</span>
                                 </td>
                                 <td>
                                   <span className="tables-source">{row.source}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-designation">{row.designation}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-department">{row.department}</span>
+                                </td>
+                                <td>
+                                  <span className="tables-website">{row.website}</span>
+                                </td>
+                                <td>
+                                  {row.assignedTo ? (
+                                    <span className="tables-description">{row.assignedTo.name}</span>
+                                  ) : (
+                                    <span className="tables-description">No assignees</span>)}
                                 </td>
 
                               </tr>
@@ -462,27 +531,41 @@ const Lead = () => {
                       )}
                     </div>
 
-                    {/* Delete Confirmation Modal */}
-                    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
-                      <Modal.Header closeButton>
-                        <Modal.Title>Confirm Deletion</Modal.Title>
-                      </Modal.Header>
-                      <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
-                      <Modal.Footer>
-                        <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-                        <Button
-                          variant="danger"
-                          onClick={() => {
+                    <ToastContainer />
 
-                            handleDelete(selectedRows);
-                          }}
-                        >
-                          Delete
-                        </Button>
-                      </Modal.Footer>
-                    </Modal>
+                    {showConfirmModal && (
+                      <ConfirmDelete
+                        show={showConfirmModal}
+                        onCancel={() => {
+                          setShowConfirmModal(false);
+                          setSelectedRows([]);
+                        }}
+                        onConfirm={() => handleDelete(selectedRows)}
+                        id={selectedRows}
+                        type="leads"
+                      />
+                    )}
 
-                    <div className="card-footer">
+                     {/* Assign Modal */}
+                     <Assign
+                      show={showAssignModal}
+                      handleClose={handleCloseAssignModal}
+                      handleSubmit={handleSubmit}
+                      control={control}
+                      AssigneeList={AssigneeList}
+                      onSubmit={onSubmit}
+                      errors={errors}
+                    />
+
+                    {/* Import Modal */}
+                    <Import
+                      show={showImportModal}
+                      handleClose={handleCloseImportModal}
+                      refreshData = {refreshData}
+                    />
+
+                   
+                      <div className="card-footer">
                       {totalPages > 1 && (
                         <nav aria-label="Page navigation">
                           <ul className="pagination">

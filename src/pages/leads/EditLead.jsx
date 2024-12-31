@@ -1,52 +1,82 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState ,useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
+import UsersService from '../../services/UsersService';
+import Select from 'react-select';
 
 const EditLead = () => {
-    const { id: leadId } = useParams();
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-    } = useForm();
+    const { id } = useParams();
+    const { register, handleSubmit, formState: { errors }, reset, control } = useForm();
+    const [AssigneeList, setAssigneeList] = useState();
+
+    const fetchData = useCallback(async () => {
+        try {
+            const leadResponse = await LeadsService.get(id);
+            const assigneeResponse = await UsersService.getAll();
+            const leadData = leadResponse.data.data;
+            const assignees = assigneeResponse.data.data;
+
+            if (leadData) {
+
+                let assignedToData = {};
+                if (leadData.assignedTo) {
+                    assignedToData = {
+                        value: leadData.assignedTo.id,
+                        label: leadData.assignedTo.name
+                    };
+                }
+
+                setAssigneeList(
+                    assignees.map((assignee) => ({
+                        value: assignee.id,
+                        label: assignee.name,
+                    }))
+                );
+
+                reset({
+                    ...leadData,
+                    assigned_to: assignedToData,
+                });
+            } else {
+                toast.error('Lead data is empty or undefined');
+            }
+        } catch (error) {
+            console.error('Error fetching data', error);
+            toast.error('Error fetching data');
+        }
+    }, [id, reset]);
 
     useEffect(() => {
-        const fetchLead = async () => {
-            if (leadId) {
-                const response = await LeadsService.get(leadId);
-                if (response.status) {
-                    const leadData = response.data.data;
-                    reset(leadData);
-                }
-            }
-        };
-        fetchLead();
-    }, [leadId, reset]);
+        fetchData();
+    }, [fetchData]);
 
     const onSubmit = async (data) => {
         const requestBody = {
-            data: { ...data },
+            data: {
+                ...data,
+                assigned_to: data.assigned_to.value,
+
+            }
         };
 
         try {
-            await LeadsService.update(leadId, requestBody);
+            await LeadsService.update(id, requestBody);
             toast.success('Lead updated successfully!');
         } catch (error) {
             toast.error('Failed to update lead: ' + (error.message || 'Unknown error'));
         }
     };
 
-        // Function to only allow numbers
-        const handleInputChange = (e) => {
+    // Function to only allow numbers
+    const handleInputChange = (e) => {
         e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-        };
+    };
 
     return (
         <>
@@ -62,30 +92,44 @@ const EditLead = () => {
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="col-md-4">
                                         <label className="form-label">Status</label>
-                                        <select {...register('status', { required: "The status must be open, converted, or closed." })} className="form-select">
+                                        <select {...register('status', { required: "The status must be open, converted, closed or closed." })} className="form-select">
                                             <option value="">Select</option>
                                             <option value="open">Open</option>
-                                            <option value="closed">Closed</option>
                                             <option value="converted">Converted</option>
+                                            <option value="closed">Closed</option>
+                                            <option value="lost">Lost</option>
                                         </select>
-                                        {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                                        {errors.status && <p className="invalid-feedback">{errors.status.message}</p>}
                                     </div>
                                     <div className="col-md-4">
                                         <label className="form-label">Source</label>
                                         <input
                                             type="text"
-                                            className="form-control"
                                             {...register('source', { required: "The source field is required." })}
+                                            className={`form-control ${errors.source ? 'is-invalid' : ''} `}
+
                                         />
-                                        {errors.source && <p className="text-danger">{errors.source.message}</p>}
+                                        {errors.source && <p className="invalid-feedback">{errors.source.message}</p>}
                                     </div>
                                     <div className="col-md-4">
-                                        <label className="form-label">Assigned</label>
-                                        <select {...register('assigned')} className="form-select">
-                                            <option value="">Select</option>
-                                            <option value="ajeet">Ajeet</option>
-                                            <option value="sumit">Sumit</option>
-                                        </select>
+                                        <div className="form-group">
+                                            <label className="form-label">Assigned To</label>
+                                            <Controller
+                                                name="assigned_to"
+                                                control={control}
+                                                rules={{ required: "Assigned To field is required" }}
+                                                defaultValue=""
+                                                render={({ field }) => (
+                                                    <Select
+                                                        {...field}
+                                                        options={AssigneeList}
+                                                        closeMenuOnSelect={true}
+                                                        isClearable={true}
+                                                    />
+                                                )}
+                                            />
+                                            {errors.assigned_to && <div className="invalid-feedback d-block">{errors.assigned_to.message}</div>}
+                                        </div>
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Name</label>
@@ -103,7 +147,6 @@ const EditLead = () => {
                                         <label className="form-label">Email</label>
                                         <input
                                             type="email"
-                                            className="form-control"
                                             {...register('email', {
                                                 required: "The email field is required.",
                                                 pattern: {
@@ -111,6 +154,7 @@ const EditLead = () => {
                                                     message: "Email must be a valid email address.",
                                                 },
                                             })}
+                                            className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                                         />
                                         {errors.email && <p className="text-danger">{errors.email.message}</p>}
                                     </div>
@@ -121,16 +165,18 @@ const EditLead = () => {
                                             maxLength={10}
                                             {...register('phone', {
                                                 required: "The phone number field is required.",
-                                                minLength: { 
-                                                    value: 10, 
-                                                    message: "The phone number must be a 10-digit number." },
-                                                maxLength: { 
-                                                    value: 10, 
-                                                    message: "The phone number must be a 10-digit number." },
+                                                minLength: {
+                                                    value: 10,
+                                                    message: "The phone number must be a 10-digit number."
+                                                },
+                                                maxLength: {
+                                                    value: 10,
+                                                    message: "The phone number must be a 10-digit number."
+                                                },
                                                 pattern: {
-                                                    value: /^\d+$/,
-                                                    message: "Phone number must contain only digits.",
-                                                }
+                                                    value: /^[0-9]{10}$/,
+                                                    message: 'Phone number must be exactly 10 digits.'
+                                                  }
 
                                             })}
 
@@ -140,12 +186,12 @@ const EditLead = () => {
                                         {errors.phone && <p className="text-danger">{errors.phone.message}</p>}
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Address</label>
-                                        <input type="text" className="form-control" {...register('address')} />
+                                        <label className="form-label">Company</label>
+                                        <input type="text" className="form-control" {...register('company')} />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Designation</label>
-                                        <input type="text" className="form-control" {...register('designation')} />
+                                        <label className="form-label">Address</label>
+                                        <input type="text" className="form-control" {...register('address')} />
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">City</label>
@@ -156,28 +202,62 @@ const EditLead = () => {
                                         <input type="text" className="form-control" {...register('state')} />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Website</label>
-                                        <input type="text" className="form-control" {...register('website')} />
+                                        <label className="form-label">Country</label>
+                                        <input type="text" className="form-control" {...register('country')} />
+                                    </div>
+                                    <div className="col-12 col-md-6">
+                                    <div className="form-group pb-4">
+                                    <label className="form-label">Zip Code</label>
+                                    <input
+                                        maxLength={6}
+                                        type="text"
+                                        {...register('zipcode', {
+                                        required: "The zipcode field is required.",
+                                        minLength: {
+                                            value: 6,
+                                            message: "Zipcode must be longer than or equal to 6 numbers"
+                                        }
+                                        })}
+                                        className={`form-control ${errors.zipcode ? 'is-invalid' : ''} `}
+                                    />
+                                    {errors.zipcode && <div className="invalid-feedback">{errors.zipcode.message}</div>}
+
+                                    </div>
+                                </div>
+                                <div className="col-12 col-md-6">
+                                <div className="form-group pb-4">
+                                <label className="form-label">Lead Value</label>
+                                <input
+                                    maxLength={6}
+                                    type="text"
+                                    {...register('value', {
+                                    required: "The Lead value field is required.",
+                                    pattern: {
+                                        value: /^[0-9]{6}$/,
+                                        
+                                      }
+                                    })}
+                                    className={`form-control ${errors.value ? 'is-invalid' : ''} `}
+                                />
+                                {errors.value && <div className="invalid-feedback">{errors.value.message}</div>}
+
+                                </div>
+                            </div>
+                                    <div className="col-md-6">
+                                        <label className="form-label">Designation</label>
+                                        <input type="text" className="form-control" {...register('designation')} />
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Department</label>
                                         <input type="text" className="form-control" {...register('department')} />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Country</label>
-                                        <input type="text" className="form-control" {...register('country')} />
+                                        <label className="form-label">Website</label>
+                                        <input type="text" className="form-control" {...register('website')} />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Zipcode</label>
-                                        <input type="text" className="form-control" {...register('zipcode')} />
-                                    </div>
-                                    <div className="col-12">
-                                        <label className="form-label">Lead Value</label>
-                                        <input type="text" className="form-control" {...register('value')} />
-                                    </div>
-                                    <div className="col-12">
-                                        <label className="form-label">Company</label>
-                                        <input type="text" className="form-control" {...register('company')} />
+                                        <label className="form-label">Tags</label>
+                                        <input type="text" className="form-control" {...register('tags')} />
                                     </div>
                                     <div className="col-12">
                                         <button type="submit" className="btn btn-primary">Save Lead</button>

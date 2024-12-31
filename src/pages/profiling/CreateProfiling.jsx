@@ -82,6 +82,7 @@ const CreateProfiling = () => {
                         <select {...register('status')}
                           className="form-select">
                           <option value="">Select</option>
+                          <option value="peding">Pending</option>
                           <option value="verified">Verified</option>
                           <option value="unverified">Unverified</option>
                         </select>

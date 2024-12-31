@@ -14,6 +14,7 @@ const EditProfiling = () => {
   const { id } = useParams();
   const { register, handleSubmit, reset, control, formState: { errors } } = useForm();
   const [assigneeList, setAssigneeList] = useState({});
+  
   const fetchData = useCallback(async () => {
     try {
       const profileResponse = await ProfilingService.getProfiling(id);

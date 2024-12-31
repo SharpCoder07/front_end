@@ -8,8 +8,6 @@ import UsersService from '../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 
-
-
 const CreateLead = () => {
   const navigate = useNavigate();
   const { register, handleSubmit, reset, control, formState: { errors } } = useForm();
@@ -116,7 +114,7 @@ const CreateLead = () => {
                   <div className="row mb-4">
                     <div className="col-md-4">
                       <label className="form-label">Status</label>
-                      <select {...register('status')}
+                      <select {...register('status', { required: "The status must be open, converted, closed or closed." })}
                         className="form-select">
                         <option value="">Select</option>
                         <option value="open">Open</option>
@@ -125,7 +123,7 @@ const CreateLead = () => {
                         <option value="lost">Lost</option>
 
                       </select>
-                      {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                      {errors.status && <p className="invalid-feedback">{errors.status.message}</p>}
                     </div>
 
                     <div className="col-md-4">
@@ -177,7 +175,7 @@ const CreateLead = () => {
                         }
                       })}
                     />
-                    {errors.name && <p className="text-danger">{errors.name.message}</p>}
+                    {errors.name && <p className="invalid-feedback">{errors.name.message}</p>}
                   </div>
 
                   <div className="col-md-6">
@@ -220,7 +218,7 @@ const CreateLead = () => {
                       className={`form-control ${errors.phone_no ? 'is-invalid' : ''}`}
 
                     />
-                    {errors.phone && <p className="text-danger">{errors.phone.message}</p>}
+                    {errors.phone && <p className="invalid-feedback">{errors.phone.message}</p>}
                   </div>
 
                   <div className="col-md-6">

@@ -64,11 +64,11 @@ const ProfilingService = {
 
   uploadFile: async (formData) => {
     try {
-      return await api.post(`${BASE_URL}profiling/upload`, formData, {
+      return await api.post(`${BASE_URL}/profiling/upload`, formData, {
         ...axiosConfig, 
         headers: {
           ...axiosConfig.headers, 
-          'Content-Type': 'multipart/form-data',
+          'Content-Type': 'application/json',
         },
       });
     } catch (error) {

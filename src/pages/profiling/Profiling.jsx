@@ -402,9 +402,9 @@ const Profiling = ({ type }) => {
 
                     <div className="table-responsive">
                       {loading ? (
-                        <div>Loading...</div>
+                        <div className="text-center">Loading...</div>
                       ) : (
-                        <table className="table table-hover table-sm">
+                        <table className="table table-hover table-sm table-nowrap card-table">
                           <thead>
                             <tr>
                               <th scope="col">
