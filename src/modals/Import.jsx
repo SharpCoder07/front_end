@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Table } from 'react-bootstrap';
 import ProfilingService from '../services/ProfilingService';
+import LeadsService from '../services/LeadsService';
 import PageHeader from '../components/PageHeader';
 import { ToastContainer, toast } from 'react-toastify';
 
-const Import = ({ show, handleClose, refreshData }) => {
+const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions , service}) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [status, setStatus] = useState('');
   const [source, setSource] = useState('');
@@ -45,7 +46,7 @@ const Import = ({ show, handleClose, refreshData }) => {
       };
 
       try {
-        const response = await ProfilingService.uploadFile(requestBody);
+        const response = await service.uploadFile(requestBody);
         if (response.status === 201) {
           toast.success('File uploaded successfully');
           refreshData();
@@ -65,7 +66,7 @@ const Import = ({ show, handleClose, refreshData }) => {
     <>
       <Modal show={show} onHide={handleClose} size="xl">
         <Modal.Header closeButton>
-          <Modal.Title>Profiling Data</Modal.Title>
+          <Modal.Title>{modalTitle}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <div className="container-fluid">
@@ -83,7 +84,7 @@ const Import = ({ show, handleClose, refreshData }) => {
             <div className="row justify-content-center">
               <div className="col-12">
                 <PageHeader
-                  title="Import Profiling"
+                  title={pageHeaderTitle}
                   button_label="Download Sample"
                   href="/assets/sample_profiling_import_file.xlsx"
                   className="btn btn-success"
@@ -137,9 +138,11 @@ const Import = ({ show, handleClose, refreshData }) => {
             <Form.Group className="mb-4">
               <Form.Label>Status</Form.Label>
               <Form.Control as="select" value={status} onChange={handleStatusChange}>
-                <option value="">Select</option>
-                <option value="verified">Verified</option>
-                <option value="unverified">Unverified</option>
+                {statusOptions.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </Form.Control>
             </Form.Group>
 
