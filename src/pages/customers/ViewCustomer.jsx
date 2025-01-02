@@ -457,7 +457,7 @@ const ViewCustomer = () => {
                 company={customer.company}
                 subscriptions={customer?.subscriptions}
                 customerId={customer.id}
-                tickets={tickets}
+                tickets={customer?.tickets}
                 type={tab}
                 toggleView={toggleView}
                 onDelete={onDelete}

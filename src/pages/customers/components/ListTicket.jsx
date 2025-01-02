@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
@@ -8,17 +8,18 @@ import { toast, ToastContainer } from "react-toastify";
 import TicketService from '../../../services/TicketService';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import CreateTicketModal from './modals/CreateTicketModal';
+import PlanService from '../../../services/PlanService';
 
 export const ListTicket = (props) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showconfirmModal, setShowConfirmModal] = useState(false);
+    const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [tickets, setTickets] = useState(props.tickets || []);
-    const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
-    console.log("props", props.tickets);
-
+    const [plan, setPlan] = useState(null);
+    const planId = props.subscriptions[0].plan.id;
     const statusClasses = {
         open: 'bg-danger',
         disputed: 'bg-warning',
@@ -47,9 +48,11 @@ export const ListTicket = (props) => {
         console.log(record);
     }
     const handleDelete = (id) => {
+        setTicketId(id);
         setShowConfirmModal(true);
     }
-    const deleteTicket = async () => {
+    const deleteTicket = async (ticketId) => {
+        if (!ticketId) return;
         try {
             const response = await TicketService.delete(ticketId);
             if (response.status === 200) {
@@ -77,9 +80,10 @@ export const ListTicket = (props) => {
         setTimeout(() => reset({ status: record.status }), 0);
 
     }
-    const handleCancel = () => {
+    const handleClose = () => {
         setShowEditTicketModal(false);
         setShowConfirmModal(false);
+        setShowCreateTicketModal(false);
     }
     const handleCreate = () => {
         setShowCreateTicketModal(true);
@@ -98,6 +102,41 @@ export const ListTicket = (props) => {
                             : ticket
                     )
                 );
+                reset();
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+    const fetchCustomerPlans = async () => {
+        try {
+            const response = await PlanService.subscriptionPlan(planId);
+            if (response.status === 200) {
+                setPlan(response?.data?.data);
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+    useEffect(() => {
+        fetchCustomerPlans();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const handleCreateTicket = async (data) => {
+        try {
+            const customerId = props.customerId;
+            data.customer_id = customerId;
+            data.plan_id = planId;
+            const response = await TicketService.create({ data });
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                setShowCreateTicketModal(false);
+                setTickets((prevTickets) => [...prevTickets, response?.data?.data]);
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -222,7 +261,7 @@ export const ListTicket = (props) => {
                 <EditTicketModal
                     show={showEditTicketModal}
                     handleSubmit={handleSubmit}
-                    handleClose={handleCancel}
+                    handleClose={handleClose}
                     onSubmit={onSubmit}
                     id={ticketId}
                     control={control}
@@ -233,7 +272,7 @@ export const ListTicket = (props) => {
             }
             {showconfirmModal && (
                 <ConfirmModal show={showconfirmModal}
-                    onCancel={handleCancel}
+                    onCancel={handleClose}
                     onConfirm={deleteTicket}
                     id={ticketId}
                     heading="Delete Ticket"
@@ -243,12 +282,12 @@ export const ListTicket = (props) => {
             }
             {showCreateTicketModal && (
                 <CreateTicketModal show={showCreateTicketModal}
-                    onCancel={handleCancel}
-                    onSubmit={onSubmit}
+                    handleClose={handleClose}
+                    handleCreateTicket={handleCreateTicket}
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
-                    planData={props.subscriptions}
+                    planData={plan}
                 />
             )
             }
