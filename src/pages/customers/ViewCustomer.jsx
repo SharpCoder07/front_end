@@ -455,6 +455,7 @@ const ViewCustomer = () => {
         return tabCurrentState.isListVisible && customer[`tickets`]?.length ? (
             <ListTicket
                 company={customer.company}
+                subscriptions={customer?.subscriptions}
                 customerId={customer.id}
                 tickets={tickets}
                 type={tab}

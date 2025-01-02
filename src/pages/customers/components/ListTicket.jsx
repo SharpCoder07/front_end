@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
 import TicketService from '../../../services/TicketService';
 import ConfirmModal from '../../../modals/ConfirmModal';
+import CreateTicketModal from './modals/CreateTicketModal';
 
 export const ListTicket = (props) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
@@ -15,7 +16,8 @@ export const ListTicket = (props) => {
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [tickets, setTickets] = useState(props.tickets || []);
-
+    const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
+    console.log("props", props.tickets);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -79,6 +81,9 @@ export const ListTicket = (props) => {
         setShowEditTicketModal(false);
         setShowConfirmModal(false);
     }
+    const handleCreate = () => {
+        setShowCreateTicketModal(true);
+    }
     const onSubmit = async (data) => {
         try {
             const response = await TicketService.changeStatusOrPriority(ticketId, { data }, columnType);
@@ -115,9 +120,9 @@ export const ListTicket = (props) => {
                                     </h2>
                                 </div>
                                 <div className="col-auto">
-                                    <a href="#!" className="btn btn-primary btn-sm">
+                                    <button onClick={() => handleCreate()} className="btn btn-primary btn-sm">
                                         Create Ticket
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -226,16 +231,27 @@ export const ListTicket = (props) => {
                     type={columnType} />
             )
             }
-          { showconfirmModal &&(
-                        <ConfirmModal show={showconfirmModal}
-                        onCancel={handleCancel}
-                        onConfirm={deleteTicket}
-                        id={ticketId}
-                        heading="Delete Ticket"
-                        content="Are you sure you want to delete this ticket?"
-                        />
-                    )
-                }
+            {showconfirmModal && (
+                <ConfirmModal show={showconfirmModal}
+                    onCancel={handleCancel}
+                    onConfirm={deleteTicket}
+                    id={ticketId}
+                    heading="Delete Ticket"
+                    content="Are you sure you want to delete this ticket?"
+                />
+            )
+            }
+            {showCreateTicketModal && (
+                <CreateTicketModal show={showCreateTicketModal}
+                    onCancel={handleCancel}
+                    onSubmit={onSubmit}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    planData={props.subscriptions}
+                />
+            )
+            }
         </>
     )
 }
