@@ -41,7 +41,7 @@ const Subscription = (props) => {
         if (props.subscriptions?.length > 0) {
             const activePlanIds = props.subscriptions
                 .filter((sub) => sub.status === "active")
-                .map((sub) => sub.plan.id);
+                .map((sub) => sub.plan?.id);
 
             if (activePlanIds.length > 0) {
                 setSelectedPlanId(activePlanIds[activePlanIds.length - 1]);
