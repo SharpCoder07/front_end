@@ -17,6 +17,12 @@ const EditTicketDetailsModal = ({
         { value: 'high', label: 'High' },
         { value: 'urgent', label: 'Urgent' },
     ];
+    const statusOptions = [
+        { value: 'open', label: 'Open' },
+        { value: 'closed', label: 'Closed' },
+        { value: 'disputed', label: 'Disputed' },
+        { value: 'reopened', label: 'Reopened' },
+    ];
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
@@ -97,6 +103,35 @@ const EditTicketDetailsModal = ({
                                     />
                                     {errors.priority && (
                                         <p className="text-danger mt-2">Priority is required.</p>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="row mt-3">
+                                <div className="col">
+                                    <label className="fw-bold">Status</label>
+                                    <Controller
+                                        name="status"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <select
+                                                {...field}
+                                                className="form-select"
+                                                value={field.value || ''}
+                                                onChange={(e) => field.onChange(e.target.value)}
+                                            >
+                                                <option value="" disabled>
+                                                    Select a status
+                                                </option>
+                                                {statusOptions.map((option) => (
+                                                    <option key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        )}
+                                    />
+                                    {errors.status && (
+                                        <p className="text-danger mt-2">Status is required.</p>
                                     )}
                                 </div>
                             </div>

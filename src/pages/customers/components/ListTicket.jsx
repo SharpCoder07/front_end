@@ -1,26 +1,29 @@
-import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { BsFillTrashFill, BsPencil } from "react-icons/bs";
-import EditTicketModal from './modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
+
 import TicketService from '../../../services/TicketService';
+import PlanService from '../../../services/PlanService';
+
+import EditTicketModal from './modals/EditTicketModal';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import CreateTicketModal from './modals/CreateTicketModal';
 import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
-import PlanService from '../../../services/PlanService';
 
-export const ListTicket = (props) => {
+export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId, company }) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
-    const [showconfirmModal, setShowConfirmModal] = useState(false);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
-    const [tickets, setTickets] = useState(props.tickets || []);
+    const [tickets, setTickets] = useState(initialTickets || []);
     const [plan, setPlan] = useState(null);
-    const planId = props.subscriptions[0].plan.id;
+    const planId = subscriptions[0]?.plan?.id;
+
     const statusClasses = {
         open: 'bg-danger',
         disputed: 'bg-warning',
@@ -32,98 +35,23 @@ export const ListTicket = (props) => {
         medium: 'bg-warning',
         low: 'bg-primary',
         urgent: 'bg-danger',
-    }
+    };
+
     const priorityOptions = [
         { value: 'high', label: 'High' },
         { value: 'medium', label: 'Medium' },
         { value: 'low', label: 'Low' },
         { value: 'urgent', label: 'Urgent' },
-    ]
+    ];
+
     const statusOptions = [
         { value: 'open', label: 'Open' },
         { value: 'disputed', label: 'Disputed' },
         { value: 'reopened', label: 'Reopened' },
         { value: 'closed', label: 'Closed' },
-    ]
-    const handleEdit = async (id) => {
-        try {
-            setTicketId(id);
-            const response = await TicketService.get(id);
-            if (response.status === 200) {
-                reset(response?.data?.data);
-                setShowEditModal(true);
-            } else {
-                toast.error(response?.data?.message);
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred");
-        }
-    }
-    const handleDelete = (id) => {
-        setTicketId(id);
-        setShowConfirmModal(true);
-    }
-    const deleteTicket = async (ticketId) => {
-        if (!ticketId) return;
-        try {
-            const response = await TicketService.delete(ticketId);
-            if (response.status === 200) {
-                toast.success(response?.data?.message);
-                setShowConfirmModal(false);
-                setTickets((prevTickets) => prevTickets.filter((ticket) => ticket.id !== ticketId));
-            } else {
-                toast.error(response?.data?.message);
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred");
-        }
-    }
-    const handleChangePriority = (record) => {
-        setTicketId(record.id);
-        setShowEditTicketModal(true);
-        setColumnType('priority');
-        setTimeout(() => reset({ priority: record.priority }), 0);
+    ];
 
-    }
-    const handleChangeStatus = (record) => {
-        setTicketId(record.id);
-        setShowEditTicketModal(true);
-        setColumnType('status');
-        setTimeout(() => reset({ status: record.status }), 0);
-
-    }
-    const handleClose = () => {
-        setShowEditTicketModal(false);
-        setShowConfirmModal(false);
-        setShowCreateTicketModal(false);
-        setShowEditModal(false);
-    }
-    const handleCreate = () => {
-        setShowCreateTicketModal(true);
-    }
-    const onSubmit = async (data) => {
-        try {
-            const response = await TicketService.changeStatusOrPriority(ticketId, { data }, columnType);
-            if (response.status === 200) {
-                toast.success(response?.data?.message);
-                setShowEditTicketModal(false);
-
-                setTickets((prevTickets) =>
-                    prevTickets.map((ticket) =>
-                        ticket.id === ticketId
-                            ? { ...ticket, [columnType]: data[columnType] }
-                            : ticket
-                    )
-                );
-                reset();
-            } else {
-                toast.error(response?.data?.message);
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred");
-        }
-    }
-    const fetchCustomerPlans = async () => {
+    const fetchCustomerPlans = useCallback(async () => {
         try {
             const response = await PlanService.subscriptionPlan(planId);
             if (response.status === 200) {
@@ -134,22 +62,71 @@ export const ListTicket = (props) => {
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         }
-    }
-    useEffect(() => {
-        fetchCustomerPlans();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [planId]);
 
-    const handleCreateTicket = async (data) => {
+    useEffect(() => {
+        if (planId) fetchCustomerPlans();
+    }, [planId, fetchCustomerPlans]);
+
+    const handleEdit = async (id) => {
+        setTicketId(id);
         try {
-            const customerId = props.customerId;
-            data.customer_id = customerId;
-            data.plan_id = planId;
-            const response = await TicketService.create({ data });
-            if (response.status === 201) {
+            const response = await TicketService.get(id);
+            if (response.status === 200) {
+                reset(response?.data?.data);
+                setShowEditModal(true);
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
+    const handleDelete = (id) => {
+        setTicketId(id);
+        setShowConfirmModal(true);
+    };
+
+    const deleteTicket = async () => {
+        if (!ticketId) return;
+        try {
+            const response = await TicketService.delete(ticketId);
+            if (response.status === 200) {
                 toast.success(response?.data?.message);
-                setShowCreateTicketModal(false);
-                setTickets((prevTickets) => [...prevTickets, response?.data?.data]);
+                setTickets(tickets.filter(ticket => ticket.id !== ticketId));
+                setShowConfirmModal(false);
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
+    const handleColumnChange = (record, type) => {
+        setTicketId(record.id);
+        setColumnType(type);
+        setShowEditTicketModal(true);
+        reset({ [type]: record[type] });
+    };
+
+    const handleClose = () => {
+        setShowEditTicketModal(false);
+        setShowConfirmModal(false);
+        setShowCreateTicketModal(false);
+        setShowEditModal(false);
+    };
+
+    const handleCreate = () => setShowCreateTicketModal(true);
+
+    const onSubmit = async (data) => {
+        try {
+            const response = await TicketService.changeStatusOrPriority(ticketId, { data }, columnType);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, [columnType]: data[columnType] } : ticket));
+                setShowEditTicketModal(false);
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -157,21 +134,35 @@ export const ListTicket = (props) => {
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         }
-    }
+    };
+
+    const handleCreateTicket = async (data) => {
+        data.customer_id = customerId;
+        data.plan_id = planId;
+        try {
+            const response = await TicketService.create({ data });
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                setTickets([...tickets, response?.data?.data]);
+                setShowCreateTicketModal(false);
+                reset();
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
     const handleUpdate = async (data) => {
-        const customerId = props.customerId;
         data.customer_id = customerId;
         data.plan_id = planId;
         try {
             const response = await TicketService.update(ticketId, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
+                setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, ...data } : ticket));
                 setShowEditModal(false);
-                setTickets((prevTickets) =>
-                    prevTickets.map((ticket) =>
-                        ticket.id === ticketId ? { ...ticket, ...data } : ticket
-                    )
-                );
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -179,7 +170,7 @@ export const ListTicket = (props) => {
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         }
-    }
+    };
 
     return (
         <>
@@ -189,12 +180,10 @@ export const ListTicket = (props) => {
                         <div className="card-title">
                             <div className="row align-items-end">
                                 <div className="col">
-                                    <h2 className="header-title">
-                                        {props?.company}
-                                    </h2>
+                                    <h2 className="header-title">{company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button onClick={() => handleCreate()} className="btn btn-primary btn-sm">
+                                    <button onClick={handleCreate} className="btn btn-primary btn-sm">
                                         Create Ticket
                                     </button>
                                 </div>
@@ -203,86 +192,59 @@ export const ListTicket = (props) => {
                     </div>
                     <div className="card-body">
                         <div className="list-group list-group-flush list-group-activity my-n3">
-                            {/* Example static content */}
                             <div className="list-group-item">
                                 <div className="row">
                                     <div className="table-responsive">
                                         <table className="table table-sm table-hover table-nowrap card-table">
                                             <thead>
                                                 <tr>
-                                                    <th scope="col">
-                                                        <Link className="list-sort text-body-secondary">Plan Name</Link>
-                                                    </th>
-                                                    <th scope="col">
-                                                        <Link className="list-sort text-body-secondary">Description</Link>
-                                                    </th>
-                                                    <th scope="col">
-                                                        <Link className="list-sort text-body-secondary">Checklist</Link>
-                                                    </th>
-                                                    <th scope="col">
-                                                        <Link className="list-sort text-body-secondary">Priority</Link>
-                                                    </th>
-                                                    <th scope="col">
-                                                        <Link className="list-sort text-body-secondary">Status</Link>
-                                                    </th>
-                                                    <th scope="col">
-                                                        <Link className="list-sort text-body-secondary">Action</Link>
-                                                    </th>
+                                                    <th>Plan Name</th>
+                                                    <th>Description</th>
+                                                    <th>Checklist</th>
+                                                    <th>Priority</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="list fs-base">
-                                                {tickets && tickets.length > 0 ? (
+                                            <tbody>
+                                                {tickets.length > 0 ? (
                                                     tickets.map((row) => (
                                                         <tr key={row.id}>
                                                             <td>
-                                                                <Link to="#" onClick={() => handleEdit(row)}>
-                                                                    <span className="tables-company text-reset">{row.plan?.name}</span>
+                                                                <Link to="#" onClick={() => handleEdit(row.id)}>
+                                                                    {row.plan?.name}
                                                                 </Link>
                                                             </td>
-                                                            <td>
-                                                                <span className="tables-description">{row.description}</span>
-                                                            </td>
-                                                            <td>
-                                                                <span className="tables-checklist_name">{row.checkList?.name}</span>
-                                                            </td>
+                                                            <td>{row.description}</td>
+                                                            <td>{row.checkList?.name}</td>
                                                             <td>
                                                                 <span
-                                                                    className={`tables-priority editable-field badge ${priorityClasses[row?.priority] || 'bg-secondary'}`}
-                                                                    onClick={() => handleChangePriority(row)}
-                                                                    title='Change Priority'
+                                                                    className={`editable-field badge ${priorityClasses[row.priority]}`}
+                                                                    onClick={() => handleColumnChange(row, 'priority')}
                                                                 >
-                                                                    {row?.priority?.charAt(0).toUpperCase() + row?.priority?.slice(1)}
+                                                                    {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
                                                                 </span>
                                                             </td>
                                                             <td>
                                                                 <span
-                                                                    className={`tables-status editable-field badge ${statusClasses[row?.status] || 'bg-secondary'}`}
-                                                                    onClick={() => handleChangeStatus(row)}
-                                                                    title='Change Status'
+                                                                    className={`editable-field badge ${statusClasses[row.status]}`}
+                                                                    onClick={() => handleColumnChange(row, 'status')}
                                                                 >
-                                                                    {row?.status?.charAt(0).toUpperCase() + row?.status?.slice(1)}
+                                                                    {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
                                                                 </span>
                                                             </td>
                                                             <td>
-                                                                <Link to="" onClick={() => handleEdit(row.id)}>
-                                                                    <BsPencil />
-                                                                </Link>{" "}
-                                                                |{" "}
-                                                                <Link to="" onClick={() => handleDelete(row.id)}>
-                                                                    <BsFillTrashFill />
-                                                                </Link>
+                                                                <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil /></Link> | 
+                                                                <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill /></Link>
                                                             </td>
                                                         </tr>
                                                     ))
                                                 ) : (
                                                     <tr>
-                                                        <td colSpan="6" className="text-center">
-                                                            No tickets available
-                                                        </td>
+                                                        <td colSpan="6" className="text-center">No tickets available</td>
                                                     </tr>
                                                 )}
                                             </tbody>
-
                                         </table>
                                     </div>
                                 </div>
@@ -291,7 +253,10 @@ export const ListTicket = (props) => {
                     </div>
                 </div>
             </div>
+
             <ToastContainer />
+
+            {/* Modals */}
             {showEditTicketModal && (
                 <EditTicketModal
                     show={showEditTicketModal}
@@ -302,21 +267,24 @@ export const ListTicket = (props) => {
                     control={control}
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
-                    type={columnType} />
-            )
-            }
-            {showconfirmModal && (
-                <ConfirmModal show={showconfirmModal}
+                    type={columnType}
+                />
+            )}
+
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
                     onCancel={handleClose}
                     onConfirm={deleteTicket}
                     id={ticketId}
                     heading="Delete Ticket"
                     content="Are you sure you want to delete this ticket?"
                 />
-            )
-            }
+            )}
+
             {showCreateTicketModal && (
-                <CreateTicketModal show={showCreateTicketModal}
+                <CreateTicketModal
+                    show={showCreateTicketModal}
                     handleClose={handleClose}
                     handleCreateTicket={handleCreateTicket}
                     handleSubmit={handleSubmit}
@@ -324,10 +292,11 @@ export const ListTicket = (props) => {
                     errors={errors}
                     planData={plan}
                 />
-            )
-            }
+            )}
+
             {showEditModal && (
-                <EditTicketDetailsModal show={showEditModal}
+                <EditTicketDetailsModal
+                    show={showEditModal}
                     handleClose={handleClose}
                     handleUpdate={handleUpdate}
                     handleSubmit={handleSubmit}
@@ -335,8 +304,7 @@ export const ListTicket = (props) => {
                     errors={errors}
                     planData={plan}
                 />
-            )
-            }
+            )}
         </>
-    )
-}
+    );
+};
