@@ -31,7 +31,6 @@ function ViewProfile() {
     const handleCloseCallLogModal = () => setShowCallLogModal(false);
     const handleShowCallLogModal = () => { setShowCallLogModal(true); }
 
-
     useEffect(() => {
         const fetchProfile = async () => {
             try {

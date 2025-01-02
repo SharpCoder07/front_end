@@ -142,7 +142,6 @@ const ImportLeads = () => {
 
                     <div>
                       <button className='btn btn-primary' onClick={handleFileUpload}>Import</button>
-                      <button className='btn btn-primary'>Simulate Report</button>
                     </div>
 
                     {uploadStatus && <div className="mt-3">{uploadStatus}</div>}

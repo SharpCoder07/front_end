@@ -3,10 +3,15 @@ import { NavLink } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import { Modal, Button } from 'react-bootstrap';
 import ProfilingService from '../../services/ProfilingService';
+import { useForm } from 'react-hook-form';
+import { toast, ToastContainer } from 'react-toastify';
+import Assign from '../../modals/Assign';
+import ConfirmDelete from '../../modals/ConfirmDelete';
+import UsersService from '../../services/UsersService';
+import Import from '../../modals/Import';
 
-const Profiling = () => {
+const Profiling = ({ type }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
@@ -15,19 +20,26 @@ const Profiling = () => {
     company: '',
     name: '',
     email: '',
-    mobile: '',
+    mobile_no: '',
     source: '',
+    product_name: '',
+    phone: '',
   });
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const { formState: { errors }, control, handleSubmit } = useForm();
+  const [AssigneeList, setAssigneeList] = useState([]);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const handleCloseImportModal = () => setShowImportModal(false);
+  const handleShowImportModal = () => setShowImportModal(true);
   const fetchData = async () => {
     try {
       setLoading(true);
-      const response = await ProfilingService.getAllProfiling();
+      const response = await ProfilingService.getAllProfiling(type);
       console.log(response.data.data.data)
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.data);
@@ -41,19 +53,64 @@ const Profiling = () => {
     }
   };
 
- 
+  const fetchAssignees = async () => {
+    try {
+      const response = await UsersService.getAll();
+      const formattedAssigneeList = response.data.data.map(assignee => ({
+        value: assignee.id,
+        label: assignee.name,
+      }));
+      setAssigneeList(formattedAssigneeList);
+    } catch (err) {
+      console.error('Failed to load assignees');
+    }
+  };
 
   useEffect(() => {
     fetchData();
+    fetchAssignees();
+
   }, []);
+
+  const onSubmit = async (data) => {
+    const assigneeIds = data.assignee.map((assignee) => assignee.value);
+    const requestBody = {
+      data: {
+        assigned_to: assigneeIds,
+      },
+    };
+
+    try {
+      const profileId = selectedRows[0];
+      const response = await ProfilingService.profilingAssignToUser(profileId, requestBody);
+
+      if (response.status === 200) {
+        const profileResponse = await ProfilingService.getProfiling(profileId);
+        if (profileResponse.status) {
+          updateProfileInRows(profileResponse.data.data);
+        } else {
+          toast.error('Failed to update profile');
+        }
+
+        toast.success('Profile assigned to user successfully');
+        handleCloseAssignModal();
+      } else {
+        toast.error('Failed to assign profile');
+      }
+    } catch (error) {
+      toast.error('An error occurred. Please try again.');
+    }
+  };
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
       const term = searchTerm.toLowerCase();
       const matchesSearchTerm =
+        row.product_name.toLowerCase().includes(term) ||
         row.name.toLowerCase().includes(term) ||
         row.email.toLowerCase().includes(term) ||
-        row.phone_no.toString().includes(term) ||
+        row.phone.toString().includes(term) ||
+        row.mobile_no.toString().includes(term) ||
         row.company.toLowerCase().includes(term) ||
         row.department.toLowerCase().includes(term) ||
         row.designation.toLowerCase().includes(term) ||
@@ -63,10 +120,12 @@ const Profiling = () => {
       const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
       const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
       const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
-      const matchesMobile = appliedFilters.mobile === '' || row.mobile_no.toString().includes(appliedFilters.mobile);
+      const matchesMobile = appliedFilters.mobile_no === '' || row.mobile_no.toString().includes(appliedFilters.mobile_no);
+      const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
       const matchesSource = appliedFilters.source === '' || row.source.toLowerCase().includes(appliedFilters.source.toLowerCase());
+      const matchesProduct = appliedFilters.product_name === '' || row.product_name.toLowerCase().includes(appliedFilters.product_name.toLowerCase());
 
-      return matchesSearchTerm && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesSource;
+      return matchesSearchTerm && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
     });
   }, [searchTerm, appliedFilters, rows]);
 
@@ -95,7 +154,7 @@ const Profiling = () => {
 
   const handleFilterSubmit = (e) => {
     e.preventDefault();
-    setAppliedFilters(filters); 
+    setAppliedFilters(filters);
   };
 
   const handlePageChange = (newPage) => {
@@ -129,18 +188,38 @@ const Profiling = () => {
 
   const handleDelete = async (ids) => {
     try {
-      
+
       for (const id of ids) {
         await ProfilingService.deleteProfiling(id);
       }
-      
+
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      
-      setSelectedRows([]);
+
       setShowConfirmModal(false);
+      setSelectedRows([]);
     } catch (error) {
       console.error('Error deleting records:', error);
     }
+  };
+
+  const handleShowAssignModal = (profileId) => {
+    setSelectedRows([profileId]);
+    setShowAssignModal(true);
+  }
+  const handleCloseAssignModal = () => {
+    setShowAssignModal(false);
+    setSelectedRows([]);
+  };
+
+
+  const updateProfileInRows = (updatedProfile) => {
+    setRows(prevRows =>
+      prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
+    );
+  };
+
+  const refreshData = () => {
+    fetchData(); 
   };
 
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
@@ -153,7 +232,8 @@ const Profiling = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Profiling" button_label="Create Profiling" link_to="create" className="btn btn-primary" />
+              <PageHeader title="Profiling" button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
+                className="btn btn-primary me-2" className1="btn btn-secondary" />
 
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -218,7 +298,7 @@ const Profiling = () => {
                                           value={filters.name}
                                           onChange={handleFilterChange}
                                           placeholder="Enter name"
-                                        />  
+                                        />
                                       </div>
                                       <div className="col-6">
                                         <input
@@ -232,15 +312,15 @@ const Profiling = () => {
                                       </div>
                                     </div>
                                   </div>
-                                  
+
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
                                         <input
                                           type="text"
                                           className="form-control"
-                                          name="mobile"
-                                          value={filters.mobile}
+                                          name="mobile_no"
+                                          value={filters.mobile_no}
                                           onChange={handleFilterChange}
                                           placeholder="Enter mobile"
                                         />
@@ -257,7 +337,7 @@ const Profiling = () => {
                                       </div>
                                     </div>
                                   </div>
-                                  
+
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -282,7 +362,33 @@ const Profiling = () => {
                                       </div>
                                     </div>
                                   </div>
-                                  
+
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="product_name"
+                                          value={filters.product_name}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Prodcuct name"
+                                        />
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="phone"
+                                          value={filters.phone}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Phone no"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+
+
                                 </div>
                               </div>
                               <div className="card-footer">
@@ -296,9 +402,9 @@ const Profiling = () => {
 
                     <div className="table-responsive">
                       {loading ? (
-                        <div>Loading...</div>
+                        <div className="text-center">Loading...</div>
                       ) : (
-                        <table className="table table-hover table-sm">
+                        <table className="table table-hover table-sm table-nowrap card-table">
                           <thead>
                             <tr>
                               <th scope="col">
@@ -361,7 +467,10 @@ const Profiling = () => {
                                     <div className="dropdown-menu dropdown-menu-end">
                                       <NavLink to={`/profiling/${row.id}`} className="dropdown-item">View</NavLink>
                                       <NavLink to={`/profiling/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
-                                      <NavLink to="/" className="dropdown-item">Assign</NavLink>
+                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                        e.preventDefault();
+                                        handleShowAssignModal(row.id);
+                                      }}>Assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                         e.preventDefault();
                                         setSelectedRows([row.id]);
@@ -372,7 +481,7 @@ const Profiling = () => {
                                   </div>
                                 </td>
                                 <td>
-                                <span className="tables-product">{row.product_name || 'no product'}</span>
+                                  <span className="tables-product">{row.product_name || 'no product'}</span>
                                 </td>
                                 <td>
                                   <NavLink to={`/profiling/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
@@ -400,13 +509,13 @@ const Profiling = () => {
                                 </td>
                                 <td>
                                   <span className="tables-source">{row.zipcode}</span>
-                                </td> 
+                                </td>
                                 <td>
                                   <span className="tables-source">{row.status}</span>
-                                </td> 
+                                </td>
                                 <td>
                                   <span className="tables-source">{row.address}</span>
-                                </td> 
+                                </td>
                                 <td>
                                   <span className="tables-source">{row.city}</span>
                                 </td>
@@ -415,38 +524,59 @@ const Profiling = () => {
                                 </td>
                                 <td>
                                   <span className="tables-source">{row.country}</span>
-                                </td>   
+                                </td>
                                 <td>
-                                   {row.assignedTo ? (
-                                   <span className="tables-description">{row.assignedTo.name}</span>
-                                    ) : (
-                                   <span className="tables-description">No assignees</span> )}
-                                </td>  
+                                  {row.assignedTo ? (
+                                    <span className="tables-description">{row.assignedTo.name}</span>
+                                  ) : (
+                                    <span className="tables-description">No assignees</span>)}
+                                </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
                       )}
                     </div>
+                    <ToastContainer />
 
-                    {/* Delete Confirmation Modal */}
-                    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
-                      <Modal.Header closeButton>
-                        <Modal.Title>Confirm Deletion</Modal.Title>
-                      </Modal.Header>
-                      <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
-                      <Modal.Footer>
-                        <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-                        <Button
-                          variant="danger"
-                          onClick={() => {
-                            handleDelete(selectedRows);
-                          }}
-                        >
-                          Delete
-                        </Button>
-                      </Modal.Footer>
-                    </Modal>
+                    {showConfirmModal && (
+                      <ConfirmDelete
+                        show={showConfirmModal}
+                        onCancel={() => {
+                          setShowConfirmModal(false);
+                          setSelectedRows([]);
+                        }}
+                        onConfirm={() => handleDelete(selectedRows)}
+                        id={selectedRows}
+                        type="profile"
+                      />
+                    )}
+
+                    {/* Assign Modal */}
+                    <Assign
+                      show={showAssignModal}
+                      handleClose={handleCloseAssignModal}
+                      handleSubmit={handleSubmit}
+                      control={control}
+                      AssigneeList={AssigneeList}
+                      onSubmit={onSubmit}
+                      errors={errors}
+                    />
+                     
+                    {/* Import Modal */}
+                    <Import
+                      show={showImportModal}
+                      handleClose={handleCloseImportModal}
+                      refreshData = {refreshData}
+                      modalTitle="Import Profiling"
+                      pageHeaderTitle="Profiling Data"
+                      service={ProfilingService}
+                      statusOptions={[
+                        { value: 'verified', label: 'Verified' },
+                        { value: 'unverified', label: 'Unverified' },
+                        { value: 'pending', label: 'Pending' }
+                      ]}
+                    />
 
                     <div className="card-footer">
                       {totalPages > 1 && (

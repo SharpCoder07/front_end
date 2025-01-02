@@ -7,7 +7,19 @@ export const navigation =[
     {
       "label": "Profiling",
       "link": "/profiling",
-      "icon": "AiOutlineProfile"
+      "icon": "AiOutlineProfile",
+      "subItems": [
+        {
+          "label": "Raw Data",
+          "link": "/profiling",
+          "icon": "MdOutlinePendingActions"
+        },
+        {
+          "label": "Verified",
+          "link": "/verified-data",
+          "icon": "MdOutlineVerifiedUser"
+        },
+      ]
     },
     {
       "label": "Leads",
