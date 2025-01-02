@@ -6,7 +6,7 @@ import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import GroupService from '../../services/GroupService';
-import ConfirmDelete from "../../modals/ConfirmDelete";
+import ConfirmModal from "../../modals/ConfirmModal";
 import { toast, ToastContainer } from "react-toastify";
 import ViewGroupModal from './ViewGroupModal';
 
@@ -160,7 +160,15 @@ const ListGroup = () => {
             </div>
             <ViewGroupModal data={selectedGroup} show={showViewModal} handleClose={handleClose }/>
             { showConfirmModal &&(
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={groupId} type={moduleType}/>
+                        <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={handleCancel}
+                        onConfirm={handleDelete}
+                        id={groupId}
+                        type={moduleType}
+                        heading="Delete Group"
+                        content={"Are you sure you want to delete this group?"}
+                        />
                     )
                 }
             <ToastContainer />
