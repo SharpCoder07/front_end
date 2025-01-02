@@ -6,10 +6,12 @@ import EditTicketModal from './modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
 import TicketService from '../../../services/TicketService';
+import ConfirmModal from '../../../modals/ConfirmModal';
 
 export const ListTicket = (props) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
+    const [showconfirmModal, setShowConfirmModal] = useState(false);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [tickets, setTickets] = useState(props.tickets || []);
@@ -43,7 +45,21 @@ export const ListTicket = (props) => {
         console.log(record);
     }
     const handleDelete = (id) => {
-        console.log(id);
+        setShowConfirmModal(true);
+    }
+    const deleteTicket = async () => {
+        try {
+            const response = await TicketService.delete(ticketId);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setShowConfirmModal(false);
+                setTickets((prevTickets) => prevTickets.filter((ticket) => ticket.id !== ticketId));
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
     }
     const handleChangePriority = (record) => {
         setTicketId(record.id);
@@ -61,6 +77,7 @@ export const ListTicket = (props) => {
     }
     const handleCancel = () => {
         setShowEditTicketModal(false);
+        setShowConfirmModal(false);
     }
     const onSubmit = async (data) => {
         try {
@@ -80,7 +97,6 @@ export const ListTicket = (props) => {
             } else {
                 toast.error(response?.data?.message);
             }
-            console.log(data);
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         }
@@ -210,6 +226,16 @@ export const ListTicket = (props) => {
                     type={columnType} />
             )
             }
+          { showconfirmModal &&(
+                        <ConfirmModal show={showconfirmModal}
+                        onCancel={handleCancel}
+                        onConfirm={deleteTicket}
+                        id={ticketId}
+                        heading="Delete Ticket"
+                        content="Are you sure you want to delete this ticket?"
+                        />
+                    )
+                }
         </>
     )
 }
