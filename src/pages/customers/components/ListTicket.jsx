@@ -6,14 +6,18 @@ import EditTicketModal from './modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
 import TicketService from '../../../services/TicketService';
+import ConfirmModal from '../../../modals/ConfirmModal';
+import CreateTicketModal from './modals/CreateTicketModal';
 
 export const ListTicket = (props) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
+    const [showconfirmModal, setShowConfirmModal] = useState(false);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [tickets, setTickets] = useState(props.tickets || []);
-
+    const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
+    console.log("props", props.tickets);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -25,7 +29,7 @@ export const ListTicket = (props) => {
         high: 'bg-danger',
         medium: 'bg-warning',
         low: 'bg-primary',
-        urgent: 'bg-success',
+        urgent: 'bg-danger',
     }
     const priorityOptions = [
         { value: 'high', label: 'High' },
@@ -43,43 +47,64 @@ export const ListTicket = (props) => {
         console.log(record);
     }
     const handleDelete = (id) => {
-        console.log(id);
+        setShowConfirmModal(true);
+    }
+    const deleteTicket = async () => {
+        try {
+            const response = await TicketService.delete(ticketId);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setShowConfirmModal(false);
+                setTickets((prevTickets) => prevTickets.filter((ticket) => ticket.id !== ticketId));
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
     }
     const handleChangePriority = (record) => {
         setTicketId(record.id);
         setShowEditTicketModal(true);
         setColumnType('priority');
+        setTimeout(() => reset({ priority: record.priority }), 0);
+
     }
     const handleChangeStatus = (record) => {
         setTicketId(record.id);
         setShowEditTicketModal(true);
         setColumnType('status');
+        setTimeout(() => reset({ status: record.status }), 0);
+
     }
     const handleCancel = () => {
         setShowEditTicketModal(false);
+        setShowConfirmModal(false);
     }
-    const onSubmit = async(data) => {
-       try {
-        const response = await TicketService.changeStatusOrPriority(ticketId, {data}, columnType);
-        if (response.status === 200) {
-            toast.success(response?.data?.message);
-            setShowEditTicketModal(false);
+    const handleCreate = () => {
+        setShowCreateTicketModal(true);
+    }
+    const onSubmit = async (data) => {
+        try {
+            const response = await TicketService.changeStatusOrPriority(ticketId, { data }, columnType);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setShowEditTicketModal(false);
 
-            setTickets((prevTickets) =>
-                prevTickets.map((ticket) =>
-                    ticket.id === ticketId
-                        ? { ...ticket, [columnType]: data[columnType] }
-                        : ticket
-                )
-            );
-            reset();
-        } else {
-            toast.error(response?.data?.message);
+                setTickets((prevTickets) =>
+                    prevTickets.map((ticket) =>
+                        ticket.id === ticketId
+                            ? { ...ticket, [columnType]: data[columnType] }
+                            : ticket
+                    )
+                );
+                reset();
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
         }
-        console.log(data);
-       } catch (error) {
-        toast.error(error?.message || "An error occurred");
-       }
     }
 
     return (
@@ -95,9 +120,9 @@ export const ListTicket = (props) => {
                                     </h2>
                                 </div>
                                 <div className="col-auto">
-                                    <a href="#!" className="btn btn-primary btn-sm">
+                                    <button onClick={() => handleCreate()} className="btn btn-primary btn-sm">
                                         Create Ticket
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -193,19 +218,40 @@ export const ListTicket = (props) => {
                 </div>
             </div>
             <ToastContainer />
-            { showEditTicketModal &&(
-                        <EditTicketModal
-                        show={showEditTicketModal}
-                        handleSubmit={handleSubmit}
-                        handleClose={handleCancel}
-                        onSubmit={onSubmit}
-                        id={ticketId}
-                        control={control}
-                        errors={errors}
-                        options={columnType === 'priority' ? priorityOptions : statusOptions}
-                        type={columnType}/>
-                    )
-                }
+            {showEditTicketModal && (
+                <EditTicketModal
+                    show={showEditTicketModal}
+                    handleSubmit={handleSubmit}
+                    handleClose={handleCancel}
+                    onSubmit={onSubmit}
+                    id={ticketId}
+                    control={control}
+                    errors={errors}
+                    options={columnType === 'priority' ? priorityOptions : statusOptions}
+                    type={columnType} />
+            )
+            }
+            {showconfirmModal && (
+                <ConfirmModal show={showconfirmModal}
+                    onCancel={handleCancel}
+                    onConfirm={deleteTicket}
+                    id={ticketId}
+                    heading="Delete Ticket"
+                    content="Are you sure you want to delete this ticket?"
+                />
+            )
+            }
+            {showCreateTicketModal && (
+                <CreateTicketModal show={showCreateTicketModal}
+                    onCancel={handleCancel}
+                    onSubmit={onSubmit}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    planData={props.subscriptions}
+                />
+            )
+            }
         </>
     )
 }
