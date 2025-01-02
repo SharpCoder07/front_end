@@ -2,13 +2,16 @@ import React, { useState, useEffect } from "react";
 import PlanService from "../../../services/PlanService";
 import SubscriptionService from "../../../services/SubscriptionService";
 import { toast } from "react-toastify";
+import ConfirmModal from "../../../modals/ConfirmModal";
 
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [selectedPlan, setSelectedPlan] = useState(null);
+    const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [validities, setValidities] = useState({});
     const [planName, setPlanName] = useState("No Active Plan");
+
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
 
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
 
@@ -42,6 +45,7 @@ const Subscription = (props) => {
 
             if (activePlanIds.length > 0) {
                 setSelectedPlan(activePlanIds[activePlanIds.length - 1]);
+                setSelectedPlanId(activePlanIds[activePlanIds.length - 1]);
                 setPlanName(props.subscriptions[props.subscriptions.length - 1].plan.name + " Valid Till " + props.subscriptions[props.subscriptions.length - 1].end_date);
             }
         }
@@ -49,24 +53,18 @@ const Subscription = (props) => {
     }, [props.subscriptions]);
 
     const handlePlanSelection = async (planId) => {
-        const userConfirmed = window.confirm(
-            `Are you sure you want to select Plan ${planId} with ${validities[planId]} validity?`
-        );
-        if (!userConfirmed) return;
-
         try {
             setLoading(true);
-
             const validityInMonths =
                 validities[planId]?.toLowerCase() === "monthly"
                     ? 1
                     : validities[planId]?.toLowerCase() === "3 monthly"
-                    ? 3
-                    : validities[planId]?.toLowerCase() === "6 monthly"
-                    ? 6
-                    : validities[planId]?.toLowerCase() === "yearly"
-                    ? 12
-                    : 0;
+                        ? 3
+                        : validities[planId]?.toLowerCase() === "6 monthly"
+                            ? 6
+                            : validities[planId]?.toLowerCase() === "yearly"
+                                ? 12
+                                : 0;
 
             if (validityInMonths === 0) {
                 toast.error("Invalid validity option selected.");
@@ -84,11 +82,14 @@ const Subscription = (props) => {
                 customer_id: props.customerId,
             };
 
-            const response = await SubscriptionService.create({data});
+            const response = await SubscriptionService.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setSelectedPlan(response?.data?.data?.id);
                 setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
+                setSelectedPlanId(response?.data?.data?.plan?.id);
+                setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
+                setShowConfirmModal(false);
             } else {
                 toast.error(response?.data?.message);
             }
@@ -107,7 +108,16 @@ const Subscription = (props) => {
         }));
     };
 
+    const handleCancel = () => {
+        setShowConfirmModal(false);
+    }
+    const handleConfirmModal = (id) => {
+        setSelectedPlanId(id);
+        setShowConfirmModal(true);
+    };
+
     return (
+        <>
         <div className="tab-content">
             <div
                 className="tab-pane fade show active"
@@ -138,17 +148,17 @@ const Subscription = (props) => {
                         ) : (
                             <div className="row">
                                 {plans
+                                    .sort((a, b) => (a.id === selectedPlanId ? -1 : b.id === selectedPlanId ? 1 : 0))
                                     .filter((plan) =>
                                         plan.groups.some((group) => group.checklists.length > 0)
                                     )
                                     .map((plan) => (
                                         <div key={plan.id} className="col-md-6 col-lg-4 mb-4">
                                             <div
-                                                className={`card h-100 shadow ${
-                                                    selectedPlan === plan.id
-                                                        ? "border border-success"
+                                                className={`card h-100 shadow ${selectedPlanId === plan.id
+                                                        ? "border border-primary custom-shadow"
                                                         : ""
-                                                }`}
+                                                    }`}
                                             >
                                                 <div className="card-header d-flex justify-content-between align-items-center">
                                                     <h4>{plan.name}</h4>
@@ -162,7 +172,7 @@ const Subscription = (props) => {
                                                                     {group.checklists.map((checklist) => (
                                                                         <li
                                                                             key={checklist.id}
-                                                                            className="text-muted"
+                                                                            className="custom-checklist-item text-muted"
                                                                         >
                                                                             {checklist.name}
                                                                         </li>
@@ -198,14 +208,13 @@ const Subscription = (props) => {
                                                         </p>
                                                     )}
                                                     <button
-                                                        className={`btn btn-sm ${
-                                                            selectedPlan === plan.id
-                                                                ? "btn-success"
-                                                                : "btn-primary"
-                                                        } w-100`}
-                                                        onClick={() => handlePlanSelection(plan.id)}
+                                                        className={`btn btn-sm ${selectedPlanId === plan.id
+                                                                ? "btn-primary"
+                                                                : "btn-secondary"
+                                                            } w-100`}
+                                                        onClick={() => handleConfirmModal(plan.id)}
                                                     >
-                                                        {selectedPlan === plan.id ? "Selected" : "Select Plan"}
+                                                        {selectedPlanId === plan.id ? "Selected" : "Select Plan"}
                                                     </button>
                                                 </div>
                                             </div>
@@ -217,6 +226,17 @@ const Subscription = (props) => {
                 </div>
             </div>
         </div>
+        {showConfirmModal && (
+            <ConfirmModal
+                show={showConfirmModal}
+                onCancel={ handleCancel }
+                onConfirm={ handlePlanSelection }
+                id={selectedPlanId}
+                heading="Confirm Plan"
+                content="Are you sure you want to select this plan?"
+            />
+        )}
+        </>
     );
 };
 
