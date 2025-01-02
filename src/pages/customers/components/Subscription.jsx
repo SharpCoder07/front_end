@@ -44,7 +44,6 @@ const Subscription = (props) => {
                 .map((sub) => sub.plan.id);
 
             if (activePlanIds.length > 0) {
-                setSelectedPlan(activePlanIds[activePlanIds.length - 1]);
                 setSelectedPlanId(activePlanIds[activePlanIds.length - 1]);
                 setPlanName(props.subscriptions[props.subscriptions.length - 1].plan.name + " Valid Till " + props.subscriptions[props.subscriptions.length - 1].end_date);
             }
@@ -85,8 +84,6 @@ const Subscription = (props) => {
             const response = await SubscriptionService.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setSelectedPlan(response?.data?.data?.id);
-                setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
                 setSelectedPlanId(response?.data?.data?.plan?.id);
                 setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
                 setShowConfirmModal(false);
