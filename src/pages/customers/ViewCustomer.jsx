@@ -14,7 +14,7 @@ import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/Subscription';
 import TicketService from '../../services/TicketService';
 import { useAuth } from '../../contexts/AuthContext';
-import { Ticket } from './components/Ticket';
+import { ListTicket } from './components/ListTicket';
 
 const ViewCustomer = () => {
     const { id } = useParams();
@@ -453,7 +453,7 @@ const ViewCustomer = () => {
     const renderTicket = (tab, tickets, onSubmit) => {
         const tabCurrentState = tabState[tab];
         return tabCurrentState.isListVisible && customer[`tickets`]?.length ? (
-            <Ticket
+            <ListTicket
                 company={customer.company}
                 customerId={customer.id}
                 tickets={tickets}
@@ -463,7 +463,7 @@ const ViewCustomer = () => {
             />
         ) : (
             tabCurrentState.isFormVisible && (
-                <Ticket
+                <ListTicket
                     company={customer.company}
                     customerId={customer.id}
                     editData={tabCurrentState.editData}

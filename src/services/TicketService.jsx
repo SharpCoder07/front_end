@@ -50,6 +50,15 @@ const TicketService = {
       throw new Error(error.message);
     }
   },
+
+  changeStatusOrPriority: async (id, data, columnType) => {
+    try {
+      return await api.post(`${BASE_URL}/tickets/change/${columnType}/${id}`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in changing ticket status or priority.", [error]);
+      throw new Error(error.message);
+    }
+  }
 }
 
 export default TicketService
