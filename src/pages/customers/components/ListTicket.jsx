@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BsFillTrashFill } from "react-icons/bs";
-import { FaEye } from "react-icons/fa";
+import { BsFillTrashFill, BsPencil } from "react-icons/bs";
 import EditTicketModal from './modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
@@ -50,11 +49,9 @@ export const ListTicket = (props) => {
         try {
             setTicketId(id);
             const response = await TicketService.get(id);
-            console.log(response.data.data);
             if (response.status === 200) {
                 reset(response?.data?.data);
                 setShowEditModal(true);
-                // setTickets((prevTickets) => [...prevTickets, response.data]);
             } else {
                 toast.error(response?.data?.message);
             }
@@ -268,7 +265,7 @@ export const ListTicket = (props) => {
                                                             </td>
                                                             <td>
                                                                 <Link to="" onClick={() => handleEdit(row.id)}>
-                                                                    <FaEye />
+                                                                    <BsPencil />
                                                                 </Link>{" "}
                                                                 |{" "}
                                                                 <Link to="" onClick={() => handleDelete(row.id)}>

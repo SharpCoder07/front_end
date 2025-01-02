@@ -17,7 +17,6 @@ const EditTicketDetailsModal = ({
         { value: 'high', label: 'High' },
         { value: 'urgent', label: 'Urgent' },
     ];
-    console.log(planData);
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
