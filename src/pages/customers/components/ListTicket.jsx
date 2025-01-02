@@ -8,6 +8,7 @@ import { toast, ToastContainer } from "react-toastify";
 import TicketService from '../../../services/TicketService';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import CreateTicketModal from './modals/CreateTicketModal';
+import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
 import PlanService from '../../../services/PlanService';
 
 export const ListTicket = (props) => {
@@ -15,6 +16,7 @@ export const ListTicket = (props) => {
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showconfirmModal, setShowConfirmModal] = useState(false);
     const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
+    const [showEditModal, setShowEditModal] = useState(false);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [tickets, setTickets] = useState(props.tickets || []);
@@ -44,8 +46,21 @@ export const ListTicket = (props) => {
         { value: 'reopened', label: 'Reopened' },
         { value: 'closed', label: 'Closed' },
     ]
-    const handleEdit = (record) => {
-        console.log(record);
+    const handleEdit = async (id) => {
+        try {
+            setTicketId(id);
+            const response = await TicketService.get(id);
+            console.log(response.data.data);
+            if (response.status === 200) {
+                reset(response?.data?.data);
+                setShowEditModal(true);
+                // setTickets((prevTickets) => [...prevTickets, response.data]);
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
     }
     const handleDelete = (id) => {
         setTicketId(id);
@@ -84,6 +99,7 @@ export const ListTicket = (props) => {
         setShowEditTicketModal(false);
         setShowConfirmModal(false);
         setShowCreateTicketModal(false);
+        setShowEditModal(false);
     }
     const handleCreate = () => {
         setShowCreateTicketModal(true);
@@ -124,7 +140,7 @@ export const ListTicket = (props) => {
     }
     useEffect(() => {
         fetchCustomerPlans();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleCreateTicket = async (data) => {
@@ -137,6 +153,28 @@ export const ListTicket = (props) => {
                 toast.success(response?.data?.message);
                 setShowCreateTicketModal(false);
                 setTickets((prevTickets) => [...prevTickets, response?.data?.data]);
+                reset();
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+    const handleUpdate = async (data) => {
+        const customerId = props.customerId;
+        data.customer_id = customerId;
+        data.plan_id = planId;
+        try {
+            const response = await TicketService.update(ticketId, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setShowEditModal(false);
+                setTickets((prevTickets) =>
+                    prevTickets.map((ticket) =>
+                        ticket.id === ticketId ? { ...ticket, ...data } : ticket
+                    )
+                );
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -284,6 +322,17 @@ export const ListTicket = (props) => {
                 <CreateTicketModal show={showCreateTicketModal}
                     handleClose={handleClose}
                     handleCreateTicket={handleCreateTicket}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    planData={plan}
+                />
+            )
+            }
+            {showEditModal && (
+                <EditTicketDetailsModal show={showEditModal}
+                    handleClose={handleClose}
+                    handleUpdate={handleUpdate}
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
