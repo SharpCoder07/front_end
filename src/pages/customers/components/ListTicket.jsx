@@ -148,16 +148,18 @@ export const ListTicket = (props) => {
                                                             </td>
                                                             <td>
                                                                 <span
-                                                                    className={`tables-priority badge ${priorityClasses[row?.priority] || 'bg-secondary'}`}
+                                                                    className={`tables-priority editable-field badge ${priorityClasses[row?.priority] || 'bg-secondary'}`}
                                                                     onClick={() => handleChangePriority(row)}
+                                                                    title='Change Priority'
                                                                 >
                                                                     {row?.priority?.charAt(0).toUpperCase() + row?.priority?.slice(1)}
                                                                 </span>
                                                             </td>
                                                             <td>
                                                                 <span
-                                                                    className={`tables-status badge ${statusClasses[row?.status] || 'bg-secondary'}`}
+                                                                    className={`tables-status editable-field badge ${statusClasses[row?.status] || 'bg-secondary'}`}
                                                                     onClick={() => handleChangeStatus(row)}
+                                                                    title='Change Status'
                                                                 >
                                                                     {row?.status?.charAt(0).toUpperCase() + row?.status?.slice(1)}
                                                                 </span>

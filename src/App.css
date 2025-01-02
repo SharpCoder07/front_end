@@ -104,3 +104,19 @@ button.btn.btn-primary {
     font-size: 1.2rem;
     margin-left: -30px;
 }
+
+.editable-field {
+    border: none;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.editable-field:hover {
+    background-color: rgba(0, 0, 0, 0.1); /* Subtle highlight */
+    transform: scale(1.05); /* Slight zoom effect */
+}
+
+.editable-field:focus {
+    outline: 2px solid rgba(0, 0, 0, 0.2); /* Accessible focus ring */
+}
