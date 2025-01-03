@@ -30,6 +30,7 @@ const ViewCustomer = () => {
         ticket: { isListVisible: true, isFormVisible: false, editDazta: {} }
     });
     const { user } = useAuth();
+    const [planId, setPlanId] = useState(null);
 
     const toggleView = (tab, view, editData = {}) => {
         setTabState((prevState) => ({
@@ -70,6 +71,12 @@ const ViewCustomer = () => {
                     setTab('contact', customerData.employees, false, true)
                     setTab('subscription', customerData?.subscriptions, false, true)
                     setTab('ticket', customerData?.tickets, false, true)
+
+                    customerData?.subscriptions?.forEach((subscription) => {
+                        if (subscription.plan) {
+                            setPlanId(subscription.plan.id);
+                        }
+                    });
                 } else {
                     setError(response?.data?.message);
                 }
@@ -455,7 +462,7 @@ const ViewCustomer = () => {
         return tabCurrentState.isListVisible && customer[`tickets`]?.length ? (
             <ListTicket
                 company={customer.company}
-                subscriptions={customer?.subscriptions}
+                planId={planId}
                 customerId={customer.id}
                 tickets={customer?.tickets}
                 type={tab}
@@ -467,6 +474,7 @@ const ViewCustomer = () => {
                 <ListTicket
                     company={customer.company}
                     customerId={customer.id}
+                    planId={planId}
                     editData={tabCurrentState.editData}
                     onSubmit={onSubmit}
                     toggleView={toggleView}
