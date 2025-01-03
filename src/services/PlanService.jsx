@@ -58,9 +58,9 @@ const PlanService = {
       throw new Error(error.message);
     }
   },
-  subscriptionPlan: async () => {
+  subscriptionPlan: async (id = null) => {
     try {
-      return await api.get(`${BASE_URL}/subscription-plans`, axiosConfig);
+      return await api.get(`${BASE_URL}/subscription-plans/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting subscription plans.", [error]);
       throw new Error(error.message);

@@ -10,6 +10,7 @@ const Subscription = (props) => {
     const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [validities, setValidities] = useState({});
     const [planName, setPlanName] = useState("No Active Plan");
+
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
@@ -40,7 +41,7 @@ const Subscription = (props) => {
         if (props.subscriptions?.length > 0) {
             const activePlanIds = props.subscriptions
                 .filter((sub) => sub.status === "active")
-                .map((sub) => sub.plan.id);
+                .map((sub) => sub.plan?.id);
 
             if (activePlanIds.length > 0) {
                 setSelectedPlanId(activePlanIds[activePlanIds.length - 1]);
@@ -106,6 +107,7 @@ const Subscription = (props) => {
 
     const handleCancel = () => {
         setShowConfirmModal(false);
+        props.toggleView(props.tab, 'card');
     }
     const handleConfirmModal = (id) => {
         setSelectedPlanId(id);

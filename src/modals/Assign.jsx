@@ -5,7 +5,7 @@ import Select from 'react-select';
 
 const Assign = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubmit, errors }) => {
   return (
-    <Modal show={show} onHide={handleClose}>
+    <Modal show={show} onHide={handleClose} size="sm">
       <Modal.Header closeButton>
         <Modal.Title>Assign Task</Modal.Title>
       </Modal.Header>

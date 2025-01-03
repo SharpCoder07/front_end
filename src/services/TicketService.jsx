@@ -58,6 +58,15 @@ const TicketService = {
       console.log("Error in changing ticket status or priority.", [error]);
       throw new Error(error.message);
     }
+  },
+
+  assign: async (id, data) => {
+    try {
+      return await api.post(`${BASE_URL}/tickets/change-assignee/${id}`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in assigning ticket.", [error]);
+      throw new Error(error.message);
+    }
   }
 }
 
