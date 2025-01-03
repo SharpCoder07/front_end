@@ -107,6 +107,7 @@ const Subscription = (props) => {
 
     const handleCancel = () => {
         setShowConfirmModal(false);
+        props.toggleView(props.tab, 'card');
     }
     const handleConfirmModal = (id) => {
         setSelectedPlanId(id);

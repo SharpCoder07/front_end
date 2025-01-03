@@ -10,6 +10,7 @@ const EditTicketDetailsModal = ({
     handleUpdate,
     errors,
     planData,
+    usersList
 }) => {
     const priorityOptions = [
         { value: 'low', label: 'Low' },
@@ -64,21 +65,7 @@ const EditTicketDetailsModal = ({
                             ))}
 
                             <div className="row mt-3">
-                                <div className="col">
-                                    <label className="fw-bold">Description</label>
-                                    <textarea
-                                        className="form-control"
-                                        placeholder="Enter description"
-                                        {...control.register('description', { required: true, maxLength: 255 })}
-                                    />
-                                    {errors.description && (
-                                        <p className="text-danger mt-2">Description is required.</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="row mt-3">
-                                <div className="col">
+                                <div className="col-6">
                                     <label className="fw-bold">Priority</label>
                                     <Controller
                                         name="priority"
@@ -105,9 +92,7 @@ const EditTicketDetailsModal = ({
                                         <p className="text-danger mt-2">Priority is required.</p>
                                     )}
                                 </div>
-                            </div>
-                            <div className="row mt-3">
-                                <div className="col">
+                                <div className="col-6">
                                     <label className="fw-bold">Status</label>
                                     <Controller
                                         name="status"
@@ -132,6 +117,52 @@ const EditTicketDetailsModal = ({
                                     />
                                     {errors.status && (
                                         <p className="text-danger mt-2">Status is required.</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="row mt-3">
+                                <div className="col-6">
+                                    <label className="fw-bold">Assign</label>
+                                    <Controller
+                                        name="assigned_to"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <select
+                                                {...field}
+                                                className="form-select"
+                                                value={field.value || ''}
+                                                onChange={(e) => field.onChange(e.target.value)}
+                                            >
+                                                <option value="" disabled>
+                                                    Select a Assignee
+                                                </option>
+                                                {usersList.map((option) => (
+                                                    <option key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        )}
+                                    />
+                                    {errors.assigned_to && (
+                                        <p className="text-danger mt-2">Assign field is required.</p>
+                                    )}
+                                </div>
+                                <div className="col-6">
+                                    {/* Placeholder for another 6-column field */}
+                                </div>
+                            </div>
+                            <div className="row mt-3">
+                                <div className="col-12">
+                                    <label className="fw-bold">Description</label>
+                                    <textarea
+                                        className="form-control"
+                                        placeholder="Enter description"
+                                        {...control.register('description', { required: true, maxLength: 255 })}
+                                    />
+                                    {errors.description && (
+                                        <p className="text-danger mt-2">Description is required.</p>
                                     )}
                                 </div>
                             </div>
