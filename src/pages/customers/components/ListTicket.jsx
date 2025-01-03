@@ -26,7 +26,13 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
     const [tickets, setTickets] = useState(initialTickets || []);
     const [plan, setPlan] = useState(null);
     const [usersList, setUsersList] = useState([]);
-    const planId = subscriptions[0]?.plan?.id;
+    const planId = 0;
+    if (!subscriptions || subscriptions.length === 0) {
+        console.log('No subscriptions available');
+    } else {
+        const planId = subscriptions[0]?.plan?.id || null;
+        console.log('Plan ID:', planId);
+    }
 
     const statusClasses = {
         open: 'bg-danger',
@@ -233,9 +239,11 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
                                     <h2 className="header-title">{company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button onClick={handleCreate} className="btn btn-primary btn-sm">
-                                        Create Ticket
-                                    </button>
+                                {subscriptions && subscriptions.length > 0 ? (
+                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create</button>
+                                    ) : (
+                                        <button className="text-white btn btn-primary btn-sm">Please purchase a subscription to create tickets.</button>
+                                    )}
                                 </div>
                             </div>
                         </div>
