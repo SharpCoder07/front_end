@@ -234,7 +234,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                 </div>
                                 <div className="col-auto">
                                 {planId ? (
-                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create</button>
+                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
                                     ) : (
                                         <button className="text-white btn btn-primary btn-sm">Please purchase a subscription to create tickets.</button>
                                     )}

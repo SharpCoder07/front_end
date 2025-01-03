@@ -59,6 +59,8 @@ const CreatePlan = () => {
                     price: "",
                     level: "",
                     billing_cycle: "",
+                    duration: "",
+                    no_of_tickets: "",
                     description: "",
                 });
             } else {
@@ -191,7 +193,20 @@ const CreatePlan = () => {
                                                     </div>
                                                 )}
 
-
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">No. of Tickets</label>
+                                                        <input
+                                                            type="number"
+                                                            className={`form-control ${errors.no_of_tickets ? "is-invalid" : ""}`}
+                                                            {...register("no_of_tickets", {
+                                                                required: "No. of tickets are required",
+                                                            })}
+                                                            placeholder="Enter no. of tickets"
+                                                        />
+                                                        {errors.no_of_tickets && (
+                                                            <p className="text-danger">{errors.no_of_tickets.message}</p>
+                                                        )}
+                                                    </div>
 
 
                                                 <div className="row">
