@@ -470,59 +470,55 @@ const Lead = () => {
                                 </td>
 
                                 <td>
-                                  <NavLink to={`/leads/${row.id}`}><span className="tables-name">{row.name}</span></NavLink>
+                                  <NavLink to={`/leads/${row.id}`}><span className="tables-name">{row?.name || 'Name not found'}</span></NavLink>
                                 </td>
                                 <td>
-                                  <span className="tables-email">{row.email}</span>
+                                  <span className="tables-email">{row?.email || 'Email not found'}</span>
                                 </td>
                                 <td>
-
-                                  <span className="tables-phone">{row.phone}</span>
+                                  <span className="tables-phone">{row?.phone || 'Phone no not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-company">{row.company}</span>
+                                  <span className="tables-company">{row?.company || 'Company not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-address">{row.address}</span>
+                                  <span className="tables-address">{row?.address || 'Address not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-city">{row.city}</span>
+                                  <span className="tables-city">{row?.city || 'City not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-state">{row.state}</span>
+                                  <span className="tables-state">{row?.state || 'State not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-country">{row.country}</span>
+                                  <span className="tables-country">{row?.country || 'Country not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-zipcode">{row.zipcode}</span>
+                                  <span className="tables-zipcode">{row?.zipcode || 'Zipcode not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-value">{row.value}</span>
+                                  <span className="tables-value">{row?.value || 'Lead value not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-tags">{row.tags}</span>
+                                  <span className="tables-tags">{row?.tags || 'Tags not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-status">{row.status}</span>
+                                  <span className="tables-status">{row?.status || 'Status not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-source">{row.source}</span>
+                                  <span className="tables-source">{row?.source || 'Source not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-designation">{row.designation}</span>
+                                  <span className="tables-designation">{row?.designation || 'Designation not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-department">{row.department}</span>
+                                  <span className="tables-department">{row?.department || 'Department not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-website">{row.website}</span>
+                                  <span className="tables-website">{row?.website || 'Website not gound'}</span>
                                 </td>
                                 <td>
-                                  {row.assignedTo ? (
-                                    <span className="tables-description">{row.assignedTo.name}</span>
-                                  ) : (
-                                    <span className="tables-description">No assignees</span>)}
+                                <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span>                  
                                 </td>
 
                               </tr>
@@ -578,8 +574,6 @@ const Lead = () => {
                     <CreateLead
                     show={showCreateModal}
                     handleClose={handleCloseCreateModal}
-
-                    
                     />
 
                    

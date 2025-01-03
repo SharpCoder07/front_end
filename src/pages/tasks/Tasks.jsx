@@ -11,7 +11,6 @@ import Assign from '../../modals/Assign';
 import { NavLink } from 'react-router-dom';
 import ConfirmDelete from '../../modals/ConfirmDelete';
 
-
 const Tasks = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('10');
@@ -97,7 +96,6 @@ const Tasks = () => {
       toast.error('An error occurred. Please try again.');
     }
   };
-
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -330,7 +328,9 @@ const Tasks = () => {
                                 <th scope="col">Description</th>
                                 <th scope="col">Priority</th>
                                 <th scope="col">Assignees</th>
-                                <th scope="col">Task Status</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Tags</th>
                                 <th scope="col">Attachment</th>
                               </tr>
                             </thead>
@@ -376,28 +376,34 @@ const Tasks = () => {
                                     </div>
                                   </td>
                                   <td>
-                                    <NavLink to={`/tasks/${row.id}`}><span className="tables-subject">{row.subject}</span></NavLink>
+                                    <NavLink to={`/tasks/${row.id}`}><span className="tables-subject">{row?.subject || 'Subject not found'}</span></NavLink>
                                   </td>
                                   <td>
-                                    <span className="tables-start_date">{row.start_date}</span>
+                                    <span className="tables-start_date">{row?.start_date || 'Start date not found'}</span>
                                   </td>
                                   <td>
-                                    <span className="tables-due_date">{row.due_date}</span>
+                                    <span className="tables-due_date">{row?.due_date || 'Due date not found'}</span>
                                   </td>
                                   <td>
-                                    <span className="tables-description">{row.description}</span>
+                                    <span className="tables-description">{row?.description || 'Description not found'}</span>
                                   </td>
                                   <td>
-                                    <span className="tables-priority">{row.priority}</span>
+                                    <span className="tables-priority">{row?.priority || 'Priority not found'}</span>
                                   </td>
                                   <td>
                                     <span className="tables-description">{row.users && row.users.length > 0 ? row.users.map(user => user.name).join(", ") : "No assignees"}</span>
                                   </td>
                                   <td>
-                                    <span className="tables-description">{row.status}</span>
+                                    <span className="tables-description">{row?.status || 'Status not found'}</span>
                                   </td>
                                   <td>
-                                    <span className="tables-description">{row.attachment}</span>
+                                    <span className="tables-description">{row?.type || 'Type not found'}</span>
+                                  </td>
+                                  <td>
+                                    <span className="tables-description">{row?.tags || 'Tags not found'}</span>
+                                  </td>
+                                  <td>
+                                    <span className="tables-description">{row?.attachment || 'Attachment not found'}</span>
                                   </td>
                                 </tr>
                               ))}

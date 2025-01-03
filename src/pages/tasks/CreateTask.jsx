@@ -14,7 +14,6 @@ import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
 import { useAuth } from '../../contexts/AuthContext';
 
-
 const CreateTask = () => {
   const navigate = useNavigate();
   const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
@@ -25,9 +24,7 @@ const CreateTask = () => {
   const [typeOptions, setTypeOptions] = useState([]);
   const today = new Date().toISOString().split('T')[0];
   const {user} = useAuth(); 
-
-
-
+  
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -102,16 +99,16 @@ const CreateTask = () => {
   const onSubmit = async (data) => {
     setLoading(true);
 
-    const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
+    const attachmentUrl = attachment ? 'https://www.wroffy_crm.com/' + attachment.name : null;
     const requestBody = {
       data: {
         ...data,
-        customer_id: user.id,
-        attachment: attachmentUrl,
-        assignees: data.assignees?.map(assignee => assignee.value) || [],
-        tags: tags.map(tag => tag.text),
-        priority: data.priority?.value,
-        type: data.type?.label,
+        customer_id: user?.id || 0,
+        attachment: attachmentUrl || '',
+        assignees: (data?.assignees?.map(assignee => assignee.value) || []),
+        tags: (tags?.map(tag => tag.text) || []),
+        priority: data?.priority?.value || 'defaultValue',
+        type: data?.type?.label || 'defaultType',
       }
     };
 

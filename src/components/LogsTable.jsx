@@ -4,32 +4,33 @@ import AppSidebar from './AppSidebar';
 import CallLogService from '../services/CallLogService';
 import { useParams } from 'react-router-dom';
 
-const LogsTable = ({taskType}) => {
-  const [rows, setRows] = useState([]); 
+  const LogsTable = ({ taskType }) => {
+  const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const{id} = useParams();
-
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const response = await CallLogService.getLogByType(taskType,id);
-    
-      if (response.status === 200 && response.data.success) {
-       
-        setRows(response.data.data || []); 
-      } else {
-        console.error('Error fetching data:', response);
-      }
-    } catch (error) {
-      console.error('Error:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { id } = useParams();
 
   useEffect(() => {
+
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const response = await CallLogService.getLogByType(taskType, id);
+
+        if (response.status === 200 && response.data.success) {
+
+          setRows(response.data.data || []);
+        } else {
+          console.error('Error fetching data:', response);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchData();
-  }, []);
+  }, [taskType, id]);
 
   return (
     <>
@@ -54,7 +55,7 @@ const LogsTable = ({taskType}) => {
                         <table className="table table-hover table-sm">
                           <thead>
                             <tr>
-                              <th scope="col">S_No</th>
+                              <th scope="col">ID</th>
                               <th scope="col">Type</th>
                               <th scope="col">Status</th>
                               <th scope="col">Feedback Type</th>
@@ -94,7 +95,7 @@ const LogsTable = ({taskType}) => {
           </div>
         </div>
       </div>
-      
+
     </>
   );
 };

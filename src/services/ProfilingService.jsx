@@ -62,6 +62,16 @@ const ProfilingService = {
     }
   },
 
+  changeProfilingStatus: async (id, data) => {
+    try{
+      const response =  await api.post(`${BASE_URL}/profiling-change-status/${id}`, data, axiosConfig);
+      return response;
+    }catch(error){
+      console.log("Error in changing profiling status.", error);
+      throw new Error(error?.response?.data?.message || "Internal server error");
+    }
+  },
+
   uploadFile: async (formData) => {
     try {
       return await api.post(`${BASE_URL}/profiling/upload`, formData, {

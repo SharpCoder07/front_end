@@ -12,6 +12,8 @@ import Assign from '../../modals/Assign';
 import UsersService from '../../services/UsersService';
 import LogsTable from '../../components/LogsTable'
 import CallLog from '../../modals/CallLog';
+import { Button } from 'react-bootstrap';
+import ChangeStatusModal from '../../modals/ChangeStatus';
 
 function ViewProfile() {
     const { id } = useParams();
@@ -20,8 +22,9 @@ function ViewProfile() {
     const [error, setError] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState('');
     const [statusData, setStatusData] = useState('');
-    const { register, handleSubmit, formState: { errors } } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const [callLogData, setCallLogData] = useState({});
     const [AssigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -30,6 +33,14 @@ function ViewProfile() {
     const [showCallLogModal, setShowCallLogModal] = useState(false);
     const handleCloseCallLogModal = () => setShowCallLogModal(false);
     const handleShowCallLogModal = () => { setShowCallLogModal(true); }
+    const [showStatusModal, setShowStatusModal] = useState(false);
+    const handleCloseStatusModal = () => setShowStatusModal(false);
+    const handleShowStatusModal = () => setShowStatusModal(true);
+    const status = [
+        { value: 'pending', label: 'Pending' },
+        { value: 'verified', label: 'Verified' },
+        { value: 'unverified', label: 'Unverified' }
+    ];
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -77,15 +88,14 @@ function ViewProfile() {
             const requestBody = {
                 data: {
                     type: "profilings",
-                    type_id: parseInt(id),
-                    status: data.status,
+                    type_id: parseInt(id) || 0,
+                    status: data.status || 'Status not found',
                     feedback_type: data.feedback_type || "negative",
-                    response: data.response,
-                    remarks: data.remarks,
-                    rescheduled_at: data.date,
+                    response: data.response || "not_interested",
+                    remarks: data.remarks || "NA",
+                    rescheduled_at: data.date || null,
                 }
             };
-
 
             const response = await CallLogService.createLog(requestBody);
 
@@ -127,6 +137,34 @@ function ViewProfile() {
             }
         } catch (error) {
             toast.error('An error occurred. Please try again.');
+        }
+    };
+
+    const onSubmitStatus = async (data) => {
+        try {
+            const { status } = data;
+            const requestBody = {
+                data: {
+                    status: status ? status.value : null,
+                },
+            };
+
+            const response = await ProfilingService.changeProfilingStatus(id, requestBody);
+
+            console.log(response)
+
+            if (response.status === 200) {
+                setProfile((prevProfile) => ({ ...prevProfile, status: status.value }));
+                toast.success("Profile status updated successfully");
+                handleCloseStatusModal();
+            }
+            else {
+                toast.error(response.message || "An error occurred.");
+            }
+
+        } catch (error) {
+            toast.error(error?.message || "An error occurred.");
+
         }
     };
 
@@ -214,8 +252,7 @@ function ViewProfile() {
                             className2="btn btn-info me-1"
                             className3="btn btn-dark"
                         />
-
-                        <div className="container card p-5">
+                        <div className="container card p-3">
                             <div>
                                 <NavLink className='float-end pb-4' to={`/profiling/${id}/edit`}>
                                     <FaRegEdit size={20} />
@@ -226,102 +263,108 @@ function ViewProfile() {
                                     <div className="card p-4">
                                         <form>
                                             <div className="row">
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Product Name:</label>
-                                                        &nbsp;<label>{profile.product_name}</label>
+                                                        <label className="form-label custom-font-color">Product Name:</label>
+                                                        &nbsp;<label>{profile?.product_name || 'Product name not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Name:</label>
-                                                        &nbsp;<label>{profile.name}</label>
+                                                        <label className="form-label custom-font-color">Name:</label>
+                                                        &nbsp;<label>{profile?.name || 'Name not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Email:</label>
-                                                        &nbsp;<label>{profile.email}</label>
+                                                        <label className="form-label custom-font-color">Email:</label>
+                                                        &nbsp;<label>{profile?.email || 'Email not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Phone No:</label>
-                                                        &nbsp;<label>{profile.phone}</label>
+                                                        <label className="form-label custom-font-color">Phone No:</label>
+                                                        &nbsp;<label>{profile?.phone || 'Phone no not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Mobile No:</label>
-                                                        &nbsp;<label>{profile.mobile_no}</label>
+                                                        <label className="form-label custom-font-color">Mobile No:</label>
+                                                        &nbsp;<label>{profile?.mobile_no || 'Mobile no not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Address:</label>
-                                                        &nbsp;<label>{profile.address}</label>
+                                                        <label className="form-label custom-font-color">Address:</label>
+                                                        &nbsp;<label>{profile?.address || 'Address not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">City:</label>
-                                                        &nbsp;<label>{profile.city}</label>
+                                                        <label className="form-label custom-font-color">City:</label>
+                                                        &nbsp;<label>{profile?.city || 'City not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">State:</label>
-                                                        &nbsp;<label>{profile.state}</label>
+                                                        <label className="form-label custom-font-color">State:</label>
+                                                        &nbsp;<label>{profile?.state || 'State not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Zipcode:</label>
-                                                        &nbsp;<label>{profile.zipcode}</label>
+                                                        <label className="form-label custom-font-color">Zipcode:</label>
+                                                        &nbsp;<label>{profile?.zipcode || 'Zipcode not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Country:</label>
-                                                        &nbsp;<label>{profile.country}</label>
+                                                        <label className="form-label custom-font-color">Country:</label>
+                                                        &nbsp;<label>{profile?.country || 'Country not found'}</label>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div className="row">
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Company:</label>
-                                                        &nbsp;<label>{profile.company}</label>
+                                                        <label className="form-label custom-font-color">Company:</label>
+                                                        &nbsp;<label>{profile?.company || 'Company not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Department:</label>
-                                                        &nbsp;<label>{profile.department}</label>
+                                                        <label className="form-label custom-font-color">Department:</label>
+                                                        &nbsp;<label>{profile?.department || 'Department not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Designation:</label>
-                                                        &nbsp;<label>{profile.designation}</label>
+                                                        <label className="form-label custom-font-color">Designation:</label>
+                                                        &nbsp;<label>{profile?.designation || 'Designation not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Source:</label>
-                                                        &nbsp;<label>{profile.source}</label>
+                                                        <label className="form-label custom-font-color">Source:</label>
+                                                        &nbsp;<label>{profile?.source || 'Source not found'}</label>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
-                                                    <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Status:</label>
-                                                        &nbsp;<label>{profile.status}</label>
+                                                <div className="col-12 col-md-6">
+                                                    <div className="form-group d-flex justify-content-between align-items-center">
+                                                        <label className="form-label custom-font-color">Status:</label>
+                                                        <div>
+                                                            <label>{profile?.status || 'Status not found'}</label>
+                                                            <span><Button size="sm" className="btnC align-baseline">
+                                                                <FaRegEdit size={15} onClick={handleShowStatusModal} />
+                                                            </Button>
+                                                            </span>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div className="col-12">
+                                                <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Assigned To:</label>
-                                                        &nbsp;<label>{profile.assignedTo.name}</label>
+                                                        <label className="form-label custom-font-color">Assigned To:</label>
+                                                        &nbsp;<label>{profile?.assignedTo?.name || 'No assignees'}</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -360,7 +403,6 @@ function ViewProfile() {
                                     </div>
                                 </div>
                             </div>
-                            <hr className="my-5" />
                         </div>
                     </div>
                 </div>
@@ -377,7 +419,7 @@ function ViewProfile() {
                     selectedStatus={selectedStatus}
                     handleCallLog={handleCallLog}
                     statusData={statusData}
-
+                    reset={reset}
                 />
 
 
@@ -392,6 +434,16 @@ function ViewProfile() {
                     errors={errors}
                 />
 
+                {/* Change Status Modal */}
+                <ChangeStatusModal
+                    show={showStatusModal}
+                    handleClose={handleCloseStatusModal}
+                    handleSubmit={handleStatusSubmit}
+                    control={statusControl}
+                    status={status}
+                    onSubmit={onSubmitStatus}
+                    errors={errors}
+                />
                 <ToastContainer />
             </div>
             <LogsTable taskType={"profilings"} />

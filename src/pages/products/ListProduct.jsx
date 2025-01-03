@@ -8,7 +8,7 @@ import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify"
 import ViewProductModal from "./ViewProductModal"
-import ConfirmDelete from "../../modals/ConfirmDelete";
+import ConfirmModal from "../../modals/ConfirmModal";
 
 const ListProduct = () => {
     const [rows, setRows] = useState([]);
@@ -171,7 +171,14 @@ const ListProduct = () => {
             </div>
             <ViewProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
             { showConfirmModal &&(
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDeleteClick} id={productId} type={moduleType}/>
+                        <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={handleCancel}
+                        onConfirm={handleDeleteClick}
+                        id={productId}
+                        heading='Delete Product'
+                        content='Are you sure you want to delete this product?'
+                        type={moduleType}/>
                     )
                 }
             <ToastContainer />
