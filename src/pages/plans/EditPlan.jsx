@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
@@ -17,23 +17,23 @@ const EditPlan = () => {
     const [isBillingCycle, setIsBillingCycle] = useState(false);
 
     const { id } = useParams();
-useEffect(() => {
-    const fetchGroupsWithChecklists = async () => {
-        try {
-            const response = await GroupService.checklist();
-            if (response.status === 200) {
-                setGroupChecklist(response?.data?.data);
-            } else {
-                console.error("Error in fetching groups", response);
-                toast.error(response?.data?.message);
+    useEffect(() => {
+        const fetchGroupsWithChecklists = async () => {
+            try {
+                const response = await GroupService.checklist();
+                if (response.status === 200) {
+                    setGroupChecklist(response?.data?.data);
+                } else {
+                    console.error("Error in fetching groups", response);
+                    toast.error(response?.data?.message);
+                }
+            } catch (error) {
+                console.error("Error in fetching groups", error);
+                toast.error(error?.message || "An error occurred");
             }
-        } catch (error) {
-            console.error("Error in fetching groups", error);
-            toast.error(error?.message || "An error occurred");
-        }
-    };
-    fetchGroupsWithChecklists();
-}, []);
+        };
+        fetchGroupsWithChecklists();
+    }, []);
     const onSubmit = async (data) => {
         setLoading(true);
         const selectedChecklistIds = [];
@@ -49,7 +49,19 @@ useEffect(() => {
             const response = await PlanService.update(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                reset(response?.data?.data);
+                const planData = response?.data?.data;
+                const checklists = handleChecklistData(planData.checklists);
+                reset({
+                    label: planData.label,
+                    name: planData.name,
+                    price: planData.price,
+                    status: planData.status,
+                    level: planData.level,
+                    duration: planData.duration,
+                    no_of_tickets: planData.no_of_tickets,
+                    description: planData.description,
+                    checklists: checklists,
+                });
             } else {
                 console.error("Error in updating plan", response);
                 toast.error(response?.data?.message);
@@ -61,6 +73,21 @@ useEffect(() => {
             setLoading(false);
         }
     };
+    const handleChecklistData = useCallback((checklists) => {
+        const selectedChecklistIds = checklists.map(checklist => checklist.id);
+        const updatedGroups = groupChecklist.map(group => {
+            return {
+                ...group,
+                checklists: group.checklists.map(checklist => {
+                    return {
+                        ...checklist,
+                        isChecked: selectedChecklistIds.includes(checklist.id),
+                    };
+                }),
+            };
+        });
+        return updatedGroups;
+    }, [groupChecklist]);
 
     useEffect(() => {
         const fetchPlan = async () => {
@@ -69,18 +96,7 @@ useEffect(() => {
                 if (response.status === 200) {
                     const planData = response?.data?.data;
                     setIsBillingCycle(planData.is_billing_cycle);
-                    const selectedChecklistIds = planData.checklists.map(checklist => checklist.id);
-                    const updatedGroups = groupChecklist.map(group => {
-                        return {
-                            ...group,
-                            checklists: group.checklists.map(checklist => {
-                                return {
-                                    ...checklist,
-                                    isChecked: selectedChecklistIds.includes(checklist.id),
-                                };
-                            }),
-                        };
-                    });
+                    const checklists = handleChecklistData(planData.checklists);
                     reset({
                         label: planData.label,
                         name: planData.name,
@@ -88,8 +104,9 @@ useEffect(() => {
                         status: planData.status,
                         level: planData.level,
                         duration: planData.duration,
+                        no_of_tickets: planData.no_of_tickets,
                         description: planData.description,
-                        checklists: updatedGroups,
+                        checklists: checklists,
                     });
                 } else {
                     console.error("Error in fetching plan", response);
@@ -102,7 +119,8 @@ useEffect(() => {
         }
 
         fetchPlan();
-    }, [groupChecklist, id, reset]);
+    }, [groupChecklist, id, reset, handleChecklistData]);
+
 
     return (
         <>
@@ -204,7 +222,7 @@ useEffect(() => {
                                                             <select
                                                                 className={`form-select ${errors.duration ? "is-invalid" : ""}`}
                                                                 {...register("duration", {
-                                                                    required: isBillingCycle? "Duration is required": false,
+                                                                    required: isBillingCycle ? "Duration is required" : false,
                                                                 })}
                                                             >
                                                                 <option value="">Select Duration</option>
@@ -218,7 +236,7 @@ useEffect(() => {
                                                     </div>
                                                 )}
                                                 <div className="row">
-                                                <div className="col-12 col-md-6 mb-3">
+                                                    <div className="col-12 col-md-6 mb-3">
                                                         <label className="form-label">Level</label>
                                                         <select
                                                             className={`form-select ${errors.level ? "is-invalid" : ""}`}
@@ -248,6 +266,21 @@ useEffect(() => {
                                                         )}
                                                     </div>
                                                 </div>
+                                                <div className="col-12 col-md-6 mb-3">
+                                                    <label className="form-label">No. of Tickets</label>
+                                                    <input
+                                                        id="no_of_tickets"
+                                                        type="text"
+                                                        className={`form-control ${errors.no_of_tickets ? "is-invalid" : ""}`}
+                                                        {...register("no_of_tickets", {
+                                                            required: "No. of tickets are required",
+                                                        })}
+                                                        placeholder="Enter no. of tickets"
+                                                    />
+                                                    {errors.no_of_tickets && (
+                                                        <p className="text-danger">{errors.no_of_tickets.message}</p>
+                                                    )}
+                                                </div>
                                                 <div className="row">
                                                     {/* Description */}
                                                     <div className="col-12 mb-3">
@@ -267,7 +300,7 @@ useEffect(() => {
                                                 </div>
                                                 <hr />
                                                 <div className="row">
-                                                    <GroupChecklist  control={control} data={groupChecklist} register={register} />
+                                                    <GroupChecklist control={control} data={groupChecklist} register={register} />
                                                 </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}

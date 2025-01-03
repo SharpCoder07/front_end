@@ -1,29 +1,33 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { BsFillTrashFill, BsPencil } from "react-icons/bs";
+import { BsFillTrashFill, BsPencil, BsBookmarksFill } from "react-icons/bs";
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
 
 import TicketService from '../../../services/TicketService';
 import PlanService from '../../../services/PlanService';
+import UsersService from '../../../services/UsersService';
 
 import EditTicketModal from './modals/EditTicketModal';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import CreateTicketModal from './modals/CreateTicketModal';
 import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
+import Assign from '../../../modals/Assign';
 
-export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId, company }) => {
+export const ListTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId }) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
+    const [showAssignModal, setShowAssignModal] = useState(false);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [tickets, setTickets] = useState(initialTickets || []);
     const [plan, setPlan] = useState(null);
-    const planId = subscriptions[0]?.plan?.id;
+    const [usersList, setUsersList] = useState([]);
 
+    console.log('planId', planId)
     const statusClasses = {
         open: 'bg-danger',
         disputed: 'bg-warning',
@@ -65,8 +69,8 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
     }, [planId]);
 
     useEffect(() => {
-        if (planId) fetchCustomerPlans();
-    }, [planId, fetchCustomerPlans]);
+         fetchCustomerPlans();
+    }, [fetchCustomerPlans]);
 
     const handleEdit = async (id) => {
         setTicketId(id);
@@ -116,6 +120,9 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
         setShowConfirmModal(false);
         setShowCreateTicketModal(false);
         setShowEditModal(false);
+        toggleView('ticket', 'card')
+        setShowAssignModal(false);
+        reset();
     };
 
     const handleCreate = () => setShowCreateTicketModal(true);
@@ -172,6 +179,49 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
         }
     };
 
+    const fetchUsers = async () => {
+        try {
+            const response = await UsersService.getAll();
+            if (response.status === 200) {
+                const data = response?.data?.data;
+                const formattedUsers = data.map(user => ({
+                    value: user.id,
+                    label: user.name,
+                }));
+                setUsersList(formattedUsers);
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+
+    useEffect(() => {
+        fetchUsers();
+    }, []);
+
+    const handleAssign = (id) => {
+        setTicketId(id);
+        setShowAssignModal(true);
+    }
+    const onSubmitAssign = async (data) => {
+        try {
+            const response = await TicketService.assign(ticketId, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, ...data } : ticket));
+                setShowAssignModal(false);
+                reset();
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            console.log('error', error)
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+
     return (
         <>
             <div className="container-fluid">
@@ -183,9 +233,11 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
                                     <h2 className="header-title">{company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button onClick={handleCreate} className="btn btn-primary btn-sm">
-                                        Create Ticket
-                                    </button>
+                                {planId ? (
+                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
+                                    ) : (
+                                        <button className="text-white btn btn-primary btn-sm">Please purchase a subscription to create tickets.</button>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -201,6 +253,7 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
                                                     <th>Plan Name</th>
                                                     <th>Description</th>
                                                     <th>Checklist</th>
+                                                    <th>Assign To</th>
                                                     <th>Priority</th>
                                                     <th>Status</th>
                                                     <th>Action</th>
@@ -217,6 +270,7 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
                                                             </td>
                                                             <td>{row.description}</td>
                                                             <td>{row.checkList?.name}</td>
+                                                            <td>{row.assignedTo?.name || 'Unassigned'}</td>
                                                             <td>
                                                                 <span
                                                                     className={`editable-field badge ${priorityClasses[row.priority]}`}
@@ -234,8 +288,9 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
                                                                 </span>
                                                             </td>
                                                             <td>
-                                                                <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil /></Link> | 
-                                                                <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill /></Link>
+                                                                <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title='Edit' /></Link> | 
+                                                                <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill title='Delete'/></Link> |
+                                                                <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill  title='Assign'/></Link>
                                                             </td>
                                                         </tr>
                                                     ))
@@ -303,6 +358,20 @@ export const ListTicket = ({ tickets: initialTickets, subscriptions, customerId,
                     control={control}
                     errors={errors}
                     planData={plan}
+                    usersList={usersList}
+                />
+            )}
+
+            {showAssignModal && (
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleClose}
+                    onSubmit={onSubmitAssign}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    planData={plan}
+                    AssigneeList={usersList}
                 />
             )}
         </>

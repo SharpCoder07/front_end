@@ -27,12 +27,10 @@ const CreateTicketModal = ({
         <form onSubmit={handleSubmit(handleCreateTicket)}>
           {planData?.map((plan) => (
             <div key={plan.id} className="mb-4">
-              {/* Plan Name as Heading */}
               <h4 className="text-primary mb-3">{plan.name}</h4>
 
               {plan.groups?.map((group) => (
                 <div key={group.id} className="mb-3">
-                  {/* Group Name and Checklist */}
                   <label className="fw-bold">{group.name}</label>
                   <div className="ps-3">
                     {group.checklists?.map((checklist) => (
@@ -53,14 +51,12 @@ const CreateTicketModal = ({
                       </div>
                     ))}
                   </div>
-                  {/* Validation Error for Checklist */}
                   {errors.checklist_id && (
                     <p className="text-danger mt-3">Please select a checklist to proceed.</p>
                   )}
                 </div>
               ))}
 
-              {/* Description Field */}
               <div className="row mt-3">
                 <div className="col">
                   <label className="fw-bold">Description</label>
@@ -75,7 +71,6 @@ const CreateTicketModal = ({
                 </div>
               </div>
 
-              {/* Priority Field */}
               <div className="row mt-3">
                 <div className="col">
                   <label className="fw-bold">Priority</label>
@@ -108,7 +103,6 @@ const CreateTicketModal = ({
             </div>
           ))}
 
-          {/* Modal Footer */}
           <div className="modal-footer">
             <Button variant="danger" onClick={handleClose}>
               Close
