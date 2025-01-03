@@ -196,7 +196,7 @@ const CreatePlan = () => {
                                                     <div className="col-12 col-md-6 mb-3">
                                                         <label className="form-label">No. of Tickets</label>
                                                         <input
-                                                            type="number"
+                                                            type="text"
                                                             className={`form-control ${errors.no_of_tickets ? "is-invalid" : ""}`}
                                                             {...register("no_of_tickets", {
                                                                 required: "No. of tickets are required",
