@@ -26,8 +26,6 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     const [tickets, setTickets] = useState(initialTickets || []);
     const [plan, setPlan] = useState(null);
     const [usersList, setUsersList] = useState([]);
-
-    console.log('planId', planId)
     const statusClasses = {
         open: 'bg-danger',
         disputed: 'bg-warning',
@@ -100,6 +98,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                 toast.success(response?.data?.message);
                 setTickets(tickets.filter(ticket => ticket.id !== ticketId));
                 setShowConfirmModal(false);
+                toggleView('ticket', 'card');
             } else {
                 toast.error(response?.data?.message);
             }
@@ -120,8 +119,8 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         setShowConfirmModal(false);
         setShowCreateTicketModal(false);
         setShowEditModal(false);
-        toggleView('ticket', 'card')
         setShowAssignModal(false);
+        toggleView('ticket', 'card');
         reset();
     };
 
@@ -134,6 +133,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                 toast.success(response?.data?.message);
                 setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, [columnType]: data[columnType] } : ticket));
                 setShowEditTicketModal(false);
+                toggleView('ticket', 'card');
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -152,6 +152,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                 toast.success(response?.data?.message);
                 setTickets([...tickets, response?.data?.data]);
                 setShowCreateTicketModal(false);
+                toggleView('ticket', 'card');
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -170,6 +171,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                 toast.success(response?.data?.message);
                 setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, ...data } : ticket));
                 setShowEditModal(false);
+                toggleView('ticket', 'card');
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -223,6 +225,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                             : ticket
                     )
                 );
+                toggleView('ticket', 'card');
                 setShowAssignModal(false);
                 reset();
             } else {
@@ -246,11 +249,15 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                 </div>
                                 <div className="col-auto">
                                     {planId ? (
+                                        tickets?.length > 0 && tickets?.[0]?.ticketCount < plan?.map(plan => plan.no_of_tickets) ? (
                                         <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
+                                        ) : (
+                                        <button className="text-white btn btn-warning btn-sm">You have reached the ticket limit for your plan.Please upgrade your plan.</button>
+                                        )
                                     ) : (
-                                        <button className="text-white btn btn-primary btn-sm">Please purchase a subscription to create tickets.</button>
+                                        <button className="text-white btn btn-danger btn-sm">Please purchase a subscription to create tickets.</button>
                                     )}
-                                </div>
+                                    </div>
                             </div>
                         </div>
                     </div>
