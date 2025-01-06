@@ -38,6 +38,7 @@ button.btn.btn-primary {
     --bs-modal-width: 1000px !important;
 }
 
+
 .table-th-padding th {
     padding: 0rem 0.5rem !important;
 }
@@ -52,6 +53,11 @@ button.btn.btn-primary {
 /* profiling css */
 .form-group {
     margin-bottom: 0px !important;
+}
+
+.custom-font-color{
+
+    color: #1F4B99;
 }
 
 /* Module settings */

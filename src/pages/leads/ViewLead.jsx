@@ -12,6 +12,8 @@ import CallLogService from '../../services/CallLogService';
 import UsersService from '../../services/UsersService';
 import CallLog from '../../modals/CallLog';
 import Assign from '../../modals/Assign';
+import { Button } from 'react-bootstrap';
+import ChangeStatusModal from '../../modals/ChangeStatus';
 
 function ViewLead() {
     const { id } = useParams();
@@ -20,8 +22,9 @@ function ViewLead() {
     const [error, setError] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState('');
     const [statusData, setStatusData] = useState('');
-    const { register, handleSubmit, formState: { errors } } = useForm();
+    const { register, handleSubmit, formState: { errors } , reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const [callLogData, setCallLogData] = useState({});
     const [AssigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -30,6 +33,16 @@ function ViewLead() {
     const [showCallLogModal, setShowCallLogModal] = useState(false);
     const handleCloseCallLogModal = () => setShowCallLogModal(false);
     const handleShowCallLogModal = () => { setShowCallLogModal(true); }
+    const [showStatusModal, setShowStatusModal] = useState(false);
+    const handleCloseStatusModal = () => setShowStatusModal(false);
+    const handleShowStatusModal = () => setShowStatusModal(true);
+
+    const status = [
+        { value: 'open', label: 'Open' },
+        { value: 'converted', label: 'Converted' },
+        { value: 'closed', label: 'Closed' },
+        { value: 'Lost', label: 'Lost' }
+    ];
 
     useEffect(() => {
         const fetchLead = async () => {
@@ -77,12 +90,12 @@ function ViewLead() {
             const requestBody = {
                 data: {
                     type: "leads",
-                    type_id: parseInt(id),
-                    status: data.status,
+                    type_id: parseInt(id) || 0,
+                    status: data.status || 'Status not found',
                     feedback_type: data.feedback_type || "negative",
-                    response: data.response,
-                    remarks: data.remarks,
-                    rescheduled_at: data.date,
+                    response: data.response || "not_interested",
+                    remarks: data.remarks || "NA",
+                    rescheduled_at: data.date || null,
                 }
             };
 
@@ -127,6 +140,35 @@ function ViewLead() {
             toast.error('An error occurred. Please try again.');
         }
     };
+
+    const onSubmitStatus = async (data) => {
+        try {
+            const { status } = data;
+            const requestBody = {
+                data: {
+                    status: status ? status.value : null,
+                },
+            };
+
+            const response = await LeadsService.changeLeadStatus(id, requestBody);
+
+            console.log(response)
+
+            if (response.status === 200) {
+                setLead((prevLead) => ({ ...prevLead, status: status.value }));
+                toast.success("Lead status updated successfully");
+                handleCloseStatusModal();
+            }
+            else {
+                toast.error(response.message || "An error occurred.");
+            }
+
+        } catch (error) {
+            toast.error(error?.message || "An error occurred.");
+
+        }
+    };
+
 
     const handleCallLog = (e) => {
         const value = e.target.value;
@@ -215,7 +257,7 @@ function ViewLead() {
                             className3="btn btn-dark"
                         />
 
-                        <div className="container card p-5">
+                        <div className="container card p-3">
                             <div>
                                 <NavLink className='float-end pb-4' to={`/leads/${id}/edit`}>
                                     <FaRegEdit size={20} />
@@ -225,120 +267,127 @@ function ViewLead() {
                                 <div className="col-12 col-md-12 col-lg-8 mb-4">
                                     <div className="card p-4">
                                         <form>
-                                            <div className="col-12">
+                                            <div className="row">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Name:</label>
-                                                    &nbsp;<label>{lead.name}</label>
+                                                    <label className="form-label custom-font-color">Name:</label>
+                                                    &nbsp;<label>{lead?.name || 'Name not found'}</label>
                                                 </div>
                                             </div>
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Email:</label>
-                                                    &nbsp;<label>{lead.email}</label>
+                                                    <label className="form-label custom-font-color">Email:</label>
+                                                    &nbsp;<label>{lead?.email || 'Email not found'}</label>
                                                 </div>
                                             </div>
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Phone:</label>
-                                                    &nbsp;<label>{lead.phone}</label>
-                                                </div>
-                                            </div>
-
-                                            <div className="col-12">
-                                                <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Company:</label>
-                                                    &nbsp;<label>{lead.company}</label>
+                                                    <label className="form-label custom-font-color">Phone:</label>
+                                                    &nbsp;<label>{lead?.phone || 'Phone no not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Address:</label>
-                                                    &nbsp;<label>{lead.address}</label>
-                                                </div>
-                                            </div>
-                                            <div className="col-12">
-                                                <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">City:</label>
-                                                    &nbsp;<label>{lead.city}</label>
-                                                </div>
-                                            </div>
-                                            <div className="col-12">
-                                                <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">State:</label>
-                                                    &nbsp;<label>{lead.state}</label>
-                                                </div>
-                                            </div>
-                                            <div className="col-12">
-                                                <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Country:</label>
-                                                    &nbsp;<label>{lead.country}</label>
+                                                    <label className="form-label custom-font-color">Company:</label>
+                                                    &nbsp;<label>{lead?.company || 'Company not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Zip Code:</label>
-                                                    &nbsp;<label>{lead.zipcode}</label>
+                                                    <label className="form-label custom-font-color">Address:</label>
+                                                    &nbsp;<label>{lead?.address || 'Address not found'}</label>
+                                                </div>
+                                            </div>
+                                            <div className="col-12 col-md-6">
+                                                <div className="form-group d-flex justify-content-between">
+                                                    <label className="form-label custom-font-color">City:</label>
+                                                    &nbsp;<label>{lead?.city || 'City not found'}</label>
+                                                </div>
+                                            </div>
+                                            <div className="col-12 col-md-6">
+                                                <div className="form-group d-flex justify-content-between">
+                                                    <label className="form-label custom-font-color">State:</label>
+                                                    &nbsp;<label>{lead?.state || 'State not found'}</label>
+                                                </div>
+                                            </div>
+                                            <div className="col-12 col-md-6">
+                                                <div className="form-group d-flex justify-content-between">
+                                                    <label className="form-label custom-font-color">Country:</label>
+                                                    &nbsp;<label>{lead?.country || 'Country not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Lead Value:</label>
-                                                    &nbsp;<label>{lead.value}</label>
+                                                    <label className="form-label custom-font-color">Zip Code:</label>
+                                                    &nbsp;<label>{lead?.zipcode || 'Zipcode not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Tags:</label>
-                                                    &nbsp;<label>{lead.tags}</label>
+                                                    <label className="form-label custom-font-color">Lead Value:</label>
+                                                    &nbsp;<label>{lead?.value || 'Lead value not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">status:</label>
-                                                    &nbsp;<label>{lead.status}</label>
+                                                    <label className="form-label custom-font-color">Tags:</label>
+                                                    &nbsp;<label>{lead?.tags || 'Tags not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Source:</label>
-                                                    &nbsp;<label>{lead.source}</label>
+                                                    <label className="form-label custom-font-color">Source:</label>
+                                                    &nbsp;<label>{lead?.source || 'Source not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Designation:</label>
-                                                    &nbsp;<label>{lead.designation}</label>
+                                                    <label className="form-label custom-font-color">Designation:</label>
+                                                    &nbsp;<label>{lead?.designation || 'Designation not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Department:</label>
-                                                    &nbsp;<label>{lead.department}</label>
+                                                    <label className="form-label custom-font-color">Department:</label>
+                                                    &nbsp;<label>{lead?.department || 'Department not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                 <div className="form-group d-flex justify-content-between">
-                                                    <label className="form-label">Website:</label>
-                                                    &nbsp;<label>{lead.website}</label>
+                                                    <label className="form-label custom-font-color">Website:</label>
+                                                    &nbsp;<label>{lead?.website || 'Website not found'}</label>
                                                 </div>
                                             </div>
 
-                                            <div className="col-12">
+                                            <div className="col-12 col-md-6">
                                                     <div className="form-group d-flex justify-content-between">
-                                                        <label className="form-label">Assigned To:</label>
-                                                        &nbsp;<label>{lead.assignedTo.name}</label>
+                                                        <label className="form-label custom-font-color">Assigned To:</label>
+                                                        &nbsp;<label>{lead?.assignedTo?.name || 'No assignees'}</label>
                                                     </div>
                                             </div>
-
+                                            <div className="col-12 col-md-6">
+                                            <div className="form-group d-flex justify-content-between align-items-center">
+                                                <label className="form-label custom-font-color">Status:</label>
+                                                <div>
+                                                    <label>{lead?.status || 'Status not found'}</label>
+                                                    <span><Button size="sm" className="btnC align-baseline">
+                                                        <FaRegEdit size={15} onClick={handleShowStatusModal} />
+                                                    </Button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            </div>
+                                            </div>
                                         </form>
                                     </div>
                                 </div>
@@ -374,7 +423,6 @@ function ViewLead() {
                                     </div>
                                 </div>
                             </div>
-                            <hr className="my-5" />
                         </div>
                     </div>
                 </div>
@@ -391,7 +439,7 @@ function ViewLead() {
                     selectedStatus={selectedStatus}
                     handleCallLog={handleCallLog}
                     statusData={statusData}
-
+                    reset={reset} 
                 />
 
                 {/* Assign Task Modal */}
@@ -402,6 +450,17 @@ function ViewLead() {
                     control={assigneeControl}
                     AssigneeList={AssigneeList}
                     onSubmit={onSubmitAssignee}
+                    errors={errors}
+                />
+
+                {/* Change Status Modal */}
+                <ChangeStatusModal
+                    show={showStatusModal}
+                    handleClose={handleCloseStatusModal}
+                    handleSubmit={handleStatusSubmit}
+                    control={statusControl}
+                    status={status}
+                    onSubmit={onSubmitStatus}
                     errors={errors}
                 />
 

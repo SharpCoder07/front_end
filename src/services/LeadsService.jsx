@@ -68,6 +68,16 @@ const LeadsService = {
     }
   },
 
+  changeLeadStatus: async (id, data) => {
+    try{
+      const response =  await api.post(`${BASE_URL}/lead/change/status/${id}`, data, axiosConfig);
+      return response;
+    }catch(error){
+      console.log("Error in changing lead status.", error);
+      throw new Error(error?.response?.data?.message || "Internal server error");
+    }
+  },
+
   uploadFile: async (formData) => {
     try {
       return await api.post(`${BASE_URL}/lead/upload`, formData, {

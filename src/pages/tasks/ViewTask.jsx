@@ -9,7 +9,7 @@ import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
 import Assign from '../../modals/Assign';
-import ChangeStatusModal from './TaskModals/ChangeStatus';
+import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
 import {Button } from 'react-bootstrap';
 function ViewTask() {
@@ -190,80 +190,80 @@ function ViewTask() {
                   <div className="card p-4">
                     <form>
                       <div className="row">
-                        <div className="col-12">
+                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Subject:</label>
-                            <label>{task.subject}</label>
+                            <label className="form-label custom-font-color">Subject:</label>
+                            <label>{task?.subject || 'Subject not found'}</label>
                           </div> 
                         </div>
-                        <div className="col-12">
+                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Start Date:</label>
-                            <label>{task.start_date}</label>
+                            <label className="form-label custom-font-color">Start Date:</label>
+                            <label>{task?.start_date || 'Start date not found'}</label>
                           </div>
                         </div>
-                        <div className="col-12">
+                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Due Date:</label>
-                            <label>{task.due_date}</label>
+                            <label className="form-label custom-font-color">Due Date:</label>
+                            <label>{task?.due_date || 'Due date not found'}</label>
                           </div>
                         </div>
-                        <div className="col-12">
+                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Tags:</label>
+                            <label className="form-label custom-font-color">Tags:</label>
                             <label>
                               {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
                             </label>
                           </div>
                         </div>
-                        <div className="col-12">
+                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Description:</label>
-                            <label>{task.description}</label>
+                            <label className="form-label custom-font-color">Description:</label>
+                            <label>{task?.description || 'Description not found'}</label>
                           </div>
                         </div>
-                        <div className="col-12">
+                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Type:</label>
-                            <label>{task.type}</label>
+                            <label className="form-label custom-font-color">Type:</label>
+                            <label>{task?.type || 'Type not found'}</label>
                           </div>
                         </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Attachment:</label>
-                            <label>{task.attachment}</label>
+                        <div className="col-12 col-md-6">
+                          <div className="form-group d-flex justify-content-between align-items-center">
+                            <label className="form-label custom-font-color">Priority:</label>
+                            <div>
+                            <label>{task?.priority || 'Priority not found'}</label>
+                            <span><Button size="sm" className="btnC align-baseline">
+                                  <FaRegEdit size={15} onClick={handleShowPriorityModal} /></Button>
+                            </span>
+                            </div>
                           </div>
                         </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Assignees:</label>
-                            <label className="form-label">
+                        <div className="col-12 col-md-6">
+                          <div className="form-group d-flex justify-content-between align-items-center">
+                            <label className="form-label custom-font-color">Status:</label>
+                            <div>
+                            <label>{task?.status || 'Status not found'}</label>
+                            <span><Button size="sm" className="btnC align-baseline">
+                                  <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button>
+                            </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-md-6">
+                          <div className="form-group d-flex justify-content-between align-items-center">
+                            <label className="form-label custom-font-color">Assignees:</label>
+                            <label className="form-label fw-normal">
                               {task.users && task.users.length > 0
                                 ? task.users.map(user => user.name).join(", ")
                                 : "No assignees"}
                             </label>
                           </div>
                         </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between align-items-center">
-                            <label className="form-label">Priority:</label>
-                            <div>
-                            <label>{task.priority}</label>
-                            <span><Button size="sm" className="btnC">
-                                  <FaRegEdit size={15} onClick={handleShowPriorityModal} /></Button>
-                            </span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between align-items-center">
-                            <label className="form-label">Task Status:</label>
-                            <div>
-                            <label>{task.status}</label>
-                            <span><Button size="sm" className="btnC">
-                                  <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button>
-                            </span>
-                            </div>
+                        <div className="col-12 col-md-6">
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label custom-font-color">Attachment:</label>
+                            <label>{task?.attachment || 'Attachment not found'}</label>
                           </div>
                         </div>
                       </div>
