@@ -88,7 +88,7 @@ const CreateCustomer = () => {
                               required: 'The company name field is required.',
                               validate: value => typeof value === 'string' || 'Company must be a string'
                             })}
-                            className={`form-control ${errors.companyName ? 'is-invalid' : ''}`}
+                            className={`form-control ${errors.company ? 'is-invalid' : ''}`}
                           />
                           {errors.company && <div className="text-danger">{errors.company.message}</div>}
                         </div>
@@ -209,7 +209,8 @@ const CreateCustomer = () => {
                             maxLength={6}
                             {...register('zipCode')}
                             onInput={handleInputChange}
-                            className={`form-control ${errors.phone ? 'is-invalid' : ''}`} />
+                            className={`form-control ${errors.zipCode ? 'is-invalid' : ''}`}
+                            />
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-4">
