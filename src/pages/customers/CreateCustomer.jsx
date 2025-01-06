@@ -1,5 +1,5 @@
-import React from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
+import { useForm, Controller } from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -7,19 +7,24 @@ import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
+import ProductService from '../../services/ProductService';
+import Select from 'react-select'
+
 
 const CreateCustomer = () => {
   const navigate = useNavigate();
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors }
   } = useForm();
+  const [productList, setProductList] = useState([]);
 
   const onSubmit = async (data) => {
-  
+
     try {
-      const response = await CustomersService.create({data});
+      const response = await CustomersService.create({ data });
       if (response.status === 201) {
         toast.success('Customer created successfully');
         setTimeout(() => {
@@ -36,6 +41,25 @@ const CreateCustomer = () => {
   const handleInputChange = (e) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
+
+  const fetchProducts = async () => {
+    try {
+      const response = await ProductService.list();
+      if (response.status === 200) {
+        const productData = response?.data?.data;
+        const options = productData.map((product) => ({
+          value: product.id,
+          label: product.name,
+        }));
+        setProductList(options);
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+  useEffect(() => {
+    fetchProducts();
+  }, []);
 
   return (
     <>
@@ -73,10 +97,20 @@ const CreateCustomer = () => {
                         <div className="form-group">
                           <label className="mb-1 form-label">GST Number</label>
                           <input
-                            type="text"
-                            {...register('gst_no')}
-                            className="form-control"
-                          />
+                              type="text"
+                              {...register('gst_no', {
+                                maxLength: {
+                                  value: 15,
+                                  message: "The GST number must be 15 characters long."
+                                },
+                                pattern: {
+                                  value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}[Z]{1}[A-Z0-9]{1}$/,
+                                  message: "The GST number format is invalid."
+                                }
+                              })}
+                              className="form-control"
+                            />
+                            {errors.gst_no && <div className="text-danger">{errors.gst_no.message}</div>}
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-4">
@@ -85,7 +119,7 @@ const CreateCustomer = () => {
                           <input
                             type="tel"
                             maxLength={10}
-                            {...register('phone',{
+                            {...register('phone', {
                               required: "The phone number field is required.",
                               minLength: {
                                 value: 10,
@@ -101,9 +135,9 @@ const CreateCustomer = () => {
                               }
                             })}
                             onInput={handleInputChange}
-                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                            className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
                           />
-                         {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
+                          {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
 
                         </div>
                       </div>
@@ -128,32 +162,33 @@ const CreateCustomer = () => {
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-4">
-                      <div className="form-group">
-                        <label className="form-label">Currency</label>
-                        <input
-                          type="text"
-                          maxLength={9}
-                          {...register('currency', {
-                            required: 'The currency field is required.',
-                            maxLength: {
-                              value: 9,
-                              message: 'The currency must be less than 10 characters.'
-                            },
-                            pattern: {
-                              value: /^[A-Za-z]+$/, 
-                              message: "Currency must contain only letters."
-                            }
-                          })}
-                          onKeyDown={(e) => {
-                            
-                            if (!/^[A-Za-z]$/.test(e.key) && e.key !== 'Backspace') { 
-                               e.preventDefault();
-                            }
-                          }}
-                          className={`form-control ${errors.currency ? 'is-invalid' : ''}`}
-                        />
-                        {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
-                      </div>
+                        <div className="form-group">
+                          <label className="form-label">Currency</label>
+                          <input
+                            type="text"
+                            maxLength={9}
+                            defaultValue={'INR'}
+                            {...register('currency', {
+                              required: 'The currency field is required.',
+                              maxLength: {
+                                value: 9,
+                                message: 'The currency must be less than 10 characters.'
+                              },
+                              pattern: {
+                                value: /^[A-Za-z]+$/,
+                                message: "Currency must contain only letters."
+                              }
+                            })}
+                            onKeyDown={(e) => {
+
+                              if (!/^[A-Za-z]$/.test(e.key) && e.key !== 'Backspace') {
+                                e.preventDefault();
+                              }
+                            }}
+                            className={`form-control ${errors.currency ? 'is-invalid' : ''}`}
+                          />
+                          {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
+                        </div>
                       </div>
 
                       <div className="col-12 col-md-6 mb-4">
@@ -172,9 +207,9 @@ const CreateCustomer = () => {
                           <input
                             type="text"
                             maxLength={6}
-                            {...register('zipCode' )}
+                            {...register('zipCode')}
                             onInput={handleInputChange}
-                            className={`form-control ${errors.phone ? 'is-invalid' : ''}`}                          />
+                            className={`form-control ${errors.phone ? 'is-invalid' : ''}`} />
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-4">
@@ -205,6 +240,28 @@ const CreateCustomer = () => {
                             {...register('country')}
                             className="form-control"
                           />
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6 mb-4">
+                        <div className="form-group">
+                          <label className="form-label">Product</label>
+                             <Controller
+                                name="product_id"
+                                control={control}
+                                rules={{ required: "Product is required" }}
+                                render={({ field }) => (
+                                  <Select
+                                    {...field}
+                                    options={productList}
+                                    placeholder="Select a product"
+                                    classNamePrefix="react-select"
+                                    isSearchable
+                                    onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                                  />
+                                )}
+                              />
+
+                          {errors.product_id && <span className="text-danger">Product is required</span>}
                         </div>
                       </div>
                     </div>

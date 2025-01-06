@@ -77,7 +77,7 @@ const EditCustomer = () => {
                     <div className="col-12 col-md-6">
                       {/* VAT Number */}
                       <div className="form-group">
-                        <label className="mb-1">VAT Number</label>
+                        <label className="mb-1">GST Number</label>
                         <input
                           type="text"
                           {...register('gst_no')}
