@@ -69,7 +69,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     }, [planId]);
 
     useEffect(() => {
-         fetchCustomerPlans();
+        fetchCustomerPlans();
     }, [fetchCustomerPlans]);
 
     const handleEdit = async (id) => {
@@ -206,21 +206,33 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         setShowAssignModal(true);
     }
     const onSubmitAssign = async (data) => {
+        const assigned_to = data.assignee[0]?.value;
+        data.assigned_to = assigned_to;
+        delete data.assignee;
+
         try {
             const response = await TicketService.assign(ticketId, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, ...data } : ticket));
+                const { assigned_to: assignedToId, assignedTo } = response?.data?.data;
+
+                setTickets(prevTickets =>
+                    prevTickets.map(ticket =>
+                        ticket.id === ticketId
+                            ? { ...ticket, assigned_to: assignedToId, assignedTo }
+                            : ticket
+                    )
+                );
                 setShowAssignModal(false);
                 reset();
             } else {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
-            console.log('error', error)
+            console.error('error', error);
             toast.error(error?.message || "An error occurred");
         }
-    }
+    };
 
     return (
         <>
@@ -233,7 +245,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                     <h2 className="header-title">{company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                {planId ? (
+                                    {planId ? (
                                         <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
                                     ) : (
                                         <button className="text-white btn btn-primary btn-sm">Please purchase a subscription to create tickets.</button>
@@ -288,9 +300,9 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                                                 </span>
                                                             </td>
                                                             <td>
-                                                                <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title='Edit' /></Link> | 
-                                                                <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill title='Delete'/></Link> |
-                                                                <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill  title='Assign'/></Link>
+                                                                <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title='Edit' /></Link> |
+                                                                <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill title='Delete' /></Link> |
+                                                                <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title='Assign' /></Link>
                                                             </td>
                                                         </tr>
                                                     ))
