@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 
-const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, selectedStatus, handleCallLog, reset }) => {
+const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, selectedStatus, handleCallLog, reset , today}) => {
 
     useEffect(() => {
         if (!show) {
@@ -9,8 +9,8 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
         }
     }, [show, reset]);
 
-
     return (
+        
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
                 <Modal.Title>Call Logs</Modal.Title>
@@ -38,9 +38,10 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                                 <label htmlFor="rescheduleDate" className="form-label">Reschedule Date & Time</label>
                                 <input
                                     type="date"
-                                    className="form-control mb-2"
                                     id="rescheduleDate"
                                     {...register('date', { required: 'Date is required' })}
+                                    className={`form-control mb-2 ${errors.date ? 'is-invalid' : ''}`}
+                                    min={today}
                                 />
                                 {errors.date && <p className="text-danger">{errors.date.message}</p>}
                             </div>
