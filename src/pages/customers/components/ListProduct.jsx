@@ -12,7 +12,8 @@ const ListProduct = (props) => {
     const [showProductModal, setShowProductModal] = useState(false);
     const [productList, setProductList] = useState("");
     const [loading, setLoading] = useState(false);
-    console.log(props)
+    const [products, setProducts] = useState(props.products || []);
+
     const handleEdit = async (id) => {
         console.log(id)
     }
@@ -30,8 +31,20 @@ const ListProduct = (props) => {
         try {
             data.customer_id = props.customerId;
             const response = await CustomerService.createProducts({ data });
-            console.log('response', response.data)
+            console.log('response', response?.data)
             if (response.status === 201) {
+                const newProducts = response?.data?.data;
+                if (Array.isArray(newProducts) && newProducts.length > 0) {
+                    const updatedProducts = newProducts.map(item => ({
+                        ...item.product,
+                        quantity: item.quantity,
+                        status: item.status,
+                        product_id: item.product_id,
+                        customer_id: item.customer_id
+                    }));
+
+                    setProducts((prevProducts) => [...prevProducts, ...updatedProducts]);
+                }
                 setLoading(false);
                 setShowProductModal(false);
                 toast.success(response?.data?.message);
@@ -55,8 +68,12 @@ const ListProduct = (props) => {
         }
     }
     useEffect(() => {
+       if (props.products) {
+        const products = props.products.map((item) => ({ ...item.product, quantity: item.quantity, status: item.status, product_id: item.product_id, customer_id: item.customer_id }));
+        setProducts(products);
+       }
         fetchProductList();
-    }, []);
+    }, [props.products]);
     return (
         <>
             <div className="container-fluid">
@@ -89,7 +106,6 @@ const ListProduct = (props) => {
                                                     <th>Display Price</th>
                                                     <th>Selling Price</th>
                                                     <th>In Stock</th>
-                                                    <th>Status</th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
@@ -102,27 +118,17 @@ const ListProduct = (props) => {
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                ) : props.products?.length > 0 ? (
-                                                    props.products.map((product, index) => (
+                                                ) : products?.length > 0 ? (
+                                                    products.map((product, index) => (
                                                         <tr key={index}>
-                                                            <td>{product?.product?.name}</td>
-                                                            <td>{product?.product?.type}</td>
-                                                            <td>{product?.product?.quantity}</td>
-                                                            <td>{product?.product?.sku}</td>
-                                                            <td>{product?.product?.identification_code}</td>
-                                                            <td>{product?.product?.display_price}</td>
-                                                            <td>{product?.product?.selling_price}</td>
-                                                            <td>{product?.product?.in_stock ? "Yes" : "No"}</td>
-                                                            <td>
-                                                                <span
-                                                                    className={`badge ${product?.product?.status === "published"
-                                                                            ? "bg-success"
-                                                                            : "bg-secondary"
-                                                                        }`}
-                                                                >
-                                                                    {product?.product?.status}
-                                                                </span>
-                                                            </td>
+                                                            <td>{product?.name}</td>
+                                                            <td>{product?.type}</td>
+                                                            <td>{product?.quantity}</td>
+                                                            <td>{product?.sku}</td>
+                                                            <td>{product?.identification_code}</td>
+                                                            <td>{product?.display_price}</td>
+                                                            <td>{product?.selling_price}</td>
+                                                            <td>{product?.in_stock ? "Yes" : "No"}</td>
                                                             <td>
                                                                 <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /> </Link> |
                                                                 <Link to="#" onClick={() => handleDelete(product.id)}> <BsFillTrashFill title="Delete" /></Link>
@@ -159,7 +165,7 @@ const ListProduct = (props) => {
                     productList={productList}
                 />
             )}
-             <ToastContainer />
+            <ToastContainer />
         </>
     )
 }

@@ -57,6 +57,7 @@ const CreateProductModal = ({
                                 required: 'The quantity field is required.',
                             })}
                             className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                            placeholder='Enter quantity'
                             />
                             {errors.quantity && <span className="text-danger mt-2">The quantity field is required</span>}
                         </div>
