@@ -246,22 +246,22 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6 mb-4">
                         <div className="form-group">
                           <label className="form-label">Product</label>
-                             <Controller
-                                name="product_id"
-                                control={control}
-                                rules={{ required: "Product is required" }}
-                                render={({ field }) => (
-                                  <Select
-                                    {...field}
-                                    options={productList}
-                                    placeholder="Select a product"
-                                    classNamePrefix="react-select"
-                                    isSearchable
-                                    onChange={(selectedOption) => field.onChange(selectedOption?.value)}
-                                  />
-                                )}
+                          <Controller
+                            name="product_id"
+                            control={control}
+                            rules={{ required: "Product is required" }}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={productList}
+                                placeholder="Select a product"
+                                isSearchable
+                                classNamePrefix="react-select"
+                                value={productList.find(option => option.value === field.value) || null}
+                                onChange={(selectedOption) => field.onChange(selectedOption?.value)}
                               />
-
+                            )}
+                          />
                           {errors.product_id && <span className="text-danger">Product is required</span>}
                         </div>
                       </div>
