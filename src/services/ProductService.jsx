@@ -57,7 +57,15 @@ const ProductService = {
       console.log("Error in getting products", [error])
       throw new Error(error.message);
     }
-  }
+  },
+  list: async () => {
+    try {
+      return await api.get(`${BASE_URL}/products-list`, axiosConfig)
+    } catch (error) {
+      console.log("Error in getting products", [error])
+      throw new Error(error.message);
+    }
+  },
 }
 
 export default ProductService
