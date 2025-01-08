@@ -79,7 +79,7 @@ const CreateCustomer = () => {
                 <div className="card row p-4">
                   <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                     <div className="row">
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Company Name</label>
                           <input
@@ -93,7 +93,7 @@ const CreateCustomer = () => {
                           {errors.company && <div className="text-danger">{errors.company.message}</div>}
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="mb-1 form-label">GST Number</label>
                           <input
@@ -113,7 +113,7 @@ const CreateCustomer = () => {
                             {errors.gst_no && <div className="text-danger">{errors.gst_no.message}</div>}
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group pb-4">
                           <label className="mb-1 form-label">Phone no</label>
                           <input
@@ -141,7 +141,7 @@ const CreateCustomer = () => {
 
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="mb-1 form-label">Website</label>
                           <input
@@ -151,7 +151,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Groups</label>
                           <textarea
@@ -161,7 +161,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Currency</label>
                           <input
@@ -191,7 +191,7 @@ const CreateCustomer = () => {
                         </div>
                       </div>
 
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Address</label>
                           <input
@@ -201,7 +201,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Zip Code</label>
                           <input
@@ -213,7 +213,7 @@ const CreateCustomer = () => {
                             />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">City</label>
                           <input
@@ -223,7 +223,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">State</label>
                           <input
@@ -233,7 +233,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Country</label>
                           <input
@@ -243,7 +243,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Product</label>
                           <Controller
@@ -265,7 +265,7 @@ const CreateCustomer = () => {
                           {errors.product_id && <span className="text-danger">Product is required</span>}
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="mb-1 form-label">Quantity</label>
                           <input
