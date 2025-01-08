@@ -569,6 +569,7 @@ const Profiling = ({ type }) => {
                       pageHeaderTitle="Profiling Data"
                       service={ProfilingService}
                       statusOptions={[
+                        { value: '', label: 'Select' },
                         { value: 'verified', label: 'Verified' },
                         { value: 'unverified', label: 'Unverified' },
                         { value: 'pending', label: 'Pending' }

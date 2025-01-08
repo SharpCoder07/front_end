@@ -78,7 +78,7 @@ const ProfilingService = {
         ...axiosConfig, 
         headers: {
           ...axiosConfig.headers, 
-          'Content-Type': 'application/json',
+          'Content-Type': 'multipart/form-data',
         },
       });
     } catch (error) {

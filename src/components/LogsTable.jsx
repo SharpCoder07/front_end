@@ -4,7 +4,7 @@ import AppSidebar from './AppSidebar';
 import CallLogService from '../services/CallLogService';
 import { useParams } from 'react-router-dom';
 
-  const LogsTable = ({ taskType }) => {
+  const LogsTable = ({ taskType}) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const { id } = useParams();
@@ -35,11 +35,10 @@ import { useParams } from 'react-router-dom';
   return (
     <>
       <AppSidebar />
-      <div className="main-content">
-        <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12">
               <PageHeader title="Call Logs" />
+              
               <div className="tab-content">
                 <div
                   className="tab-pane fade show active"
@@ -91,11 +90,9 @@ import { useParams } from 'react-router-dom';
                   </div>
                 </div>
               </div>
+                
             </div>
           </div>
-        </div>
-      </div>
-
     </>
   );
 };
