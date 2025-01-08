@@ -69,5 +69,21 @@ const CustomersService = {
       throw new Error(error.message);
     }
   },
+  getProducts: async (id) => {
+    try{
+      return await api.get(`${API_BASE_URL}/customers/products/${id}`, axiosConfig);
+    }catch(error){
+      console.log("Error in getting customers products.", [error]);
+      throw new Error(error.message);
+    }
+  },
+  updateProducts: async (id, data) => {
+    try{
+      return await api.put(`${API_BASE_URL}/customers/products/${id}`, data, axiosConfig);
+    }catch(error){
+      console.log("Error in updating customers products.", [error]);
+      throw new Error(error.message);
+    }
+  },
 }
 export default CustomersService;

@@ -1,38 +1,50 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
-import Select from 'react-select'
+import Select from 'react-select';
 
 const CreateProductModal = ({
     show,
     handleClose,
     handleSubmit,
-    control,
     onSubmit,
     errors,
     productList,
-    register
+    control,
+    register,
+    setValue,
+    reset,
+    initialValues = {}, // Default to empty object for "create" mode
 }) => {
+
     const options = productList.map(product => ({
         value: product.id,
-        label: product.name
+        label: product.name,
     }));
 
+    useEffect(() => {
+        if (initialValues?.id) {
+            setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
+            setValue('quantity', initialValues.quantity || '');
+        } else {
+            reset();
+        }
+    }, [initialValues, setValue, reset]);
 
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
-                <Modal.Title>Add Product</Modal.Title>
+                <Modal.Title>{initialValues?.id ? 'Update Product' : 'Add Product'}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(data => onSubmit(data, initialValues?.id))}>
                     <div className="row mt-3">
                         <div className="col">
                             <label className="fw-bold">Product</label>
                             <Controller
                                 name="product_id"
                                 control={control}
-                                rules={{ required: "At least one product is required" }}
+                                rules={{ required: 'At least one product is required' }}
                                 render={({ field }) => (
                                     <Select
                                         {...field}
@@ -53,22 +65,25 @@ const CreateProductModal = ({
                         <div className="col">
                             <label className="fw-bold">Quantity</label>
                             <input type="text"
-                            {...register('quantity' , {
-                                required: 'The quantity field is required.',
-                            })}
-                            className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
-                            placeholder='Enter quantity'
+                                {...register('quantity', {
+                                    required: 'The quantity field is required.',
+                                })}
+                                className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                                placeholder="Enter quantity"
                             />
-                            {errors.quantity && <span className="text-danger mt-2">The quantity field is required</span>}
+                            {errors.quantity && (
+                                <span className="text-danger mt-2">{errors.quantity.message}</span>
+                            )}
                         </div>
                     </div>
+                    <input type="hidden" name="id" value={initialValues?.id || ''} />
 
                     <div className="modal-footer">
                         <Button variant="danger" onClick={handleClose}>
                             Close
                         </Button>
                         <Button type="submit" variant="primary">
-                            Save
+                            {initialValues?.id ? 'Update' : 'Save'}
                         </Button>
                     </div>
                 </form>
