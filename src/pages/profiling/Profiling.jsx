@@ -43,6 +43,7 @@ const Profiling = ({ type }) => {
       console.log(response.data.data.data)
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.data);
+        await fetchAssignees();
       } else {
         console.error('Error in fetching profillings data:', response);
       }
@@ -68,8 +69,6 @@ const Profiling = ({ type }) => {
 
   useEffect(() => {
     fetchData();
-    fetchAssignees();
-
   }, []);
 
   const onSubmit = async (data) => {
@@ -91,7 +90,6 @@ const Profiling = ({ type }) => {
         } else {
           toast.error('Failed to update profile');
         }
-
         toast.success('Profile assigned to user successfully');
         handleCloseAssignModal();
       } else {
@@ -104,28 +102,27 @@ const Profiling = ({ type }) => {
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearchTerm =
-        row.product_name.toLowerCase().includes(term) ||
-        row.name.toLowerCase().includes(term) ||
-        row.email.toLowerCase().includes(term) ||
-        row.phone.toString().includes(term) ||
-        row.mobile_no.toString().includes(term) ||
-        row.company.toLowerCase().includes(term) ||
-        row.department.toLowerCase().includes(term) ||
-        row.designation.toLowerCase().includes(term) ||
-        row.source.toLowerCase().includes(term);
+      const matchesSearch = searchTerm === '' ||
+        row?.product_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.mobile_no?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.designation?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.source?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesDepartment = appliedFilters.department === '' || row.department.toLowerCase() === appliedFilters.department.toLowerCase();
-      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
-      const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
-      const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
-      const matchesMobile = appliedFilters.mobile_no === '' || row.mobile_no.toString().includes(appliedFilters.mobile_no);
-      const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
-      const matchesSource = appliedFilters.source === '' || row.source.toLowerCase().includes(appliedFilters.source.toLowerCase());
-      const matchesProduct = appliedFilters.product_name === '' || row.product_name.toLowerCase().includes(appliedFilters.product_name.toLowerCase());
+      const matchesDepartment = !appliedFilters?.department || row?.department?.toLowerCase().includes(appliedFilters?.department?.toLowerCase());
+      const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
+      const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
+      const matchesEmail = !appliedFilters?.email || row?.email?.toLowerCase().includes(appliedFilters?.email?.toLowerCase());
+      const matchesMobile = !appliedFilters?.mobile_no == "" || row?.mobile_no?.toString().includes(appliedFilters?.mobile_no);
+      const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
+      const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
+      const matchesProduct = !appliedFilters?.product_name || row?.product_name?.toLowerCase().includes(appliedFilters?.product_name?.toLowerCase());
 
-      return matchesSearchTerm && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
+      return matchesSearch && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
     });
   }, [searchTerm, appliedFilters, rows]);
 
@@ -211,7 +208,6 @@ const Profiling = ({ type }) => {
     setSelectedRows([]);
   };
 
-
   const updateProfileInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -219,7 +215,7 @@ const Profiling = ({ type }) => {
   };
 
   const refreshData = () => {
-    fetchData(); 
+    fetchData();
   };
 
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
@@ -372,7 +368,7 @@ const Profiling = ({ type }) => {
                                           name="product_name"
                                           value={filters.product_name}
                                           onChange={handleFilterChange}
-                                          placeholder="Enter Prodcuct name"
+                                          placeholder="Enter Product name"
                                         />
                                       </div>
                                       <div className="col-6">
@@ -387,7 +383,6 @@ const Profiling = ({ type }) => {
                                       </div>
                                     </div>
                                   </div>
-
 
                                 </div>
                               </div>
@@ -526,7 +521,7 @@ const Profiling = ({ type }) => {
                                   <span className="tables-source">{row?.country || 'Country not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span> 
+                                  <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span>
                                 </td>
                               </tr>
                             ))}
@@ -559,12 +554,12 @@ const Profiling = ({ type }) => {
                       onSubmit={onSubmit}
                       errors={errors}
                     />
-                     
+
                     {/* Import Modal */}
                     <Import
                       show={showImportModal}
                       handleClose={handleCloseImportModal}
-                      refreshData = {refreshData}
+                      refreshData={refreshData}
                       modalTitle="Import Profiling"
                       pageHeaderTitle="Profiling Data"
                       service={ProfilingService}

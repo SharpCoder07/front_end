@@ -11,7 +11,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
-import {Button } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 function ViewTask() {
   const { id } = useParams();
   const [task, setTask] = useState(null);
@@ -21,7 +21,7 @@ function ViewTask() {
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
-  
+
   const status = [
     { value: 'not_started', label: 'Not Started' },
     { value: 'in_progress', label: 'In Progress' },
@@ -189,68 +189,56 @@ function ViewTask() {
                 <div className="col-12 col-md-12 col-lg-8 mb-4">
                   <div className="card p-4">
                     <form>
-                      <div className="row">
-                        <div className="col-12 col-md-6">
+                      <div className="d-flex justify-content-between">
+                        <div className="row col-12 col-md-6">
+
                           <div className="form-group d-flex justify-content-between">
                             <label className="form-label custom-font-color">Subject:</label>
                             <label>{task?.subject || 'Subject not found'}</label>
-                          </div> 
-                        </div>
-                        <div className="col-12 col-md-6">
+                          </div>
                           <div className="form-group d-flex justify-content-between">
                             <label className="form-label custom-font-color">Start Date:</label>
                             <label>{task?.start_date || 'Start date not found'}</label>
                           </div>
-                        </div>
-                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
                             <label className="form-label custom-font-color">Due Date:</label>
                             <label>{task?.due_date || 'Due date not found'}</label>
                           </div>
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label custom-font-color">Type:</label>
+                            <label>{task?.type || 'Type not found'}</label>
+                          </div>
+                          <div className="form-group d-flex justify-content-between">
+                            <label className="form-label custom-font-color">Description:</label>
+                            <label>{task?.description || 'Description not found'}</label>
+                          </div>
                         </div>
-                        <div className="col-12 col-md-6">
+                        <div className='custom-left-column'></div>
+                        <div className="row col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
                             <label className="form-label custom-font-color">Tags:</label>
                             <label>
                               {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
                             </label>
                           </div>
-                        </div>
-                        <div className="col-12 col-md-6">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Description:</label>
-                            <label>{task?.description || 'Description not found'}</label>
-                          </div>
-                        </div>
-                        <div className="col-12 col-md-6">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Type:</label>
-                            <label>{task?.type || 'Type not found'}</label>
-                          </div>
-                        </div>
-                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between align-items-center">
                             <label className="form-label custom-font-color">Priority:</label>
                             <div>
-                            <label>{task?.priority || 'Priority not found'}</label>
-                            <span><Button size="sm" className="btnC align-baseline">
-                                  <FaRegEdit size={15} onClick={handleShowPriorityModal} /></Button>
-                            </span>
+                              <label>{task?.priority || 'Priority not found'}</label>
+                              <span><Button size="sm" className="btnC align-baseline">
+                                <FaRegEdit size={15} onClick={handleShowPriorityModal} /></Button>
+                              </span>
                             </div>
                           </div>
-                        </div>
-                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between align-items-center">
                             <label className="form-label custom-font-color">Status:</label>
                             <div>
-                            <label>{task?.status || 'Status not found'}</label>
-                            <span><Button size="sm" className="btnC align-baseline">
-                                  <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button>
-                            </span>
+                              <label>{task?.status || 'Status not found'}</label>
+                              <span><Button size="sm" className="btnC align-baseline">
+                                <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button>
+                              </span>
                             </div>
                           </div>
-                        </div>
-                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between align-items-center">
                             <label className="form-label custom-font-color">Assignees:</label>
                             <label className="form-label fw-normal">
@@ -259,14 +247,13 @@ function ViewTask() {
                                 : "No assignees"}
                             </label>
                           </div>
-                        </div>
-                        <div className="col-12 col-md-6">
                           <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Attachment:</label>
+                            <label className="form-label custom-font-color">Attachment:</label>&nbsp;
                             <label>{task?.attachment || 'Attachment not found'}</label>
                           </div>
                         </div>
                       </div>
+
                     </form>
                   </div>
                 </div>
@@ -326,8 +313,8 @@ function ViewTask() {
           errors={errors}
         />
 
-         {/* Change Status Modal */}
-         <ChangePriorityModal
+        {/* Change Status Modal */}
+        <ChangePriorityModal
           show={showPriorityModal}
           handleClose={handleClosePriorityModal}
           handleSubmit={handlePrioritySubmit}

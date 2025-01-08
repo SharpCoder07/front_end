@@ -99,12 +99,20 @@ const Tasks = () => {
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const matchesSubject = appliedFilters.subject === '' || row.subject.toLowerCase() === appliedFilters.subject.toLowerCase();
-      const matchesPriority = appliedFilters.priority === '' || row.priority.toLowerCase() === appliedFilters.priority.toLowerCase();
-      const matchesTags = appliedFilters.tags === '' || row.tags.toLowerCase().includes(appliedFilters.tags.toLowerCase());
-      const matchesSearch = searchTerm === '' || row.subject.toLowerCase().includes(searchTerm.toLowerCase()) || row.priority.toLowerCase().includes(searchTerm.toLowerCase()) || row.tags.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = searchTerm === '' ||
+        row?.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.priority?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.tags?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.type?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.status?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      return matchesSearch && matchesSubject && matchesPriority && matchesTags;
+      const matchesSubject = !appliedFilters?.subject || row?.subject?.toLowerCase().includes(appliedFilters.subject.toLowerCase());
+      const matchesPriority = !appliedFilters?.priority || row?.priority?.toLowerCase().includes(appliedFilters.priority.toLowerCase());
+      const matchesTags = !appliedFilters?.tags || row?.tags?.toLowerCase().includes(appliedFilters?.tags?.toLowerCase());
+      const matchesType = !appliedFilters?.type || row?.type?.toLowerCase().includes(appliedFilters?.type?.toLowerCase());
+      const matchesStatus = !appliedFilters?.status || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
+
+      return matchesSearch && matchesSubject && matchesPriority && matchesTags && matchesType && matchesStatus;
     });
   }, [searchTerm, appliedFilters, rows]);
 
@@ -155,7 +163,6 @@ const Tasks = () => {
       for (const id of ids) {
         await TasksService.deleteTask(id);
       }
-
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
       setSelectedRows([]);
       setShowConfirmModal(false);
@@ -276,6 +283,30 @@ const Tasks = () => {
                                           value={filters.tags}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Tags"
+                                        />
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="type"
+                                          value={filters.type}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Type"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="status"
+                                          value={filters.status}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Status"
                                         />
                                       </div>
                                     </div>
@@ -411,7 +442,6 @@ const Tasks = () => {
                           </table>
                           <ToastContainer />
 
-                         
                           {showConfirmModal && (
                             <ConfirmDelete
                               show={showConfirmModal}
@@ -421,7 +451,6 @@ const Tasks = () => {
                               type="task"
                             />
                           )}
-                          
 
                           {/* Assign Task Modal */}
                           <Assign
@@ -470,9 +499,6 @@ const Tasks = () => {
                         </>
                       )}
                     </div>
-
-
-
                   </div>
                 </div>
               </div>

@@ -37,46 +37,44 @@ const Lead = () => {
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
-
   const [showCreateModal, setShowCreateModal] = useState(false);
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
 
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const response = await LeadsService.getAll();
-        console.log(response.data.data)
-        if (response.status === 200 && response.data.success) {
-          setRows(response.data.data);
-        } else {
-          console.error('Error in fetching leads data:', response);
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoading(false);
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const response = await LeadsService.getAll();
+      console.log(response.data.data)
+      if (response.status === 200 && response.data.success) {
+        setRows(response.data.data);
+        await fetchAssignees();
+      } else {
+        console.error('Error in fetching leads data:', response);
       }
-    };
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const fetchAssignees = async () => {
-      try {
-        const response = await UsersService.getAll();
-        const formattedAssigneeList = response.data.data.map(assignee => ({
-          value: assignee.id,
-          label: assignee.name,
-        }));
-        setAssigneeList(formattedAssigneeList);
-      } catch (err) {
-        console.error('Failed to load assignees');
-      }
-    };
+  const fetchAssignees = async () => {
+    try {
+      const response = await UsersService.getAll();
+      const formattedAssigneeList = response.data.data.map(assignee => ({
+        value: assignee.id,
+        label: assignee.name,
+      }));
+      setAssigneeList(formattedAssigneeList);
+    } catch (err) {
+      console.error('Failed to load assignees');
+    }
+  };
 
-    
   useEffect(() => {
     fetchData();
-    fetchAssignees();
-  }, []);
+  });
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
@@ -97,7 +95,6 @@ const Lead = () => {
         } else {
           toast.error('Failed to update lead');
         }
-
         toast.success('lead assigned to user successfully');
         handleCloseAssignModal();
       } else {
@@ -108,30 +105,28 @@ const Lead = () => {
     }
   };
 
-
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearchTerm =
-        row.name.toLowerCase().includes(term) ||
-        row.address.toLowerCase().includes(term) ||
-        row.designation.toLowerCase().includes(term) ||
-        row.city.toLowerCase().includes(term) ||
-        row.email.toLowerCase().includes(term) ||
-        row.state.toLowerCase().includes(term) ||
-        row.website.toLowerCase().includes(term) ||
-        row.phone.toString().includes(term) ||
-        row.zipcode?.toLowerCase().includes(term) ||
-        row.company.toLowerCase().includes(term) ||
-        row.source.toLowerCase().includes(term);
+      const matchesSearch = searchTerm === '' ||
+        row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.designation?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.city?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.state?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.website?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.phone?.toString().includes(searchTerm.toLowerCase()) ||
+        row?.zipcode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.source?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
-      const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
-      const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
-      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
-      const matchesDepartment = appliedFilters.department === '' || row.department.toLowerCase() === appliedFilters.department.toLowerCase();
-      const matchesSource = appliedFilters.source === '' || row.source.toLowerCase().includes(appliedFilters.source.toLowerCase());
-      return matchesSearchTerm && matchesName && matchesEmail && matchesPhone && matchesCompany && matchesDepartment && matchesSource;
+      const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
+      const matchesEmail = !appliedFilters?.email || row?.email?.toLowerCase().includes(appliedFilters?.email?.toLowerCase());
+      const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
+      const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
+      const matchesDepartment = !appliedFilters?.department || row?.department?.toLowerCase().includes(appliedFilters?.department?.toLowerCase());
+      const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
+      return matchesSearch && matchesName && matchesEmail && matchesPhone && matchesCompany && matchesDepartment && matchesSource;
 
     });
   }, [searchTerm, appliedFilters, rows]);
@@ -195,13 +190,11 @@ const Lead = () => {
 
   const handleDelete = async (ids) => {
     try {
-      
+
       for (const id of ids) {
         await LeadsService.deleteLeads(id);
       }
-      
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-           
       setShowConfirmModal(false);
       setSelectedRows([]);
     } catch (error) {
@@ -218,7 +211,6 @@ const Lead = () => {
     setSelectedRows([]);
   };
 
-
   const updateLeadInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -226,7 +218,7 @@ const Lead = () => {
   };
 
   const refreshData = () => {
-    fetchData(); 
+    fetchData();
   };
 
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
@@ -237,13 +229,13 @@ const Lead = () => {
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
-        <PageHeader title="Leads" button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
-        className="btn btn-primary me-2" className1="btn btn-secondary" />          
-        <div>
+          <PageHeader title="Leads" button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
+            className="btn btn-primary me-2" className1="btn btn-secondary" />
+          <div>
             <div className="card mt-5">
               <div className="card-header">
-                <ButtonComponent onOpenModal={handleShowCreateModal} name={'New Lead'}/>
-                <ButtonComponent onOpenModal={handleShowImportModal} name={'Import Leads'}/>
+                <ButtonComponent onOpenModal={handleShowCreateModal} name={'New Lead'} />
+                <ButtonComponent onOpenModal={handleShowImportModal} name={'Import Leads'} />
               </div>
             </div>
           </div>
@@ -393,15 +385,15 @@ const Lead = () => {
                         <table className="table table-sm table-hover table-nowrap card-table">
                           <thead>
                             <tr>
-                            <th scope="col">
+                              <th scope="col">
                                 <div className="form-check">
                                   <input
                                     className="form-check-input"
                                     type="checkbox"
                                     checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                    onChange={handleSelectAllChange}  
+                                    onChange={handleSelectAllChange}
                                     disabled={rows.length === 0}
-                                    />
+                                  />
                                 </div>
                               </th>
                               <th scope="col" />
@@ -452,13 +444,13 @@ const Lead = () => {
                                       <i className="fe fe-more-vertical" />
                                     </NavLink>
                                     <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/leads/${row.id}`} 
-                                      className="dropdown-item">View</NavLink>
+                                      <NavLink to={`/leads/${row.id}`}
+                                        className="dropdown-item">View</NavLink>
                                       <NavLink to={`/leads/${row.id}/edit`} className="dropdown-item">Edit</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                         e.preventDefault();
                                         handleShowAssignModal(row.id);
-                                      }}>Assign</NavLink>                                      
+                                      }}>Assign</NavLink>
                                       <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                         e.preventDefault();
                                         setSelectedRows([row.id]);
@@ -518,7 +510,7 @@ const Lead = () => {
                                   <span className="tables-website">{row?.website || 'Website not gound'}</span>
                                 </td>
                                 <td>
-                                <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span>                  
+                                  <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span>
                                 </td>
 
                               </tr>
@@ -543,8 +535,8 @@ const Lead = () => {
                       />
                     )}
 
-                     {/* Assign Modal */}
-                     <Assign
+                    {/* Assign Modal */}
+                    <Assign
                       show={showAssignModal}
                       handleClose={handleCloseAssignModal}
                       handleSubmit={handleSubmit}
@@ -558,10 +550,10 @@ const Lead = () => {
                     <Import
                       show={showImportModal}
                       handleClose={handleCloseImportModal}
-                      refreshData = {refreshData}
+                      refreshData={refreshData}
                       modalTitle="Import Leads"
                       pageHeaderTitle="Lead Data"
-                      service ={LeadsService}
+                      service={LeadsService}
                       statusOptions={[
                         { value: 'open', label: 'Open' },
                         { value: 'converted', label: 'Converted' },
@@ -569,15 +561,14 @@ const Lead = () => {
                         { value: 'lost', label: 'Lost' }
                       ]}
                     />
-                    
-                    {/* CreateLead Modal */}   
+
+                    {/* CreateLead Modal */}
                     <CreateLead
-                    show={showCreateModal}
-                    handleClose={handleCloseCreateModal}
+                      show={showCreateModal}
+                      handleClose={handleCloseCreateModal}
                     />
 
-                   
-                      <div className="card-footer">
+                    <div className="card-footer">
                       {totalPages > 1 && (
                         <nav aria-label="Page navigation">
                           <ul className="pagination">
