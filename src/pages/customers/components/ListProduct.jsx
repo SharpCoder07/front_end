@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BsFillTrashFill, BsPencil } from 'react-icons/bs';
+import { BsPencil } from 'react-icons/bs';
+import { TbHelpTriangle } from "react-icons/tb";
 import CreateUpdateProductModal from './modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import ProductService from '../../../services/ProductService';
@@ -152,7 +153,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                         <td>
                           <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>
                           {' | '}
-                          <Link to="#" onClick={() => handleDelete(product.id)}><BsFillTrashFill title="Delete" /></Link>
+                          <Link to="#" onClick={() => handleDelete(product.id)}><TbHelpTriangle title="Create Product Ticket" /></Link>
                         </td>
                       </tr>
                     ))
