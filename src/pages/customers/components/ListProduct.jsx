@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import ProductService from '../../../services/ProductService';
 import CustomerService from '../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
+import CreateSupportTicketModal from './modals/CreateSupportTicket';
 
 const ListProduct = ({ products: initialProducts = [], company, customerId }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -15,6 +16,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   const [productList, setProductList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [showSupportModal, setShowSupportModal] = useState(false);
 
   const fetchProductList = async () => {
     try {
@@ -41,7 +43,8 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
     }
   };
 
-  const handleDelete = async (id) => {
+  const OpenSupportModal = async (id) => {
+    setShowSupportModal(true);
     // Placeholder for delete functionality
     console.log(`Delete product with id: ${id}`);
   };
@@ -153,7 +156,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                         <td>
                           <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>
                           {' | '}
-                          <Link to="#" onClick={() => handleDelete(product.id)}><TbHelpTriangle title="Create Product Ticket" /></Link>
+                          <Link to="#" onClick={() => OpenSupportModal(product.id)}><TbHelpTriangle title="Create Product Ticket" /></Link>
                         </td>
                       </tr>
                     ))
@@ -182,6 +185,15 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
           reset={reset}
           productList={productList}
           initialValues={editingProduct}
+        />
+      )}
+
+{showSupportModal && (
+        <CreateSupportTicketModal
+          show={showSupportModal}
+          handleClose={() => setShowSupportModal(false)}
+          handleSubmit={handleSubmit}
+          onSupportTicketSubmit={onSubmit}
         />
       )}
 

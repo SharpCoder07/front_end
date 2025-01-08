@@ -249,7 +249,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                 </div>
                                 <div className="col-auto">
                                     {planId ? (
-                                        tickets?.length > 0 && tickets?.[0]?.ticketCount < plan?.map(plan => plan.no_of_tickets) ? (
+                                        tickets?.length  < plan?.map(plan => plan.no_of_tickets) ? (
                                         <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
                                         ) : (
                                         <button className="text-white btn btn-warning btn-sm">You have reached the ticket limit for your plan.Please upgrade your plan.</button>
