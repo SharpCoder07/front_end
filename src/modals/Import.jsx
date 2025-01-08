@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Table } from 'react-bootstrap';
-import ProfilingService from '../services/ProfilingService';
-import LeadsService from '../services/LeadsService';
 import PageHeader from '../components/PageHeader';
 import { ToastContainer, toast } from 'react-toastify';
 
@@ -22,44 +20,29 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
     setSource(event.target.value);
   };
 
-  const handleFileUpload = () => {
+  const handleFileUpload = async () => {
     if (!selectedFile) {
       toast.warning('Please select a file first.');
       return;
     }
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    formData.append('fileName', selectedFile.name);
+    formData.append('status', status);
+    formData.append('source', source);
 
-    if (!status || !source) {
-      toast.warning('Please select a status and provide a source.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const base64File = e.target.result.split(',')[1];
-      const requestBody = {
-        data: {
-        file: base64File,
-        fileName: selectedFile.name,
-        status,
-        source,
-        }
-      };
-
-      try {
-        const response = await service.uploadFile(requestBody);
-        if (response.status === 201) {
-          toast.success('File uploaded successfully');
-          refreshData();
-          handleClose();
-        } else {
-          toast.error('File upload failed.');
-        }
-      } catch (error) {
-        toast.error('An error occurred. Please try again. ' + error.message);
+    try {
+      const response = await service.uploadFile(formData);
+      if (response.status === 201) {
+        toast.success('File uploaded successfully');
+        refreshData();
+        handleClose();
+      } else {
+        toast.error('File upload failed.');
       }
-    };
-
-    reader.readAsDataURL(selectedFile); // Convert file to Base64
+    } catch (error) {
+      toast.error('An error occurred. Please try again. ' + error.message);
+    }
   };
 
   return (
@@ -86,7 +69,7 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
                 <PageHeader
                   title={pageHeaderTitle}
                   button_label="Download Sample"
-                  href="/assets/sample_profiling_import_file.xlsx"
+                  href="/assets/sample files/sample_profiling_import_file.xlsx"
                   className="btn btn-success"
                   download="sample_profiling_import_file.xlsx"
                 />
