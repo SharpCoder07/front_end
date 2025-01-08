@@ -265,6 +265,24 @@ const CreateCustomer = () => {
                           {errors.product_id && <span className="text-danger">Product is required</span>}
                         </div>
                       </div>
+                      <div className="col-12 col-md-6 mb-4">
+                        <div className="form-group">
+                          <label className="mb-1 form-label">Quantity</label>
+                          <input
+                            type="text"
+                            {...register('quantity', {
+                              required: "Quantity is required",
+                              pattern: {
+                                value: /^[0-9]+$/,
+                                message: "Quantity must contain only digits"
+                              }
+                            })}
+                            className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                          />
+                          {errors.quantity && <span className="text-danger">Quantity is required</span>}
+
+                        </div>
+                      </div>
                     </div>
                     <button type="submit" className="btn btn-primary">
                       Save Customer
