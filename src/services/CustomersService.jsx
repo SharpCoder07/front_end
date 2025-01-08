@@ -61,5 +61,13 @@ const CustomersService = {
       throw new Error(error.message);
     }
   },
+  createProducts: async (data) => {
+    try{
+      return await api.post(`${API_BASE_URL}/customers/products`, data, axiosConfig);
+    }catch(error){
+      console.log("Error in creating customers products.", [error]);
+      throw new Error(error.message);
+    }
+  },
 }
 export default CustomersService;
