@@ -27,26 +27,29 @@ const Tasks = () => {
   const [loading, setLoading] = useState(true);
   const [AssigneeList, setAssigneeList] = useState([]);
   const { formState: { errors }, control, handleSubmit } = useForm();
-  const [task, setTask] = useState(null);
   const [showAssignModal, setShowAssignModal] = useState(false);
 
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const response = await TasksService.getAllTasks({
-        search: searchTerm,
-      });
-      if (response.status === 200 && response.data.success) {
-        setRows(response.data.data.task || []);
-      } else {
-        console.error('Error in fetching Tasks data:', response);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const response = await TasksService.getAllTasks({
+          search: searchTerm,
+        });
+        if (response.status === 200 && response.data.success) {
+          setRows(response.data.data.task || []);
+          await fetchAssignees();
+        } else {
+          console.error('Error in fetching Tasks data:', response);
+        }
+      } catch (error) {
+        console.error('Error fetching tasks:', error);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Error fetching tasks:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    fetchData();
+  }, [searchTerm]);
 
   const fetchAssignees = async () => {
     try {
@@ -60,11 +63,6 @@ const Tasks = () => {
       console.error('Failed to load assignees');
     }
   };
-
-  useEffect(() => {
-    fetchData();
-    fetchAssignees();
-  }, [searchTerm]);
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
@@ -81,7 +79,6 @@ const Tasks = () => {
       if (response.status === 200) {
         const taskResponse = await TasksService.getTask(taskId);
         if (taskResponse.status) {
-          setTask(taskResponse.data.data);
           updateTaskInRows(taskResponse.data.data);
         } else {
           toast.error('Failed to update task');

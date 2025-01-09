@@ -117,7 +117,7 @@ const Profiling = ({ type }) => {
       const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
       const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
       const matchesEmail = !appliedFilters?.email || row?.email?.toLowerCase().includes(appliedFilters?.email?.toLowerCase());
-      const matchesMobile = !appliedFilters?.mobile_no == "" || row?.mobile_no?.toString().includes(appliedFilters?.mobile_no);
+      const matchesMobile = !appliedFilters?.mobile_no || row?.mobile_no?.toString().includes(appliedFilters?.mobile_no);
       const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
       const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
       const matchesProduct = !appliedFilters?.product_name || row?.product_name?.toLowerCase().includes(appliedFilters?.product_name?.toLowerCase());

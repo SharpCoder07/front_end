@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -41,7 +41,7 @@ const Lead = () => {
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const response = await LeadsService.getAll();
@@ -57,7 +57,11 @@ const Lead = () => {
     } finally {
       setLoading(false);
     }
-  };
+  },[]);
+
+  useEffect(() => {
+    fetchData();
+  },[fetchData]);
 
   const fetchAssignees = async () => {
     try {
@@ -71,10 +75,6 @@ const Lead = () => {
       console.error('Failed to load assignees');
     }
   };
-
-  useEffect(() => {
-    fetchData();
-  });
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
