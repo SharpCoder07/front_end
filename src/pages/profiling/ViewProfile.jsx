@@ -189,7 +189,6 @@ function ViewProfile() {
                             />
                             {errors.date && <p className="text-danger">{errors.date.message}</p>}
                         </div>
-
                         <div className="form-group mt-3">
                             <textarea
                                 className="form-control"
@@ -201,7 +200,6 @@ function ViewProfile() {
                             ></textarea>
                             {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
                         </div>
-
                         {value === 'connected' && (
                             <div className="form-group mt-3">
                                 <select
@@ -216,7 +214,6 @@ function ViewProfile() {
                                 {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
                             </div>
                         )}
-
                         <div className="form-group mt-3">
                             <select
                                 className="form-select"
@@ -340,7 +337,6 @@ function ViewProfile() {
                                         </form>
                                     </div>
                                 </div>
-
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
                                     <div class="card">
                                         <div class="card-header">
@@ -353,128 +349,101 @@ function ViewProfile() {
 
                                         </div>
                                         <div class="card-body">
-
                                             <div class="list-group list-group-flush list-group-activity my-n3">
                                                 <div class="list-group-item">
                                                     <div class="row">
                                                         <div class="col-auto">
-
                                                             <div class="avatar avatar-sm">
                                                                 <div class="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
                                                                     <i class="fe fe-mail"></i>
                                                                 </div>
                                                             </div>
-
                                                         </div>
                                                         <div class="col ms-n2">
-
                                                             <h5 class="mb-1">
                                                                 Launchday 1.4.0 update email sent
                                                             </h5>
-
                                                             <p class="small text-gray-700 mb-0">
                                                                 Sent to all 1,851 subscribers over a 24 hour period
                                                             </p>
-
                                                             <small class="text-body-secondary">
                                                                 2m ago
                                                             </small>
-
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="list-group-item">
                                                     <div class="row">
                                                         <div class="col-auto">
-
                                                             <div class="avatar avatar-sm">
                                                                 <div class="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
                                                                     <i class="fe fe-archive"></i>
                                                                 </div>
                                                             </div>
-
                                                         </div>
                                                         <div class="col ms-n2">
-
                                                             <h5 class="mb-1">
                                                                 New project "Goodkit" created
                                                             </h5>
-
                                                             <p class="small text-gray-700 mb-0">
                                                                 Looks like there might be a new theme soon.
                                                             </p>
-
                                                             <small class="text-body-secondary">
                                                                 2h ago
                                                             </small>
-
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="list-group-item">
                                                     <div class="row">
                                                         <div class="col-auto">
-
                                                             <div class="avatar avatar-sm">
                                                                 <div class="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
                                                                     <i class="fe fe-code"></i>
                                                                 </div>
                                                             </div>
-
                                                         </div>
                                                         <div class="col ms-n2">
-
                                                             <h5 class="mb-1">
                                                                 Dashkit 1.5.0 was deployed.
                                                             </h5>
-
                                                             <p class="small text-gray-700 mb-0">
                                                                 A successful to deploy to production was executed.
                                                             </p>
-
                                                             <small class="text-body-secondary">
                                                                 2m ago
                                                             </small>
-
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="list-group-item">
                                                     <div class="row">
                                                         <div class="col-auto">
-
                                                             <div class="avatar avatar-sm">
                                                                 <div class="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
                                                                     <i class="fe fe-git-branch"></i>
                                                                 </div>
                                                             </div>
-
                                                         </div>
                                                         <div class="col ms-n2">
-
                                                             <h5 class="mb-1">
                                                                 "Update Dependencies" branch was created.
                                                             </h5>
-
                                                             <p class="small text-gray-700 mb-0">
                                                                 This branch was created off of the "master" branch.
                                                             </p>
-
                                                             <small class="text-body-secondary">
                                                                 2m ago
                                                             </small>
-
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <LogsTable taskType={"profilings"}/>
-
                         </div>
                     </div>
                 </div>

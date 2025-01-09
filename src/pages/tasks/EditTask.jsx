@@ -14,7 +14,6 @@ import { WithContext as ReactTags } from 'react-tag-input';
 import { BsTagsFill } from "react-icons/bs";
 import { useAuth } from '../../contexts/AuthContext';
 
-
 const EditTask = () => {
   const { id } = useParams();
   const { register, handleSubmit, formState: { errors }, control, getValues, setValue, reset } = useForm();
@@ -25,8 +24,6 @@ const EditTask = () => {
   const [loading, setLoading] = useState(false);
   const today = new Date().toISOString().split('T')[0];
   const {user} = useAuth(); 
-
-
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -106,22 +103,22 @@ const EditTask = () => {
 
   const onSubmit = async (data) => {
     setLoading(true);
-    const attachmentUrl = attachment ? `https://example.com/${attachment.name}` : null;
+    const attachmentUrl = attachment ? `https://www.wroffy_crm.com/${attachment.name}` : null;
 
     const requestBody = {
       data: {
-        customer_id: user.id,
-        type: data.type?.label,
-        is_public: data.is_public,
-        is_billable: data.is_billable,
+        customer_id: user?.id,
+        type: data?.type?.label,
+        is_public: data?.is_public,
+        is_billable: data?.is_billable,
         attachment: attachmentUrl || data.attachment,
-        subject: data.subject,
-        start_date: data.start_date,
-        due_date: data.due_date,
-        assignees: data.assignees.map(assignee => assignee.value),
-        tags: tags.map(tag => tag.text),
-        description: data.description,
-        priority: data.priority?.value
+        subject: data?.subject,
+        start_date: data?.start_date,
+        due_date: data?.due_date,
+        assignees: data?.assignees.map(assignee => assignee?.value),
+        tags: tags?.map(tag => tag?.text),
+        description: data?.description,
+        priority: data?.priority?.value
       }
     };
 
@@ -186,8 +183,8 @@ const EditTask = () => {
                        {attachment && (
                       <div className="mt-2">
                         <strong className="text-danger">Current Attachment:</strong>
-                        {attachment.name ? (
-                          <span>{attachment.name}</span>
+                        {attachment?.name ? (
+                          <span>{attachment?.name || 'Attachment not found'}</span>
                         ) : (
                           <a href={attachment} target="_blank" rel="noopener noreferrer">{attachment}</a>
                         )}
@@ -203,9 +200,9 @@ const EditTask = () => {
                         <input
                           type="text"
                           {...register('subject', { required: "Subject is required" })}
-                          className={`form-control ${errors.subject ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.subject ? 'is-invalid' : ''}`}
                         />
-                        {errors.subject && <div className="invalid-feedback">{errors.subject.message}</div>}
+                        {errors?.subject && <div className="invalid-feedback">{errors?.subject?.message}</div>}
                       </div>
                     </div>
 
@@ -223,10 +220,10 @@ const EditTask = () => {
                               }
                             }
                           })}
-                          className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.start_date ? 'is-invalid' : ''}`}
                           min={today}
                         />
-                        {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
+                        {errors?.start_date && <div className="invalid-feedback">{errors?.start_date?.message}</div>}
                       </div>
                     </div>
 
@@ -236,10 +233,10 @@ const EditTask = () => {
                         <input
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
-                          className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.due_date ? 'is-invalid' : ''}`}
                           min={today}
                         />
-                        {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
+                        {errors?.due_date && <div className="invalid-feedback">{errors?.due_date?.message}</div>}
                       </div>
                     </div>
 
@@ -252,7 +249,7 @@ const EditTask = () => {
                           control={control}
                           render={({ field }) => <Select {...field} options={options} />}
                         />
-                        {errors.priority && <div className="invalid-feedback">{errors.priority.message}</div>}
+                        {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
                       </div>
                     </div>
 
@@ -271,7 +268,7 @@ const EditTask = () => {
                             />
                           )}
                         />
-                        {errors.assignees && <div className="invalid-feedback">{errors.assignees.message}</div>}
+                        {errors?.assignees && <div className="invalid-feedback">{errors?.assignees?.message}</div>}
                       </div>
                     </div>
 

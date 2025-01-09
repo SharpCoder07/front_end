@@ -56,13 +56,11 @@ const EditProfiling = () => {
     fetchData();
   }, [fetchData]);
 
-
   const onSubmit = async (data) => {
     const requestBody = {
       data: {
         ...data,
         assigned_to: data.assigned_to.value,
-
       }
     };
 
@@ -104,9 +102,8 @@ const EditProfiling = () => {
                           <option value="verified">Verified</option>
                           <option value="unverified">Unverified</option>
                         </select>
-                        {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                        {errors?.status && <p className="text-danger">{errors?.status?.message}</p>}
                       </div>
-
                       <div className="col-md-4">
                         <label className="form-label">Source</label>
                         <input
@@ -114,11 +111,10 @@ const EditProfiling = () => {
                           {...register('source', {
                             required: 'The source field is required.'
                           })}
-                          className={`form-control ${errors.source ? 'is-invalid' : ''} `}
+                          className={`form-control ${errors?.source ? 'is-invalid' : ''} `}
                         />
-                        {errors.source && <p className="invalid-feedback">{errors.source.message}</p>}
+                        {errors?.source && <p className="invalid-feedback">{errors?.source?.message}</p>}
                       </div>
-
                       <div className="col-md-4">
                         <div className="form-group">
                           <label className="form-label">Assigned To</label>
@@ -137,7 +133,7 @@ const EditProfiling = () => {
                               />
                             )}
                           />
-                          {errors.assigned_to && <div className="invalid-feedback d-block">{errors.assigned_to.message}</div>}
+                          {errors?.assigned_to && <div className="invalid-feedback d-block">{errors?.assigned_to?.message}</div>}
                         </div>
                       </div>
                     </div>
@@ -153,9 +149,9 @@ const EditProfiling = () => {
                               message: "Product Name must be longer than or equal to 3 characters"
                             }
                           })}
-                          className={`form-control ${errors.product_name ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.product_name ? 'is-invalid' : ''}`}
                         />
-                        {errors.product_name && <div className="invalid-feedback">{errors.product_name.message}</div>}
+                        {errors?.product_name && <div className="invalid-feedback">{errors?.product_name?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -164,9 +160,9 @@ const EditProfiling = () => {
                         <input
                           type="text"
                           {...register('name', { required: 'The name field is required.', minLength: { value: 3, message: 'Name must be longer than or equal to 3 characters' } })}
-                          className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                         />
-                        {errors.name && <div className="invalid-feedback">{errors.name.message}</div>}
+                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -175,9 +171,9 @@ const EditProfiling = () => {
                         <input
                           type="email"
                           {...register('email', { required: 'The email field is required.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' } })}
-                          className={`form-control ${errors.email ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
                         />
-                        {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
+                        {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -200,11 +196,10 @@ const EditProfiling = () => {
                               message: 'Phone number must be exactly 10 digits.'
                             }
                           })}
-
                           onInput={handleInputChange}
-                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                         />
-                        {errors.phone && <div className="invalid-feedback">{errors.phone.message}</div>}
+                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -228,9 +223,9 @@ const EditProfiling = () => {
                             }
                           })}
                           onInput={handleInputChange}
-                          className={`form-control ${errors.mobile_no ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                         />
-                        {errors.mobile_no && <div className="invalid-feedback">{errors.mobile_no.message}</div>}
+                        {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -279,9 +274,9 @@ const EditProfiling = () => {
                         <input
                           type="text"
                           {...register('company', { required: 'The company field is required.' })}
-                          className={`form-control ${errors.company ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.company ? 'is-invalid' : ''}`}
                         />
-                        {errors.company && <div className="invalid-feedback">{errors.company.message}</div>}
+                        {errors?.company && <div className="invalid-feedback">{errors?.company?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -317,10 +312,9 @@ const EditProfiling = () => {
                               message: "Zipcode must be longer than or equal to 6 numbers"
                             }
                           })}
-                          className={`form-control ${errors.zipcode ? 'is-invalid' : ''} `}
+                          className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
                         />
-                        {errors.zipcode && <div className="invalid-feedback">{errors.zipcode.message}</div>}
-
+                        {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                       </div>
                     </div>
                   </div>

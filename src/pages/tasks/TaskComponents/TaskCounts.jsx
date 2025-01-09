@@ -40,49 +40,49 @@ const TaskCounts = () => {
                     {/* Task Not Started */}
                     <div className="col-md-3 col-sm-4 col-6 mb-3">
                         <div className='border-end '>
-                            <h3 className='text-muted'><span className='text-secondary'>{taskCounts.not_started}</span> Not Started</h3>
+                            <h3 className='text-muted'><span className='text-secondary'>{taskCounts?.not_started || 'No records'}</span> Not Started</h3>
                         </div>
                     </div>
                     {/* Task In Progress */}
                     <div className="col-md-3 col-sm-4 col-6 mb-3">
                         <div className='border-end'>
-                            <h3 className='text-info'><span className='text-secondary'>{taskCounts.in_progress}</span> In Progress</h3>
+                            <h3 className='text-info'><span className='text-secondary'>{taskCounts?.in_progress || 'No records'}</span> In Progress</h3>
                         </div>
                     </div>
                     {/* Task Testing */}
                     <div className="col-md-3 col-sm-4 col-6 mb-3">
                         <div className='border-end'>
-                            <h3 className='text-success'><span className='text-secondary'>{taskCounts.testing}</span> Testing</h3>
+                            <h3 className='text-success'><span className='text-secondary'>{taskCounts?.testing || 'No records'}</span> Testing</h3>
                         </div>
                     </div>
                     {/* Task Cancelled */}
                     <div className="col-md-3 col-sm-4 col-6 mb-3">
                         <div className='border-end'>
-                            <h3 className='text-danger'><span className='text-secondary'>{taskCounts.canceled}</span> Canceled</h3>
+                            <h3 className='text-danger'><span className='text-secondary'>{taskCounts?.canceled || 'No records'}</span> Canceled</h3>
                         </div>
                     </div>
                     {/* Task Completed */}
                     <div className="col-md-3 col-sm-4 col-6">
                         <div className='border-end'>
-                            <h3 className='text-success'><span className='text-secondary'>{taskCounts.completed}</span> Completed</h3>
+                            <h3 className='text-success'><span className='text-secondary'>{taskCounts?.completed || 'No records'}</span> Completed</h3>
                         </div>
                     </div>
                     {/* Task On hold */}
                     <div className="col-md-3 col-sm-4 col-6">
                         <div className='border-end'>
-                            <h3 className=' text-primary'><span className='text-secondary'>{taskCounts.on_hold}</span> On Hold</h3>
+                            <h3 className=' text-primary'><span className='text-secondary'>{taskCounts?.on_hold || 'No records'}</span> On Hold</h3>
                         </div>
                     </div>
                     {/* Task Awaiting Feedback */}
                     <div className="col-md-3 col-sm-4 col-6">
                         <div className='border-end'>
-                            <h3 className='text-warning'><span className='text-secondary'>{taskCounts.awaiting_feedback}</span> Awaiting Feedback</h3>
+                            <h3 className='text-warning'><span className='text-secondary'>{taskCounts?.awaiting_feedback || 'No records'}</span> Awaiting Feedback</h3>
                         </div>
                     </div>
                     {/* Total Tasks */}
                     <div className="col-md-3 col-sm-4 col-6">
                         <div className='border-end'>
-                            <h3 className='text-warning'><span className='text-secondary'>{taskCounts.total}</span> Total Tasks</h3>
+                            <h3 className='text-warning'><span className='text-secondary'>{taskCounts?.total || 'No records'}</span> Total Tasks</h3>
                         </div>
                     </div>
                 </div>

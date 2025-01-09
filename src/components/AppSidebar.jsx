@@ -92,25 +92,25 @@ export default function AppSidebar() {
           {/* Collapse */}
           <div className="collapse navbar-collapse" id="sidebarCollapse">
             <ul className="navbar-nav">
-              {navItems.map((item, index) => (
+              {navItems?.map((item, index) => (
                 <li className="nav-item" key={index}>
-                  {item.subItems ? (
+                  {item?.subItems ? (
                     <>
                       <button
                         className="nav-link"
                         href="#"
-                        onClick={() => toggleCollapse(item.label)  }
-                        aria-expanded={collapsed[item.label] ? "true" : "false"}
+                        onClick={() => toggleCollapse(item?.label)  }
+                        aria-expanded={collapsed?.[item?.label] ? "true" : "false"}
                       >
-                        {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
+                        {React.createElement(iconMap?.[item?.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
                         <FaAngleDown style={{ marginLeft: '20px', fontSize: '20px' }} />
                       </button>
-                      <div className={`collapse ${collapsed[item.label] ? "show" : ""}`} id={`sidebar${item.label}`}>
+                      <div className={`collapse ${collapsed?.[item?.label] ? "show" : ""}`} id={`sidebar${item?.label}`}>
                         <ul className="nav nav-sm flex-column">
-                          {item.subItems.map((subItem, subIndex) => (
+                          {item?.subItems?.map((subItem, subIndex) => (
                             <li className="nav-item" key={subIndex}>
-                              <NavLink className="nav-link" to={subItem.link}>
-                                {React.createElement(iconMap[subItem.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {subItem.label}
+                              <NavLink className="nav-link" to={subItem?.link}>
+                                {React.createElement(iconMap?.[subItem?.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {subItem?.label}
                               </NavLink>
                             </li>
                           ))} 
@@ -118,8 +118,8 @@ export default function AppSidebar() {
                       </div>
                     </>
                   ) : (
-                    <NavLink className="nav-link" to={item.link}>
-                      {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
+                    <NavLink className="nav-link" to={item?.link}>
+                      {React.createElement(iconMap?.[item?.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item?.label}
                     </NavLink>
                   )}
                 </li>

@@ -230,7 +230,6 @@ const Profiling = ({ type }) => {
             <div className="col-12 ">
               <PageHeader title="Profiling" button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
                 className="btn btn-primary me-2" className1="btn btn-secondary" />
-
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -277,7 +276,6 @@ const Profiling = ({ type }) => {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-
                             <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
@@ -291,7 +289,7 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="name"
-                                          value={filters.name}
+                                          value={filters?.name || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter name"
                                         />
@@ -301,14 +299,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="email"
-                                          value={filters.email}
+                                          value={filters?.email || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter email"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -316,7 +313,7 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="mobile_no"
-                                          value={filters.mobile_no}
+                                          value={filters?.mobile_no || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter mobile"
                                         />
@@ -326,14 +323,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="source"
-                                          value={filters.source}
+                                          value={filters?.source || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter source"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -341,7 +337,7 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="department"
-                                          value={filters.department}
+                                          value={filters?.department || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter department"
                                         />
@@ -351,14 +347,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="company"
-                                          value={filters.company}
+                                          value={filters?.company || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter company"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -366,7 +361,7 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="product_name"
-                                          value={filters.product_name}
+                                          value={filters?.product_name || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Product name"
                                         />
@@ -376,14 +371,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="phone"
-                                          value={filters.phone}
+                                          value={filters?.phone || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Phone no"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                 </div>
                               </div>
                               <div className="card-footer">
@@ -394,7 +388,6 @@ const Profiling = ({ type }) => {
                         </div>
                       </div>
                     </div>
-
                     <div className="table-responsive">
                       {loading ? (
                         <div className="text-center">Loading...</div>
@@ -430,7 +423,6 @@ const Profiling = ({ type }) => {
                               <th scope="col">State</th>
                               <th scope="col">Country</th>
                               <th scope="col">Assigned To</th>
-
                             </tr>
                           </thead>
                           <tbody className="list fs-base">

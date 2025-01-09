@@ -21,7 +21,6 @@ function ViewTask() {
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
-
   const status = [
     { value: 'not_started', label: 'Not Started' },
     { value: 'in_progress', label: 'In Progress' },
@@ -30,7 +29,6 @@ function ViewTask() {
     { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
     { value: 'testing', label: 'Testing' },
   ];
-
   const priority = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -42,13 +40,10 @@ function ViewTask() {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showPriorityModal, setShowPriorityModal] = useState(false);
-
   const handleCloseAssignModal = () => setShowAssignModal(false);
   const handleShowAssignModal = () => setShowAssignModal(true);
-
   const handleCloseStatusModal = () => setShowStatusModal(false);
   const handleShowStatusModal = () => setShowStatusModal(true);
-
   const handleClosePriorityModal = () => setShowPriorityModal(false);
   const handleShowPriorityModal = () => setShowPriorityModal(true);
 
@@ -117,8 +112,6 @@ function ViewTask() {
     }
   };
 
-
-
   const onSubmitStatus = async (data) => {
     try {
       const requestBody = {
@@ -128,7 +121,6 @@ function ViewTask() {
       };
 
       const response = await TasksService.changeTaskStatus(id, requestBody);
-
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, status: data.status.value }));
         toast.success('Task status updated successfully');
@@ -150,7 +142,6 @@ function ViewTask() {
       };
 
       const response = await TasksService.changeTaskPriority(id, requestBody);
-
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, priority: data.priority.value }));
         toast.success('Task priority updated successfully');
@@ -191,7 +182,6 @@ function ViewTask() {
                     <form>
                       <div className="d-flex justify-content-between">
                         <div className="row col-12 col-md-6">
-
                           <div className="form-group d-flex justify-content-between">
                             <label className="form-label custom-font-color">Subject:</label>
                             <label>{task?.subject || 'Subject not found'}</label>

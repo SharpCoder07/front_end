@@ -190,7 +190,6 @@ const Tasks = () => {
             <div className="col-12">
               <PageHeader title="Task Summary" button_label="Create Task" link_to="create" className="btn btn-primary" />
               <TaskCounts />
-
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -251,7 +250,7 @@ const Tasks = () => {
                                           type="text"
                                           className="form-control"
                                           name="subject"
-                                          value={filters.subject}
+                                          value={filters?.subject || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Subject"
                                         />
@@ -262,7 +261,7 @@ const Tasks = () => {
                                           type="text"
                                           className="form-control"
                                           name="priority"
-                                          value={filters.priority}
+                                          value={filters?.priority || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Priority"
                                         />
@@ -277,7 +276,7 @@ const Tasks = () => {
                                           type="text"
                                           className="form-control"
                                           name="tags"
-                                          value={filters.tags}
+                                          value={filters?.tags || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Tags"
                                         />
@@ -287,7 +286,7 @@ const Tasks = () => {
                                           type="text"
                                           className="form-control"
                                           name="type"
-                                          value={filters.type}
+                                          value={filters?.type || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Type"
                                         />
@@ -301,7 +300,7 @@ const Tasks = () => {
                                           type="text"
                                           className="form-control"
                                           name="status"
-                                          value={filters.status}
+                                          value={filters?.status || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Status"
                                         />

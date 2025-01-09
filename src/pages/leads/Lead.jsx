@@ -40,7 +40,6 @@ const Lead = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
-
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -180,7 +179,6 @@ const Lead = () => {
         ? prevSelectedRows.filter(id => id !== rowId)
         : [...prevSelectedRows, rowId]
     );
-
     if (!selectedRows.includes(rowId)) {
       setShowConfirmModal(true);
     } else if (selectedRows.length === 1) {
@@ -190,7 +188,6 @@ const Lead = () => {
 
   const handleDelete = async (ids) => {
     try {
-
       for (const id of ids) {
         await LeadsService.deleteLeads(id);
       }
@@ -300,7 +297,7 @@ const Lead = () => {
                                           type="text"
                                           className="form-control"
                                           name="name"
-                                          value={filters.name}
+                                          value={filters?.name || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Name"
                                         />
@@ -310,14 +307,13 @@ const Lead = () => {
                                           type="text"
                                           className="form-control"
                                           name="email"
-                                          value={filters.email}
+                                          value={filters?.email || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Email"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -325,7 +321,7 @@ const Lead = () => {
                                           type="text"
                                           className="form-control"
                                           name="phone"
-                                          value={filters.phone}
+                                          value={filters?.phone || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Phone"
                                         />
@@ -335,14 +331,13 @@ const Lead = () => {
                                           type="text"
                                           className="form-control"
                                           name="company"
-                                          value={filters.company}
+                                          value={filters?.company || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Company"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -350,7 +345,7 @@ const Lead = () => {
                                           type="text"
                                           className="form-control"
                                           name="department"
-                                          value={filters.department}
+                                          value={filters?.department || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Department"
                                         />
@@ -360,7 +355,7 @@ const Lead = () => {
                                           type="text"
                                           className="form-control"
                                           name="source"
-                                          value={filters.source}
+                                          value={filters?.source || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Source"
                                         />
@@ -377,7 +372,6 @@ const Lead = () => {
                         </div>
                       </div>
                     </div>
-
                     <div className="table-responsive">
                       {loading ? (
                         <div className="text-center">Loading...</div>
@@ -414,7 +408,6 @@ const Lead = () => {
                               <th scope="col">Department</th>
                               <th scope="col">Website</th>
                               <th scope="col">Assigned To</th>
-
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -460,7 +453,6 @@ const Lead = () => {
                                     </div>
                                   </div>
                                 </td>
-
                                 <td>
                                   <NavLink to={`/leads/${row.id}`}><span className="tables-name">{row?.name || 'Name not found'}</span></NavLink>
                                 </td>
@@ -512,14 +504,12 @@ const Lead = () => {
                                 <td>
                                   <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span>
                                 </td>
-
                               </tr>
                             ))}
                           </tbody>
                         </table>
                       )}
                     </div>
-
                     <ToastContainer />
 
                     {showConfirmModal && (
@@ -607,13 +597,11 @@ const Lead = () => {
                         </nav>
                       )}
                     </div>
-
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </>

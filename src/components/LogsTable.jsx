@@ -67,15 +67,15 @@ import { useParams } from 'react-router-dom';
                           <tbody className="list fs-base">
                             {rows && Array.isArray(rows) && rows.length > 0 ? (
                               rows.map((row) => (
-                                <tr key={row.id}>
-                                  <td>{row.id}</td>
-                                  <td>{row.type}</td>
-                                  <td>{row.status}</td>
-                                  <td>{row.feedback_type}</td>
-                                  <td>{row.response}</td>
-                                  <td>{row.rescheduled_at}</td>
-                                  <td>{row.remarks}</td>
-                                  <td>{row.calledBy.name}</td>
+                                <tr key={row?.id}>
+                                  <td>{row?.id || 'ID not found'}</td>
+                                  <td>{row?.type || 'Type not found'}</td>
+                                  <td>{row?.status || 'Status not found'}</td>
+                                  <td>{row?.feedback_type || 'Feedback type not found'}</td>
+                                  <td>{row?.response || 'Response not found'}</td>
+                                  <td>{row?.rescheduled_at || 'Reschedule date not found'}</td>
+                                  <td>{row?.remarks || 'Remarks not found'}</td>
+                                  <td>{row?.calledBy?.name || 'Calledby not found'}</td>
                                 </tr>
                               ))
                             ) : (
