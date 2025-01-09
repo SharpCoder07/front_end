@@ -67,6 +67,15 @@ const SupportService = {
       console.log("Error in assigning support.", [error]);
       throw new Error(error.message);
     }
+  },
+
+  getByCustomer: async (id) => {
+    try {
+      return await api.get(`${BASE_URL}/supports/${id}/by-customer`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting support detail.", [error]);
+      throw new Error(error.message);
+    }
   }
 }
 
