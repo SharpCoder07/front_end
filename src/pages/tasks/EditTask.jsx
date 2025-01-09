@@ -60,7 +60,9 @@ const EditTask = () => {
             value: user.id,
             label: user.name
           })),
-          tags: Array.isArray(taskData.tags) ? taskData.tags.map(tag => ({ text: tag })): [],          
+          tags: Array.isArray(taskData.tags) 
+          ? taskData.tags.map(tag => ({ text: tag })) 
+          : (taskData.tags ? JSON.parse(taskData.tags).map(tag => ({ text: tag })) : []),          
           start_date: taskData.start_date?.slice(0, 10) || '',
           due_date: taskData.due_date?.slice(0, 10) || '',
           is_public: taskData.is_public ?? false,
@@ -313,6 +315,16 @@ const EditTask = () => {
                             placeholder: "Add a tag"
                           }}
                         />
+                        {tags && (
+                        <div className="mt-2">
+                        <strong className="text-danger">Current Tags:</strong>
+                        {tags.length > 0 ? (
+                        <span>{tags.map(tag => tag.text).join(', ')}</span> 
+                      ) : (
+                        <span>No tags found</span>
+                      )}
+                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
