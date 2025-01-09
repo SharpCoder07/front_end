@@ -8,6 +8,7 @@ import ProductService from '../../../services/ProductService';
 import CustomerService from '../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
 import CreateSupportTicketModal from './modals/CreateSupportTicket';
+import SupportService from '../../../services/SupportService';
 
 const ListProduct = ({ products: initialProducts = [], company, customerId }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -17,7 +18,19 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   const [loading, setLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [showSupportModal, setShowSupportModal] = useState(false);
-
+  const [productId, setProductId] = useState(null);
+  const priorityOptions = [
+    { value: 'low', label: 'Low' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'high', label: 'High' },
+    { value: 'urgent', label: 'Urgent' },
+  ];
+  const statusOptions = [
+    { value: 'open', label: 'Open' },
+    { value: 'closed', label: 'Closed' },
+    { value: 'disputed', label: 'Disputed' },
+    { value: 'reopened', label: 'Reopened' },
+  ]
   const fetchProductList = async () => {
     try {
       const response = await ProductService.list();
@@ -44,6 +57,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   };
 
   const OpenSupportModal = async (id) => {
+    setProductId(id);
     setShowSupportModal(true);
     // Placeholder for delete functionality
     console.log(`Delete product with id: ${id}`);
@@ -103,6 +117,22 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
     fetchProductList();
   }, [initialProducts]);
 
+  const onSupportTicketSubmit = async (data) => {
+    try {
+      data.customer_id = customerId;
+      data.product_id = productId;
+      const response = await SupportService.create({data});
+      if (response.status === 201) {
+        toast.success(response?.data?.message);
+        setShowSupportModal(false);
+        reset();
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(error?.message || 'Failed to create support ticket.');
+    }
+  };
+
   return (
     <>
       <div className="container-fluid">
@@ -156,7 +186,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                         <td>
                           <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>
                           {' | '}
-                          <Link to="#" onClick={() => OpenSupportModal(product.id)}><TbHelpTriangle title="Create Product Ticket" /></Link>
+                          <Link to="#" onClick={() => OpenSupportModal(product.product_id)}><TbHelpTriangle title="Create Product Ticket" /></Link>
                         </td>
                       </tr>
                     ))
@@ -193,7 +223,12 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
           show={showSupportModal}
           handleClose={() => setShowSupportModal(false)}
           handleSubmit={handleSubmit}
-          onSupportTicketSubmit={onSubmit}
+          onSupportTicketSubmit={onSupportTicketSubmit}
+          control={control}
+          errors={errors}
+          register={register}
+          priorityOptions={priorityOptions}
+          statusOptions={statusOptions}
         />
       )}
 
