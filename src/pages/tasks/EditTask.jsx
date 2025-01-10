@@ -10,7 +10,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { WithContext as ReactTags } from 'react-tag-input';
+import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -23,7 +23,7 @@ const EditTask = () => {
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
   const today = new Date().toISOString().split('T')[0];
-  const {user} = useAuth(); 
+  const { user } = useAuth();
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -52,6 +52,8 @@ const EditTask = () => {
         })));
 
         setAttachment(taskData.attachment || null);
+        const tags = formattedTags(taskData?.tags);
+        setTags(tags);
 
         reset({
           ...taskData,
@@ -60,9 +62,6 @@ const EditTask = () => {
             value: user.id,
             label: user.name
           })),
-          tags: Array.isArray(taskData.tags) 
-          ? taskData.tags.map(tag => ({ text: tag })) 
-          : (taskData.tags ? JSON.parse(taskData.tags).map(tag => ({ text: tag })) : []),          
           start_date: taskData.start_date?.slice(0, 10) || '',
           due_date: taskData.due_date?.slice(0, 10) || '',
           is_public: taskData.is_public ?? false,
@@ -88,19 +87,21 @@ const EditTask = () => {
     if (file) setAttachment(file);
   };
 
-  const handleTagDelete = (index) => {
-    setTags(tags.filter((_, i) => i !== index));
-  };
+  const formattedTags = (tags) => {
+    if (typeof tags === "string") {
+      try {
+        tags = JSON.parse(tags);
+      } catch (error) {
+        console.error("Error parsing tags:", error);
+        tags = [];
+      }
+    }
 
-  const handleTagAddition = (tag) => {
-    setTags(prevTags => [...prevTags, tag]);
-  };
-
-  const handleTagDrag = (tag, currPos, newPos) => {
-    const updatedTags = [...tags];
-    updatedTags.splice(currPos, 1);
-    updatedTags.splice(newPos, 0, tag);
-    setTags(updatedTags);
+    const timestamp = new Date().getTime();
+    return tags?.map((tag, index) => ({
+      id: `${timestamp}-${index}`,
+      text: tag,
+    })) || [];
   };
 
   const onSubmit = async (data) => {
@@ -182,16 +183,16 @@ const EditTask = () => {
                           className="form-control"
                           onChange={handleFileChange}
                         />
-                       {attachment && (
-                      <div className="mt-2">
-                        <strong className="text-danger">Current Attachment:</strong>
-                        {attachment?.name ? (
-                          <span>{attachment?.name || 'Attachment not found'}</span>
-                        ) : (
-                          <a href={attachment} target="_blank" rel="noopener noreferrer">{attachment}</a>
+                        {attachment && (
+                          <div className="mt-2">
+                            <strong className="text-danger">Current Attachment:</strong>
+                            {attachment?.name ? (
+                              <span>{attachment?.name || 'Attachment not found'}</span>
+                            ) : (
+                              <a href={attachment} target="_blank" rel="noopener noreferrer">{attachment}</a>
+                            )}
+                          </div>
                         )}
-                      </div>
-                      )}
                       </div>
                     </div>
 
@@ -298,37 +299,13 @@ const EditTask = () => {
                       </div>
                     </div>
 
-                    {/* Description & Tags */}
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-                        <ReactTags
-                          tags={tags}
-                          handleDelete={handleTagDelete}
-                          handleAddition={handleTagAddition}
-                          handleDrag={handleTagDrag}
-                          allowNew={true}
-                          classNames={{
-                            tags: 'mt-3',
-                            selected: 'pe',
-                            tagInputField: 'form-control mt-2',
-                            placeholder: "Add a tag"
-                          }}
-                        />
-                        {tags && (
-                        <div className="mt-2">
-                        <strong className="text-danger">Current Tags:</strong>
-                        {tags.length > 0 ? (
-                        <span>{tags.map(tag => tag.text).join(', ')}</span> 
-                      ) : (
-                        <span>No tags found</span>
-                      )}
-                        </div>
-                        )}
+                        <TagsInput tags={tags} setTags={setTags} />
                       </div>
                     </div>
                   </div>
-
                   <hr />
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>

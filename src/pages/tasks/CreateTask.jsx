@@ -10,7 +10,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate} from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { WithContext as ReactTags } from 'react-tag-input';
+import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -78,22 +78,7 @@ const CreateTask = () => {
     }
   };
 
-  const handleTagDelete = (index) => {
-    const newTags = tags.filter((_, i) => i !== index);
-    setTags(newTags);
-  };
-
-  const handleTagAddition = (tag) => {
-    const newTags = [...tags, tag];
-    setTags(newTags);
-  };
-
-  const handleTagDrag = (tag, currPos, newPos) => {
-    const newTags = tags.slice();
-    newTags.splice(currPos, 1);
-    newTags.splice(newPos, 0, tag);
-    setTags(newTags);
-  };
+ 
   const onSubmit = async (data) => {
     setLoading(true);
 
@@ -293,26 +278,12 @@ const CreateTask = () => {
                         />
                       </div>
                     </div>
-
-                    {/* Tags Input Section */}
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-
-                        <ReactTags
-                          tags={tags}
-                          handleDelete={handleTagDelete}
-                          handleAddition={handleTagAddition}
-                          handleDrag={handleTagDrag}
-                          allowNew={true}
-                          classNames={{
-                            tags: 'mt-3',
-                            selected: 'pe',
-                            tagInputField: 'form-control mt-2',
-                          }}
-                        />
+                      <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
+                      <TagsInput tags={tags} setTags={setTags} />
                       </div>
-                    </div>
+                  </div>
                   </div>
                   <hr />
                   <div className="modal-footer">
