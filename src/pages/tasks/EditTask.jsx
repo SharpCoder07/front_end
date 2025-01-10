@@ -10,10 +10,9 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { WithContext as ReactTags } from 'react-tag-input';
+import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
 import { useAuth } from '../../contexts/AuthContext';
-
 
 const EditTask = () => {
   const { id } = useParams();
@@ -24,9 +23,7 @@ const EditTask = () => {
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
   const today = new Date().toISOString().split('T')[0];
-  const {user} = useAuth(); 
-
-
+  const { user } = useAuth();
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -55,6 +52,8 @@ const EditTask = () => {
         })));
 
         setAttachment(taskData.attachment || null);
+        const tags = formattedTags(taskData?.tags);
+        setTags(tags);
 
         reset({
           ...taskData,
@@ -63,7 +62,6 @@ const EditTask = () => {
             value: user.id,
             label: user.name
           })),
-          tags: Array.isArray(taskData.tags) ? taskData.tags.map(tag => ({ text: tag })): [],          
           start_date: taskData.start_date?.slice(0, 10) || '',
           due_date: taskData.due_date?.slice(0, 10) || '',
           is_public: taskData.is_public ?? false,
@@ -89,39 +87,41 @@ const EditTask = () => {
     if (file) setAttachment(file);
   };
 
-  const handleTagDelete = (index) => {
-    setTags(tags.filter((_, i) => i !== index));
-  };
+  const formattedTags = (tags) => {
+    if (typeof tags === "string") {
+      try {
+        tags = JSON.parse(tags);
+      } catch (error) {
+        console.error("Error parsing tags:", error);
+        tags = [];
+      }
+    }
 
-  const handleTagAddition = (tag) => {
-    setTags(prevTags => [...prevTags, tag]);
-  };
-
-  const handleTagDrag = (tag, currPos, newPos) => {
-    const updatedTags = [...tags];
-    updatedTags.splice(currPos, 1);
-    updatedTags.splice(newPos, 0, tag);
-    setTags(updatedTags);
+    const timestamp = new Date().getTime();
+    return tags?.map((tag, index) => ({
+      id: `${timestamp}-${index}`,
+      text: tag,
+    })) || [];
   };
 
   const onSubmit = async (data) => {
     setLoading(true);
-    const attachmentUrl = attachment ? `https://example.com/${attachment.name}` : null;
+    const attachmentUrl = attachment ? `https://www.wroffy_crm.com/${attachment.name}` : null;
 
     const requestBody = {
       data: {
-        customer_id: user.id,
-        type: data.type?.label,
-        is_public: data.is_public,
-        is_billable: data.is_billable,
+        customer_id: user?.id,
+        type: data?.type?.label,
+        is_public: data?.is_public,
+        is_billable: data?.is_billable,
         attachment: attachmentUrl || data.attachment,
-        subject: data.subject,
-        start_date: data.start_date,
-        due_date: data.due_date,
-        assignees: data.assignees.map(assignee => assignee.value),
-        tags: tags.map(tag => tag.text),
-        description: data.description,
-        priority: data.priority?.value
+        subject: data?.subject,
+        start_date: data?.start_date,
+        due_date: data?.due_date,
+        assignees: data?.assignees.map(assignee => assignee?.value),
+        tags: tags?.map(tag => tag?.text),
+        description: data?.description,
+        priority: data?.priority?.value
       }
     };
 
@@ -183,16 +183,16 @@ const EditTask = () => {
                           className="form-control"
                           onChange={handleFileChange}
                         />
-                       {attachment && (
-                      <div className="mt-2">
-                        <strong className="text-danger">Current Attachment:</strong>
-                        {attachment.name ? (
-                          <span>{attachment.name}</span>
-                        ) : (
-                          <a href={attachment} target="_blank" rel="noopener noreferrer">{attachment}</a>
+                        {attachment && (
+                          <div className="mt-2">
+                            <strong className="text-danger">Current Attachment:</strong>
+                            {attachment?.name ? (
+                              <span>{attachment?.name || 'Attachment not found'}</span>
+                            ) : (
+                              <a href={attachment} target="_blank" rel="noopener noreferrer">{attachment}</a>
+                            )}
+                          </div>
                         )}
-                      </div>
-                      )}
                       </div>
                     </div>
 
@@ -203,9 +203,9 @@ const EditTask = () => {
                         <input
                           type="text"
                           {...register('subject', { required: "Subject is required" })}
-                          className={`form-control ${errors.subject ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.subject ? 'is-invalid' : ''}`}
                         />
-                        {errors.subject && <div className="invalid-feedback">{errors.subject.message}</div>}
+                        {errors?.subject && <div className="invalid-feedback">{errors?.subject?.message}</div>}
                       </div>
                     </div>
 
@@ -223,10 +223,10 @@ const EditTask = () => {
                               }
                             }
                           })}
-                          className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.start_date ? 'is-invalid' : ''}`}
                           min={today}
                         />
-                        {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
+                        {errors?.start_date && <div className="invalid-feedback">{errors?.start_date?.message}</div>}
                       </div>
                     </div>
 
@@ -236,10 +236,10 @@ const EditTask = () => {
                         <input
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
-                          className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.due_date ? 'is-invalid' : ''}`}
                           min={today}
                         />
-                        {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
+                        {errors?.due_date && <div className="invalid-feedback">{errors?.due_date?.message}</div>}
                       </div>
                     </div>
 
@@ -252,7 +252,7 @@ const EditTask = () => {
                           control={control}
                           render={({ field }) => <Select {...field} options={options} />}
                         />
-                        {errors.priority && <div className="invalid-feedback">{errors.priority.message}</div>}
+                        {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
                       </div>
                     </div>
 
@@ -271,7 +271,7 @@ const EditTask = () => {
                             />
                           )}
                         />
-                        {errors.assignees && <div className="invalid-feedback">{errors.assignees.message}</div>}
+                        {errors?.assignees && <div className="invalid-feedback">{errors?.assignees?.message}</div>}
                       </div>
                     </div>
 
@@ -299,27 +299,13 @@ const EditTask = () => {
                       </div>
                     </div>
 
-                    {/* Description & Tags */}
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-                        <ReactTags
-                          tags={tags}
-                          handleDelete={handleTagDelete}
-                          handleAddition={handleTagAddition}
-                          handleDrag={handleTagDrag}
-                          allowNew={true}
-                          classNames={{
-                            tags: 'mt-3',
-                            selected: 'pe',
-                            tagInputField: 'form-control mt-2',
-                            placeholder: "Add a tag"
-                          }}
-                        />
+                        <TagsInput tags={tags} setTags={setTags} />
                       </div>
                     </div>
                   </div>
-
                   <hr />
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>

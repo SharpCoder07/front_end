@@ -20,12 +20,10 @@ const CreateProfiling = () => {
       try {
         const response = await UsersService.getAll();
         const assignees = response.data.data;
-
         const formattedAssigneeList = assignees.map((assignee) => ({
           value: assignee.id,
           label: assignee.name,
         }));
-
         setAssigneeList(formattedAssigneeList);
       } catch (err) {
         toast.error('Failed to load assignees');
@@ -46,10 +44,8 @@ const CreateProfiling = () => {
 
     try {
       const response = await ProfilingService.createProfiling(requestBody);
-
       if (response.status === 201) {
         toast.success('Profiling data created successfully');
-
         setTimeout(() => {
           navigate('/profiling');
         }, 2000);
@@ -86,9 +82,8 @@ const CreateProfiling = () => {
                           <option value="verified">Verified</option>
                           <option value="unverified">Unverified</option>
                         </select>
-                        {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                        {errors?.status && <p className="text-danger">{errors?.status?.message}</p>}
                       </div>
-
                       <div className="col-md-4">
                         <label className="form-label">Source</label>
                         <input
@@ -100,9 +95,9 @@ const CreateProfiling = () => {
                               message: "Source name must be longer than or equal to 3 characters"
                             }
                           })}
-                          className={`form-control ${errors.source ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
                         />
-                        {errors.source && <div className="invalid-feedback">{errors.source.message}</div>}
+                        {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                           </div>
                       <div className="col-md-4">
                         <div className="form-group">
@@ -121,7 +116,7 @@ const CreateProfiling = () => {
                               />
                             )}
                           />
-                          {errors.assigned_to && <div className="invalid-feedback d-block">{errors.assigned_to.message}</div>}
+                          {errors?.assigned_to && <div className="invalid-feedback d-block">{errors?.assigned_to?.message}</div>}
                         </div>
                       </div>
                     </div>
@@ -139,7 +134,7 @@ const CreateProfiling = () => {
                           })}
                           className={`form-control ${errors.product_name ? 'is-invalid' : ''}`}
                         />
-                        {errors.product_name && <div className="invalid-feedback">{errors.product_name.message}</div>}
+                        {errors?.product_name && <div className="invalid-feedback">{errors?.product_name?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -154,9 +149,9 @@ const CreateProfiling = () => {
                               message: "Name must be longer than or equal to 3 characters"
                             }
                           })}
-                          className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                         />
-                        {errors.name && <div className="invalid-feedback">{errors.name.message}</div>}
+                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -173,7 +168,7 @@ const CreateProfiling = () => {
                           })}
                           className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                         />
-                        {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
+                        {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -198,9 +193,9 @@ const CreateProfiling = () => {
                             }
                           })}
                           onInput={handleInputChange}
-                          className={`form-control ${errors.phone_no ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.phone_no ? 'is-invalid' : ''}`}
                         />
-                        {errors.phone_no && <div className="invalid-feedback">{errors.phone_no.message}</div>}
+                        {errors?.phone_no && <div className="invalid-feedback">{errors?.phone_no?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -225,9 +220,9 @@ const CreateProfiling = () => {
                             }
                           })}
                           onInput={handleInputChange}
-                          className={`form-control ${errors.mobile_no ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                         />
-                        {errors.mobile_no && <div className="invalid-feedback">{errors.mobile_no.message}</div>}
+                        {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -313,8 +308,8 @@ const CreateProfiling = () => {
                               message: "Zipcode must be longer than or equal to 6 numbers"
                             }
                             })}
-                          className={`form-control ${errors.zipcode ? 'is-invalid' : ''} `}/>
-                          {errors.zipcode && <div className="invalid-feedback">{errors.zipcode.message}</div>}
+                          className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}/>
+                          {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                       </div>
                     </div>
                   </div>

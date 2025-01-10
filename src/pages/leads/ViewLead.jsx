@@ -42,7 +42,6 @@ function ViewLead() {
         { value: 'closed', label: 'Closed' },
         { value: 'Lost', label: 'Lost' }
     ];
-
     const today = new Date().toISOString().split('T')[0];
 
     useEffect(() => {
@@ -101,7 +100,6 @@ function ViewLead() {
             };
 
             const response = await CallLogService.createLog(requestBody);
-
             if (response.status === 201) {
                 handleCloseCallLogModal();
                 toast.success('Call log saved successfully!');
@@ -120,10 +118,8 @@ function ViewLead() {
                 assigned_to: assigneeId
             }
         };
-
         try {
             const response = await LeadsService.leadAssignToUser(id, requestBody);
-
             if (response.status === 200) {
                 const assignResponse = await LeadsService.get(id);
                 if (assignResponse.status) {
@@ -131,7 +127,6 @@ function ViewLead() {
                 } else {
                     toast.error('Failed to update profile');
                 }
-
                 toast.success('Profile assigned to user successfully');
                 handleCloseAssignModal();
             } else {
@@ -150,11 +145,7 @@ function ViewLead() {
                     status: status ? status.value : null,
                 },
             };
-
             const response = await LeadsService.changeLeadStatus(id, requestBody);
-
-            console.log(response)
-
             if (response.status === 200) {
                 setLead((prevLead) => ({ ...prevLead, status: status.value }));
                 toast.success("Lead status updated successfully");
@@ -163,10 +154,8 @@ function ViewLead() {
             else {
                 toast.error(response.message || "An error occurred.");
             }
-
         } catch (error) {
             toast.error(error?.message || "An error occurred.");
-
         }
     };
 
@@ -189,7 +178,6 @@ function ViewLead() {
                             />
                             {errors.date && <p className="text-danger">{errors.date.message}</p>}
                         </div>
-
                         <div className="form-group mt-3">
                             <textarea
                                 className="form-control"
@@ -201,7 +189,6 @@ function ViewLead() {
                             ></textarea>
                             {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
                         </div>
-
                         {value === 'connected' && (
                             <div className="form-group mt-3">
                                 <select
@@ -216,7 +203,6 @@ function ViewLead() {
                                 {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
                             </div>
                         )}
-
                         <div className="form-group mt-3">
                             <select
                                 className="form-select"
@@ -236,12 +222,9 @@ function ViewLead() {
             setStatusData(null);
         }
     };
-
     return (
         <>
-
             <AppSidebar />
-
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
@@ -256,7 +239,6 @@ function ViewLead() {
                             className2="btn btn-info me-1"
                             className3="btn btn-dark"
                         />
-
                         <div className="container card p-3">
                             <div>
                                 <NavLink className='float-end pb-4' to={`/leads/${id}/edit`}>
@@ -362,11 +344,9 @@ function ViewLead() {
                                             </div>
                                             </div> 
                                             </div>
-
                                         </form>
                                     </div>
                                 </div>
-
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
                                     <div className="card">
                                         <div className="card-header">
@@ -440,7 +420,6 @@ function ViewLead() {
                     onSubmit={onSubmitStatus}
                     errors={errors}
                 />
-
                 <ToastContainer />
             </div>
         </>

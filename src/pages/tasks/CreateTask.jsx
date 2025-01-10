@@ -10,7 +10,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate} from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { WithContext as ReactTags } from 'react-tag-input';
+import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -24,15 +24,13 @@ const CreateTask = () => {
   const [typeOptions, setTypeOptions] = useState([]);
   const today = new Date().toISOString().split('T')[0];
   const {user} = useAuth(); 
-  
+  const startDate = watch('start_date')
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ];
-
-  const startDate = watch('start_date')
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -80,22 +78,7 @@ const CreateTask = () => {
     }
   };
 
-  const handleTagDelete = (index) => {
-    const newTags = tags.filter((_, i) => i !== index);
-    setTags(newTags);
-  };
-
-  const handleTagAddition = (tag) => {
-    const newTags = [...tags, tag];
-    setTags(newTags);
-  };
-
-  const handleTagDrag = (tag, currPos, newPos) => {
-    const newTags = tags.slice();
-    newTags.splice(currPos, 1);
-    newTags.splice(newPos, 0, tag);
-    setTags(newTags);
-  };
+ 
   const onSubmit = async (data) => {
     setLoading(true);
 
@@ -149,7 +132,6 @@ const CreateTask = () => {
                           type="checkbox"
                           {...register("is_public")}
                           onChange={(e) => setValue("is_public", e.target.checked)}
-
                         />
                         <label className="form-check-label">Public</label>
                       </div>
@@ -159,7 +141,6 @@ const CreateTask = () => {
                           type="checkbox"
                           {...register("is_billable")}
                           onChange={(e) => setValue("is_billable", e.target.checked)}
-
                         />
                         <label className="form-check-label">Billable</label>
                       </div>
@@ -181,7 +162,7 @@ const CreateTask = () => {
                         {/* Display the file name if a file is selected */}
                         {attachment && (
                           <div className="mt-2">
-                            <strong className='text-danger'>Selected File:</strong> {attachment.name}
+                            <strong className='text-danger'>Selected File:</strong> {attachment?.name || 'Attachment not found'}
                           </div>
                         )}
                       </div>
@@ -195,9 +176,9 @@ const CreateTask = () => {
                           {...register('subject', {
                             required: "The subject field is required.",
                           })}
-                          className={`form-control ${errors.subject ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.subject ? 'is-invalid' : ''}`}
                         />
-                        {errors.subject && <div className="invalid-feedback">{errors.subject.message}</div>}
+                        {errors?.subject && <div className="invalid-feedback">{errors?.subject?.message}</div>}
                       </div>
                     </div>
 
@@ -215,10 +196,10 @@ const CreateTask = () => {
                               }
                             }
                           })}
-                          className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.start_date ? 'is-invalid' : ''}`}
                           min={today || startDate}
                         />
-                        {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
+                        {errors.start_date && <div className="invalid-feedback">{errors?.start_date?.message}</div>}
                       </div>
                     </div>
 
@@ -231,7 +212,7 @@ const CreateTask = () => {
                           className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
                           min={startDate}
                         />
-                        {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
+                        {errors?.due_date && <div className="invalid-feedback">{errors?.due_date?.message}</div>}
                       </div>
                     </div>
 
@@ -244,7 +225,7 @@ const CreateTask = () => {
                           rules={{ required: "Priority is required" }}
                           render={({ field }) => <Select {...field} options={options} />}
                         />
-                        {errors.priority && <div className="invalid-feedback">{errors.priority.message}</div>}
+                        {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
                       </div>
                     </div>
 
@@ -264,7 +245,7 @@ const CreateTask = () => {
                             />
                           )}
                         />
-                        {errors.assignees && <div className="invalid-feedback">{errors.assignees.message}</div>}
+                        {errors?.assignees && <div className="invalid-feedback">{errors?.assignees?.message}</div>}
                       </div>
                     </div>
 
@@ -283,7 +264,7 @@ const CreateTask = () => {
                             />
                           )}
                         />
-                        {errors.type && <div className="invalid-feedback">{errors.type.message}</div>}
+                        {errors?.type && <div className="invalid-feedback">{errors?.type?.message}</div>}
                       </div>
                     </div>
 
@@ -297,26 +278,12 @@ const CreateTask = () => {
                         />
                       </div>
                     </div>
-
-                    {/* Tags Input Section */}
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-
-                        <ReactTags
-                          tags={tags}
-                          handleDelete={handleTagDelete}
-                          handleAddition={handleTagAddition}
-                          handleDrag={handleTagDrag}
-                          allowNew={true}
-                          classNames={{
-                            tags: 'mt-3',
-                            selected: 'pe',
-                            tagInputField: 'form-control mt-2',
-                          }}
-                        />
+                      <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
+                      <TagsInput tags={tags} setTags={setTags} />
                       </div>
-                    </div>
+                  </div>
                   </div>
                   <hr />
                   <div className="modal-footer">
