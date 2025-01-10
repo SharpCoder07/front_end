@@ -67,7 +67,6 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
     }, [customerId]);
 
     const handleAssign = async(id) => {
-        console.log('id', id)
         setTicketId(id);
         try {
             const response = await UsersService.getAll();
