@@ -62,7 +62,7 @@ const EditCustomer = () => {
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Company Name */}
                       <div className="form-group">
                         <label className="form-label">Company Name</label>
@@ -74,7 +74,7 @@ const EditCustomer = () => {
                         {errors.company && <div className="text-danger">{errors.company.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* VAT Number */}
                       <div className="form-group">
                         <label className="mb-1">GST Number</label>
@@ -85,7 +85,7 @@ const EditCustomer = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Phone no */}
                       <div className="form-group">
                         <label className="mb-1">Phone no</label>
@@ -112,7 +112,7 @@ const EditCustomer = () => {
                           />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Website */}
                       <div className="form-group">
                         <label className="mb-1">Website</label>
@@ -123,7 +123,7 @@ const EditCustomer = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Group */}
                       <div className="form-group">
                         <label className="form-label">Group</label>
@@ -134,7 +134,7 @@ const EditCustomer = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Currency */}
                       <div className="form-group">
                         <label className="form-label">Currency</label>
@@ -153,7 +153,7 @@ const EditCustomer = () => {
                         {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Address */}
                       <div className="form-group">
                         <label className="form-label">Address</label>
@@ -164,7 +164,7 @@ const EditCustomer = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Zipcode */}
                       <div className="form-group">
                         <label className="form-label">Zipcode</label>
@@ -178,7 +178,7 @@ const EditCustomer = () => {
                     </div>
                   </div>
                   <div className="row">
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* City */}
                       <div className="form-group">
                         <label className="form-label">City</label>
@@ -190,7 +190,7 @@ const EditCustomer = () => {
                         {errors.city && <div className="text-danger">{errors.city.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* State */}
                       <div className="form-group">
                         <label className="form-label">State</label>
@@ -201,7 +201,7 @@ const EditCustomer = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Country */}
                       <div className="form-group">
                         <label className="form-label">Country</label>

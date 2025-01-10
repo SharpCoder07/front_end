@@ -10,9 +10,7 @@ const Subscription = (props) => {
     const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [validities, setValidities] = useState({});
     const [planName, setPlanName] = useState("No Active Plan");
-
     const [showConfirmModal, setShowConfirmModal] = useState(false);
-
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
 
     const fetchPlansWithGroupsAndChecklists = async () => {
