@@ -17,7 +17,6 @@ const CreateLead = ({ show, handleClose }) => {
       try {
         const response = await UsersService.getAll();
         const assignees = response.data.data;
-
         const formattedAssigneeList = assignees.map((assignee) => ({
           value: assignee.id,
           label: assignee.name,
@@ -77,10 +76,9 @@ const CreateLead = ({ show, handleClose }) => {
                     <option value="closed">Closed</option>
                     <option value="lost">Lost</option>
                   </Form.Control>
-                  {errors.status && <div className="invalid-feedback">{errors.status.message}</div>}
+                  {errors?.status && <div className="invalid-feedback">{errors?.status?.message}</div>}
                 </Form.Group>
               </div>
-
               <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Source</Form.Label>
@@ -93,9 +91,9 @@ const CreateLead = ({ show, handleClose }) => {
                         message: "Source name must be longer than or equal to 3 characters"
                       }
                     })}
-                    className={`form-control ${errors.source ? 'is-invalid' : ''}`}
+                    className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
                   />
-                  {errors.source && <div className="invalid-feedback">{errors.source.message}</div>}
+                  {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                 </Form.Group>
               </div>
 
@@ -116,7 +114,7 @@ const CreateLead = ({ show, handleClose }) => {
                       />
                     )}
                   />
-                  {errors.assigned_to && <div className="invalid-feedback d-block">{errors.assigned_to.message}</div>}
+                  {errors?.assigned_to && <div className="invalid-feedback d-block">{errors?.assigned_to?.message}</div>}
                 </Form.Group>
               </div>
             </div>
@@ -134,9 +132,9 @@ const CreateLead = ({ show, handleClose }) => {
                         message: "Name must be longer than or equal to 3 characters"
                       }
                     })}
-                    className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                    className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                   />
-                  {errors.name && <div className="invalid-feedback">{errors.name.message}</div>}
+                  {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                 </Form.Group>
               </div>
 
@@ -152,12 +150,11 @@ const CreateLead = ({ show, handleClose }) => {
                         message: "Email must be a valid email address"
                       }
                     })}
-                    className={`form-control ${errors.email ? 'is-invalid' : ''}`}
+                    className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
                   />
-                  {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
+                  {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
                 </Form.Group>
               </div>
-
               <div className="col-md-6">
                 <Form.Group>
                   <Form.Label>Phone</Form.Label>
@@ -180,9 +177,9 @@ const CreateLead = ({ show, handleClose }) => {
                       }
                     })}
                     onInput={handleInputChange}
-                    className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                    className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                   />
-                  {errors.phone && <div className="invalid-feedback">{errors.phone.message}</div>}
+                  {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
                 </Form.Group>
               </div>
 
@@ -234,9 +231,9 @@ const CreateLead = ({ show, handleClose }) => {
                         message: "Zipcode must be longer than or equal to 6 numbers"
                       }
                     })}
-                    className={`form-control ${errors.zipcode ? 'is-invalid' : ''}`}
+                    className={`form-control ${errors?.zipcode ? 'is-invalid' : ''}`}
                   />
-                  {errors.zipcode && <div className="invalid-feedback">{errors.zipcode.message}</div>}
+                  {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                 </Form.Group>
               </div>
 
@@ -252,9 +249,9 @@ const CreateLead = ({ show, handleClose }) => {
                         value: /^[0-9]{6}$/,
                       }
                     })}
-                    className={`form-control ${errors.value ? 'is-invalid' : ''}`}
+                    className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                   />
-                  {errors.value && <div className="invalid-feedback">{errors.value.message}</div>}
+                  {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
                 </Form.Group>
               </div>
 
@@ -278,7 +275,6 @@ const CreateLead = ({ show, handleClose }) => {
                   <Form.Control type="text" {...register('website')} />
                 </Form.Group>
               </div>
-
               <div className="col-md-6">
                 <Form.Group>
                   <Form.Label>Tags</Form.Label>

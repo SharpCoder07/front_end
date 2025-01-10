@@ -1,4 +1,4 @@
-import React, { useEffect, useState ,useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
@@ -14,7 +14,6 @@ const EditLead = () => {
     const { id } = useParams();
     const { register, handleSubmit, formState: { errors }, reset, control } = useForm();
     const [AssigneeList, setAssigneeList] = useState();
-
     const fetchData = useCallback(async () => {
         try {
             const leadResponse = await LeadsService.get(id);
@@ -61,10 +60,8 @@ const EditLead = () => {
             data: {
                 ...data,
                 assigned_to: data.assigned_to.value,
-
             }
         };
-
         try {
             await LeadsService.update(id, requestBody);
             toast.success('Lead updated successfully!');
@@ -99,17 +96,16 @@ const EditLead = () => {
                                             <option value="closed">Closed</option>
                                             <option value="lost">Lost</option>
                                         </select>
-                                        {errors.status && <p className="invalid-feedback">{errors.status.message}</p>}
+                                        {errors?.status && <p className="invalid-feedback">{errors?.status?.message}</p>}
                                     </div>
                                     <div className="col-md-4">
                                         <label className="form-label">Source</label>
                                         <input
                                             type="text"
                                             {...register('source', { required: "The source field is required." })}
-                                            className={`form-control ${errors.source ? 'is-invalid' : ''} `}
-
+                                            className={`form-control ${errors?.source ? 'is-invalid' : ''} `}
                                         />
-                                        {errors.source && <p className="invalid-feedback">{errors.source.message}</p>}
+                                        {errors?.source && <p className="invalid-feedback">{errors?.source?.message}</p>}
                                     </div>
                                     <div className="col-md-4">
                                         <div className="form-group">
@@ -128,7 +124,7 @@ const EditLead = () => {
                                                     />
                                                 )}
                                             />
-                                            {errors.assigned_to && <div className="invalid-feedback d-block">{errors.assigned_to.message}</div>}
+                                            {errors?.assigned_to && <div className="invalid-feedback d-block">{errors?.assigned_to?.message}</div>}
                                         </div>
                                     </div>
                                     <div className="col-md-6">
@@ -141,7 +137,7 @@ const EditLead = () => {
                                                 minLength: { value: 3, message: "The name must be at least 3 characters." },
                                             })}
                                         />
-                                        {errors.name && <p className="text-danger">{errors.name.message}</p>}
+                                        {errors?.name && <p className="text-danger">{errors?.name?.message}</p>}
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Email</label>
@@ -156,7 +152,7 @@ const EditLead = () => {
                                             })}
                                             className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.email && <p className="text-danger">{errors.email.message}</p>}
+                                        {errors?.email && <p className="text-danger">{errors?.email?.message}</p>}
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Phone</label>
@@ -176,14 +172,12 @@ const EditLead = () => {
                                                 pattern: {
                                                     value: /^[0-9]{10}$/,
                                                     message: 'Phone number must be exactly 10 digits.'
-                                                  }
-
+                                                }
                                             })}
-
                                             onInput={handleInputChange}
-                                            className={`form-control ${errors.mobile_no ? 'is-invalid' : ''}`}
+                                            className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.phone && <p className="text-danger">{errors.phone.message}</p>}
+                                        {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Company</label>
@@ -206,43 +200,40 @@ const EditLead = () => {
                                         <input type="text" className="form-control" {...register('country')} />
                                     </div>
                                     <div className="col-12 col-md-6">
-                                    <div className="form-group pb-4">
-                                    <label className="form-label">Zip Code</label>
-                                    <input
-                                        maxLength={6}
-                                        type="text"
-                                        {...register('zipcode', {
-                                        required: "The zipcode field is required.",
-                                        minLength: {
-                                            value: 6,
-                                            message: "Zipcode must be longer than or equal to 6 numbers"
-                                        }
-                                        })}
-                                        className={`form-control ${errors.zipcode ? 'is-invalid' : ''} `}
-                                    />
-                                    {errors.zipcode && <div className="invalid-feedback">{errors.zipcode.message}</div>}
-
+                                        <div className="form-group pb-4">
+                                            <label className="form-label">Zip Code</label>
+                                            <input
+                                                maxLength={6}
+                                                type="text"
+                                                {...register('zipcode', {
+                                                    required: "The zipcode field is required.",
+                                                    minLength: {
+                                                        value: 6,
+                                                        message: "Zipcode must be longer than or equal to 6 numbers"
+                                                    }
+                                                })}
+                                                className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
+                                            />
+                                            {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-12 col-md-6">
-                                <div className="form-group pb-4">
-                                <label className="form-label">Lead Value</label>
-                                <input
-                                    maxLength={6}
-                                    type="text"
-                                    {...register('value', {
-                                    required: "The Lead value field is required.",
-                                    pattern: {
-                                        value: /^[0-9]{6}$/,
-                                        
-                                      }
-                                    })}
-                                    className={`form-control ${errors.value ? 'is-invalid' : ''} `}
-                                />
-                                {errors.value && <div className="invalid-feedback">{errors.value.message}</div>}
-
-                                </div>
-                            </div>
+                                    <div className="col-12 col-md-6">
+                                        <div className="form-group pb-4">
+                                            <label className="form-label">Lead Value</label>
+                                            <input
+                                                maxLength={6}
+                                                type="text"
+                                                {...register('value', {
+                                                    required: "The Lead value field is required.",
+                                                    pattern: {
+                                                        value: /^[0-9]{6}$/,
+                                                    }
+                                                })}
+                                                className={`form-control ${errors?.value ? 'is-invalid' : ''} `}
+                                            />
+                                            {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
+                                        </div>
+                                    </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Designation</label>
                                         <input type="text" className="form-control" {...register('designation')} />

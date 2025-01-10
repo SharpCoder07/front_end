@@ -43,6 +43,7 @@ const Profiling = ({ type }) => {
       console.log(response.data.data.data)
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.data);
+        await fetchAssignees();
       } else {
         console.error('Error in fetching profillings data:', response);
       }
@@ -68,8 +69,6 @@ const Profiling = ({ type }) => {
 
   useEffect(() => {
     fetchData();
-    fetchAssignees();
-
   }, []);
 
   const onSubmit = async (data) => {
@@ -91,7 +90,6 @@ const Profiling = ({ type }) => {
         } else {
           toast.error('Failed to update profile');
         }
-
         toast.success('Profile assigned to user successfully');
         handleCloseAssignModal();
       } else {
@@ -104,28 +102,27 @@ const Profiling = ({ type }) => {
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearchTerm =
-        row.product_name.toLowerCase().includes(term) ||
-        row.name.toLowerCase().includes(term) ||
-        row.email.toLowerCase().includes(term) ||
-        row.phone.toString().includes(term) ||
-        row.mobile_no.toString().includes(term) ||
-        row.company.toLowerCase().includes(term) ||
-        row.department.toLowerCase().includes(term) ||
-        row.designation.toLowerCase().includes(term) ||
-        row.source.toLowerCase().includes(term);
+      const matchesSearch = searchTerm === '' ||
+        row?.product_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.mobile_no?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.designation?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.source?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesDepartment = appliedFilters.department === '' || row.department.toLowerCase() === appliedFilters.department.toLowerCase();
-      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
-      const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
-      const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
-      const matchesMobile = appliedFilters.mobile_no === '' || row.mobile_no.toString().includes(appliedFilters.mobile_no);
-      const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
-      const matchesSource = appliedFilters.source === '' || row.source.toLowerCase().includes(appliedFilters.source.toLowerCase());
-      const matchesProduct = appliedFilters.product_name === '' || row.product_name.toLowerCase().includes(appliedFilters.product_name.toLowerCase());
+      const matchesDepartment = !appliedFilters?.department || row?.department?.toLowerCase().includes(appliedFilters?.department?.toLowerCase());
+      const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
+      const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
+      const matchesEmail = !appliedFilters?.email || row?.email?.toLowerCase().includes(appliedFilters?.email?.toLowerCase());
+      const matchesMobile = !appliedFilters?.mobile_no || row?.mobile_no?.toString().includes(appliedFilters?.mobile_no);
+      const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
+      const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
+      const matchesProduct = !appliedFilters?.product_name || row?.product_name?.toLowerCase().includes(appliedFilters?.product_name?.toLowerCase());
 
-      return matchesSearchTerm && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
+      return matchesSearch && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
     });
   }, [searchTerm, appliedFilters, rows]);
 
@@ -211,7 +208,6 @@ const Profiling = ({ type }) => {
     setSelectedRows([]);
   };
 
-
   const updateProfileInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -219,7 +215,7 @@ const Profiling = ({ type }) => {
   };
 
   const refreshData = () => {
-    fetchData(); 
+    fetchData();
   };
 
   const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
@@ -234,7 +230,6 @@ const Profiling = ({ type }) => {
             <div className="col-12 ">
               <PageHeader title="Profiling" button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
                 className="btn btn-primary me-2" className1="btn btn-secondary" />
-
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -281,7 +276,6 @@ const Profiling = ({ type }) => {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-
                             <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
@@ -295,7 +289,7 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="name"
-                                          value={filters.name}
+                                          value={filters?.name || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter name"
                                         />
@@ -305,14 +299,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="email"
-                                          value={filters.email}
+                                          value={filters?.email || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter email"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -320,7 +313,7 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="mobile_no"
-                                          value={filters.mobile_no}
+                                          value={filters?.mobile_no || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter mobile"
                                         />
@@ -330,14 +323,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="source"
-                                          value={filters.source}
+                                          value={filters?.source || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter source"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -345,7 +337,7 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="department"
-                                          value={filters.department}
+                                          value={filters?.department || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter department"
                                         />
@@ -355,14 +347,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="company"
-                                          value={filters.company}
+                                          value={filters?.company || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter company"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -370,9 +361,9 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="product_name"
-                                          value={filters.product_name}
+                                          value={filters?.product_name || ''}
                                           onChange={handleFilterChange}
-                                          placeholder="Enter Prodcuct name"
+                                          placeholder="Enter Product name"
                                         />
                                       </div>
                                       <div className="col-6">
@@ -380,15 +371,13 @@ const Profiling = ({ type }) => {
                                           type="text"
                                           className="form-control"
                                           name="phone"
-                                          value={filters.phone}
+                                          value={filters?.phone || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Phone no"
                                         />
                                       </div>
                                     </div>
                                   </div>
-
-
                                 </div>
                               </div>
                               <div className="card-footer">
@@ -399,7 +388,6 @@ const Profiling = ({ type }) => {
                         </div>
                       </div>
                     </div>
-
                     <div className="table-responsive">
                       {loading ? (
                         <div className="text-center">Loading...</div>
@@ -435,7 +423,6 @@ const Profiling = ({ type }) => {
                               <th scope="col">State</th>
                               <th scope="col">Country</th>
                               <th scope="col">Assigned To</th>
-
                             </tr>
                           </thead>
                           <tbody className="list fs-base">
@@ -526,7 +513,7 @@ const Profiling = ({ type }) => {
                                   <span className="tables-source">{row?.country || 'Country not found'}</span>
                                 </td>
                                 <td>
-                                  <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span> 
+                                  <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span>
                                 </td>
                               </tr>
                             ))}
@@ -559,12 +546,12 @@ const Profiling = ({ type }) => {
                       onSubmit={onSubmit}
                       errors={errors}
                     />
-                     
+
                     {/* Import Modal */}
                     <Import
                       show={showImportModal}
                       handleClose={handleCloseImportModal}
-                      refreshData = {refreshData}
+                      refreshData={refreshData}
                       modalTitle="Import Profiling"
                       pageHeaderTitle="Profiling Data"
                       service={ProfilingService}
