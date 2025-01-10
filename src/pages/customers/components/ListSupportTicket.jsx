@@ -5,6 +5,8 @@ import { BsPencil, BsBookmarksFill } from 'react-icons/bs';
 import SupportService from '../../../services/SupportService';
 import { useForm } from 'react-hook-form';
 import EditTicketModal from './modals/EditTicketModal';
+import Assign from '../../../modals/Assign';
+import UsersService from '../../../services/UsersService';
 
 const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
@@ -13,6 +15,8 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
     const [columnType, setColumnType] = useState(null);
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [ticketId, setTicketId] = useState('');
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const [usersList, setUsersList] = useState([]);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -62,37 +66,74 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
         fetchSupportTickets();
     }, [customerId]);
 
-    const handleAssign = (id) => {
+    const handleAssign = async(id) => {
         console.log('id', id)
+        setTicketId(id);
+        try {
+            const response = await UsersService.getAll();
+            if (response.status === 200) {
+                const data = response?.data?.data;
+                const formattedUsers = data.map(user => ({
+                    value: user.id,
+                    label: user.name,
+                }));
+                setUsersList(formattedUsers);
+                setShowAssignModal(true);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
 
     }
     const handleClose = (id) => {
-        console.log('id', id)
         setShowStatusPriorityModal(false);
+        setShowAssignModal(false);
 
     }
     const onSubmit = async (data) => {
-       try {
-        const response = await SupportService.changeStatusOrPriority(ticketId, { data }, columnType);
-        if (response.status === 200) {
-            toast.success(response?.data?.message);
-            setShowStatusPriorityModal(false);
-            reset();
+        try {
+            const response = await SupportService.changeStatusOrPriority(ticketId, { data }, columnType);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
+                reset();
+                setShowStatusPriorityModal(false);
 
-        } else {
-            toast.error(response?.data?.message);
-        }
-       } catch (error) {
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
             toast.error(error?.message || "An error occurred");
-       }
+        }
+    }
+    const onSubmitAssign = async (data) => {
+        const assigned_to = data.assignee[0]?.value;
+        data.assigned_to = assigned_to;
+        delete data.assignee;
+        try {
+            const response = await SupportService.assign(ticketId, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                const { assigned_to: assignedToId, assignedTo } = response?.data?.data;
+                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, assigned_to: assignedToId, assignedTo } : row));
+                setShowAssignModal(false);
+                reset();
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
     }
     return (
         <div>
             <table className="table table-sm table-hover table-nowrap card-table">
                 <thead>
                     <tr>
+                        <th>Sr No</th>
                         <th>Product Name</th>
                         <th>Description</th>
+                        <th>Assign To</th>
                         <th>Status</th>
                         <th>Priority</th>
                         <th>Action</th>
@@ -108,10 +149,12 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
                             </td>
                         </tr>
                     ) : rows.length > 0 ? (
-                        rows.map((row) => (
+                        rows.map((row, index) => (
                             <tr key={row.id}>
+                                <td>{index + 1}</td>
                                 <td>{row?.product?.name}</td>
-                                <td>{row.description}</td>
+                                <td>{row?.description}</td>
+                                <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                 <td>
                                     <span
                                         className={`editable-field badge ${statusClasses[row.status]}`}
@@ -137,7 +180,7 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
                         ))
                     ) : (
                         <tr>
-                            <td colSpan="5" className="text-center">No support tickets available</td>
+                            <td colSpan="7" className="text-center">No support tickets available</td>
                         </tr>
                     )}
                 </tbody>
@@ -154,6 +197,18 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                />
+            )}
+
+            {showAssignModal && (
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleClose}
+                    onSubmit={onSubmitAssign}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    AssigneeList={usersList}
                 />
             )}
         </div>

@@ -65,7 +65,7 @@ const SupportService = {
       return await api.post(`${BASE_URL}/supports/change-assignee/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in assigning support.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
