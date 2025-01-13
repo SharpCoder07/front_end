@@ -40,6 +40,7 @@ const Lead = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -550,6 +551,8 @@ const Lead = () => {
                         { value: 'closed', label: 'Closed' },
                         { value: 'lost', label: 'Lost' }
                       ]}
+                      sampleFileUrl = "/assets/sample files/sample_leads_import_file.xlsx"
+                      sampleFileName = "sample_leads_import_file.xlsx"
                     />
 
                     {/* CreateLead Modal */}

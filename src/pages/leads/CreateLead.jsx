@@ -43,6 +43,7 @@ const CreateLead = ({ show, handleClose }) => {
       await LeadsService.create(requestBody);
       toast.success('Lead created successfully!');
       reset();
+      handleClose();
       setTimeout(() => {
         navigate('/leads');
       }, 1000);
@@ -242,11 +243,10 @@ const CreateLead = ({ show, handleClose }) => {
                   <Form.Label>Lead Value</Form.Label>
                   <Form.Control
                     type="text"
-                    maxLength={6}
                     {...register('value', {
                       required: "The Lead value field is required.",
                       pattern: {
-                        value: /^[0-9]{6}$/,
+                        value: /^[0-9]$/,
                       }
                     })}
                     className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
