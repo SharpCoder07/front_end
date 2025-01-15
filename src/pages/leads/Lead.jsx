@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import ButtonComponent from './ButtonComponent';
 import CreateLead from './CreateLead';
 import LeadsService from '../../services/LeadsService';
 import PageHeader from '../../components/PageHeader';
@@ -229,14 +228,6 @@ const Lead = () => {
         <div className="container-fluid">
           <PageHeader title="Leads" button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
             className="btn btn-primary me-2" className1="btn btn-secondary" />
-          <div>
-            <div className="card mt-5">
-              <div className="card-header">
-                <ButtonComponent onOpenModal={handleShowCreateModal} name={'New Lead'} />
-                <ButtonComponent onOpenModal={handleShowImportModal} name={'Import Leads'} />
-              </div>
-            </div>
-          </div>
           <div className="row justify-content-center">
             <div className="col-12 ">
               <div className="tab-content">
