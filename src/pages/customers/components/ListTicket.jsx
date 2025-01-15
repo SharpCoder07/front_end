@@ -315,7 +315,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                                     ))
                                                 ) : (
                                                     <tr>
-                                                        <td colSpan="6" className="text-center">No tickets available</td>
+                                                        <td colSpan="7" className="text-center">No tickets available</td>
                                                     </tr>
                                                 )}
                                             </tbody>

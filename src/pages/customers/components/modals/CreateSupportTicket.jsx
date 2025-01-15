@@ -13,9 +13,13 @@ const CreateSupportTicketModal = ({
   errors,
   priorityOptions = [],
   statusOptions = [],
+  productOptions = [],
 }) => {
   const [uploadedUrls, setUploadedUrls] = useState([]);
-
+  const options = productOptions.map(product => ({
+    value: product.id,
+    label: product.name,
+  }));
   const handleFileUpload = (urls) => {
     setUploadedUrls(urls);
   };
@@ -27,6 +31,25 @@ const CreateSupportTicketModal = ({
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit((data) => onSupportTicketSubmit({ ...data, document: uploadedUrls }))}>
+          <div className="mb-3">
+            <label className="form-label fw-bold">Product</label>
+            <Controller
+              name="product_id"
+              control={control}
+              rules={{ required: 'Product is required.' }}
+              render={({ field }) => (
+                <select {...field} className="form-select">
+                  <option value="">Select a Product</option>
+                  {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            />
+            {errors.product_id && <small className="text-danger">{errors.product_id.message}</small>}
+          </div>
           <div className="row">
             <div className="col-md-6">
               <label className="fw-bold">Priority</label>

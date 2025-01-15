@@ -1,22 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { toast, ToastContainer } from "react-toastify";
 import { BsPencil, BsBookmarksFill } from 'react-icons/bs';
-import SupportService from '../../../services/SupportService';
-import { useForm } from 'react-hook-form';
-import EditTicketModal from './modals/EditTicketModal';
-import Assign from '../../../modals/Assign';
 import UsersService from '../../../services/UsersService';
+import { toast, ToastContainer } from "react-toastify";
+import Assign from '../../../modals/Assign';
+import EditTicketModal from './modals/EditTicketModal';
+import { useForm } from 'react-hook-form';
 
-const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
+const ListSupportTicket = ({
+    rows = [],
+    loading = false,
+    showStatusPriorityModal,
+    setShowStatusPriorityModal,
+    showAssignModal,
+    setShowAssignModal,
+    priorityOptions,
+    statusOptions,
+    changeStatusOrPriority,
+    submitAssign,
+}) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
-    const [rows, setRows] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [columnType, setColumnType] = useState(null);
-    const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
-    const [ticketId, setTicketId] = useState('');
-    const [showAssignModal, setShowAssignModal] = useState(false);
-    const [usersList, setUsersList] = useState([]);
+    const [columnType, setColumnType] = React.useState(null);
+    const [ticketId, setTicketId] = React.useState('');
+    const [usersList, setUsersList] = React.useState([]);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -24,6 +30,7 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
         reopened: 'bg-primary',
         closed: 'bg-success',
     };
+
     const priorityClasses = {
         high: 'bg-danger',
         medium: 'bg-warning',
@@ -32,47 +39,18 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
     };
 
     const handleColumnChange = (record, type) => {
-        setTicketId(record.id)
+        setTicketId(record.id);
         setColumnType(type);
         setShowStatusPriorityModal(true);
         reset({ [type]: record[type] });
     };
 
-    const handleEdit = (rowId) => {
-        console.log(`Edit row with ID: ${rowId}`);
-        // Add logic for editing support tickets
-    };
-
-    useEffect(() => {
-        const fetchSupportTickets = async () => {
-            if (!customerId) {
-                console.error('Customer ID is missing');
-                return;
-            }
-
-            setLoading(true);
-            try {
-                const response = await SupportService.getByCustomer(customerId);
-                if (response.status === 200) {
-                    setRows(response?.data?.data || []);
-                }
-            } catch (error) {
-                toast.error(error?.message || "An error occurred while fetching support tickets");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchSupportTickets();
-    }, [customerId]);
-
-    const handleAssign = async(id) => {
-        console.log('id', id)
+    const handleAssign = async (id) => {
         setTicketId(id);
         try {
             const response = await UsersService.getAll();
             if (response.status === 200) {
-                const data = response?.data?.data;
+                const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({
                     value: user.id,
                     label: user.name,
@@ -83,48 +61,22 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         }
+    };
 
-    }
-    const handleClose = (id) => {
+    const handleClose = () => {
         setShowStatusPriorityModal(false);
         setShowAssignModal(false);
+    };
 
-    }
-    const onSubmit = async (data) => {
-        try {
-            const response = await SupportService.changeStatusOrPriority(ticketId, { data }, columnType);
-            if (response.status === 200) {
-                toast.success(response?.data?.message);
-                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
-                reset();
-                setShowStatusPriorityModal(false);
+    const onSubmit = (data) => {
+        changeStatusOrPriority(ticketId, data, columnType);
+    };
 
-            } else {
-                toast.error(response?.data?.message);
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred");
-        }
-    }
-    const onSubmitAssign = async (data) => {
-        const assigned_to = data.assignee[0]?.value;
-        data.assigned_to = assigned_to;
-        delete data.assignee;
-        try {
-            const response = await SupportService.assign(ticketId, { data });
-            if (response.status === 200) {
-                toast.success(response?.data?.message);
-                const { assigned_to: assignedToId, assignedTo } = response?.data?.data;
-                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, assigned_to: assignedToId, assignedTo } : row));
-                setShowAssignModal(false);
-                reset();
-            } else {
-                toast.error(response?.data?.message);
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred");
-        }
-    }
+    const onAssignSubmit = (data) => {
+        const assignedTo = data.assignee[0]?.value;
+        submitAssign(ticketId, { ...data, assigned_to: assignedTo });
+    };
+
     return (
         <div>
             <table className="table table-sm table-hover table-nowrap card-table">
@@ -142,7 +94,7 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
                 <tbody>
                     {loading ? (
                         <tr>
-                            <td colSpan="5" className="text-center">
+                            <td colSpan="7" className="text-center">
                                 <div className="spinner-border text-primary" role="status">
                                     <span className="sr-only">Loading...</span>
                                 </div>
@@ -172,9 +124,9 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title="Edit" /></Link>
+                                    <Link to="#" onClick={() => {}}><BsPencil title="Edit" /></Link>
                                     {' | '}
-                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title='Assign' /></Link>
+                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title="Assign" /></Link>
                                 </td>
                             </tr>
                         ))
@@ -199,12 +151,11 @@ const ListSupportTicket = ({ customerId, priorityOptions, statusOptions }) => {
                     type={columnType}
                 />
             )}
-
             {showAssignModal && (
                 <Assign
                     show={showAssignModal}
                     handleClose={handleClose}
-                    onSubmit={onSubmitAssign}
+                    onSubmit={onAssignSubmit}
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
