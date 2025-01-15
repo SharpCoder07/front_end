@@ -20,7 +20,8 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   const [editingProduct, setEditingProduct] = useState(null);
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [view, setView] = useState('products');
-  // const [supportTicketData, setSupportTicketData] = useState({});
+  const [supportTicketData, setSupportTicketData] = useState({});
+  const [listType, setListType] = useState('list');
 
   const priorityOptions = [
     { value: 'low', label: 'Low' },
@@ -116,10 +117,12 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
     try {
       data.customer_id = customerId;
       const response = await SupportService.create({ data });
+      console.log('response', response?.data?.data);
       if (response.status === 201) {
         toast.success(response?.data?.message);
         setShowSupportModal(false);
-        // setSupportTicketData(response?.data?.data);
+        reset();
+        setSupportTicketData(response?.data?.data);
       }
     } catch (error) {
       console.error(error);
@@ -128,7 +131,11 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   };
 
   const toggleView = (newView) => {
-    setView(newView); // Update the view state
+    setView(newView);
+  };
+
+  const openSupportTicketForm = () => {
+    setListType('form');
   };
 
   return (
@@ -147,7 +154,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                   if (view === 'products') {
                     openProductCreateModal();
                   } else if (view === 'supports') {
-                    setShowSupportModal(true);
+                    openSupportTicketForm();
                   } else {
                     toggleView('products');
                   }
@@ -222,6 +229,9 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                     priorityOptions={priorityOptions}
                     statusOptions={statusOptions}
                     productOptions={productList}
+                    supportTicketData={supportTicketData}
+                    listType={listType}
+                    setListType={setListType}
                     reset={reset}
                   />
                 )
