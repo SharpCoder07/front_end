@@ -10,13 +10,13 @@ const SupportTicketForm = (props) => {
     value: product.id,
     label: product.name,
   }));
-  console.log('props', props);
   const handleFileUpload = (urls) => {
     setUploadedUrls(urls);
   };
 
   const handleClose = () => {
     reset();
+    props.setListType('list');
     setUploadedUrls([]);
   };
 

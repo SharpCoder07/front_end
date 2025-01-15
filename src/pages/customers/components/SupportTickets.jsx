@@ -5,23 +5,22 @@ import SupportService from '../../../services/SupportService';
 import ListSupportTicket from './ListSupportTicket';
 import SupportTicketForm from './SupportTicketForm';
 
-const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOptions, reset }) => {
-    const [rows, setRows] = useState([]);
+const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOptions, reset, supportTicketData, listType, setListType }) => {
+    const [rows, setRows] = useState(supportTicketData || []);
     const [loading, setLoading] = useState(false);
     const [view, setView] = useState('list');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
-
     const onTicketSubmit = async(data) => {
         try {
             data.customer_id = customerId;
             const response = await SupportService.create({data});
-            console.log(response);
-            console.log('response?.data?.data?.data', response?.data?.data);
             if (response.status === 201) {
                 toast.success(response?.data?.data?.message);
                 setView('list');
+                setListType('list');
                 setRows(prevRows => [...prevRows, response?.data?.data]);
+                reset();
             }
         } catch (error) {
             toast.error(error?.message || "An error occurred");
@@ -111,13 +110,14 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
         );
     }
 
-    return view === 'form' ? (
+    return (view === 'form' || listType === 'form') ? (
         <SupportTicketForm
             customerId={customerId}
             priorityOptions={priorityOptions}
             statusOptions={statusOptions}
             onTicketSubmit={onTicketSubmit}
             productOptions={productOptions}
+            setListType={setListType}
         />
     ) : (
         <ListSupportTicket
