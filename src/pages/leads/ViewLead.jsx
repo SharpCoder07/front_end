@@ -14,6 +14,7 @@ import CallLog from '../../modals/CallLog';
 import Assign from '../../modals/Assign';
 import { Button } from 'react-bootstrap';
 import ChangeStatusModal from '../../modals/ChangeStatus';
+import RecentActivity from '../../components/RecentActivity';
 
 function ViewLead() {
     const { id } = useParams();
@@ -348,34 +349,7 @@ function ViewLead() {
                                     </div>
                                 </div>
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <div className="card">
-                                        <div className="card-header">
-                                            <h4 className="card-header-title">Recent Activity</h4>
-                                            <a className="small" href="#!">View all</a>
-                                        </div>
-                                        <div className="card-body">
-                                            <div className="list-group list-group-flush list-group-activity my-n3">
-                                                {/* Example static content */}
-                                                <div className="list-group-item">
-                                                    <div className="row">
-                                                        <div className="col-auto">
-                                                            <div className="avatar avatar-sm">
-                                                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
-                                                                    <i className="fe fe-mail"></i>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="col ms-n2">
-                                                            <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
-                                                            <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24 hour period</p>
-                                                            <small className="text-body-secondary">2m ago</small>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                {/* Add more list-group items as needed */}
-                                            </div>
-                                        </div>
-                                    </div>
+                                <RecentActivity/>
                                 </div>
                             </div>
                             <LogsTable taskType={"leads"} />
