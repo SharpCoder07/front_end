@@ -246,7 +246,7 @@ const CreateLead = ({ show, handleClose }) => {
                     {...register('value', {
                       required: "The Lead value field is required.",
                       pattern: {
-                        value: /^[0-9]$/,
+                        value: /^[0-9]+$/,
                       }
                     })}
                     className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
