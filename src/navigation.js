@@ -73,7 +73,7 @@ export const navigation =[
       ]
     },
     {
-      "label": "Support",
+      "label": "Support Plans",
       "link": "/support",
       "icon": "MdSupportAgent",
       "subItems": [
@@ -99,6 +99,11 @@ export const navigation =[
       "label": "Tasks",
       "link": "/tasks",
       "icon": "MdTaskAlt"
+    },
+    {
+      "label": "Tickets",
+      "link": "/tickets",
+      "icon": "BsClipboard2"
     },
 
     {
