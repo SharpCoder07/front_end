@@ -9,6 +9,8 @@ import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import { toast } from 'react-toastify';
+import TicketService from '../../services/TicketService';
+import SupportService from '../../services/SupportService';
 
 const Tickets = () => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
@@ -18,6 +20,7 @@ const Tickets = () => {
     const [usersList, setUsersList] = useState([]);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
+    const [type, setType] = useState(null);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -48,10 +51,11 @@ const Tickets = () => {
         setShowStatusPriorityModal(false);
         setShowAssignModal(false);
     };
-    const handleAssign = (id, type) => {
+    const handleAssign = async (id, type) => {
         setTicketId(id);
+        setType(type);
         try {
-            const response = UsersService.getAll();
+            const response = await UsersService.getAll();
             if (response.status === 200) {
                 const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({
@@ -67,10 +71,33 @@ const Tickets = () => {
         }
     };
 
-    const onAssignSubmit = (data) => {
-        console.log('onAssignSubmit', data);
+    const onAssignSubmit = async(data) => {
+        try {
+            const assignedTo = data.assignee[0]?.value;
+            data.assigned_to = assignedTo;
+            delete data?.assignee;
+            if (type === 'support') {
+                const response = await SupportService.assign(ticketId, { data });
+                if (response.status === 200) {
+                    toast.success(response?.data?.message);
+                    setShowAssignModal(false);
+                    reset();
+                }
+            }
+            if (type === 'subscription') {
+                const response = await TicketService.assign(ticketId, { data });
+                if (response.status === 200) {
+                    toast.success(response?.data?.message);
+                    setShowAssignModal(false);
+                    reset();
+                }
+            }
+            console.log('onAssignSubmit', data);
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
     };
-    const handleStatusPriority = (id, type) =>  {
+    const handleStatusPriority = (id, type) => {
         setTicketId(id);
         setColumnType(type);
         setShowStatusPriorityModal(true);
