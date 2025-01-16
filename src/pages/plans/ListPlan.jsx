@@ -52,13 +52,11 @@ const ListPlan = () => {
     const handleEditClick = (row) => {
         setSelectedPlan(row);
         setShowViewModal(true);
-        console.log(row);
     }
     const handleDeleteClick = (row) => {
         setModuleType('plans');
         setPlanId(row.id);
         setShowConfirmModal(true);
-        console.log(row);
     }
     const handleDelete = async (id) => {
         if (!id) return;

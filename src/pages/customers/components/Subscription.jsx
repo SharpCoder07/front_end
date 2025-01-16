@@ -37,14 +37,12 @@ const Subscription = (props) => {
 
     useEffect(() => {
         if (props.subscriptions?.length > 0) {
-            const activePlanIds = props.subscriptions
-                .filter((sub) => sub.status === "active")
-                .map((sub) => sub.plan?.id);
+            const activeSubscription = props.subscriptions.find(sub => sub.status === "active");
+            const activePlanId = activeSubscription?.plan?.id;
+            setSelectedPlanId(activePlanId);
+            setPlanName( activeSubscription?.plan?.name + " Valid Till " + activeSubscription?.end_date);
+            console.log('activeSubscription', activeSubscription?.plan?.name + " Valid Till " + activeSubscription?.end_date);
 
-            if (activePlanIds.length > 0) {
-                setSelectedPlanId(activePlanIds[activePlanIds.length - 1]);
-                setPlanName(props.subscriptions[props.subscriptions.length - 1].plan.name + " Valid Till " + props.subscriptions[props.subscriptions.length - 1].end_date);
-            }
         }
         fetchPlansWithGroupsAndChecklists();
     }, [props.subscriptions]);
