@@ -48,6 +48,9 @@ import ListPlan from './pages/plans/ListPlan';
 import CreatePlan from './pages/plans/CreatePlan';
 import EditPlan from './pages/plans/EditPlan';
 import VerifiedProfiling from './pages/profiling/VerifiedProfiling';
+import Tickets from './pages/tickets/Tickets';
+import CreateTicket from './pages/tickets/CreateTicket';
+import EditTicket from './pages/tickets/EditTicket';
 
 
 function App() {
@@ -119,6 +122,11 @@ function App() {
           <Route path='plans' element={<ListPlan />} />
           <Route path='plans/create' element={<CreatePlan />} />
           <Route path='plans/:id/edit' element={<EditPlan />} />
+
+          {/* Tickets Routes */}
+          <Route path='tickets' element={<Tickets />} />
+          <Route path='tickets/create' element={<CreateTicket />} />
+          <Route path='tickets/:id/edit' element={<EditTicket />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />
