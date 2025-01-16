@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
@@ -36,7 +36,7 @@ const Profiling = ({ type }) => {
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const response = await ProfilingService.getAllProfiling(type);
@@ -52,7 +52,7 @@ const Profiling = ({ type }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [type]);
 
   const fetchAssignees = async () => {
     try {
@@ -69,7 +69,7 @@ const Profiling = ({ type }) => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
@@ -561,6 +561,8 @@ const Profiling = ({ type }) => {
                         { value: 'unverified', label: 'Unverified' },
                         { value: 'pending', label: 'Pending' }
                       ]}
+                      sampleFileUrl="/assets/sample files/sample_profiling_import_file.xlsx"
+                      sampleFileName="sample_profiling_import_file.xlsx"
                     />
 
                     <div className="card-footer">

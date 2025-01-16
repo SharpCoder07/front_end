@@ -3,7 +3,7 @@ import { Modal, Button, Form, Table } from 'react-bootstrap';
 import PageHeader from '../components/PageHeader';
 import { ToastContainer, toast } from 'react-toastify';
 
-const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions , service}) => {
+const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions , service , sampleFileUrl,sampleFileName}) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [status, setStatus] = useState('');
   const [source, setSource] = useState('');
@@ -69,9 +69,9 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
                 <PageHeader
                   title={pageHeaderTitle}
                   button_label="Download Sample"
-                  href="/assets/sample files/sample_profiling_import_file.xlsx"
+                  href= {sampleFileUrl}
                   className="btn btn-success"
-                  download="sample_profiling_import_file.xlsx"
+                  download={sampleFileName}
                 />
               </div>
 
