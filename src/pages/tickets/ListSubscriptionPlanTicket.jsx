@@ -31,7 +31,7 @@ const ListSubscriptionPlanTicket = (props) => {
     }
 
     const handleAssign = (id) => {
-        console.log('handleAssign', id);
+        props.handleAssign(id, 'subscription');
     };
 
     return (

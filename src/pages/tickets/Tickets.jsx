@@ -1,16 +1,23 @@
-import React, { useState, useEffect } from 'react'
-import { Link, NavLink } from 'react-router-dom';
-import TicketService from '../../services/TicketService';
-import { toast, ToastContainer } from "react-toastify";
+import React, { useState } from 'react'
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
 import ListSupportTicket from './ListSupportTicket';
 import ListSubscriptionPlanTicket from './ListSubscriptionPlanTicket';
+import Assign from '../../modals/Assign';
+import { useForm } from 'react-hook-form';
+import UsersService from '../../services/UsersService';
+import EditTicketModal from '../customers/components/modals/EditTicketModal';
+import { toast } from 'react-toastify';
 
 const Tickets = () => {
-    const [loading, setLoading] = useState(false);
+    const { formState: { errors }, control, handleSubmit, reset } = useForm();
     const [activeTab, setActiveTab] = useState('support');
+    const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const [usersList, setUsersList] = useState([]);
+    const [ticketId, setTicketId] = useState(null);
+    const [columnType, setColumnType] = useState(null);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -24,6 +31,58 @@ const Tickets = () => {
         medium: 'bg-warning',
         low: 'bg-primary',
         urgent: 'bg-danger',
+    };
+
+    const priorityOptions = [
+        { value: 'low', label: 'Low' },
+        { value: 'medium', label: 'Medium' },
+        { value: 'high', label: 'High' },
+    ];
+    const statusOptions = [
+        { value: 'open', label: 'Open' },
+        { value: 'closed', label: 'Closed' },
+        { value: 'disputed', label: 'Disputed' },
+        { value: 'reopened', label: 'Reopened' },
+    ];
+    const handleClose = () => {
+        setShowStatusPriorityModal(false);
+        setShowAssignModal(false);
+    };
+    const handleAssign = (id, type) => {
+        setTicketId(id);
+        try {
+            const response = UsersService.getAll();
+            if (response.status === 200) {
+                const data = response?.data?.data || [];
+                const formattedUsers = data.map(user => ({
+                    value: user.id,
+                    label: user.name,
+                }));
+                console.log(formattedUsers)
+                setUsersList(formattedUsers);
+                setShowAssignModal(true);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
+    const onAssignSubmit = (data) => {
+        console.log('onAssignSubmit', data);
+    };
+    const handleStatusPriority = (id, type) =>  {
+        setTicketId(id);
+        setColumnType(type);
+        setShowStatusPriorityModal(true);
+    }
+    const onStatusPrioritySubmit = (data) => {
+        console.log('onStatusPrioritySubmit', data);
+    };
+    const handleColumnChange = (record, type) => {
+        setTicketId(record.id);
+        setColumnType(type);
+        setShowStatusPriorityModal(true);
+        reset({ [type]: record[type] });
     };
     return (
         <>
@@ -43,20 +102,20 @@ const Tickets = () => {
                                             <div className="col">
                                                 <ul className="nav nav-tabs nav-tabs-sm">
                                                     <li className="nav-item">
-                                                    <button
-                                                        className={`nav-link ${activeTab === 'support' ? 'active' : ''}`}
-                                                        onClick={() => setActiveTab('support')}
-                                                    >
-                                                        Support Tickets
-                                                    </button>
+                                                        <button
+                                                            className={`nav-link ${activeTab === 'support' ? 'active' : ''}`}
+                                                            onClick={() => setActiveTab('support')}
+                                                        >
+                                                            Support Tickets
+                                                        </button>
                                                     </li>
                                                     <li className="nav-item">
-                                                    <button
-                                                        className={`nav-link ${activeTab === 'subscription' ? 'active' : ''}`}
-                                                        onClick={() => setActiveTab('subscription')}
-                                                    >
-                                                        Subscription Tickets
-                                                    </button>
+                                                        <button
+                                                            className={`nav-link ${activeTab === 'subscription' ? 'active' : ''}`}
+                                                            onClick={() => setActiveTab('subscription')}
+                                                        >
+                                                            Subscription Tickets
+                                                        </button>
                                                     </li>
                                                 </ul>
                                             </div>
@@ -85,21 +144,24 @@ const Tickets = () => {
                                         </div>
                                     </div>
                                     <div className="table-responsive">
-                                        {loading && (
-                                            <div className="text-center">Loading...</div>
-                                        )}
-                                        {activeTab === 'support' && 
-                                        <ListSupportTicket
-                                        statusClasses={statusClasses}
-                                        priorityClasses={priorityClasses}
-                                         />
+                                        {activeTab === 'support' &&
+                                            <ListSupportTicket
+                                                statusClasses={statusClasses}
+                                                priorityClasses={priorityClasses}
+                                                handleAssign={handleAssign}
+                                                handleColumnChange={handleColumnChange}
+                                                handleStatusPriority={handleStatusPriority}
+                                            />
                                         }
-                                        {activeTab === 'subscription' && 
-                                        <ListSubscriptionPlanTicket
-                                        statusClasses={statusClasses}
-                                        priorityClasses={priorityClasses} 
-                                        />}
-                                        
+                                        {activeTab === 'subscription' &&
+                                            <ListSubscriptionPlanTicket
+                                                statusClasses={statusClasses}
+                                                priorityClasses={priorityClasses}
+                                                handleAssign={handleAssign}
+                                                handleColumnChange={handleColumnChange}
+                                                handleStatusPriority={handleStatusPriority}
+                                            />}
+
                                     </div>
                                 </div>
                             </div>
@@ -107,7 +169,30 @@ const Tickets = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
+            {showAssignModal && (
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleClose}
+                    onSubmit={onAssignSubmit}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    AssigneeList={usersList}
+                />
+            )}
+            {showStatusPriorityModal && (
+                <EditTicketModal
+                    show={showStatusPriorityModal}
+                    handleSubmit={handleSubmit}
+                    handleClose={handleClose}
+                    onSubmit={onStatusPrioritySubmit}
+                    id={ticketId}
+                    control={control}
+                    errors={errors}
+                    options={columnType === 'priority' ? priorityOptions : statusOptions}
+                    type={columnType}
+                />
+            )}
         </>
     )
 }

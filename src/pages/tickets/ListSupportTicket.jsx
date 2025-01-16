@@ -25,11 +25,11 @@ const ListSupportTicket = (props) => {
         fetchSupportTicketList();
     }, []);
 
-    const handleColumnChange = () => {
-        console.log('handleColumnChange');
+    const handleColumnChange = (row, type) => {
+        props.handleColumnChange(row.id, type);
     }
     const handleAssign = (id) => {
-        console.log('handleAssign', id);
+        props.handleAssign(id, 'support');
     };
 
     return (
