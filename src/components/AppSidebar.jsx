@@ -17,6 +17,9 @@ import { IoPaperPlaneOutline } from "react-icons/io5";
 import { MdOutlinePendingActions } from "react-icons/md";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import { GoUnverified } from "react-icons/go";
+import { BsClipboard2 } from "react-icons/bs";
+
+
 
 const iconMap = {
   MdDashboard: MdDashboard,
@@ -42,7 +45,8 @@ const iconMap = {
   MdSupportAgent: MdSupportAgent,
   MdGroupWork: MdGroupWork,
   VscChecklist: VscChecklist,
-  IoPaperPlaneOutline: IoPaperPlaneOutline
+  IoPaperPlaneOutline: IoPaperPlaneOutline,
+  BsClipboard2: BsClipboard2
 };
 
 export default function AppSidebar() {
