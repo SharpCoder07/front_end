@@ -44,6 +44,8 @@ function ViewLead() {
         { value: 'Lost', label: 'Lost' }
     ];
     const today = new Date().toISOString().split('T')[0];
+    const [allCallLogs, setAllCallLogs] = useState([]);
+    const type = "leads";
 
     useEffect(() => {
         const fetchLead = async () => {
@@ -77,6 +79,23 @@ function ViewLead() {
             }
         };
 
+        const fetchCallLogs = async () => {
+            try {
+              setLoading(true);
+              const response = await CallLogService.getLogByType(type, id);
+              if (response.status === 200 && response.data.success) {
+                setAllCallLogs(response.data.data || []);
+              } else {
+                console.error('Error fetching data:', response);
+              }
+            } catch (error) {
+              console.error('Error:', error);
+            } finally {
+              setLoading(false);
+            }
+      };
+      
+        fetchCallLogs(); 
         fetchLead();
         fetchAssignees();
 
@@ -102,6 +121,7 @@ function ViewLead() {
 
             const response = await CallLogService.createLog(requestBody);
             if (response.status === 201) {
+                setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
                 toast.success('Call log saved successfully!');
             } else {
@@ -349,10 +369,10 @@ function ViewLead() {
                                     </div>
                                 </div>
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                <RecentActivity/>
+                                <RecentActivity type ={"leads"}/>
                                 </div>
                             </div>
-                            <LogsTable taskType={"leads"} />
+                            <LogsTable  allCallLogs = {allCallLogs}/>
                         </div>
                     </div>
                 </div>

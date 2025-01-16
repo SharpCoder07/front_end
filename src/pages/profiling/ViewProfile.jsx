@@ -43,7 +43,8 @@ function ViewProfile() {
         { value: 'unverified', label: 'Unverified' }
     ];
     const today = new Date().toISOString().split('T')[0];
-
+    const [allCallLogs, setAllCallLogs] = useState([]);
+    const type = "profilings";
     useEffect(() => {
         const fetchProfile = async () => {
             try {
@@ -75,14 +76,28 @@ function ViewProfile() {
                 toast.error('Failed to load assignees');
             }
         };
-  
+
+        const fetchCallLogs = async () => {
+              try {
+                setLoading(true);
+                const response = await CallLogService.getLogByType(type, id);
+                if (response.status === 200 && response.data.success) {
+                  setAllCallLogs(response.data.data || []);
+                } else {
+                  console.error('Error fetching data:', response);
+                }
+              } catch (error) {
+                console.error('Error:', error);
+              } finally {
+                setLoading(false);
+              }
+        };
+        
+        fetchCallLogs();   
         fetchProfile();
         fetchAssignees();
 
     }, [id]);
-
-    if (loading) return <p>Loading...</p>;
-    if (error) return <p>Error: {error}</p>;
 
     const onSubmit = async (data) => {
 
@@ -102,7 +117,7 @@ function ViewProfile() {
             const response = await CallLogService.createLog(requestBody);
 
             if (response.status === 201) {
-                console.log('New log created:', response.data.data);
+                setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
                 toast.success('Call log saved successfully!');
             } else {
@@ -235,6 +250,9 @@ function ViewProfile() {
         }
     };
 
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {error}</p>;
+
     return (
         <>
             <AppSidebar />
@@ -339,10 +357,10 @@ function ViewProfile() {
                                     </div>
                                 </div>
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                 <RecentActivity type ={"profiling"}/>
+                                 <RecentActivity type ={"profilings"}/>
                                 </div>
                             </div>
-                            <LogsTable taskType={"profilings"}/>
+                            <LogsTable  allCallLogs = {allCallLogs}/>
                         </div>
                     </div>
                 </div>
