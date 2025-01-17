@@ -140,7 +140,7 @@ const Tickets = () => {
                                                             className={`nav-link ${activeTab === 'support' ? 'active' : ''}`}
                                                             onClick={() => setActiveTab('support')}
                                                         >
-                                                            Help Desk
+                                                            Basic Support
                                                         </button>
                                                     </li>
                                                     <li className="nav-item">
@@ -148,7 +148,7 @@ const Tickets = () => {
                                                             className={`nav-link ${activeTab === 'subscription' ? 'active' : ''}`}
                                                             onClick={() => setActiveTab('subscription')}
                                                         >
-                                                            Subscription Tickets
+                                                            Premium Support
                                                         </button>
                                                     </li>
                                                 </ul>
