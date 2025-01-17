@@ -370,7 +370,7 @@ const ViewCustomer = () => {
                                     className={`nav-link text-center ${activeTab === 'subscription' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('subscription')}
                                 >
-                                    Subscription
+                                    Premium Support
                                 </button>
                             </li>
                             <li className="nav-item">
