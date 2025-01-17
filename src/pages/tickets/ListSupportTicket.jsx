@@ -1,36 +1,38 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react';
 import { toast, ToastContainer } from "react-toastify";
 import SupportService from '../../services/SupportService';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
 
-const ListSupportTicket = (props) => {
-    const [rows, setRows] = useState([]);
+const ListSupportTicket = ({ handleColumnChange, handleAssign, updatedRows = [], setUpdatedRows, statusClasses = {}, priorityClasses = {} }) => {
     const [loading, setLoading] = useState(false);
-    const fetchSupportTicketList = async () => {
+
+    const fetchSupportTicketList = useCallback(async () => {
         setLoading(true);
         try {
             const response = await SupportService.getAll();
             if (response.status === 200) {
-                setLoading(false);
-                setRows(response?.data?.data || []);
+                const data = response?.data?.data || [];
+                setUpdatedRows(data); // Update parent state
             }
         } catch (error) {
-            setLoading(false);
             toast.error(error?.message || "An error occurred");
+        } finally {
+            setLoading(false);
         }
-    }
+    }, [setUpdatedRows]);
 
     useEffect(() => {
         fetchSupportTicketList();
-    }, []);
+    }, [fetchSupportTicketList]);
 
-    const handleColumnChange = (row, type) => {
-        props.handleColumnChange(row.id, type);
-    }
-    const handleAssign = (id) => {
-        props.handleAssign(id, 'support');
-    };
+    const handleSupportColumnChange = useCallback((row, type) => {
+        handleColumnChange(row.id, type, 'support');
+    }, [handleColumnChange]);
+
+    const handleSupportAssign = useCallback((id) => {
+        handleAssign(id, 'support');
+    }, [handleAssign]);
 
     return (
         <>
@@ -48,47 +50,54 @@ const ListSupportTicket = (props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {loading && <tr><td colSpan="7" className="text-center">Loading...</td></tr>}
-                    {rows.length > 0 ? (
-                        rows.map((row, index) => (
-                            <tr key={index}>
+                    {loading && (
+                        <tr>
+                            <td colSpan="8" className="text-center">Loading...</td>
+                        </tr>
+                    )}
+                    {!loading && updatedRows.length > 0 ? (
+                        updatedRows.map((row, index) => (
+                            <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
-                                <td>{row.product?.name}</td>
-                                <td>{row.customer?.company}</td>
-                                <td>{row.description}</td>
+                                <td>{row.product?.name || 'N/A'}</td>
+                                <td>{row.customer?.company || 'N/A'}</td>
+                                <td>{row.description || 'No Description'}</td>
                                 <td>{row.assignedTo?.name || 'Unassigned'}</td>
                                 <td>
                                     <span
-                                        className={`editable-field badge ${props.statusClasses[row.status]}`}
-                                        onClick={() => handleColumnChange(row, 'status')}
+                                        className={`editable-field badge ${statusClasses[row.status] || ''}`}
+                                        onClick={() => handleSupportColumnChange(row, 'status')}
                                     >
-                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
+                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1) || 'N/A'}
                                     </span>
                                 </td>
                                 <td>
                                     <span
-                                        className={`editable-field badge ${props.priorityClasses[row.priority]}`}
-                                        onClick={() => handleColumnChange(row, 'priority')}
+                                        className={`editable-field badge ${priorityClasses[row.priority] || ''}`}
+                                        onClick={() => handleSupportColumnChange(row, 'priority')}
                                     >
-                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
+                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1) || 'N/A'}
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title="Assign" /></Link>
+                                    <Link to="#" onClick={() => handleSupportAssign(row.id)}>
+                                        <BsBookmarksFill title="Assign" />
+                                    </Link>
                                 </td>
                             </tr>
                         ))
                     ) : (
-                        <tr>
-                            <td colSpan="7" className="text-center">No data found</td>
-                        </tr>
+                        !loading && (
+                            <tr>
+                                <td colSpan="8" className="text-center">No data found</td>
+                            </tr>
+                        )
                     )}
-
                 </tbody>
             </table>
             <ToastContainer />
         </>
-    )
-}
+    );
+};
 
-export default ListSupportTicket
+export default ListSupportTicket;

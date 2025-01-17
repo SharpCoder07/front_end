@@ -21,6 +21,7 @@ const Tickets = () => {
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [type, setType] = useState(null);
+    const [updatedRows, setUpdatedRows] = useState([]);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -62,7 +63,6 @@ const Tickets = () => {
                     value: user.id,
                     label: user.name,
                 }));
-                console.log(formattedUsers)
                 setUsersList(formattedUsers);
                 setShowAssignModal(true);
             }
@@ -71,29 +71,24 @@ const Tickets = () => {
         }
     };
 
-    const onAssignSubmit = async(data) => {
+    const onAssignSubmit = async (data) => {
         try {
             const assignedTo = data.assignee[0]?.value;
             data.assigned_to = assignedTo;
             delete data?.assignee;
-            if (type === 'support') {
-                const response = await SupportService.assign(ticketId, { data });
-                if (response.status === 200) {
-                    toast.success(response?.data?.message);
-                    setShowAssignModal(false);
-                    reset();
-                }
+
+            const service = type === 'support' ? SupportService : TicketService;
+            const response = await service.assign(ticketId, { data });
+            if (response.status === 200) {
+               const responseData = response?.data?.data;
+                setUpdatedRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, assigned_to: responseData.assigned_to, assignedTo: { name: responseData.assignedTo?.name } } : row));
+                toast.success(response?.data?.message);
+                handleClose();
+                reset();
             }
-            if (type === 'subscription') {
-                const response = await TicketService.assign(ticketId, { data });
-                if (response.status === 200) {
-                    toast.success(response?.data?.message);
-                    setShowAssignModal(false);
-                    reset();
-                }
-            }
-            console.log('onAssignSubmit', data);
+
         } catch (error) {
+            console.log('error', error);
             toast.error(error?.message || "An error occurred");
         }
     };
@@ -102,12 +97,24 @@ const Tickets = () => {
         setColumnType(type);
         setShowStatusPriorityModal(true);
     }
-    const onStatusPrioritySubmit = (data) => {
-        console.log('onStatusPrioritySubmit', data);
+    const onStatusPrioritySubmit = async (data) => {
+        try {
+            const service = type === 'support' ? SupportService : TicketService;
+            const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
+            if (response.status === 200) {
+                toast.success(response.data.message);
+                setUpdatedRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
+                handleClose();
+                reset();
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
     };
-    const handleColumnChange = (record, type) => {
-        setTicketId(record.id);
+    const handleColumnChange = (record, type, tab) => {
+        setTicketId(record);
         setColumnType(type);
+        setType(tab);
         setShowStatusPriorityModal(true);
         reset({ [type]: record[type] });
     };
@@ -127,13 +134,13 @@ const Tickets = () => {
                                     <div className="card-header">
                                         <div className="row align-items-center">
                                             <div className="col">
-                                                <ul className="nav nav-tabs nav-tabs-sm">
+                                                <ul className="nav nav-tabs nav-tabs-sm nav-justified card-header-tabs">
                                                     <li className="nav-item">
                                                         <button
                                                             className={`nav-link ${activeTab === 'support' ? 'active' : ''}`}
                                                             onClick={() => setActiveTab('support')}
                                                         >
-                                                            Support Tickets
+                                                            Help Desk
                                                         </button>
                                                     </li>
                                                     <li className="nav-item">
@@ -173,6 +180,8 @@ const Tickets = () => {
                                     <div className="table-responsive">
                                         {activeTab === 'support' &&
                                             <ListSupportTicket
+                                                updatedRows={updatedRows}
+                                                setUpdatedRows={setUpdatedRows}
                                                 statusClasses={statusClasses}
                                                 priorityClasses={priorityClasses}
                                                 handleAssign={handleAssign}
@@ -187,6 +196,7 @@ const Tickets = () => {
                                                 handleAssign={handleAssign}
                                                 handleColumnChange={handleColumnChange}
                                                 handleStatusPriority={handleStatusPriority}
+                                                updatedRows={updatedRows}
                                             />}
 
                                     </div>
