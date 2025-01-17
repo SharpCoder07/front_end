@@ -4,8 +4,6 @@ import AppSidebar from './AppSidebar';
 
 const LogsTable = ({ allCallLogs }) => {
 
-  console.log(allCallLogs)
-
   return (
     <>
       <AppSidebar />
