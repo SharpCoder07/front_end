@@ -4,7 +4,7 @@ import SupportService from '../../services/SupportService';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
 
-const ListSupportTicket = ({ handleColumnChange, handleAssign, updatedRows = [], setUpdatedRows, statusClasses = {}, priorityClasses = {} }) => {
+const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRows, statusClasses = {}, priorityClasses = {} }) => {
     const [loading, setLoading] = useState(false);
 
     const fetchSupportTicketList = useCallback(async () => {
@@ -12,15 +12,14 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, updatedRows = [],
         try {
             const response = await SupportService.getAll();
             if (response.status === 200) {
-                const data = response?.data?.data || [];
-                setUpdatedRows(data); // Update parent state
+                setRows(response?.data?.data || []);
             }
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         } finally {
             setLoading(false);
         }
-    }, [setUpdatedRows]);
+    }, [setRows]);
 
     useEffect(() => {
         fetchSupportTicketList();
@@ -55,8 +54,8 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, updatedRows = [],
                             <td colSpan="8" className="text-center">Loading...</td>
                         </tr>
                     )}
-                    {!loading && updatedRows.length > 0 ? (
-                        updatedRows.map((row, index) => (
+                    {!loading && rows.length > 0 ? (
+                        rows.map((row, index) => (
                             <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
                                 <td>{row.product?.name || 'N/A'}</td>

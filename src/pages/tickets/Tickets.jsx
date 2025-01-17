@@ -21,7 +21,7 @@ const Tickets = () => {
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [type, setType] = useState(null);
-    const [updatedRows, setUpdatedRows] = useState([]);
+    const [rows, setRows] = useState([]);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -81,7 +81,7 @@ const Tickets = () => {
             const response = await service.assign(ticketId, { data });
             if (response.status === 200) {
                const responseData = response?.data?.data;
-                setUpdatedRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, assigned_to: responseData.assigned_to, assignedTo: { name: responseData.assignedTo?.name } } : row));
+                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, assigned_to: responseData.assigned_to, assignedTo: { name: responseData.assignedTo?.name } } : row));
                 toast.success(response?.data?.message);
                 handleClose();
                 reset();
@@ -103,7 +103,7 @@ const Tickets = () => {
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
-                setUpdatedRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
+                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
                 handleClose();
                 reset();
             }
@@ -180,8 +180,8 @@ const Tickets = () => {
                                     <div className="table-responsive">
                                         {activeTab === 'support' &&
                                             <ListSupportTicket
-                                                updatedRows={updatedRows}
-                                                setUpdatedRows={setUpdatedRows}
+                                                rows={rows}
+                                                setRows={setRows}
                                                 statusClasses={statusClasses}
                                                 priorityClasses={priorityClasses}
                                                 handleAssign={handleAssign}
@@ -196,7 +196,8 @@ const Tickets = () => {
                                                 handleAssign={handleAssign}
                                                 handleColumnChange={handleColumnChange}
                                                 handleStatusPriority={handleStatusPriority}
-                                                updatedRows={updatedRows}
+                                                rows={rows}
+                                                setRows={setRows}
                                             />}
 
                                     </div>
