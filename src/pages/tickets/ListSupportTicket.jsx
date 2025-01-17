@@ -39,9 +39,10 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRow
                 <thead>
                     <tr>
                         <th scope="col">#</th>
+                        <th scope="col">Ticket No</th>
                         <th scope="col">Product Name</th>
                         <th scope="col">Customer Name</th>
-                        <th scope="col">Description</th>
+                        <th scope="col">Title</th>
                         <th scope="col">Assign To</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
@@ -58,9 +59,10 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRow
                         rows.map((row, index) => (
                             <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
+                                <td>{row.ticket_no || 'N/A'}</td>
                                 <td>{row.product?.name || 'N/A'}</td>
                                 <td>{row.customer?.company || 'N/A'}</td>
-                                <td>{row.description || 'No Description'}</td>
+                                <td>{row.title || 'No Title'}</td>
                                 <td>{row.assignedTo?.name || 'Unassigned'}</td>
                                 <td>
                                     <span

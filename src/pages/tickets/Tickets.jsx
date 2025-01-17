@@ -137,7 +137,7 @@ const Tickets = () => {
                                                 <ul className="nav nav-tabs nav-tabs-sm nav-justified card-header-tabs">
                                                     <li className="nav-item">
                                                         <button
-                                                            className={`nav-link ${activeTab === 'support' ? 'active' : ''}`}
+                                                            className={`nav-link ${activeTab === 'support' ? 'active text-primary' : ''}`}
                                                             onClick={() => setActiveTab('support')}
                                                         >
                                                             Basic Support
@@ -145,7 +145,7 @@ const Tickets = () => {
                                                     </li>
                                                     <li className="nav-item">
                                                         <button
-                                                            className={`nav-link ${activeTab === 'subscription' ? 'active' : ''}`}
+                                                            className={`nav-link ${activeTab === 'subscription' ? 'active text-primary' : ''}`}
                                                             onClick={() => setActiveTab('subscription')}
                                                         >
                                                             Premium Support
