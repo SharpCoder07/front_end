@@ -9,6 +9,8 @@ import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import { toast } from 'react-toastify';
+import TicketService from '../../services/TicketService';
+import SupportService from '../../services/SupportService';
 
 const Tickets = () => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
@@ -18,6 +20,8 @@ const Tickets = () => {
     const [usersList, setUsersList] = useState([]);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
+    const [type, setType] = useState(null);
+    const [rows, setRows] = useState([]);
 
     const statusClasses = {
         open: 'bg-danger',
@@ -48,17 +52,17 @@ const Tickets = () => {
         setShowStatusPriorityModal(false);
         setShowAssignModal(false);
     };
-    const handleAssign = (id, type) => {
+    const handleAssign = async (id, type) => {
         setTicketId(id);
+        setType(type);
         try {
-            const response = UsersService.getAll();
+            const response = await UsersService.getAll();
             if (response.status === 200) {
                 const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({
                     value: user.id,
                     label: user.name,
                 }));
-                console.log(formattedUsers)
                 setUsersList(formattedUsers);
                 setShowAssignModal(true);
             }
@@ -67,20 +71,50 @@ const Tickets = () => {
         }
     };
 
-    const onAssignSubmit = (data) => {
-        console.log('onAssignSubmit', data);
+    const onAssignSubmit = async (data) => {
+        try {
+            const assignedTo = data.assignee[0]?.value;
+            data.assigned_to = assignedTo;
+            delete data?.assignee;
+
+            const service = type === 'support' ? SupportService : TicketService;
+            const response = await service.assign(ticketId, { data });
+            if (response.status === 200) {
+               const responseData = response?.data?.data;
+                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, assigned_to: responseData.assigned_to, assignedTo: { name: responseData.assignedTo?.name } } : row));
+                toast.success(response?.data?.message);
+                handleClose();
+                reset();
+            }
+
+        } catch (error) {
+            console.log('error', error);
+            toast.error(error?.message || "An error occurred");
+        }
     };
-    const handleStatusPriority = (id, type) =>  {
+    const handleStatusPriority = (id, type) => {
         setTicketId(id);
         setColumnType(type);
         setShowStatusPriorityModal(true);
     }
-    const onStatusPrioritySubmit = (data) => {
-        console.log('onStatusPrioritySubmit', data);
+    const onStatusPrioritySubmit = async (data) => {
+        try {
+            const service = type === 'support' ? SupportService : TicketService;
+            const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
+            if (response.status === 200) {
+                toast.success(response.data.message);
+                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
+                handleClose();
+                reset();
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
     };
-    const handleColumnChange = (record, type) => {
-        setTicketId(record.id);
+    const handleColumnChange = (record, type, tab) => {
+        setTicketId(record);
         setColumnType(type);
+        setType(tab);
         setShowStatusPriorityModal(true);
         reset({ [type]: record[type] });
     };
@@ -100,13 +134,13 @@ const Tickets = () => {
                                     <div className="card-header">
                                         <div className="row align-items-center">
                                             <div className="col">
-                                                <ul className="nav nav-tabs nav-tabs-sm">
+                                                <ul className="nav nav-tabs nav-tabs-sm nav-justified card-header-tabs">
                                                     <li className="nav-item">
                                                         <button
                                                             className={`nav-link ${activeTab === 'support' ? 'active' : ''}`}
                                                             onClick={() => setActiveTab('support')}
                                                         >
-                                                            Support Tickets
+                                                            Help Desk
                                                         </button>
                                                     </li>
                                                     <li className="nav-item">
@@ -146,6 +180,8 @@ const Tickets = () => {
                                     <div className="table-responsive">
                                         {activeTab === 'support' &&
                                             <ListSupportTicket
+                                                rows={rows}
+                                                setRows={setRows}
                                                 statusClasses={statusClasses}
                                                 priorityClasses={priorityClasses}
                                                 handleAssign={handleAssign}
@@ -160,6 +196,8 @@ const Tickets = () => {
                                                 handleAssign={handleAssign}
                                                 handleColumnChange={handleColumnChange}
                                                 handleStatusPriority={handleStatusPriority}
+                                                rows={rows}
+                                                setRows={setRows}
                                             />}
 
                                     </div>
