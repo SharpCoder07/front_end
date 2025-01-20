@@ -10,6 +10,7 @@ import Assign from '../../modals/Assign';
 import ConfirmDelete from '../../modals/ConfirmDelete';
 import UsersService from '../../services/UsersService';
 import Import from '../../modals/Import';
+import Pagination from '../../components/Pagination';
 
 const Profiling = ({ type }) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -40,7 +41,6 @@ const Profiling = ({ type }) => {
     try {
       setLoading(true);
       const response = await ProfilingService.getAllProfiling(type);
-      console.log(response.data.data.data)
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.data);
         await fetchAssignees();
@@ -152,10 +152,6 @@ const Profiling = ({ type }) => {
   const handleFilterSubmit = (e) => {
     e.preventDefault();
     setAppliedFilters(filters);
-  };
-
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
   };
 
   const handleSelectAllChange = (e) => {
@@ -388,6 +384,9 @@ const Profiling = ({ type }) => {
                         </div>
                       </div>
                     </div>
+
+                    {/* Table data */}
+
                     <div className="table-responsive">
                       {loading ? (
                         <div className="text-center">Loading...</div>
@@ -523,6 +522,7 @@ const Profiling = ({ type }) => {
                     </div>
                     <ToastContainer />
 
+                    {/* ConfirmDelete Modal */}
                     {showConfirmModal && (
                       <ConfirmDelete
                         show={showConfirmModal}
@@ -565,45 +565,12 @@ const Profiling = ({ type }) => {
                       sampleFileName="sample_profiling_import_file.xlsx"
                     />
 
-                    <div className="card-footer">
-                      {totalPages > 1 && (
-                        <nav aria-label="Page navigation">
-                          <ul className="pagination">
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage - 1)}
-                                disabled={currentPage === 1}
-                              >
-                                Previous
-                              </button>
-                            </li>
-                            {[...Array(totalPages)].map((_, index) => (
-                              <li
-                                key={index}
-                                className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
-                              >
-                                <button
-                                  className="page-link"
-                                  onClick={() => handlePageChange(index + 1)}
-                                >
-                                  {index + 1}
-                                </button>
-                              </li>
-                            ))}
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage + 1)}
-                                disabled={currentPage === totalPages}
-                              >
-                                Next
-                              </button>
-                            </li>
-                          </ul>
-                        </nav>
-                      )}
-                    </div>
+                    {/* Pagination Component */}
+                    <Pagination
+                     currentPage={currentPage}
+                     totalPages={totalPages}
+                     setCurrentPage={setCurrentPage}
+                     />
 
                   </div>
                 </div>

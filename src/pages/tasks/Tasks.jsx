@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import Assign from '../../modals/Assign';
 import { NavLink } from 'react-router-dom';
 import ConfirmDelete from '../../modals/ConfirmDelete';
+import Pagination from '../../components/Pagination';
 
 const Tasks = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -113,11 +114,11 @@ const Tasks = () => {
     });
   }, [searchTerm, appliedFilters, rows]);
 
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
-
-  const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-  const endIndex = startIndex + parseInt(itemsPerPage, 10);
-  const currentRows = filteredRows.slice(startIndex, endIndex);
+ const paginatedRows = useMemo(() => {
+     const startIndex = (currentPage - 1) * itemsPerPage;
+     const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+     return filteredRows.slice(startIndex, endIndex);
+   }, [filteredRows, currentPage, itemsPerPage]);
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -139,6 +140,17 @@ const Tasks = () => {
   const handleFilterSubmit = (e) => {
     e.preventDefault();
     setAppliedFilters(filters);
+  };
+
+  const handleSelectAllChange = (e) => {
+    const isChecked = e.target.checked;
+    if (isChecked && filteredRows.length > 0) {
+      setSelectedRows(filteredRows.map(row => row.id));
+      setShowConfirmModal(true);
+    } else {
+      setSelectedRows([]);
+      setShowConfirmModal(false);
+    }
   };
 
   const handleCheckboxChange = (rowId) => {
@@ -180,6 +192,8 @@ const Tasks = () => {
     );
   };
 
+  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
+
   return (
     <div>
       <AppSidebar />
@@ -188,7 +202,7 @@ const Tasks = () => {
         <div className="container-fluid">
           <div className='row justify-content-center'>
             <div className="col-12">
-              <PageHeader title="Task Summary" button_label="Create Task" link_to="create" className="btn btn-primary" />
+              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-primary" />
               <TaskCounts />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -330,22 +344,13 @@ const Tasks = () => {
                               <tr>
                                 <th scope="col">
                                   <div className="form-check">
-                                    <input
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      checked={selectedRows.length === (filteredRows || []).length && (filteredRows || []).length > 0}
-                                      onChange={(e) => {
-                                        const isChecked = e.target.checked;
-                                        if (isChecked) {
-                                          setSelectedRows(filteredRows.map(row => row.id));
-                                          setShowConfirmModal(true);
-                                        } else {
-                                          setSelectedRows([]);
-                                          setShowConfirmModal(false);
-                                        }
-                                      }}
-                                      disabled={(filteredRows || []).length === 0}
-                                    />
+                                  <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
+                                    onChange={handleSelectAllChange}
+                                    disabled={rows.length === 0}
+                                  />
                                   </div>
                                 </th>
                                 <th scope="col" />
@@ -362,7 +367,7 @@ const Tasks = () => {
                               </tr>
                             </thead>
                             <tbody className="list fs-base">
-                              {currentRows.map((row) => (
+                              {paginatedRows.map((row) => (
                                 <tr key={row.id}>
                                   <td>
                                     <div className="form-check">
@@ -437,15 +442,19 @@ const Tasks = () => {
                             </tbody>
                           </table>
                           <ToastContainer />
-
+                          
+                          {/* ConfirmDelete Modal */}
                           {showConfirmModal && (
-                            <ConfirmDelete
-                              show={showConfirmModal}
-                              onCancel={() => setShowConfirmModal(false)}
-                              onConfirm={() => handleDelete(selectedRows)}
-                              id={selectedRows}
-                              type="task"
-                            />
+                          <ConfirmDelete
+                            show={showConfirmModal}
+                            onCancel={() => {
+                              setShowConfirmModal(false);
+                              setSelectedRows([]);
+                            }}
+                            onConfirm={() => handleDelete(selectedRows)}
+                            id={selectedRows}
+                            type="task"
+                          />
                           )}
 
                           {/* Assign Task Modal */}
@@ -459,39 +468,12 @@ const Tasks = () => {
                             errors={errors}
                           />
 
-                          {totalPages > 1 && (
-                            <div className="card-footer">
-                              <nav aria-label="Page navigation">
-                                <ul className="pagination">
-                                  <li className="page-item">
-                                    <button
-                                      className="page-link"
-                                      onClick={() => setCurrentPage(currentPage - 1)}
-                                      disabled={currentPage === 1}
-                                    >
-                                      Previous
-                                    </button>
-                                  </li>
-                                  {[...Array(totalPages)].map((_, index) => (
-                                    <li key={index} className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}>
-                                      <button className="page-link" onClick={() => setCurrentPage(index + 1)}>
-                                        {index + 1}
-                                      </button>
-                                    </li>
-                                  ))}
-                                  <li className="page-item">
-                                    <button
-                                      className="page-link"
-                                      onClick={() => setCurrentPage(currentPage + 1)}
-                                      disabled={currentPage === totalPages}
-                                    >
-                                      Next
-                                    </button>
-                                  </li>
-                                </ul>
-                              </nav>
-                            </div>
-                          )}
+                          {/* Pagination Component */}
+                          <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            setCurrentPage={setCurrentPage}
+                          />
                         </>
                       )}
                     </div>
