@@ -51,6 +51,7 @@ import VerifiedProfiling from './pages/profiling/VerifiedProfiling';
 import Tickets from './pages/tickets/Tickets';
 import CreateTicket from './pages/tickets/CreateTicket';
 import EditTicket from './pages/tickets/EditTicket';
+import ViewTicket from './pages/tickets/ViewTicket';
 
 
 function App() {
@@ -127,6 +128,7 @@ function App() {
           <Route path='tickets' element={<Tickets />} />
           <Route path='tickets/create' element={<CreateTicket />} />
           <Route path='tickets/:id/edit' element={<EditTicket />} />
+          <Route path='tickets/:id/:service' element={<ViewTicket />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />

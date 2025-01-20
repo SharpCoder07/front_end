@@ -45,7 +45,7 @@ const ListSubscriptionPlanTicket = ({
     const renderRow = (row, index) => (
         <tr key={row.id || index}>
             <th scope="row">{index + 1}</th>
-            <td>{row.ticket_no || 'N/A'}</td>
+            <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
             <td>{row.plan?.name || 'N/A'}</td>
             <td>{row.customer?.company || 'N/A'}</td>
             <td>{row.title || 'No Title'}</td>
