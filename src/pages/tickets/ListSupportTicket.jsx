@@ -59,7 +59,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRow
                         rows.map((row, index) => (
                             <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
-                                <td>{row.ticket_no || 'N/A'}</td>
+                                <td><Link to={`/tickets/${row.id}/basic`}>{row.ticket_no || 'N/A'}</Link></td>
                                 <td>{row.product?.name || 'N/A'}</td>
                                 <td>{row.customer?.company || 'N/A'}</td>
                                 <td>{row.title || 'No Title'}</td>
