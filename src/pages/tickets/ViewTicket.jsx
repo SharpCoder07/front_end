@@ -10,15 +10,21 @@ import ReplyService from '../../services/ReplyService';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { useAuth } from '../../contexts/AuthContext';
+import { statusClasses, priorityClasses } from '../../utils/StatusPriorityUtils';
 
 
 const ViewTicket = () => {
-    const { register, handleSubmit, formState: { errors } } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
     const type = service === 'basic' ? 'product_tickets' : 'plan_tickets';
     const [comments, setComments] = useState([]);
     const { user } = useAuth();
+    const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
+    const [ticketId, setTicketId] = useState(null);
+    const [columnType, setColumnType] = useState(null);
+    const [showAssignModal, setShowAssignModal] = useState(false);
+
     useEffect(() => {
         const fetchTicket = async () => {
             try {
@@ -70,10 +76,18 @@ const ViewTicket = () => {
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setComments([...comments, response?.data?.data]);
+                reset();
             }
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         }
+    };
+    const handleColumnChange = (record, type) => {
+        setTicketId(record.id);
+        setColumnType(type);
+        setShowStatusPriorityModal(true);
+        reset({ [type]: record[type] });
+        console.log('record', record);
     };
 
     return (
@@ -105,11 +119,23 @@ const ViewTicket = () => {
                                             <div className="col d-flex justify-content-between align-items-center">
                                                 <h3>{ticket.title} - ({ticket.ticket_no})</h3>
                                                 <div className="d-flex">
-                                                    <div className="me-3">
-                                                        <strong>Status:</strong> {ticket.status}
+                                                    <div className="me-4">
+                                                        <strong>Status:</strong>
+                                                        <span
+                                                            className={`editable-field badge ${statusClasses[ticket.status] || ''}`}
+                                                            onClick={() => handleColumnChange(ticket, 'status')}
+                                                        >
+                                                            {ticket.status?.toUpperCase() || 'N/A'}
+                                                        </span>
                                                     </div>
                                                     <div>
-                                                        <strong>Priority:</strong> {ticket.priority}
+                                                        <strong>Priority:</strong>
+                                                        <span
+                                                            className={`editable-field badge ${priorityClasses[ticket.priority] || ''}`}
+                                                            onClick={() => handleColumnChange(ticket, 'priority')}
+                                                        >
+                                                            {ticket.priority?.toUpperCase() || 'N/A'}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -127,7 +153,7 @@ const ViewTicket = () => {
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Assigned To:</label>
-                                                                <span>{ticket.assignedTo?.name || 'N/A'}</span>
+                                                                <span className='text-capitalize badge bg-info'>{ticket.assignedTo?.name || 'N/A'}</span>
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Description:</label>
@@ -142,15 +168,19 @@ const ViewTicket = () => {
                                                         </div> */}
                                                     <div className="card-body">
                                                         <div className="mt-4">
-                                                            {comments.map((comment, index) => (
-                                                                <div key={index} className="comment mb-3">
-                                                                    <div className="d-flex justify-content">
-                                                                        <span className="fw-bold me-2">{comment.replier?.name}:</span>
-                                                                        <span className="me-2 small">{comment.reply}</span>
-                                                                        <small className="text-muted">{new Date(comment.createdAt).toLocaleString()}</small>
+                                                            {comments?.length > 0 ? (
+                                                                comments.map((comment, index) => (
+                                                                    <div key={index} className="comment mb-3">
+                                                                        <div className="d-flex justify-content">
+                                                                            <span className="fw-bold me-2">{comment.replier?.name}:</span>
+                                                                            <span className="me-2 small">{comment.reply}</span>
+                                                                            <small className="text-muted">{new Date(comment.createdAt).toLocaleString()}</small>
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            ))}
+                                                                ))
+                                                            ) : (
+                                                                <p>No replies yet.</p>
+                                                            )}
                                                         </div>
                                                         <div className="form-group position-relative">
                                                             <form onSubmit={handleSubmit(onSubmit)}>
