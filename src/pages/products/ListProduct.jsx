@@ -75,7 +75,7 @@ const ListProduct = () => {
     }
     const handleSave = async (data) => {
         try {
-           const response = await ProductService.update(selectedProduct.id, { data });
+            const response = await ProductService.update(selectedProduct.id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 fetchProducts();
@@ -86,6 +86,10 @@ const ListProduct = () => {
             setError(error);
         }
     }
+    const handleImportClick = () => {
+        console.log("Import button clicked");
+        // Add functionality for showing import popup or navigating to import page
+    };
 
     return (
         <>
@@ -95,8 +99,15 @@ const ListProduct = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Product" button_label="Add New" link_to="create" className="btn btn-primary" />
-                            {alert && (
+                            <PageHeader
+                                title="Product"
+                                button_label="Add New"
+                                link_to="/products/create"
+                                className="btn btn-primary"
+                                button_label6="Import"
+                                onImportClick={handleImportClick}
+                                />
+                                {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
                                     <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -170,17 +181,17 @@ const ListProduct = () => {
                 </div>
             </div>
             <ViewProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
-            { showConfirmModal &&(
-                        <ConfirmModal
-                        show={showConfirmModal}
-                        onCancel={handleCancel}
-                        onConfirm={handleDeleteClick}
-                        id={productId}
-                        heading='Delete Product'
-                        content='Are you sure you want to delete this product?'
-                        type={moduleType}/>
-                    )
-                }
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={handleCancel}
+                    onConfirm={handleDeleteClick}
+                    id={productId}
+                    heading='Delete Product'
+                    content='Are you sure you want to delete this product?'
+                    type={moduleType} />
+            )
+            }
             <ToastContainer />
         </>
     )
