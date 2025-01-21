@@ -29,8 +29,7 @@ export default function PageHeader({
     buttonAttributes2 = {},
     buttonAttributes3 = {},
     buttonAttributes5 = {},
-    onImportClick,
-    importButtonClass = "btn btn-primary ms-2",
+    btnClass = "btn btn-primary ms-2",
 
 }) {
     return (
@@ -113,8 +112,8 @@ export default function PageHeader({
 
                             {button_label6 && (
                                 <button
-                                    onClick={onImportClick}
-                                    className={importButtonClass}
+                                    onClick={onButtonClick}
+                                    className={btnClass}
                                 >
                                     {button_label6}
                                 </button>

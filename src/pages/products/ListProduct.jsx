@@ -86,7 +86,7 @@ const ListProduct = () => {
             setError(error);
         }
     }
-    const handleImportClick = () => {
+    const handleButtonClick = () => {
         console.log("Import button clicked");
         // Add functionality for showing import popup or navigating to import page
     };
@@ -105,7 +105,7 @@ const ListProduct = () => {
                                 link_to="/products/create"
                                 className="btn btn-primary"
                                 button_label6="Import"
-                                onImportClick={handleImportClick}
+                                onButtonClick={handleButtonClick}
                                 />
                                 {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
