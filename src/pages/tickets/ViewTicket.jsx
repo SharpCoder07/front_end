@@ -275,7 +275,7 @@ const ViewTicket = () => {
                     type: "product_tickets",
                     type_id: parseInt(id) || 0,
                     status: data?.status || '',
-                    feedback_type: data?.feedback_type || "",
+                    feedback_type: data?.feedback_type || "negative",
                     response: data?.response || "not_interested",
                     remarks: data?.remarks || "NA",
                     rescheduled_at: data.date || null,
@@ -286,6 +286,7 @@ const ViewTicket = () => {
                 toast.success(response?.data?.message);
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 setShowCallLogModal(false);
+                reset();
             } else {
                 toast.error(response?.data?.message);
             }
@@ -390,7 +391,7 @@ const ViewTicket = () => {
                                                                 comments.map((comment, index) => (
                                                                     <div key={index} className="comment mb-3">
                                                                         <div className="d-flex justify-content">
-                                                                            <span className="fw-bold me-2">{comment.replier?.name}:</span>
+                                                                            <span className="fw-bold me-2">{comment.replier?.name}: <small>({`${user?.gaurd || 'user'} - ${user?.company_name || 'N/A'}`})</small></span> 
                                                                             <span className="me-2 small">{comment.reply}</span>
                                                                             <small className="text-muted">{new Date(comment.createdAt).toLocaleString()}</small>
                                                                         </div>
