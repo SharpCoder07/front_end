@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback,useMemo } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -24,12 +24,12 @@ const EditTask = () => {
   const [loading, setLoading] = useState(false);
   const today = new Date().toISOString().split('T')[0];
   const { user } = useAuth();
-  const options = [
+  const options = useMemo(() => [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
-  ];
+  ], []);
 
   const fetchData = useCallback(async () => {
     try {
@@ -76,7 +76,7 @@ const EditTask = () => {
       console.error('Error fetching data', error);
       toast.error('Error fetching data');
     }
-  }, [id, reset]);
+  }, [id, reset,options]);
 
   useEffect(() => {
     fetchData();

@@ -53,9 +53,6 @@ const CreateTask = () => {
       try {
         const response = await ConfigurationsService.getAllModules();
         const modules = response.data.data;
-
-        console.log(modules)
-
         const formattedType = modules.map((module, index) => ({
           value: index.toString(),
           label: module.name,
