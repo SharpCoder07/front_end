@@ -1,0 +1,26 @@
+export const statusClasses = {
+    open: 'bg-danger',
+    disputed: 'bg-warning',
+    reopened: 'bg-primary',
+    closed: 'bg-success',
+};
+
+export const priorityClasses = {
+    high: 'bg-danger',
+    medium: 'bg-warning',
+    low: 'bg-primary',
+    urgent: 'bg-danger',
+};
+
+export const priorityOptions = [
+    { value: 'low', label: 'Low' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'high', label: 'High' },
+];
+
+export const statusOptions = [
+    { value: 'open', label: 'Open' },
+    { value: 'closed', label: 'Closed' },
+    { value: 'reopened', label: 'Reopened' },
+    { value: 'disputed', label: 'Disputed' },
+];
