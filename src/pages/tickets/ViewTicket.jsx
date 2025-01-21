@@ -10,7 +10,10 @@ import ReplyService from '../../services/ReplyService';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { useAuth } from '../../contexts/AuthContext';
-import { statusClasses, priorityClasses } from '../../utils/StatusPriorityUtils';
+import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/StatusPriorityUtils';
+import Assign from '../../modals/Assign';
+import EditTicketModal from '../customers/components/modals/EditTicketModal';
+import UsersService from '../../services/UsersService';
 
 
 const ViewTicket = () => {
@@ -24,6 +27,9 @@ const ViewTicket = () => {
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [showAssignModal, setShowAssignModal] = useState(false);
+    const statusPriorityForm = useForm();
+    const assignForm = useForm();
+    const [usersList, setUsersList] = useState([]);
 
     useEffect(() => {
         const fetchTicket = async () => {
@@ -66,7 +72,6 @@ const ViewTicket = () => {
     }, [id]);
 
     const onSubmit = async (data) => {
-        console.log('data', data);
         try {
             data.ticket_id = id;
             data.ticket_type = 'product';
@@ -87,7 +92,70 @@ const ViewTicket = () => {
         setColumnType(type);
         setShowStatusPriorityModal(true);
         reset({ [type]: record[type] });
-        console.log('record', record);
+    };
+
+    const handleAssign = async (id) => {
+        setTicketId(id);
+        try {
+            const response = await UsersService.getAll();
+            if (response.status === 200) {
+                const data = response?.data?.data || [];
+                const formattedUsers = data.map(user => ({
+                    value: user.id,
+                    label: user.name,
+                }));
+                setUsersList(formattedUsers);
+                setShowAssignModal(true);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
+    const onStatusPrioritySubmit = async (data) => {
+        try {
+            const selectedService = service === 'basic' ? SupportService : TicketService;
+            const response = await selectedService.changeStatusOrPriority(ticketId, { data }, columnType);
+            if (response.status === 200) {
+                toast.success(response.data.message);
+                setTicket((prevTicket) => ({
+                    ...prevTicket,
+                    [columnType]: data[columnType],
+                }));
+                setShowStatusPriorityModal(false);
+                reset();
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
+    const onAssignSubmit = async (data) => {
+        try {
+            const assignedTo = data.assignee[0]?.value;
+            data.assigned_to = assignedTo;
+            delete data?.assignee;
+            const selectedService = service === 'basic' ? SupportService : TicketService;
+            const response = await selectedService.assign(ticketId, { data });
+            if (response.status === 200) {
+                const resData = response?.data?.data;
+                toast.success(response?.data?.message);
+                setTicket((prevTicket) => ({
+                    ...prevTicket,
+                    assigned_to: resData.assigned_to,
+                    assignedTo: { name: resData.assignedTo?.name },
+                }))
+                setShowAssignModal(false);
+                reset();
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
+    const handleClose = () => {
+        setShowStatusPriorityModal(false);
+        setShowAssignModal(false);
     };
 
     return (
@@ -151,9 +219,9 @@ const ViewTicket = () => {
                                                                 <label className="form-label">Product Name:</label>
                                                                 <span>{ticket.product?.name || 'N/A'}</span>
                                                             </div>
-                                                            <div className="form-group d-flex justify-content-between mb-3">
+                                                            <div className="form-group d-flex justify-content-between mb-3" >
                                                                 <label className="form-label">Assigned To:</label>
-                                                                <span className='text-capitalize badge bg-info'>{ticket.assignedTo?.name || 'N/A'}</span>
+                                                                <span className='text-capitalize badge bg-info' onClick={() => handleAssign(ticket.id)}>{ticket.assignedTo?.name || 'Assign Now'}</span>
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Description:</label>
@@ -230,6 +298,31 @@ const ViewTicket = () => {
                     </div>
                 </div>
             </div>
+            {showAssignModal && (
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleClose}
+                    handleSubmit={assignForm.handleSubmit}
+                    onSubmit={onAssignSubmit}
+                    AssigneeList={usersList}
+                    control={assignForm.control}
+                    errors={assignForm.formState.errors}
+                />
+            )}
+
+            {showStatusPriorityModal && (
+                <EditTicketModal
+                    show={showStatusPriorityModal}
+                    handleSubmit={statusPriorityForm.handleSubmit}
+                    handleClose={handleClose}
+                    onSubmit={onStatusPrioritySubmit}
+                    id={ticketId}
+                    control={statusPriorityForm.control}
+                    errors={statusPriorityForm.formState.errors}
+                    options={columnType === 'priority' ? priorityOptions : statusOptions}
+                    type={columnType}
+                />
+            )}
         </>
     );
 }
