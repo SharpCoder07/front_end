@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import logo from "./logo.png";
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory } from "react-icons/md";
-import { AiOutlineProfile } from "react-icons/ai";
+import { AiOutlineProfile, AiFillLock } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
 import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
@@ -24,6 +24,7 @@ import { BsClipboard2 } from "react-icons/bs";
 const iconMap = {
   MdDashboard: MdDashboard,
   AiOutlineProfile: AiOutlineProfile,
+  AiFillLock: AiFillLock,
   MdOutlinePendingActions : MdOutlinePendingActions,
   MdOutlineVerifiedUser : MdOutlineVerifiedUser,
   GoUnverified :GoUnverified,

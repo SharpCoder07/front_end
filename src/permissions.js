@@ -1,0 +1,1 @@
+export const permissions =['read', 'write', 'update', 'view',  'delete', 'upload', 'assign'];

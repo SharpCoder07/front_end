@@ -6,7 +6,7 @@ import UsersService from '../../services/UsersService';
 import { Link, NavLink } from 'react-router-dom';
 import { Button, Modal } from 'react-bootstrap';
 
-export default function User() {
+export default function ListUser() {
   const [rows, setRows] = useState([]);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
@@ -153,6 +153,60 @@ export default function User() {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" style={{ width: '550px' }}>
+                              <div className="card-header">
+                                <h4 className="card-header-title">Filters</h4>
+                              </div>
+                              <div className="card-body">
+                                <div className="list-group list-group-flush mt-n4 ">
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="company"
+                                          placeholder="Enter Company"
+                                        />  
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="gst_no"
+                                          placeholder="Enter GST Number"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="list-group-item">
+                                    <div className="row">
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="phone"
+                                          placeholder="Enter Phone"
+                                        />
+                                      </div>
+                                      <div className="col-6">
+                                        <input
+                                          type="text"
+                                          className="form-control"
+                                          name="groups"
+
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                </div>
+                              </div>
+                              <div className="card-footer">
+                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
+                              </div>
+                            </form>
                           </div>
                         </div>
                       </div>
@@ -239,13 +293,13 @@ export default function User() {
                                   </div>
                                 </td>
                                 <td>
-                                  <NavLink to={`/user/${row.id}/edit`}> <span className="tables-company text-reset" to="">{row.company.name}</span></NavLink>
+                                  <NavLink to={`/company/${row.company.id}/edit`}> <span className="tables-company text-reset" to="">{row.company.name}</span></NavLink>
                                 </td>
                                 <td>
-                                  <span className="tables-vatNumber">{row.name}</span>
+                                  <NavLink to={`/user/${row.id}/edit`}> <span className="tables-vatNumber">{row.name}</span></NavLink>
                                 </td>
                                 <td>
-                                  <span className="tables-phone">{row.email}</span>
+                                  <NavLink to={`/user/${row.id}/edit`}> <span className="tables-vatNumber"></span><span className="tables-phone">{row.email}</span></NavLink>
                                 </td>
                                 <td>
                                   <span className="tables-website">{row.phone}</span>
