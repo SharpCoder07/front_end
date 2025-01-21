@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
 
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -138,7 +138,7 @@ const ViewTicket = () => {
             const selectedService = service === 'basic' ? SupportService : TicketService;
             const response = await selectedService.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
-                toast.success(response.data.message);
+                toast.success(response?.data?.message);
                 setTicket((prevTicket) => ({
                     ...prevTicket,
                     [columnType]: data[columnType],
@@ -375,7 +375,7 @@ const ViewTicket = () => {
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Description:</label>
-                                                                <span>{ticket.description}</span>
+                                                                <span>{ticket.description || 'N/A'}</span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -489,6 +489,7 @@ const ViewTicket = () => {
                     today={today}
                 />
             )}
+            <ToastContainer />
         </>
     );
 }
