@@ -11,6 +11,7 @@ import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import { toast } from 'react-toastify';
 import TicketService from '../../services/TicketService';
 import SupportService from '../../services/SupportService';
+import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/StatusPriorityUtils';
 
 const Tickets = () => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
@@ -23,31 +24,6 @@ const Tickets = () => {
     const [type, setType] = useState(null);
     const [rows, setRows] = useState([]);
 
-    const statusClasses = {
-        open: 'bg-danger',
-        disputed: 'bg-warning',
-        reopened: 'bg-primary',
-        closed: 'bg-success',
-    };
-
-    const priorityClasses = {
-        high: 'bg-danger',
-        medium: 'bg-warning',
-        low: 'bg-primary',
-        urgent: 'bg-danger',
-    };
-
-    const priorityOptions = [
-        { value: 'low', label: 'Low' },
-        { value: 'medium', label: 'Medium' },
-        { value: 'high', label: 'High' },
-    ];
-    const statusOptions = [
-        { value: 'open', label: 'Open' },
-        { value: 'closed', label: 'Closed' },
-        { value: 'disputed', label: 'Disputed' },
-        { value: 'reopened', label: 'Reopened' },
-    ];
     const handleClose = () => {
         setShowStatusPriorityModal(false);
         setShowAssignModal(false);
