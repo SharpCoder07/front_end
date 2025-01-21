@@ -221,7 +221,7 @@ const ViewTicket = () => {
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3" >
                                                                 <label className="form-label">Assigned To:</label>
-                                                                <span className='text-capitalize badge bg-info' onClick={() => handleAssign(ticket.id)}>{ticket.assignedTo?.name || 'Assign Now'}</span>
+                                                                <span className='text-capitalize badge bg-info editable-field' onClick={() => handleAssign(ticket.id)}>{ticket.assignedTo?.name || 'Assign Now'}</span>
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Description:</label>
