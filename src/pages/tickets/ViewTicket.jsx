@@ -308,8 +308,8 @@ const ViewTicket = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="View Ticket"
-                                button_label1="Back"
-                                link_to1="/tickets"
+                                button_label2="Back"
+                                link_to2="/tickets"
                                 button_disabled=""
                                 button_label6="Call Logs"
                                 onButtonClick={handleButtonClick}
@@ -404,7 +404,7 @@ const ViewTicket = () => {
                                                                 >
                                                                 <div className="d-flex justify-content-between align-items-center">
                                                                     <div>
-                                                                    <strong>{name}</strong>
+                                                                    <strong className="me-1 text-primary">{name}</strong>
                                                                     <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
                                                                     </div>
                                                                     <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
