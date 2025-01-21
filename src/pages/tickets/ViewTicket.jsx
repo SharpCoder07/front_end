@@ -75,7 +75,8 @@ const ViewTicket = () => {
     useEffect(() => {
         const getByTicketId = async () => {
             try {
-                const response = await ReplyService.getByTicketId(id, 'product');
+                const ticketType = service === 'basic' ? 'product' : 'plan';
+                const response = await ReplyService.getByTicketId(id, ticketType);
                 if (response.status === 200) {
                     setComments(response?.data?.data);
                 } else {
@@ -86,10 +87,10 @@ const ViewTicket = () => {
             }
         };
 
-        if (id) {
+        if (id && service) {
             getByTicketId();
         }
-    }, [id]);
+    }, [id, service]);
 
     const onSubmit = async (data) => {
         try {
@@ -325,7 +326,7 @@ const ViewTicket = () => {
                                     <div className="card-header">
                                         <div className="row align-items-center">
                                             <div className="col d-flex justify-content-between align-items-center">
-                                                <h3>{ticket.title} - ({ticket.ticket_no})</h3>
+                                                <h3>{ticket?.title || 'No Title Available'} - ({ticket?.ticket_no || 'No Ticket Number Available'})</h3>
                                                 <div className="d-flex">
                                                     <div className="me-4">
                                                         <strong>Status:</strong>
@@ -356,8 +357,17 @@ const ViewTicket = () => {
                                                     <div className="row">
                                                         <div className="col-12">
                                                             <div className="form-group d-flex justify-content-between mb-3">
-                                                                <label className="form-label">Product Name:</label>
-                                                                <span>{ticket.product?.name || 'N/A'}</span>
+                                                            {service === 'basic' ? (
+                                                                <>
+                                                                    <label className="form-label">Product Name:</label>
+                                                                    <span>{ticket.product?.name || 'N/A'}</span>
+                                                                </>
+                                                                ) : service === 'premium' ? (
+                                                                <>
+                                                                    <label className="form-label">Plan Name:</label>
+                                                                    <span>{ticket.plan?.name || 'N/A'}</span>
+                                                                </>
+                                                                ) : null}
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3" >
                                                                 <label className="form-label">Assigned To:</label>
