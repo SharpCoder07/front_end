@@ -4,8 +4,6 @@ import AppSidebar from './AppSidebar';
 
 const LogsTable = ({ allCallLogs }) => {
 
-  console.log(allCallLogs)
-
   return (
     <>
       <AppSidebar />
@@ -51,7 +49,7 @@ const LogsTable = ({ allCallLogs }) => {
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="8">No call logs available</td>
+                          <td colSpan="8" className='text-center'>No call logs available</td>
                         </tr>
                       )}
                     </tbody>

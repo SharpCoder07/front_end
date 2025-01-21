@@ -54,6 +54,7 @@ import EditTicket from './pages/tickets/EditTicket';
 import { ListPermission } from './pages/permissions/ListPermission';
 import CreatePermission from './pages/permissions/CreatePermission';
 import EditPermission from './pages/permissions/EditPermission';
+import ViewTicket from './pages/tickets/ViewTicket';
 
 
 function App() {
@@ -134,6 +135,7 @@ function App() {
           <Route path='tickets' element={<Tickets />} />
           <Route path='tickets/create' element={<CreateTicket />} />
           <Route path='tickets/:id/edit' element={<EditTicket />} />
+          <Route path='tickets/:id/:service' element={<ViewTicket />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />

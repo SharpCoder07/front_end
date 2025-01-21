@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
+import Pagination from '../../components/Pagination';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -44,7 +45,6 @@ const Lead = () => {
     try {
       setLoading(true);
       const response = await LeadsService.getAll();
-      console.log(response.data.data)
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data);
         await fetchAssignees();
@@ -156,10 +156,6 @@ const Lead = () => {
   const handleFilterSubmit = (e) => {
     e.preventDefault();
     setAppliedFilters(filters);
-  };
-
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
   };
 
   const handleSelectAllChange = (e) => {
@@ -364,6 +360,9 @@ const Lead = () => {
                         </div>
                       </div>
                     </div>
+
+                    {/* Table data */}
+                    
                     <div className="table-responsive">
                       {loading ? (
                         <div className="text-center">Loading...</div>
@@ -504,6 +503,7 @@ const Lead = () => {
                     </div>
                     <ToastContainer />
 
+                    {/* ConfirmDelete Modal */}
                     {showConfirmModal && (
                       <ConfirmDelete
                         show={showConfirmModal}
@@ -552,45 +552,13 @@ const Lead = () => {
                       handleClose={handleCloseCreateModal}
                     />
 
-                    <div className="card-footer">
-                      {totalPages > 1 && (
-                        <nav aria-label="Page navigation">
-                          <ul className="pagination">
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage - 1)}
-                                disabled={currentPage === 1}
-                              >
-                                Previous
-                              </button>
-                            </li>
-                            {[...Array(totalPages)].map((_, index) => (
-                              <li
-                                key={index}
-                                className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
-                              >
-                                <button
-                                  className="page-link"
-                                  onClick={() => handlePageChange(index + 1)}
-                                >
-                                  {index + 1}
-                                </button>
-                              </li>
-                            ))}
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage + 1)}
-                                disabled={currentPage === totalPages}
-                              >
-                                Next
-                              </button>
-                            </li>
-                          </ul>
-                        </nav>
-                      )}
-                    </div>
+                     {/* Pagination Component */}
+                     <Pagination
+                     currentPage={currentPage}
+                     totalPages={totalPages}
+                     setCurrentPage={setCurrentPage}
+                     />
+        
                   </div>
                 </div>
               </div>

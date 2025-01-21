@@ -59,7 +59,6 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
                 setRows(prevRows =>
                     prevRows.map(row => {
                         if (row.id === id) {
-                            console.log('Assigned To Name:', responseData.assignedTo?.name); // Log the name
                             return {
                                 ...row,
                                 assigned_to: responseData.assigned_to,

@@ -1,38 +1,78 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react';
 import TicketService from '../../services/TicketService';
 import { toast, ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
 
-const ListSubscriptionPlanTicket = (props) => {
-    const [rows, setRows] = useState([]);
+const ListSubscriptionPlanTicket = ({
+    handleColumnChange,
+    handleAssign,
+    rows = [],
+    setRows,
+    statusClasses = {},
+    priorityClasses = {}
+}) => {
     const [loading, setLoading] = useState(false);
 
-    const fetchSubscriptionPlanTicketList = async () => {
+    const fetchSubscriptionPlanTicketList = useCallback(async () => {
         setLoading(true);
         try {
             const response = await TicketService.getAll();
             if (response.status === 200) {
-                setLoading(false);
                 setRows(response?.data?.data || []);
+            } else {
+                toast.error("Failed to fetch subscription plan tickets");
             }
         } catch (error) {
+            toast.error(error?.message || "An error occurred while fetching tickets");
+        } finally {
             setLoading(false);
-            toast.error(error?.message || "An error occurred");
         }
-    };
+    }, [setRows]);
 
     useEffect(() => {
         fetchSubscriptionPlanTicketList();
-    }, []);
+    }, [fetchSubscriptionPlanTicketList]);
 
-    const handleColumnChange = () => {
-        console.log('handleColumnChange');
-    }
+    const handleSubscriptionColumnChange = useCallback((row, type) => {
+        handleColumnChange(row.id, type, 'subscription');
+    }, [handleColumnChange]);
 
-    const handleAssign = (id) => {
-        props.handleAssign(id, 'subscription');
-    };
+    const handleSubscriptionAssign = useCallback((id) => {
+        handleAssign(id, 'subscription');
+    }, [handleAssign]);
+
+    const renderRow = (row, index) => (
+        <tr key={row.id || index}>
+            <th scope="row">{index + 1}</th>
+            <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
+            <td>{row.plan?.name || 'N/A'}</td>
+            <td>{row.customer?.company || 'N/A'}</td>
+            <td>{row.title || 'No Title'}</td>
+            <td>{row.assignedTo?.name || 'Unassigned'}</td>
+            <td>
+                <span
+                    className={`editable-field badge ${statusClasses[row.status] || ''}`}
+                    onClick={() => handleSubscriptionColumnChange(row, 'status')}
+                >
+                    {row.status ? row.status.charAt(0).toUpperCase() + row.status.slice(1) : 'N/A'}
+                </span>
+            </td>
+            <td>
+                <span
+                    className={`editable-field badge ${priorityClasses[row.priority] || ''}`}
+                    onClick={() => handleSubscriptionColumnChange(row, 'priority')}
+                >
+                    {row.priority ? row.priority.charAt(0).toUpperCase() + row.priority.slice(1) : 'N/A'}
+                </span>
+            </td>
+            <td>
+                <Link to="#" onClick={() => handleSubscriptionAssign(row.id)}>
+                    <BsBookmarksFill title="Assign" />
+                </Link>
+            </td>
+        </tr>
+    );
 
     return (
         <>
@@ -40,9 +80,10 @@ const ListSubscriptionPlanTicket = (props) => {
                 <thead>
                     <tr>
                         <th scope="col">#</th>
+                        <th scope='col'>Ticket No</th>
                         <th scope="col">Plan Name</th>
                         <th scope="col">Customer Name</th>
-                        <th scope="col">Description</th>
+                        <th scope="col">Title</th>
                         <th scope="col">Assign To</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
@@ -50,47 +91,22 @@ const ListSubscriptionPlanTicket = (props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {loading && <tr><td colSpan="7" className="text-center">Loading...</td></tr>}
-                    {rows.length > 0 ? (
-                        rows.map((row, index) => (
-                            <tr key={index}>
-                                <th scope="row">{index + 1}</th>
-                                <td>{row.plan?.name}</td>
-                                <td>{row.customer?.company}</td>
-                                <td>{row.description}</td>
-                                <td>{row.assignedTo?.name || 'Unassigned'}</td>
-                                <td>
-                                    <span
-                                        className={`editable-field badge ${props.statusClasses[row.status]}`}
-                                        onClick={() => handleColumnChange(row, 'status')}
-                                    >
-                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span
-                                        className={`editable-field badge ${props.priorityClasses[row.priority]}`}
-                                        onClick={() => handleColumnChange(row, 'priority')}
-                                    >
-                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
-                                    </span>
-                                </td>
-                                <td>
-                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title="Assign" /></Link>
-                                </td>
-                            </tr>
-                        ))
+                    {loading ? (
+                        <tr>
+                            <td colSpan="8" className="text-center">Loading...</td>
+                        </tr>
+                    ) : rows.length > 0 ? (
+                        rows.map(renderRow)
                     ) : (
                         <tr>
-                            <td colSpan="7" className="text-center">No data found</td>
+                            <td colSpan="8" className="text-center">No data found</td>
                         </tr>
                     )}
-
                 </tbody>
             </table>
             <ToastContainer />
         </>
-    )
-}
+    );
+};
 
-export default ListSubscriptionPlanTicket
+export default ListSubscriptionPlanTicket;
