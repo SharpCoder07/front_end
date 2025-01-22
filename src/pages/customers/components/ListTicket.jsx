@@ -14,6 +14,7 @@ import CreatePlanTicketModal from './modals/CreatePlanTicketModal';
 import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
 import Assign from '../../../modals/Assign';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
+import ListProductTicket from './ListProductTicket';
 
 export const ListTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId }) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
@@ -27,6 +28,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     const [tickets, setTickets] = useState(initialTickets || []);
     const [plan, setPlan] = useState(null);
     const [usersList, setUsersList] = useState([]);
+    const [activeTab, setActiveTab] = useState('premium')
 
     const fetchCustomerPlans = useCallback(async () => {
         try {
@@ -224,77 +226,94 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                 </div>
                                 <div className="col-auto">
                                     {planId ? (
-                                        tickets?.length  < plan?.map(plan => plan.no_of_tickets) ? (
-                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
+                                        tickets?.length < plan?.map(plan => plan.no_of_tickets) ? (
+                                            <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
                                         ) : (
-                                        <button className="text-white btn btn-warning btn-sm">You have reached the ticket limit for your plan.Please upgrade your plan.</button>
+                                            <button className="text-white btn btn-warning btn-sm">You have reached the ticket limit for your plan.Please upgrade your plan.</button>
                                         )
                                     ) : (
                                         <button className="text-white btn btn-danger btn-sm">Please purchase a subscription to create tickets.</button>
                                     )}
-                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
+
                     <div className="card-body">
+                        <ul className='nav nav-tabs nav-tabs-sm nav-justified'>
+                            <li className="nav-item">
+                                <button className={`nav-link ${activeTab === 'basic' ? 'active text-primary' : ''}`}
+                                    style={{ padding: '0.3rem 0.6rem' }}
+                                    onClick={() => setActiveTab('basic')}
+                                >Basic Support</button>
+                            </li>
+                            <li className="nav-item">
+                                <button className={`nav-link ${activeTab === 'premium' ? 'active text-primary' : ''}`}
+                                    style={{ padding: '0.3rem 0.6rem' }}
+                                    onClick={() => setActiveTab('premium')}
+                                >Premium Support</button>
+                            </li>
+                        </ul>
                         <div className="list-group list-group-flush list-group-activity my-n3">
                             <div className="list-group-item">
                                 <div className="row">
                                     <div className="table-responsive">
-                                        <table className="table table-sm table-hover table-nowrap card-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Plan Name</th>
-                                                    <th>Description</th>
-                                                    <th>Checklist</th>
-                                                    <th>Assign To</th>
-                                                    <th>Priority</th>
-                                                    <th>Status</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {tickets.length > 0 ? (
-                                                    tickets.map((row) => (
-                                                        <tr key={row.id}>
-                                                            <td>
-                                                                <Link to="#" onClick={() => handleEdit(row.id)}>
-                                                                    {row.plan?.name}
-                                                                </Link>
-                                                            </td>
-                                                            <td>{row.description}</td>
-                                                            <td>{row.checkList?.name}</td>
-                                                            <td>{row.assignedTo?.name || 'Unassigned'}</td>
-                                                            <td>
-                                                                <span
-                                                                    className={`editable-field badge ${priorityClasses[row.priority]}`}
-                                                                    onClick={() => handleColumnChange(row, 'priority')}
-                                                                >
-                                                                    {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
-                                                                </span>
-                                                            </td>
-                                                            <td>
-                                                                <span
-                                                                    className={`editable-field badge ${statusClasses[row.status]}`}
-                                                                    onClick={() => handleColumnChange(row, 'status')}
-                                                                >
-                                                                    {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
-                                                                </span>
-                                                            </td>
-                                                            <td>
-                                                                <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title='Edit' /></Link> |
-                                                                <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill title='Delete' /></Link> |
-                                                                <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title='Assign' /></Link>
-                                                            </td>
-                                                        </tr>
-                                                    ))
-                                                ) : (
+                                        {activeTab === 'premium' ? (
+                                            <table className="table table-sm table-hover table-nowrap card-table">
+                                                <thead>
                                                     <tr>
-                                                        <td colSpan="7" className="text-center">No tickets available</td>
+                                                        <th>Ticket No</th>
+                                                        <th>Plan Name</th>
+                                                        <th>Title</th>
+                                                        <th>Checklist</th>
+                                                        <th>Assign To</th>
+                                                        <th>Priority</th>
+                                                        <th>Status</th>
+                                                        <th>Action</th>
                                                     </tr>
-                                                )}
-                                            </tbody>
-                                        </table>
+                                                </thead>
+                                                <tbody>
+                                                    {tickets.length > 0 ? (
+                                                        tickets.map((row) => (
+                                                            <tr key={row.id}>
+                                                                <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
+                                                                <td>{row.plan?.name}</td>
+                                                                <td>{row.title}</td>
+                                                                <td>{row.checkList?.name}</td>
+                                                                <td>{row.assignedTo?.name || 'Unassigned'}</td>
+                                                                <td>
+                                                                    <span
+                                                                        className={`editable-field badge ${priorityClasses[row.priority]}`}
+                                                                        onClick={() => handleColumnChange(row, 'priority')}
+                                                                    >
+                                                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <span
+                                                                        className={`editable-field badge ${statusClasses[row.status]}`}
+                                                                        onClick={() => handleColumnChange(row, 'status')}
+                                                                    >
+                                                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title='Edit' /></Link> |
+                                                                    <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill title='Delete' /></Link> |
+                                                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title='Assign' /></Link>
+                                                                </td>
+                                                            </tr>
+                                                        ))
+                                                    ) : (
+                                                        <tr>
+                                                            <td colSpan="7" className="text-center">No tickets available</td>
+                                                        </tr>
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        ) : (
+                                            <ListProductTicket customerId={customerId}/>
+                                        )}
                                     </div>
                                 </div>
                             </div>

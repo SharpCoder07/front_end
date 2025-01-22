@@ -311,7 +311,7 @@ const ViewTicket = () => {
                                 button_label2="Back"
                                 link_to2="/tickets"
                                 button_disabled=""
-                                button_label6="Call Logs"
+                                button_label6="Log a Call"
                                 onButtonClick={handleButtonClick}
                                 className="btn btn-primary"
                             />

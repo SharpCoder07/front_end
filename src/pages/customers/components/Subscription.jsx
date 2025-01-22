@@ -156,6 +156,11 @@ const Subscription = (props) => {
                                             >
                                                 <div className="card-header d-flex justify-content-between align-items-center">
                                                     <h4>{plan.name}</h4>
+                                                    {selectedPlanId === plan.id && (
+                                                    <button className="btn btn-sm btn-primary">
+                                                        Ticket
+                                                    </button>
+                                                    )}
                                                 </div>
                                                 <div className="card-body">
                                                     {plan.groups.map((group) => (
