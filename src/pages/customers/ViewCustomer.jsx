@@ -21,7 +21,7 @@ import RecentActivity from '../../components/RecentActivity';
 const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
-    const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], tickets: [], products: [] });
+    const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], planTickets: [], products: [] });
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
     const [tabState, setTabState] = useState({
@@ -29,8 +29,8 @@ const ViewCustomer = () => {
         shipping: { isListVisible: true, isFormVisible: false, editData: {} },
         contact: { isListVisible: true, isFormVisible: false, editData: {} },
         subscription: { isListVisible: true, isFormVisible: false, editDazta: {} },
-        ticket: { isListVisible: true, isFormVisible: false, editDazta: {} },
-        product: { isListVisible: true }
+        planTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
+        product: { isListVisible: true, isFormVisible: false, editDazta: {} }
     });
     const { user } = useAuth();
     const [planId, setPlanId] = useState(null);
@@ -73,7 +73,7 @@ const ViewCustomer = () => {
                     setTab('shipping', customerData.shippingaddresses, false, true)
                     setTab('contact', customerData.employees, false, true)
                     setTab('subscription', customerData?.subscriptions, false, true)
-                    setTab('ticket', customerData?.tickets, false, true)
+                    setTab('planTicket', customerData?.planTickets, false, true)
                     setTab('product', customerData?.products, false, true)
 
                     customerData?.subscriptions?.forEach((subscription) => {
@@ -261,6 +261,32 @@ const ViewCustomer = () => {
             }
         }
     }
+    const onProductSubmit = async (data) => {
+        // try {
+        //     const response = await ProductService.create({ data });
+        //     setCustomer(prevCustomer => ({
+        //         ...prevCustomer,
+        //         products: [...prevCustomer.products, response.data.data]
+        //     })
+        //     );
+        //     toast.success(response.data.message);
+        //     toggleView('product', 'card');
+        // } catch (error) {
+        //     if (error.errors) {
+        //         error.errors.forEach((fieldError) => {
+        //             console.log(fieldError.message.isNotEmpty)
+        //             setError(fieldError.field, {
+        //                 type: 'manual',
+        //                 message: fieldError.message.isNotEmpty
+        //             })
+        //         });
+        //     } else {
+        //         console.log("Error in product data", error);
+        //         const message = error.response?.data?.data?.message || 'Error saving product!';
+        //         toast.error(message);
+        //     }
+        // }
+    }
 
     const renderCustomer = (customer) => {
         return <div>
@@ -350,8 +376,8 @@ const ViewCustomer = () => {
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'ticket' ? 'active' : ''}`}
-                                    onClick={() => setActiveTab('ticket')}
+                                    className={`nav-link text-center ${activeTab === 'planTicket' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('planTicket')}
                                 >
                                     Ticket
                                 </button>
@@ -445,14 +471,14 @@ const ViewCustomer = () => {
             )
         )
     }
-    const renderTicket = (tab, tickets, onSubmit) => {
+    const renderPlanTicket = (tab, planTickets, onSubmit) => {
         const tabCurrentState = tabState[tab];
-        return tabCurrentState.isListVisible && customer[`tickets`]?.length ? (
+        return tabCurrentState.isListVisible && customer[`planTickets`]?.length ? (
             <ListTicket
                 company={customer.company}
                 planId={planId}
                 customerId={customer.id}
-                tickets={tickets}
+                tickets={planTickets}
                 type={tab}
                 toggleView={toggleView}
                 onDelete={onDelete}
@@ -478,7 +504,7 @@ const ViewCustomer = () => {
                 company={customer.company}
                 planId={planId}
                 customerId={customer.id}
-                products={customer?.products}
+                products={products}
                 type={tab}
                 toggleView={toggleView}
                 onDelete={onDelete}
@@ -518,8 +544,8 @@ const ViewCustomer = () => {
                                         {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
                                         {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
                                         {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
-                                        {activeTab === 'ticket' && (renderTicket('ticket', customer.tickets, onTicketSubmit))}
-                                        {activeTab === 'product' && (renderListProduct('product', customer.tickets, ''))}
+                                        {activeTab === 'planTicket' && (renderPlanTicket('planTicket', customer.planTickets, onTicketSubmit))}
+                                        {activeTab === 'product' && (renderListProduct('product', customer.products, onProductSubmit))}
                                     </div>
                                 </div>
                             </div>

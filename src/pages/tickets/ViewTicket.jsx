@@ -21,10 +21,10 @@ import CallLog from '../../modals/CallLog';
 
 import { useAuth } from '../../contexts/AuthContext';
 import {
-  statusClasses,
-  priorityClasses,
-  priorityOptions,
-  statusOptions,
+    statusClasses,
+    priorityClasses,
+    priorityOptions,
+    statusOptions,
 } from '../../utils/StatusPriorityUtils';
 
 const ViewTicket = () => {
@@ -194,11 +194,11 @@ const ViewTicket = () => {
         } finally {
             setLoading(false);
         }
-    }, [type, id]); // Add dependencies here
+    }, [type, id]);
 
     useEffect(() => {
         fetchCallLogs();
-    }, [fetchCallLogs]); // Use fetchCallLogs as a dependency
+    }, [fetchCallLogs]);
 
     const handleButtonClick = () => {
         console.log("Import button clicked");
@@ -271,21 +271,22 @@ const ViewTicket = () => {
     const onCallLogSubmit = async (data) => {
 
         try {
-                const requestData =  {
-                    type: "product_tickets",
-                    type_id: parseInt(id) || 0,
-                    status: data?.status || '',
-                    feedback_type: data?.feedback_type || "",
-                    response: data?.response || "not_interested",
-                    remarks: data?.remarks || "NA",
-                    rescheduled_at: data.date || null,
-                }
+            const requestData = {
+                type: "product_tickets",
+                type_id: parseInt(id) || 0,
+                status: data?.status || '',
+                feedback_type: data?.feedback_type || "negative",
+                response: data?.response || "not_interested",
+                remarks: data?.remarks || "NA",
+                rescheduled_at: data.date || null,
+            }
 
-            const response = await CallLogService.createLog({data:requestData});
+            const response = await CallLogService.createLog({ data: requestData });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 setShowCallLogModal(false);
+                reset();
             } else {
                 toast.error(response?.data?.message);
             }
@@ -307,8 +308,8 @@ const ViewTicket = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="View Ticket"
-                                button_label1="Back"
-                                link_to1="/tickets"
+                                button_label2="Back"
+                                link_to2="/tickets"
                                 button_disabled=""
                                 button_label6="Call Logs"
                                 onButtonClick={handleButtonClick}
@@ -357,16 +358,16 @@ const ViewTicket = () => {
                                                     <div className="row">
                                                         <div className="col-12">
                                                             <div className="form-group d-flex justify-content-between mb-3">
-                                                            {service === 'basic' ? (
-                                                                <>
-                                                                    <label className="form-label">Product Name:</label>
-                                                                    <span>{ticket.product?.name || 'N/A'}</span>
-                                                                </>
+                                                                {service === 'basic' ? (
+                                                                    <>
+                                                                        <label className="form-label">Product Name:</label>
+                                                                        <span>{ticket.product?.name || 'N/A'}</span>
+                                                                    </>
                                                                 ) : service === 'premium' ? (
-                                                                <>
-                                                                    <label className="form-label">Plan Name:</label>
-                                                                    <span>{ticket.plan?.name || 'N/A'}</span>
-                                                                </>
+                                                                    <>
+                                                                        <label className="form-label">Plan Name:</label>
+                                                                        <span>{ticket.plan?.name || 'N/A'}</span>
+                                                                    </>
                                                                 ) : null}
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3" >
@@ -385,20 +386,36 @@ const ViewTicket = () => {
                                                             <h5>Reply</h5>
                                                         </div> */}
                                                     <div className="card-body">
-                                                        <div className="mt-4">
-                                                            {comments?.length > 0 ? (
-                                                                comments.map((comment, index) => (
-                                                                    <div key={index} className="comment mb-3">
-                                                                        <div className="d-flex justify-content">
-                                                                            <span className="fw-bold me-2">{comment.replier?.name}:</span>
-                                                                            <span className="me-2 small">{comment.reply}</span>
-                                                                            <small className="text-muted">{new Date(comment.createdAt).toLocaleString()}</small>
-                                                                        </div>
+                                                    <div className="mt-4">
+                                                        {comments?.length ? (
+                                                            comments.map(({ replier, reply, createdAt }, index) => {
+                                                            const { name } = replier || {};
+                                                            const guard = user?.gaurd || 'user';
+                                                            const companyName = user?.company_name || 'N/A';
+
+                                                            return (
+                                                                <div
+                                                                key={index}
+                                                                className="mb-3 p-2 border-bottom"
+                                                                style={{
+                                                                    boxShadow: '0 2px 4px rgba(203, 204, 223, 0.1)',
+                                                                    borderRadius: '8px',
+                                                                }}
+                                                                >
+                                                                <div className="d-flex justify-content-between align-items-center">
+                                                                    <div>
+                                                                    <strong className="me-1 text-primary">{name}</strong>
+                                                                    <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
                                                                     </div>
-                                                                ))
-                                                            ) : (
-                                                                <p>No replies yet.</p>
-                                                            )}
+                                                                    <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
+                                                                </div>
+                                                                <p className="mt-2 mb-0 small">{reply}</p>
+                                                                </div>
+                                                            );
+                                                            })
+                                                        ) : (
+                                                            <p>No replies yet.</p>
+                                                        )}
                                                         </div>
                                                         <div className="form-group position-relative">
                                                             <form onSubmit={handleSubmit(onSubmit)}>
