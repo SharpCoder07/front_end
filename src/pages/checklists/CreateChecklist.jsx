@@ -91,7 +91,7 @@ const CreateChecklist = () => {
                                                         ))}
                                                     </select>
                                                     {errors.label && (
-                                                        <p className="text-danger">{errors.group_id.message}</p>
+                                                        <p className="text-danger">{errors?.group_id.message}</p>
                                                     )}
                                                 </div>
                                                 <div className="mb-3">
@@ -102,14 +102,14 @@ const CreateChecklist = () => {
                                                             }`}
                                                         {...register("label", {
                                                             maxLength: {
-                                                                value: 20,
-                                                                message: "Checklist label cannot exceed 20 characters",
+                                                                value: 100,
+                                                                message: "Checklist label cannot exceed 100 characters",
                                                             },
                                                         })}
                                                         placeholder="Enter label"
                                                     />
                                                     {errors.label && (
-                                                        <p className="text-danger">{errors.label.message}</p>
+                                                        <p className="text-danger">{errors?.label.message}</p>
                                                     )}
                                                 </div>
                                                 <div className="mb-3">
@@ -121,14 +121,14 @@ const CreateChecklist = () => {
                                                         {...register("name", {
                                                             required: "Checklist is required",
                                                             maxLength: {
-                                                                value: 50,
-                                                                message: "Checklist cannot exceed 50 characters",
+                                                                value: 100,
+                                                                message: "Checklist cannot exceed 100 characters",
                                                             },
                                                         })}
                                                         placeholder="Enter Checklist name"
                                                     />
                                                     {errors.name && (
-                                                        <p className="text-danger">{errors.name.message}</p>
+                                                        <p className="text-danger">{errors?.name.message}</p>
                                                     )}
                                                 </div>
 
@@ -136,7 +136,12 @@ const CreateChecklist = () => {
                                                     <label className="form-label">Description</label>
                                                     <textarea
                                                         className="form-control"
-                                                        {...register("description")}
+                                                        {...register("description", {
+                                                            maxLength: {
+                                                                value: 255,
+                                                                message: "Description cannot exceed 255 characters",
+                                                            },
+                                                        })}
                                                         rows="3"
                                                         placeholder="Enter description"
                                                     ></textarea>
