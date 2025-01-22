@@ -194,11 +194,11 @@ const ViewTicket = () => {
         } finally {
             setLoading(false);
         }
-    }, [type, id]); // Add dependencies here
+    }, [type, id]);
 
     useEffect(() => {
         fetchCallLogs();
-    }, [fetchCallLogs]); // Use fetchCallLogs as a dependency
+    }, [fetchCallLogs]);
 
     const handleButtonClick = () => {
         console.log("Import button clicked");

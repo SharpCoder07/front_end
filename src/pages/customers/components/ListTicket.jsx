@@ -13,6 +13,7 @@ import ConfirmModal from '../../../modals/ConfirmModal';
 import CreateTicketModal from './modals/CreateTicketModal';
 import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
 import Assign from '../../../modals/Assign';
+import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
 
 export const ListTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId }) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
@@ -26,32 +27,6 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     const [tickets, setTickets] = useState(initialTickets || []);
     const [plan, setPlan] = useState(null);
     const [usersList, setUsersList] = useState([]);
-    const statusClasses = {
-        open: 'bg-danger',
-        disputed: 'bg-warning',
-        reopened: 'bg-primary',
-        closed: 'bg-success',
-    };
-    const priorityClasses = {
-        high: 'bg-danger',
-        medium: 'bg-warning',
-        low: 'bg-primary',
-        urgent: 'bg-danger',
-    };
-
-    const priorityOptions = [
-        { value: 'high', label: 'High' },
-        { value: 'medium', label: 'Medium' },
-        { value: 'low', label: 'Low' },
-        { value: 'urgent', label: 'Urgent' },
-    ];
-
-    const statusOptions = [
-        { value: 'open', label: 'Open' },
-        { value: 'disputed', label: 'Disputed' },
-        { value: 'reopened', label: 'Reopened' },
-        { value: 'closed', label: 'Closed' },
-    ];
 
     const fetchCustomerPlans = useCallback(async () => {
         try {
