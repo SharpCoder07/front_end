@@ -3,7 +3,7 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import { priorityOptions } from '../../../../utils/StatusPriorityUtils';
 
-const CreateTicketModal = ({
+const CreatePlanTicketModal = ({
   show,
   handleClose,
   handleSubmit,
@@ -132,4 +132,4 @@ const CreateTicketModal = ({
   );
 };
 
-export default CreateTicketModal;
+export default CreatePlanTicketModal;
