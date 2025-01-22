@@ -35,9 +35,9 @@ const LogsTable = ({ allCallLogs }) => {
                     </thead>
                     <tbody className="list fs-base">
                       {allCallLogs && Array.isArray(allCallLogs) && allCallLogs.length > 0 ? (
-                        allCallLogs.map((row) => (
+                        allCallLogs.map((row, index) => (
                           <tr key={row?.id}>
-                            <td>{row?.id || 'ID not found'}</td>
+                            <td>{ index + 1}</td>
                             <td>{row?.type || 'Type not found'}</td>
                             <td>{row?.status || 'Status not found'}</td>
                             <td>{row?.feedback_type || 'Feedback type not found'}</td>
@@ -49,7 +49,7 @@ const LogsTable = ({ allCallLogs }) => {
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="8">No call logs available</td>
+                          <td colSpan="8" className='text-center'>No call logs available</td>
                         </tr>
                       )}
                     </tbody>

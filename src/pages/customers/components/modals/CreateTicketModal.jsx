@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
+import { priorityOptions } from '../../../../utils/StatusPriorityUtils';
 
 const CreateTicketModal = ({
   show,
@@ -11,12 +12,6 @@ const CreateTicketModal = ({
   errors,
   planData,
 }) => {
-  const priorityOptions = [
-    { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'high', label: 'High' },
-    { value: 'urgent', label: 'Urgent' },
-  ];
 
   return (
     <Modal show={show} onHide={handleClose}>

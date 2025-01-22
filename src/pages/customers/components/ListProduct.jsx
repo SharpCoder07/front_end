@@ -10,6 +10,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import CreateSupportTicketModal from './modals/CreateSupportTicket';
 import SupportService from '../../../services/SupportService';
 import SupportTickets from './SupportTickets';
+import { priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
 
 const ListProduct = ({ products: initialProducts = [], company, customerId }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -22,18 +23,6 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   const [view, setView] = useState('products');
   const [supportTicketData, setSupportTicketData] = useState({});
   const [listType, setListType] = useState('list');
-
-  const priorityOptions = [
-    { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'high', label: 'High' },
-  ];
-  const statusOptions = [
-    { value: 'open', label: 'Open' },
-    { value: 'closed', label: 'Closed' },
-    { value: 'disputed', label: 'Disputed' },
-    { value: 'reopened', label: 'Reopened' },
-  ];
 
   const fetchProductList = async () => {
     try {
