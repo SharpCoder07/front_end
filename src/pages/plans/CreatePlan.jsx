@@ -212,6 +212,7 @@ const CreatePlan = () => {
                                                         <label className="form-label">Level</label>
                                                         <select
                                                             className={`form-select ${errors.level ? "is-invalid" : ""}`}
+                                                            defaultValue="0"
                                                             {...register("level")}
                                                         >
                                                             <option value="0">Select Level</option>
