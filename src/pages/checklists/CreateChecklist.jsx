@@ -91,7 +91,7 @@ const CreateChecklist = () => {
                                                         ))}
                                                     </select>
                                                     {errors.label && (
-                                                        <p className="text-danger">{errors.group_id.message}</p>
+                                                        <p className="text-danger">{errors?.group_id.message}</p>
                                                     )}
                                                 </div>
                                                 <div className="mb-3">
@@ -109,7 +109,7 @@ const CreateChecklist = () => {
                                                         placeholder="Enter label"
                                                     />
                                                     {errors.label && (
-                                                        <p className="text-danger">{errors.label.message}</p>
+                                                        <p className="text-danger">{errors?.label.message}</p>
                                                     )}
                                                 </div>
                                                 <div className="mb-3">
@@ -128,7 +128,7 @@ const CreateChecklist = () => {
                                                         placeholder="Enter Checklist name"
                                                     />
                                                     {errors.name && (
-                                                        <p className="text-danger">{errors.name.message}</p>
+                                                        <p className="text-danger">{errors?.name.message}</p>
                                                     )}
                                                 </div>
 
