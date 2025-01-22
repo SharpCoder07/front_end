@@ -10,7 +10,7 @@ import UsersService from '../../../services/UsersService';
 
 import EditTicketModal from './modals/EditTicketModal';
 import ConfirmModal from '../../../modals/ConfirmModal';
-import CreateTicketModal from './modals/CreateTicketModal';
+import CreatePlanTicketModal from './modals/CreatePlanTicketModal';
 import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
 import Assign from '../../../modals/Assign';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
@@ -332,7 +332,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
             )}
 
             {showCreateTicketModal && (
-                <CreateTicketModal
+                <CreatePlanTicketModal
                     show={showCreateTicketModal}
                     handleClose={handleClose}
                     handleCreateTicket={handleCreateTicket}

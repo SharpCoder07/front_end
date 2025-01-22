@@ -300,8 +300,8 @@ const EditCheckList = () => {
                                                         className={`form-control ${errors.label ? "is-invalid" : ""}`}
                                                         {...register("label", {
                                                             maxLength: {
-                                                                value: 20,
-                                                                message: "Checklist label cannot exceed 20 characters",
+                                                                value: 100,
+                                                                message: "Checklist label cannot exceed 100 characters",
                                                             },
                                                         })}
                                                         placeholder="Enter label"
@@ -318,8 +318,8 @@ const EditCheckList = () => {
                                                         {...register("name", {
                                                             required: "CheckList name is required",
                                                             maxLength: {
-                                                                value: 50,
-                                                                message: "CheckList name cannot exceed 50 characters",
+                                                                value: 100,
+                                                                message: "CheckList name cannot exceed 100 characters",
                                                             },
                                                         })}
                                                         placeholder="Enter name"
@@ -333,7 +333,12 @@ const EditCheckList = () => {
                                                     <label className="form-label">Description</label>
                                                     <textarea
                                                         className="form-control"
-                                                        {...register("description")}
+                                                        {...register("description", {
+                                                            maxLength: {
+                                                                value: 255,
+                                                                message: "Description cannot exceed 255 characters",
+                                                            },
+                                                        })}
                                                         rows="3"
                                                         placeholder="Enter description"
                                                     ></textarea>
