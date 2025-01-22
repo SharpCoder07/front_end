@@ -6,6 +6,8 @@ import { toast, ToastContainer } from "react-toastify";
 import Assign from '../../../modals/Assign';
 import EditTicketModal from './modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
+import { statusClasses, priorityClasses } from '../../../utils/StatusPriorityUtils';
+
 
 const ListSupportTicket = ({
     rows = [],
@@ -23,20 +25,6 @@ const ListSupportTicket = ({
     const [columnType, setColumnType] = React.useState(null);
     const [ticketId, setTicketId] = React.useState('');
     const [usersList, setUsersList] = React.useState([]);
-
-    const statusClasses = {
-        open: 'bg-danger',
-        disputed: 'bg-warning',
-        reopened: 'bg-primary',
-        closed: 'bg-success',
-    };
-
-    const priorityClasses = {
-        high: 'bg-danger',
-        medium: 'bg-warning',
-        low: 'bg-primary',
-        urgent: 'bg-danger',
-    };
 
     const handleColumnChange = (record, type) => {
         setTicketId(record.id);
