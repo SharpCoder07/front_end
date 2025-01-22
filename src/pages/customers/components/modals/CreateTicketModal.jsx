@@ -51,6 +51,26 @@ const CreateTicketModal = ({
                   )}
                 </div>
               ))}
+              <div className="mb-3">
+                <div className="col">
+                  <label className="fw-bold">Title</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter title"
+                    {...control.register('title', {
+                      required: 'Title is required.',
+                      maxLength: {
+                        value: 60,
+                        message: 'Title must not exceed 60 characters.',
+                      },
+                    })}
+                  />
+                  {errors.title && (
+                    <p className="text-danger mt-2">{errors.title.message}</p>
+                  )}
+                </div>
+              </div>
 
               <div className="row mt-3">
                 <div className="col">
