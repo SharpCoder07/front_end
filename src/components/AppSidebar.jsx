@@ -19,8 +19,6 @@ import { MdOutlineVerifiedUser } from "react-icons/md";
 import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
 
-
-
 const iconMap = {
   MdDashboard: MdDashboard,
   AiOutlineProfile: AiOutlineProfile,
@@ -75,7 +73,7 @@ export default function AppSidebar() {
   return (
     <div data-bs-theme="">
       <nav className="navbar navbar-vertical fixed-start navbar-expand-md" id="sidebar">
-        <div className="container-fluid">
+        <div className="">
           <button
             className="navbar-toggler"
             type="button"
