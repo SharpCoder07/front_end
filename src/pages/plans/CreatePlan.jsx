@@ -52,7 +52,7 @@ const CreatePlan = () => {
                 setIsBillingCycle(false);
                 toast.success(response?.data?.message);
                 reset({
-                    checklists:groupChecklist,
+                    checklists: groupChecklist,
                     is_billing_cycle: false,
                     label: "",
                     name: "",
@@ -179,7 +179,7 @@ const CreatePlan = () => {
                                                             <select
                                                                 className={`form-select ${errors.duration ? "is-invalid" : ""}`}
                                                                 {...register("duration", {
-                                                                    required: isBillingCycle ? "Duration is required": false,
+                                                                    required: isBillingCycle ? "Duration is required" : false,
                                                                 })}
                                                             >
                                                                 <option value="">Select Duration</option>
@@ -193,6 +193,7 @@ const CreatePlan = () => {
                                                     </div>
                                                 )}
 
+                                                <div className="row">
                                                     <div className="col-12 col-md-6 mb-3">
                                                         <label className="form-label">No. of Tickets</label>
                                                         <input
@@ -207,7 +208,22 @@ const CreatePlan = () => {
                                                             <p className="text-danger">{errors.no_of_tickets.message}</p>
                                                         )}
                                                     </div>
-
+                                                    <div className="col-12 col-md-6 mb-3">
+                                                        <label className="form-label">Level</label>
+                                                        <select
+                                                            className={`form-select ${errors.level ? "is-invalid" : ""}`}
+                                                            {...register("level")}
+                                                        >
+                                                            <option value="0">Select Level</option>
+                                                            <option value="1">1</option>
+                                                            <option value="2">2</option>
+                                                            <option value="3">3</option>
+                                                        </select>
+                                                        {errors.level && (
+                                                            <p className="text-danger">{errors.level.message}</p>
+                                                        )}
+                                                    </div>
+                                                </div>
 
                                                 <div className="row">
                                                     {/* Description */}
