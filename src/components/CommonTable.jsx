@@ -42,7 +42,7 @@ const CommonTable = ({ loading, paginatedRows, rows, columns, onSelectAllChange,
                                     </div>
                                 </td>
                                 <td className="text-end">
-                                    {/* <div className="dropdown profiling-dropdown">
+                                    <div className="dropdown profiling-dropdown">
                                         <NavLink
                                             className="dropdown-ellipses dropdown-toggle"
                                             to=""
@@ -69,7 +69,7 @@ const CommonTable = ({ loading, paginatedRows, rows, columns, onSelectAllChange,
                                             </NavLink>
                                         </div>
 
-                                    </div> */}
+                                    </div>
                                 </td>
                                
                                 {columns.slice(1).map((column) => (
