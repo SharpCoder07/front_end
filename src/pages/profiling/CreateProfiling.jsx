@@ -5,7 +5,6 @@ import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
 import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -315,10 +314,9 @@ const CreateProfiling = () => {
                   </div>
 
                   <button type="submit" className="btn btn-primary">
-                    Save Profile
+                    Save
                   </button>
                 </form>
-                <hr className="my-5" />
                 <ToastContainer />
               </div>
             </div>

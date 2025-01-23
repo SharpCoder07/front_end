@@ -467,7 +467,6 @@ const Profiling = ({ type }) => {
                      totalPages={totalPages}
                      setCurrentPage={setCurrentPage}
                      />
-
                   </div>
                 </div>
               </div>
