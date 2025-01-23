@@ -7,6 +7,7 @@ import { toast, ToastContainer } from "react-toastify";
 import TicketService from '../../../services/TicketService';
 import PlanService from '../../../services/PlanService';
 import UsersService from '../../../services/UsersService';
+import SupportService from '../../../services/SupportService';
 
 import EditTicketModal from './modals/EditTicketModal';
 import ConfirmModal from '../../../modals/ConfirmModal';
@@ -105,7 +106,8 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
 
     const onSubmit = async (data) => {
         try {
-            const response = await TicketService.changeStatusOrPriority(ticketId, { data }, columnType);
+            const service = activeTab === 'basic' ? SupportService : TicketService
+            const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, [columnType]: data[columnType] } : ticket));
@@ -124,7 +126,8 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         data.customer_id = customerId;
         data.plan_id = planId;
         try {
-            const response = await TicketService.create({ data });
+            const service = activeTab === 'basic' ? SupportService : TicketService
+            const response = await service.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setTickets([...tickets, response?.data?.data]);
@@ -188,16 +191,16 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         const assigned_to = data.assignee[0]?.value;
         data.assigned_to = assigned_to;
         delete data.assignee;
-
+        const id = data?.ticket_id || ticketId;
         try {
-            const response = await TicketService.assign(ticketId, { data });
+            const service = activeTab === 'basic' ? SupportService : TicketService;
+            const response = await service.assign(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 const { assigned_to: assignedToId, assignedTo } = response?.data?.data;
-
                 setTickets(prevTickets =>
                     prevTickets.map(ticket =>
-                        ticket.id === ticketId
+                        ticket.id === id
                             ? { ...ticket, assigned_to: assignedToId, assignedTo }
                             : ticket
                     )
@@ -262,6 +265,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                             <table className="table table-sm table-hover table-nowrap card-table">
                                                 <thead>
                                                     <tr>
+                                                        <th scope='row'>#</th>
                                                         <th>Ticket No</th>
                                                         <th>Plan Name</th>
                                                         <th>Title</th>
@@ -274,8 +278,9 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                                 </thead>
                                                 <tbody>
                                                     {tickets.length > 0 ? (
-                                                        tickets.map((row) => (
+                                                        tickets.map((row, index) => (
                                                             <tr key={row.id}>
+                                                                <td> {index + 1} </td>
                                                                 <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
                                                                 <td>{row.plan?.name}</td>
                                                                 <td>{row.title}</td>
@@ -306,13 +311,23 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                                         ))
                                                     ) : (
                                                         <tr>
-                                                            <td colSpan="7" className="text-center">No tickets available</td>
+                                                            <td colSpan="9" className="text-center">No tickets available</td>
                                                         </tr>
                                                     )}
                                                 </tbody>
                                             </table>
                                         ) : (
-                                            <ListProductTicket customerId={customerId}/>
+                                            <ListProductTicket 
+                                            customerId={customerId} 
+                                            handleSubmit={handleSubmit}
+                                            control={control}
+                                            errors={errors}
+                                            onSubmitAssign={onSubmitAssign}
+                                            onSubmit={onSubmit}
+                                            usersList={usersList}
+                                            tickets={tickets}
+                                            reset={reset}
+                                            />
                                         )}
                                     </div>
                                 </div>
