@@ -7,12 +7,12 @@ import { BsBookmarksFill } from "react-icons/bs";
 import Assign from '../../../modals/Assign'
 import EditTicketModal from './modals/EditTicketModal'
 
-const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets:initialTickets, reset }) => {
+const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets:initialTickets, handleColumnChange, showEditModal, setShowEditTicketModal }) => {
     const [productTickets, setProductTickets] = useState(initialTickets || []);
     const [showAssignModal, setShowAssignModal] = useState(false);
-    const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [columnType, setColumnType] = useState(null);
     const [ticketId, setTicketId] = useState('');
+
     const fetchProductTickets = useCallback(async () => {
         try {
             const response = await SupportService.getByCustomer(customerId);
@@ -33,11 +33,11 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
         }
     }, [fetchProductTickets, customerId, initialTickets]);
 
-    const handleColumnChange = (record, type) => {
+    const columnChange = (record, type) => {
         setTicketId(record.id);
         setColumnType(type);
-        setShowStatusPriorityModal(true);
-        reset({ [type]: record[type] });
+        setShowEditTicketModal(true);
+        handleColumnChange(record, type);
     };
     const handleAssign = (id) => {
         setTicketId(id);
@@ -45,7 +45,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
     }
     const handleClose = () => {
         setShowAssignModal(false);
-        setShowStatusPriorityModal(false);
+        setShowEditTicketModal(false);
     }
     const handleAssignSubmit = async(data) => {
         data.ticket_id = ticketId;
@@ -83,7 +83,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                                 <td>
                                     <span
                                         className={`editable-field badge ${priorityClasses[row.priority]}`}
-                                        onClick={() => handleColumnChange(row, 'priority')}
+                                        onClick={() => columnChange(row, 'priority')}
                                     >
                                         {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
                                     </span>
@@ -91,7 +91,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                                 <td>
                                     <span
                                         className={`editable-field badge ${statusClasses[row.status]}`}
-                                        onClick={() => handleColumnChange(row, 'status')}
+                                        onClick={() => columnChange(row, 'status')}
                                     >
                                         {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
                                     </span>
@@ -119,9 +119,9 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                     AssigneeList={usersList}
                 />
             )}
-            {showStatusPriorityModal && (
+            {showEditModal && (
                 <EditTicketModal
-                    show={showStatusPriorityModal}
+                    show={showEditModal}
                     handleSubmit={handleSubmit}
                     handleClose={handleClose}
                     onSubmit={onSubmit}

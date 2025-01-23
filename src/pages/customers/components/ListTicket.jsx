@@ -327,6 +327,10 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                             usersList={usersList}
                                             tickets={tickets}
                                             reset={reset}
+                                            handleColumnChange={handleColumnChange}
+                                            handleClose={handleClose}
+                                            showEditModal={showEditModal}
+                                            setShowEditTicketModal={setShowEditTicketModal}
                                             />
                                         )}
                                     </div>
