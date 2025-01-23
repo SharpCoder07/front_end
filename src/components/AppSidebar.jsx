@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory } from "react-icons/md";
 import { AiOutlineProfile } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
-import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
+import { FaUsers, FaRegUser } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
 import { VscFileSubmodule } from "react-icons/vsc";
@@ -19,14 +19,12 @@ import { MdOutlineVerifiedUser } from "react-icons/md";
 import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
 
-
-
 const iconMap = {
   MdDashboard: MdDashboard,
   AiOutlineProfile: AiOutlineProfile,
-  MdOutlinePendingActions : MdOutlinePendingActions,
-  MdOutlineVerifiedUser : MdOutlineVerifiedUser,
-  GoUnverified :GoUnverified,
+  MdOutlinePendingActions: MdOutlinePendingActions,
+  MdOutlineVerifiedUser: MdOutlineVerifiedUser,
+  GoUnverified: GoUnverified,
   MdOutlineLeaderboard: MdOutlineLeaderboard,
   LiaSellsy: LiaSellsy,
   FaUsers: FaUsers,
@@ -38,7 +36,7 @@ const iconMap = {
   GrCurrency: GrCurrency,
   IoSettingsOutline: IoSettingsOutline,
   VscFileSubmodule: VscFileSubmodule,
-  MdTaskAlt : MdTaskAlt,
+  MdTaskAlt: MdTaskAlt,
   MdOutlineShoppingBag: MdOutlineShoppingBag,
   MdCategory: MdCategory,
   MdOutlineInventory: MdOutlineInventory,
@@ -50,15 +48,8 @@ const iconMap = {
 };
 
 export default function AppSidebar() {
-  const [collapsed, setCollapsed] = useState({});
+  const location = useLocation();
   const [navItems, setNavItems] = useState([]);
-
-  const toggleCollapse = (label) => {
-    setCollapsed((prev) => ({
-      ...prev,
-      [label]: !prev[label],
-    }));
-  };
 
   useEffect(() => {
     const fetchNavItems = async () => {
@@ -71,6 +62,13 @@ export default function AppSidebar() {
 
     fetchNavItems();
   }, []);
+
+  const isActive = (item) => {
+    if (item.subItems) {
+      return item.subItems.some(subItem => location.pathname === subItem.link);
+    }
+    return location.pathname === item.link;
+  };
 
   return (
     <div data-bs-theme="">
@@ -88,33 +86,44 @@ export default function AppSidebar() {
             <span className="navbar-toggler-icon"></span>
           </button>
 
-          {/* Brand */}
           <NavLink className="navbar-brand" to="/dashboard">
             <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
           </NavLink>
 
-          {/* Collapse */}
           <div className="collapse navbar-collapse" id="sidebarCollapse">
             <ul className="navbar-nav">
               {navItems?.map((item, index) => (
                 <li className="nav-item" key={index}>
                   {item?.subItems ? (
                     <>
-                      <button
-                        className="nav-link"
-                        href="#"
-                        onClick={() => toggleCollapse(item?.label)  }
-                        aria-expanded={collapsed?.[item?.label] ? "true" : "false"}
+                      <a
+                        className={`nav-link ${isActive(item) ? 'active' : ''}`}
+                        href={`#sidebar${item?.label.replace(/\s+/g, '-')}`}
+                        data-bs-toggle="collapse"
+                        role="button"
+                        aria-expanded={isActive(item) ? "true" : "false"}
+                        aria-controls={`sidebar${item?.label.replace(/\s+/g, '-')}`}
                       >
-                        {React.createElement(iconMap?.[item?.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item.label}
-                        <FaAngleDown style={{ marginLeft: '20px', fontSize: '20px' }} />
-                      </button>
-                      <div className={`collapse ${collapsed?.[item?.label] ? "show" : ""}`} id={`sidebar${item?.label}`}>
+                        {React.createElement(iconMap?.[item?.icon], {
+                          style: { fontSize: '20px', marginRight: '10px' }
+                        })}
+                        {item.label}
+                      </a>
+                      <div
+                        className={`collapse ${isActive(item) ? 'show' : ''}`}
+                        id={`sidebar${item?.label.replace(/\s+/g, '-')}`}
+                      >
                         <ul className="nav nav-sm flex-column">
                           {item?.subItems?.map((subItem, subIndex) => (
                             <li className="nav-item" key={subIndex}>
-                              <NavLink className="nav-link" to={subItem?.link}>
-                                {React.createElement(iconMap?.[subItem?.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {subItem?.label}
+                              <NavLink
+                                className={`nav-link ${location.pathname === subItem.link ? 'active' : ''}`}
+                                to={subItem?.link}
+                              >
+                                {React.createElement(iconMap?.[subItem?.icon], {
+                                  style: { fontSize: '20px', marginRight: '10px' }
+                                })}
+                                {subItem?.label}
                               </NavLink>
                             </li>
                           ))} 
@@ -122,14 +131,18 @@ export default function AppSidebar() {
                       </div>
                     </>
                   ) : (
-                    <NavLink className="nav-link" to={item?.link}>
-                      {React.createElement(iconMap?.[item?.icon], { style: { fontSize: '20px', marginRight: '10px' } })} {item?.label}
+                    <NavLink
+                      className={`nav-link ${location.pathname === item.link ? 'active' : ''}`}
+                      to={item?.link}
+                    >
+                      {React.createElement(iconMap?.[item?.icon], {
+                        style: { fontSize: '20px', marginRight: '10px' }
+                      })}
+                      {item?.label}
                     </NavLink>
                   )}
                 </li>
               ))}
-
-
             </ul>
           </div>
         </div>
