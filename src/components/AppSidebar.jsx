@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
-import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory } from "react-icons/md";
+import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory } from "react-icons/md";
 import { AiOutlineProfile } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
 import { FaUsers, FaRegUser } from "react-icons/fa";
@@ -20,36 +20,16 @@ import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
 
 const iconMap = {
-  MdDashboard: MdDashboard,
-  AiOutlineProfile: AiOutlineProfile,
-  MdOutlinePendingActions: MdOutlinePendingActions,
-  MdOutlineVerifiedUser: MdOutlineVerifiedUser,
-  GoUnverified: GoUnverified,
-  MdOutlineLeaderboard: MdOutlineLeaderboard,
-  LiaSellsy: LiaSellsy,
-  FaUsers: FaUsers,
-  FaRegUser: FaRegUser,
-  RiShieldUserFill: RiShieldUserFill,
-  GrDocumentConfig: GrDocumentConfig,
-  MdOutlineLanguage: MdOutlineLanguage,
-  IoNewspaperOutline: IoNewspaperOutline,
-  GrCurrency: GrCurrency,
-  IoSettingsOutline: IoSettingsOutline,
-  VscFileSubmodule: VscFileSubmodule,
-  MdTaskAlt: MdTaskAlt,
-  MdOutlineShoppingBag: MdOutlineShoppingBag,
-  MdCategory: MdCategory,
-  MdOutlineInventory: MdOutlineInventory,
-  MdSupportAgent: MdSupportAgent,
-  MdGroupWork: MdGroupWork,
-  VscChecklist: VscChecklist,
-  IoPaperPlaneOutline: IoPaperPlaneOutline,
-  BsClipboard2: BsClipboard2
+  MdDashboard, AiOutlineProfile, MdOutlinePendingActions, MdOutlineVerifiedUser, GoUnverified, MdOutlineLeaderboard,
+  LiaSellsy, FaUsers, FaRegUser, RiShieldUserFill, GrDocumentConfig, MdOutlineLanguage, IoNewspaperOutline,
+  GrCurrency, IoSettingsOutline, VscFileSubmodule, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,
+  MdSupportAgent, MdGroupWork, VscChecklist, IoPaperPlaneOutline, BsClipboard2
 };
 
 export default function AppSidebar() {
   const location = useLocation();
   const [navItems, setNavItems] = useState([]);
+  const [collapsed, setCollapsed] = useState({}); // To track collapsed state of submenus
 
   useEffect(() => {
     const fetchNavItems = async () => {
@@ -63,11 +43,22 @@ export default function AppSidebar() {
     fetchNavItems();
   }, []);
 
+  // Toggle submenu open/close
+  const toggleCollapse = (label) => {
+    setCollapsed(prev => ({
+      ...prev,
+      [label]: !prev[label],
+    }));
+  };
+
   const isActive = (item) => {
-    if (item.subItems) {
-      return item.subItems.some(subItem => location.pathname === subItem.link);
+    if (location.pathname === item.link || location.pathname.startsWith(item.link)) {
+      return true;
     }
-    return location.pathname === item.link;
+    if (item.subItems) {
+      return item.subItems.some(subItem => location.pathname === subItem.link || location.pathname.startsWith(subItem.link));
+    }
+    return false;
   };
 
   return (
@@ -92,53 +83,48 @@ export default function AppSidebar() {
 
           <div className="collapse navbar-collapse" id="sidebarCollapse">
             <ul className="navbar-nav">
-              {navItems?.map((item, index) => (
+              {navItems.map((item, index) => (
                 <li className="nav-item" key={index}>
-                  {item?.subItems ? (
+                  {item.subItems ? (
                     <>
-                      <a
+                      <NavLink
                         className={`nav-link ${isActive(item) ? 'active' : ''}`}
-                        href={`#sidebar${item?.label.replace(/\s+/g, '-')}`}
+                        to="#"
                         data-bs-toggle="collapse"
                         role="button"
-                        aria-expanded={isActive(item) ? "true" : "false"}
-                        aria-controls={`sidebar${item?.label.replace(/\s+/g, '-')}`}
+                        aria-expanded={collapsed[item.label] ? "true" : "false"}
+                        aria-controls={`sidebar${item.label.replace(/\s+/g, '-')}`}
+                        onClick={() => toggleCollapse(item.label)}
                       >
-                        {React.createElement(iconMap?.[item?.icon], {
-                          style: { fontSize: '20px', marginRight: '10px' }
-                        })}
+                        {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })}
                         {item.label}
-                      </a>
+                      </NavLink>
                       <div
-                        className={`collapse ${isActive(item) ? 'show' : ''}`}
-                        id={`sidebar${item?.label.replace(/\s+/g, '-')}`}
+                        className={`collapse ${collapsed[item.label] || isActive(item) ? 'show' : ''}`}
+                        id={`sidebar${item.label.replace(/\s+/g, '-')}`}
                       >
                         <ul className="nav nav-sm flex-column">
-                          {item?.subItems?.map((subItem, subIndex) => (
+                          {item.subItems.map((subItem, subIndex) => (
                             <li className="nav-item" key={subIndex}>
                               <NavLink
                                 className={`nav-link ${location.pathname === subItem.link ? 'active' : ''}`}
-                                to={subItem?.link}
+                                to={subItem.link}
                               >
-                                {React.createElement(iconMap?.[subItem?.icon], {
-                                  style: { fontSize: '20px', marginRight: '10px' }
-                                })}
-                                {subItem?.label}
+                                {React.createElement(iconMap[subItem.icon], { style: { fontSize: '20px', marginRight: '10px' } })}
+                                {subItem.label}
                               </NavLink>
                             </li>
-                          ))} 
+                          ))}
                         </ul>
                       </div>
                     </>
                   ) : (
                     <NavLink
                       className={`nav-link ${location.pathname === item.link ? 'active' : ''}`}
-                      to={item?.link}
+                      to={item.link}
                     >
-                      {React.createElement(iconMap?.[item?.icon], {
-                        style: { fontSize: '20px', marginRight: '10px' }
-                      })}
-                      {item?.label}
+                      {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })}
+                      {item.label}
                     </NavLink>
                   )}
                 </li>
