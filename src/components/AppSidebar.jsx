@@ -1,29 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
-import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory } from "react-icons/md";
-import { AiOutlineProfile } from "react-icons/ai";
-import { LiaSellsy } from "react-icons/lia";
-import { FaUsers, FaRegUser } from "react-icons/fa";
+import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,MdSupportAgent , MdGroupWork ,MdOutlinePendingActions, MdOutlineVerifiedUser  } from "react-icons/md";
+import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
+import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
-import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
-import { VscFileSubmodule } from "react-icons/vsc";
-import { navigation } from '../navigation';
-import { RiShieldUserFill } from 'react-icons/ri';
-import { MdSupportAgent } from "react-icons/md";
-import { MdGroupWork } from "react-icons/md";
-import { VscChecklist } from "react-icons/vsc";
-import { IoPaperPlaneOutline } from "react-icons/io5";
-import { MdOutlinePendingActions } from "react-icons/md";
-import { MdOutlineVerifiedUser } from "react-icons/md";
+import { RiShieldUserFill , RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
+import { VscFileSubmodule,VscChecklist  } from "react-icons/vsc";
 import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
+import { AiOutlineProfile } from "react-icons/ai";
+import { LiaSellsy } from "react-icons/lia";
+import { navigation } from '../navigation';
 
 const iconMap = {
-  MdDashboard, AiOutlineProfile, MdOutlinePendingActions, MdOutlineVerifiedUser, GoUnverified, MdOutlineLeaderboard,
-  LiaSellsy, FaUsers, FaRegUser, RiShieldUserFill, GrDocumentConfig, MdOutlineLanguage, IoNewspaperOutline,
-  GrCurrency, IoSettingsOutline, VscFileSubmodule, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,
-  MdSupportAgent, MdGroupWork, VscChecklist, IoPaperPlaneOutline, BsClipboard2
+  MdDashboard: MdDashboard,
+  AiOutlineProfile: AiOutlineProfile,
+  MdOutlinePendingActions : MdOutlinePendingActions,
+  MdOutlineVerifiedUser : MdOutlineVerifiedUser,
+  GoUnverified :GoUnverified,
+  MdOutlineLeaderboard: MdOutlineLeaderboard,
+  LiaSellsy: LiaSellsy,
+  FaUsers: FaUsers,
+  FaRegUser: FaRegUser,
+  RiShieldUserFill: RiShieldUserFill,
+  GrDocumentConfig: GrDocumentConfig,
+  MdOutlineLanguage: MdOutlineLanguage,
+  IoNewspaperOutline: IoNewspaperOutline,
+  GrCurrency: GrCurrency,
+  IoSettingsOutline: IoSettingsOutline,
+  VscFileSubmodule: VscFileSubmodule,
+  MdTaskAlt : MdTaskAlt,
+  MdOutlineShoppingBag: MdOutlineShoppingBag,
+  MdCategory: MdCategory,
+  MdOutlineInventory: MdOutlineInventory,
+  MdSupportAgent: MdSupportAgent,
+  MdGroupWork: MdGroupWork,
+  VscChecklist: VscChecklist,
+  IoPaperPlaneOutline: IoPaperPlaneOutline,
+  BsClipboard2: BsClipboard2,
+  RiOrganizationChart : RiOrganizationChart,
+  RiUserStarLine : RiUserStarLine
 };
 
 export default function AppSidebar() {

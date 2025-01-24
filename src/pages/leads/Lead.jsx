@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { NavLink } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import CreateLead from './CreateLead';
@@ -12,6 +11,7 @@ import UsersService from '../../services/UsersService';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
 import Pagination from '../../components/Pagination';
+import CommonTable from '../../components/CommonTable';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -25,7 +25,26 @@ const Lead = () => {
     department: '',
     source: ''
   });
-
+  const columns = [
+    { Header: '', accessor: '' },
+    { Header: 'Name', accessor: 'name' },
+    { Header: 'Email', accessor: 'email' },
+    { Header: 'Phone No', accessor: 'phone' },
+    { Header: 'Company', accessor: 'company' },
+    { Header: 'Address', accessor: 'address' },
+    { Header: 'City', accessor: 'city' },
+    { Header: 'State', accessor: 'state' },
+    { Header: 'Country', accessor: 'country' },
+    { Header: 'Zipcode', accessor: 'value' },
+    { Header: 'Lead Value', accessor: 'zipcode' },
+    { Header: 'Tags', accessor: 'tags' },
+    { Header: 'Status', accessor: 'status' },
+    { Header: 'Source', accessor: 'source' },
+    { Header: 'Designation', accessor: 'designation' },
+    { Header: 'Department', accessor: 'department' },
+    { Header: 'Website', accessor: 'website' },
+    { Header: 'Assigned To', accessor: 'assignedTo.name' },
+  ];
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -40,7 +59,6 @@ const Lead = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
-
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -361,146 +379,20 @@ const Lead = () => {
                       </div>
                     </div>
 
-                    {/* Table data */}
-                    
-                    <div className="table-responsive">
-                      {loading ? (
-                        <div className="text-center">Loading...</div>
-                      ) : (
-                        <table className="table table-sm table-hover table-nowrap card-table">
-                          <thead>
-                            <tr>
-                              <th scope="col">
-                                <div className="form-check">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                    onChange={handleSelectAllChange}
-                                    disabled={rows.length === 0}
-                                  />
-                                </div>
-                              </th>
-                              <th scope="col" />
-                              <th scope="col">Name</th>
-                              <th scope="col">Email</th>
-                              <th scope="col">Phone No</th>
-                              <th scope="col">Company</th>
-                              <th scope="col">Address</th>
-                              <th scope="col">City</th>
-                              <th scope="col">State</th>
-                              <th scope="col">Country</th>
-                              <th scope="col">Zipcode</th>
-                              <th scope="col">Lead Value</th>
-                              <th scope="col">Tags</th>
-                              <th scope="col">Status</th>
-                              <th scope="col">Source</th>
-                              <th scope="col">Designation</th>
-                              <th scope="col">Department</th>
-                              <th scope="col">Website</th>
-                              <th scope="col">Assigned To</th>
-                            </tr>
-                          </thead>
-                          <tbody className="list fs-base">
-                            {paginatedRows.map((row) => (
-                              <tr key={row.id}>
-                                <td>
-                                  <div className="form-check">
-                                    <input
-                                      className="form-check-input list-checkbox"
-                                      id={`listCheckbox${row.id}`}
-                                      type="checkbox"
-                                      checked={selectedRows.includes(row.id)}
-                                      onChange={() => handleCheckboxChange(row.id)}
-                                    />
-                                  </div>
-                                </td>
-                                <td className="text-end">
-                                  <div className="dropdown lead-dropdown">
-                                    <NavLink
-                                      className="dropdown-ellipses dropdown-toggle"
-                                      to=""
-                                      role="button"
-                                      data-bs-toggle="dropdown"
-                                      aria-haspopup="true"
-                                      aria-expanded="false"
-                                    >
-                                      <i className="fe fe-more-vertical" />
-                                    </NavLink>
-                                    <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/leads/${row.id}`}
-                                        className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/leads/${row.id}/edit`} className="dropdown-item">Edit</NavLink>
-                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                        e.preventDefault();
-                                        handleShowAssignModal(row.id);
-                                      }}>Assign</NavLink>
-                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                        e.preventDefault();
-                                        setSelectedRows([row.id]);
-                                        setShowConfirmModal(true);
-                                      }}>Delete
-                                      </NavLink>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td>
-                                  <NavLink to={`/leads/${row.id}`}><span className="tables-name">{row?.name || 'Name not found'}</span></NavLink>
-                                </td>
-                                <td>
-                                  <span className="tables-email">{row?.email || 'Email not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-phone">{row?.phone || 'Phone no not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-company">{row?.company || 'Company not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-address">{row?.address || 'Address not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-city">{row?.city || 'City not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-state">{row?.state || 'State not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-country">{row?.country || 'Country not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-zipcode">{row?.zipcode || 'Zipcode not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-value">{row?.value || 'Lead value not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-tags">{row?.tags || 'Tags not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-status">{row?.status || 'Status not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-source">{row?.source || 'Source not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-designation">{row?.designation || 'Designation not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-department">{row?.department || 'Department not found'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-website">{row?.website || 'Website not gound'}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-description">{row?.assignedTo?.name || 'No assignees'}</span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      )}
-                    </div>
+                    {/* Common Table component*/}
+                    <CommonTable
+                    loading={loading}
+                    paginatedRows={paginatedRows}
+                    rows = {rows}
+                    columns={columns}
+                    onSelectAllChange={handleSelectAllChange}
+                    selectedRows={selectedRows}
+                    onCheckboxChange={handleCheckboxChange}
+                    handleShowAssignModal = {handleShowAssignModal}
+                    setSelectedRows = {setSelectedRows}
+                    setShowConfirmModal ={setShowConfirmModal}
+                    basePath="leads"
+                    />
                     <ToastContainer />
 
                     {/* ConfirmDelete Modal */}
@@ -558,7 +450,6 @@ const Lead = () => {
                      totalPages={totalPages}
                      setCurrentPage={setCurrentPage}
                      />
-        
                   </div>
                 </div>
               </div>
