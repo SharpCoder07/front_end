@@ -29,7 +29,7 @@ const iconMap = {
 export default function AppSidebar() {
   const location = useLocation();
   const [navItems, setNavItems] = useState([]);
-  const [collapsed, setCollapsed] = useState({}); // To track collapsed state of submenus
+  const [collapsed, setCollapsed] = useState({});
 
   useEffect(() => {
     const fetchNavItems = async () => {
@@ -52,14 +52,19 @@ export default function AppSidebar() {
   };
 
   const isActive = (item) => {
-    if (location.pathname === item.link || location.pathname.startsWith(item.link)) {
+    if (item.link && (location.pathname === item.link || location.pathname.startsWith(item.link))) {
       return true;
     }
+
     if (item.subItems) {
-      return item.subItems.some(subItem => location.pathname === subItem.link || location.pathname.startsWith(subItem.link));
+      return item.subItems.some(subItem =>
+        location.pathname === subItem.link || location.pathname.startsWith(subItem.link)
+      );
     }
+
     return false;
   };
+
 
   return (
     <div data-bs-theme="">
@@ -99,8 +104,7 @@ export default function AppSidebar() {
                         {React.createElement(iconMap[item.icon], { style: { fontSize: '20px', marginRight: '10px' } })}
                         {item.label}
                       </NavLink>
-                      <div
-                        className={`collapse ${collapsed[item.label] || isActive(item) ? 'show' : ''}`}
+                      <div className={`collapse ${collapsed[item.label] || isActive(item) ? 'show' : ''}`}
                         id={`sidebar${item.label.replace(/\s+/g, '-')}`}
                       >
                         <ul className="nav nav-sm flex-column">

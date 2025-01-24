@@ -9,6 +9,7 @@ import { FaEye } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify"
 import ViewProductModal from "./ViewProductModal"
 import ConfirmModal from "../../modals/ConfirmModal";
+import ImportFile from "../../modals/ImportFile"
 
 const ListProduct = () => {
     const [rows, setRows] = useState([]);
@@ -20,6 +21,7 @@ const ListProduct = () => {
     const [moduleType, setModuleType] = useState(false);
     const [productId, setProductId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showImportModal, setShowImportModal] = useState(false);
 
 
     const fetchProducts = async () => {
@@ -88,7 +90,13 @@ const ListProduct = () => {
     }
     const handleButtonClick = () => {
         console.log("Import button clicked");
+        setShowImportModal(true);
         // Add functionality for showing import popup or navigating to import page
+    };
+    const handleImport = (file) => {
+        console.log("Importing file:", file);
+        setShowImportModal(false);
+        // Add functionality for importing file
     };
 
     return (
@@ -192,6 +200,13 @@ const ListProduct = () => {
                     type={moduleType} />
             )
             }
+            {showImportModal && (
+                <ImportFile
+                    show={showImportModal}
+                    handleClose={() => setShowImportModal(false)}
+                    handleImport={handleImport}
+                />
+            )}
             <ToastContainer />
         </>
     )
