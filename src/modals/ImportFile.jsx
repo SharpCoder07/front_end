@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Modal, Button, Table } from "react-bootstrap";
 import * as XLSX from "xlsx";
 import { FaDownload } from "react-icons/fa";
+import { toast } from "react-toastify";
 
-const ImportFile = ({ show, handleClose }) => {
+const ImportFile = ({ show, handleClose, onSubmitImport }) => {
     const [selectedFile, setSelectedFile] = useState(null);
     const [fileContent, setFileContent] = useState([]);
 
@@ -35,9 +36,13 @@ const ImportFile = ({ show, handleClose }) => {
     };
 
     const handleImport = () => {
-        if (selectedFile) {
-            console.log("Importing file content:", fileContent);
+        if (!selectedFile) {
+            toast.warning("Please select a file first.");
+            return;
         }
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        onSubmitImport(formData);
         handleCloseModal();
     };
 

@@ -98,6 +98,21 @@ const ListProduct = () => {
         setShowImportModal(false);
         // Add functionality for importing file
     };
+    const onSubmitImport = async (data) => {
+        try {
+            console.log("Importing file:", data);
+            const response = await ProductService.import(data);
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            }
+            setShowImportModal(false);
+        } catch (error) {
+            console.error("Error in updating product", error)
+            setError(error);
+            toast.error(error.message);
+        }
+    }
 
     return (
         <>
@@ -205,6 +220,7 @@ const ListProduct = () => {
                     show={showImportModal}
                     handleClose={() => setShowImportModal(false)}
                     handleImport={handleImport}
+                    onSubmitImport={onSubmitImport}
                 />
             )}
             <ToastContainer />

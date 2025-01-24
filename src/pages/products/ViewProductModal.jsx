@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { Modal, Button } from "react-bootstrap";
 
 const ViewProductModal = ({ data, show, handleClose }) => {
   const { setValue } = useForm();
@@ -21,107 +22,81 @@ const ViewProductModal = ({ data, show, handleClose }) => {
   }, [data, setValue]);
 
   return (
-    <>
-      {show && (
-        <div
-          className={`modal ${show ? "show" : "fadeIn"} d-block`}
-          style={{ display: "block" }}
-          aria-modal="true"
-          role="dialog"
-        >
-          <div className="modal-dialog modal-lg modal-dialog-centered">
-            <div className="modal-content">
-              {/* Header */}
-              <div className="modal-header">
-                <h3 className="modal-title fs-2">View Product</h3>
-                <button
-                  type="button"
-                  className="btn-close"
-                  aria-label="Close"
-                  onClick={handleClose}
-                ></button>
-              </div>
+    <Modal show={show} onHide={handleClose} size="lg" centered>
+      <Modal.Header closeButton>
+        <Modal.Title>View Product</Modal.Title>
+      </Modal.Header>
 
-              {/* Body */}
-              <div className="modal-body">
-                <div className="row g-3">
-                  {/* Name Field */}
-                  <div className="col-md-6">
-                    <label className="form-label">Name</label>
-                    <div className="form-control-plaintext">{data?.name}</div>
-                  </div>
+      <Modal.Body>
+        <div className="row g-3">
+          {/* Name Field */}
+          <div className="col-md-6">
+            <label className="form-label">Name</label>
+            <div className="form-control-plaintext">{data?.name}</div>
+          </div>
 
-                  {/* Category Field */}
-                  <div className="col-md-6">
-                    <label className="form-label">Category</label>
-                    <div className="form-control-plaintext">{data?.category?.name}</div>
-                  </div>
+          {/* Category Field */}
+          <div className="col-md-6">
+            <label className="form-label">Category</label>
+            <div className="form-control-plaintext">{data?.category?.name}</div>
+          </div>
 
-                  {/* Quantity */}
-                  <div className="col-md-6">
-                    <label className="form-label">Quantity</label>
-                    <div className="form-control-plaintext">{data?.quantity}</div>
-                  </div>
+          {/* Quantity */}
+          <div className="col-md-6">
+            <label className="form-label">Quantity</label>
+            <div className="form-control-plaintext">{data?.quantity}</div>
+          </div>
 
-                  {/* SKU */}
-                  <div className="col-md-6">
-                    <label className="form-label">SKU</label>
-                    <div className="form-control-plaintext">{data?.sku}</div>
-                  </div>
+          {/* SKU */}
+          <div className="col-md-6">
+            <label className="form-label">SKU</label>
+            <div className="form-control-plaintext">{data?.sku}</div>
+          </div>
 
-                  {/* Identification Code */}
-                  <div className="col-md-6">
-                    <label className="form-label">Identification Code</label>
-                    <div className="form-control-plaintext">{data?.identification_code}</div>
-                  </div>
+          {/* Identification Code */}
+          <div className="col-md-6">
+            <label className="form-label">Identification Code</label>
+            <div className="form-control-plaintext">{data?.identification_code}</div>
+          </div>
 
-                  {/* Display Price */}
-                  <div className="col-md-6">
-                    <label className="form-label">Display Price</label>
-                    <div className="form-control-plaintext">{data?.display_price}</div>
-                  </div>
+          {/* Display Price */}
+          <div className="col-md-6">
+            <label className="form-label">Display Price</label>
+            <div className="form-control-plaintext">{data?.display_price}</div>
+          </div>
 
-                  {/* Selling Price */}
-                  <div className="col-md-6">
-                    <label className="form-label">Selling Price</label>
-                    <div className="form-control-plaintext">{data?.selling_price}</div>
-                  </div>
+          {/* Selling Price */}
+          <div className="col-md-6">
+            <label className="form-label">Selling Price</label>
+            <div className="form-control-plaintext">{data?.selling_price}</div>
+          </div>
 
-                  {/* Image URL */}
-                  <div className="col-md-6">
-                    <label className="form-label">Image URL</label>
-                    <div className="form-control-plaintext">{data?.image}</div>
-                  </div>
+          {/* Image URL */}
+          <div className="col-md-6">
+            <label className="form-label">Image URL</label>
+            <div className="form-control-plaintext">{data?.image}</div>
+          </div>
 
-                  {/* Weight */}
-                  <div className="col-md-6">
-                    <label className="form-label">Weight</label>
-                    <div className="form-control-plaintext">{data?.weight}</div>
-                  </div>
+          {/* Weight */}
+          <div className="col-md-6">
+            <label className="form-label">Weight</label>
+            <div className="form-control-plaintext">{data?.weight}</div>
+          </div>
 
-                  {/* Description */}
-                  <div className="col-12">
-                    <label className="form-label">Description</label>
-                    <div className="form-control-plaintext">{data?.description}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Footer */}
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleClose}
-                >
-                  Close
-                </button>
-              </div>
-            </div>
+          {/* Description */}
+          <div className="col-12">
+            <label className="form-label">Description</label>
+            <div className="form-control-plaintext">{data?.description}</div>
           </div>
         </div>
-      )}
-    </>
+      </Modal.Body>
+
+      <Modal.Footer>
+        <Button variant="danger" onClick={handleClose}>
+          Close
+        </Button>
+      </Modal.Footer>
+    </Modal>
   );
 };
 
