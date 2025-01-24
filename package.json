@@ -22,7 +22,8 @@
     "react-select": "^5.8.3",
     "react-tag-input": "^6.10.3",
     "react-toastify": "^10.0.6",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^2.1.4",
+    "xlsx": "^0.18.5"
   },
   "scripts": {
     "host": "127.0.0.1",

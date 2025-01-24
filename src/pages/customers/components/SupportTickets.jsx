@@ -5,8 +5,8 @@ import SupportService from '../../../services/SupportService';
 import ListSupportTicket from './ListSupportTicket';
 import SupportTicketForm from './SupportTicketForm';
 
-const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOptions, reset, supportTicketData, listType, setListType }) => {
-    const [rows, setRows] = useState(supportTicketData || []);
+const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOptions, reset, listType, setListType }) => {
+    const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
     const [view, setView] = useState('list');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
