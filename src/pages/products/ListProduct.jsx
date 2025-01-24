@@ -9,6 +9,7 @@ import { FaEye } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify"
 import ViewProductModal from "./ViewProductModal"
 import ConfirmModal from "../../modals/ConfirmModal";
+import ImportFile from "../../modals/ImportFile"
 
 const ListProduct = () => {
     const [rows, setRows] = useState([]);
@@ -20,6 +21,7 @@ const ListProduct = () => {
     const [moduleType, setModuleType] = useState(false);
     const [productId, setProductId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showImportModal, setShowImportModal] = useState(false);
 
 
     const fetchProducts = async () => {
@@ -87,9 +89,27 @@ const ListProduct = () => {
         }
     }
     const handleButtonClick = () => {
-        console.log("Import button clicked");
+        setShowImportModal(true);
         // Add functionality for showing import popup or navigating to import page
     };
+    const handleImport = (file) => {
+        setShowImportModal(false);
+        // Add functionality for importing file
+    };
+    const onSubmitImport = async (data) => {
+        try {
+            const response = await ProductService.import(data);
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            }
+            setShowImportModal(false);
+        } catch (error) {
+            console.error("Error in updating product", error)
+            setError(error);
+            toast.error(error.message);
+        }
+    }
 
     return (
         <>
@@ -192,6 +212,14 @@ const ListProduct = () => {
                     type={moduleType} />
             )
             }
+            {showImportModal && (
+                <ImportFile
+                    show={showImportModal}
+                    handleClose={() => setShowImportModal(false)}
+                    handleImport={handleImport}
+                    onSubmitImport={onSubmitImport}
+                />
+            )}
             <ToastContainer />
         </>
     )

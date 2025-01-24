@@ -16,9 +16,11 @@ import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
 import Assign from '../../../modals/Assign';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
 import ListProductTicket from './ListProductTicket';
+import ProductService from '../../../services/ProductService';
+import CreateProductTicket from './modals/CreateProductTicket';
 
-export const ListTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId }) => {
-    const { formState: { errors }, control, handleSubmit, reset } = useForm();
+export const ListTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer }) => {
+    const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
@@ -30,6 +32,8 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     const [plan, setPlan] = useState(null);
     const [usersList, setUsersList] = useState([]);
     const [activeTab, setActiveTab] = useState('premium')
+    const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
+    const [productOptions, setProductOptions] = useState([]);
 
     const fetchCustomerPlans = useCallback(async () => {
         try {
@@ -98,11 +102,34 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         setShowCreateTicketModal(false);
         setShowEditModal(false);
         setShowAssignModal(false);
+        setShowCreateProductTicket(false);
         toggleView('ticket', 'card');
         reset();
     };
 
-    const handleCreate = () => setShowCreateTicketModal(true);
+    const handleCreate = async () => {
+        try {
+            if (activeTab === 'premium') {
+                setShowCreateTicketModal(true);
+
+                return;
+            }
+            if (activeTab === 'basic') {
+                const response = await ProductService.list();
+                if (response.status === 200) {
+                    setProductOptions(response?.data?.data);
+                    setShowCreateProductTicket(true);
+                    return;
+
+                } else {
+                    toast.error(response?.data?.message);
+                }
+                return;
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
 
     const onSubmit = async (data) => {
         try {
@@ -131,6 +158,11 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setTickets([...tickets, response?.data?.data]);
+                setCustomer(prevCustomer => ({
+                    ...prevCustomer,
+                    planTickets: response?.data?.data
+                }));
+                console.log('setCustomer', setCustomer)
                 setShowCreateTicketModal(false);
                 toggleView('ticket', 'card');
                 reset();
@@ -216,6 +248,11 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
             toast.error(error?.message || "An error occurred");
         }
     };
+
+    useEffect(() => {
+        setShowCreateProductTicket(false);
+        setShowCreateTicketModal(false);
+    }, [activeTab]);
 
     return (
         <>
@@ -317,20 +354,20 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                                 </tbody>
                                             </table>
                                         ) : (
-                                            <ListProductTicket 
-                                            customerId={customerId} 
-                                            handleSubmit={handleSubmit}
-                                            control={control}
-                                            errors={errors}
-                                            onSubmitAssign={onSubmitAssign}
-                                            onSubmit={onSubmit}
-                                            usersList={usersList}
-                                            tickets={tickets}
-                                            reset={reset}
-                                            handleColumnChange={handleColumnChange}
-                                            handleClose={handleClose}
-                                            showEditModal={showEditModal}
-                                            setShowEditTicketModal={setShowEditTicketModal}
+                                            <ListProductTicket
+                                                customerId={customerId}
+                                                handleSubmit={handleSubmit}
+                                                control={control}
+                                                errors={errors}
+                                                onSubmitAssign={onSubmitAssign}
+                                                onSubmit={onSubmit}
+                                                usersList={usersList}
+                                                tickets={tickets}
+                                                reset={reset}
+                                                handleColumnChange={handleColumnChange}
+                                                handleClose={handleClose}
+                                                showEditModal={showEditModal}
+                                                setShowEditTicketModal={setShowEditTicketModal}
                                             />
                                         )}
                                     </div>
@@ -404,6 +441,21 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                     errors={errors}
                     planData={plan}
                     AssigneeList={usersList}
+                />
+            )}
+            {showCreateProductTicket && (
+                <CreateProductTicket
+                    show={showCreateProductTicket}
+                    customerId={customerId}
+                    priorityOptions={priorityOptions}
+                    statusOptions={statusOptions}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    register={register}
+                    control={control}
+                    onProductTicketSubmit={handleCreateTicket}
+                    // onTicketSubmit={onTicketSubmit}
+                    productOptions={productOptions}
                 />
             )}
         </>

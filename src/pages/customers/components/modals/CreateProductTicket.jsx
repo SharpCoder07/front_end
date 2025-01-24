@@ -3,11 +3,11 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import UploadFile from '../../../../components/UploadFile';
 
-const CreateSupportTicketModal = ({
+const CreateProductTicket = ({
   show,
   handleClose,
   handleSubmit,
-  onSupportTicketSubmit,
+  onProductTicketSubmit,
   control,
   register,
   errors,
@@ -27,10 +27,10 @@ const CreateSupportTicketModal = ({
   return (
     <Modal show={show} onHide={handleClose}>
       <Modal.Header closeButton>
-        <Modal.Title>Create Support Ticket</Modal.Title>
+        <Modal.Title>Create Product Ticket</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <form onSubmit={handleSubmit((data) => onSupportTicketSubmit({ ...data, document: uploadedUrls }))}>
+        <form onSubmit={handleSubmit((data) => onProductTicketSubmit({ ...data, document: uploadedUrls }))}>
           <div className="mb-3">
             <label className="form-label fw-bold">Product</label>
             <Controller
@@ -48,7 +48,7 @@ const CreateSupportTicketModal = ({
                 </select>
               )}
             />
-            {errors.product_id && <small className="text-danger">{errors.product_id.message}</small>}
+            {errors?.product_id && <small className="text-danger">{errors?.product_id?.message}</small>}
           </div>
           <div className="row">
             <div className="col-md-6">
@@ -73,8 +73,8 @@ const CreateSupportTicketModal = ({
                   </select>
                 )}
               />
-              {errors.priority && (
-                <p className="text-danger mt-2">{errors.priority.message}</p>
+              {errors?.priority && (
+                <p className="text-danger mt-2">{errors?.priority?.message}</p>
               )}
             </div>
             <div className="col-md-6">
@@ -98,8 +98,8 @@ const CreateSupportTicketModal = ({
                   </select>
                 )}
               />
-              {errors.status && (
-                <p className="text-danger mt-2">{errors.status.message}</p>
+              {errors?.status && (
+                <p className="text-danger mt-2">{errors?.status?.message}</p>
               )}
             </div>
           </div>
@@ -118,8 +118,8 @@ const CreateSupportTicketModal = ({
                   },
                 })}
               />
-              {errors.title && (
-                <p className="text-danger mt-2">{errors.title.message}</p>
+              {errors?.title && (
+                <p className="text-danger mt-2">{errors?.title?.message}</p>
               )}
             </div>
           </div>
@@ -137,8 +137,8 @@ const CreateSupportTicketModal = ({
                   },
                 })}
               />
-              {errors.description && (
-                <p className="text-danger mt-2">{errors.description.message}</p>
+              {errors?.description && (
+                <p className="text-danger mt-2">{errors?.description?.message}</p>
               )}
             </div>
           </div>
@@ -162,4 +162,4 @@ const CreateSupportTicketModal = ({
   );
 };
 
-export default CreateSupportTicketModal;
+export default CreateProductTicket;
