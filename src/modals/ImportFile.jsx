@@ -67,7 +67,7 @@ const ImportFile = ({ show, handleClose, onSubmitImport }) => {
                                 className="btn-sm"
                             >
                                 <FaDownload style={{ marginRight: "5px" }} />
-                                Download
+                                Download Sample
                             </Button>
                         </div>
                     </div>

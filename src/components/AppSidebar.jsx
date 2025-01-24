@@ -69,7 +69,6 @@ export default function AppSidebar() {
   return (
     <div data-bs-theme="">
       <nav className="navbar navbar-vertical fixed-start navbar-expand-md" id="sidebar">
-        <div className="container-fluid">
           <button
             className="navbar-toggler"
             type="button"
@@ -135,7 +134,6 @@ export default function AppSidebar() {
               ))}
             </ul>
           </div>
-        </div>
       </nav>
     </div>
   );

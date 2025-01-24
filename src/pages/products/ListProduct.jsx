@@ -89,18 +89,15 @@ const ListProduct = () => {
         }
     }
     const handleButtonClick = () => {
-        console.log("Import button clicked");
         setShowImportModal(true);
         // Add functionality for showing import popup or navigating to import page
     };
     const handleImport = (file) => {
-        console.log("Importing file:", file);
         setShowImportModal(false);
         // Add functionality for importing file
     };
     const onSubmitImport = async (data) => {
         try {
-            console.log("Importing file:", data);
             const response = await ProductService.import(data);
             if (response.status === 201) {
                 toast.success(response?.data?.message);

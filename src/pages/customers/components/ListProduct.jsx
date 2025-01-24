@@ -7,8 +7,6 @@ import { useForm } from 'react-hook-form';
 import ProductService from '../../../services/ProductService';
 import CustomerService from '../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
-import CreateSupportTicketModal from './modals/CreateSupportTicket';
-import SupportService from '../../../services/SupportService';
 import SupportTickets from './SupportTickets';
 import { priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
 
@@ -19,9 +17,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   const [productList, setProductList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [showSupportModal, setShowSupportModal] = useState(false);
   const [view, setView] = useState('products');
-  const [supportTicketData, setSupportTicketData] = useState({});
   const [listType, setListType] = useState('list');
 
   const fetchProductList = async () => {
@@ -101,23 +97,6 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
     }
     fetchProductList();
   }, [initialProducts]);
-
-  const onSupportTicketSubmit = async (data) => {
-    try {
-      data.customer_id = customerId;
-      const response = await SupportService.create({ data });
-      console.log('response', response?.data?.data);
-      if (response.status === 201) {
-        toast.success(response?.data?.message);
-        setShowSupportModal(false);
-        reset();
-        setSupportTicketData(response?.data?.data);
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error(error?.message || 'Failed to create support ticket.');
-    }
-  };
 
   const toggleView = (newView) => {
     setView(newView);
@@ -218,7 +197,6 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                     priorityOptions={priorityOptions}
                     statusOptions={statusOptions}
                     productOptions={productList}
-                    supportTicketData={supportTicketData}
                     listType={listType}
                     setListType={setListType}
                     reset={reset}
@@ -246,20 +224,6 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
         />
       )}
 
-      {showSupportModal && (
-        <CreateSupportTicketModal
-          show={showSupportModal}
-          handleClose={() => setShowSupportModal(false)}
-          handleSubmit={handleSubmit}
-          onSupportTicketSubmit={onSupportTicketSubmit}
-          control={control}
-          errors={errors}
-          register={register}
-          priorityOptions={priorityOptions}
-          statusOptions={statusOptions}
-          productOptions={productList}
-        />
-      )}
       <ToastContainer />
     </>
   );
