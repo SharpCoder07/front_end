@@ -52,7 +52,9 @@ import Tickets from './pages/tickets/Tickets';
 import CreateTicket from './pages/tickets/CreateTicket';
 import EditTicket from './pages/tickets/EditTicket';
 import ViewTicket from './pages/tickets/ViewTicket';
-
+import Departments from './pages/configurations/Department/Departments';
+import CreateDepartment from './pages/configurations/Department/CreateDepartment';
+import EditDepartment from './pages/configurations/Department/EditDepartment';
 
 function App() {
 
@@ -98,6 +100,9 @@ function App() {
           <Route path='currency' element={<Currency />} />
           <Route path='general-settings' element={<GeneralSettings />} />
           <Route path='module-settings' element={<ModuleSettings />} />
+          <Route path='departments/' element={<Departments/>} />
+          <Route path='departments/create' element={<CreateDepartment/>} />
+          <Route path='departments/:id/edit' element={<EditDepartment/>} />
 
           {/* Product Routes */}
           <Route path='products' element={<ListProduct />}/>
