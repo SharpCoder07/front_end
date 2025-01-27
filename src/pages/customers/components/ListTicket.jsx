@@ -153,15 +153,18 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         data.customer_id = customerId;
         data.plan_id = planId;
         try {
-            const service = activeTab === 'basic' ? SupportService : TicketService
+            const service = activeTab === 'basic' ? SupportService : TicketService;
             const response = await service.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setTickets([...tickets, response?.data?.data]);
-                setCustomer(prevCustomer => ({
-                    ...prevCustomer,
-                    planTickets: response?.data?.data
-                }));
+                if (activeTab === 'premium') {
+                    setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        planTickets: [...prevCustomer.planTickets, response?.data?.data]
+                    }));
+                }
+
                 console.log('setCustomer', setCustomer)
                 setShowCreateTicketModal(false);
                 toggleView('ticket', 'card');
@@ -319,9 +322,9 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                                             <tr key={row.id}>
                                                                 <td> {index + 1} </td>
                                                                 <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
-                                                                <td>{row.plan?.name}</td>
-                                                                <td>{row.title}</td>
-                                                                <td>{row.checkList?.name}</td>
+                                                                <td>{row.plan?.name || 'No Plan'}</td>
+                                                                <td>{row.title || 'No Title'}</td>
+                                                                <td>{row.checkList?.name || 'N/A'}</td>
                                                                 <td>{row.assignedTo?.name || 'Unassigned'}</td>
                                                                 <td>
                                                                     <span
@@ -456,6 +459,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                     onProductTicketSubmit={handleCreateTicket}
                     // onTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
+                    setShowCreateTicketModal={setShowCreateTicketModal}
                 />
             )}
         </>

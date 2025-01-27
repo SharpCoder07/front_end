@@ -456,6 +456,7 @@ const ViewCustomer = () => {
                 planId={planId}
                 toggleView={toggleView}
                 onDelete={onDelete}
+                setCustomer={setCustomer}
             />
         ) : (
             tabCurrentState.isFormVisible && (
@@ -467,6 +468,7 @@ const ViewCustomer = () => {
                     planId={planId}
                     toggleView={toggleView}
                     tab={tab}
+                    setCustomer={setCustomer}
                 />
             )
         )
@@ -482,6 +484,7 @@ const ViewCustomer = () => {
                 type={tab}
                 toggleView={toggleView}
                 onDelete={onDelete}
+                setCustomer={setCustomer}
             />
         ) : (
             tabCurrentState.isFormVisible && (
@@ -493,6 +496,7 @@ const ViewCustomer = () => {
                     onSubmit={onSubmit}
                     toggleView={toggleView}
                     tab={tab}
+                    setCustomer={setCustomer}
                 />
             )
         )
