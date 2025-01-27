@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 
-const CommonTable = ({ loading, paginatedRows, rows, columns, onSelectAllChange, selectedRows, onCheckboxChange, handleShowAssignModal, setSelectedRows, setShowConfirmModal, basePath }) => {
+const CommonTable = ({ loading, paginatedRows, rows, columns, onSelectAllChange, selectedRows, onCheckboxChange, handleShowAssignModal, setSelectedRows, setShowConfirmModal, basePath, showLimitedOptions }) => {
 
     return (
         <div className="table-responsive">
@@ -53,42 +53,45 @@ const CommonTable = ({ loading, paginatedRows, rows, columns, onSelectAllChange,
                                         >
                                             <i className="fe fe-more-vertical" />
                                         </NavLink>
-
                                         <div className="dropdown-menu dropdown-menu-end">
-                                            <NavLink to={`/${basePath}/${row.id}`} className="dropdown-item">View</NavLink>
+                                            {!showLimitedOptions && (
+                                                <>
+                                                    <NavLink to={`/${basePath}/${row.id}`} className="dropdown-item">View</NavLink>
+                                                    <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                        e.preventDefault();
+                                                        handleShowAssignModal(row.id);
+                                                    }}>Assign</NavLink>
+                                                </>
+                                            )}
                                             <NavLink to={`/${basePath}/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
-                                            <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                                e.preventDefault();
-                                                handleShowAssignModal(row.id);
-                                            }}>Assign</NavLink>
                                             <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                                 e.preventDefault();
                                                 setSelectedRows([row.id]);
                                                 setShowConfirmModal(true);
-                                            }}>Delete
-                                            </NavLink>
+                                            }}>Delete</NavLink>
                                         </div>
-
                                     </div>
                                 </td>
-                               
                                 {columns.slice(1).map((column) => (
-                                <td key={column.accessor}>
-                                {(column.accessor === 'name' || column.accessor === 'subject') ? (
-                                    <NavLink to={`/${basePath}/${row.id}`}>
-                                    {row[column.accessor] || 'Not found'}
-                                    </NavLink>
-                                ) : column.accessor === 'assignedTo.name' ? (
-                                    <span>{row.assignedTo?.name || 'Not found'}</span>
-                                ): column.accessor === 'assignees' ? (
-                                    <span>{row.users && row.users.length > 0 ? row.users.map(user => user.name).join(", ") : "No assignees"}</span>
-                                ): (
-                                    column.Cell ? column.Cell(row) : row[column.accessor] || 'Not found'
-                                )}
-                                </td>
+                                    <td key={column.accessor}>
+                                        {(column.accessor === 'name' || column.accessor === 'subject') ? (
+                                            !showLimitedOptions ? ( 
+                                                <NavLink to={`/${basePath}/${row.id}`}>
+                                                    {row[column.accessor] || 'Not found'}
+                                                </NavLink>
+                                            ) : (
+                                                <span>{row[column.accessor] || 'Not found'}</span> 
+                                            )
+                                        ) : column.accessor === 'assignedTo.name' ? (
+                                            <span>{row.assignedTo?.name || 'Not found'}</span>
+                                        ) : column.accessor === 'assignees' ? (
+                                            <span>{row.users && row.users.length > 0 ? row.users.map(user => user.name).join(", ") : "No assignees"}</span>
+                                        ) : (
+                                            column.Cell ? column.Cell(row) : row[column.accessor] || 'Not found'
+                                        )}
+                                    </td>
                                 ))}
-
-                          </tr>
+                            </tr>
                         ))}
                     </tbody>
                 </table>

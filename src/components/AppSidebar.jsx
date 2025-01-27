@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,MdSupportAgent , MdGroupWork ,MdOutlinePendingActions, MdOutlineVerifiedUser  } from "react-icons/md";
 import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
-import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
+import { FaUsers, FaRegUser } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { RiShieldUserFill , RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
 import { VscFileSubmodule,VscChecklist  } from "react-icons/vsc";

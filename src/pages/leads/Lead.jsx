@@ -392,6 +392,7 @@ const Lead = () => {
                     setSelectedRows = {setSelectedRows}
                     setShowConfirmModal ={setShowConfirmModal}
                     basePath="leads"
+                    showLimitedOptions={false}
                     />
                     <ToastContainer />
 

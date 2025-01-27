@@ -21,7 +21,6 @@ const Departments = () => {
         { Header: 'Name', accessor: 'name' },
         { Header: 'Description', accessor: 'description' },
         { Header: 'Status', accessor: 'status' },
-        { Header: 'Id', accessor: 'id' },
       ];
 
       const fetchData = useCallback(async () => {
@@ -174,6 +173,7 @@ const Departments = () => {
                     setSelectedRows = {setSelectedRows}
                     setShowConfirmModal ={setShowConfirmModal}
                     basePath="departments"
+                    showLimitedOptions={true}
                   />
                   <ToastContainer />
 
