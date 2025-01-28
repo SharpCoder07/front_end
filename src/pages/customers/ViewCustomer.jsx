@@ -457,6 +457,7 @@ const ViewCustomer = () => {
                 toggleView={toggleView}
                 onDelete={onDelete}
                 setCustomer={setCustomer}
+                setPlanId={setPlanId}
             />
         ) : (
             tabCurrentState.isFormVisible && (
@@ -469,6 +470,7 @@ const ViewCustomer = () => {
                     toggleView={toggleView}
                     tab={tab}
                     setCustomer={setCustomer}
+                    setPlanId={setPlanId}
                 />
             )
         )

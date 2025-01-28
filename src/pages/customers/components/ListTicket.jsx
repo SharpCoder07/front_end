@@ -150,6 +150,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     };
 
     const handleCreateTicket = async (data) => {
+        data.subscription_id = activeTab === 'premium' ? tickets[0]?.subscription_id : null;
         data.customer_id = customerId;
         data.plan_id = planId;
         try {
@@ -380,7 +381,6 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                     </div>
                 </div>
             </div>
-
             <ToastContainer />
 
             {/* Modals */}
