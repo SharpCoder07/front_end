@@ -19,7 +19,7 @@ import ListProductTicket from './ListProductTicket';
 import ProductService from '../../../services/ProductService';
 import CreateProductTicket from './modals/CreateProductTicket';
 
-export const ListTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer }) => {
+export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -34,7 +34,6 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     const [activeTab, setActiveTab] = useState('premium')
     const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
     const [productOptions, setProductOptions] = useState([]);
-
     const fetchCustomerPlans = useCallback(async () => {
         try {
             const response = await PlanService.subscriptionPlan(planId);
@@ -149,24 +148,36 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         }
     };
 
-    const handleCreateTicket = async (data) => {
-        data.subscription_id = activeTab === 'premium' ? tickets[0]?.subscription_id : null;
-        data.customer_id = customerId;
-        data.plan_id = planId;
+    const onTicketSubmit = async (data) => {
+        data.subscription_id = activeTab === 'premium' ? subscriptionId : null;
+        
         try {
             const service = activeTab === 'basic' ? SupportService : TicketService;
             const response = await service.create({ data });
+            
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setTickets([...tickets, response?.data?.data]);
+                
+                setTickets(prevTickets => [...prevTickets, response?.data?.data]);
+    
                 if (activeTab === 'premium') {
                     setCustomer(prevCustomer => ({
                         ...prevCustomer,
-                        planTickets: [...prevCustomer.planTickets, response?.data?.data]
+                        subscriptions: prevCustomer.subscriptions?.map(sub => {
+                            if (sub.id === subscriptionId) {
+                                return {
+                                    ...sub,
+                                    subscriptionTickets: [
+                                        ...sub.subscriptionTickets,
+                                        response?.data?.data
+                                    ]
+                                };
+                            }
+                            return sub;
+                        })
                     }));
                 }
-
-                console.log('setCustomer', setCustomer)
+                
                 setShowCreateTicketModal(false);
                 toggleView('ticket', 'card');
                 reset();
@@ -177,6 +188,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
             toast.error(error?.message || "An error occurred");
         }
     };
+    
 
     const handleUpdate = async (data) => {
         data.customer_id = customerId;
@@ -413,7 +425,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                 <CreatePlanTicketModal
                     show={showCreateTicketModal}
                     handleClose={handleClose}
-                    handleCreateTicket={handleCreateTicket}
+                    onTicketSubmit={onTicketSubmit}
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
@@ -456,7 +468,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                     handleSubmit={handleSubmit}
                     register={register}
                     control={control}
-                    onProductTicketSubmit={handleCreateTicket}
+                    onProductTicketSubmit={onTicketSubmit}
                     // onTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
                     setShowCreateTicketModal={setShowCreateTicketModal}
