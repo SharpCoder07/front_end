@@ -415,6 +415,7 @@ const Profiling = ({ type }) => {
                     setSelectedRows = {setSelectedRows}
                     setShowConfirmModal ={setShowConfirmModal}
                     basePath="profiling"
+                    showLimitedOptions={false}
                   />
                   <ToastContainer />
 
