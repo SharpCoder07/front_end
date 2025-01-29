@@ -385,7 +385,10 @@ const ViewTicket = () => {
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Customer:</label>
-                                                                <span>{JSON.stringify(ticket?.subscription?.customer?.company || 'N/A')}</span>
+                                                                {service === 'basic' ? (
+                                                                    <span>{ticket?.customer?.company || 'N/A'}</span>) : (
+                                                                    <span>{ticket?.subscription?.customer?.company || 'N/A'}</span>
+                                                                )}
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Created At:</label>
