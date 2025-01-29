@@ -111,8 +111,8 @@ const CreatePlan = () => {
                                                             className={`form-control ${errors.label ? "is-invalid" : ""}`}
                                                             {...register("label", {
                                                                 maxLength: {
-                                                                    value: 20,
-                                                                    message: "Plan label cannot exceed 20 characters",
+                                                                    value: 100,
+                                                                    message: "Plan label cannot exceed 100 characters",
                                                                 },
                                                             })}
                                                             placeholder="Enter label"
@@ -130,8 +130,8 @@ const CreatePlan = () => {
                                                             {...register("name", {
                                                                 required: "Plan name is required",
                                                                 maxLength: {
-                                                                    value: 60,
-                                                                    message: "Plan name cannot exceed 60 characters",
+                                                                    value: 100,
+                                                                    message: "Plan name cannot exceed 100 characters",
                                                                 },
                                                             })}
                                                             placeholder="Enter Plan name"
@@ -159,7 +159,7 @@ const CreatePlan = () => {
                                                         <div className="col-12 col-md-6 mb-3">
                                                             <label className="form-label">Price</label>
                                                             <input
-                                                                type="number"
+                                                                type="text"
                                                                 className={`form-control ${errors.price ? "is-invalid" : ""}`}
                                                                 {...register("price", {
                                                                     required: isBillingCycle ? "Price is required" : false,
@@ -221,7 +221,7 @@ const CreatePlan = () => {
                                                             <option value="3">3</option>
                                                         </select>
                                                         {errors.level && (
-                                                            <p className="text-danger">{errors.level.message}</p>
+                                                            <p className="text-danger">{errors.level?.message}</p>
                                                         )}
                                                     </div>
                                                 </div>
@@ -241,12 +241,18 @@ const CreatePlan = () => {
                                                             rows="2"
                                                             placeholder="Enter description"
                                                         ></textarea>
+                                                        {errors.description && (
+                                                            <p className="text-danger">{errors.description.message}</p>
+                                                        )}
                                                     </div>
                                                 </div>
                                                 <div className="row mt-3">
                                                     {/* Group Checklists */}
                                                     <label className="form-label">Group Checklists</label>
                                                     <GroupChecklist control={control} data={groupChecklist} register={register} />
+                                                    {errors.checklists && (
+                                                        <p className="text-danger">{errors.checklists?.message}</p>
+                                                    )}
                                                 </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
