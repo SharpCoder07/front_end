@@ -4,7 +4,7 @@ import { BsFillTrashFill, BsPencil, BsBookmarksFill } from "react-icons/bs";
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
 
-import TicketService from '../../../services/TicketService';
+import SubscriptionTicketService from '../../../services/SubscriptionTicketService';
 import PlanService from '../../../services/PlanService';
 import UsersService from '../../../services/UsersService';
 import SupportService from '../../../services/SupportService';
@@ -54,7 +54,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const handleEdit = async (id) => {
         setTicketId(id);
         try {
-            const response = await TicketService.get(id);
+            const response = await SubscriptionTicketService.get(id);
             if (response.status === 200) {
                 reset(response?.data?.data);
                 setShowEditModal(true);
@@ -74,7 +74,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const deleteTicket = async () => {
         if (!ticketId) return;
         try {
-            const response = await TicketService.delete(ticketId);
+            const response = await SubscriptionTicketService.delete(ticketId);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setTickets(tickets.filter(ticket => ticket.id !== ticketId));
@@ -132,7 +132,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
     const onSubmit = async (data) => {
         try {
-            const service = activeTab === 'basic' ? SupportService : TicketService
+            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -152,7 +152,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         data.subscription_id = activeTab === 'premium' ? subscriptionId : null;
         
         try {
-            const service = activeTab === 'basic' ? SupportService : TicketService;
+            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
             const response = await service.create({ data });
             
             if (response.status === 201) {
@@ -194,7 +194,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         data.customer_id = customerId;
         data.plan_id = planId;
         try {
-            const response = await TicketService.update(ticketId, { data });
+            const response = await SubscriptionTicketService.update(ticketId, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, ...data } : ticket));
@@ -241,7 +241,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         delete data.assignee;
         const id = data?.ticket_id || ticketId;
         try {
-            const service = activeTab === 'basic' ? SupportService : TicketService;
+            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
             const response = await service.assign(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -335,7 +335,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                             <tr key={row.id}>
                                                                 <td> {index + 1} </td>
                                                                 <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
-                                                                <td>{row.plan?.name || 'No Plan'}</td>
+                                                                <td>{row?.subscription?.plan?.name || 'No Plan Name'}</td>
                                                                 <td>{row.title || 'No Title'}</td>
                                                                 <td>{row.checkList?.name || 'N/A'}</td>
                                                                 <td>{row.assignedTo?.name || 'Unassigned'}</td>

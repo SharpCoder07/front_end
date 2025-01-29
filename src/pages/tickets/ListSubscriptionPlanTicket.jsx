@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import TicketService from '../../services/TicketService';
+import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import { toast, ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
@@ -17,7 +17,7 @@ const ListSubscriptionPlanTicket = ({
     const fetchSubscriptionPlanTicketList = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await TicketService.getAll();
+            const response = await SubscriptionTicketService.getAll();
             if (response.status === 200) {
                 setRows(response?.data?.data || []);
             } else {

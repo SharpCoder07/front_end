@@ -10,7 +10,7 @@ import RecentActivity from '../../components/RecentActivity';
 import LogsTable from '../../components/LogsTable';
 
 import SupportService from '../../services/SupportService';
-import TicketService from '../../services/TicketService';
+import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import ReplyService from '../../services/ReplyService';
 import UsersService from '../../services/UsersService';
 import CallLogService from '../../services/CallLogService';
@@ -26,12 +26,13 @@ import {
     priorityOptions,
     statusOptions,
 } from '../../utils/StatusPriorityUtils';
+import { DateFormat } from '../../utils/DateFormat';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
-    const type = service === 'basic' ? 'product_tickets' : 'plan_tickets';
+    const type = service === 'basic' ? 'product_tickets' : 'subscription_tickets';
     const [comments, setComments] = useState([]);
     const { user } = useAuth();
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
@@ -54,7 +55,7 @@ const ViewTicket = () => {
     useEffect(() => {
         const fetchTicket = async () => {
             try {
-                const selectedService = service === 'basic' ? SupportService : TicketService;
+                const selectedService = service === 'basic' ? SupportService : SubscriptionTicketService;
                 const response = await selectedService.get(id);
 
                 if (response.status === 200) {
@@ -135,7 +136,7 @@ const ViewTicket = () => {
 
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const selectedService = service === 'basic' ? SupportService : TicketService;
+            const selectedService = service === 'basic' ? SupportService : SubscriptionTicketService;
             const response = await selectedService.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -156,7 +157,7 @@ const ViewTicket = () => {
             const assignedTo = data.assignee[0]?.value;
             data.assigned_to = assignedTo;
             delete data?.assignee;
-            const selectedService = service === 'basic' ? SupportService : TicketService;
+            const selectedService = service === 'basic' ? SupportService : SubscriptionTicketService;
             const response = await selectedService.assign(ticketId, { data });
             if (response.status === 200) {
                 const resData = response?.data?.data;
@@ -366,7 +367,7 @@ const ViewTicket = () => {
                                                                 ) : service === 'premium' ? (
                                                                     <>
                                                                         <label className="form-label">Plan Name:</label>
-                                                                        <span>{ticket.plan?.name || 'N/A'}</span>
+                                                                        <span>{ticket.subscription?.plan?.name || 'N/A'}</span>
                                                                     </>
                                                                 ) : null}
                                                             </div>
@@ -378,44 +379,81 @@ const ViewTicket = () => {
                                                                 <label className="form-label">Description:</label>
                                                                 <span>{ticket.description || 'N/A'}</span>
                                                             </div>
+                                                            <div className="form-group d-flex justify-content-between mb-3">
+                                                                <label className="form-label">Created By:</label>
+                                                                <span>{ticket.createdBy?.name || 'N/A'}</span>
+                                                            </div>
+                                                            <div className="form-group d-flex justify-content-between mb-3">
+                                                                <label className="form-label">Customer:</label>
+                                                                <span>{JSON.stringify(ticket?.subscription?.customer?.company || 'N/A')}</span>
+                                                            </div>
+                                                            <div className="form-group d-flex justify-content-between mb-3">
+                                                                <label className="form-label">Created At:</label>
+                                                                <span>{DateFormat(ticket.createdAt) || 'N/A'}</span>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
+                                                {service === 'premium' && (
+                                                    <div className="card p-4">
+                                                        <div className="row">
+                                                            <div className="col-12">
+                                                                <h3 className='text-primary'>Subscription Details</h3>
+
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    <label className="form-label">Start Date:</label>
+                                                                    <span>{DateFormat(ticket.subscription?.start_date) || 'N/A'}</span>
+                                                                </div>
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    <label className="form-label">End Date</label>
+                                                                    <span>{DateFormat(ticket.subscription?.end_date) || 'N/A'}</span>
+                                                                </div>
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    <label className="form-label">Status</label>
+                                                                    <span className={`badge ${ticket?.subscription?.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
+                                                                        {ticket?.subscription?.status}
+                                                                    </span>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
                                                 <div className="card mt-4">
                                                     {/* <div className="card-header">
                                                             <h5>Reply</h5>
                                                         </div> */}
                                                     <div className="card-body">
-                                                    <div className="mt-4">
-                                                        {comments?.length ? (
-                                                            comments.map(({ replier, reply, createdAt }, index) => {
-                                                            const { name } = replier || {};
-                                                            const guard = user?.gaurd || 'user';
-                                                            const companyName = user?.company_name || 'N/A';
+                                                        <div className="mt-4">
+                                                            {comments?.length ? (
+                                                                comments.map(({ replier, reply, createdAt }, index) => {
+                                                                    const { name } = replier || {};
+                                                                    const guard = user?.gaurd || 'user';
+                                                                    const companyName = user?.company_name || 'N/A';
 
-                                                            return (
-                                                                <div
-                                                                key={index}
-                                                                className="mb-3 p-2 border-bottom"
-                                                                style={{
-                                                                    boxShadow: '0 2px 4px rgba(203, 204, 223, 0.1)',
-                                                                    borderRadius: '8px',
-                                                                }}
-                                                                >
-                                                                <div className="d-flex justify-content-between align-items-center">
-                                                                    <div>
-                                                                    <strong className="me-1 text-primary">{name}</strong>
-                                                                    <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
-                                                                    </div>
-                                                                    <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
-                                                                </div>
-                                                                <p className="mt-2 mb-0 small">{reply}</p>
-                                                                </div>
-                                                            );
-                                                            })
-                                                        ) : (
-                                                            <p>No replies yet.</p>
-                                                        )}
+                                                                    return (
+                                                                        <div
+                                                                            key={index}
+                                                                            className="mb-3 p-2 border-bottom"
+                                                                            style={{
+                                                                                boxShadow: '0 2px 4px rgba(203, 204, 223, 0.1)',
+                                                                                borderRadius: '8px',
+                                                                            }}
+                                                                        >
+                                                                            <div className="d-flex justify-content-between align-items-center">
+                                                                                <div>
+                                                                                    <strong className="me-1 text-primary">{name}</strong>
+                                                                                    <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
+                                                                                </div>
+                                                                                <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
+                                                                            </div>
+                                                                            <p className="mt-2 mb-0 small">{reply}</p>
+                                                                        </div>
+                                                                    );
+                                                                })
+                                                            ) : (
+                                                                <p>No replies yet.</p>
+                                                            )}
                                                         </div>
                                                         <div className="form-group position-relative">
                                                             <form onSubmit={handleSubmit(onSubmit)}>
