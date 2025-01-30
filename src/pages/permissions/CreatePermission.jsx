@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -8,12 +8,11 @@ import { useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import AsyncSelect from 'react-select/async';
 import ConfigurationService from '../../services/ConfigurationsServices';
-import { permissions } from '../../permissions';
+import { permissions } from '../../utils/permissions';
 
 const CreatePermission = () => {
-    const {control, formState: {errors}, setError, handleSubmit} = useForm();
+    const {control, formState: {errors}, setError, handleSubmit, register} = useForm();
     const [selectedModule, setSelectedModule] = useState(null);
-    const [selectedPermission, setSelectedPermission] = useState(null);
     const navigate = useNavigate();
 
     const fetchModules = async() => {
@@ -34,24 +33,6 @@ const CreatePermission = () => {
         }
     }
 
-    const fetchPermissions = async() =>{
-        try{
-            const result = await permissions;
-            if(result && Array.isArray(result)){
-                return result.map(permission => ({
-                    value: permission,
-                    label: permission
-                }));
-            }else{
-                console.error('Expected an array in result, but got:', result.data);
-                return [];
-            }
-        }catch(error){
-            console.error('Error fetching users:', error);
-            return [];
-        }
-    }
-
     const onSubmit = async(data) =>{
         try{
             await PermissionsService.create({data});
@@ -63,10 +44,10 @@ const CreatePermission = () => {
             console.log("error status", error.errors);
             if(error.errors){
                 error.errors.forEach((fieldError) => {
-                    console.log("fieldError", fieldError.message.isNotEmpty)
+                    console.log("fieldError", fieldError.message)
                     setError(fieldError.field, {
                         type: 'manual',
-                        message: fieldError.message.isNotEmpty
+                        message: fieldError.message?.isNotEmpty || fieldError.message?.UniqueArrayElementConstraint
                     })
                 });
             }else{
@@ -120,24 +101,25 @@ const CreatePermission = () => {
                       <div className="col-12 col-md-12 mb-4">
                         <div className="form-group">
                           <label className="form-label">Name</label>
-                          <Controller 
-                            name="name" 
-                            control={control}
-                            rules={{ required: "Module is required" }}
-                            render={({field}) => (
-                              <AsyncSelect 
-                                {...field} 
-                                cacheOptions 
-                                defaultOptions 
-                                loadOptions={fetchPermissions} 
-                                onChange={(selectedOption) => {
-                                  setSelectedPermission(selectedOption);
-                                  field.onChange(selectedOption ? selectedOption.value : null);
-                                }} 
-                                value={selectedPermission} 
-                                placeholder="Select a name"/>
-                            )}
-                          />
+                          {   permissions.length > 0 &&
+                              permissions.map((permission, index) => (
+                                  <div key={index} className="form-check form-switch mb-2">
+                                      <input
+                                          type="checkbox"
+                                          className="form-check-input"
+                                          {...register(`name[]`)}
+                                          id={`switch-${index}`}
+                                          value={permission}
+                                      />
+                                      <label 
+                                          className="form-check-label"
+                                          htmlFor={`switch-${index}`}
+                                      >
+                                          {permission}
+                                      </label>
+                                  </div>
+                              ))
+                          }
                           {errors.name && <div className="text-danger">{errors.name.message}</div>}
                         </div>
                       </div>

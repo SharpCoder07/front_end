@@ -7,13 +7,12 @@ import AsyncSelect from 'react-select/async';
 import { toast, ToastContainer } from 'react-toastify';
 import PermissionsService from '../../services/PermissionsService';
 import { useNavigate, useParams } from 'react-router-dom';
-import { permissions } from '../../permissions';
+import { permissions } from '../../utils/permissions';
 import ConfigurationService from '../../services/ConfigurationsServices';
 
 const EditPermission = () => {
-    const {control, formState: {errors}, setError, handleSubmit, reset} = useForm();
+    const {control, formState: {errors}, setError, handleSubmit, reset, register} = useForm();
     const [selectedModule, setSelectedModule] = useState(null);
-    const [selectedPermission, setSelectedPermission] = useState(null);
 
     const { id: permissionId } = useParams();
     const navigate = useNavigate();
@@ -27,10 +26,6 @@ const EditPermission = () => {
                         setSelectedModule({
                             value: permission.data?.data?.module,
                             label: permission.data?.data?.module,
-                        });
-                        setSelectedPermission({
-                            value: permission.data?.data?.name,
-                            label: permission.data?.data?.name,
                         });
                     }
                 }
@@ -85,25 +80,6 @@ const EditPermission = () => {
         }
     }
 
-    const fetchPermissions = async() =>{
-        try{
-            const result = await permissions;
-            if(result && Array.isArray(result)){
-                return result.map(permission => ({
-                    value: permission,
-                    label: permission
-                }));
-            }else{
-                console.error('Expected an array in result, but got:', result.data);
-                return [];
-            }
-        }catch(error){
-            console.error('Error fetching users:', error);
-            return [];
-        }
-    }
-
-
   return (
     <>
         <AppSidebar />
@@ -146,30 +122,31 @@ const EditPermission = () => {
                                         {errors.module && <div className="text-danger">{errors.module.message}</div>}
                                         </div>
                                     </div>                      
-                                    <div className="col-12 col-md-12 mb-4">
-                                        <div className="form-group">
-                                        <label className="form-label">Name</label>
-                                        <Controller 
-                                            name="name" 
-                                            control={control}
-                                            rules={{ required: "Module is required" }}
-                                            render={({field}) => (
-                                            <AsyncSelect 
-                                                {...field} 
-                                                cacheOptions 
-                                                defaultOptions 
-                                                loadOptions={fetchPermissions} 
-                                                onChange={(selectedOption) => {
-                                                setSelectedPermission(selectedOption);
-                                                field.onChange(selectedOption ? selectedOption.value : null);
-                                                }} 
-                                                value={selectedPermission} 
-                                                placeholder="Select a name"/>
-                                            )}
-                                        />
-                                        {errors.name && <div className="text-danger">{errors.name.message}</div>}
-                                        </div>
-                                    </div>
+                      <div className="col-12 col-md-12 mb-4">
+                        <div className="form-group">
+                          <label className="form-label">Name</label>
+                          {   permissions.length > 0 &&
+                              permissions.map((permission, index) => (
+                                  <div key={index} className="form-check form-switch mb-2">
+                                      <input
+                                          type="checkbox"
+                                          className="form-check-input"
+                                          {...register(`name[]`)}
+                                          id={`switch-${index}`}
+                                          value={permission}
+                                      />
+                                      <label 
+                                          className="form-check-label"
+                                          htmlFor={`switch-${index}`}
+                                      >
+                                          {permission}
+                                      </label>
+                                  </div>
+                              ))
+                          }
+                          {errors.name && <div className="text-danger">{errors.name.message}</div>}
+                        </div>
+                      </div>
                                     </div>
                                     <button type="submit" className="btn btn-primary">
                                     Save

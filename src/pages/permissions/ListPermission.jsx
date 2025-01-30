@@ -165,7 +165,7 @@ export const ListPermission = () => {
                                                                 </div>
                                                             </td>
                                                             <td>
-                                                                <Link to={`/permission/1/edit`}> <span className="tables-company text-reset" to="">{row.name}</span></Link>
+                                                                <Link to={`/permission/${row.id}/edit`}> <span className="tables-company text-reset" to="">{row.name}</span></Link>
                                                             </td>
                                                             <td>
                                                                 <span className="tables-vatNumber">{row.module}</span>

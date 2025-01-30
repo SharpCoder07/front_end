@@ -8,7 +8,7 @@ import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
 import { VscFileSubmodule } from "react-icons/vsc";
-import { navigation } from '../navigation';
+import { navigation } from '../utils/navigation';
 import { RiShieldUserFill } from 'react-icons/ri';
 import { MdSupportAgent } from "react-icons/md";
 import { MdGroupWork } from "react-icons/md";
