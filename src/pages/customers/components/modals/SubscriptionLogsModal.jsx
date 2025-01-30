@@ -3,7 +3,7 @@ import { Modal, Button } from 'react-bootstrap';
 
 const SubscriptionLogsModal = ({ show, handleClose, subscriptionLogs}) => {
   return (
-    <Modal show={show} onHide={handleClose} size="md">
+    <Modal show={show} onHide={handleClose} size="lg">
             <Modal.Header closeButton>
                 <Modal.Title>Subscription Logs</Modal.Title>
             </Modal.Header>
