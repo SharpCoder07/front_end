@@ -8,10 +8,10 @@ const axiosConfig = {
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
-const TicketService = {
+const SubscriptionTicketService = {
   create: async (data) => {
     try {
-      return await api.post(`${BASE_URL}/tickets`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/subscription-tickets`, data, axiosConfig);
     } catch (error) {
       console.log("Error in creating ticket.", [error]);
       throw new Error(error.response?.data?.message || error.message);
@@ -20,7 +20,7 @@ const TicketService = {
 
   update: async (id, data) => {
     try {
-      return await api.put(`${BASE_URL}/tickets/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}/subscription-tickets/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating ticket.", [error]);
       throw new Error(error.message);
@@ -28,7 +28,7 @@ const TicketService = {
   },
   delete: async (id) => {
     try {
-      return await api.delete(`${BASE_URL}/tickets/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/subscription-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting ticket.", [error]);
       throw new Error(error.message);
@@ -36,7 +36,7 @@ const TicketService = {
   },
   get: async (id) => {
     try {
-      return await api.get(`${BASE_URL}/tickets/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/subscription-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting ticket detail.", [error]);
       throw new Error(error.message);
@@ -44,7 +44,7 @@ const TicketService = {
   },
   getAll: async () => {
     try {
-      return await api.get(`${BASE_URL}/tickets`, axiosConfig)
+      return await api.get(`${BASE_URL}/subscription-tickets`, axiosConfig)
     } catch (error) {
       console.log("Error in getting tickets", [error])
       throw new Error(error.message);
@@ -53,7 +53,7 @@ const TicketService = {
 
   changeStatusOrPriority: async (id, data, columnType) => {
     try {
-      return await api.post(`${BASE_URL}/tickets/change/${columnType}/${id}`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/subscription-tickets/change/${columnType}/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in changing ticket status or priority.", [error]);
       throw new Error(error.message);
@@ -62,7 +62,7 @@ const TicketService = {
 
   assign: async (id, data) => {
     try {
-      return await api.post(`${BASE_URL}/tickets/change-assignee/${id}`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/subscription-tickets/change-assignee/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in assigning ticket.", [error]);
       throw new Error(error.message);
@@ -70,4 +70,4 @@ const TicketService = {
   }
 }
 
-export default TicketService
+export default SubscriptionTicketService

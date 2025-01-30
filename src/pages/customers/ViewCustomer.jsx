@@ -12,7 +12,7 @@ import EmployeeForm from './components/EmployeeForm';
 import EmployeeList from './components/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/Subscription';
-import TicketService from '../../services/TicketService';
+import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import { useAuth } from '../../contexts/AuthContext';
 import { ListSubscriptionTicket } from './components/ListSubscriptionTicket';
 import ListProduct from './components/ListProduct';
@@ -234,7 +234,7 @@ const ViewCustomer = () => {
 
     const onTicketSubmit = async (data) => {
         try {
-            const response = await TicketService.create({ data });
+            const response = await SubscriptionTicketService.create({ data });
             setCustomer(prevCustomer => ({
                 ...prevCustomer,
                 tickets: [...prevCustomer.tickets, response.data.data]
@@ -474,7 +474,7 @@ const ViewCustomer = () => {
     }
     const renderSubscriptionTicket = (tab, subscriptionTickets, onSubmit) => {
         const tabCurrentState = tabState[tab];
-        if (tabCurrentState.isListVisible && customer?.subscriptions?.length) {
+        if (tabCurrentState.isListVisible && customer?.subscriptions) {
             return (
                 <ListSubscriptionTicket
                     company={customer.company}

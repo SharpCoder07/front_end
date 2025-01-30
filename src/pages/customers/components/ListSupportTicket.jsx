@@ -90,31 +90,31 @@ const ListSupportTicket = ({
                         </tr>
                     ) : rows.length > 0 ? (
                         rows.map((row, index) => (
-                            <tr key={row.id}>
+                            <tr key={row?.id}>
                                 <td>{index + 1}</td>
                                 <td>{row?.product?.name}</td>
                                 <td>{row?.description}</td>
                                 <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                 <td>
                                     <span
-                                        className={`editable-field badge ${statusClasses[row.status]}`}
+                                        className={`editable-field badge ${statusClasses[row?.status]}`}
                                         onClick={() => handleColumnChange(row, 'status')}
                                     >
-                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
+                                        {row?.status?.charAt(0).toUpperCase() + row?.status.slice(1)}
                                     </span>
                                 </td>
                                 <td>
                                     <span
-                                        className={`editable-field badge ${priorityClasses[row.priority]}`}
+                                        className={`editable-field badge ${priorityClasses[row?.priority]}`}
                                         onClick={() => handleColumnChange(row, 'priority')}
                                     >
-                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
+                                        {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1)}
                                     </span>
                                 </td>
                                 <td>
                                     <Link to="#" onClick={() => {}}><BsPencil title="Edit" /></Link>
                                     {' | '}
-                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title="Assign" /></Link>
+                                    <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title="Assign" /></Link>
                                 </td>
                             </tr>
                         ))
