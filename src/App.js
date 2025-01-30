@@ -58,6 +58,7 @@ import EditDepartment from './pages/configurations/Department/EditDepartment';
 import Designations from './pages/configurations/Designation/Designations';
 import CreateDesignation from './pages/configurations/Designation/CreateDesignation';
 import EditDesignation from './pages/configurations/Designation/EditDesignation';
+import SystemLogs from './pages/configurations/SystemLogs';
 
 function App() {
 
@@ -103,6 +104,7 @@ function App() {
           <Route path='currency' element={<Currency />} />
           <Route path='general-settings' element={<GeneralSettings />} />
           <Route path='module-settings' element={<ModuleSettings />} />
+          <Route path='system-logs' element={<SystemLogs/>} />
 
           {/* Department Routes */}
           <Route path='departments/' element={<Departments/>} />

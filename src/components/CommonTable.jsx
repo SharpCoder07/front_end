@@ -1,8 +1,24 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { FaEye } from "react-icons/fa";
 
-const CommonTable = ({ loading, paginatedRows, rows, columns, onSelectAllChange, selectedRows, onCheckboxChange, handleShowAssignModal, setSelectedRows, setShowConfirmModal, basePath, showLimitedOptions }) => {
-
+const CommonTable = ({
+    loading,
+    paginatedRows,
+    rows,
+    columns,
+    onSelectAllChange,
+    selectedRows,
+    onCheckboxChange,
+    handleShowAssignModal,
+    setSelectedRows,
+    setShowConfirmModal,
+    basePath,
+    showLimitedOptions,
+    showCheckboxes = true,
+    showActions = true,
+    handleShowViewModal,
+}) => {
     return (
         <div className="table-responsive">
             {loading ? (
@@ -11,83 +27,109 @@ const CommonTable = ({ loading, paginatedRows, rows, columns, onSelectAllChange,
                 <table className="table table-hover table-sm table-nowrap card-table">
                     <thead>
                         <tr>
-                            <th scope="col">
-                                <div className="form-check">
-                                    <input
-                                        className="form-check-input"
-                                        type="checkbox"
-                                        checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                        onChange={onSelectAllChange}
-                                        disabled={rows.length === 0}
-                                    />
-                                </div>
-                            </th>
+                            {showCheckboxes && (
+                                <th scope="col">
+                                    <div className="form-check">
+                                        <input
+                                            className="form-check-input"
+                                            type="checkbox"
+                                            checked={
+                                                (Array.isArray(selectedRows) && selectedRows.length === (Array.isArray(paginatedRows) ? paginatedRows.length : 0)) &&
+                                                (Array.isArray(paginatedRows) && paginatedRows.length > 0)
+                                            }
+                                            onChange={onSelectAllChange}
+                                            disabled={Array.isArray(rows) && rows.length === 0}
+                                        />
+                                    </div>
+                                </th>
+                            )}
                             {columns.map((column) => (
                                 <th key={column.accessor} scope="col">{column.Header}</th>
                             ))}
                         </tr>
                     </thead>
                     <tbody className="list fs-base">
-                        {paginatedRows.map((row) => (
+                        {Array.isArray(paginatedRows) && paginatedRows.map((row) => (
                             <tr key={row.id}>
-                                <td>
-                                    <div className="form-check">
-                                        <input
-                                            className="form-check-input list-checkbox"
-                                            id={`listCheckbox${row.id}`}
-                                            type="checkbox"
-                                            checked={selectedRows.includes(row.id)}
-                                            onChange={() => onCheckboxChange(row.id)}
-                                        />
-                                    </div>
-                                </td>
-                                <td className="text-end">
-                                    <div className="dropdown profiling-dropdown">
-                                        <NavLink
-                                            className="dropdown-ellipses dropdown-toggle"
-                                            to=""
-                                            role="button"
-                                            data-bs-toggle="dropdown"
-                                            aria-haspopup="true"
-                                            aria-expanded="false"
-                                        >
-                                            <i className="fe fe-more-vertical" />
-                                        </NavLink>
-                                        <div className="dropdown-menu dropdown-menu-end">
-                                            {!showLimitedOptions && (
-                                                <>
-                                                    <NavLink to={`/${basePath}/${row.id}`} className="dropdown-item">View</NavLink>
-                                                    <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                                        e.preventDefault();
-                                                        handleShowAssignModal(row.id);
-                                                    }}>Assign</NavLink>
-                                                </>
-                                            )}
-                                            <NavLink to={`/${basePath}/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
-                                            <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                                e.preventDefault();
-                                                setSelectedRows([row.id]);
-                                                setShowConfirmModal(true);
-                                            }}>Delete</NavLink>
+                                {showCheckboxes && (
+                                    <td>
+                                        <div className="form-check">
+                                            <input
+                                                className="form-check-input list-checkbox"
+                                                id={`listCheckbox${row.id}`}
+                                                type="checkbox"
+                                                checked={Array.isArray(selectedRows) && selectedRows.includes(row.id)}
+                                                onChange={() => onCheckboxChange(row.id)}
+                                            />
                                         </div>
-                                    </div>
-                                </td>
-                                {columns.slice(1).map((column) => (
+                                    </td>
+                                )}
+                                {showActions && (
+                                    <td className="text-end">
+                                        <div className="dropdown profiling-dropdown">
+                                            <NavLink
+                                                className="dropdown-ellipses dropdown-toggle"
+                                                to="#"
+                                                role="button"
+                                                data-bs-toggle="dropdown"
+                                                aria-haspopup="true"
+                                                aria-expanded="false"
+                                            >
+                                                <i className="fe fe-more-vertical" />
+                                            </NavLink>
+                                            <div className="dropdown-menu dropdown-menu-end">
+                                                {!showLimitedOptions && (
+                                                    <>
+                                                        <NavLink to={`/${basePath}/${row.id}`} className="dropdown-item">View</NavLink>
+                                                        <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                            e.preventDefault();
+                                                            handleShowAssignModal(row.id);
+                                                        }}>Assign</NavLink>
+                                                    </>
+                                                )}
+                                                <NavLink to={`/${basePath}/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
+                                                <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                    e.preventDefault();
+                                                    setSelectedRows([row.id]);
+                                                    setShowConfirmModal(true);
+                                                }}>Delete</NavLink>
+                                            </div>
+                                        </div>
+                                    </td>
+                                )}
+                                {(showCheckboxes && showActions ? columns.slice(1) : columns).map((column) => (
                                     <td key={column.accessor}>
-                                        {(column.accessor === 'name' || column.accessor === 'subject') ? (
-                                            !showLimitedOptions ? ( 
+                                        {column.accessor === 'data' ? (
+                                            <NavLink to="#" onClick={(e) => {
+                                                e.preventDefault();
+                                                handleShowViewModal(row.id);
+                                            }}><FaEye /></NavLink>
+                                        ) : (column.accessor === 'name' || column.accessor === 'subject') ? (
+                                            !showLimitedOptions ? (
                                                 <NavLink to={`/${basePath}/${row.id}`}>
-                                                    {row[column.accessor] || 'Not found'}
+                                                    {row[column.accessor] ?? 'Not found'}
                                                 </NavLink>
                                             ) : (
-                                                <span>{row[column.accessor] || 'Not found'}</span> 
+                                                <span>{row[column.accessor] ?? 'Not found'}</span>
                                             )
                                         ) : column.accessor === 'assignedTo.name' ? (
-                                            <span>{row.assignedTo?.name || 'Not found'}</span>
+                                            <span>{row.assignedTo?.name ?? 'Not found'}</span>
                                         ) : column.accessor === 'assignees' ? (
-                                            <span>{row.users && row.users.length > 0 ? row.users.map(user => user.name).join(", ") : "No assignees"}</span>
+                                            <span>
+                                                {Array.isArray(row.users) && row.users.length > 0
+                                                    ? row.users.map(user => user.name).join(", ")
+                                                    : "No assignees"
+                                                }
+                                            </span>
+                                        ) : column.accessor === 'user.name' ? (
+                                            <span>
+                                                {row.user && row.user.name
+                                                    ? row.user.name
+                                                    : "No user"
+                                                }
+                                            </span>
                                         ) : (
-                                            column.Cell ? column.Cell(row) : row[column.accessor] || 'Not found'
+                                            column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
                                         )}
                                     </td>
                                 ))}

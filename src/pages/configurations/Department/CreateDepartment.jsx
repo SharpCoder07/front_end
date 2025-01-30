@@ -14,8 +14,13 @@ const CreateDepartment = () => {
 
     const onSubmit = async (data) => {
         setLoading(true);
+        const requestBody = {
+            data: {
+                ...data,
+            }
+        };
         try {
-            const response = await DepartmentService.create(data);
+            const response = await DepartmentService.create(requestBody);
             if (response.status === 201) {
                 toast.success('Department created successfully');
                 setTimeout(() => {
