@@ -3,25 +3,15 @@ import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
 import { AiOutlineProfile, AiFillLock } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
-import { FaUsers, FaRegUser, FaAngleDown } from "react-icons/fa";
-import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
-import { IoNewspaperOutline, IoSettingsOutline } from "react-icons/io5";
-import { VscFileSubmodule } from "react-icons/vsc";
+import { FaUsers, FaRegUser } from "react-icons/fa";
 import { navigation } from '../utils/navigation';
-import { RiShieldUserFill } from 'react-icons/ri';
-import { VscChecklist } from "react-icons/vsc";
-import { IoPaperPlaneOutline } from "react-icons/io5";
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory, MdSupportAgent, MdGroupWork,MdOutlinePendingActions, MdOutlineVerifiedUser, MdHistory} from "react-icons/md";
 import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
-import { FaUsers, FaRegUser } from "react-icons/fa";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
-import { RiShieldUserFill , RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
-import { VscFileSubmodule,VscChecklist  } from "react-icons/vsc";
+import { RiShieldUserFill, RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
+import { VscFileSubmodule, VscChecklist  } from "react-icons/vsc";
 import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
-import { AiOutlineProfile } from "react-icons/ai";
-import { LiaSellsy } from "react-icons/lia";
-import { navigation } from '../navigation';
 
 const iconMap = {
   MdDashboard: MdDashboard,
