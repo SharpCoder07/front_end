@@ -3,12 +3,12 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import { priorityOptions } from '../../../../utils/StatusPriorityUtils';
 
-const CreateTicketModal = ({
+const CreatePlanTicketModal = ({
   show,
   handleClose,
   handleSubmit,
   control,
-  handleCreateTicket,
+  onTicketSubmit,
   errors,
   planData,
 }) => {
@@ -19,7 +19,7 @@ const CreateTicketModal = ({
         <Modal.Title>Create Ticket</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <form onSubmit={handleSubmit(handleCreateTicket)}>
+        <form onSubmit={handleSubmit(onTicketSubmit)}>
           {planData?.map((plan) => (
             <div key={plan.id} className="mb-4">
               <h4 className="text-primary mb-3">{plan.name}</h4>
@@ -51,6 +51,26 @@ const CreateTicketModal = ({
                   )}
                 </div>
               ))}
+              <div className="mb-3">
+                <div className="col">
+                  <label className="fw-bold">Title</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter title"
+                    {...control.register('title', {
+                      required: 'Title is required.',
+                      maxLength: {
+                        value: 60,
+                        message: 'Title must not exceed 60 characters.',
+                      },
+                    })}
+                  />
+                  {errors.title && (
+                    <p className="text-danger mt-2">{errors.title.message}</p>
+                  )}
+                </div>
+              </div>
 
               <div className="row mt-3">
                 <div className="col">
@@ -112,4 +132,4 @@ const CreateTicketModal = ({
   );
 };
 
-export default CreateTicketModal;
+export default CreatePlanTicketModal;

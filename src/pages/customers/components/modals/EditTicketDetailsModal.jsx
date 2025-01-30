@@ -155,6 +155,19 @@ const EditTicketDetailsModal = ({
                             </div>
                             <div className="row mt-3">
                                 <div className="col-12">
+                                    <label className="fw-bold">Title</label>
+                                    <textarea
+                                        className="form-control"
+                                        placeholder="Title"
+                                        {...control.register('title', { required: true, maxLength: 100 })}
+                                    />
+                                    {errors?.title && (
+                                        <p className="text-danger mt-2">Title is required.</p>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="row mt-3">
+                                <div className="col-12">
                                     <label className="fw-bold">Description</label>
                                     <textarea
                                         className="form-control"

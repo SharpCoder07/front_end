@@ -66,6 +66,20 @@ const ProductService = {
       throw new Error(error.message);
     }
   },
-}
+  import: async (data) => {
+    try {
+      return await api.post(`${BASE_URL}/products/import`, data, {
+        ...axiosConfig,
+        headers: {
+          ...axiosConfig?.headers,
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+    } catch (error) {
+      console.error("Error in importing products", error);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+};
 
 export default ProductService

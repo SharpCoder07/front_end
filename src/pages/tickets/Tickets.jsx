@@ -9,7 +9,7 @@ import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import { toast } from 'react-toastify';
-import TicketService from '../../services/TicketService';
+import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import SupportService from '../../services/SupportService';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/StatusPriorityUtils';
 
@@ -53,7 +53,7 @@ const Tickets = () => {
             data.assigned_to = assignedTo;
             delete data?.assignee;
 
-            const service = type === 'support' ? SupportService : TicketService;
+            const service = type === 'support' ? SupportService : SubscriptionTicketService;
             const response = await service.assign(ticketId, { data });
             if (response.status === 200) {
                const responseData = response?.data?.data;
@@ -75,7 +75,7 @@ const Tickets = () => {
     }
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const service = type === 'support' ? SupportService : TicketService;
+            const service = type === 'support' ? SupportService : SubscriptionTicketService;
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
@@ -102,7 +102,7 @@ const Tickets = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Tickets" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="Tickets" />
                         </div>
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

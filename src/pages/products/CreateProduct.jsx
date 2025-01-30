@@ -17,7 +17,7 @@ const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
         defaultValues: {
-            in_stock: 1,
+            in_stock: true,
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);

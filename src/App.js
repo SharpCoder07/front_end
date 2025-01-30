@@ -55,7 +55,13 @@ import { ListPermission } from './pages/permissions/ListPermission';
 import CreatePermission from './pages/permissions/CreatePermission';
 import EditPermission from './pages/permissions/EditPermission';
 import ViewTicket from './pages/tickets/ViewTicket';
-
+import Departments from './pages/configurations/Department/Departments';
+import CreateDepartment from './pages/configurations/Department/CreateDepartment';
+import EditDepartment from './pages/configurations/Department/EditDepartment';
+import Designations from './pages/configurations/Designation/Designations';
+import CreateDesignation from './pages/configurations/Designation/CreateDesignation';
+import EditDesignation from './pages/configurations/Designation/EditDesignation';
+import SystemLogs from './pages/configurations/SystemLogs';
 
 function App() {
 
@@ -105,6 +111,17 @@ function App() {
           <Route path='currency' element={<Currency />} />
           <Route path='general-settings' element={<GeneralSettings />} />
           <Route path='module-settings' element={<ModuleSettings />} />
+          <Route path='system-logs' element={<SystemLogs/>} />
+
+          {/* Department Routes */}
+          <Route path='departments/' element={<Departments/>} />
+          <Route path='departments/create' element={<CreateDepartment/>} />
+          <Route path='departments/:id/edit' element={<EditDepartment/>} />
+
+          {/* Designation Routes */}
+          <Route path='designations/' element={<Designations/>} />
+          <Route path='designations/create' element={<CreateDesignation/>} />
+          <Route path='designations/:id/edit' element={<EditDesignation/>} />
 
           {/* Product Routes */}
           <Route path='products' element={<ListProduct />}/>

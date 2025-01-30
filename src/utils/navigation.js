@@ -139,6 +139,21 @@ export const navigation =[
           "label": "Module Settings",
           "link": "/module-settings",
           "icon": "VscFileSubmodule"
+        },
+        {
+          "label": "Departments",
+          "link": "/departments",
+          "icon": "RiOrganizationChart"
+        },
+        {
+          "label": "Designations",
+          "link": "/designations",
+          "icon": "RiUserStarLine"
+        },
+        {
+          "label": "System Logs",
+          "link": "/system-logs",
+          "icon": "MdHistory"
         }
       ]
     }

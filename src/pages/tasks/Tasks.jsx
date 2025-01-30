@@ -8,9 +8,9 @@ import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import Assign from '../../modals/Assign';
-import { NavLink } from 'react-router-dom';
 import ConfirmDelete from '../../modals/ConfirmDelete';
 import Pagination from '../../components/Pagination';
+import CommonTable from '../../components/CommonTable';
 
 const Tasks = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -21,6 +21,20 @@ const Tasks = () => {
     priority: '',
     tags: '',
   });
+  const columns = [
+    { Header: '', accessor: '' },
+    { Header: 'Subject', accessor: 'subject' },
+    { Header: 'Start Date', accessor: 'start_date' },
+    { Header: 'Due Date', accessor: 'due_date' },
+    { Header: 'Description', accessor: 'description' },
+    { Header: 'Priority', accessor: 'priority' },
+    { Header: 'Assignees', accessor: 'assignees' },
+    { Header: 'Status', accessor: 'status' },
+    { Header: 'Type', accessor: 'type' },
+    { Header: 'Tags', accessor: 'tags' },
+    { Header: 'Attachment', accessor: 'attachment' },
+    
+  ];
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -332,151 +346,53 @@ const Tasks = () => {
                       </div>
                     </div>
 
-                    {/* Table data */}
-
-                    <div className="table-responsive">
-                      {loading ? (
-                        <div>Loading...</div>
-                      ) : (
-                        <>
-                          <table className="table table-hover table-sm">
-                            <thead>
-                              <tr>
-                                <th scope="col">
-                                  <div className="form-check">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                    onChange={handleSelectAllChange}
-                                    disabled={rows.length === 0}
-                                  />
-                                  </div>
-                                </th>
-                                <th scope="col" />
-                                <th scope="col">Subject</th>
-                                <th scope="col">Start Date</th>
-                                <th scope="col">Due Date</th>
-                                <th scope="col">Description</th>
-                                <th scope="col">Priority</th>
-                                <th scope="col">Assignees</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Type</th>
-                                <th scope="col">Tags</th>
-                                <th scope="col">Attachment</th>
-                              </tr>
-                            </thead>
-                            <tbody className="list fs-base">
-                              {paginatedRows.map((row) => (
-                                <tr key={row.id}>
-                                  <td>
-                                    <div className="form-check">
-                                      <input
-                                        className="form-check-input list-checkbox"
-                                        id={`listCheckbox${row.id}`}
-                                        type="checkbox"
-                                        checked={selectedRows.includes(row.id)}
-                                        onChange={() => handleCheckboxChange(row.id)}
-                                      />
-                                    </div>
-                                  </td>
-                                  <td className="text-end">
-                                    <div className="dropdown task-dropdown">
-                                      <NavLink
-                                        className="dropdown-ellipses dropdown-toggle"
-                                        to=""
-                                        role="button"
-                                        data-bs-toggle="dropdown"
-                                        aria-haspopup="true"
-                                        aria-expanded="false"
-                                      >
-                                        <i className="fe fe-more-vertical" />
-                                      </NavLink>
-                                      <div className="dropdown-menu dropdown-menu-end">
-                                        <NavLink to={`/tasks/${row.id}`} className="dropdown-item">View</NavLink>
-                                        <NavLink to={`/tasks/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
-                                        <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                          e.preventDefault();
-                                          handleShowAssignModal(row.id);
-                                        }}>Assign</NavLink>
-                                        <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                          e.preventDefault();
-                                          setSelectedRows([row.id]);
-                                          setShowConfirmModal(true);
-                                        }}>Delete</NavLink>
-                                      </div>
-                                    </div>
-                                  </td>
-                                  <td>
-                                    <NavLink to={`/tasks/${row.id}`}><span className="tables-subject">{row?.subject || 'Subject not found'}</span></NavLink>
-                                  </td>
-                                  <td>
-                                    <span className="tables-start_date">{row?.start_date || 'Start date not found'}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-due_date">{row?.due_date || 'Due date not found'}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-description">{row?.description || 'Description not found'}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-priority">{row?.priority || 'Priority not found'}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-description">{row.users && row.users.length > 0 ? row.users.map(user => user.name).join(", ") : "No assignees"}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-description">{row?.status || 'Status not found'}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-description">{row?.type || 'Type not found'}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-description">{row?.tags || 'Tags not found'}</span>
-                                  </td>
-                                  <td>
-                                    <span className="tables-description">{row?.attachment || 'Attachment not found'}</span>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                          <ToastContainer />
+                    {/* Common Table component*/}
+                    <CommonTable
+                    loading={loading}
+                    paginatedRows={paginatedRows}
+                    rows = {rows}
+                    columns={columns}
+                    onSelectAllChange={handleSelectAllChange}
+                    selectedRows={selectedRows}
+                    onCheckboxChange={handleCheckboxChange}
+                    handleShowAssignModal = {handleShowAssignModal}
+                    setSelectedRows = {setSelectedRows}
+                    setShowConfirmModal ={setShowConfirmModal}
+                    basePath="tasks"
+                    />
+                    <ToastContainer />
                           
-                          {/* ConfirmDelete Modal */}
-                          {showConfirmModal && (
-                          <ConfirmDelete
-                            show={showConfirmModal}
-                            onCancel={() => {
-                              setShowConfirmModal(false);
-                              setSelectedRows([]);
-                            }}
-                            onConfirm={() => handleDelete(selectedRows)}
-                            id={selectedRows}
-                            type="task"
-                          />
-                          )}
+                    {/* ConfirmDelete Modal */}
+                    {showConfirmModal && (
+                    <ConfirmDelete
+                      show={showConfirmModal}
+                      onCancel={() => {
+                        setShowConfirmModal(false);
+                        setSelectedRows([]);
+                      }}
+                      onConfirm={() => handleDelete(selectedRows)}
+                      id={selectedRows}
+                      type="task"
+                    />
+                    )}
 
-                          {/* Assign Task Modal */}
-                          <Assign
-                            show={showAssignModal}
-                            handleClose={handleCloseAssignModal}
-                            handleSubmit={handleSubmit}
-                            control={control}
-                            AssigneeList={AssigneeList}
-                            onSubmit={onSubmit}
-                            errors={errors}
-                          />
+                    {/* Assign Task Modal */}
+                    <Assign
+                      show={showAssignModal}
+                      handleClose={handleCloseAssignModal}
+                      handleSubmit={handleSubmit}
+                      control={control}
+                      AssigneeList={AssigneeList}
+                      onSubmit={onSubmit}
+                      errors={errors}
+                    />
 
-                          {/* Pagination Component */}
-                          <Pagination
-                            currentPage={currentPage}
-                            totalPages={totalPages}
-                            setCurrentPage={setCurrentPage}
-                          />
-                        </>
-                      )}
-                    </div>
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
                   </div>
                 </div>
               </div>

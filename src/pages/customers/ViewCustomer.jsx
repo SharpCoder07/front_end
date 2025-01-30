@@ -12,16 +12,16 @@ import EmployeeForm from './components/EmployeeForm';
 import EmployeeList from './components/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/Subscription';
-import TicketService from '../../services/TicketService';
+import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import { useAuth } from '../../contexts/AuthContext';
-import { ListTicket } from './components/ListTicket';
+import { ListSubscriptionTicket } from './components/ListSubscriptionTicket';
 import ListProduct from './components/ListProduct';
 import RecentActivity from '../../components/RecentActivity';
 
 const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
-    const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], planTickets: [], products: [] });
+    const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], subscriptionTickets: [], products: [] });
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
     const [tabState, setTabState] = useState({
@@ -29,11 +29,12 @@ const ViewCustomer = () => {
         shipping: { isListVisible: true, isFormVisible: false, editData: {} },
         contact: { isListVisible: true, isFormVisible: false, editData: {} },
         subscription: { isListVisible: true, isFormVisible: false, editDazta: {} },
-        planTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
+        subscriptionTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
         product: { isListVisible: true, isFormVisible: false, editDazta: {} }
     });
     const { user } = useAuth();
     const [planId, setPlanId] = useState(null);
+    const [subscriptionId, setSubscriptionId] = useState(null);
 
     const toggleView = (tab, view, editData = {}) => {
         setTabState((prevState) => ({
@@ -73,14 +74,10 @@ const ViewCustomer = () => {
                     setTab('shipping', customerData.shippingaddresses, false, true)
                     setTab('contact', customerData.employees, false, true)
                     setTab('subscription', customerData?.subscriptions, false, true)
-                    setTab('planTicket', customerData?.planTickets, false, true)
+                    setTab('subscriptionTicket', customerData.subscriptions.flatMap(sub => sub.subscriptionTickets), true, false)
                     setTab('product', customerData?.products, false, true)
-
-                    customerData?.subscriptions?.forEach((subscription) => {
-                        if (subscription.plan) {
-                            setPlanId(subscription.plan.id);
-                        }
-                    });
+                    setSubscriptionId(customerData?.subscriptions[0]?.id);
+                    setPlanId(customerData?.subscriptions[0]?.plan?.id);
                 } else {
                     setError(response?.data?.message);
                 }
@@ -237,7 +234,7 @@ const ViewCustomer = () => {
 
     const onTicketSubmit = async (data) => {
         try {
-            const response = await TicketService.create({ data });
+            const response = await SubscriptionTicketService.create({ data });
             setCustomer(prevCustomer => ({
                 ...prevCustomer,
                 tickets: [...prevCustomer.tickets, response.data.data]
@@ -376,8 +373,8 @@ const ViewCustomer = () => {
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'planTicket' ? 'active' : ''}`}
-                                    onClick={() => setActiveTab('planTicket')}
+                                    className={`nav-link text-center ${activeTab === 'subscriptionTicket' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('subscriptionTicket')}
                                 >
                                     Ticket
                                 </button>
@@ -456,6 +453,8 @@ const ViewCustomer = () => {
                 planId={planId}
                 toggleView={toggleView}
                 onDelete={onDelete}
+                setCustomer={setCustomer}
+                setPlanId={setPlanId}
             />
         ) : (
             tabCurrentState.isFormVisible && (
@@ -467,36 +466,32 @@ const ViewCustomer = () => {
                     planId={planId}
                     toggleView={toggleView}
                     tab={tab}
+                    setCustomer={setCustomer}
+                    setPlanId={setPlanId}
                 />
             )
         )
     }
-    const renderPlanTicket = (tab, planTickets, onSubmit) => {
+    const renderSubscriptionTicket = (tab, subscriptionTickets, onSubmit) => {
         const tabCurrentState = tabState[tab];
-        return tabCurrentState.isListVisible && customer[`planTickets`]?.length ? (
-            <ListTicket
-                company={customer.company}
-                planId={planId}
-                customerId={customer.id}
-                tickets={planTickets}
-                type={tab}
-                toggleView={toggleView}
-                onDelete={onDelete}
-            />
-        ) : (
-            tabCurrentState.isFormVisible && (
-                <ListTicket
+        if (tabCurrentState.isListVisible && customer?.subscriptions) {
+            return (
+                <ListSubscriptionTicket
                     company={customer.company}
-                    customerId={customer.id}
                     planId={planId}
-                    editData={tabCurrentState.editData}
-                    onSubmit={onSubmit}
+                    customerId={customer.id}
+                    tickets={subscriptionTickets}
+                    subscriptionId={subscriptionId}
+                    type={tab}
                     toggleView={toggleView}
-                    tab={tab}
+                    onDelete={onDelete}
+                    setCustomer={setCustomer}
                 />
-            )
-        )
-    }
+            );
+        }
+        return null;
+    };
+
     const renderListProduct = (tab, products, onSubmit) => {
         const tabCurrentState = tabState[tab];
         return tabCurrentState.isListVisible && customer[`products`]?.length ? (
@@ -532,7 +527,7 @@ const ViewCustomer = () => {
             <div className="main-content">
                 <AppHeader />
                 <h1>User is {user?.id}</h1>
-                <div className="container-fluid">
+                {/* <div className="container-fluid"> */}
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <div className="container-fluid">
@@ -544,14 +539,14 @@ const ViewCustomer = () => {
                                         {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
                                         {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
                                         {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
-                                        {activeTab === 'planTicket' && (renderPlanTicket('planTicket', customer.planTickets, onTicketSubmit))}
+                                        {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets ), onTicketSubmit))}
                                         {activeTab === 'product' && (renderListProduct('product', customer.products, onProductSubmit))}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                {/* </div> */}
             </div>
         </>
     );
