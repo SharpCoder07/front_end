@@ -127,7 +127,6 @@ const ListCheckList = () => {
                                                         <th scope="col">Name</th>
                                                         <th scope="col">Label</th>
                                                         <th scope="col">Group</th>
-                                                        <th scope="col">Description</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
@@ -139,7 +138,6 @@ const ListCheckList = () => {
                                                                 <td> <NavLink to={`/checklists/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.group?.name}</td>
-                                                                <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>
                                                         ))

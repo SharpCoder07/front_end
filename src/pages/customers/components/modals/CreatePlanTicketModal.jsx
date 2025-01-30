@@ -8,7 +8,7 @@ const CreatePlanTicketModal = ({
   handleClose,
   handleSubmit,
   control,
-  handleCreateTicket,
+  onTicketSubmit,
   errors,
   planData,
 }) => {
@@ -19,7 +19,7 @@ const CreatePlanTicketModal = ({
         <Modal.Title>Create Ticket</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <form onSubmit={handleSubmit(handleCreateTicket)}>
+        <form onSubmit={handleSubmit(onTicketSubmit)}>
           {planData?.map((plan) => (
             <div key={plan.id} className="mb-4">
               <h4 className="text-primary mb-3">{plan.name}</h4>

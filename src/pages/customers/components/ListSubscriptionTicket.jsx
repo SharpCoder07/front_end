@@ -4,7 +4,7 @@ import { BsFillTrashFill, BsPencil, BsBookmarksFill } from "react-icons/bs";
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
 
-import TicketService from '../../../services/TicketService';
+import SubscriptionTicketService from '../../../services/SubscriptionTicketService';
 import PlanService from '../../../services/PlanService';
 import UsersService from '../../../services/UsersService';
 import SupportService from '../../../services/SupportService';
@@ -19,7 +19,7 @@ import ListProductTicket from './ListProductTicket';
 import ProductService from '../../../services/ProductService';
 import CreateProductTicket from './modals/CreateProductTicket';
 
-export const ListTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer }) => {
+export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -55,7 +55,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     const handleEdit = async (id) => {
         setTicketId(id);
         try {
-            const response = await TicketService.get(id);
+            const response = await SubscriptionTicketService.get(id);
             if (response.status === 200) {
                 reset(response?.data?.data);
                 setShowEditModal(true);
@@ -75,7 +75,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
     const deleteTicket = async () => {
         if (!ticketId) return;
         try {
-            const response = await TicketService.delete(ticketId);
+            const response = await SubscriptionTicketService.delete(ticketId);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setTickets(tickets.filter(ticket => ticket.id !== ticketId));
@@ -133,7 +133,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
 
     const onSubmit = async (data) => {
         try {
-            const service = activeTab === 'basic' ? SupportService : TicketService
+            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -149,20 +149,36 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         }
     };
 
-    const handleCreateTicket = async (data) => {
-        data.customer_id = customerId;
-        data.plan_id = planId;
+    const onTicketSubmit = async (data) => {
+        data.subscription_id = activeTab === 'premium' ? subscriptionId : null;
+
         try {
-            const service = activeTab === 'basic' ? SupportService : TicketService
+            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
             const response = await service.create({ data });
+
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setTickets([...tickets, response?.data?.data]);
-                setCustomer(prevCustomer => ({
-                    ...prevCustomer,
-                    planTickets: response?.data?.data
-                }));
-                console.log('setCustomer', setCustomer)
+
+                setTickets(prevTickets => [...prevTickets, response?.data?.data]);
+
+                if (activeTab === 'premium') {
+                    setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        subscriptions: prevCustomer.subscriptions?.map(sub => {
+                            if (sub.id === subscriptionId) {
+                                return {
+                                    ...sub,
+                                    subscriptionTickets: [
+                                        ...sub.subscriptionTickets,
+                                        response?.data?.data
+                                    ]
+                                };
+                            }
+                            return sub;
+                        })
+                    }));
+                }
+
                 setShowCreateTicketModal(false);
                 toggleView('ticket', 'card');
                 reset();
@@ -174,11 +190,12 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         }
     };
 
+
     const handleUpdate = async (data) => {
         data.customer_id = customerId;
         data.plan_id = planId;
         try {
-            const response = await TicketService.update(ticketId, { data });
+            const response = await SubscriptionTicketService.update(ticketId, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, ...data } : ticket));
@@ -225,7 +242,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
         delete data.assignee;
         const id = data?.ticket_id || ticketId;
         try {
-            const service = activeTab === 'basic' ? SupportService : TicketService;
+            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
             const response = await service.assign(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -265,15 +282,28 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                     <h2 className="header-title">{company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    {planId ? (
-                                        tickets?.length < plan?.map(plan => plan.no_of_tickets) ? (
-                                            <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
+                                    {activeTab === "premium" ? (
+                                        planId ? (
+                                            tickets?.length < plan?.map(plan => plan.no_of_tickets) ? (
+                                                <button className="btn btn-primary btn-sm" onClick={handleCreate}>
+                                                    Create Ticket
+                                                </button>
+                                            ) : (
+                                                <button className="text-white btn btn-warning btn-sm">
+                                                    You have reached the ticket limit for your plan. Please upgrade your plan.
+                                                </button>
+                                            )
                                         ) : (
-                                            <button className="text-white btn btn-warning btn-sm">You have reached the ticket limit for your plan.Please upgrade your plan.</button>
+                                            <button className="text-white btn btn-danger btn-sm">
+                                                Please purchase a subscription to create tickets.
+                                            </button>
                                         )
                                     ) : (
-                                        <button className="text-white btn btn-danger btn-sm">Please purchase a subscription to create tickets.</button>
+                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>
+                                            Create Ticket
+                                        </button>
                                     )}
+
                                 </div>
                             </div>
                         </div>
@@ -316,33 +346,33 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                                                 <tbody>
                                                     {tickets.length > 0 ? (
                                                         tickets.map((row, index) => (
-                                                            <tr key={row.id}>
+                                                            <tr key={row?.id}>
                                                                 <td> {index + 1} </td>
-                                                                <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
-                                                                <td>{row.plan?.name}</td>
-                                                                <td>{row.title}</td>
-                                                                <td>{row.checkList?.name}</td>
-                                                                <td>{row.assignedTo?.name || 'Unassigned'}</td>
+                                                                <td><Link to={`/tickets/${row?.id}/premium`}>{row?.ticket_no || 'N/A'}</Link></td>
+                                                                <td>{row?.subscription?.plan?.name || 'No Plan Name'}</td>
+                                                                <td>{row?.title || 'No Title'}</td>
+                                                                <td>{row?.checkList?.name || 'N/A'}</td>
+                                                                <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                                                 <td>
                                                                     <span
-                                                                        className={`editable-field badge ${priorityClasses[row.priority]}`}
+                                                                        className={`editable-field badge ${priorityClasses[row?.priority]}`}
                                                                         onClick={() => handleColumnChange(row, 'priority')}
                                                                     >
-                                                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
+                                                                        {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1) || 'N/A'} 
                                                                     </span>
                                                                 </td>
                                                                 <td>
                                                                     <span
-                                                                        className={`editable-field badge ${statusClasses[row.status]}`}
+                                                                        className={`editable-field badge ${statusClasses[row?.status]}`}
                                                                         onClick={() => handleColumnChange(row, 'status')}
                                                                     >
-                                                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
+                                                                        {row?.status?.charAt(0).toUpperCase() + row?.status.slice(1) || 'N/A'}
                                                                     </span>
                                                                 </td>
                                                                 <td>
-                                                                    <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title='Edit' /></Link> |
-                                                                    <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill title='Delete' /></Link> |
-                                                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title='Assign' /></Link>
+                                                                    <Link to="#" onClick={() => handleEdit(row?.id)}><BsPencil title='Edit' /></Link> |
+                                                                    <Link to="#" onClick={() => handleDelete(row?.id)}><BsFillTrashFill title='Delete' /></Link> |
+                                                                    <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title='Assign' /></Link>
                                                                 </td>
                                                             </tr>
                                                         ))
@@ -377,7 +407,6 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                     </div>
                 </div>
             </div>
-
             <ToastContainer />
 
             {/* Modals */}
@@ -410,7 +439,7 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                 <CreatePlanTicketModal
                     show={showCreateTicketModal}
                     handleClose={handleClose}
-                    handleCreateTicket={handleCreateTicket}
+                    onTicketSubmit={onTicketSubmit}
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
@@ -453,9 +482,10 @@ export const ListTicket = ({ tickets: initialTickets, customerId, company, toggl
                     handleSubmit={handleSubmit}
                     register={register}
                     control={control}
-                    onProductTicketSubmit={handleCreateTicket}
+                    onProductTicketSubmit={onTicketSubmit}
                     // onTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
+                    setShowCreateTicketModal={setShowCreateTicketModal}
                 />
             )}
         </>

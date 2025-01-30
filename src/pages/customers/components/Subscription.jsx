@@ -3,15 +3,18 @@ import PlanService from "../../../services/PlanService";
 import SubscriptionService from "../../../services/SubscriptionService";
 import { toast } from "react-toastify";
 import ConfirmModal from "../../../modals/ConfirmModal";
+import SubscriptionLogsModal from "./modals/SubscriptionLogsModal";
 
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [selectedPlanId, setSelectedPlanId] = useState(null);
+    const [selectedPlanId, setSelectedPlanId] = useState(props.planId || null);
     const [validities, setValidities] = useState({});
     const [planName, setPlanName] = useState("No Active Plan");
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
+    const [showSubscriptionLogsModal, setShowSubscriptionLogsModal] = useState(false);
+    const [subscriptionLogs, setSubscriptionLogs] = useState([]);
 
     const fetchPlansWithGroupsAndChecklists = async () => {
         setLoading(true);
@@ -47,6 +50,10 @@ const Subscription = (props) => {
         fetchPlansWithGroupsAndChecklists();
     }, [props.subscriptions]);
 
+    useEffect(() => {
+        if (props.planId) setSelectedPlanId(props.planId);
+    }, [props.planId]);
+
     const handlePlanSelection = async (planId) => {
         try {
             setLoading(true);
@@ -78,12 +85,20 @@ const Subscription = (props) => {
             };
 
             const response = await SubscriptionService.create({ data });
+
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setSelectedPlanId(response?.data?.data?.plan?.id);
-                setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
+                const newSubscription = response?.data?.data;
+                const planId = newSubscription?.plan?.id;
+                const planName = newSubscription?.plan?.name;
+                const endDate = newSubscription?.end_date;
+
+                setSelectedPlanId(planId);
+                setPlanName(`${planName} Valid Till ${endDate}`);
                 setShowConfirmModal(false);
-            } else {
+                props.setPlanId(planId);
+            }
+             else {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
@@ -110,6 +125,21 @@ const Subscription = (props) => {
         setShowConfirmModal(true);
     };
 
+    const handleShowSubscriptionLogs = async() => {
+        try {
+            const response = await SubscriptionService.subscriptionByCustomer(props.customerId);
+            if (response.status === 200) {
+                setShowSubscriptionLogsModal(true);
+                setSubscriptionLogs(response?.data?.data);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+    const handleClose = () => {
+        setShowSubscriptionLogsModal(false);
+    }
+
     return (
         <>
         <div className="tab-content">
@@ -127,7 +157,7 @@ const Subscription = (props) => {
                                     <h2 className="header-title">{props.company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button className="btn btn-primary btn-sm">Active Plan: {planName}</button>
+                                    <button className="btn btn-primary btn-sm" onClick={() => handleShowSubscriptionLogs()}>Active Plan: {planName}</button>
                                 </div>
                             </div>
                         </div>
@@ -233,6 +263,13 @@ const Subscription = (props) => {
                 id={selectedPlanId}
                 heading="Confirm Plan"
                 content="Are you sure you want to select this plan?"
+            />
+        )}
+        {showSubscriptionLogsModal && (
+            <SubscriptionLogsModal
+                show={showSubscriptionLogsModal}
+                handleClose={handleClose}
+                subscriptionLogs={subscriptionLogs}
             />
         )}
         </>

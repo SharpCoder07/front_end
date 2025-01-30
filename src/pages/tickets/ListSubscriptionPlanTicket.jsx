@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import TicketService from '../../services/TicketService';
+import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import { toast, ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
@@ -17,7 +17,7 @@ const ListSubscriptionPlanTicket = ({
     const fetchSubscriptionPlanTicketList = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await TicketService.getAll();
+            const response = await SubscriptionTicketService.getAll();
             if (response.status === 200) {
                 setRows(response?.data?.data || []);
             } else {
@@ -46,8 +46,8 @@ const ListSubscriptionPlanTicket = ({
         <tr key={row.id || index}>
             <th scope="row">{index + 1}</th>
             <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
-            <td>{row.plan?.name || 'N/A'}</td>
-            <td>{row.customer?.company || 'N/A'}</td>
+            <td>{row?.subscription?.plan?.name || 'N/A'}</td>
+            <td>{row?.subscription?.customer?.company || 'N/A'}</td>
             <td>{row.title || 'No Title'}</td>
             <td>{row.assignedTo?.name || 'Unassigned'}</td>
             <td>

@@ -57,6 +57,14 @@ const SubscriptionService = {
       console.log("Error in getting subscriptions", [error])
       throw new Error(error.message);
     }
+  },
+  subscriptionByCustomer: async (customerId) => {
+    try {
+      return await api.get(`${BASE_URL}/subscriptions/customer/${customerId}`, axiosConfig)
+    } catch (error) {
+      console.log("Error in getting subscriptions", [error])
+      throw new Error(error.message);
+    }
   }
 }
 
