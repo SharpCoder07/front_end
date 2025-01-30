@@ -38,7 +38,7 @@ const RecentActivity = ({ type }) => {
                 <div className="card-header">
                     <h4 className="card-header-title">Recent Activity</h4>
                 </div>
-                <div className="card-body" style={{ height: '230px', maxHeight: '230px', overflowY: 'auto', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
+                <div className="card-body overflow-auto" style={{ height: '230px', maxHeight: '230px' }}>
                     <div className="list-group list-group-flush list-group-activity my-n3">
                         {systemLogs.length > 0 ? (
                             systemLogs.map((log, index) => (

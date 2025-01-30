@@ -144,6 +144,11 @@ export const navigation =[
           "label": "Designations",
           "link": "/designations",
           "icon": "RiUserStarLine"
+        },
+        {
+          "label": "System Logs",
+          "link": "/system-logs",
+          "icon": "MdHistory"
         }
       ]
     }
