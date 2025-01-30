@@ -474,7 +474,7 @@ const ViewCustomer = () => {
     }
     const renderSubscriptionTicket = (tab, subscriptionTickets, onSubmit) => {
         const tabCurrentState = tabState[tab];
-        if (tabCurrentState.isListVisible && customer?.subscriptions?.length) {
+        if (tabCurrentState.isListVisible && customer?.subscriptions) {
             return (
                 <ListSubscriptionTicket
                     company={customer.company}
