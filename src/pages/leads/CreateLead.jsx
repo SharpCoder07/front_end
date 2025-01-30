@@ -62,7 +62,7 @@ const CreateLead = ({ show, handleClose }) => {
       <ToastContainer />
       <Modal show={show} onHide={handleClose} size="lg" centered>
         <Modal.Header closeButton>
-          <Modal.Title>Add a new lead</Modal.Title>
+          <Modal.Title>Add New</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form onSubmit={handleSubmit(onSubmit)}>
@@ -104,7 +104,6 @@ const CreateLead = ({ show, handleClose }) => {
                   <Controller
                     name="assigned_to"
                     control={control}
-                    rules={{ required: "Assigned To field is required" }}
                     defaultValue=""
                     render={({ field }) => (
                       <Select
@@ -115,7 +114,6 @@ const CreateLead = ({ show, handleClose }) => {
                       />
                     )}
                   />
-                  {errors?.assigned_to && <div className="invalid-feedback d-block">{errors?.assigned_to?.message}</div>}
                 </Form.Group>
               </div>
             </div>
