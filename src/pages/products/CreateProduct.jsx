@@ -15,14 +15,12 @@ import debounce from 'lodash.debounce';
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
-    const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, } = useForm({
+    const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset } = useForm({
         defaultValues: {
             in_stock: true,
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);
-    const [selectedType, setSelectedType] = useState(null);
-    const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
     const [skuAvailable, setSkuAvailable] = useState(false);
@@ -40,7 +38,6 @@ const CreateProduct = () => {
         { value: 'published', label: 'Published' }
     ]
 
-// eslint-disable-next-line react-hooks/exhaustive-deps
     const validateSku = useCallback(
         debounce(async (sku) => {
             if (!sku) {
@@ -62,9 +59,7 @@ const CreateProduct = () => {
             } finally {
                 setIsChecking(false);
             }
-        }, 1000),
-        [setIsChecking, setSkuAvailable]
-    );
+        }, 1000), [setIsChecking, setSkuAvailable]);
 
     useEffect(() => {
         if (name) {
@@ -103,13 +98,11 @@ const CreateProduct = () => {
             const response = await ProductService.create({ data: { ...data, tags: tagsText } });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
+                reset();
                 setSelectedCategory(null);
-                setSelectedType(null);
-                setSelectedStatus(null);
                 setUploadedUrls([]);
                 setTags([]);
                 setSkuAvailable(false);
-                reset();
             } else {
                 console.error("Error in creating product:", response);
                 toast.error(response?.data?.message);
@@ -129,9 +122,9 @@ const CreateProduct = () => {
                 <AppHeader />
                 <div className="container-fluid">
                     <PageHeader title='Create Product' button_label1="Back" link_to1="/products" button_disabled="" />
-                    <div className="row mt-5">
-                        <div className="col-12 col-xl-8">
-                            <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
+                    <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
+                        <div className="row mt-5">
+                            <div className="col-12 col-xl-8">
                                 <div className="card">
                                     <div className="card-body">
                                         <div className="row">
@@ -218,138 +211,138 @@ const CreateProduct = () => {
                                         <button type="button" className="btn btn-danger ms-2" onClick={() => navigate(-1)}> Cancel </button>
                                     </div>
                                 </div>
-                            </form>
-                        </div>
-                        <div className="col-12 col-xl-4">
-                            <div className="card">
-                                <div className="card-header">
-                                    <h4 className="card-header-title">
-                                        Pricing
-                                    </h4>
-                                </div>
-                                <div className="card-body">
-                                    <div className="row">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="display_price">Display Price</label>
-                                                <input type="number" {...register("display_price", { required: true })} className="form-control" min={0} placeholder="Enter display price" />
-                                                {errors.display_price && <span className="text-danger">Display price is required</span>}
+                            </div>
+                            <div className="col-12 col-xl-4">
+                                <div className="card">
+                                    <div className="card-header">
+                                        <h4 className="card-header-title">
+                                            Pricing
+                                        </h4>
+                                    </div>
+                                    <div className="card-body">
+                                        <div className="row">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="display_price">Display Price</label>
+                                                    <input type="number" {...register("display_price", { required: true })} className="form-control" min={0} placeholder="Enter display price" />
+                                                    {errors.display_price && <span className="text-danger">Display price is required</span>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="row">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="selling_price">Selling Price</label>
+                                                    <input type="number" {...register("selling_price", { required: true })} className="form-control" min={0} placeholder="Enter selling price" />
+                                                    {errors.price && <span className="text-danger">Selling price is required</span>}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="row">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="selling_price">Selling Price</label>
-                                                <input type="number" {...register("selling_price", { required: true })} className="form-control" min={0} placeholder="Enter selling price" />
-                                                {errors.price && <span className="text-danger">Selling price is required</span>}
+                                    <div className="card-footer">
+                                        <div className="d-flex justify-content-between align-items-center pt-2">
+                                            <span className="mb-0">In stock</span>
+                                            <div className="w-25 d-flex justify-content-end">
+                                                <div className="form-check form-switch me-n3">
+                                                    <input type="checkbox" className="form-check-input"  {...register("in_stock")} />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="card-footer">
-                                    <div className="d-flex justify-content-between align-items-center pt-2">
-                                        <span className="mb-0">In stock</span>
-                                        <div className="w-25 d-flex justify-content-end">
-                                            <div className="form-check form-switch me-n3">
-                                                <input type="checkbox" className="form-check-input"  {...register("in_stock")} />
+                                <div className="card">
+                                    <div className="card-header">
+                                        <h4 className="card-header-title">
+                                            Organize
+                                        </h4>
+                                    </div>
+                                    <div className="card-body">
+                                        <div className="row">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="status">Status</label>
+                                                    <Controller
+                                                        name="status"
+                                                        control={control}
+                                                        render={({ field }) => (
+                                                            <select
+                                                                {...field}
+                                                                className="form-select"
+                                                                value={field.value || ""}
+                                                                onChange={(e) => field.onChange(e.target.value)}
+                                                            >
+                                                                <option value="" disabled>Select a status</option>
+                                                                {statusOptions.map((option) => (
+                                                                    <option key={option.value} value={option.value}>
+                                                                        {option.label}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                        )}
+                                                    />
+                                                    {errors.status && <span className="text-danger">Status is required</span>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="row">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="type">Product Type</label>
+                                                    <Controller
+                                                        name="type"
+                                                        control={control}
+                                                        rules={{ required: "Product type is required" }}
+                                                        render={({ field }) => (
+                                                            <select
+                                                                {...field}
+                                                                className="form-select"
+                                                                value={field.value || ""}
+                                                                onChange={(e) => field.onChange(e.target.value)}
+                                                            >
+                                                                <option value="" disabled>Select a type</option>
+                                                                {productTypeOptions.map((option) => (
+                                                                    <option key={option.value} value={option.value}>
+                                                                        {option.label}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                        )}
+                                                    />
+                                                    {errors.type && <span className="text-danger">Type is required</span>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="row mt-3">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="category_id">Category</label>
+                                                    <Controller
+                                                        name="category_id"
+                                                        control={control}
+                                                        rules={{ required: "Category is required" }}
+                                                        render={({ field }) => (
+                                                            <AsyncSelect
+                                                                {...field}
+                                                                cacheOptions
+                                                                defaultOptions
+                                                                loadOptions={categoryOptions}
+                                                                onChange={(selectedOption) => {
+                                                                    setSelectedCategory(selectedOption);
+                                                                    field.onChange(selectedOption ? selectedOption.value : null);
+                                                                }}
+                                                                value={selectedCategory}
+                                                                placeholder="Select a category" />
+                                                        )}
+                                                    />
+                                                    {errors.category_id && <span className="text-danger">Category is required</span>}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div className="card">
-                                <div className="card-header">
-                                    <h4 className="card-header-title">
-                                        Organize
-                                    </h4>
-                                </div>
-                                <div className="card-body">
-                                    <div className="row">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="status">Status</label>
-                                                <Controller
-                                                    name="status"
-                                                    control={control}
-                                                    render={({ field }) => (
-                                                        <select
-                                                            {...field}
-                                                            className="form-select"
-                                                            value={field.value || ""}
-                                                            onChange={(e) => field.onChange(e.target.value)}
-                                                        >
-                                                            <option value="" disabled>Select a status</option>
-                                                            {statusOptions.map((option) => (
-                                                                <option key={option.value} value={option.value}>
-                                                                    {option.label}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                    )}
-                                                />
-                                                {errors.status && <span className="text-danger">Status is required</span>}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="row">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="type">Product Type</label>
-                                                <Controller
-                                                    name="type"
-                                                    control={control}
-                                                    rules={{ required: "Product type is required" }}
-                                                    render={({ field }) => (
-                                                        <select
-                                                            {...field}
-                                                            className="form-select"
-                                                            value={field.value || ""}
-                                                            onChange={(e) => field.onChange(e.target.value)}
-                                                        >
-                                                            <option value="" disabled>Select a type</option>
-                                                            {productTypeOptions.map((option) => (
-                                                                <option key={option.value} value={option.value}>
-                                                                    {option.label}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                    )}
-                                                />
-                                                {errors.type && <span className="text-danger">Type is required</span>}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="row mt-3">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="category_id">Category</label>
-                                                <Controller
-                                                    name="category_id"
-                                                    control={control}
-                                                    rules={{ required: "Category is required" }}
-                                                    render={({ field }) => (
-                                                        <AsyncSelect
-                                                            {...field}
-                                                            cacheOptions
-                                                            defaultOptions
-                                                            loadOptions={categoryOptions}
-                                                            onChange={(selectedOption) => {
-                                                                setSelectedCategory(selectedOption);
-                                                                field.onChange(selectedOption ? selectedOption.value : null);
-                                                            }}
-                                                            value={selectedCategory}
-                                                            placeholder="Select a category" />
-                                                    )}
-                                                />
-                                                {errors.category_id && <span className="text-danger">Category is required</span>}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
-                    </div>
+                    </form>
                 </div>
             </div>
             <ToastContainer />
