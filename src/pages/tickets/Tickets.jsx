@@ -102,7 +102,7 @@ const Tickets = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Tickets" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="Tickets" />
                         </div>
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

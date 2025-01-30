@@ -34,6 +34,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const [activeTab, setActiveTab] = useState('premium')
     const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
     const [productOptions, setProductOptions] = useState([]);
+
     const fetchCustomerPlans = useCallback(async () => {
         try {
             const response = await PlanService.subscriptionPlan(planId);
@@ -150,16 +151,16 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
     const onTicketSubmit = async (data) => {
         data.subscription_id = activeTab === 'premium' ? subscriptionId : null;
-        
+
         try {
             const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
             const response = await service.create({ data });
-            
+
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                
+
                 setTickets(prevTickets => [...prevTickets, response?.data?.data]);
-    
+
                 if (activeTab === 'premium') {
                     setCustomer(prevCustomer => ({
                         ...prevCustomer,
@@ -177,7 +178,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                         })
                     }));
                 }
-                
+
                 setShowCreateTicketModal(false);
                 toggleView('ticket', 'card');
                 reset();
@@ -188,7 +189,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
             toast.error(error?.message || "An error occurred");
         }
     };
-    
+
 
     const handleUpdate = async (data) => {
         data.customer_id = customerId;
@@ -281,15 +282,28 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                     <h2 className="header-title">{company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    {planId ? (
-                                        tickets?.length < plan?.map(plan => plan.no_of_tickets) ? (
-                                            <button className="btn btn-primary btn-sm" onClick={handleCreate}>Create Ticket</button>
+                                    {activeTab === "premium" ? (
+                                        planId ? (
+                                            tickets?.length < plan?.map(plan => plan.no_of_tickets) ? (
+                                                <button className="btn btn-primary btn-sm" onClick={handleCreate}>
+                                                    Create Ticket
+                                                </button>
+                                            ) : (
+                                                <button className="text-white btn btn-warning btn-sm">
+                                                    You have reached the ticket limit for your plan. Please upgrade your plan.
+                                                </button>
+                                            )
                                         ) : (
-                                            <button className="text-white btn btn-warning btn-sm">You have reached the ticket limit for your plan.Please upgrade your plan.</button>
+                                            <button className="text-white btn btn-danger btn-sm">
+                                                Please purchase a subscription to create tickets.
+                                            </button>
                                         )
                                     ) : (
-                                        <button className="text-white btn btn-danger btn-sm">Please purchase a subscription to create tickets.</button>
+                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>
+                                            Create Ticket
+                                        </button>
                                     )}
+
                                 </div>
                             </div>
                         </div>
@@ -332,33 +346,33 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                 <tbody>
                                                     {tickets.length > 0 ? (
                                                         tickets.map((row, index) => (
-                                                            <tr key={row.id}>
+                                                            <tr key={row?.id}>
                                                                 <td> {index + 1} </td>
-                                                                <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
+                                                                <td><Link to={`/tickets/${row?.id}/premium`}>{row?.ticket_no || 'N/A'}</Link></td>
                                                                 <td>{row?.subscription?.plan?.name || 'No Plan Name'}</td>
-                                                                <td>{row.title || 'No Title'}</td>
-                                                                <td>{row.checkList?.name || 'N/A'}</td>
-                                                                <td>{row.assignedTo?.name || 'Unassigned'}</td>
+                                                                <td>{row?.title || 'No Title'}</td>
+                                                                <td>{row?.checkList?.name || 'N/A'}</td>
+                                                                <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                                                 <td>
                                                                     <span
-                                                                        className={`editable-field badge ${priorityClasses[row.priority]}`}
+                                                                        className={`editable-field badge ${priorityClasses[row?.priority]}`}
                                                                         onClick={() => handleColumnChange(row, 'priority')}
                                                                     >
-                                                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
+                                                                        {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1) || 'N/A'} 
                                                                     </span>
                                                                 </td>
                                                                 <td>
                                                                     <span
-                                                                        className={`editable-field badge ${statusClasses[row.status]}`}
+                                                                        className={`editable-field badge ${statusClasses[row?.status]}`}
                                                                         onClick={() => handleColumnChange(row, 'status')}
                                                                     >
-                                                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
+                                                                        {row?.status?.charAt(0).toUpperCase() + row?.status.slice(1) || 'N/A'}
                                                                     </span>
                                                                 </td>
                                                                 <td>
-                                                                    <Link to="#" onClick={() => handleEdit(row.id)}><BsPencil title='Edit' /></Link> |
-                                                                    <Link to="#" onClick={() => handleDelete(row.id)}><BsFillTrashFill title='Delete' /></Link> |
-                                                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title='Assign' /></Link>
+                                                                    <Link to="#" onClick={() => handleEdit(row?.id)}><BsPencil title='Edit' /></Link> |
+                                                                    <Link to="#" onClick={() => handleDelete(row?.id)}><BsFillTrashFill title='Delete' /></Link> |
+                                                                    <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title='Assign' /></Link>
                                                                 </td>
                                                             </tr>
                                                         ))

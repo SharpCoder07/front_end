@@ -39,7 +39,7 @@ const SubscriptionLogsModal = ({ show, handleClose, subscriptionLogs}) => {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="5" className='text-center'>No Subscription Logs Available</td>
+                                <td colSpan="7" className='text-center'>No Subscription Logs Available</td>
                             </tr>
                         )
                         }

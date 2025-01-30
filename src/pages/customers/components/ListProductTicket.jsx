@@ -70,34 +70,34 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                 <tbody>
                     {productTickets.length > 0 ? (
                         productTickets.map((row, index) => (
-                            <tr key={row.id}>
+                            <tr key={row?.id}>
                                 <td>{index + 1}</td>
                                 <td>
-                                    <Link to={`/tickets/${row.id}/basic`}>
-                                        {row.ticket_no}
+                                    <Link to={`/tickets/${row?.id}/basic`}>
+                                        {row?.ticket_no}
                                     </Link>
                                 </td>
-                                <td>{row.product?.name}</td>
-                                <td>{row.title}</td>
-                                <td>{row.assignedTo?.name || 'Unassigned'}</td>
+                                <td>{row?.product?.name}</td>
+                                <td>{row?.title}</td>
+                                <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                 <td>
                                     <span
-                                        className={`editable-field badge ${priorityClasses[row.priority]}`}
+                                        className={`editable-field badge ${priorityClasses[row?.priority]}`}
                                         onClick={() => columnChange(row, 'priority')}
                                     >
-                                        {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1)}
+                                        {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1)}
                                     </span>
                                 </td>
                                 <td>
                                     <span
-                                        className={`editable-field badge ${statusClasses[row.status]}`}
+                                        className={`editable-field badge ${statusClasses[row?.status]}`}
                                         onClick={() => columnChange(row, 'status')}
                                     >
-                                        {row.status?.charAt(0).toUpperCase() + row.status.slice(1)}
+                                        {row?.status?.charAt(0).toUpperCase() + row?.status.slice(1)}
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleAssign(row.id)}><BsBookmarksFill title='Assign' /></Link>
+                                    <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title='Assign' /></Link>
                                 </td>
                             </tr>
                         ))

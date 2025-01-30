@@ -8,7 +8,7 @@ import SubscriptionLogsModal from "./modals/SubscriptionLogsModal";
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [selectedPlanId, setSelectedPlanId] = useState(null);
+    const [selectedPlanId, setSelectedPlanId] = useState(props.planId || null);
     const [validities, setValidities] = useState({});
     const [planName, setPlanName] = useState("No Active Plan");
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -50,11 +50,13 @@ const Subscription = (props) => {
         fetchPlansWithGroupsAndChecklists();
     }, [props.subscriptions]);
 
+    useEffect(() => {
+        if (props.planId) setSelectedPlanId(props.planId);
+    }, [props.planId]);
+
     const handlePlanSelection = async (planId) => {
         try {
             setLoading(true);
-            console.log('planId', planId);
-            console.log('validities', validities);
             const validityInMonths =
                 validities[planId]?.toLowerCase() === "monthly"
                     ? 1
@@ -65,7 +67,6 @@ const Subscription = (props) => {
                             : validities[planId]?.toLowerCase() === "yearly"
                                 ? 12
                                 : 0;
-                                console.log('validityInMonths', validityInMonths);
 
             if (validityInMonths === 0) {
                 toast.error("Invalid validity option selected.");
@@ -84,12 +85,20 @@ const Subscription = (props) => {
             };
 
             const response = await SubscriptionService.create({ data });
+
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                setSelectedPlanId(response?.data?.data?.plan?.id);
-                setPlanName(response?.data?.data?.plan?.name + " Valid Till " + response?.data?.data?.end_date);
+                const newSubscription = response?.data?.data;
+                const planId = newSubscription?.plan?.id;
+                const planName = newSubscription?.plan?.name;
+                const endDate = newSubscription?.end_date;
+
+                setSelectedPlanId(planId);
+                setPlanName(`${planName} Valid Till ${endDate}`);
                 setShowConfirmModal(false);
-            } else {
+                props.setPlanId(planId);
+            }
+             else {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
