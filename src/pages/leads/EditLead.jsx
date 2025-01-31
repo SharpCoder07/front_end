@@ -59,7 +59,7 @@ const EditLead = () => {
         const requestBody = {
             data: {
                 ...data,
-                assigned_to: data.assigned_to.value,
+                assigned_to: data.assigned_to?.value || null,
             }
         };
         try {
@@ -71,8 +71,8 @@ const EditLead = () => {
     };
 
     // Function to only allow numbers
-    const handleInputChange = (e) => {
-        e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+    const handleInputChange = (e, maxLength) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
     };
 
     return (
@@ -113,7 +113,6 @@ const EditLead = () => {
                                             <Controller
                                                 name="assigned_to"
                                                 control={control}
-                                                rules={{ required: "Assigned To field is required" }}
                                                 defaultValue=""
                                                 render={({ field }) => (
                                                     <Select
@@ -124,7 +123,6 @@ const EditLead = () => {
                                                     />
                                                 )}
                                             />
-                                            {errors?.assigned_to && <div className="invalid-feedback d-block">{errors?.assigned_to?.message}</div>}
                                         </div>
                                     </div>
                                     <div className="col-md-6">
@@ -134,7 +132,7 @@ const EditLead = () => {
                                             className="form-control"
                                             {...register('name', {
                                                 required: "The name field is required.",
-                                                minLength: { value: 3, message: "The name must be at least 3 characters." },
+                                                minLength: { value: 2, message: "The name must be at least 2 characters." },
                                             })}
                                         />
                                         {errors?.name && <p className="text-danger">{errors?.name?.message}</p>}
@@ -174,7 +172,7 @@ const EditLead = () => {
                                                     message: 'Phone number must be exactly 10 digits.'
                                                 }
                                             })}
-                                            onInput={handleInputChange}
+                                            onInput={(e) => handleInputChange(e, 10)}
                                             className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                                         />
                                         {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
@@ -210,8 +208,13 @@ const EditLead = () => {
                                                     minLength: {
                                                         value: 6,
                                                         message: "Zipcode must be longer than or equal to 6 numbers"
+                                                    },
+                                                    pattern: {
+                                                        value: /^[0-9]+$/,
+                                                        message: ""
                                                     }
                                                 })}
+                                                onInput={(e) => handleInputChange(e, 6)}
                                                 className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
                                             />
                                             {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
@@ -219,17 +222,22 @@ const EditLead = () => {
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <div className="form-group pb-4">
-                                            <label className="form-label">Lead Value</label>
+                                            <label className='form-label'>Lead Value</label>
                                             <input
-                                                maxLength={6}
                                                 type="text"
                                                 {...register('value', {
                                                     required: "The Lead value field is required.",
+                                                    maxLength: {
+                                                        value: 20,
+                                                        message: ""
+                                                    },
                                                     pattern: {
-                                                        value: /^[0-9]{6}$/,
+                                                        value: /^[0-9]+$/,
+                                                        message: ""
                                                     }
                                                 })}
-                                                className={`form-control ${errors?.value ? 'is-invalid' : ''} `}
+                                                onInput={(e) => handleInputChange(e, 20)}
+                                                className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                                             />
                                             {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
                                         </div>
