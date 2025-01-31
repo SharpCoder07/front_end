@@ -46,6 +46,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   };
 
   const openProductCreateModal = () => {
+    fetchProductList();
     setEditingProduct(null);
     setShowProductModal(true);
   };
@@ -95,7 +96,6 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
       const formattedProducts = initialProducts.map((item) => ({ ...item.product, ...item }));
       setProducts(formattedProducts);
     }
-    fetchProductList();
   }, [initialProducts]);
 
   const toggleView = (newView) => {
