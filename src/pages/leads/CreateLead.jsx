@@ -63,7 +63,7 @@ const CreateLead = ({ show, handleClose }) => {
       <ToastContainer />
       <Modal show={show} onHide={handleClose} size="lg" centered>
         <Modal.Header closeButton>
-          <Modal.Title>Add a new lead</Modal.Title>
+          <Modal.Title>Add New</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form onSubmit={handleSubmit(onSubmit)}>

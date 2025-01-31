@@ -47,68 +47,81 @@ const ImportFile = ({ show, handleClose, onSubmitImport }) => {
     };
 
     return (
-        <div>
-            <Modal show={show} onHide={handleCloseModal} size="md">
-                <Modal.Header closeButton>
-                    <Modal.Title>Import File</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                        <input
-                            type="file"
-                            accept=".xlsx, .xls"
-                            onChange={handleFileChange}
-                        />
-                        <div className="ms-auto">
-                            <Button
-                                variant="success"
-                                href="/assets/sample files/sample_product_import_file.xlsx"
-                                download
-                                className="btn-sm"
-                            >
-                                <FaDownload style={{ marginRight: "5px" }} />
-                                Download Sample
-                            </Button>
+        <>
+
+            <div>
+                <Modal show={show} onHide={handleCloseModal}>
+                    <Modal.Header closeButton>
+                        <Modal.Title>Import File</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>
+                        <div className="card bg-light p-3 border-info lh-1">
+                            <h3>Instructions for Importing a File:</h3>
+                            <ul>
+                                <li>Ensure your file is in <strong>Excel format</strong> (.xlsx or .xls).</li>
+                                <li>The first row should contain <strong>column headers</strong>.</li>
+                                <li>Ensure the file is <strong>UTF-8 encoded</strong> to prevent encoding issues.</li>
+                                <li>If a column contains dates, format them as <strong>YYYY-MM-DD</strong> (e.g., 2024-09-05).</li>
+                                <li>Some fields may have <span className="text-danger">unique validation</span>. If duplicates exist, they won’t be imported.</li>
+                            </ul>
                         </div>
-                    </div>
-                    {fileContent.length > 0 && (
-                        <div style={{ marginTop: "20px", maxHeight: "300px", overflowY: "auto" }}>
-                            <Table striped bordered hover>
-                                <thead>
-                                    <tr>
-                                        {fileContent[0].map((col, index) => (
-                                            <th key={index}>{col || `Column ${index + 1}`}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {fileContent.slice(1).map((row, rowIndex) => (
-                                        <tr key={rowIndex}>
-                                            {row.map((cell, cellIndex) => (
-                                                <td key={cellIndex}>{cell || ""}</td>
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                            <input
+                                type="file"
+                                accept=".xlsx, .xls"
+                                onChange={handleFileChange}
+                            />
+                            <div className="ms-auto">
+                                <Button
+                                    variant="success"
+                                    href="/assets/sample files/sample_product_import_file.xlsx"
+                                    download
+                                    className="btn-sm"
+                                >
+                                    <FaDownload style={{ marginRight: "5px" }} />
+                                    Download Sample
+                                </Button>
+                            </div>
+                        </div>
+                        {fileContent.length > 0 && (
+                            <div style={{ marginTop: "20px", maxHeight: "300px", overflowY: "auto" }}>
+                                <Table striped bordered hover>
+                                    <thead>
+                                        <tr>
+                                            {fileContent[0].map((col, index) => (
+                                                <th key={index}>{col || `Column ${index + 1}`}</th>
                                             ))}
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </Table>
-                        </div>
-                    )}
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="danger" onClick={handleCloseModal}>
-                        Cancel
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="primary"
-                        onClick={handleImport}
-                        disabled={!selectedFile}
-                    >
-                        Import
-                    </Button>
-                </Modal.Footer>
-            </Modal>
-        </div>
+                                    </thead>
+                                    <tbody>
+                                        {fileContent.slice(1).map((row, rowIndex) => (
+                                            <tr key={rowIndex}>
+                                                {row.map((cell, cellIndex) => (
+                                                    <td key={cellIndex}>{cell || ""}</td>
+                                                ))}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </Table>
+                            </div>
+                        )}
+                    </Modal.Body>
+                    <Modal.Footer>
+                        <Button variant="danger" onClick={handleCloseModal}>
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            onClick={handleImport}
+                            disabled={!selectedFile}
+                        >
+                            Import
+                        </Button>
+                    </Modal.Footer>
+                </Modal>
+            </div>
+        </>
     );
 };
 
