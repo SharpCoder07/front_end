@@ -207,6 +207,8 @@ const EmployeeForm = (props) => {
                                         <Controller
                                             name="department_id"
                                             control={control}
+                                            rules={{ required: "Please select a department" }}
+                                            {...register('department_id')}
                                             render={({field}) => (
                                                 <select 
                                                     {...field}
@@ -233,6 +235,8 @@ const EmployeeForm = (props) => {
                                         <Controller
                                             name="designation_id"
                                             control={control}
+                                            rules={{ required: "Please select a designation" }}
+                                            {...register('designation_id')}
                                             render={({field}) => (
                                                 <select 
                                                     {...field}
@@ -254,6 +258,7 @@ const EmployeeForm = (props) => {
                                         <label>Is Contact Person?</label>
                                         <Controller
                                             name="is_contact_person"
+                                            {...register('is_contact_person')}
                                             control={control}
                                             render={({ field }) => (
                                                 <div className="form-check">
