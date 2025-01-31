@@ -32,6 +32,9 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
     }
   };
 
+  useEffect(() => {
+    fetchProductList();
+  }, []);
   const handleEdit = async (id) => {
     try {
       const response = await CustomerService.getProducts(id);
@@ -46,7 +49,6 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
   };
 
   const openProductCreateModal = () => {
-    fetchProductList();
     setEditingProduct(null);
     setShowProductModal(true);
   };
