@@ -32,6 +32,9 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
     }
   };
 
+  useEffect(() => {
+    fetchProductList();
+  }, []);
   const handleEdit = async (id) => {
     try {
       const response = await CustomerService.getProducts(id);
@@ -95,7 +98,6 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
       const formattedProducts = initialProducts.map((item) => ({ ...item.product, ...item }));
       setProducts(formattedProducts);
     }
-    fetchProductList();
   }, [initialProducts]);
 
   const toggleView = (newView) => {

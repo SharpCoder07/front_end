@@ -27,10 +27,11 @@ const Lead = () => {
   });
   const columns = [
     { Header: '', accessor: '' },
+    { Header: 'ID', accessor: 'id' },
+    { Header: 'Company', accessor: 'company' },
     { Header: 'Name', accessor: 'name' },
     { Header: 'Email', accessor: 'email' },
     { Header: 'Phone No', accessor: 'phone' },
-    { Header: 'Company', accessor: 'company' },
     { Header: 'Address', accessor: 'address' },
     { Header: 'City', accessor: 'city' },
     { Header: 'State', accessor: 'state' },

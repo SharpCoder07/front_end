@@ -28,14 +28,15 @@ const Profiling = ({ type }) => {
   });
   const columns = [
     { Header: '', accessor: '' },
-    { Header: 'Product Name', accessor: 'product_name' },
+    { Header: 'ID', accessor: 'id' },
+    { Header: 'Company', accessor: 'company' },
     { Header: 'Name', accessor: 'name' },
     { Header: 'Email', accessor: 'email' },
     { Header: 'Phone No', accessor: 'phone' },
     { Header: 'Mobile No', accessor: 'mobile_no' },
-    { Header: 'Company', accessor: 'company' },
     { Header: 'Department', accessor: 'department' },
     { Header: 'Designation', accessor: 'designation' },
+    { Header: 'Product Name', accessor: 'product_name' },
     { Header: 'Source', accessor: 'source' },
     { Header: 'Zipcode', accessor: 'zipcode' },
     { Header: 'Status', accessor: 'status' },
