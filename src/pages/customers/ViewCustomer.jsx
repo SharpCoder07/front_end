@@ -258,32 +258,7 @@ const ViewCustomer = () => {
             }
         }
     }
-    const onProductSubmit = async (data) => {
-        // try {
-        //     const response = await ProductService.create({ data });
-        //     setCustomer(prevCustomer => ({
-        //         ...prevCustomer,
-        //         products: [...prevCustomer.products, response.data.data]
-        //     })
-        //     );
-        //     toast.success(response.data.message);
-        //     toggleView('product', 'card');
-        // } catch (error) {
-        //     if (error.errors) {
-        //         error.errors.forEach((fieldError) => {
-        //             console.log(fieldError.message.isNotEmpty)
-        //             setError(fieldError.field, {
-        //                 type: 'manual',
-        //                 message: fieldError.message.isNotEmpty
-        //             })
-        //         });
-        //     } else {
-        //         console.log("Error in product data", error);
-        //         const message = error.response?.data?.data?.message || 'Error saving product!';
-        //         toast.error(message);
-        //     }
-        // }
-    }
+
 
     const renderCustomer = (customer) => {
         return <div>
@@ -540,7 +515,7 @@ const ViewCustomer = () => {
                                         {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
                                         {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
                                         {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets ), onTicketSubmit))}
-                                        {activeTab === 'product' && (renderListProduct('product', customer.products, onProductSubmit))}
+                                        {activeTab === 'product' && (renderListProduct('product', customer.products))}
                                     </div>
                                 </div>
                             </div>

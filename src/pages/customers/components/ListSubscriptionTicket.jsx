@@ -486,7 +486,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     register={register}
                     control={control}
                     onProductTicketSubmit={onTicketSubmit}
-                    // onTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
                     setShowCreateTicketModal={setShowCreateTicketModal}
                 />
