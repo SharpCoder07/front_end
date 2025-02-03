@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
-import { useNavigate } from 'react-router-dom';
 import UsersService from '../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 
-const CreateLead = ({ show, handleClose }) => {
-  const navigate = useNavigate();
+const CreateLead = ({ show, handleClose, refreshData}) => {
   const { register, handleSubmit, reset, control, formState: { errors } } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
 
@@ -35,7 +33,7 @@ const CreateLead = ({ show, handleClose }) => {
     const requestBody = {
       data: {
         ...data,
-        assigned_to: data.assigned_to.value
+        assigned_to: data.assigned_to.value || null,
       }
     };
 
@@ -43,19 +41,18 @@ const CreateLead = ({ show, handleClose }) => {
       await LeadsService.create(requestBody);
       toast.success('Lead created successfully!');
       reset();
+      refreshData();
       handleClose();
-      setTimeout(() => {
-        navigate('/leads');
-      }, 1000);
     } catch (error) {
       console.log('Error in creating new lead:', [error]);
       toast.error('An error occurred while creating the lead.');
     }
   };
 
-  const handleInputChange = (e) => {
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-  };
+ // Function to only allow numbers
+ const handleInputChange = (e, maxLength) => {
+  e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
+};  
 
   return (
     <>
@@ -88,8 +85,8 @@ const CreateLead = ({ show, handleClose }) => {
                     {...register('source', {
                       required: 'The source field is required.',
                       minLength: {
-                        value: 3,
-                        message: "Source name must be longer than or equal to 3 characters"
+                        value: 2,
+                        message: "Source name must be longer than or equal to 2 characters"
                       }
                     })}
                     className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
@@ -127,8 +124,8 @@ const CreateLead = ({ show, handleClose }) => {
                     {...register('name', {
                       required: "The name field is required.",
                       minLength: {
-                        value: 3,
-                        message: "Name must be longer than or equal to 3 characters"
+                        value: 2,
+                        message: "Name must be longer than or equal to 2 characters"
                       }
                     })}
                     className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
@@ -175,7 +172,7 @@ const CreateLead = ({ show, handleClose }) => {
                         message: "Phone number must contain only digits"
                       }
                     })}
-                    onInput={handleInputChange}
+                    onInput={(e) => handleInputChange(e, 10)}
                     className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                   />
                   {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
@@ -228,8 +225,13 @@ const CreateLead = ({ show, handleClose }) => {
                       minLength: {
                         value: 6,
                         message: "Zipcode must be longer than or equal to 6 numbers"
+                      },
+                      pattern: {
+                        value: /^[0-9]+$/,
+                        message: ""
                       }
                     })}
+                    onInput={(e) => handleInputChange(e, 6)}
                     className={`form-control ${errors?.zipcode ? 'is-invalid' : ''}`}
                   />
                   {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
@@ -243,10 +245,17 @@ const CreateLead = ({ show, handleClose }) => {
                     type="text"
                     {...register('value', {
                       required: "The Lead value field is required.",
+                      maxLength: {
+                        value: 20,
+                        message: ""
+                      },
                       pattern: {
                         value: /^[0-9]+$/,
+                        message: ""
                       }
+                      
                     })}
+                    onInput={(e) => handleInputChange(e, 20)}
                     className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                   />
                   {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
@@ -284,7 +293,7 @@ const CreateLead = ({ show, handleClose }) => {
         </Modal.Body>
         <Modal.Footer>
           <Button variant="light" onClick={handleClose}>Close</Button>
-          <Button variant="primary" onClick={handleSubmit(onSubmit)}>Save Lead</Button>
+          <Button variant="primary" onClick={handleSubmit(onSubmit)}>Save</Button>
         </Modal.Footer>
       </Modal>
     </>
