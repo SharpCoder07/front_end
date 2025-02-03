@@ -26,25 +26,30 @@ const Lead = () => {
     source: ''
   });
   const columns = [
-    { Header: '', accessor: '' },
-    { Header: 'ID', accessor: 'id' },
-    { Header: 'Company', accessor: 'company' },
-    { Header: 'Name', accessor: 'name' },
-    { Header: 'Email', accessor: 'email' },
-    { Header: 'Phone No', accessor: 'phone' },
-    { Header: 'Address', accessor: 'address' },
-    { Header: 'City', accessor: 'city' },
-    { Header: 'State', accessor: 'state' },
-    { Header: 'Country', accessor: 'country' },
-    { Header: 'Zipcode', accessor: 'value' },
-    { Header: 'Lead Value', accessor: 'zipcode' },
-    { Header: 'Tags', accessor: 'tags' },
-    { Header: 'Status', accessor: 'status' },
-    { Header: 'Source', accessor: 'source' },
-    { Header: 'Designation', accessor: 'designation' },
-    { Header: 'Department', accessor: 'department' },
-    { Header: 'Website', accessor: 'website' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name' },
+    { Header: '', accessor: '' , sample : 'Sample Data' },
+    { Header: 'ID', accessor: 'id' , sample : 'Sample Data' },
+    { Header: 'Company', accessor: 'company' , sample : 'Sample Data' },
+    { Header: 'Name', accessor: 'name' , sample : 'Sample Data' },
+    { Header: 'Email', accessor: 'email' , sample : 'Sample Data' },
+    { Header: 'Phone No', accessor: 'phone' , sample : 'Sample Data' },
+    { Header: 'Address', accessor: 'address' , sample : 'Sample Data' },
+    { Header: 'City', accessor: 'city' , sample : 'Sample Data' },
+    { Header: 'State', accessor: 'state' , sample : 'Sample Data' },
+    { Header: 'Country', accessor: 'country' , sample : 'Sample Data' },
+    { Header: 'Zipcode', accessor: 'value' , sample : 'Sample Data' },
+    { Header: 'Lead Value', accessor: 'zipcode' , sample : 'Sample Data' },
+    { Header: 'Tags', accessor: 'tags' , sample : 'Sample Data' },
+    { Header: 'Status', accessor: 'status' , sample : 'Sample Data' },
+    { Header: 'Source', accessor: 'source' , sample : 'Sample Data' },
+    { Header: 'Designation', accessor: 'designation' , sample : 'Sample Data' },
+    { Header: 'Department', accessor: 'department' , sample : 'Sample Data' },
+    { Header: 'Website', accessor: 'website' , sample : 'Sample Data' },
+    { Header: 'Assigned To', accessor: 'assignedTo.name' , sample : 'Sample Data' },
+  ];
+  const instructions = [
+    "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
+    "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
+    "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -430,6 +435,8 @@ const Lead = () => {
                       modalTitle="Import Leads"
                       pageHeaderTitle="Lead Data"
                       service={LeadsService}
+                      columns={columns}
+                      instructions={instructions}
                       statusOptions={[
                         { value: 'open', label: 'Open' },
                         { value: 'converted', label: 'Converted' },
