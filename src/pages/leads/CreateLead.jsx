@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
-import { useNavigate } from 'react-router-dom';
 import UsersService from '../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 
-const CreateLead = ({ show, handleClose }) => {
-  const navigate = useNavigate();
+const CreateLead = ({ show, handleClose, refreshData}) => {
   const { register, handleSubmit, reset, control, formState: { errors } } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
 
@@ -43,10 +41,8 @@ const CreateLead = ({ show, handleClose }) => {
       await LeadsService.create(requestBody);
       toast.success('Lead created successfully!');
       reset();
+      refreshData();
       handleClose();
-      setTimeout(() => {
-        navigate('/leads');
-      }, 1000);
     } catch (error) {
       console.log('Error in creating new lead:', [error]);
       toast.error('An error occurred while creating the lead.');
@@ -297,7 +293,7 @@ const CreateLead = ({ show, handleClose }) => {
         </Modal.Body>
         <Modal.Footer>
           <Button variant="light" onClick={handleClose}>Close</Button>
-          <Button variant="primary" onClick={handleSubmit(onSubmit)}>Save Lead</Button>
+          <Button variant="primary" onClick={handleSubmit(onSubmit)}>Save</Button>
         </Modal.Footer>
       </Modal>
     </>

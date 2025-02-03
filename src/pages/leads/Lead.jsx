@@ -444,6 +444,7 @@ const Lead = () => {
                     <CreateLead
                       show={showCreateModal}
                       handleClose={handleCloseCreateModal}
+                      refreshData = {refreshData}
                     />
 
                      {/* Pagination Component */}

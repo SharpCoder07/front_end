@@ -259,7 +259,7 @@ const EditLead = () => {
                                         <input type="text" className="form-control" {...register('tags')} />
                                     </div>
                                     <div className="col-12">
-                                        <button type="submit" className="btn btn-primary">Save Lead</button>
+                                        <button type="submit" className="btn btn-primary">Save</button>
                                     </div>
                                 </form>
                             </div>
