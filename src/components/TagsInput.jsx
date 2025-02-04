@@ -7,7 +7,7 @@ const TagsInput = ({ tags, setTags }) => {
             const newTag = { id: new Date().getTime().toString(), text: tag.text };
             setTags(prevTags => [...prevTags, newTag]);
         } else {
-            console.log("Tag already exists:", tag); // Log duplicate tag
+            console.log("Tag already exists:", tag);
         }
     };
 
