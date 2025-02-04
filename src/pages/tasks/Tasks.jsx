@@ -32,8 +32,7 @@ const Tasks = () => {
     { Header: 'Status', accessor: 'status' },
     { Header: 'Type', accessor: 'type' },
     { Header: 'Tags', accessor: 'tags' },
-    { Header: 'Attachment', accessor: 'attachment' },
-    
+    { Header: 'Attachment', accessor: 'attachment' }, 
   ];
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -198,7 +197,10 @@ const Tasks = () => {
     setSelectedRows([taskId]);
     setShowAssignModal(true);
   }
-  const handleCloseAssignModal = () => setShowAssignModal(false);
+  const handleCloseAssignModal = () => {
+    setShowAssignModal(false);
+    setSelectedRows([]);
+  }
 
   const updateTaskInRows = (updatedTask) => {
     setRows(prevRows =>
@@ -264,7 +266,6 @@ const Tasks = () => {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-
                             <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
@@ -283,7 +284,6 @@ const Tasks = () => {
                                           placeholder="Enter Subject"
                                         />
                                       </div>
-
                                       <div className="col-6">
                                         <input
                                           type="text"
@@ -296,7 +296,6 @@ const Tasks = () => {
                                       </div>
                                     </div>
                                   </div>
-
                                   <div className="list-group-item">
                                     <div className="row">
                                       <div className="col-6">
@@ -345,7 +344,6 @@ const Tasks = () => {
                         </div>
                       </div>
                     </div>
-
                     {/* Common Table component*/}
                     <CommonTable
                     loading={loading}
@@ -375,7 +373,6 @@ const Tasks = () => {
                       type="task"
                     />
                     )}
-
                     {/* Assign Task Modal */}
                     <Assign
                       show={showAssignModal}
@@ -386,7 +383,6 @@ const Tasks = () => {
                       onSubmit={onSubmit}
                       errors={errors}
                     />
-
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}
