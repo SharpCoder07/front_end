@@ -59,6 +59,7 @@ import Designations from './pages/configurations/Designation/Designations';
 import CreateDesignation from './pages/configurations/Designation/CreateDesignation';
 import EditDesignation from './pages/configurations/Designation/EditDesignation';
 import SystemLogs from './pages/configurations/SystemLogs';
+import ListFeedback from './pages/feedback/ListFeedback';
 
 function App() {
 
@@ -146,6 +147,9 @@ function App() {
           <Route path='tickets/create' element={<CreateTicket />} />
           <Route path='tickets/:id/edit' element={<EditTicket />} />
           <Route path='tickets/:id/:service' element={<ViewTicket />} />
+
+           {/* Feedback Routes */}
+           <Route path='feedbacks' element={<ListFeedback />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />
