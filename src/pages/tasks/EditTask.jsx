@@ -16,14 +16,14 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const EditTask = () => {
   const { id } = useParams();
-  const { register, handleSubmit, formState: { errors }, control, getValues, setValue, reset } = useForm();
+  const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue, reset } = useForm();
   const [assigneeList, setAssigneeList] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
-  const today = new Date().toISOString().split('T')[0];
   const { user } = useAuth();
+  const startDate = watch('start_date')
   const options = useMemo(() => [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -224,7 +224,7 @@ const EditTask = () => {
                             }
                           })}
                           className={`form-control ${errors?.start_date ? 'is-invalid' : ''}`}
-                          min={today}
+                          min={startDate}
                         />
                         {errors?.start_date && <div className="invalid-feedback">{errors?.start_date?.message}</div>}
                       </div>
@@ -237,7 +237,7 @@ const EditTask = () => {
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
                           className={`form-control ${errors?.due_date ? 'is-invalid' : ''}`}
-                          min={today}
+                          min={startDate}
                         />
                         {errors?.due_date && <div className="invalid-feedback">{errors?.due_date?.message}</div>}
                       </div>

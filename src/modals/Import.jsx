@@ -3,7 +3,7 @@ import { Modal, Button, Form, Table } from 'react-bootstrap';
 import PageHeader from '../components/PageHeader';
 import { ToastContainer, toast } from 'react-toastify';
 
-const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions , service , sampleFileUrl,sampleFileName}) => {
+const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions , service , sampleFileUrl,sampleFileName ,columns , instructions}) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [status, setStatus] = useState('');
   const [source, setSource] = useState('');
@@ -54,14 +54,9 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
         <Modal.Body>
           <div className="container-fluid">
             <div className="card bg-light p-3 border-info lh-1">
-              <p>1. Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.</p>
-
-              <p>2. If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).</p>
-
-              <p>3. Based on your data <span className="text-danger">unique validation</span> configured options, the lead won't be imported if: <br /><br />
-                - Lead company already exists <br /><br />
-                If you still want to import all data, uncheck all unique validation fields.
-              </p>
+            {instructions.map((instruction, index) => (
+                <p key={index}>{instruction}</p>
+              ))}
             </div>
 
             <div className="row justify-content-center">
@@ -74,45 +69,25 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
                   download={sampleFileName}
                 />
               </div>
-
               <div className="table-responsive">
                 <Table bordered responsive>
                   <thead>
                     <tr>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Phone Number</th>
-                      <th>Address</th>
-                      <th>City</th>
-                      <th>State</th>
-                      <th>Country</th>
-                      <th>Zipcode</th>
-                      <th>Status</th>
-                      <th>Source</th>
-                      <th>Designation</th>
-                      <th>Department</th>
+                      {columns.slice(1).map((column, index) => (
+                        <th key={index}>{column.Header}</th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
-                      <td>Sample Data</td>
+                      {columns.slice(1).map((column, index) => (
+                        <td key={index}>{column.sample}</td>
+                      ))}
                     </tr>
                   </tbody>
                 </Table>
               </div>
             </div>
-
             <Form.Group className="mb-4 mt-5">
               <Form.Label>Choose Xlsx File</Form.Label>
               <Form.Control type="file" onChange={handleFileChange} />

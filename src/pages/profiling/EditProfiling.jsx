@@ -59,8 +59,8 @@ const EditProfiling = () => {
     const requestBody = {
       data: {
         ...data,
-        assigned_to: data.assigned_to.value,
-      }
+        assigned_to: data.assigned_to?.value || null,
+      }      
     };
 
     try {
@@ -75,9 +75,9 @@ const EditProfiling = () => {
   };
 
   // Function to only allow numbers
-  const handleInputChange = (e) => {
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-  };
+  const handleInputChange = (e, maxLength) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
+  }; 
 
   return (
     <>
@@ -120,9 +120,6 @@ const EditProfiling = () => {
                           <Controller
                             name="assigned_to"
                             control={control}
-                            rules={{
-                              required: 'The Assigned To field is required.'
-                            }}
                             render={({ field }) => (
                               <Select
                                 {...field}
@@ -132,7 +129,6 @@ const EditProfiling = () => {
                               />
                             )}
                           />
-                          {errors?.assigned_to && <div className="invalid-feedback d-block">{errors?.assigned_to?.message}</div>}
                         </div>
                       </div>
                     </div>
@@ -144,8 +140,8 @@ const EditProfiling = () => {
                           {...register('product_name', {
                             required: "The product name field is required.",
                             minLength: {
-                              value: 3,
-                              message: "Product Name must be longer than or equal to 3 characters"
+                              value: 2,
+                              message: "Product Name must be longer than or equal to 2 characters"
                             }
                           })}
                           className={`form-control ${errors?.product_name ? 'is-invalid' : ''}`}
@@ -195,7 +191,7 @@ const EditProfiling = () => {
                               message: 'Phone number must be exactly 10 digits.'
                             }
                           })}
-                          onInput={handleInputChange}
+                          onInput={(e) => handleInputChange(e, 10)}
                           className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                         />
                         {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
@@ -221,7 +217,7 @@ const EditProfiling = () => {
                               message: 'Mobile number must be exactly 10 digits.'
                             }
                           })}
-                          onInput={handleInputChange}
+                          onInput={(e) => handleInputChange(e, 10)}
                           className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                         />
                         {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
@@ -309,8 +305,13 @@ const EditProfiling = () => {
                             minLength: {
                               value: 6,
                               message: "Zipcode must be longer than or equal to 6 numbers"
+                            },
+                            pattern: {
+                              value: /^[0-9]+$/,
+                              message: ""
                             }
                           })}
+                          onInput={(e) => handleInputChange(e, 6)}
                           className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
                         />
                         {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
