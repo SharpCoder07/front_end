@@ -60,6 +60,7 @@ import CreateDesignation from './pages/configurations/Designation/CreateDesignat
 import EditDesignation from './pages/configurations/Designation/EditDesignation';
 import SystemLogs from './pages/configurations/SystemLogs';
 import ListFeedback from './pages/feedback/ListFeedback';
+import ViewFeedback from './pages/feedback/ViewFeedback';
 
 function App() {
 
@@ -150,6 +151,7 @@ function App() {
 
            {/* Feedback Routes */}
            <Route path='feedbacks' element={<ListFeedback />} />
+           <Route path='feedbacks/:id/view' element={<ViewFeedback />} />
 
         </Route>
         <Route path="*" element={<NoMatch />} />
