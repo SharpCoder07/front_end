@@ -4,18 +4,23 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import { ToastContainer } from 'react-bootstrap';
 import  FeedbackService  from '../../services/FeedbackService';
-import { Link, NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
+import  Pagination  from '../../components/Pagination';
 
 const ListFeedback = () => {
     const [loading, setLoading] = useState(false);
     const [rows, setRows] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
 
     const fetchFeedbacks = async () => {
         setLoading(true);
         try {
             const response = await FeedbackService.getAll();
             if (response.status === 200) {
-                setRows(response?.data?.data);
+                setRows(response?.data?.data?.feedbacks);
+                setTotalPages(response?.data?.data?.meta?.totalPages);
+                setCurrentPage(response?.data?.data?.meta?.currentPage);
                 setLoading(false);
             }
         } catch (error) {
@@ -38,7 +43,7 @@ const ListFeedback = () => {
                         <div className="col-12 ">
                             <PageHeader title="Feedbacks" className="btn btn-primary" />
                             <div className="tab-content">
-                                <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
+                                <div className="tab-pane fade show active" id="feedbackListPane" role="tabpanel" aria-labelledby="feedbackListTab">
                                     <div className="card">
                                         <div className="card-header">
                                             <div className="row align-items-center">
@@ -81,7 +86,7 @@ const ListFeedback = () => {
                                                         <th scope="col">Name</th>
                                                         <th scope="col">Email</th>
                                                         <th scope="col">Rating</th>
-                                                        <th scope="col">Action</th>
+                                                        {/* <th scope="col">Action</th> */}
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -94,9 +99,9 @@ const ListFeedback = () => {
                                                                 <td>{`${row?.employee?.first_name || ''} ${row?.employee?.last_name || ''}`.trim() || 'N/A'}</td>
                                                                 <td>{row?.employee?.email || "N/A"}</td>
                                                                 <td>{row?.rating || "N/A"}</td>
-                                                                <td>
+                                                                {/* <td>
                                                                     <Link to={`/feedback/${row.id}/edit`} className="btn btn-sm btn-primary">Edit</Link>
-                                                                </td>
+                                                                </td> */}
                                                             </tr>
                                                         ))
                                                     ) : (
@@ -108,6 +113,7 @@ const ListFeedback = () => {
                                                 </tbody>
                                             </table>
                                         </div>
+                                            <Pagination totalPages={totalPages} currentPage={currentPage} setCurrentPage={setCurrentPage}/>
                                     </div>
                                 </div>
                             </div>
