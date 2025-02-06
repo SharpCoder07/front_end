@@ -55,7 +55,7 @@ const CreateTask = () => {
         const modules = response.data.data;
         const formattedType = modules.map((module, index) => ({
           value: index.toString(),
-          label: module.name,
+          label: module.label,
         }));
 
         setTypeOptions(formattedType);
@@ -75,7 +75,6 @@ const CreateTask = () => {
     }
   };
 
- 
   const onSubmit = async (data) => {
     setLoading(true);
 
@@ -142,9 +141,7 @@ const CreateTask = () => {
                         <label className="form-check-label">Billable</label>
                       </div>
                     </div>
-
                     <hr className="my-5" />
-
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Attach File</label>
@@ -164,7 +161,6 @@ const CreateTask = () => {
                         )}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Subject</label>
@@ -172,13 +168,16 @@ const CreateTask = () => {
                           type="text"
                           {...register('subject', {
                             required: "The subject field is required.",
+                            minLength: {
+                              value: 2,
+                              message: "Subject must be longer than or equal to 2 characters"
+                            }
                           })}
                           className={`form-control ${errors?.subject ? 'is-invalid' : ''}`}
                         />
                         {errors?.subject && <div className="invalid-feedback">{errors?.subject?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Start Date</label>
@@ -199,7 +198,6 @@ const CreateTask = () => {
                         {errors.start_date && <div className="invalid-feedback">{errors?.start_date?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Due Date</label>
@@ -212,7 +210,6 @@ const CreateTask = () => {
                         {errors?.due_date && <div className="invalid-feedback">{errors?.due_date?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Priority</label>
@@ -225,7 +222,6 @@ const CreateTask = () => {
                         {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Assignees</label>
@@ -245,7 +241,6 @@ const CreateTask = () => {
                         {errors?.assignees && <div className="invalid-feedback">{errors?.assignees?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Type</label>
@@ -264,7 +259,6 @@ const CreateTask = () => {
                         {errors?.type && <div className="invalid-feedback">{errors?.type?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Description</label>
