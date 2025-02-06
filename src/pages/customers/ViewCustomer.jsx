@@ -258,49 +258,24 @@ const ViewCustomer = () => {
             }
         }
     }
-    const onProductSubmit = async (data) => {
-        // try {
-        //     const response = await ProductService.create({ data });
-        //     setCustomer(prevCustomer => ({
-        //         ...prevCustomer,
-        //         products: [...prevCustomer.products, response.data.data]
-        //     })
-        //     );
-        //     toast.success(response.data.message);
-        //     toggleView('product', 'card');
-        // } catch (error) {
-        //     if (error.errors) {
-        //         error.errors.forEach((fieldError) => {
-        //             console.log(fieldError.message.isNotEmpty)
-        //             setError(fieldError.field, {
-        //                 type: 'manual',
-        //                 message: fieldError.message.isNotEmpty
-        //             })
-        //         });
-        //     } else {
-        //         console.log("Error in product data", error);
-        //         const message = error.response?.data?.data?.message || 'Error saving product!';
-        //         toast.error(message);
-        //     }
-        // }
-    }
+
 
     const renderCustomer = (customer) => {
         return <div>
             <div className="row">
                 <div className="col-12 col-md-12 col-lg-8 mb-4">
                     <div className="card p-4">
-                        <p className='d-flex justify-content-between'><strong>Company Name:</strong> {customer.company}</p>
-                        <p className='d-flex justify-content-between'><strong>GST Number:</strong> {customer.gst_no}</p>
-                        <p className='d-flex justify-content-between'><strong>Phone:</strong> {customer.phone}</p>
-                        <p className='d-flex justify-content-between'><strong>Website:</strong> {customer.website}</p>
-                        <p className='d-flex justify-content-between'><strong>Groups:</strong> {customer.groups}</p>
-                        <p className='d-flex justify-content-between'><strong>Currency:</strong> {customer.currency}</p>
-                        <p className='d-flex justify-content-between'><strong>Address:</strong> {customer.address}</p>
-                        <p className='d-flex justify-content-between'><strong>City:</strong> {customer.city}</p>
-                        <p className='d-flex justify-content-between'><strong>State:</strong> {customer.state}</p>
-                        <p className='d-flex justify-content-between'><strong>Zipcode:</strong> {customer.zipCode}</p>
-                        <p className='d-flex justify-content-between'><strong>Country:</strong> {customer.country}</p>
+                        <p className='d-flex justify-content-between'><strong>Company Name:</strong> {customer.company || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>GST Number:</strong> {customer.gst_no || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Phone:</strong> {customer.phone || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Website:</strong> {customer.website || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Groups:</strong> {customer.groups || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Currency:</strong> {customer.currency || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Address:</strong> {customer.address || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>City:</strong> {customer.city || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>State:</strong> {customer.state || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Zipcode:</strong> {customer.zipCode || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Country:</strong> {customer.country || 'N/A'}</p>
                     </div>
                 </div>
                 {/* Recent Activity Section */}
@@ -540,7 +515,7 @@ const ViewCustomer = () => {
                                         {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
                                         {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
                                         {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets ), onTicketSubmit))}
-                                        {activeTab === 'product' && (renderListProduct('product', customer.products, onProductSubmit))}
+                                        {activeTab === 'product' && (renderListProduct('product', customer.products))}
                                     </div>
                                 </div>
                             </div>

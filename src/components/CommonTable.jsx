@@ -19,6 +19,28 @@ const CommonTable = ({
     showActions = true,
     handleShowViewModal,
 }) => {
+
+    const renderTags = (tags) => {
+        try {
+            const parsedTags = JSON.parse(tags);
+            if (Array.isArray(parsedTags)) {
+                return parsedTags.join(', ');
+            }
+        } catch (error) {
+            return tags;
+        }
+        return tags;
+    };
+
+    function formatStatus(statusName) {
+        return statusName
+          .split('_')  
+          .map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1)
+          )
+          .join(' ');
+      }
+
     return (
         <div className="table-responsive">
             {loading ? (
@@ -113,7 +135,7 @@ const CommonTable = ({
                                                 <span>{row[column.accessor] ?? 'Not found'}</span>
                                             )
                                         ) : column.accessor === 'assignedTo.name' ? (
-                                            <span>{row.assignedTo?.name ?? 'Not found'}</span>
+                                            <span>{row.assignedTo?.name ?? 'No assignees'}</span>
                                         ) : column.accessor === 'assignees' ? (
                                             <span>
                                                 {Array.isArray(row.users) && row.users.length > 0
@@ -128,7 +150,18 @@ const CommonTable = ({
                                                     : "No user"
                                                 }
                                             </span>
-                                        ) : (
+                                        ) : column.accessor === 'tags' ? (
+                                            <span>
+                                                {renderTags(row[column.accessor])}
+                                            </span>
+                                        ): column.accessor === 'status' ? (
+                                            <span>
+                                                {formatStatus(row[column.accessor])}
+                                            </span>
+                                        )
+                                        
+                                        
+                                        : (
                                             column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
                                         )}
                                     </td>

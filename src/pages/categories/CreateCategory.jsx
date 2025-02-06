@@ -79,10 +79,18 @@ const CreateCategory = () => {
                                                     <label className="form-label">Description</label>
                                                     <textarea
                                                         className="form-control"
-                                                        {...register("description")}
+                                                        {...register("description", {
+                                                            maxLength: {
+                                                                value: 255,
+                                                                message: "Description cannot exceed 255 characters",
+                                                            }
+                                                        })}
                                                         rows="3"
                                                         placeholder="Enter description"
                                                     ></textarea>
+                                                    {errors.description && (
+                                                        <p className="text-danger">{errors.description?.message}</p>
+                                                    )}
                                                 </div>
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}

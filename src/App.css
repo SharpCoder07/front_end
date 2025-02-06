@@ -126,3 +126,15 @@ button.btn.btn-primary {
 .custom-left-column {
     border-right: 3px dotted #ccc; /* Adding the vertical line */
 }
+
+button.ReactTags__remove {
+    background: #c21010 !important;
+    border: none !important;
+    margin-left: 5px !important;
+}
+
+@media (max-width: 600px) {
+    .custom-left-column {
+      border-right: none; 
+    }
+  }

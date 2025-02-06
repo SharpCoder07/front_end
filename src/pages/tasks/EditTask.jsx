@@ -16,14 +16,14 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const EditTask = () => {
   const { id } = useParams();
-  const { register, handleSubmit, formState: { errors }, control, getValues, setValue, reset } = useForm();
+  const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue, reset } = useForm();
   const [assigneeList, setAssigneeList] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
-  const today = new Date().toISOString().split('T')[0];
   const { user } = useAuth();
+  const startDate = watch('start_date')
   const options = useMemo(() => [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
@@ -171,9 +171,7 @@ const EditTask = () => {
                         <label className="form-check-label">Billable</label>
                       </div>
                     </div>
-
                     <hr className="my-5" />
-
                     {/* File Input */}
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
@@ -195,20 +193,24 @@ const EditTask = () => {
                         )}
                       </div>
                     </div>
-
                     {/* Task Form Fields */}
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Subject</label>
                         <input
                           type="text"
-                          {...register('subject', { required: "Subject is required" })}
+                          {...register('subject', { 
+                          required: "Subject is required",
+                          minLength: {
+                            value: 2,
+                            message: "Product Name must be longer than or equal to 2 characters"
+                          }
+                        })}
                           className={`form-control ${errors?.subject ? 'is-invalid' : ''}`}
                         />
                         {errors?.subject && <div className="invalid-feedback">{errors?.subject?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Start Date</label>
@@ -224,12 +226,11 @@ const EditTask = () => {
                             }
                           })}
                           className={`form-control ${errors?.start_date ? 'is-invalid' : ''}`}
-                          min={today}
+                          min={startDate}
                         />
                         {errors?.start_date && <div className="invalid-feedback">{errors?.start_date?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Due Date</label>
@@ -237,12 +238,11 @@ const EditTask = () => {
                           type="date"
                           {...register('due_date', { required: "Due date is required" })}
                           className={`form-control ${errors?.due_date ? 'is-invalid' : ''}`}
-                          min={today}
+                          min={startDate}
                         />
                         {errors?.due_date && <div className="invalid-feedback">{errors?.due_date?.message}</div>}
                       </div>
                     </div>
-
                     {/* Priority, Assignees, Type */}
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
@@ -255,7 +255,6 @@ const EditTask = () => {
                         {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Assignees</label>
@@ -274,7 +273,6 @@ const EditTask = () => {
                         {errors?.assignees && <div className="invalid-feedback">{errors?.assignees?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Type</label>
@@ -287,7 +285,6 @@ const EditTask = () => {
                         />
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Description</label>
@@ -298,7 +295,6 @@ const EditTask = () => {
                         />
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
@@ -309,7 +305,7 @@ const EditTask = () => {
                   <hr />
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>
-                      {loading ? 'Saving...' : 'Save Changes'}
+                      {loading ? 'Saving...' : 'Save'}
                     </button>
                   </div>
                 </form>

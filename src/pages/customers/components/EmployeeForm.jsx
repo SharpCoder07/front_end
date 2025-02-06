@@ -207,6 +207,7 @@ const EmployeeForm = (props) => {
                                         <Controller
                                             name="department_id"
                                             control={control}
+                                            rules={{ required: "Please select a department" }}
                                             render={({field}) => (
                                                 <select 
                                                     {...field}
@@ -233,6 +234,7 @@ const EmployeeForm = (props) => {
                                         <Controller
                                             name="designation_id"
                                             control={control}
+                                            rules={{ required: "Please select a designation" }}
                                             render={({field}) => (
                                                 <select 
                                                     {...field}

@@ -151,6 +151,9 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
     const onTicketSubmit = async (data) => {
         data.subscription_id = activeTab === 'premium' ? subscriptionId : null;
+        if (activeTab === 'basic') {
+            data.customer_id = customerId
+        }
 
         try {
             const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
@@ -179,7 +182,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     }));
                 }
 
-                setShowCreateTicketModal(false);
+                handleClose();
                 toggleView('ticket', 'card');
                 reset();
             } else {
@@ -358,7 +361,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                                         className={`editable-field badge ${priorityClasses[row?.priority]}`}
                                                                         onClick={() => handleColumnChange(row, 'priority')}
                                                                     >
-                                                                        {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1) || 'N/A'} 
+                                                                        {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1) || 'N/A'}
                                                                     </span>
                                                                 </td>
                                                                 <td>
@@ -483,7 +486,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     register={register}
                     control={control}
                     onProductTicketSubmit={onTicketSubmit}
-                    // onTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
                     setShowCreateTicketModal={setShowCreateTicketModal}
                 />
