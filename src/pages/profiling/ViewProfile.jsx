@@ -12,9 +12,9 @@ import Assign from '../../modals/Assign';
 import UsersService from '../../services/UsersService';
 import LogsTable from '../../components/LogsTable'
 import CallLog from '../../modals/CallLog';
-import { Button } from 'react-bootstrap';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import RecentActivity from '../../components/RecentActivity';
+import ViewCard from '../../components/ViewCard';
 
 function ViewProfile() {
     const { id } = useParams();
@@ -41,6 +41,25 @@ function ViewProfile() {
         { value: 'pending', label: 'Pending' },
         { value: 'verified', label: 'Verified' },
         { value: 'unverified', label: 'Unverified' }
+    ];
+
+    const fields = [
+        { label: 'Product Name', key: 'product_name' },
+        { label: 'Name', key: 'name' },
+        { label: 'Email', key: 'email' },
+        { label: 'Phone No', key: 'phone' },
+        { label: 'Mobile No', key: 'mobile_no' },
+        { label: 'Address', key: 'address' },
+        { label: 'City', key: 'city' },
+        { label: 'State', key: 'state' },
+        { label: 'Zipcode', key: 'zipcode' },
+        { label: 'Country', key: 'country' },
+        { label: 'Company', key: 'company' },
+        { label: 'Department', key: 'department' },
+        { label: 'Designation', key: 'designation' },
+        { label: 'Source', key: 'source' },
+        { label: 'Assigned To', key: 'assignedTo',render: (assignedTo) => assignedTo?.name || 'No Assignee' },
+        { label: 'Status', key: 'status' }
     ];
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
@@ -277,78 +296,7 @@ function ViewProfile() {
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <div className="col-12 col-md-12 col-lg-8 mb-4">
-                                    <div className="container card p-4 d-flex">
-                                        <div className="row">
-                                            <div className="form-group d-flex justify-content-between col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">Product Name:</label>
-                                                &nbsp;<label>{profile?.product_name || 'Product name not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6">
-                                                <label className="form-label custom-font-color">Name:</label>
-                                                &nbsp;<label>{profile?.name || 'Name not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">Email:</label>
-                                                &nbsp;<label>{profile?.email || 'Email not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6">
-                                                <label className="form-label custom-font-color">Phone No:</label>
-                                                &nbsp;<label>{profile?.phone || 'Phone no not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">Mobile No:</label>
-                                                &nbsp;<label>{profile?.mobile_no || 'Mobile no not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6">
-                                                <label className="form-label custom-font-color">Address:</label>
-                                                &nbsp;<label>{profile?.address || 'Address not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">City:</label>
-                                                &nbsp;<label>{profile?.city || 'City not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6">
-                                                <label className="form-label custom-font-color">State:</label>
-                                                &nbsp;<label>{profile?.state || 'State not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">Zipcode:</label>
-                                                &nbsp;<label>{profile?.zipcode || 'Zipcode not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-sm-6">
-                                                <label className="form-label custom-font-color">Country:</label>
-                                                &nbsp;<label>{profile?.country || 'Country not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-12 col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">Company:</label>
-                                                &nbsp;<label>{profile?.company || 'Company not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-12 col-sm-6">
-                                                <label className="form-label custom-font-color">Department:</label>
-                                                &nbsp;<label>{profile?.department || 'Department not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-12 col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">Designation:</label>
-                                                &nbsp;<label>{profile?.designation || 'Designation not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-12 col-sm-6">
-                                                <label className="form-label custom-font-color">Source:</label>
-                                                &nbsp;<label>{profile?.source || 'Source not found'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-12 col-sm-6 custom-left-column">
-                                                <label className="form-label custom-font-color">Assigned To:</label>
-                                                &nbsp;<label>{profile?.assignedTo?.name || 'No assignees'}</label>
-                                            </div>
-                                            <div className="form-group d-flex justify-content-between col-12 col-sm-6">
-                                                <label className="form-label custom-font-color">Status:</label>
-                                                &nbsp;
-                                                <span className='d-flex'><label> {profile?.status || 'Status not found'}</label><span><Button size="sm" className="btnC">
-                                                    <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button></span></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                <ViewCard data={profile} handleShowStatusModal = {handleShowStatusModal} fields={fields}/>
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
                                     <RecentActivity type={"profilings"} />
                                 </div>
