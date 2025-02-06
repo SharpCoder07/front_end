@@ -89,9 +89,9 @@ const CreateFeedbackLink = () => {
                             <div className="tab-content">
                                 <div
                                     className="tab-pane fade show active"
-                                    id="contactsListPane"
+                                    id="TabPane"
                                     role="tabpanel"
-                                    aria-labelledby="contactsListTab"
+                                    aria-labelledby="TabTab"
                                 >
                                     <div className="card">
                                         {/* <div className="card-header">

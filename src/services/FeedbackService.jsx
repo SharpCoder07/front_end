@@ -42,9 +42,9 @@ const FeedbackService = {
       throw new Error(error.message);
     }
   },
-  getAll: async () => {
+  getAll: async (page=1) => {
     try {
-      return await api.get(`${BASE_URL}/feedbacks`, axiosConfig)
+      return await api.get(`${BASE_URL}/feedbacks?page=${page}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting feedbacks", [error])
       throw new Error(error.message);

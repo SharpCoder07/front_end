@@ -63,6 +63,7 @@ import ListFeedback from './pages/feedback/ListFeedback';
 import ViewFeedback from './pages/feedback/ViewFeedback';
 import CreateFeedbackLink from './pages/feedback/CreateFeedbackLink';
 import CreateFeedback from './pages/feedback/CreateFeedback';
+import FeedbackSettings from './pages/feedback/FeedbackSettings';
 
 function App() {
 
@@ -153,12 +154,14 @@ function App() {
 
            {/* Feedback Routes */}
            <Route path='feedbacks' element={<ListFeedback />} />
-           <Route path='feedbacks/create' element={<CreateFeedback />} />
            <Route path='feedbacks/:id/view' element={<ViewFeedback />} />
            <Route path='create-feedback-link' element={<CreateFeedbackLink />} />
-           <Route path='feedback-settings' element={<CreateFeedbackLink />} />
+           <Route path='feedback-settings' element={<FeedbackSettings />} />
 
         </Route>
+
+          <Route path='feedbacks/create' element={<CreateFeedback />} />
+
         <Route path="*" element={<NoMatch />} />
       </Routes>
     </AuthProvider> 

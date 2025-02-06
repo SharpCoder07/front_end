@@ -5,18 +5,22 @@ import { useLocation } from "react-router-dom";
 import FeedbackService from '../../services/FeedbackService';
 import { toast, ToastContainer } from 'react-toastify';
 
+
 const CreateFeedback = () => {
     const { register, handleSubmit, control, formState: { errors } } = useForm();
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get("data");
     const decodedData = encodedData ? JSON.parse(atob(encodedData)) : null;
+    var logo = "/assets/img/logo.png";
 
     const onSubmit = async (data) => {
         try {
             data.product_id = decodedData?.product_id;
             data.employee_id = decodedData?.employee_id || null;
-
+            if (data.rating >= 4) {
+                console.log('Rating is 4 or more.');
+            }
             const response = await FeedbackService.create(data);
             if (response?.status === 201) {
                 toast.success("Feedback submitted successfully!");
@@ -33,12 +37,18 @@ const CreateFeedback = () => {
         <div className="container">
             <div className="row justify-content-center">
                 <div className="col-12 col-md-5 col-xl-6 my-5">
-                    <div className="text-center">
-                        <h1 className="display-4 mb-3">Submit Your Feedback</h1>
+                    <div className="card mt-4">
+                        <div className="card-body">
+                        <div className="text-center">
+                        <h5 className="display-4 mb-3">Your opinion matters!</h5>
+                        <p className='text-body-secondary justify-content-center'>Wroffy Technology Pvt Ltd request you to share your exprience for your recent order with us. Please take a moment to review your recent purchase</p>
+                        <hr />
                         <form onSubmit={handleSubmit(onSubmit)}>
-                            {/* Star Rating */}
                             <div className="mb-3 text-center">
-                                <label className="form-label">Rating</label>
+                                <label className="form-label">Rate this product</label>
+                               <p>
+                               <img src={decodedData?.image || logo} alt="Product" className="img-fluid"  height={"100px"} width={"100px"}/>
+                               </p>
                                 <Controller
                                     name="rating"
                                     control={control}
@@ -63,20 +73,19 @@ const CreateFeedback = () => {
                                 {errors.rating && <div className="text-danger">{errors.rating.message}</div>}
                             </div>
 
-                            {/* Feedback Description */}
                             <div className="mb-3">
                                 <label className="form-label">Description</label>
                                 <textarea
                                     className={`form-control ${errors.feedback ? "is-invalid" : ""}`}
                                     {...register("feedback", {
-                                        required: "Feedback is required",
+                                        required: "Feedback description is required",
                                         maxLength: {
                                             value: 255,
                                             message: "Description cannot exceed 255 characters",
                                         },
                                     })}
                                     rows="3"
-                                    placeholder="Enter description"
+                                    placeholder="Enter feedback description"
                                 ></textarea>
                                 {errors.feedback && <div className="invalid-feedback">{errors.feedback.message}</div>}
                             </div>
@@ -86,6 +95,8 @@ const CreateFeedback = () => {
                                 <button type="submit" className="btn btn-primary">Submit Feedback</button>
                             </div>
                         </form>
+                    </div>
+                        </div>
                     </div>
                 </div>
             </div>
