@@ -2,25 +2,24 @@ import React from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
-import { ToastContainer } from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
 import { Controller, useForm } from 'react-hook-form'
 
 const FeedbackSettings = () => {
-    const { control } = useForm();
-    const customerOptions = [
-        { value: 1, label: 'Customer 1' },
-        { value: 2, label: 'Customer 2' },
-        { value: 3, label: 'Customer 3' },
-        { value: 4, label: 'Customer 4' },
-        { value: 5, label: 'Customer 5' },
-        { value: 6, label: 'Customer 6' },
-        { value: 7, label: 'Customer 7' },
-        { value: 8, label: 'Customer 8' },
-        { value: 9, label: 'Customer 9' },
-        { value: 10, label: 'Customer 10' }
+    const { register, handleSubmit, control, formState: { errors } } = useForm();
+    const sourceOptions = [
+        { value: 'google', label: 'Google' },
+        { value: 'facebook', label: 'Facebook' },
+        { value: 'linkedin', label: 'LinkedIn' },
+        { value: 'twitter', label: 'Twitter' },
+        { value: 'microsoft', label: 'Microsoft' },
     ]
     const handleSelectChange = (value) => {
         console.log(value);
+    }
+    const onSubmit = (data) => {
+        console.log(data);
+        toast.success("Feedback link created successfully!");
     }
     return (
         <>
@@ -49,13 +48,14 @@ const FeedbackSettings = () => {
                                             </div>
                                         </div> */}
                                         <div className="card-body">
-                                            <form>
+                                            <form onSubmit={handleSubmit(onSubmit)}>
                                                 <div className="row g-3">
-                                                    <div className="col-md-6">
-                                                        <label className="form-label">Customers</label>
+                                                    <div className="col-12">
+                                                        <label className="form-label">Source</label>
                                                         <Controller
-                                                            name="customer_id"
+                                                            name="source"
                                                             control={control}
+                                                            rules={{ required: "Source is required" }}
                                                             render={({ field }) => (
                                                                 <select
                                                                     {...field}
@@ -66,8 +66,8 @@ const FeedbackSettings = () => {
                                                                         handleSelectChange(e.target.value);
                                                                     }}
                                                                 >
-                                                                    <option value="" disabled>Select a customer</option>
-                                                                    {customerOptions.map((option) => (
+                                                                    <option value="" disabled>Select a Source</option>
+                                                                    {sourceOptions.map((option) => (
                                                                         <option key={option.value} value={option.value}>
                                                                             {option.label}
                                                                         </option>
@@ -75,15 +75,30 @@ const FeedbackSettings = () => {
                                                                 </select>
                                                             )}
                                                         />
+                                                        {errors?.source &&
+                                                            <p className="text-danger">{errors?.source?.message}</p>
+                                                        }
                                                     </div>
-                                                    {/* <div className="col-md-6">
-                                                    <label className="form-label">Products</label>
 
-                                                    </div> */}
+                                                    <div className="col-12">
+                                                        <label className="form-label">Link</label>
+                                                        <input
+                                                            type="text"
+                                                            className="form-control"
+                                                            placeholder="Enter Link"
+                                                            {...register("link", { required: "Link is required" })}
+                                                        />
+                                                        {errors?.link &&
+                                                            <p className="text-danger">{errors?.link?.message}</p>
+                                                        }
+                                                    </div>
                                                 </div>
                                                 <div className="row mt-3">
-
-
+                                                    <div className="col-12">
+                                                        <button type="submit" className="btn btn-primary">
+                                                            Save
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </form>
                                         </div>
