@@ -100,8 +100,8 @@ export const navigation =[
       "icon": "MdOutlineFeedback",
       "subItems": [
         {
-          "label": "Create Link",
-          "link": "/create-feedback-link",
+          "label": "Link",
+          "link": "/feedback-links",
           "icon": "FaLink"
         },
         {

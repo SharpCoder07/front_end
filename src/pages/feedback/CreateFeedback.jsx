@@ -1,30 +1,57 @@
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { FaStar } from 'react-icons/fa';
 import { useLocation } from "react-router-dom";
 import FeedbackService from '../../services/FeedbackService';
 import { toast, ToastContainer } from 'react-toastify';
+import FeedbackLinkService from '../../services/FeedbackLinkService';
 
 
 const CreateFeedback = () => {
-    const { register, handleSubmit, control, formState: { errors } } = useForm();
+    const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get("data");
     const decodedData = encodedData ? JSON.parse(atob(encodedData)) : null;
     var logo = "/assets/img/logo.png";
     const noImage = "/assets/img/no-picture-available.jpg";
+    const fullUrl = `${window.location.origin}${location.pathname}${location.search}`;
+    const productId = decodedData?.product_id;
+    const [feedbackLinkId, setFeedbackLinkId] = useState(null);
+    const [isValid, setIsValid] = useState(false);
+
+    const checkValidUrl = useCallback(async () => {
+        try {
+            const data = { link: fullUrl, product_id: decodedData?.product_id };
+            const response = await FeedbackLinkService.checkUrl({ data });
+            if (response.status === 200) {
+                setIsValid(true);
+                setFeedbackLinkId(response.data.data.id);
+            } else {
+                setIsValid(false);
+            }
+        } catch (error) {
+            setIsValid(false);
+            console.warn(error?.message || "Error validating link.");
+        }
+    }, [fullUrl, decodedData]);
+
+    useEffect(() => {
+        checkValidUrl();
+    }, [checkValidUrl]);
 
     const onSubmit = async (data) => {
         try {
-            data.product_id = decodedData?.product_id;
+            data.product_id = productId;
             data.employee_id = decodedData?.employee_id || null;
+            data.feedback_link_id = feedbackLinkId;
             if (data.rating >= 4) {
                 console.log('Rating is 4 or more.');
             }
-            const response = await FeedbackService.create(data);
+            const response = await FeedbackService.create({data});
             if (response?.status === 201) {
-                toast.success("Feedback submitted successfully!");
+                toast.success(response?.data?.message);
+                reset();
             } else {
                 toast.error("Failed to submit feedback.");
             }
@@ -44,7 +71,8 @@ const CreateFeedback = () => {
                                 <img src={decodedData?.image || logo} alt="Product" className="img-fluid" height={"100px"} width={"100px"} />
                             </div>
                             <div className="card-body">
-                                <div className="text-center">
+                                {isValid ? (
+                                    <div className="text-center">
                                     <h2 className=" mb-3">Your opinion matters!</h2>
                                     <p className='text-body-secondary justify-content-center'>Wroffy Technology Pvt Ltd request you to share your exprience for your recent order with us. Please take a moment to review your recent purchase</p>
                                     <hr />
@@ -101,6 +129,9 @@ const CreateFeedback = () => {
                                         </div>
                                     </form>
                                 </div>
+                                ): (
+                                    <h2 className="text-center text-info">Thanks for giving your valuable feedback.</h2>
+                                )}
                             </div>
                         </div>
                     </div>
