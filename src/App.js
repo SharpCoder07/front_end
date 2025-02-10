@@ -59,6 +59,12 @@ import Designations from './pages/configurations/Designation/Designations';
 import CreateDesignation from './pages/configurations/Designation/CreateDesignation';
 import EditDesignation from './pages/configurations/Designation/EditDesignation';
 import SystemLogs from './pages/configurations/SystemLogs';
+import ListFeedback from './pages/feedback/ListFeedback';
+import ViewFeedback from './pages/feedback/ViewFeedback';
+import CreateFeedbackLink from './pages/feedback/CreateFeedbackLink';
+import CreateFeedback from './pages/feedback/CreateFeedback';
+import FeedbackSettings from './pages/feedback/FeedbackSettings';
+import ListFeedbackLinks from './pages/feedback/feedback-links/ListFeedbackLinks';
 
 function App() {
 
@@ -147,7 +153,20 @@ function App() {
           <Route path='tickets/:id/edit' element={<EditTicket />} />
           <Route path='tickets/:id/:service' element={<ViewTicket />} />
 
+           {/* Feedback Routes */}
+           <Route path='feedbacks' element={<ListFeedback />} />
+           <Route path='feedbacks/:id/view' element={<ViewFeedback />} />
+           <Route path='feedback-settings' element={<FeedbackSettings />} />
+
+            {/* Feedback Link Routes */}
+            <Route path='feedback-links' element={<ListFeedbackLinks />} />
+           <Route path='feedback-links/create' element={<CreateFeedbackLink />} />
+
+
         </Route>
+
+          <Route path='feedbacks/create' element={<CreateFeedback />} />
+
         <Route path="*" element={<NoMatch />} />
       </Routes>
     </AuthProvider> 

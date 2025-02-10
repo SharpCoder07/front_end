@@ -94,6 +94,28 @@ export const navigation =[
         },
       ]
     },
+    {
+      "label": "Feedback",
+      "link": "/feedback",
+      "icon": "MdOutlineFeedback",
+      "subItems": [
+        {
+          "label": "Link",
+          "link": "/feedback-links",
+          "icon": "FaLink"
+        },
+        {
+          "label": "Feedbacks",
+          "link": "/feedbacks",
+          "icon": "VscChecklist"
+        },
+        {
+          "label": "Settings",
+          "link": "/feedback-settings",
+          "icon": "IoSettingsOutline"
+        },
+      ]
+    },
 
     {
       "label": "Tasks",

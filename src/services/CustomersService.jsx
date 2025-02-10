@@ -85,5 +85,13 @@ const CustomersService = {
       throw new Error(error.message);
     }
   },
+  customerProductList: async (id) => {
+    try{
+      return await api.get(`${API_BASE_URL}/customers/products-list/${id}`, axiosConfig);
+    }catch(error){
+      console.log("Error in getting customers products list.", [error]);
+      throw new Error(error.message);
+    }
+  },
 }
 export default CustomersService;

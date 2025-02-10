@@ -88,12 +88,6 @@ const EmployeeList = (props) => {
                             <Link className="list-sort text-body-secondary">Phone</Link>
                           </th>
                           <th scope="col">
-                            <Link className="list-sort text-body-secondary">Department</Link>
-                          </th>
-                          <th scope="col">
-                            <Link className="list-sort text-body-secondary">Designation</Link>
-                          </th>
-                          <th scope="col">
                             <Link className="list-sort text-body-secondary">Gender</Link>
                           </th>
                           <th scope="col">
@@ -117,16 +111,12 @@ const EmployeeList = (props) => {
                                 <span className="tables-website">{row.phone}</span>
                             </td>
                             <td>
-                                <span className="tables-department_name">{row.department?.name}</span>
-                            </td>
-                            <td>
-                                <span className="tables-designation_name">{row.designation?.name}</span>
-                            </td>
-                            <td>
                                 <span className="tables-gender">{row.gender}</span>
                             </td>
                             <td>
-                                <span className="tables-is_contact_person">{row.is_contact_person ? 'Yes' : "No"}</span>
+                            <span className={`tables-is_contact_person badge ${row.is_contact_person ? 'bg-success' : 'bg-danger'}`}>
+                              {row.is_contact_person ? 'Yes' : 'No'}
+                            </span>
                             </td>
                             <td>
                                 <span className="tables-action">
