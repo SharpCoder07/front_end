@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react'
-import AppSidebar from '../../components/AppSidebar'
-import AppHeader from '../../components/AppHeader'
-import PageHeader from '../../components/PageHeader'
+import AppSidebar from '../../../components/AppSidebar'
+import AppHeader from '../../../components/AppHeader'
+import PageHeader from '../../../components/PageHeader'
 import { toast, ToastContainer } from 'react-toastify'
-import CustomerService from '../../services/CustomersService'
+import CustomerService from '../../../services/CustomersService'
 import { useForm, Controller } from 'react-hook-form';
-import EmployeeService from '../../services/EmployeeService';
-import FeedbackLinkService from '../../services/FeedbackLinkService';
+import EmployeeService from '../../../services/EmployeeService';
+import FeedbackLinkService from '../../../services/FeedbackLinkService';
 
 
 const CreateFeedbackLink = () => {

@@ -48,12 +48,12 @@ const ConfigurationService = {
     }
   },
 
-  getAllConfiguration: async () => {
+  getAllConfiguration: async (settingType = '') => {
     try {
-      return await api.get(`${BASE_URL}/configurations`, axiosConfig);
+      return await api.get(`${BASE_URL}/configurations?settingType=${settingType}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting configurations.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message|| error?.message);
     }
   },
 
