@@ -209,7 +209,7 @@ const Lead = () => {
   const handleDelete = async (ids) => {
     try {
       for (const id of ids) {
-        await LeadsService.deleteLeads(id);
+        await LeadsService.delete(id);
       }
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
       setShowConfirmModal(false);
