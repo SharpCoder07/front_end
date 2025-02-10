@@ -1,29 +1,44 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import 'react-toastify/dist/ReactToastify.css';
+import ProductService from '../../services/ProductService';
+import Select from 'react-select'
 
 const EditCustomer = () => {
   const { id } = useParams();
+  const { register, handleSubmit, reset, control, formState: { errors }, setValue } = useForm();
+  const [productList, setProductList] = useState([]);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm();
+  useEffect(() => {
+    const fetchProductList = async () => {
+      try {
+        const response = await ProductService.list();
+        if (response.status === 200) {
+          const productData = response.data.data.map(product => ({ value: product.id, label: product.name }));
+          setProductList(productData);
+        }
+      } catch (error) {
+        console.error('Error fetching product list', error);
+        toast.error('Failed to load product list');
+      }
+    };
+
+    fetchProductList();
+  }, []);
 
   useEffect(() => {
     const fetchCustomerData = async () => {
       try {
         const response = await CustomersService.get(id);
-        const customerData = response.data.data;
+        const customerData = response?.data?.data;
         reset(customerData);
+        setValue("product_id", customerData.products.map(p => p.product_id));
       } catch (error) {
         console.error('Error fetching customer data', error);
         toast.error('Failed to load customer data');
@@ -31,11 +46,11 @@ const EditCustomer = () => {
     };
 
     fetchCustomerData();
-  }, [id, reset]);
+  }, [id, reset, setValue]);
 
   const onSubmit = async (data) => {
     try {
-      const response = await CustomersService.update(id, {data});
+      const response = await CustomersService.update(id, { data });
       if (response.status === 200) {
         toast.success('Customer data updated successfully');
       }
@@ -45,10 +60,10 @@ const EditCustomer = () => {
     }
   };
 
-    // Function to only allow numbers
-    const handleInputChange = (e) => {
-      e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-    };
+  // Function to only allow numbers
+  const handleInputChange = (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+  };
 
   return (
     <>
@@ -90,26 +105,26 @@ const EditCustomer = () => {
                       <div className="form-group">
                         <label className="mb-1">Phone no</label>
                         <input
-                            type="tel"
-                            maxLength={10}
-                            {...register('phone',{
-                              required: "The phone number field is required.",
-                              minLength: {
-                                value: 10,
-                                message: "The phone number must be 10 digits number"
-                              },
-                              maxLength: {
-                                value: 10,
-                                message: "The phone number must be 10 digits number"
-                              },
-                              pattern: {
-                                value: /^[0-9]+$/,
-                                message: "Phone number must contain only digits"
-                              }
-                            })}
-                            onInput={handleInputChange}
+                          type="tel"
+                          maxLength={10}
+                          {...register('phone', {
+                            required: "The phone number field is required.",
+                            minLength: {
+                              value: 10,
+                              message: "The phone number must be 10 digits number"
+                            },
+                            maxLength: {
+                              value: 10,
+                              message: "The phone number must be 10 digits number"
+                            },
+                            pattern: {
+                              value: /^[0-9]+$/,
+                              message: "Phone number must contain only digits"
+                            }
+                          })}
+                          onInput={handleInputChange}
                           className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
-                          />
+                        />
                       </div>
                     </div>
                     <div className="col-12 col-md-6 mb-3">
@@ -173,7 +188,7 @@ const EditCustomer = () => {
                           maxLength={6}
                           {...register('zipCode')}
                           onInput={handleInputChange}
-                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`}                        />
+                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`} />
                       </div>
                     </div>
                   </div>
@@ -210,6 +225,65 @@ const EditCustomer = () => {
                           {...register('country')}
                           className="form-control"
                         />
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6 mb-3">
+  <div className="form-group">
+    <label className="form-label">Product</label>
+    <Controller
+      name="product_id"
+      control={control}
+      rules={{ required: "Product is required" }}
+      render={({ field }) => (
+        <Select
+          {...field}
+          options={productList}
+          placeholder="Select a product"
+          isSearchable
+          isMulti
+          classNamePrefix="react-select"
+          value={productList.filter(option => field.value?.includes(option.value))} // Fix: Supports multiple selected values
+          onChange={(selectedOptions) => field.onChange(selectedOptions.map(opt => opt.value))} // Fix: Handles multiple selections properly
+        />
+      )}
+    />
+    {errors.product_id && <span className="text-danger">Product is required</span>}
+  </div>
+</div>
+
+                    {/* <div className="col-12 col-md-6 mb-3">
+                      <div className="form-group">
+                        <label className="mb-1 form-label">Quantity</label>
+                        <input
+                          type="text"
+                          {...register('quantity', {
+                            required: "Quantity is required",
+                            pattern: {
+                              value: /^[0-9]+$/,
+                              message: "Quantity must contain only digits"
+                            }
+                          })}
+                          className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                        />
+                        {errors.quantity && <span className="text-danger">Quantity is required</span>}
+
+                      </div>
+                    </div> */}
+                    <div className="col-12 col-md-6 mb-3">
+                      <div className="form-group">
+                        <label className="mb-1 form-label">Official Email</label>
+                        <input
+                              type="text"
+                              {...register('official_email', {
+                                required: "Official email is required",
+                                pattern: {
+                                  value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                  message: "Invalid email format"
+                                }
+                              })}
+                              className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
+                            />
+                        {errors.official_email && <span className="text-danger">Official email is required</span>}
                       </div>
                     </div>
                   </div>
