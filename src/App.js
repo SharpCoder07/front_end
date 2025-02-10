@@ -61,9 +61,10 @@ import EditDesignation from './pages/configurations/Designation/EditDesignation'
 import SystemLogs from './pages/configurations/SystemLogs';
 import ListFeedback from './pages/feedback/ListFeedback';
 import ViewFeedback from './pages/feedback/ViewFeedback';
-import CreateFeedbackLink from './pages/feedback/CreateFeedbackLink';
+import CreateFeedbackLink from './pages/feedback/feedback-links/CreateFeedbackLink';
 import CreateFeedback from './pages/feedback/CreateFeedback';
-import FeedbackSettings from './pages/feedback/FeedbackSettings';
+import FeedbackSettings from './pages/feedback/feedback-settings/FeedbackSettings';
+import CreateFeedbackSettings from './pages/feedback/feedback-settings/CreateFeedbackSettings';
 import ListFeedbackLinks from './pages/feedback/feedback-links/ListFeedbackLinks';
 
 function App() {
@@ -156,7 +157,11 @@ function App() {
            {/* Feedback Routes */}
            <Route path='feedbacks' element={<ListFeedback />} />
            <Route path='feedbacks/:id/view' element={<ViewFeedback />} />
+
+            {/* Feedback Settings Routes */}
+
            <Route path='feedback-settings' element={<FeedbackSettings />} />
+           <Route path='feedback-settings/create' element={<CreateFeedbackSettings />} />
 
             {/* Feedback Link Routes */}
             <Route path='feedback-links' element={<ListFeedbackLinks />} />
