@@ -291,8 +291,8 @@ const CreateCustomer = () => {
                             {...register('official_email', {
                               required: "Official email is required",
                               pattern: {
-                                value: /^[0-9]+$/,
-                                message: "Official email must contain only digits"
+                                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                message: "Invalid email format"
                               }
                             })}
                             className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
