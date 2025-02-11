@@ -73,6 +73,8 @@ function App() {
     <AuthProvider>
       <Routes>
         <Route index path="/" name="Login" element={<Login />} />
+        <Route path='feedbacks/create' name="Create Feedback" element={<CreateFeedback />} />
+
         <Route element={<PrivateRoute />}>
           <Route path='/dashboard' element={<Dashboard />} />
           <Route path='/profiling' element={<Profiling />} />
@@ -167,10 +169,7 @@ function App() {
             <Route path='feedback-links' element={<ListFeedbackLinks />} />
            <Route path='feedback-links/create' element={<CreateFeedbackLink />} />
 
-
         </Route>
-
-          <Route path='feedbacks/create' element={<CreateFeedback />} />
 
         <Route path="*" element={<NoMatch />} />
       </Routes>
