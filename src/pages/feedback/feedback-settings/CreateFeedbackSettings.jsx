@@ -7,9 +7,7 @@ import { useForm } from 'react-hook-form'
 import ConfigurationService from '../../../services/ConfigurationsServices';
 
 const CreateFeedbackSettings = () => {
-    const { register, handleSubmit, formState: { errors } } = useForm({
-        defaultValues: { value: [""] }
-    });
+    const { register, handleSubmit, formState: { errors }, reset } = useForm();
 
     const onSubmit = async(data) => {
         try {
@@ -18,7 +16,7 @@ const CreateFeedbackSettings = () => {
             const response = await ConfigurationService.createConfiguration({data});
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-                window.location.reload();
+                reset();
             }
         } catch (error) {
           toast.error(error?.response?.data?.message|| error?.message || "An error occurred");
