@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react'
 import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import { ToastContainer } from 'react-bootstrap';
+import { ToastContainer, toast } from 'react-toastify';
 import  FeedbackLinkService  from '../../../services/FeedbackLinkService';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import  Pagination  from '../../../components/Pagination';
+import { FaRegCopy } from "react-icons/fa";
+
 const ListFeedbackLinks = () => {
     const [loading, setLoading] = useState(false);
     const [rows, setRows] = useState([]);
@@ -32,6 +34,16 @@ const ListFeedbackLinks = () => {
     useEffect(() => {
         fetchFeedbacks();
     }, []);
+
+    const handleCopyLink = async (link) => {
+        if (!link) {
+            toast.error("No link available to copy");
+            return;
+        }
+        navigator.clipboard.writeText(link)
+            .then(() => toast.success("Link copied to clipboard!"))
+            .catch(() => toast.error("Failed to copy link"));
+    };
     return (
         <>
             <AppSidebar />
@@ -95,7 +107,7 @@ const ListFeedbackLinks = () => {
                                                                 <td>{row?.product?.name || "N/A"}</td>
                                                                 <td>{row?.link || "N/A"}</td>
                                                                 <td>
-                                                                    <Link to={`/feedback/${row.id}/edit`} className="btn btn-sm btn-primary btn-sm">📋 Copy</Link>
+                                                                    <button className="btn btn-sm btn-primary btn-sm" title='Copy Link'  onClick={() => handleCopyLink(row.link)}><FaRegCopy /></button>
                                                                 </td>
                                                             </tr>
                                                         ))
