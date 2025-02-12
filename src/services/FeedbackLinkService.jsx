@@ -58,6 +58,14 @@ const FeedbackLinkService = {
       throw new Error(error.message);
     }
   },
+  activeUrl: async (data) => {
+    try {
+      return await api.post(`${BASE_URL}/feedback-links/active-url`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting feedback-link detail.", [error]);
+      throw new Error(error.message);
+    }
+  },
 }
 
 export default FeedbackLinkService
