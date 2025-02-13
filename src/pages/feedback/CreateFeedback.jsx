@@ -10,7 +10,7 @@ const API_BASE_URL = process.env.REACT_APP_API_URL;
 const axiosConfig = { headers: { "Content-Type": "application/json" } };
 
 const CreateFeedback = () => {
-    const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
+    const { register, handleSubmit, control, formState: { errors }, reset, setValue } = useForm();
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get("data");
@@ -22,6 +22,22 @@ const CreateFeedback = () => {
     const fullUrl = `${window.location.origin}${location.pathname}${location.search}`;
     const productId = decodedData?.product_id;
     const employeeId = decodedData?.employee_id || null;
+    const [showPrompt, setShowPrompt] = useState(false);
+    const [selectedTags, setSelectedTags] = useState([]);
+    const prompts = [
+        "Design",
+        "Support",
+        "Service",
+        "User Experience (UX)",
+        "Pricing & Value",
+        "Customer Support",
+        "Delivery Speed",
+        "Feature Requests",
+        "Bug & Errors",
+        "Trust & Security",
+        "Product Quality",
+        "Overall Satisfaction"
+    ];
 
     const checkValidUrl = useCallback(async () => {
         try {
@@ -66,6 +82,14 @@ const CreateFeedback = () => {
             toast.error(error?.message || error.response?.data?.message || "An error occurred");
         }
     };
+    const handleTagClick = (tag) => {
+        setSelectedTags((prevTags) =>
+            prevTags.includes(tag) ? prevTags.filter((t) => t !== tag) : [...prevTags, tag]
+        );
+    };
+    useEffect(() => {
+        setValue("tags", selectedTags);
+    }, [selectedTags, setValue]);
 
     return (
         <>
@@ -106,7 +130,10 @@ const CreateFeedback = () => {
                                                                         size={25}
                                                                         className="mx-1"
                                                                         color={starValue <= field.value ? "#ffc107" : "#e4e5e9"}
-                                                                        onClick={() => field.onChange(starValue)}
+                                                                        onClick={() => {
+                                                                            field.onChange(starValue)
+                                                                            setShowPrompt(starValue <= 3);
+                                                                        }}
                                                                     />
                                                                 );
                                                             })}
@@ -115,7 +142,17 @@ const CreateFeedback = () => {
                                                 />
                                                 {errors.rating && <div className="text-danger">{errors.rating.message}</div>}
                                             </div>
-
+                                            {showPrompt && (
+                                                prompts.map((prompt, index) => (
+                                                <button
+                                                    key={index}
+                                                    type="button"
+                                                    className={`btn btn-sm me-2 ${selectedTags.includes(prompt) ? "btn-success" : "btn-primary"}`}
+                                                    onClick={() => handleTagClick(prompt)}
+                                                >
+                                                    {prompt}
+                                                </button>                                                ))
+                                            )}
                                             <div className="mb-3">
                                                 <label className="form-label">Description</label>
                                                 <textarea
