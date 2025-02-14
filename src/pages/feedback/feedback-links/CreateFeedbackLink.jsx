@@ -109,6 +109,8 @@ const CreateFeedbackLink = () => {
                     label: employee.name
                 }));
                 setEmployeeOptions(options);
+            } else {
+                toast.error("No employees found for this customer");
             }
         } catch (error) {
             toast.error(error?.message || "An error occurred");
