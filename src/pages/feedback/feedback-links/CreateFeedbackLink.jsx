@@ -84,6 +84,9 @@ const CreateFeedbackLink = () => {
         }
     }
     const handleSelectChange = (customerId) => {
+        setCustomer(customerOptions.find(option => option.value === customerId) || {});
+        setEmployeeOptions([{ value: "", label: "Select an Employee" }]);
+        setLink(null);
         fetchCustomerProducts(customerId);
         employeeList(customerId);
         const customer = customerOptions.find(option => option.value === Number(customerId));
@@ -94,7 +97,8 @@ const CreateFeedbackLink = () => {
         const data = {
             customer_id: customer.id,
             employee_id: employeeId,
-            product_id: productId
+            product_id: productId,
+            timestamp: new Date().getTime()
         }
         const encryptedData = btoa(JSON.stringify(data));
         const shortUrl = `${base_url}/feedbacks/create?data=${encryptedData}`

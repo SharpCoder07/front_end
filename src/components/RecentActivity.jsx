@@ -53,7 +53,7 @@ const RecentActivity = ({ type }) => {
                                                 </div>
                                             </div>
                                             <div className="col ms-n2">
-                                                <p className="small text-gray-700 mb-0">This {log.type} is {log.action} by <b>{log.user.name}</b> at {log.createdAt}</p>
+                                                <p className="small text-gray-700 mb-0">This {log?.type} is {log?.action} by <b>{log?.user?.name}</b> at {log?.createdAt}</p>
                                             </div>
                                         </div>
                                         <NavLink to="#" onClick={(e) => {
