@@ -6,7 +6,6 @@ import FeedbackService from '../../services/FeedbackService';
 import { toast, ToastContainer } from 'react-toastify';
 import FeedbackLinkService from '../../services/FeedbackLinkService';
 
-
 const CreateFeedback = () => {
     const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
     const location = useLocation();
