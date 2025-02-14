@@ -4,30 +4,46 @@ import { FaStar } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import axios from "axios";
-
+ 
 // Move API Base URL and Axios Config Outside to Prevent Re-Creation
 const API_BASE_URL = process.env.REACT_APP_API_URL;
 const axiosConfig = { headers: { "Content-Type": "application/json" } };
-
+ 
 const CreateFeedback = () => {
-    const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
+    const { register, handleSubmit, control, formState: { errors }, reset, setValue } = useForm();
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get("data");
     const decodedData = encodedData ? JSON.parse(atob(encodedData)) : null;
-
+ 
     const [feedbackLinkId, setFeedbackLinkId] = useState(null);
     const [isValid, setIsValid] = useState(false);
-
+ 
     const fullUrl = `${window.location.origin}${location.pathname}${location.search}`;
     const productId = decodedData?.product_id;
     const employeeId = decodedData?.employee_id || null;
-
+    const [showPrompt, setShowPrompt] = useState(false);
+    const [selectedTags, setSelectedTags] = useState([]);
+    const prompts = [
+        "Design",
+        "Support",
+        "Service",
+        "User Experience (UX)",
+        "Pricing & Value",
+        "Customer Support",
+        "Delivery Speed",
+        "Feature Requests",
+        "Bug & Errors",
+        "Trust & Security",
+        "Product Quality",
+        "Overall Satisfaction"
+    ];
+ 
     const checkValidUrl = useCallback(async () => {
         try {
             const data = { link: fullUrl, product_id: productId };
             const response = await axios.post(`${API_BASE_URL}/feedback-links/check-url`, { data }, axiosConfig);
-
+ 
             if (response.status === 200) {
                 setIsValid(true);
                 setFeedbackLinkId(response.data.data.id);
@@ -39,11 +55,11 @@ const CreateFeedback = () => {
             console.warn(error?.message || "Error validating link.");
         }
     }, [fullUrl, productId]);
-
+ 
     useEffect(() => {
         checkValidUrl();
     }, [checkValidUrl]);
-
+ 
     const onSubmit = async (formData) => {
         try {
             const data = {
@@ -52,9 +68,9 @@ const CreateFeedback = () => {
                 employee_id: employeeId,
                 feedback_link_id: feedbackLinkId,
             };
-
+ 
             const response = await axios.post(`${API_BASE_URL}/feedbacks`, { data }, axiosConfig);
-
+ 
             if (response?.status === 201) {
                 toast.success(response?.data?.message);
                 checkValidUrl();
@@ -66,7 +82,15 @@ const CreateFeedback = () => {
             toast.error(error?.message || error.response?.data?.message || "An error occurred");
         }
     };
-
+    const handleTagClick = (tag) => {
+        setSelectedTags((prevTags) =>
+            prevTags.includes(tag) ? prevTags.filter((t) => t !== tag) : [...prevTags, tag]
+        );
+    };
+    useEffect(() => {
+        setValue("tags", selectedTags);
+    }, [selectedTags, setValue]);
+ 
     return (
         <>
             <div className="container">
@@ -106,7 +130,10 @@ const CreateFeedback = () => {
                                                                         size={25}
                                                                         className="mx-1"
                                                                         color={starValue <= field.value ? "#ffc107" : "#e4e5e9"}
-                                                                        onClick={() => field.onChange(starValue)}
+                                                                        onClick={() => {
+                                                                            field.onChange(starValue)
+                                                                            setShowPrompt(starValue <= 3);
+                                                                        }}
                                                                     />
                                                                 );
                                                             })}
@@ -115,7 +142,17 @@ const CreateFeedback = () => {
                                                 />
                                                 {errors.rating && <div className="text-danger">{errors.rating.message}</div>}
                                             </div>
-
+                                            {showPrompt && (
+                                                prompts.map((prompt, index) => (
+                                                <button
+                                                    key={index}
+                                                    type="button"
+                                                    className={`btn btn-sm me-2 ${selectedTags.includes(prompt) ? "btn-success" : "btn-primary"}`}
+                                                    onClick={() => handleTagClick(prompt)}
+                                                >
+                                                    {prompt}
+                                                </button>                                                ))
+                                            )}
                                             <div className="mb-3">
                                                 <label className="form-label">Description</label>
                                                 <textarea
@@ -132,7 +169,7 @@ const CreateFeedback = () => {
                                                 ></textarea>
                                                 {errors.feedback && <div className="invalid-feedback">{errors.feedback.message}</div>}
                                             </div>
-
+ 
                                             <div className="text-center">
                                                 <button type="submit" className="btn btn-primary">Submit Feedback</button>
                                             </div>
@@ -150,5 +187,5 @@ const CreateFeedback = () => {
         </>
     );
 };
-
+ 
 export default CreateFeedback;
