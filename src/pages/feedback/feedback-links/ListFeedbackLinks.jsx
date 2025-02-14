@@ -95,6 +95,7 @@ const ListFeedbackLinks = () => {
                                                         <th scope="col">Customer Name</th>
                                                         <th scope="col">Product Name</th>
                                                         <th scope="col">Link</th>
+                                                        <th scope="col">Status</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
@@ -106,6 +107,9 @@ const ListFeedbackLinks = () => {
                                                                 <td>{<NavLink to={`/feedbacks/${row.id}/view`}>{row?.customer?.company}</NavLink>}</td>
                                                                 <td>{row?.product?.name || "N/A"}</td>
                                                                 <td>{row?.link || "N/A"}</td>
+                                                                <td>
+                                                                    <span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span>
+                                                                </td>
                                                                 <td>
                                                                     <button className="btn btn-sm btn-primary btn-sm" title='Copy Link'  onClick={() => handleCopyLink(row.link)}><FaRegCopy /></button>
                                                                 </td>
