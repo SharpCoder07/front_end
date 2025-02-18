@@ -268,6 +268,7 @@ const ViewCustomer = () => {
                         <p className='d-flex justify-content-between'><strong>Company Name:</strong> {customer.company || 'N/A'}</p>
                         <p className='d-flex justify-content-between'><strong>GST Number:</strong> {customer.gst_no || 'N/A'}</p>
                         <p className='d-flex justify-content-between'><strong>Phone:</strong> {customer.phone || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Official Email:</strong> {customer.official_email || 'N/A'}</p>
                         <p className='d-flex justify-content-between'><strong>Website:</strong> {customer.website || 'N/A'}</p>
                         <p className='d-flex justify-content-between'><strong>Groups:</strong> {customer.groups || 'N/A'}</p>
                         <p className='d-flex justify-content-between'><strong>Currency:</strong> {customer.currency || 'N/A'}</p>

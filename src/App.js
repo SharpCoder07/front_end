@@ -62,6 +62,13 @@ import Designations from './pages/configurations/Designation/Designations';
 import CreateDesignation from './pages/configurations/Designation/CreateDesignation';
 import EditDesignation from './pages/configurations/Designation/EditDesignation';
 import SystemLogs from './pages/configurations/SystemLogs';
+import ListFeedback from './pages/feedback/ListFeedback';
+import ViewFeedback from './pages/feedback/ViewFeedback';
+import CreateFeedbackLink from './pages/feedback/feedback-links/CreateFeedbackLink';
+import CreateFeedback from './pages/feedback/CreateFeedback';
+import FeedbackSettings from './pages/feedback/feedback-settings/FeedbackSettings';
+import CreateFeedbackSettings from './pages/feedback/feedback-settings/CreateFeedbackSettings';
+import ListFeedbackLinks from './pages/feedback/feedback-links/ListFeedbackLinks';
 
 function App() {
 
@@ -69,6 +76,8 @@ function App() {
     <AuthProvider>
       <Routes>
         <Route index path="/" name="Login" element={<Login />} />
+        <Route path='feedbacks/create' name="Create Feedback" element={<CreateFeedback />} />
+
         <Route element={<PrivateRoute />}>
           <Route path='/dashboard' element={<Dashboard />} />
           <Route path='/profiling' element={<Profiling />} />
@@ -154,7 +163,21 @@ function App() {
           <Route path='tickets/:id/edit' element={<EditTicket />} />
           <Route path='tickets/:id/:service' element={<ViewTicket />} />
 
+           {/* Feedback Routes */}
+           <Route path='feedbacks' element={<ListFeedback />} />
+           <Route path='feedbacks/:id/view' element={<ViewFeedback />} />
+
+            {/* Feedback Settings Routes */}
+
+           <Route path='feedback-settings' element={<FeedbackSettings />} />
+           <Route path='feedback-settings/create' element={<CreateFeedbackSettings />} />
+
+            {/* Feedback Link Routes */}
+            <Route path='feedback-links' element={<ListFeedbackLinks />} />
+           <Route path='feedback-links/create' element={<CreateFeedbackLink />} />
+
         </Route>
+
         <Route path="*" element={<NoMatch />} />
       </Routes>
     </AuthProvider> 

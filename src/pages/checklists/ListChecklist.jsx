@@ -9,6 +9,7 @@ import CheckListService from '../../services/CheckListService';
 import ConfirmDelete from "../../modals/ConfirmDelete";
 import { toast, ToastContainer } from "react-toastify";
 import ViewCheckListModal from './ViewCheckListModal';
+import  Pagination  from '../../components/Pagination';
 
 
 const ListCheckList = () => {
@@ -21,6 +22,9 @@ const ListCheckList = () => {
     const [moduleType, setModuleType] = useState(null);
     const [showViewModal, setShowViewModal] = useState(false);
     const [selectedGroup, setSelectedGroup] = useState({});
+    const [currentPage, setCurrentPage] = useState(1);
+    // const [perPage, setPerPage] = useState(20);
+    const [totalPages, setTotalPages] = useState(1);
 
 
     const fetchCheckLists = async () => {
@@ -28,6 +32,8 @@ const ListCheckList = () => {
             const response = await CheckListService.getAll();
             if (response.status === 200) {
                 setRows(response?.data?.data?.checklists);
+                setTotalPages(response?.data?.data?.totalPages);
+                setCurrentPage(response?.data?.data?.currentPage);
                 setLoading(false);
             }
         } catch (error) {
@@ -148,6 +154,7 @@ const ListCheckList = () => {
                                                     )}
                                                 </tbody>
                                             </table>
+                                            <Pagination {...{ currentPage, totalPages, setCurrentPage }} className="pagination justify-content-end"/>
                                         </div>
                                     </div>
                                 </div>

@@ -179,7 +179,7 @@ const Subscription = (props) => {
                                         <div key={plan.id} className="col-md-6 col-lg-4 mb-4">
                                             <div
                                                 className={`card h-100 shadow ${selectedPlanId === plan.id
-                                                        ? "border border-primary custom-shadow"
+                                                        ? "border border-primary custom-shadow mb-0"
                                                         : ""
                                                     }`}
                                             >
@@ -191,7 +191,7 @@ const Subscription = (props) => {
                                                     </button>
                                                     )}
                                                 </div>
-                                                <div className="card-body">
+                                                <div className="card-body overflow-auto" style={{ height: '300px', maxHeight: '300px' , scrollbarWidth: 'thin'}}>
                                                     {plan.groups.map((group) => (
                                                         <div key={group.id} className="mb-3">
                                                             <h5 className="text-primary">{group.name}</h5>
@@ -231,8 +231,8 @@ const Subscription = (props) => {
                                                         </select>
                                                     )}
                                                     {plan.is_billing_cycle && (
-                                                        <p className="text-muted">
-                                                            Duration: {plan?.duration}
+                                                        <p className="text-dark">
+                                                           <b> Duration: {plan?.duration}</b>
                                                         </p>
                                                     )}
                                                     <button

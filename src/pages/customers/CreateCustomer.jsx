@@ -283,6 +283,24 @@ const CreateCustomer = () => {
 
                         </div>
                       </div>
+                      <div className="col-12 col-md-6 mb-3">
+                        <div className="form-group">
+                          <label className="mb-1 form-label">Official Email</label>
+                          <input
+                            type="text"
+                            {...register('official_email', {
+                              required: "Official email is required",
+                              pattern: {
+                                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                message: "Invalid email format"
+                              }
+                            })}
+                            className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
+                          />
+                          {errors.official_email && <span className="text-danger">Official email is required</span>}
+
+                        </div>
+                      </div>
                     </div>
                     <button type="submit" className="btn btn-primary">
                       Save Customer

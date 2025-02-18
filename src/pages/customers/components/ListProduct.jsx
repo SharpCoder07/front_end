@@ -118,20 +118,20 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                 <h2 className="header-title">{company}</h2>
               </div>
               <div className="col-auto">
-              <button
-                className="btn btn-primary btn-sm text-white me-2"
-                onClick={() => {
-                  if (view === 'products') {
-                    openProductCreateModal();
-                  } else if (view === 'supports') {
-                    openSupportTicketForm();
-                  } else {
-                    toggleView('products');
-                  }
-                }}
-              >
-                Add More
-              </button>
+                <button
+                  className="btn btn-primary btn-sm text-white me-2"
+                  onClick={() => {
+                    if (view === 'products') {
+                      openProductCreateModal();
+                    } else if (view === 'supports') {
+                      openSupportTicketForm();
+                    } else {
+                      toggleView('products');
+                    }
+                  }}
+                >
+                  Add More
+                </button>
                 {view !== 'products' && (
                   <button
                     className="btn btn-primary btn-sm text-white"

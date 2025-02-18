@@ -11,8 +11,8 @@ import { toast, ToastContainer } from 'react-toastify';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
-import { Button } from 'react-bootstrap';
 import RecentActivity from '../../components/RecentActivity';
+import ViewCard from '../../components/ViewCard';
 
 function ViewTask() {
   const { id } = useParams();
@@ -38,16 +38,41 @@ function ViewTask() {
     { value: 'urgent', label: 'Urgent' }
   ];
 
-  // Modal state management
-  const [showAssignModal, setShowAssignModal] = useState(false);
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [showPriorityModal, setShowPriorityModal] = useState(false);
-  const handleCloseAssignModal = () => setShowAssignModal(false);
-  const handleShowAssignModal = () => setShowAssignModal(true);
-  const handleCloseStatusModal = () => setShowStatusModal(false);
-  const handleShowStatusModal = () => setShowStatusModal(true);
-  const handleClosePriorityModal = () => setShowPriorityModal(false);
-  const handleShowPriorityModal = () => setShowPriorityModal(true);
+  const renderTags = (tags) => {
+    try {
+        const parsedTags = JSON.parse(tags);
+        if (Array.isArray(parsedTags)) {
+            return parsedTags.join(', ');
+        }
+    } catch (error) {
+        return tags;
+    }
+    return tags;
+};
+
+  const fields = [
+    { label: 'Subject', key: 'subject' },
+    { label: 'Start Date', key: 'start_date' },
+    { label: 'Due Date', key: 'due_date' },
+    { label: 'Type', key: 'type' },
+    { label: 'Tags', key: 'tags', render: renderTags },
+    { label: 'Priority', key: 'priority' },
+    { label: 'Status', key: 'status' },
+    { label: 'Assignees', key: 'users', render: (users) => users && users.length > 0 
+      ? users.map(user => user.name).join(', ') 
+      : 'No Assignees' },
+    { label: 'Attachment', key: 'attachment' },
+    { label: 'Description', key: 'description' },
+];
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const [showStatusModal, setShowStatusModal] = useState(false);
+    const [showPriorityModal, setShowPriorityModal] = useState(false);
+    const handleCloseAssignModal = () => setShowAssignModal(false);
+    const handleShowAssignModal = () => setShowAssignModal(true);
+    const handleCloseStatusModal = () => setShowStatusModal(false);
+    const handleShowStatusModal = () => setShowStatusModal(true);
+    const handleClosePriorityModal = () => setShowPriorityModal(false);
+    const handleShowPriorityModal = () => setShowPriorityModal(true);
 
   useEffect(() => {
     const fetchTask = async () => {
@@ -179,77 +204,7 @@ function ViewTask() {
                 </NavLink>
               </div>
               <div className="row">
-                <div className="col-12 col-md-12 col-lg-8 mb-4">
-                  <div className="card p-4">
-                    <form>
-                      <div className="d-flex justify-content-between">
-                        <div className="row col-12 col-md-6">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Subject:</label>
-                            <label>{task?.subject || 'Subject not found'}</label>
-                          </div>
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Start Date:</label>
-                            <label>{task?.start_date || 'Start date not found'}</label>
-                          </div>
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Due Date:</label>
-                            <label>{task?.due_date || 'Due date not found'}</label>
-                          </div>
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Type:</label>
-                            <label>{task?.type || 'Type not found'}</label>
-                          </div>
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Description:</label>
-                            <label>{task?.description || 'Description not found'}</label>
-                          </div>
-                        </div>
-                        <div className='custom-left-column'></div>
-                        <div className="row col-12 col-md-6">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label custom-font-color">Tags:</label>
-                            <label>
-                              {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
-                            </label>
-                          </div>
-                          <div className="form-group d-flex justify-content-between align-items-center">
-                            <label className="form-label custom-font-color">Priority:</label>
-                            <div>
-                              <label>{task?.priority || 'Priority not found'}</label>
-                              <span><Button size="sm" className="btnC align-baseline">
-                                <FaRegEdit size={15} onClick={handleShowPriorityModal} /></Button>
-                              </span>
-                            </div>
-                          </div>
-                          <div className="form-group d-flex justify-content-between align-items-center">
-                            <label className="form-label custom-font-color">Status:</label>
-                            <div>
-                              <label>{task?.status || 'Status not found'}</label>
-                              <span><Button size="sm" className="btnC align-baseline">
-                                <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button>
-                              </span>
-                            </div>
-                          </div>
-                          <div className="form-group d-flex justify-content-between align-items-center">
-                            <label className="form-label custom-font-color">Assignees:</label>
-                            <label className="form-label fw-normal">
-                              {task.users && task.users.length > 0
-                                ? task.users.map(user => user.name).join(", ")
-                                : "No assignees"}
-                            </label>
-                          </div>
-                          <div className="form-group d-flex justify-content-between flex-wrap">
-                            <label className="form-label custom-font-color">Attachment:</label>&nbsp;
-                            <label>{task?.attachment || 'Attachment not found'}</label>
-                          </div>
-                        </div>
-                      </div>
-
-                    </form>
-                  </div>
-                </div>
-
+              <ViewCard data={task} handleShowStatusModal = {handleShowStatusModal} handleShowPriorityModal={handleShowPriorityModal} fields={fields}/>
                 <div className="col-12 col-md-12 col-lg-4 mb-4">
                 <RecentActivity type ={"tasks"}/>
                 </div>

@@ -3,6 +3,8 @@ import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
 import { AiOutlineProfile, AiFillLock } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
+import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,MdSupportAgent , MdGroupWork ,MdOutlinePendingActions, MdOutlineVerifiedUser,MdHistory, MdOutlineFeedback } from "react-icons/md";
+import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { FaUsers, FaRegUser } from "react-icons/fa";
 import { navigation } from '../utils/navigation';
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory, MdSupportAgent, MdGroupWork,MdOutlinePendingActions, MdOutlineVerifiedUser, MdHistory} from "react-icons/md";
@@ -42,7 +44,9 @@ const iconMap = {
   BsClipboard2: BsClipboard2,
   RiOrganizationChart : RiOrganizationChart,
   RiUserStarLine : RiUserStarLine,
-  MdHistory : MdHistory
+  MdHistory : MdHistory,
+  MdOutlineFeedback : MdOutlineFeedback,
+  FaLink : FaLink
 };
 
 export default function AppSidebar() {
