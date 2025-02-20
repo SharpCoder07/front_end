@@ -13,7 +13,7 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
         
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
-                <Modal.Title>Call Logs</Modal.Title>
+                <Modal.Title>Log a call</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 <form onSubmit={handleSubmit(onSubmit)}>
@@ -88,8 +88,8 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                     ) : null}
 
                     <div className="modal-footer">
-                        <Button variant="secondary" onClick={handleClose}>Close</Button>
-                        <Button type="submit" variant="primary">Save</Button>
+                        <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
+                        <Button type="submit" variant="primary" size="sm">Save</Button>
                     </div>
                 </form>
             </Modal.Body>

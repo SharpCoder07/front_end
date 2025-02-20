@@ -162,7 +162,8 @@ const ViewFeedback = () => {
                                 link_to2="/feedbacks"
                                 button_label6="Log a Call"
                                 onButtonClick={openCallLogModal}
-                                className="btn btn-primary"
+                                className6="btn btn-primary btn-sm"
+                                className2="btn btn-primary btn-sm text-white me-2"
                             />
                         </div>
                         <div className="col-12 col-md-8 mb-4">
@@ -191,7 +192,7 @@ const ViewFeedback = () => {
                                 </div>
                                 <div className="form-group d-flex justify-content-between mb-3">
                                     <label className="form-label">Feedback Link:</label>
-                                    <span className="text-primary">{feedback?.feedbackLink?.link || "N/A"}</span>
+                                    <span className="text-primary w-50">{feedback?.feedbackLink?.link || "N/A"}</span>
                                 </div>
                                 <div className="form-group d-flex justify-content-between mb-3">
                                     <label className="form-label">Description:</label>

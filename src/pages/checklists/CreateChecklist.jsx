@@ -6,11 +6,9 @@ import PageHeader from "../../components/PageHeader";
 import GroupService from "../../services/GroupService";
 import CheckListService from "../../services/CheckListService";
 import { toast, ToastContainer } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 
 const CreateChecklist = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const navigate = useNavigate();
     const [groups, setGroups] = useState([]);
     const [loading, setLoading] = useState(false);
 
@@ -58,11 +56,7 @@ const CreateChecklist = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader
-                    title="Create CheckList"
-                    button_label="Create CheckList"
-                    link_to="create"
-                />
+                <AppHeader/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -70,7 +64,7 @@ const CreateChecklist = () => {
                                 title="Create CheckList"
                                 button_label1="Back"
                                 link_to1="/checklists"
-                                button_disabled=""
+                                className1="btn btn-sm btn-primary"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -146,6 +140,7 @@ const CreateChecklist = () => {
                                                         placeholder="Enter description"
                                                     ></textarea>
                                                 </div>
+                                                <div className="text-end">
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
                                                 </button>
@@ -156,13 +151,7 @@ const CreateChecklist = () => {
                                                         </div>
                                                     </div>
                                                 )}
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger ms-2"
-                                                    onClick={() => navigate(-1)}
-                                                >
-                                                    Cancel
-                                                </button>
+                                                </div>
                                             </form>
                                         </div>
                                     </div>

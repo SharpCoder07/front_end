@@ -11,9 +11,10 @@ const ConfirmModal = ({ show, onCancel, onConfirm, id, heading, content, type })
                 </Modal.Header>
                 <Modal.Body>{content}</Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={onCancel}>Cancel</Button>
+                    <Button variant="secondary" size="sm" onClick={onCancel}>Cancel</Button>
                     <Button
                         variant="danger"
+                        size="sm"
                         onClick={(e) => {
                             e.preventDefault()
                             onConfirm(id, type)

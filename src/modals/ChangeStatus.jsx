@@ -28,8 +28,8 @@ const ChangeStatusModal = ({ show, handleClose, handleSubmit, control, status, o
             </div>
           </div>
           <div className="modal-footer">
-            <Button variant="secondary" onClick={handleClose}>Close</Button>
-            <Button type="submit" variant="primary">Save</Button>
+            <Button variant="danger" size='sm' onClick={handleClose}>Cancel</Button>
+            <Button type="submit" variant="primary" size='sm'>Save</Button>
           </div>
         </form>
       </Modal.Body>

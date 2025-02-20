@@ -13,7 +13,6 @@ import EmployeeList from './components/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/Subscription';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
-import { useAuth } from '../../contexts/AuthContext';
 import { ListSubscriptionTicket } from './components/ListSubscriptionTicket';
 import ListProduct from './components/ListProduct';
 import RecentActivity from '../../components/RecentActivity';
@@ -32,7 +31,6 @@ const ViewCustomer = () => {
         subscriptionTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
         product: { isListVisible: true, isFormVisible: false, editDazta: {} }
     });
-    const { user } = useAuth();
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
 
@@ -502,7 +500,6 @@ const ViewCustomer = () => {
             <AppSidebar />
             <div className="main-content">
                 <AppHeader />
-                <h1>User is {user?.id}</h1>
                 {/* <div className="container-fluid"> */}
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">

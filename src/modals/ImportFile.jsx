@@ -107,12 +107,13 @@ const ImportFile = ({ show, handleClose, onSubmitImport }) => {
                         )}
                     </Modal.Body>
                     <Modal.Footer>
-                        <Button variant="danger" onClick={handleCloseModal}>
-                            Cancel
+                        <Button variant="danger" size="sm" onClick={handleCloseModal}>
+                            Close
                         </Button>
                         <Button
                             type="submit"
                             variant="primary"
+                            size="sm"
                             onClick={handleImport}
                             disabled={!selectedFile}
                         >

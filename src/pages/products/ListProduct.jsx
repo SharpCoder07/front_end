@@ -121,11 +121,12 @@ const ListProduct = () => {
                         <div className="col-12 ">
                             <PageHeader
                                 title="Product"
-                                button_label="Add New"
+                                button_label="Create"
                                 link_to="/products/create"
-                                className="btn btn-primary"
+                                className="btn btn-sm btn-primary me-2"
                                 button_label6="Import"
                                 onButtonClick={handleButtonClick}
+                                 className6="btn btn-sm btn-secondary"
                                 />
                                 {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">

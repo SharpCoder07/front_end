@@ -59,7 +59,7 @@ const CreateLead = ({ show, handleClose, refreshData}) => {
       <ToastContainer />
       <Modal show={show} onHide={handleClose} size="lg" centered>
         <Modal.Header closeButton>
-          <Modal.Title>Add New</Modal.Title>
+          <Modal.Title h2>Create Lead</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form onSubmit={handleSubmit(onSubmit)}>
@@ -292,8 +292,8 @@ const CreateLead = ({ show, handleClose, refreshData}) => {
           </Form>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="light" onClick={handleClose}>Close</Button>
-          <Button variant="primary" onClick={handleSubmit(onSubmit)}>Save</Button>
+          <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
+          <Button variant="primary" size="sm" onClick={handleSubmit(onSubmit)}>Create</Button>
         </Modal.Footer>
       </Modal>
     </>

@@ -52,7 +52,7 @@ const ListFeedbackLinks = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedbacks" className="btn btn-primary" button_label="Add New" link_to="create" />
+                            <PageHeader title="Feedbacks" className="btn btn-primary btn-sm" button_label="Add New" link_to="create" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="feedbackListPane" role="tabpanel" aria-labelledby="feedbackListTab">
                                     <div className="card">

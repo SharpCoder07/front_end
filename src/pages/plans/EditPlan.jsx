@@ -6,12 +6,11 @@ import PageHeader from "../../components/PageHeader";
 import PlanService from "../../services/PlanService";
 import GroupService from "../../services/GroupService";
 import { toast, ToastContainer } from "react-toastify";
-import { useNavigate, useParams } from "react-router-dom";
+import {useParams } from "react-router-dom";
 import GroupChecklist from "../../components/GroupChecklist";
 
 const EditPlan = () => {
     const { register, handleSubmit, reset, formState: { errors }, control } = useForm();
-    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
@@ -126,11 +125,7 @@ const EditPlan = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader
-                    title="Edit Plan"
-                    button_label="Edit Plan"
-                    link_to="create"
-                />
+                <AppHeader/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -138,7 +133,7 @@ const EditPlan = () => {
                                 title="Edit Plan"
                                 button_label1="Back"
                                 link_to1="/plans"
-                                button_disabled=""
+                                className1="btn btn-sm btn-primary"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -303,6 +298,7 @@ const EditPlan = () => {
                                                 <div className="row">
                                                     <GroupChecklist control={control} data={groupChecklist} register={register} />
                                                 </div>
+                                                <div className="text-end">
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
                                                 </button>
@@ -313,13 +309,7 @@ const EditPlan = () => {
                                                         </div>
                                                     </div>
                                                 )}
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger ms-2"
-                                                    onClick={() => navigate(-1)}
-                                                >
-                                                    Cancel
-                                                </button>
+                                                </div>
                                             </form>
                                         </div>
                                     </div>

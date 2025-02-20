@@ -91,7 +91,7 @@ const FeedbackSettings = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedback Settings" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="Feedback Settings" button_label="Add New" link_to="create" className="btn btn-primary btn-sm" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
@@ -161,7 +161,7 @@ const FeedbackSettings = () => {
                     onConfirm={handleDelete}
                     id={feedbackId}
                     heading="Feedback Settings"
-                    content="Are you sure you want to delete this settings?"
+                    content="Are you sure you want to delete this setting ?"
                     type={moduleType} />
             )
             }

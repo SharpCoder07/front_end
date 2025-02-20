@@ -30,9 +30,8 @@ const CreateFeedbackSettings = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
-                            <PageHeader title="Feedback Settings"
-                                button_label1="Back"
-                                link_to1="/feedback-settings"/>
+                            <PageHeader title="Feedback Settings" button_label1="Back"
+                            link_to1="/feedback-settings" className1="btn btn-primary btn-sm me-2"/>
                             <div className="tab-content">
                                 <div
                                     className="tab-pane fade show active"
@@ -78,12 +77,10 @@ const CreateFeedbackSettings = () => {
                                                         }
                                                     </div>
                                                 </div>
-                                                <div className="row mt-3">
-                                                    <div className="col-12">
+                                                <div className="text-end mt-5">
                                                         <button type="submit" className="btn btn-primary">
-                                                            Save
+                                                            Create
                                                         </button>
-                                                    </div>
                                                 </div>
                                             </form>
                                         </div>

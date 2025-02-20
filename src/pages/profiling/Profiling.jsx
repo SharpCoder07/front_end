@@ -6,7 +6,7 @@ import ProfilingService from '../../services/ProfilingService';
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
 import Assign from '../../modals/Assign';
-import ConfirmDelete from '../../modals/ConfirmDelete';
+import ConfirmModal from '../../modals/ConfirmModal';
 import UsersService from '../../services/UsersService';
 import Import from '../../modals/Import';
 import Pagination from '../../components/Pagination';
@@ -248,7 +248,7 @@ const Profiling = ({ type }) => {
           <div className="row justify-content-center">
             <div className="col-12 ">
               <PageHeader title="Profiling" button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
-                className="btn btn-primary me-2" className1="btn btn-secondary" />
+                className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -425,9 +425,9 @@ const Profiling = ({ type }) => {
                   />
                   <ToastContainer />
 
-                    {/* ConfirmDelete Modal */}
+                    {/* Confirm Modal */}
                     {showConfirmModal && (
-                      <ConfirmDelete
+                      <ConfirmModal
                         show={showConfirmModal}
                         onCancel={() => {
                           setShowConfirmModal(false);
@@ -435,6 +435,8 @@ const Profiling = ({ type }) => {
                         }}
                         onConfirm={() => handleDelete(selectedRows)}
                         id={selectedRows}
+                        heading='Delete Profile'
+                        content='Are you sure you want to delete this profile?'
                         type="profile"
                       />
                     )}
