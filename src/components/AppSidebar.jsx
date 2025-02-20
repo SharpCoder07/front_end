@@ -7,13 +7,12 @@ import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOut
 import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { FaUsers, FaRegUser } from "react-icons/fa";
 import { navigation } from '../utils/navigation';
-import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory, MdSupportAgent, MdGroupWork,MdOutlinePendingActions, MdOutlineVerifiedUser, MdHistory} from "react-icons/md";
-import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { RiShieldUserFill, RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
 import { VscFileSubmodule, VscChecklist  } from "react-icons/vsc";
 import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
+import { FaLink } from 'react-icons/fa';
 
 const iconMap = {
   MdDashboard: MdDashboard,

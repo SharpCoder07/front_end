@@ -51,9 +51,6 @@ import VerifiedProfiling from './pages/profiling/VerifiedProfiling';
 import Tickets from './pages/tickets/Tickets';
 import CreateTicket from './pages/tickets/CreateTicket';
 import EditTicket from './pages/tickets/EditTicket';
-import { ListPermission } from './pages/permissions/ListPermission';
-import CreatePermission from './pages/permissions/CreatePermission';
-import EditPermission from './pages/permissions/EditPermission';
 import ViewTicket from './pages/tickets/ViewTicket';
 import Departments from './pages/configurations/Department/Departments';
 import CreateDepartment from './pages/configurations/Department/CreateDepartment';
@@ -102,10 +99,6 @@ function App() {
 
           <Route path='role' element={<ListRole />} />
           <Route path='role/create' element={<CreateRole />} />
-
-          <Route path='permission' element={<ListPermission />} />
-          <Route path='permission/create' element={<CreatePermission />} />
-          <Route path='permission/:id/edit' element={<EditPermission />} />
 
           <Route path='sales' element={<Sale />} />
           <Route path='sales/create' element={<Sale />} />

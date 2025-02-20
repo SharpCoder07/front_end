@@ -7,7 +7,7 @@ const axiosConfig = {
 };
 
 const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
-const PermissionsService = {
+const PermissionService = {
     getAll: async() => {
         try{
             return await api.get(`${BASE_URL}/permission`, axiosConfig);
@@ -58,4 +58,4 @@ const PermissionsService = {
     },
 
 }
-export default PermissionsService;
+export default PermissionService;
