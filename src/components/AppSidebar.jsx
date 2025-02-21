@@ -13,6 +13,7 @@ import { AiOutlineProfile } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
 import { navigation } from '../navigation';
 import { FaLink } from "react-icons/fa6";
+import { PiNotebookLight } from "react-icons/pi";
 
 
 const iconMap = {
@@ -45,7 +46,8 @@ const iconMap = {
   RiUserStarLine : RiUserStarLine,
   MdHistory : MdHistory,
   MdOutlineFeedback : MdOutlineFeedback,
-  FaLink : FaLink
+  FaLink : FaLink,
+  PiNotebookLight: PiNotebookLight
 };
 
 export default function AppSidebar() {

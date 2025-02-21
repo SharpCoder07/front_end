@@ -24,3 +24,12 @@ export const statusOptions = [
     { value: 'reopened', label: 'Reopened' },
     { value: 'disputed', label: 'Disputed' },
 ];
+
+export const proposalStatusOptions = [
+    { value: 'draft', label: 'Draft' },
+    { value: 'sent', label: 'Sent' },
+    { value: 'open', label: 'Open' },
+    { value: 'revised', label: 'Revised' },
+    { value: 'declined', label: 'Declined' },
+    { value: 'accepted', label: 'Accepted' },
+]

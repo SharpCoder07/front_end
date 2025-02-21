@@ -34,7 +34,14 @@ export const navigation =[
     {
       "label": "Sales",
       "link": "/sales",
-      "icon": "LiaSellsy"
+      "icon": "LiaSellsy",
+      "subItems": [
+        {
+          "label": "Proposals",
+          "link": "/proposals",
+          "icon": "PiNotebookLight"
+        },
+      ]
     },
     
     {

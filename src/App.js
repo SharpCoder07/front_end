@@ -66,6 +66,8 @@ import CreateFeedback from './pages/feedback/CreateFeedback';
 import FeedbackSettings from './pages/feedback/feedback-settings/FeedbackSettings';
 import CreateFeedbackSettings from './pages/feedback/feedback-settings/CreateFeedbackSettings';
 import ListFeedbackLinks from './pages/feedback/feedback-links/ListFeedbackLinks';
+import ListProposal from './pages/sales/proposal/ListProposal';
+import CreateProposal from './pages/sales/proposal/CreateProposal';
 
 function App() {
 
@@ -168,6 +170,10 @@ function App() {
             {/* Feedback Link Routes */}
             <Route path='feedback-links' element={<ListFeedbackLinks />} />
            <Route path='feedback-links/create' element={<CreateFeedbackLink />} />
+
+           {/* Proposal Routes */}
+           <Route path='proposals' element={<ListProposal />} />
+           <Route path='proposals/create' element={<CreateProposal />} />
 
         </Route>
 
