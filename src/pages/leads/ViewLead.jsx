@@ -274,11 +274,11 @@ function ViewLead() {
                         <PageHeader
                             title='Customer Lead'
                             button_label="Log a Call"
-                            button_label2="Assign"
+                            button_label1="Assign"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
-                            buttonAttributes2={{ onClick: handleShowAssignModal }}
-                            className="btn btn-sm btn-primary mx-1"
-                            className2="btn btn-sm btn-info me-1"
+                            buttonAttributes1={{ onClick: handleShowAssignModal }}
+                            className="btn btn-sm btn-primary me-2"
+                            className1="btn btn-sm btn-info"
                         />
                         <div className="container card p-3">
                             <div>

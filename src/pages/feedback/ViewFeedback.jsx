@@ -158,12 +158,12 @@ const ViewFeedback = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="View Feedback"
-                                button_label2="Back"
-                                link_to2="/feedbacks"
-                                button_label6="Log a Call"
-                                onButtonClick={openCallLogModal}
-                                className6="btn btn-primary btn-sm"
-                                className2="btn btn-primary btn-sm text-white me-2"
+                                button_label="Back"
+                                link_to="/feedbacks"
+                                className="btn btn-sm btn-primary me-2"
+                                button_label1="Log a Call"
+                                buttonAttributes1={{ onClick: openCallLogModal }}
+                                className1="btn btn-sm btn-info"
                             />
                         </div>
                         <div className="col-12 col-md-8 mb-4">

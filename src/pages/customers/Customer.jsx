@@ -3,9 +3,8 @@ import { NavLink } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import { Modal, Button } from 'react-bootstrap';
-import CustomersService from "../../services/CustomersService"
-
+import CustomersService from "../../services/CustomersService";
+import ConfirmModal from '../../modals/ConfirmModal';
 
 const Customer = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -18,14 +17,12 @@ const Customer = () => {
     groups: '',
     status : ''
   });
-
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]); 
   const [loading, setLoading] = useState(true); 
    
- 
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -44,22 +41,22 @@ const Customer = () => {
   
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearchTerm = 
-      row.company.toLowerCase().includes(term) ||
-      row.gst_no.toLowerCase().includes(term)||
-      row.phone.toString().includes(term) ||
-      row.website.toLowerCase().includes(term) ||
-      row.groups.toLowerCase().includes(term) ||
-      row.currency.toLowerCase().includes(term)||
-      row.address.toLowerCase().includes(term)
-      row.zipCode.toLowerCase().includes(term);
+      const matchesSearchTerm = searchTerm === '' ||
+      row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      row?.gst_no?.toLowerCase().includes(searchTerm.toLowerCase())||
+      row?.phone?.toString().includes(searchTerm.toLowerCase()) ||
+      row?.website?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      row?.groups?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      row?.currency?.toLowerCase().includes(searchTerm.toLowerCase())||
+      row?.address?.toLowerCase().includes(searchTerm.toLowerCase())
+      row?.zipCode?.toLowerCase().includes(searchTerm.toLowerCase());
        
-      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
-      const matchesGst_no = appliedFilters.gst_no === '' || row.gst_no.toLowerCase() === appliedFilters.gst_no.toLowerCase();
-      const matchesPhone = appliedFilters.phone === '' || row.phone.toString().includes(appliedFilters.phone);
-      const matchesGroups = appliedFilters.groups === '' || row.groups.toLowerCase() === appliedFilters.groups.toLowerCase();
-      const matchesStatus = appliedFilters.status === '' || row.status.toLowerCase().includes(appliedFilters.status.toLowerCase());
+      const matchesCompany = appliedFilters?.company === '' || row?.company?.toLowerCase() === appliedFilters?.company?.toLowerCase();
+      const matchesGst_no = appliedFilters?.gst_no === '' || row?.gst_no?.toLowerCase() === appliedFilters?.gst_no?.toLowerCase();
+      const matchesPhone = appliedFilters?.phone === '' || row?.phone?.toString().includes(appliedFilters?.phone);
+      const matchesGroups = appliedFilters?.groups === '' || row?.groups?.toLowerCase() === appliedFilters?.groups?.toLowerCase();
+      const matchesStatus = appliedFilters?.status === '' || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
+      
       return matchesSearchTerm && matchesCompany && matchesGst_no && matchesPhone && matchesGroups && matchesStatus;
     });
   }, [searchTerm, appliedFilters, rows]);
@@ -121,16 +118,14 @@ const Customer = () => {
     }
   };
 
- 
   const handleDelete = async (ids) => {
     try {
       
       for (const id of ids) {
-        await CustomersService.deleteCustomers(id);
+        await CustomersService.delete(id);
       }
       
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      
       setSelectedRows([]);
       setShowConfirmModal(false);
     } catch (error) {
@@ -141,8 +136,6 @@ const Customer = () => {
 
   return (
     <>
-
-  
       <AppSidebar />
       <div className="main-content">
         <AppHeader />
@@ -150,7 +143,6 @@ const Customer = () => {
           <div className="row justify-content-center">
             <div className="col-12 ">
               <PageHeader title="Customers" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
-              
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -385,26 +377,21 @@ const Customer = () => {
                       )}
                     </div>
 
-                    {/* Delete Confirmation Modal */}
-                    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
-                    <Modal.Header closeButton>
-                      <Modal.Title>Confirm Deletion</Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
-                    <Modal.Footer>
-                      <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
-
-                          handleDelete(selectedRows[0]);
+                     {/* Confirm Modal */}
+                     {showConfirmModal && (
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => {
+                          setShowConfirmModal(false);
+                          setSelectedRows([]);
                         }}
-                      >
-                        Delete
-                      </Button>
-                    </Modal.Footer>
-                    </Modal>
-
+                        onConfirm={() => handleDelete(selectedRows)}
+                        id={selectedRows}
+                        heading='Delete Customer'
+                        content='Are you sure you want to delete this customer ?'
+                        type="customers"
+                      />
+                    )}
 
                     <div className="card-footer">
                       {totalPages > 1 && (

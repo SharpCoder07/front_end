@@ -24,7 +24,7 @@ const ViewData = ({ show, onCancel, systemLogs, currentLogIndex, rows, showAllLo
                 )}
             </Modal.Body>
             <Modal.Footer>
-                <Button variant="secondary" onClick={onCancel}>Close</Button>
+                <Button variant="danger" size="sm" onClick={onCancel}>Cancel</Button>
             </Modal.Footer>
         </Modal>
     );

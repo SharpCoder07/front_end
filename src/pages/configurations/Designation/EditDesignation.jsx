@@ -60,8 +60,8 @@ const EditDesignation = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Edit Designation' button_label2="Back"
-               link_to2="/designations" className2="btn btn-primary btn-sm text-white" />
+                            <PageHeader title='Edit Designation' button_label1="Back"
+               link_to1="/designations" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
