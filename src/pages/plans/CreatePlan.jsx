@@ -6,7 +6,6 @@ import PageHeader from "../../components/PageHeader";
 import PlanService from "../../services/PlanService";
 import GroupService from "../../services/GroupService";
 import { toast, ToastContainer } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 import GroupChecklist from "../../components/GroupChecklist";
 
 const CreatePlan = () => {
@@ -16,7 +15,6 @@ const CreatePlan = () => {
             is_billing_cycle: false
         },
     });
-    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
@@ -83,11 +81,7 @@ const CreatePlan = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader
-                    title="Create Plan"
-                    button_label="Create Plan"
-                    link_to="create"
-                />
+                <AppHeader/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -95,7 +89,7 @@ const CreatePlan = () => {
                                 title="Create Plan"
                                 button_label1="Back"
                                 link_to1="/plans"
-                                button_disabled=""
+                                className1="btn btn-sm btn-primary"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -254,6 +248,7 @@ const CreatePlan = () => {
                                                         <p className="text-danger">{errors.checklists?.message}</p>
                                                     )}
                                                 </div>
+                                                <div className="text-end">
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
                                                 </button>
@@ -264,13 +259,7 @@ const CreatePlan = () => {
                                                         </div>
                                                     </div>
                                                 )}
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger ms-2"
-                                                    onClick={() => navigate(-1)}
-                                                >
-                                                    Cancel
-                                                </button>
+                                                </div>
                                             </form>
                                         </div>
                                     </div>

@@ -84,7 +84,8 @@ const CreateDesignation = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Create Designation' />
+                            <PageHeader title='Create Designation' button_label2="Back"
+               link_to2="/designations" className2="btn btn-primary btn-sm text-white" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -168,7 +169,7 @@ const CreateDesignation = () => {
                                         </div>
                                     </div>
                                     <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Saving...' : 'Save'}
+                                        {loading ? 'Creating...' : 'Create'}
                                     </button>
                                 </form>
                                 <ToastContainer />

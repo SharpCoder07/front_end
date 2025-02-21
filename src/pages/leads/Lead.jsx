@@ -4,7 +4,7 @@ import AppSidebar from '../../components/AppSidebar';
 import CreateLead from './CreateLead';
 import LeadsService from '../../services/LeadsService';
 import PageHeader from '../../components/PageHeader';
-import ConfirmDelete from '../../modals/ConfirmDelete';
+import ConfirmModal from '../../modals/ConfirmModal';
 import { toast, ToastContainer } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
@@ -247,7 +247,7 @@ const Lead = () => {
         <AppHeader />
         <div className="container-fluid">
           <PageHeader title="Leads" button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
-            className="btn btn-primary me-2" className1="btn btn-secondary" />
+            className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" />
           <div className="row justify-content-center">
             <div className="col-12 ">
               <div className="tab-content">
@@ -402,9 +402,9 @@ const Lead = () => {
                     />
                     <ToastContainer />
 
-                    {/* ConfirmDelete Modal */}
+                    {/* Confirm Modal */}
                     {showConfirmModal && (
-                      <ConfirmDelete
+                      <ConfirmModal
                         show={showConfirmModal}
                         onCancel={() => {
                           setShowConfirmModal(false);
@@ -412,6 +412,8 @@ const Lead = () => {
                         }}
                         onConfirm={() => handleDelete(selectedRows)}
                         id={selectedRows}
+                        heading='Delete Lead'
+                        content='Are you sure you want to delete this lead ?'
                         type="leads"
                       />
                     )}

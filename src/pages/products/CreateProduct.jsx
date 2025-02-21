@@ -7,7 +7,6 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
-import { useNavigate } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import debounce from 'lodash.debounce';
@@ -21,13 +20,10 @@ const CreateProduct = () => {
         },
     });
     const [selectedCategory, setSelectedCategory] = useState(null);
-    const [selectedType, setSelectedType] = useState(null);
-    const [selectedStatus, setSelectedStatus] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
     const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
-    const navigate = useNavigate();
     const name = watch("name");
 
     const productTypeOptions = [
@@ -104,8 +100,6 @@ const CreateProduct = () => {
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setSelectedCategory(null);
-                setSelectedType(null);
-                setSelectedStatus(null);
                 setUploadedUrls([]);
                 setTags([]);
                 setSkuAvailable(false);
@@ -128,7 +122,7 @@ const CreateProduct = () => {
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
-                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" button_disabled="" />
+                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" className1="btn btn-primary btn-sm" />
                     <div className="row mt-5">
                         <div className="col-12 col-xl-8">
                             <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
@@ -205,8 +199,9 @@ const CreateProduct = () => {
                                                 </div>
                                             </div>
                                         </div>
+                                        <div className="text-end">
                                         <button type="submit" className="btn btn-primary" disabled={loading}>
-                                            {loading ? 'Saving...' : 'Save'}
+                                            {loading ? 'Creating...' : 'Create'}
                                         </button>
                                         {loading && (
                                             <div className="mt-3">
@@ -215,7 +210,7 @@ const CreateProduct = () => {
                                                 </div>
                                             </div>
                                         )}
-                                        <button type="button" className="btn btn-danger ms-2" onClick={() => navigate(-1)}> Cancel </button>
+                                        </div>
                                     </div>
                                 </div>
                             </form>

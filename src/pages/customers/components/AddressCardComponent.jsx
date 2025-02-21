@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import ConfirmDelete from "../../../modals/ConfirmDelete";
+import ConfirmModal from "../../../modals/ConfirmModal";
 
 const AddressCardComponent = ({company, addresses, type, toggleView, onDelete  }) => {
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -87,7 +87,8 @@ const AddressCardComponent = ({company, addresses, type, toggleView, onDelete  }
                 </div>
             </div>
                 { showConfirmModal &&( 
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={onDelete} id={addressId} type={addressType}/>
+                        <ConfirmModal show={showConfirmModal} onCancel={handleCancel} onConfirm={onDelete} id={addressId} type={addressType} heading='Delete Address'
+                        content='Are you sure you want to delete this address?'/>
                     )
                 }
         </>

@@ -8,7 +8,7 @@ import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import Assign from '../../modals/Assign';
-import ConfirmDelete from '../../modals/ConfirmDelete';
+import ConfirmModal from '../../modals/ConfirmModal';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 
@@ -218,7 +218,7 @@ const Tasks = () => {
         <div className="container-fluid">
           <div className='row justify-content-center'>
             <div className="col-12">
-              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-primary" />
+              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
               <TaskCounts />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -360,9 +360,9 @@ const Tasks = () => {
                     />
                     <ToastContainer />
                           
-                    {/* ConfirmDelete Modal */}
+                    {/* Confirm Modal */}
                     {showConfirmModal && (
-                    <ConfirmDelete
+                    <ConfirmModal
                       show={showConfirmModal}
                       onCancel={() => {
                         setShowConfirmModal(false);
@@ -370,6 +370,8 @@ const Tasks = () => {
                       }}
                       onConfirm={() => handleDelete(selectedRows)}
                       id={selectedRows}
+                      heading='Delete Task'
+                      content='Are you sure you want to delete this task?'
                       type="task"
                     />
                     )}

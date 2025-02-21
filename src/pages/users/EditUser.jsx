@@ -93,9 +93,8 @@ return (
             <div className="col-12 col-lg-10 col-xl-12">
                 <PageHeader
                 title='User'
-                button_label4=""
-                link_to1=""
-                button_disabled=""
+                 button_label2="Back"
+               link_to2="/user" className2="btn btn-primary btn-sm"
                 />
                 <div className="container-fluid">
                 <div className="card row p-4">
@@ -197,9 +196,11 @@ return (
                             </div>
                         </div>
                     </div>
+                    <div className="text-end">
                     <button type="submit" className="btn btn-primary">
                         Save
                     </button>
+                    </div>
                     </form>
                 </div>
                 </div>

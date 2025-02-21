@@ -117,7 +117,8 @@ const CreateTask = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Create Task" />
+              <PageHeader title="Create Task" button_label2="Back"
+               link_to2="/tasks" className2="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -276,8 +277,7 @@ const CreateTask = () => {
                       </div>
                   </div>
                   </div>
-                  <hr />
-                  <div className="modal-footer">
+                  <div className="text-end">
                     <button type="submit" className="btn btn-primary" disabled={loading}>
                       {loading ? 'Saving...' : 'Create'}
                     </button>

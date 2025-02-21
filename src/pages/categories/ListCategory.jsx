@@ -8,7 +8,6 @@ import CategoryService from "../../services/CategoryService";
 import { toast, ToastContainer } from "react-toastify";
 import ConfirmModal from "../../modals/ConfirmModal";
 
-
 const ListCategory = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -75,7 +74,7 @@ const ListCategory = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Categories" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -148,7 +147,7 @@ const ListCategory = () => {
                         onCancel={handleCancel}
                         onConfirm={handleDelete}
                         id={categoryId}
-                        heading="Category"
+                        heading="Delete Category"
                         content="Are you sure you want to delete this category?"
                         type={moduleType}/>
                     )

@@ -79,11 +79,11 @@ const CreateProductModal = ({
                     <input type="hidden" name="id" value={initialValues?.id || ''} />
 
                     <div className="modal-footer">
-                        <Button variant="danger" onClick={handleClose}>
-                            Close
+                        <Button variant="danger" size='sm' onClick={handleClose}>
+                            Cancel
                         </Button>
-                        <Button type="submit" variant="primary">
-                            {initialValues?.id ? 'Update' : 'Save'}
+                        <Button type="submit" variant="primary" size='sm'>
+                            {initialValues?.id ? 'Save' : 'Save'}
                         </Button>
                     </div>
                 </form>

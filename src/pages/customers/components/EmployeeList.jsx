@@ -1,6 +1,6 @@
 import React, {useState } from "react";
 import { Link } from "react-router-dom";
-import ConfirmDelete from "../../../modals/ConfirmDelete";
+import ConfirmModal from "../../../modals/ConfirmModal";
 
 const EmployeeList = (props) => {
   const [searchValue, setSearchValue] = useState('');
@@ -142,7 +142,8 @@ const EmployeeList = (props) => {
           </div>
         </div>
         { showConfirmModal &&( 
-              <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={props.onDelete} id={contactId} type={contactType}/>
+              <ConfirmModal show={showConfirmModal} onCancel={handleCancel} onConfirm={props.onDelete} id={contactId} type={contactType} heading='Delete Contact'
+              content='Are you sure you want to delete this contact?'/>
             )
         }
       </>

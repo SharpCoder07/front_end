@@ -84,7 +84,8 @@ const EditLead = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title="Edit Lead" />
+                            <PageHeader title="Edit Lead" button_label2="Back"
+               link_to2="/leads" className2="btn btn-primary btn-sm text-white" />
                             <div className="card p-4">
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="col-md-4">
@@ -258,7 +259,7 @@ const EditLead = () => {
                                         <label className="form-label">Tags</label>
                                         <input type="text" className="form-control" {...register('tags')} />
                                     </div>
-                                    <div className="col-12">
+                                    <div className="text-end">
                                         <button type="submit" className="btn btn-primary">Save</button>
                                     </div>
                                 </form>

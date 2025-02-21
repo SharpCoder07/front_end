@@ -149,7 +149,7 @@ const Customer = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customers" button_label="Create Customer" link_to="create" className="btn btn-primary" />
+              <PageHeader title="Customers" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
               
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
