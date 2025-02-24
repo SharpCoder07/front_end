@@ -16,6 +16,7 @@ const ListRole = () => {
     const [selectedRole, setSelectedRole] = useState({name: "", label: ""});
     const navigate = useNavigate();
     const fetchRoles = async() => {
+        setLoading(true);
         try{
             const roles = await RolesService.getAll();
             setRows(roles.data.data);
@@ -33,7 +34,6 @@ const ListRole = () => {
     }, []);
 
     const handleEditClick = (role) => {
-        console.log("Role:", role);
         setShowEditModal(true);
         setSelectedRole(role)
     }
@@ -41,12 +41,18 @@ const ListRole = () => {
         try{
             await RolesService.update(selectedRole.id, {data});
             setShowEditModal(false);
-            setRows(prevRows =>
-                prevRows.map(role =>
-                    role.id === selectedRole.id ? { ...role, ...data } : role
+            setRows(prevRows =>{
+                const updatedRows = prevRows.map(role =>
+                    role.id === selectedRole.id ? { 
+                        ...role, 
+                        name: data?.name, 
+                        label: data?.label,
+                        permissions: data?.permissions,
+                        modules: data?.modules
+                    } : role
                 )
-            );
-
+                return updatedRows;
+            });
             toast.success('Role updated successfully!');
             setTimeout(() => {
                 navigate('/role')

@@ -73,7 +73,7 @@ const CreateRole = () => {
             await RolesService.create({
                 data:{
                     ...data , 
-                    permissions: formattedData 
+                    permissions: formattedData  
                 }
             });
             toast.success('Role created successfully!');
@@ -128,48 +128,48 @@ const CreateRole = () => {
                                             </div>
                                         </div>
 
-            <div className="row">
-              {modules.length > 0 ?  
-                modules.map((module) => (
-                  
-                  <div className="col-12 col-md-6" key={`module_${module.id}`}>
-                    <div className="form-group">
-                      <label className="mb-1">
-                        {module.name || '-'}
-                      </label>
-                      {permissions.length > 0 ? 
-                        permissions.map((permission) => (
-                          <div className="row" key={`module_${module.id}_perm_${permission.id}`}>
-                            <div className="col-auto">
-                              <div className="form-check form-switch">
-                                <input 
-                                  className="form-check-input" 
-                                  type="checkbox" 
-                                  id={`switch_${module.id}_${permission.id}`}
-                                  checked={selectedPermissions[module.id]?.includes(permission.id) || false}
-                                  onChange={() => handlePermissionChange(module.id, permission.id)}
-                                />
-                                <label className="form-check-label" htmlFor={`switch_${module.id}_${permission.id}`}></label>
-                              </div>
-                            </div>
-                            <div className="col ms-n2">
-                              <small className="text-body-secondary">
-                                {permission.name || '-'}
-                              </small>
-                            </div>
-                          </div>
-                        ))
-                        : 
-                        <div>No data</div>
-                      }
+                                        <div className="row">
+                                        {modules.length > 0 ?  
+                                            modules.map((module) => (
+                                            
+                                            <div className="col-12 col-md-6" key={`module_${module.id}`}>
+                                                <div className="form-group">
+                                                <label className="mb-1">
+                                                    {module.label || '-'}
+                                                </label>
+                                                {permissions.length > 0 ? 
+                                                    permissions.map((permission) => (
+                                                    <div className="row" key={`module_${module.id}_perm_${permission.id}`}>
+                                                        <div className="col-auto">
+                                                        <div className="form-check form-switch">
+                                                            <input 
+                                                            className="form-check-input" 
+                                                            type="checkbox" 
+                                                            id={`switch_${module.id}_${permission.id}`}
+                                                            checked={selectedPermissions[module.id]?.includes(permission.id) || false}
+                                                            onChange={() => handlePermissionChange(module.id, permission.id)}
+                                                            />
+                                                            <label className="form-check-label" htmlFor={`switch_${module.id}_${permission.id}`}></label>
+                                                        </div>
+                                                        </div>
+                                                        <div className="col ms-n2">
+                                                        <small className="text-body-secondary">
+                                                            {permission.name || '-'}
+                                                        </small>
+                                                        </div>
+                                                    </div>
+                                                    ))
+                                                    : 
+                                                    <div>No data</div>
+                                                }
 
-                    </div>
-                  </div>
-                ))
-                : 
-                <div>No data</div>
-              }
-            </div>
+                                                </div>
+                                            </div>
+                                            ))
+                                            : 
+                                            <div>No data</div>
+                                        }
+                                        </div>
                                     </div>
                                     <button type="submit" className="btn btn-primary">
                                     Save

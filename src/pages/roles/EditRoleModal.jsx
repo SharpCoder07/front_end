@@ -36,9 +36,7 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
 
   useEffect(() => {
     if (data) {
-      console.log("Data:", data);
       if (data.modules) {
-        console.log("Data modules:", data.modules);
         const initialPermissions = {};
         data.modules.forEach((mod) => {
           initialPermissions[mod.id] = mod.permissions.map((perm) => perm.id);
@@ -86,7 +84,7 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
   return (
     <>
       {show && (
-      <Modal show={show} onHide={handleClose} >
+      <Modal show={show} onHide={handleClose} className='modal-lg'>
         <Modal.Header closeButton>
           <Modal.Title>Assign Task</Modal.Title>
         </Modal.Header>
@@ -118,10 +116,10 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
                   {modules.length > 0 ?  
                     modules.map((module) => (
                       
-                      <div className="col-12 col-md-6" key={`module_${module.id}`}>
+                      <div className="col-6 col-md-3" key={`module_${module.id}`}>
                         <div className="form-group">
                           <label className="mb-1">
-                            {module.name || '-'}
+                            {module.label || '-'}
                           </label>
                           {permissions.length > 0 ? 
                             permissions.map((permission) => (
