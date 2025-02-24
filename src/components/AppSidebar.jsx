@@ -12,7 +12,12 @@ import { RiShieldUserFill, RiOrganizationChart,RiUserStarLine } from 'react-icon
 import { VscFileSubmodule, VscChecklist  } from "react-icons/vsc";
 import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
-import { FaLink } from 'react-icons/fa';
+import { AiOutlineProfile } from "react-icons/ai";
+import { LiaSellsy } from "react-icons/lia";
+import { navigation } from '../navigation';
+import { FaLink } from "react-icons/fa6";
+import { PiNotebookLight } from "react-icons/pi";
+
 
 const iconMap = {
   MdDashboard: MdDashboard,
@@ -45,7 +50,8 @@ const iconMap = {
   RiUserStarLine : RiUserStarLine,
   MdHistory : MdHistory,
   MdOutlineFeedback : MdOutlineFeedback,
-  FaLink : FaLink
+  FaLink : FaLink,
+  PiNotebookLight: PiNotebookLight
 };
 
 export default function AppSidebar() {

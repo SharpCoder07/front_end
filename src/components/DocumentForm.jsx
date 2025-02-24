@@ -1,0 +1,127 @@
+import React from 'react'
+import { IoSettingsOutline } from 'react-icons/io5'
+import { GrCheckmark } from 'react-icons/gr'
+import { proposalStatusOptions } from '../utils/StatusPriorityUtils'
+
+const DocumentForm = () => {
+    return (
+        <>
+            {/* Input Group - 2 Columns */}
+            <div className="row">
+                <div className="col-xl-4">
+                    <div className="input-group mt-3">
+                        <select className="form-control" name="item" id="item">
+                            <option value="">Select Item</option>
+                            {proposalStatusOptions?.map((option, index) => (
+                                <option key={index} value={option.value}>{option.label}</option>
+                            ))}
+                        </select>
+                        <button type="button" className="btn btn-light">+</button>
+                    </div>
+                </div>
+
+                {/* Quantity Radio Buttons */}
+                <div className="col-xl-8">
+                    <div className="mt-3 text-end">
+                        <label className="me-2">Show quantity as:</label>
+                        <div className="form-check form-check-inline">
+                            <input className="form-check-input" type="radio" name="quantity" id="quantity1" />
+                            <label className="form-check-label" htmlFor="quantity1">Quantity</label>
+                        </div>
+                        <div className="form-check form-check-inline">
+                            <input className="form-check-input" type="radio" name="quantity" id="hours" />
+                            <label className="form-check-label" htmlFor="hours">Hours</label>
+                        </div>
+                        <div className="form-check form-check-inline">
+                            <input className="form-check-input" type="radio" name="quantity" id="qty_hours" />
+                            <label className="form-check-label" htmlFor="qty_hours">Qty/Hours</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Table */}
+            <div className="row">
+                <div className="table-responsive mt-3">
+                    <table className="table table-sm estimate-items-table items table-main-estimate-edit has-calculations no-mtop">
+                        <thead>
+                            <tr>
+                                <th width="20%" align="left">Item</th>
+                                <th width="25%" align="left">Description</th>
+                                <th width="10%" align="right">Qty</th>
+                                <th width="15%" align="right">Rate</th>
+                                <th width="20%" align="right">Tax</th>
+                                <th width="10%" align="right">Amount</th>
+                                <th align="center"><IoSettingsOutline /></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><textarea name="item" rows="2" className="form-control" placeholder="Item"></textarea></td>
+                                <td><textarea name="description" rows="2" className="form-control" placeholder="Description"></textarea></td>
+                                <td><input type="number" name="quantity" min="0" defaultValue="1" className="form-control" placeholder="Qty" /></td>
+                                <td><input type="number" name="rate" placeholder="Rate" className="form-control" /></td>
+                                <td>
+                                    <select className="form-control form-select tax" name="tax" id="tax">
+                                        <option value="5%">5%</option>
+                                        <option value="10%">10%</option>
+                                        <option value="15%">15%</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" className="form-control" placeholder="Amount" /></td>
+                                <td><button type="button" className="btn btn-primary btn-sm"> <GrCheckmark /> </button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr />
+            <div className="row">
+                <div className="col-md-6"></div>
+                <div className="col-md-6">
+                    <div className="table-responsive">
+                        <table className="table table-borderless text-end mb-0">
+                            <tbody>
+                                <tr>
+                                    <td className="w-50">Sub Total:</td>
+                                    <td data-subtotal="0" className="fw-bold w-50 text-secondary">INR 0.00</td>
+                                </tr>
+                                <tr>
+                                    <td className="w-50">
+                                        <div className="d-flex align-items-center gap-2">
+                                            <label htmlFor="discount" className="mb-0">Discount</label>
+                                            <div className="input-group">
+                                                <input type="text" name="discount_value" className="form-control" defaultValue={0} />
+                                                <select name="discount" id="discount" className="form-select">
+                                                    <option value="fixed">Fixed</option>
+                                                    <option value="percent">%</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-discount="0" className="w-50 text-secondary">INR 0.00</td>
+                                </tr>
+                                <tr>
+                                    <td className="w-50">
+                                        <div className="d-flex align-items-center gap-2">
+                                            <label htmlFor="adjustment" className="mb-0">Adjustment</label>
+                                            <input type="text" name="adjustment_value" className="form-control" defaultValue={0} />
+                                        </div>
+                                    </td>
+                                    <td data-adjustment="0" className="w-50 text-secondary">INR 0.00</td>
+                                </tr>
+                                <tr className="border-top">
+                                    <td className="w-50"><strong>Total:</strong></td>
+                                    <td data-total="0" className="fs-5 w-50 text-secondary">INR 0.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}
+
+export default DocumentForm
