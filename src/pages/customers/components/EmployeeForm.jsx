@@ -285,16 +285,18 @@ const EmployeeForm = (props) => {
                                     </div> */}
                                 </div>
                             </div>
-                            <button type="submit" className="btn btn-primary">
-                                {props.editData?.id ? 'Update' : 'Save'}     
-                            </button>
+                            <div className="text-end">
                             <button
                                 type="submit"
-                                className="btn btn-secondary mx-1"
+                                className="btn btn-sm btn-danger me-2"
                                 onClick={handleCancel}
                             >
-                                cancel
+                                Cancel
                             </button>
+                            <button type="submit" className="btn btn-sm btn-primary">
+                                {props.editData?.id ? 'Update' : 'Save'}
+                            </button>
+                            </div>
                         </form>
                     </div>
                 </div>

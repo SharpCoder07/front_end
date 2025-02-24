@@ -1,6 +1,8 @@
 import React, {useState } from "react";
 import { Link } from "react-router-dom";
 import ConfirmModal from "../../../modals/ConfirmModal";
+import { FaRegEdit } from "react-icons/fa";
+import { FaTrashAlt } from "react-icons/fa";
 
 const EmployeeList = (props) => {
   const [searchValue, setSearchValue] = useState('');
@@ -91,7 +93,7 @@ const EmployeeList = (props) => {
                             <Link className="list-sort text-body-secondary">Gender</Link>
                           </th>
                           <th scope="col">
-                            <Link className="list-sort text-body-secondary">Is Copntact Person?</Link>
+                            <Link className="list-sort text-body-secondary">Is Contact Person?</Link>
                           </th> 
                           <th scope="col">
                             <Link className="list-sort text-body-secondary">Action</Link>
@@ -113,23 +115,24 @@ const EmployeeList = (props) => {
                             <td>
                                 <span className="tables-gender">{row.gender}</span>
                             </td>
-                            <td>
+                            <td className="text-center">
                             <span className={`tables-is_contact_person badge ${row.is_contact_person ? 'bg-success' : 'bg-danger'}`}>
                               {row.is_contact_person ? 'Yes' : 'No'}
                             </span>
                             </td>
                             <td>
                                 <span className="tables-action">
-                                  <button className="fe fe-edit" onClick={() => handleEdit(row)} >
+                                  <button className="border border-secondary-subtle rounded text-white bg-primary" onClick={() => handleEdit(row)} >
+                                    <FaRegEdit size={18} />
                                   </button > 
                                   {' | '}
                                   <button 
-                                      className="fe fe-trash" 
+                                      className="border border-secondary-subtle rounded text-white bg-danger" 
                                       onClick={(e) => {
                                           e.preventDefault();
                                           handleDelete(row.id)
                                       }
-                                  }></button >
+                                  }><FaTrashAlt size={14} /></button >
 
                                 </span>
                             </td>

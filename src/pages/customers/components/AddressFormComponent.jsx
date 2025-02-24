@@ -77,17 +77,17 @@ const AddressFormComponent = (props) => {
                                 <div className="col-auto">
                                     <button
                                         type="submit"
-                                        className="btn btn-primary mx-1"
+                                        className="btn btn-sm btn-danger me-2"
+                                        onClick={handleCancel}
                                     >
-                                    {props.editData?.id ? 'Update' : 'Save'}     
+                                        Cancel
                                     </button>
                                     <button
                                         type="submit"
-                                        className="btn btn-secondary mx-1"
-                                        onClick={handleCancel}
+                                        className="btn btn-sm btn-primary"
                                     >
-                                        cancel
-                                    </button>
+                                        {props.editData?.id ? 'Update' : 'Save'}
+                                    </button>  
                                 </div>
                             </div>
                         </form>

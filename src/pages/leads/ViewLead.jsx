@@ -61,7 +61,28 @@ function ViewLead() {
         { label: 'Department', key: 'department' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
-        { label: 'Status', key: 'status' }
+        { 
+            label: 'Status', 
+            key: 'status', 
+            render: (status) => {
+                const badgeClass = 
+                    status === 'closed' ? 'bg-success' : 
+                    status === 'open' ? 'bg-warning' : 
+                    status === 'lost' ? 'bg-primary' : 
+                    status === 'converted' ? 'bg-dark' : 
+                    'bg-primary';
+        
+                const statusText = 
+                    status === 'closed' ? 'Closed' : 
+                    status === 'open' ? 'Open' : 
+                    status === 'lost' ? 'Lost' : 
+                    status === 'converted' ? 'Converted' : 
+                    'Unverified';
+        
+                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+            }
+        }
+        
     ];
     
     const today = new Date().toISOString().split('T')[0];

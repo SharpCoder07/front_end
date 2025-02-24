@@ -58,9 +58,25 @@ function ViewProfile() {
         { label: 'Department', key: 'department' },
         { label: 'Designation', key: 'designation' },
         { label: 'Source', key: 'source' },
-        { label: 'Assigned To', key: 'assignedTo',render: (assignedTo) => assignedTo?.name || 'No Assignee' },
-        { label: 'Status', key: 'status' }
+        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
+        { 
+            label: 'Status', 
+            key: 'status', 
+            render: (status) => {
+                const badgeClass = 
+                    status === 'verified' ? 'bg-success' : 
+                    status === 'pending' ? 'bg-warning' : 
+                    'bg-primary';
+                const statusText = 
+                    status === 'verified' ? 'Verified' : 
+                    status === 'pending' ? 'Pending' : 
+                    'Unverified';
+    
+                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+            }
+        }
     ];
+    
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const type = "profilings";
