@@ -134,6 +134,13 @@ button.ReactTags__remove {
     margin: 0px 5px !important;
 }
 
+.modal-body {
+    --bs-modal-padding: 0.4rem 1.5rem !important;
+}
+.modal-footer{
+    padding-top: 5px !important;
+}
+
 @media (max-width: 600px) {
     .custom-card-border {
       border-right: none; 

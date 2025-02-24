@@ -193,12 +193,12 @@ function ViewTask() {
           <div className="row">
             <PageHeader
               title="Task"
-              button_label2="Assign"
+              button_label="Assign"
               button_label1="Back"
               link_to1="/tasks"
-              buttonAttributes2={{ onClick: handleShowAssignModal }}
-              className2="btn btn-sm btn-info"
-              className1="btn btn-primary btn-sm me-2"
+              buttonAttributes={{ onClick: handleShowAssignModal }}
+              className="btn btn-sm btn-info me-2"
+              className1="btn btn-primary btn-sm"
             />
             <div className="container card p-5">
               <div>

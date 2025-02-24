@@ -119,11 +119,11 @@ const CreatePlanTicketModal = ({
           ))}
 
           <div className="modal-footer">
-            <Button variant="danger" onClick={handleClose}>
-              Close
+            <Button variant="danger" size='sm' onClick={handleClose}>
+              Cancel
             </Button>
-            <Button type="submit" variant="primary">
-              Save
+            <Button type="submit" size='sm' variant="primary">
+              Create
             </Button>
           </div>
         </form>

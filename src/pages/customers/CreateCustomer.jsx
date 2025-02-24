@@ -71,8 +71,8 @@ const CreateCustomer = () => {
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
                 title='Customer'
-                 button_label2="Back"
-               link_to2="/customers" className2="btn btn-primary btn-sm"
+                 button_label1="Back"
+                 link_to1="/customers" className1="btn btn-primary btn-sm"
               />
               <div className="container-fluid">
                 <div className="card row p-4">

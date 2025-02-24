@@ -61,7 +61,28 @@ function ViewLead() {
         { label: 'Department', key: 'department' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
-        { label: 'Status', key: 'status' }
+        { 
+            label: 'Status', 
+            key: 'status', 
+            render: (status) => {
+                const badgeClass = 
+                    status === 'closed' ? 'bg-success' : 
+                    status === 'open' ? 'bg-warning' : 
+                    status === 'lost' ? 'bg-primary' : 
+                    status === 'converted' ? 'bg-dark' : 
+                    'bg-primary';
+        
+                const statusText = 
+                    status === 'closed' ? 'Closed' : 
+                    status === 'open' ? 'Open' : 
+                    status === 'lost' ? 'Lost' : 
+                    status === 'converted' ? 'Converted' : 
+                    'Unverified';
+        
+                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+            }
+        }
+        
     ];
     
     const today = new Date().toISOString().split('T')[0];
@@ -274,11 +295,11 @@ function ViewLead() {
                         <PageHeader
                             title='Customer Lead'
                             button_label="Log a Call"
-                            button_label2="Assign"
+                            button_label1="Assign"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
-                            buttonAttributes2={{ onClick: handleShowAssignModal }}
-                            className="btn btn-sm btn-primary mx-1"
-                            className2="btn btn-sm btn-info me-1"
+                            buttonAttributes1={{ onClick: handleShowAssignModal }}
+                            className="btn btn-sm btn-primary me-2"
+                            className1="btn btn-sm btn-info"
                         />
                         <div className="container card p-3">
                             <div>

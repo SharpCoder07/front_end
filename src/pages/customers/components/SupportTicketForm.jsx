@@ -125,10 +125,10 @@ const SupportTicketForm = (props) => {
       </div>
 
       <div className="text-end">
-        <button type="button" className="btn btn-danger me-2" onClick={handleClose}>
-          Close
+        <button type="button" className="btn btn-sm btn-danger me-2" onClick={handleClose}>
+          Cancel
         </button>
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-sm btn-primary">
           Save
         </button>
       </div>

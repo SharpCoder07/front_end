@@ -149,11 +149,11 @@ const CreateProductTicket = ({
             </div>
           </div>
           <div className="modal-footer">
-            <Button variant="danger" onClick={handleClose}>
-              Close
+            <Button variant="danger" size='sm' onClick={handleClose}>
+              Cancel
             </Button>
-            <Button type="submit" variant="primary">
-              Save
+            <Button type="submit" variant="primary" size='sm'>
+              Create
             </Button>
           </div>
         </form>

@@ -309,12 +309,12 @@ const ViewTicket = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="View Ticket"
-                                button_label2="Back"
-                                link_to2="/tickets"
-                                button_disabled=""
-                                button_label6="Log a Call"
-                                onButtonClick={handleButtonClick}
-                                className="btn btn-primary"
+                                button_label="Back"
+                                link_to="/tickets"
+                                className="btn btn-sm btn-primary me-2"
+                                button_label1="Log a Call"
+                                buttonAttributes1={{ onClick: handleButtonClick }}
+                                className1="btn btn-sm btn-info"
                             />
                         </div>
                         <div className="tab-content">
