@@ -5,8 +5,7 @@ import { useLocation } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import axios from "axios";
  
-// Move API Base URL and Axios Config Outside to Prevent Re-Creation
-const API_BASE_URL = process.env.REACT_APP_API_URL;
+const API_BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 const axiosConfig = { headers: { "Content-Type": "application/json" } };
  
 const CreateFeedback = () => {
@@ -15,10 +14,8 @@ const CreateFeedback = () => {
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get("data");
     const decodedData = encodedData ? JSON.parse(atob(encodedData)) : null;
- 
     const [feedbackLinkId, setFeedbackLinkId] = useState(null);
     const [isValid, setIsValid] = useState(false);
- 
     const fullUrl = `${window.location.origin}${location.pathname}${location.search}`;
     const productId = decodedData?.product_id;
     const employeeId = decodedData?.employee_id || null;

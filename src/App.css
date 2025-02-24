@@ -131,7 +131,7 @@ button.btn.btn-primary {
 button.ReactTags__remove {
     background: #c21010 !important;
     border: none !important;
-    margin-left: 5px !important;
+    margin: 0px 5px !important;
 }
 
 @media (max-width: 600px) {

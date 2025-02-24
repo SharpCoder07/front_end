@@ -5,11 +5,10 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import GroupService from "../../services/GroupService";
 import { toast, ToastContainer } from "react-toastify";
-import { useNavigate, useParams } from "react-router-dom";
+import {useParams } from "react-router-dom";
 
 const EditGroup = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
 
@@ -55,11 +54,7 @@ const EditGroup = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader
-                    title="Edit Group"
-                    button_label="Edit Group"
-                    link_to="create"
-                />
+                <AppHeader/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -67,7 +62,7 @@ const EditGroup = () => {
                                 title="Edit Group"
                                 button_label1="Back"
                                 link_to1="/groups"
-                                button_disabled=""
+                                className1='btn btn-sm btn-primary'
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -135,6 +130,7 @@ const EditGroup = () => {
                                                         <p className="text-danger">{errors.status.message}</p>
                                                     )}
                                                 </div>
+                                                <div className="text-end">
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
                                                 </button>
@@ -145,13 +141,7 @@ const EditGroup = () => {
                                                         </div>
                                                     </div>
                                                 )}
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger ms-2"
-                                                    onClick={() => navigate(-1)}
-                                                >
-                                                    Cancel
-                                                </button>
+                                                </div>
                                             </form>
                                         </div>
                                     </div>

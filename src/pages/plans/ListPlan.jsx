@@ -6,10 +6,9 @@ import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import PlanService from '../../services/PlanService';
-import ConfirmDelete from "../../modals/ConfirmDelete";
+import ConfirmModal from "../../modals/ConfirmModal";
 import { toast, ToastContainer } from "react-toastify";
 import ViewPlanModal from './ViewPlanModal';
-
 
 const ListPlan = () => {
     const [rows, setRows] = useState([]);
@@ -21,7 +20,6 @@ const ListPlan = () => {
     const [moduleType, setModuleType] = useState(null);
     const [showViewModal, setShowViewModal] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState({});
-
 
     const fetchPlans = async () => {
         try {
@@ -85,7 +83,7 @@ const ListPlan = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Plans" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="Plans" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -169,7 +167,8 @@ const ListPlan = () => {
             </div>
             <ViewPlanModal data={selectedPlan} show={showViewModal} handleClose={handleClose} />
             {showConfirmModal && (
-                <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={planId} type={moduleType} />
+                <ConfirmModal show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={planId} type={moduleType} heading='Delete Plan'
+                content='Are you sure you want to delete this plan?' />
             )
             }
             <ToastContainer />

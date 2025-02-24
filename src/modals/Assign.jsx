@@ -7,7 +7,7 @@ const Assign = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubm
   return (
     <Modal show={show} onHide={handleClose} size="sm">
       <Modal.Header closeButton>
-        <Modal.Title>Assign Task</Modal.Title>
+        <Modal.Title>Assign</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -30,8 +30,8 @@ const Assign = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubm
             </div>
           </div>
           <div className="modal-footer">
-            <Button variant="secondary" onClick={handleClose}>Close</Button>
-            <Button type="submit" variant="primary">Assign</Button>
+            <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Assign</Button>
           </div>
         </form>
       </Modal.Body>

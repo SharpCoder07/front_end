@@ -91,11 +91,11 @@ const CreateRole = () => {
         <>
         <AppSidebar />
         <div className="main-content">
-            <AppHeader title = 'Role' />
+            <AppHeader/>
             <div className="container-fluid">
                 <div className="row justify-content-center">
                     <div className="col-12 ">
-                        <PageHeader title="Role" button_label="Create Role" link_to="create" className="btn btn-primary" />
+                        <PageHeader title="Role" button_label="Back" link_to="/role" className="btn btn-sm btn-primary" />
                         {alert && (
                             <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                 <strong> {error}!</strong>

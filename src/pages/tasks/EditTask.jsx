@@ -146,7 +146,8 @@ const EditTask = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Task" />
+              <PageHeader title="Edit Task" button_label2="Back"
+               link_to2="/tasks" className2="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -302,7 +303,6 @@ const EditTask = () => {
                       </div>
                     </div>
                   </div>
-                  <hr />
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>
                       {loading ? 'Saving...' : 'Save'}

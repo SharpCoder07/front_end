@@ -7,7 +7,6 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
-import { useNavigate } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import debounce from 'lodash.debounce';
@@ -25,7 +24,6 @@ const CreateProduct = () => {
     const [tags, setTags] = useState([]);
     const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
-    const navigate = useNavigate();
     const name = watch("name");
 
     const productTypeOptions = [
@@ -198,8 +196,9 @@ const CreateProduct = () => {
                                                 </div>
                                             </div>
                                         </div>
+                                        <div className="text-end">
                                         <button type="submit" className="btn btn-primary" disabled={loading}>
-                                            {loading ? 'Saving...' : 'Save'}
+                                            {loading ? 'Creating...' : 'Create'}
                                         </button>
                                         {loading && (
                                             <div className="mt-3">
@@ -208,7 +207,7 @@ const CreateProduct = () => {
                                                 </div>
                                             </div>
                                         )}
-                                        <button type="button" className="btn btn-danger ms-2" onClick={() => navigate(-1)}> Cancel </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

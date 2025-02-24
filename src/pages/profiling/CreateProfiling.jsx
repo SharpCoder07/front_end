@@ -67,7 +67,8 @@ const CreateProfiling = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title='Create Profiling' />
+              <PageHeader title='Create Profiling' button_label2="Back"
+               link_to2="/profiling" className2="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
@@ -316,9 +317,11 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                   </div>
-                  <button type="submit" className="btn btn-primary">
-                    Save
-                  </button>
+                <div className="text-end">
+                <button type="submit" className="btn btn-primary">
+                  Create
+                </button>
+                </div>
                 </form>
                 <ToastContainer />
               </div>

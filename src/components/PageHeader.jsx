@@ -23,13 +23,14 @@ export default function PageHeader({
     className1,
     className2,
     className3,
+    className4,
     className5,
+    className6,
     buttonAttributes = {},
     buttonAttributes1 = {},
     buttonAttributes2 = {},
     buttonAttributes3 = {},
     buttonAttributes5 = {},
-    btnClass = "btn btn-primary ms-2",
 
 }) {
     return (
@@ -94,7 +95,7 @@ export default function PageHeader({
                             }
 
                             {button_label4 && (
-                                <button onClick={onButtonClick} className="btn btn-primary" disabled={button_disabled}>
+                                <button onClick={onButtonClick} className={className4} disabled={button_disabled}>
                                     {button_label4}
                                 </button>
                             )}
@@ -111,9 +112,7 @@ export default function PageHeader({
                             }
 
                             {button_label6 && (
-                                <button
-                                    onClick={onButtonClick}
-                                    className={btnClass}
+                                <button onClick={onButtonClick} className={className6}
                                 >
                                     {button_label6}
                                 </button>

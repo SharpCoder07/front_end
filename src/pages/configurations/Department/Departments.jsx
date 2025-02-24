@@ -5,7 +5,7 @@ import PageHeader from '../../../components/PageHeader';
 import { toast, ToastContainer } from 'react-toastify';
 import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
-import ConfirmDelete from '../../../modals/ConfirmDelete';
+import ConfirmModal from '../../../modals/ConfirmModal';
 import DepartmentService from '../../../services/DepartmentService';
 
 const Departments = () => {
@@ -124,7 +124,7 @@ const Departments = () => {
           <div className="row justify-content-center">
             <div className="col-12 ">
               <PageHeader title="Departments" button_label="Create" link_to="create" 
-                className="btn btn-primary me-2" />
+                className="btn btn-sm btn-primary me-2"/>
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -177,9 +177,9 @@ const Departments = () => {
                   />
                   <ToastContainer />
 
-                    {/* ConfirmDelete Modal */}
+                    {/* Confirm Modal */}
                     {showConfirmModal && (
-                      <ConfirmDelete
+                      <ConfirmModal
                         show={showConfirmModal}
                         onCancel={() => {
                           setShowConfirmModal(false);
@@ -187,6 +187,8 @@ const Departments = () => {
                         }}
                         onConfirm={() => handleDelete(selectedRows)}
                         id={selectedRows}
+                        heading='Delete Department'
+                        content='Are you sure you want to delete this department?'
                         type="departments"
                       />
                     )}

@@ -6,12 +6,10 @@ import PageHeader from "../../components/PageHeader";
 import CheckListService from "../../services/CheckListService";
 import GroupService from "../../services/GroupService";
 import { toast, ToastContainer } from "react-toastify";
-import { useNavigate, useParams } from "react-router-dom";
-
+import {useParams } from "react-router-dom";
 
 const EditCheckList = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
     const [groups, setGroups] = useState([]);
@@ -72,11 +70,7 @@ const EditCheckList = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader
-                    title="Edit CheckList"
-                    button_label="Edit CheckList"
-                    link_to="edit"
-                />
+                <AppHeader/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -84,7 +78,7 @@ const EditCheckList = () => {
                                 title="Edit CheckList"
                                 button_label1="Back"
                                 link_to1="/checklists"
-                                button_disabled=""
+                                className1="btn btn-sm btn-primary"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -174,16 +168,11 @@ const EditCheckList = () => {
                                                         <p className="text-danger">{errors.status.message}</p>
                                                     )}
                                                 </div>
+                                                <div className="text-end">
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Updating...' : 'Update'}
+                                                    {loading ? 'Saving...' : 'Save'}
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger ms-2"
-                                                    onClick={() => navigate(-1)}
-                                                >
-                                                    Cancel
-                                                </button>
+                                                </div>
                                             </form>
                                         </div>
                                     </div>

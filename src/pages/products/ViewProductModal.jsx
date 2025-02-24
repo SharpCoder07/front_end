@@ -92,8 +92,8 @@ const ViewProductModal = ({ data, show, handleClose }) => {
       </Modal.Body>
 
       <Modal.Footer>
-        <Button variant="danger" onClick={handleClose}>
-          Close
+        <Button variant="danger" size="sm" onClick={handleClose}>
+          Cancel
         </Button>
       </Modal.Footer>
     </Modal>

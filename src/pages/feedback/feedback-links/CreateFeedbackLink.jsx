@@ -175,7 +175,7 @@ const CreateFeedbackLink = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
-                            <PageHeader title="Create Feedback Link" button_label1="Back" link_to1="/feedback-links" className1="btn btn-primary btn-sm text-white me-2" />
+                            <PageHeader title="Create Feedback Link" button_label1="Back" link_to1="/feedback-links" className1="btn btn-primary btn-sm me-2" />
                             <div className="tab-content">
                                 <div
                                     className="tab-pane fade show active"
@@ -307,12 +307,11 @@ const CreateFeedbackLink = () => {
                                                                 readOnly
                                                             />
                                                         </div>
-                                                        <button
-                                                            type='submit'
-                                                            className="btn btn-primary rounded-end fw-bold ms-2"
-                                                        >
-                                                            Save
+                                                        <div className="text-end mt-5">
+                                                        <button type="submit" className="btn btn-primary">
+                                                            Create
                                                         </button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </form>

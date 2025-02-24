@@ -83,11 +83,11 @@ const ListGroup = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='Groups' />
+                <AppHeader/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Groups" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="Groups" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>

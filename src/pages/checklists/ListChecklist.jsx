@@ -6,11 +6,10 @@ import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import CheckListService from '../../services/CheckListService';
-import ConfirmDelete from "../../modals/ConfirmDelete";
+import ConfirmModal from "../../modals/ConfirmModal";
 import { toast, ToastContainer } from "react-toastify";
 import ViewCheckListModal from './ViewCheckListModal';
 import  Pagination  from '../../components/Pagination';
-
 
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
@@ -23,9 +22,7 @@ const ListCheckList = () => {
     const [showViewModal, setShowViewModal] = useState(false);
     const [selectedGroup, setSelectedGroup] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
-    // const [perPage, setPerPage] = useState(20);
     const [totalPages, setTotalPages] = useState(1);
-
 
     const fetchCheckLists = async () => {
         try {
@@ -88,11 +85,11 @@ const ListCheckList = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='CheckLists' />
+                <AppHeader/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="CheckLists" button_label="Add New" link_to="create" className="btn btn-primary" />
+                            <PageHeader title="CheckLists" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -165,7 +162,8 @@ const ListCheckList = () => {
             </div>
             <ViewCheckListModal data={selectedGroup} show={showViewModal} handleClose={handleClose }/>
             { showConfirmModal &&(
-                        <ConfirmDelete show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={checkListId} type={moduleType}/>
+                        <ConfirmModal show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={checkListId} type={moduleType} heading='Delete Checklist'
+                        content='Are you sure you want to delete this checklist?'/>
                     )
                 }
             <ToastContainer />

@@ -87,7 +87,8 @@ const EditProfiling = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Profiling" />
+              <PageHeader title="Edit Profiling" button_label2="Back"
+               link_to2="/profiling" className2="btn btn-primary btn-sm text-white" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
@@ -318,12 +319,12 @@ const EditProfiling = () => {
                       </div>
                     </div>
                   </div>
-
+                  <div className="text-end">
                   <button type="submit" className="btn btn-primary">
-                    Save
+                  Save
                   </button>
+                  </div>
                 </form>
-                <hr className="my-5" />
                 <ToastContainer />
               </div>
             </div>

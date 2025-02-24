@@ -7,7 +7,7 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
-import { useNavigate, useParams } from "react-router-dom";
+import {useParams } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import debounce from 'lodash.debounce';
@@ -25,7 +25,6 @@ const EditProduct = () => {
     const [tags, setTags] = useState([]);
     const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
-    const navigate = useNavigate();
     const sku = watch("sku");
     const { id } = useParams();
 
@@ -153,7 +152,7 @@ const EditProduct = () => {
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
-                    <PageHeader title='Edit Product' button_label1="Back" link_to1="/products" button_disabled="" />
+                    <PageHeader title='Edit Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" />
                     <div className="row mt-5">
                         <div className="col-12 col-xl-8">
                             <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
@@ -231,6 +230,7 @@ const EditProduct = () => {
                                                 </div>
                                             </div>
                                         </div>
+                                        <div className="text-end">
                                         <button type="submit" className="btn btn-primary" disabled={loading}>
                                             {loading ? 'Saving...' : 'Save'}
                                         </button>
@@ -241,7 +241,7 @@ const EditProduct = () => {
                                                 </div>
                                             </div>
                                         )}
-                                        <button type="button" className="btn btn-danger ms-2" onClick={() => navigate(-1)}> Cancel </button>
+                                        </div>
                                     </div>
                                 </div>
                             </form>

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Modal, Button, Form, Table } from 'react-bootstrap';
 import PageHeader from '../components/PageHeader';
 import { ToastContainer, toast } from 'react-toastify';
+import { FaDownload } from "react-icons/fa";
+
 
 const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions , service , sampleFileUrl,sampleFileName ,columns , instructions}) => {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -63,10 +65,16 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
               <div className="col-12">
                 <PageHeader
                   title={pageHeaderTitle}
-                  button_label="Download Sample"
+                  button_label={
+                    <>
+                      <FaDownload style={{ marginRight: "5px" }} />
+                      Download Sample
+                    </>
+                  }
                   href= {sampleFileUrl}
-                  className="btn btn-success"
+                  className="btn btn-sm btn-success"
                   download={sampleFileName}
+                  
                 />
               </div>
               <div className="table-responsive">
@@ -109,10 +117,9 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
               <Form.Control type="text" value={source} onChange={handleSourceChange} />
             </Form.Group>
 
-            <div>
-              <Button variant="primary" onClick={handleFileUpload}>
-                Import
-              </Button>
+            <div className="modal-footer">
+              <Button variant="danger" size="sm" onClick={handleClose} className="me-2">Cancel</Button> 
+              <Button variant="primary" size="sm" onClick={handleFileUpload}>Import</Button>
             </div>
           </div>
         </Modal.Body>
