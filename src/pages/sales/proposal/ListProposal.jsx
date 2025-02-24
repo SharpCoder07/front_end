@@ -1,10 +1,18 @@
-import React from 'react'
+import React, { useState } from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import { Link } from 'react-router-dom'
+import  ViewProposalModal  from './modals/ViewProposalModal'
 
 const ListProposal = () => {
+    const [showViewProposalModal, setShowViewProposalModal] = useState(false)
+    const handleClose = () => {
+        setShowViewProposalModal(false)
+    }
+    const openModal = () => {
+        setShowViewProposalModal(true)
+    }
     return (
         <>
             <AppSidebar />
@@ -138,7 +146,7 @@ const ListProposal = () => {
                                                             <tbody>
                                                                 <tr>
                                                                     <th scope="row">1</th>
-                                                                    <td><Link>Mark</Link></td>
+                                                                    <td><Link to="#" onClick={() => openModal(1)}>Mark</Link></td>
                                                                     <td>Otto</td>
                                                                     <td>@mdo</td>
                                                                     <td>Mark</td>
@@ -159,6 +167,12 @@ const ListProposal = () => {
                     </div>
                 </div>
             </div>
+            {showViewProposalModal &&
+                <ViewProposalModal
+                    show={showViewProposalModal}
+                    handleClose={handleClose}
+                />
+            }
         </>
     )
 }

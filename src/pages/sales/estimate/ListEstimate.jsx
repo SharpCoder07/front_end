@@ -14,7 +14,7 @@ const ListEstimate = () => {
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
-                    <PageHeader title="Estimate" className="btn btn-sm btn-primary" link_to="/estimates/create" button_title="Create" button_label="Create" />
+                    <PageHeader title="Estimates" className="btn btn-sm btn-primary" link_to="/estimates/create" button_title="Create" button_label="Create" />
                     <div className="tab-content">
                         <div className="tab-pane fade show active" id="list" role="tabpanel" aria-labelledby="list-tab">
                             <div className="row">

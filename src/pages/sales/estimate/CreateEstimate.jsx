@@ -1,12 +1,14 @@
-import React from 'react'
+import React, { useState } from 'react'
 import AppHeader from '../../../components/AppHeader'
 import AppSidebar from '../../../components/AppSidebar'
 import PageHeader from '../../../components/PageHeader'
 import { currencyOptions } from '../../../utils/StatusPriorityUtils'
 import { proposalStatusOptions } from '../../../utils/StatusPriorityUtils'
 import DocumentForm from '../../../components/DocumentForm'
+import TagsInput from '../../../components/TagsInput'
 
 const CreateEstimate = () => {
+    const [tags, setTags] = useState([])
     return (
         <>
             <AppSidebar />
@@ -66,7 +68,7 @@ const CreateEstimate = () => {
                                     <div className="col-12 col-xl-6">
                                         <div className="mb-3">
                                             <label htmlFor="tags" className="form-label">Tags</label>
-                                            <input type="text" className="form-control" name="tags" id="tags" />
+                                            <TagsInput tags={tags} setTags={setTags} />
                                         </div>
                                         <div className="row">
                                             <div className="col-6">
