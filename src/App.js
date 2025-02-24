@@ -68,6 +68,7 @@ import CreateFeedbackSettings from './pages/feedback/feedback-settings/CreateFee
 import ListFeedbackLinks from './pages/feedback/feedback-links/ListFeedbackLinks';
 import ListProposal from './pages/sales/proposal/ListProposal';
 import CreateProposal from './pages/sales/proposal/CreateProposal';
+import EditProposal from './pages/sales/proposal/EditProposal';
 import ListEstimate from './pages/sales/estimate/ListEstimate';
 import CreateEstimate from './pages/sales/estimate/CreateEstimate';
 import ListInvoice from './pages/sales/invoice/ListInvoice';
@@ -178,6 +179,7 @@ function App() {
            {/* Proposal Routes */}
            <Route path='proposals' element={<ListProposal />} />
            <Route path='proposals/create' element={<CreateProposal />} />
+           <Route path='proposals/:id/edit' element={<EditProposal />} />
 
            {/* Estimate Routes */}
             <Route path='estimates' element={<ListEstimate />} />
