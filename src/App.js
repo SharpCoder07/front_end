@@ -16,7 +16,7 @@ import CreateCustomer from './pages/customers/CreateCustomer'
 import EditCustomer from './pages/customers/EditCustomer';
 import ViewCustomer from './pages/customers/ViewCustomer';
 import Sale from './pages/sales/Sale';
-import User from './pages/users/User';
+import ListUser from './pages/users/ListUser';
 import Localization from './pages/configurations/Localization';
 import Currency from './pages/configurations/Currency';
 import GeneralSettings from './pages/configurations/GeneralSettings';
@@ -100,13 +100,13 @@ function App() {
           <Route path='customers/:id/edit' element={<EditCustomer />} />
           <Route path='customers/:id' element={<ViewCustomer />} />
 
-          <Route path='user' element={<User />} />
+          <Route path='user' element={<ListUser />} />
           <Route path='user/create' element={<CreateUser />} />
           <Route path='user/:id/edit' element={<EditUser />} />
 
           <Route path='role' element={<ListRole />} />
           <Route path='role/create' element={<CreateRole />} />
-          
+
           <Route path='sales' element={<Sale />} />
           <Route path='sales/create' element={<Sale />} />
           <Route path='sales/:id/edit' element={<Sale />} />
