@@ -33,3 +33,11 @@ export const proposalStatusOptions = [
     { value: 'declined', label: 'Declined' },
     { value: 'accepted', label: 'Accepted' },
 ]
+
+export const currencyOptions = [
+    { value: 'usd', label: 'USD' },
+    { value: 'eur', label: 'EUR' },
+    { value: 'gbp', label: 'GBP' },
+    { value: 'inr', label: 'INR' },
+    { value: 'aed', label: 'AED' },
+];

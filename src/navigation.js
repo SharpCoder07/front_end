@@ -41,6 +41,11 @@ export const navigation =[
           "link": "/proposals",
           "icon": "PiNotebookLight"
         },
+        {
+          "label": "Estimates",
+          "link": "/estimates",
+          "icon": "PiNotebookLight"
+        },
       ]
     },
     

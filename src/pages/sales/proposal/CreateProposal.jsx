@@ -3,8 +3,8 @@ import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import { proposalStatusOptions } from '../../../../src/utils/StatusPriorityUtils';
-import { IoSettingsOutline } from "react-icons/io5";
-import { GrCheckmark } from "react-icons/gr";
+import { currencyOptions } from '../../../../src/utils/StatusPriorityUtils';
+import DocumentForm from '../../../components/DocumentForm';
 
 
 const CreateProposal = () => {
@@ -53,8 +53,12 @@ const CreateProposal = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="currency" className="form-label">Currency</label>
-                          <input type="text" className="form-control" name="currency" id="currency" />
-                        </div>
+                          <select className="form-control form-select" name="status" id="status" defaultValue={'inr'}>
+                            <option value="">Select Currency</option>
+                            {currencyOptions?.map((option, index) => (
+                              <option key={index} value={option.value}>{option.label}</option>
+                            ))}
+                          </select>                        </div>
                       </div>
                       <div className="col-6">
                         <div className="mb-3">
@@ -71,7 +75,7 @@ const CreateProposal = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="status" className="form-label">Status</label>
-                          <select className="form-control" name="status" id="status">
+                          <select className="form-control form-select" name="status" id="status">
                             <option value="">Select Status</option>
                             {proposalStatusOptions?.map((option, index) => (
                               <option key={index} value={option.value}>{option.label}</option>
@@ -148,104 +152,9 @@ const CreateProposal = () => {
 
                 <hr />
 
-                {/* Input Group - 2 Columns */}
-                <div className="row">
-                  <div className="col-xl-4">
-                    <div className="input-group mt-3">
-                      <select className="form-control" name="item" id="item">
-                        <option value="">Select Item</option>
-                        {proposalStatusOptions?.map((option, index) => (
-                          <option key={index} value={option.value}>{option.label}</option>
-                        ))}
-                      </select>
-                      <button type="button" className="btn btn-light">+</button>
-                    </div>
-                  </div>
-
-                  {/* Quantity Radio Buttons */}
-                  <div className="col-xl-8">
-                    <div className="mt-3 text-end">
-                      <label className="me-2">Show quantity as:</label>
-                      <div className="form-check form-check-inline">
-                        <input className="form-check-input" type="radio" name="quantity" id="quantity1" />
-                        <label className="form-check-label" htmlFor="quantity1">Quantity</label>
-                      </div>
-                      <div className="form-check form-check-inline">
-                        <input className="form-check-input" type="radio" name="quantity" id="hours" />
-                        <label className="form-check-label" htmlFor="hours">Hours</label>
-                      </div>
-                      <div className="form-check form-check-inline">
-                        <input className="form-check-input" type="radio" name="quantity" id="qty_hours" />
-                        <label className="form-check-label" htmlFor="qty_hours">Qty/Hours</label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Table */}
-                <div className="row">
-                  <div className="table-responsive mt-3">
-                    <table className="table table-sm estimate-items-table items table-main-estimate-edit has-calculations no-mtop">
-                      <thead>
-                        <tr>
-                          <th width="20%" align="left">Item</th>
-                          <th width="25%" align="left">Description</th>
-                          <th width="10%" align="right">Qty</th>
-                          <th width="15%" align="right">Rate</th>
-                          <th width="20%" align="right">Tax</th>
-                          <th width="10%" align="right">Amount</th>
-                          <th align="center"><IoSettingsOutline /></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td><textarea name="item" rows="2" className="form-control" placeholder="Item"></textarea></td>
-                          <td><textarea name="description" rows="2" className="form-control" placeholder="Description"></textarea></td>
-                          <td><input type="number" name="quantity" min="0" defaultValue="1" className="form-control" placeholder="Qty" /></td>
-                          <td><input type="number" name="rate" placeholder="Rate" className="form-control" /></td>
-                          <td>
-                            <select className="form-control">
-                              <option value="5%">5%</option>
-                              <option value="10%">10%</option>
-                              <option value="15%">15%</option>
-                            </select>
-                          </td>
-                          <td><input type="text" className="form-control" placeholder="Amount" /></td>
-                          <td><button type="button" className="btn btn-primary btn-sm"> <GrCheckmark /> </button></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <hr />
-                <div className="row">
-                    <div className="col-md-6"></div>
-                    <div className="col-md-6">
-                      <div className="table-responsive">
-                        <table className="table table-borderless text-end mb-0">
-                          <tbody>
-                            <tr>
-                              <td>Sub Total:</td>
-                              <td data-subtotal="0" className="fw-bold">INR 0.00</td>
-                            </tr>
-                            <tr>
-                              <td>Discount:</td>
-                              <td data-discount="0" className="fw-bold text-danger">INR 0.00</td>
-                            </tr>
-                            <tr>
-                              <td>Adjustment:</td>
-                              <td data-adjustment="0" className="fw-bold">INR 0.00</td>
-                            </tr>
-                            <tr className="border-top">
-                              <td><strong>Total:</strong></td>
-                              <td data-total="0" className="fw-bold fs-5">INR 0.00</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
+             <div className="row">
+              <DocumentForm />
+            </div>
                 <div className="text-end mt-3">
                   <button type="submit" className="btn btn-light me-2">Save & Send</button>
                   <button type="submit" className="btn btn-primary">Save</button>
