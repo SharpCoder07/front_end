@@ -17,9 +17,6 @@ const CreateProposal = () => {
           <PageHeader title="Create Proposal" className="btn btn-sm btn-primary" link_to="/proposals" button_label="Back" />
 
           <div className="card mt-4 shadow-sm">
-            <div className="card-header bg-primary text-white">
-              <h5 className="mb-0">Proposal Details</h5>
-            </div>
             <div className="card-body">
               <form>
                 <div className="row">
