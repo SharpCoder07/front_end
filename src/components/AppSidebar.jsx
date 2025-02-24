@@ -1,23 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
+import { AiOutlineProfile, AiFillLock } from "react-icons/ai";
+import { LiaSellsy } from "react-icons/lia";
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,MdSupportAgent , MdGroupWork ,MdOutlinePendingActions, MdOutlineVerifiedUser,MdHistory, MdOutlineFeedback } from "react-icons/md";
 import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { FaUsers, FaRegUser } from "react-icons/fa";
+import { navigation } from '../utils/navigation';
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
-import { RiShieldUserFill , RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
-import { VscFileSubmodule,VscChecklist  } from "react-icons/vsc";
+import { RiShieldUserFill, RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
+import { VscFileSubmodule, VscChecklist  } from "react-icons/vsc";
 import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
-import { AiOutlineProfile } from "react-icons/ai";
-import { LiaSellsy } from "react-icons/lia";
-import { navigation } from '../navigation';
-import { FaLink } from "react-icons/fa6";
-
+import { FaLink } from 'react-icons/fa';
 
 const iconMap = {
   MdDashboard: MdDashboard,
   AiOutlineProfile: AiOutlineProfile,
+  AiFillLock: AiFillLock,
   MdOutlinePendingActions : MdOutlinePendingActions,
   MdOutlineVerifiedUser : MdOutlineVerifiedUser,
   GoUnverified :GoUnverified,

@@ -29,7 +29,6 @@ const CreateUser = () => {
     }catch(error){
       if(error.errors){
         error.errors.forEach((fieldError) => {
-          console.log(fieldError.message.isNotEmpty)
           setError(fieldError.field, {
             type: 'manual',
             message: fieldError.message.isNotEmpty
