@@ -16,6 +16,7 @@ const ListRole = () => {
     const [selectedRole, setSelectedRole] = useState({name: "", label: ""});
     const navigate = useNavigate();
     const fetchRoles = async() => {
+        setLoading(true);
         try{
             const roles = await RolesService.getAll();
             setRows(roles.data.data);
@@ -33,21 +34,25 @@ const ListRole = () => {
     }, []);
 
     const handleEditClick = (role) => {
-        console.log("reole", role)
         setShowEditModal(true);
         setSelectedRole(role)
     }
     const handleSave = async (data) => {
-        console.log("handle update data", selectedRole)
         try{
             await RolesService.update(selectedRole.id, {data});
             setShowEditModal(false);
-            setRows(prevRows =>
-                prevRows.map(role =>
-                    role.id === selectedRole.id ? { ...role, ...data } : role
+            setRows(prevRows =>{
+                const updatedRows = prevRows.map(role =>
+                    role.id === selectedRole.id ? { 
+                        ...role, 
+                        name: data?.name, 
+                        label: data?.label,
+                        permissions: data?.permissions,
+                        modules: data?.modules
+                    } : role
                 )
-            );
-
+                return updatedRows;
+            });
             toast.success('Role updated successfully!');
             setTimeout(() => {
                 navigate('/role')
@@ -73,7 +78,7 @@ const ListRole = () => {
                         <PageHeader title="Role" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
                         {alert && (
                             <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                <strong> {errors}!</strong>
+                                <strong> {errors ? errors.message : null}!</strong>
                                 <button type="button" onClick={() =>setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         )}
@@ -117,7 +122,7 @@ const ListRole = () => {
                                             {rows.length > 0 ? 
                                                 rows.map((row, index) => (
                                                     <tr key={row.id}>
-                                                        <th scope="row">{++index}</th>
+                                                        <th scope="row">{row.id} {++index}</th>
                                                         <td>{row.name}</td>
                                                         <td>{row.label}</td>
                                                         <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil/></Link> | <Link to=''><BsFillTrashFill/></Link></td>

@@ -42,15 +42,20 @@ export const navigation =[
       "link": "/users",
       "icon": "FaUsers",
       "subItems": [
-        {
-          "label": "User",
-          "link": "/user",
-          "icon": "FaRegUser"
-        },
+        // {
+        //   "label": "Permission",
+        //   "link": "/permission",
+        //   "icon": "AiFillLock"
+        // },
         {
           "label": "Role",
           "link": "/role",
           "icon": "RiShieldUserFill"
+        },
+        {
+          "label": "User",
+          "link": "/user",
+          "icon": "FaRegUser"
         },
       ]
     },
