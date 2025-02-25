@@ -8,10 +8,10 @@ const axiosConfig = {
 
 const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 
-const SupportService = {
+const ProductTicketService = {
   create: async (data) => {
     try {
-      return await api.post(`${BASE_URL}/supports`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/product-tickets`, data, axiosConfig);
     } catch (error) {
       console.log("Error in creating support.", [error]);
       throw new Error(error.response?.data?.message || error.message);
@@ -20,7 +20,7 @@ const SupportService = {
 
   update: async (id, data) => {
     try {
-      return await api.put(`${BASE_URL}/supports/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}/product-tickets/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating support.", [error]);
       throw new Error(error.message);
@@ -28,7 +28,7 @@ const SupportService = {
   },
   delete: async (id) => {
     try {
-      return await api.delete(`${BASE_URL}/supports/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/product-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting support.", [error]);
       throw new Error(error.message);
@@ -36,7 +36,7 @@ const SupportService = {
   },
   get: async (id) => {
     try {
-      return await api.get(`${BASE_URL}/supports/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/product-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting support detail.", [error]);
       throw new Error(error.message);
@@ -44,16 +44,16 @@ const SupportService = {
   },
   getAll: async () => {
     try {
-      return await api.get(`${BASE_URL}/supports`, axiosConfig)
+      return await api.get(`${BASE_URL}/product-tickets`, axiosConfig)
     } catch (error) {
-      console.log("Error in getting supports", [error])
+      console.log("Error in getting product-tickets", [error])
       throw new Error(error.message);
     }
   },
 
   changeStatusOrPriority: async (id, data, columnType) => {
     try {
-      return await api.post(`${BASE_URL}/supports/change/${columnType}/${id}`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/product-tickets/change/${columnType}/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in changing support status or priority.", [error]);
       throw new Error(error.message);
@@ -62,7 +62,7 @@ const SupportService = {
 
   assign: async (id, data) => {
     try {
-      return await api.post(`${BASE_URL}/supports/change-assignee/${id}`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/product-tickets/assign/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in assigning support.", [error]);
       throw new Error(error.response?.data?.message || error.message);
@@ -71,7 +71,7 @@ const SupportService = {
 
   getByCustomer: async (id) => {
     try {
-      return await api.get(`${BASE_URL}/supports/${id}/by-customer`, axiosConfig);
+      return await api.get(`${BASE_URL}/product-tickets/${id}/by-customer`, axiosConfig);
     } catch (error) {
       console.log("Error in getting support detail.", [error]);
       throw new Error(error.message);
@@ -79,4 +79,4 @@ const SupportService = {
   }
 }
 
-export default SupportService
+export default ProductTicketService

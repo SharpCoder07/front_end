@@ -157,8 +157,7 @@ const CreateDesignation = () => {
                                                 <label className="form-label">Description</label>
                                                 <textarea
                                                     {...register('description', {
-                                                        required: 'Description is required',
-                                                        minLength: { value: 10, message: 'Description must be at least 10 characters' }
+                                                        maxLength: { value: 255, message: 'Description must be at least 255 characters' }
                                                     })}
                                                     className={`form-control ${errors.description ? 'is-invalid' : ''}`}
                                                     rows="4"

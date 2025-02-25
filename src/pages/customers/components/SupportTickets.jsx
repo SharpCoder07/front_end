@@ -1,7 +1,7 @@
 import React from 'react'
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
-import SupportService from '../../../services/SupportService';
+import ProductTicketService from '../../../services/ProductTicketService';
 import ListSupportTicket from './ListSupportTicket';
 import SupportTicketForm from './SupportTicketForm';
 
@@ -14,7 +14,7 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
     const onTicketSubmit = async(data) => {
         try {
             data.customer_id = customerId;
-            const response = await SupportService.create({data});
+            const response = await ProductTicketService.create({data});
             if (response.status === 201) {
                 toast.success(response?.data?.data?.message);
                 setView('list');
@@ -35,7 +35,7 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
             }
             setLoading(true);
             try {
-                const response = await SupportService.getByCustomer(customerId);
+                const response = await ProductTicketService.getByCustomer(customerId);
                 if (response.status === 200) {
                     setRows(response?.data?.data || []);
                     setView(response?.data?.data?.length > 0 ? 'list' : 'form');
@@ -52,7 +52,7 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
 
     const submitAssign = async (id, data) => {
         try {
-            const response = await SupportService.assign(id, { data });
+            const response = await ProductTicketService.assign(id, { data });
             if (response.status === 200) {
                 const responseData = response?.data?.data;
                 toast.success(response?.data?.message);
@@ -80,7 +80,7 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
 
     const changeStatusOrPriority = async (id, data, columnType) => {
         try {
-            const response = await SupportService.changeStatusOrPriority(id, { data }, columnType);
+            const response = await ProductTicketService.changeStatusOrPriority(id, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setRows(prevRows => prevRows.map(row => row.id === id ? { ...row, [columnType]: data[columnType] } : row));

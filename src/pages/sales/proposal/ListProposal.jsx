@@ -4,6 +4,7 @@ import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import { Link } from 'react-router-dom'
 import  ViewProposalModal  from './modals/ViewProposalModal'
+import { MdVisibility } from "react-icons/md";
 
 const ListProposal = () => {
     const [showViewProposalModal, setShowViewProposalModal] = useState(false)
@@ -141,11 +142,12 @@ const ListProposal = () => {
                                                                     <th>
                                                                         <Link className="list-sort text-body-secondary" data-sort="item-name">Date Created</Link>
                                                                     </th>
+                                                                    <th>Action</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
                                                                 <tr>
-                                                                    <th scope="row">1</th>
+                                                                    <th scope="row">9589133100</th>
                                                                     <td><Link to="#" onClick={() => openModal(1)}>Mark</Link></td>
                                                                     <td>Otto</td>
                                                                     <td>@mdo</td>
@@ -153,6 +155,9 @@ const ListProposal = () => {
                                                                     <td>Mark</td>
                                                                     <td>Mark</td>
                                                                     <td>Mark</td>
+                                                                    <td>
+                                                                       <Link to="/proposals/:id/view" title='View'  target="_blank" rel="noopener noreferrer"><MdVisibility /></Link>
+                                                                    </td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>

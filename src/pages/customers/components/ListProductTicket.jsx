@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import SupportService from '../../../services/SupportService'
+import ProductTicketService from '../../../services/ProductTicketService'
 import { Link } from 'react-router-dom'
 import { priorityClasses, statusClasses, priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils'
 import { BsBookmarksFill } from "react-icons/bs";
@@ -15,7 +15,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
 
     const fetchProductTickets = useCallback(async () => {
         try {
-            const response = await SupportService.getByCustomer(customerId);
+            const response = await ProductTicketService.getByCustomer(customerId);
             if (response.status === 200) {
                 setProductTickets(response?.data?.data);
             }

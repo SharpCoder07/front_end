@@ -35,16 +35,11 @@ const EditDepartment = () => {
     }, [fetchData]);
 
     const onSubmit = async (data) => {
-        setLoading(true);
-        const requestBody = {
-            data: {
-                ...data,
-            }
-        };
+    setLoading(true);
         try {
-            const response = await DepartmentService.update(id, requestBody);
+            const response = await DepartmentService.update(id, {data});
             if (response.status === 200) {
-                toast.success('Department data updated successfully');
+                toast.success(response?.data?.message);
             }
         } catch (error) {
             toast.error('An error occurred. Please try again.');
@@ -74,7 +69,7 @@ const EditDepartment = () => {
                                                     type="text"
                                                     {...register('name', {
                                                         required: 'Name is required',
-                                                        minLength: { value: 3, message: 'Name must be at least 3 characters' }
+                                                        minLength: { value: 2, message: 'Name must be at least 2 characters' }
                                                     })}
                                                     className={`form-control ${errors.name ? 'is-invalid' : ''}`}
                                                 />

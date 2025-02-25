@@ -62,7 +62,7 @@ const DepartmentService = {
   
   listAll: async () => {
     try {
-      return await api.get(`${BASE_URL}/department-list`, axiosConfig);
+      return await api.get(`${BASE_URL}/department/list`, axiosConfig);
     } catch (error) {
       console.log("Error in getting departments.", [error]);
       throw new Error(error.message);
