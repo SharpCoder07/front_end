@@ -9,7 +9,7 @@ import PageHeader from '../../components/PageHeader';
 import RecentActivity from '../../components/RecentActivity';
 import LogsTable from '../../components/LogsTable';
 
-import SupportService from '../../services/SupportService';
+import ProductTicketService from '../../services/ProductTicketService';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import ReplyService from '../../services/ReplyService';
 import UsersService from '../../services/UsersService';
@@ -55,7 +55,7 @@ const ViewTicket = () => {
     useEffect(() => {
         const fetchTicket = async () => {
             try {
-                const selectedService = service === 'basic' ? SupportService : SubscriptionTicketService;
+                const selectedService = service === 'basic' ? ProductTicketService : SubscriptionTicketService;
                 const response = await selectedService.get(id);
 
                 if (response.status === 200) {
@@ -136,7 +136,7 @@ const ViewTicket = () => {
 
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const selectedService = service === 'basic' ? SupportService : SubscriptionTicketService;
+            const selectedService = service === 'basic' ? ProductTicketService : SubscriptionTicketService;
             const response = await selectedService.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -157,7 +157,7 @@ const ViewTicket = () => {
             const assignedTo = data.assignee[0]?.value;
             data.assigned_to = assignedTo;
             delete data?.assignee;
-            const selectedService = service === 'basic' ? SupportService : SubscriptionTicketService;
+            const selectedService = service === 'basic' ? ProductTicketService : SubscriptionTicketService;
             const response = await selectedService.assign(ticketId, { data });
             if (response.status === 200) {
                 const resData = response?.data?.data;
