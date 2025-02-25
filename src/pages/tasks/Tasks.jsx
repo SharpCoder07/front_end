@@ -42,6 +42,15 @@ const Tasks = () => {
   const [AssigneeList, setAssigneeList] = useState([]);
   const { formState: { errors }, control, handleSubmit } = useForm();
   const [showAssignModal, setShowAssignModal] = useState(false);
+  const [taskCounts, setTaskCounts] = useState({
+    not_started: 0,
+    in_progress: 0,
+    completed: 0,
+    on_hold: 0,
+    canceled: 0,
+    awaiting_feedback: 0,
+    testing: 0,
+})
 
   useEffect(() => {
     const fetchData = async () => {
@@ -52,6 +61,7 @@ const Tasks = () => {
         });
         if (response.status === 200 && response.data.success) {
           setRows(response.data.data.task || []);
+          setTaskCounts(response?.data?.data?.counts);
           await fetchAssignees();
         } else {
           console.error('Error in fetching Tasks data:', response);
@@ -219,7 +229,7 @@ const Tasks = () => {
           <div className='row justify-content-center'>
             <div className="col-12">
               <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
-              <TaskCounts />
+              <TaskCounts taskCounts={taskCounts} />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
