@@ -58,9 +58,25 @@ function ViewProfile() {
         { label: 'Department', key: 'department' },
         { label: 'Designation', key: 'designation' },
         { label: 'Source', key: 'source' },
-        { label: 'Assigned To', key: 'assignedTo',render: (assignedTo) => assignedTo?.name || 'No Assignee' },
-        { label: 'Status', key: 'status' }
+        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
+        { 
+            label: 'Status', 
+            key: 'status', 
+            render: (status) => {
+                const badgeClass = 
+                    status === 'verified' ? 'bg-success' : 
+                    status === 'pending' ? 'bg-warning' : 
+                    'bg-primary';
+                const statusText = 
+                    status === 'verified' ? 'Verified' : 
+                    status === 'pending' ? 'Pending' : 
+                    'Unverified';
+    
+                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+            }
+        }
     ];
+    
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const type = "profiling";
@@ -282,11 +298,11 @@ function ViewProfile() {
                         <PageHeader
                             title='Customer Profiling'
                             button_label="Log a Call"
-                            button_label2="Assign"
+                            button_label1="Assign"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
-                            buttonAttributes2={{ onClick: handleShowAssignModal }}
+                            buttonAttributes1={{ onClick: handleShowAssignModal }}
                             className="btn btn-sm btn-primary me-2"
-                            className2="btn btn-sm btn-info"
+                            className1="btn btn-sm btn-info"
                         />
                         <div className="container card p-3">
                             <div>

@@ -124,9 +124,9 @@ const ListProduct = () => {
                                 button_label="Create"
                                 link_to="/products/create"
                                 className="btn btn-sm btn-primary me-2"
-                                button_label6="Import"
-                                onButtonClick={handleButtonClick}
-                                 className6="btn btn-sm btn-secondary"
+                                button_label1="Import"
+                                buttonAttributes1={{ onClick: handleButtonClick}}
+                                 className1="btn btn-sm btn-secondary"
                                 />
                                 {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">

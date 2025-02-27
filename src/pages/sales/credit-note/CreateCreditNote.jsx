@@ -1,0 +1,115 @@
+import React from 'react'
+import AppSidebar from '../../../components/AppSidebar'
+import AppHeader from '../../../components/AppHeader'
+import PageHeader from '../../../components/PageHeader'
+import { currencyOptions } from '../../../utils/StatusPriorityUtils'
+import DocumentForm from '../../../components/DocumentForm'
+
+const CreateCreditNote = () => {
+
+  return (
+    <>
+      <AppSidebar />
+      <div className="main-content">
+        <AppHeader />
+        <div className="container-fluid">
+          <PageHeader title="Create Credit Note" className="btn btn-sm btn-primary" link_to="/credit-notes" button_label="Back" />
+
+          <div className="card mt-4 shadow-sm">
+            <div className="card-body">
+              <form>
+                <div className="row">
+                  {/* Left Column */}
+                  <div className="col-12 col-xl-6">
+                    <div className="mb-3">
+                      <label htmlFor="customer" className="form-label">Customer</label>
+                      <input type="text" className="form-control" name="customer" id="customer" />
+                    </div>
+                    <div className="row">
+                      <div className="col-6">
+                        <div className="mb-3">
+                          <label htmlFor="bill_to" className="form-label">Bill To</label>
+                          <textarea className="form-control" name="bill_to" id="bill_to" rows="3"></textarea>
+                        </div>
+                      </div>
+                      <div className="col-6">
+                        <div className="mb-3">
+                          <label htmlFor="ship_to" className="form-label">Ship To</label>
+                          <textarea className="form-control" name="bill_to" id="bill_to" rows="3"></textarea>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="row">
+                      <div className="col-6">
+                        <div className="mb-3">
+                          <label htmlFor="invoice_date" className="form-label">Credit Note Date</label>
+                          <input type="date" className="form-control" name="invoice_date" id="invoice_date" />
+                        </div>
+                      </div>
+                      <div className="col-6">
+                        <div className="mb-3">
+                          <label htmlFor="due_date" className="form-label">Credit Note#</label>
+                          <div className="form-group">
+                            <div className="input-group">
+                              <span className="input-group-text">CN-</span>
+                              <input type="text" className="form-control" name="due_date" id="due_date" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Right Column */}
+                  <div className="col-12 col-xl-6">
+                    <div className="row">
+                      <div className="col-6">
+                        <div className="mb-3">
+                          <label htmlFor="currency" className="form-label">Currency</label>
+                          <select className="form-control form-select" name="currency" id="currency" defaultValue={'inr'}>
+                            <option value="">Select Currency</option>
+                            {currencyOptions?.map((option, index) => (
+                              <option key={index} value={option.value}>{option.label}</option>
+                            ))}
+                          </select>                                                </div>
+                      </div>
+                      <div className="col-6">
+                        <div className="mb-3">
+                          <label htmlFor="discount_type" className="form-label">Discount Type</label>
+                          <select className="form-control form-select" name="discount_type" id="discount_type" defaultValue={'draft'}>
+                            <option value="">Select Discount Type</option>
+                            <option value={'no_tax'}>No Tax</option>
+                            <option value={'before_tax'}>Before Tax</option>
+                            <option value={'after_tax'}>After Tax</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="row mb-3">
+                      <div className="col-12">
+                        <div className="mb-3">
+                          <label htmlFor="reference" className="form-label">Reference#</label>
+                          <input type="text" className="form-control" name="reference" id="reference" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mb-3">
+                      <label htmlFor="notes" className="form-label">Admin Notes</label>
+                      <textarea className="form-control" name="notes" id="notes" rows="3"></textarea>
+                    </div>
+                  </div>
+                </div>
+                <hr />
+                <div className="row">
+                  <DocumentForm />
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+export default CreateCreditNote

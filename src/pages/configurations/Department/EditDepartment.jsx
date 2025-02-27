@@ -35,16 +35,11 @@ const EditDepartment = () => {
     }, [fetchData]);
 
     const onSubmit = async (data) => {
-        setLoading(true);
-        const requestBody = {
-            data: {
-                ...data,
-            }
-        };
+    setLoading(true);
         try {
-            const response = await DepartmentService.update(id, requestBody);
+            const response = await DepartmentService.update(id, {data});
             if (response.status === 200) {
-                toast.success('Department data updated successfully');
+                toast.success(response?.data?.message);
             }
         } catch (error) {
             toast.error('An error occurred. Please try again.');
@@ -61,8 +56,8 @@ const EditDepartment = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Edit Department' button_label2="Back"
-               link_to2="/departments" className2="btn btn-primary btn-sm text-white" />
+                            <PageHeader title='Edit Department' button_label1="Back"
+               link_to1="/departments" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -74,7 +69,7 @@ const EditDepartment = () => {
                                                     type="text"
                                                     {...register('name', {
                                                         required: 'Name is required',
-                                                        minLength: { value: 3, message: 'Name must be at least 3 characters' }
+                                                        minLength: { value: 2, message: 'Name must be at least 2 characters' }
                                                     })}
                                                     className={`form-control ${errors.name ? 'is-invalid' : ''}`}
                                                 />

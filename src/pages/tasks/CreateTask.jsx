@@ -82,7 +82,7 @@ const CreateTask = () => {
     const requestBody = {
       data: {
         ...data,
-        customer_id: user?.id || 0,
+        company_id: user?.company_id || 0,
         attachment: attachmentUrl || '',
         assignees: (data?.assignees?.map(assignee => assignee.value) || []),
         tags: (tags?.map(tag => tag.text) || []),
@@ -117,8 +117,8 @@ const CreateTask = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Create Task" button_label2="Back"
-               link_to2="/tasks" className2="btn btn-primary btn-sm" />
+              <PageHeader title="Create Task" button_label1="Back"
+               link_to1="/tasks" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">

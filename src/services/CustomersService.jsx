@@ -55,7 +55,7 @@ const CustomersService = {
   },
   listAll: async (query) => {
     try{
-      return await api.get(`${API_BASE_URL}/customers-list`, {params:{search: query}}, axiosConfig); 
+      return await api.get(`${API_BASE_URL}/customers/list`, {params:{search: query}}, axiosConfig);
     }catch(error){
       console.log("Error in getting customer list", [error]);
       throw new Error(error.message);

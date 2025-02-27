@@ -36,15 +36,10 @@ const EditDesignation = () => {
 
     const onSubmit = async (data) => {
         setLoading(true);
-        const requestBody = {
-            data: {
-                ...data,
-            }
-        };
         try {
-            const response = await DesignationService.update(id, requestBody);
+            const response = await DesignationService.update(id, { data });
             if (response.status === 200) {
-                toast.success('Designation data updated successfully');
+                toast.success(response?.data?.message);
             }
         } catch (error) {
             toast.error('An error occurred. Please try again.');
@@ -60,8 +55,8 @@ const EditDesignation = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Edit Designation' button_label2="Back"
-               link_to2="/designations" className2="btn btn-primary btn-sm text-white" />
+                            <PageHeader title='Edit Designation' button_label1="Back"
+               link_to1="/designations" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -88,7 +83,7 @@ const EditDesignation = () => {
                                                 <textarea
                                                     {...register('description', {
                                                         required: 'Description is required',
-                                                        minLength: { value: 10, message: 'Description must be at least 10 characters' }
+                                                        maxLength: { value: 255, message: 'Description must be at least 255 characters' }
                                                     })}
                                                     className={`form-control ${errors.description ? 'is-invalid' : ''}`}
                                                     rows="4"

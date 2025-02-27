@@ -48,8 +48,8 @@ const SubscriptionLogsModal = ({ show, handleClose, subscriptionLogs }) => {
                     </table>
                 </div>
                 <div className="modal-footer">
-                    <Button variant="danger" onClick={handleClose}>
-                        Close
+                    <Button variant="danger" size='sm' onClick={handleClose}>
+                        Cancel
                     </Button>
                 </div>
             </Modal.Body>

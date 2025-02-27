@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { toast, ToastContainer } from "react-toastify";
-import SupportService from '../../services/SupportService';
+import ProductTicketService from '../../services/ProductTicketService';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
 
@@ -10,7 +10,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRow
     const fetchSupportTicketList = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await SupportService.getAll();
+            const response = await ProductTicketService.getAll();
             if (response.status === 200) {
                 setRows(response?.data?.data || []);
             }

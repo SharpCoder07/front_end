@@ -7,7 +7,7 @@ import { toast, ToastContainer } from "react-toastify";
 import SubscriptionTicketService from '../../../services/SubscriptionTicketService';
 import PlanService from '../../../services/PlanService';
 import UsersService from '../../../services/UsersService';
-import SupportService from '../../../services/SupportService';
+import ProductTicketService from '../../../services/ProductTicketService';
 
 import EditTicketModal from './modals/EditTicketModal';
 import ConfirmModal from '../../../modals/ConfirmModal';
@@ -133,7 +133,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
     const onSubmit = async (data) => {
         try {
-            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService
+            const service = activeTab === 'basic' ? ProductTicketService : SubscriptionTicketService
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -156,7 +156,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         }
 
         try {
-            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
+            const service = activeTab === 'basic' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.create({ data });
 
             if (response.status === 201) {
@@ -245,7 +245,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         delete data.assignee;
         const id = data?.ticket_id || ticketId;
         try {
-            const service = activeTab === 'basic' ? SupportService : SubscriptionTicketService;
+            const service = activeTab === 'basic' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.assign(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import ConfirmModal from "../../../modals/ConfirmModal";
+import { FaRegEdit } from "react-icons/fa";
+import { FaTrashAlt } from "react-icons/fa";
 
 const AddressCardComponent = ({company, addresses, type, toggleView, onDelete  }) => {
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -48,16 +50,17 @@ const AddressCardComponent = ({company, addresses, type, toggleView, onDelete  }
                     { addresses.map((address) => (
                         <div key={address.id} className="toast" role="alert" aria-live="assertive" aria-atomic="true" style={{ display: 'inline-block', opacity: 1, visibility: 'visible', margin:'5px' }}>
                             <div className="toast-header justify-content-end">
-                                <button className="fe fe-edit" onClick={() => handleEditAddress(address)} >
+                                <button className="border border-secondary-subtle rounded text-white bg-primary"  onClick={() => handleEditAddress(address)} >
+                                    <FaRegEdit size={18} />
                                 </button > 
                                 {' | '}
                                 <button 
-                                    className="fe fe-trash" 
+                                    className="border border-secondary-subtle rounded text-white bg-danger" 
                                     onClick={(e) => {
                                         e.preventDefault();
                                         handleDeleteAddress(address.id)
                                     }
-                                }></button >
+                                }><FaTrashAlt size={14} /></button >
                             </div>
                             <div className="toast-body">
                                 <div className='row align-items-center justify-content-between'>
