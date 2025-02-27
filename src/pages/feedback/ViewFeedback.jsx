@@ -15,7 +15,7 @@ import { toast, ToastContainer } from "react-toastify";
 const ViewFeedback = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { id } = useParams();
-    const type = "feedbacks";
+    const type = "feedback";
     const [feedback, setFeedback] = useState(null);
     const [allCallLogs, setAllCallLogs] = useState([]);
     const [showCallLogModal, setShowCallLogModal] = useState(false);
