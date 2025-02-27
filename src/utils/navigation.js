@@ -51,6 +51,16 @@ export const navigation =[
           "link": "/invoices",
           "icon": "PiNotebookLight"
         },
+        {
+          "label": "Credit Notes",
+          "link": "/credit-notes",
+          "icon": "PiNotebookLight"
+        },
+        {
+          "label": "Payments",
+          "link": "/payments",
+          "icon": "PiNotebookLight"
+        },
       ]
     },
     
