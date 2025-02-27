@@ -4,7 +4,6 @@ import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import { ToastContainer, toast } from 'react-toastify';
 import  FeedbackLinkService  from '../../../services/FeedbackLinkService';
-import { NavLink } from 'react-router-dom';
 import  Pagination  from '../../../components/Pagination';
 import { FaRegCopy } from "react-icons/fa";
 
@@ -104,7 +103,7 @@ const ListFeedbackLinks = () => {
                                                         rows.map((row, index) => (
                                                             <tr key={row.id}>
                                                                 <td>{index + 1}</td>
-                                                                <td>{<NavLink to={`/feedbacks/${row.id}/view`}>{row?.customer?.company}</NavLink>}</td>
+                                                                <td>{row?.customer?.company || "N/A"}</td>
                                                                 <td>{row?.product?.name || "N/A"}</td>
                                                                 <td>{row?.link || "N/A"}</td>
                                                                 <td>

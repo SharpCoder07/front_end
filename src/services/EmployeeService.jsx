@@ -61,7 +61,7 @@ const EmployeeService = {
   },
   list: async (id) => {
     try {
-      return await api.get(`${BASE_URL}/employee-list/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/employee/list/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting user detail.", [error]);
       throw new Error(error?.response?.data?.message || error.message);

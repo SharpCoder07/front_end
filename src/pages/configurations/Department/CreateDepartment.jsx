@@ -14,15 +14,10 @@ const CreateDepartment = () => {
 
     const onSubmit = async (data) => {
         setLoading(true);
-        const requestBody = {
-            data: {
-                ...data,
-            }
-        };
         try {
-            const response = await DepartmentService.create(requestBody);
+            const response = await DepartmentService.create({ data });
             if (response.status === 201) {
-                toast.success('Department created successfully');
+                toast.success(response?.data?.message);
                 setTimeout(() => {
                     navigate('/departments');
                 }, 2000);
@@ -55,7 +50,7 @@ const CreateDepartment = () => {
                                                     type="text"
                                                     {...register('name', {
                                                         required: 'Name is required',
-                                                        minLength: { value: 3, message: 'Name must be at least 3 characters' }
+                                                        minLength: { value: 2, message: 'Name must be at least 2 characters' }
                                                     })}
                                                     className={`form-control ${errors.name ? 'is-invalid' : ''}`}
                                                 />

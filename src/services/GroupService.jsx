@@ -52,7 +52,7 @@ const GroupService = {
   },
   list: async () => {
     try {
-      return await api.get(`${BASE_URL}/groups-list`, axiosConfig);
+      return await api.get(`${BASE_URL}/groups/list`, axiosConfig);
     } catch (error) {
       console.log("Error in getting groups list.", [error]);
       throw new Error(error.message);

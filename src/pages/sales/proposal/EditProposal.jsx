@@ -14,7 +14,7 @@ const EditProposal = () => {
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
-          <PageHeader title="Create Proposal" className="btn btn-sm btn-primary" link_to="/proposals" button_label="Back" />
+          <PageHeader title="WFZ/24-25/PR/000018" className="btn btn-sm btn-primary" link_to="/proposals" button_label="Back" />
 
           <div className="card mt-4 shadow-sm">
             <div className="card-body">

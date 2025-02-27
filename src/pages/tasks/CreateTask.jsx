@@ -82,7 +82,7 @@ const CreateTask = () => {
     const requestBody = {
       data: {
         ...data,
-        customer_id: user?.id || 0,
+        company_id: user?.company_id || 0,
         attachment: attachmentUrl || '',
         assignees: (data?.assignees?.map(assignee => assignee.value) || []),
         tags: (tags?.map(tag => tag.text) || []),

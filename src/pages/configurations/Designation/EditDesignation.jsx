@@ -36,15 +36,10 @@ const EditDesignation = () => {
 
     const onSubmit = async (data) => {
         setLoading(true);
-        const requestBody = {
-            data: {
-                ...data,
-            }
-        };
         try {
-            const response = await DesignationService.update(id, requestBody);
+            const response = await DesignationService.update(id, { data });
             if (response.status === 200) {
-                toast.success('Designation data updated successfully');
+                toast.success(response?.data?.message);
             }
         } catch (error) {
             toast.error('An error occurred. Please try again.');
@@ -88,7 +83,7 @@ const EditDesignation = () => {
                                                 <textarea
                                                     {...register('description', {
                                                         required: 'Description is required',
-                                                        minLength: { value: 10, message: 'Description must be at least 10 characters' }
+                                                        maxLength: { value: 255, message: 'Description must be at least 255 characters' }
                                                     })}
                                                     className={`form-control ${errors.description ? 'is-invalid' : ''}`}
                                                     rows="4"
