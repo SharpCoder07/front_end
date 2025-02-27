@@ -56,8 +56,46 @@ function ViewTask() {
     { label: 'Due Date', key: 'due_date' },
     { label: 'Type', key: 'type' },
     { label: 'Tags', key: 'tags', render: renderTags },
-    { label: 'Priority', key: 'priority' },
-    { label: 'Status', key: 'status' },
+    {
+      label: 'Priority',
+      key: 'priority',
+      render: (priority) => {
+      const badgeClass =
+      priority === 'low' ? 'bg-primary' :
+      priority === 'medium' ? 'bg-warning' :
+      priority === 'high' ? 'bg-success' :
+      'bg-danger';
+      const statusText =
+      priority === 'low' ? 'Low' :
+      priority === 'medium' ? 'Medium' :
+      priority === 'high' ? 'High' :
+      'Urgent';
+      
+      return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+      }
+      },
+    {
+      label: 'Status',
+      key: 'status',
+      render: (status) => {
+      const badgeClass =
+      status === 'not_started' ? 'bg-primary' :
+      status === 'in_progress' ? 'bg-warning' :
+      status === 'completed' ? 'bg-success' :
+      status === 'on_hold' ? 'bg-danger' :
+      status === 'testing' ? 'bg-secondary' :
+      'bg-info';
+      const statusText =
+      status === 'not_started' ? 'Not Started' :
+      status === 'in_progress' ? 'In Progress' :
+      status === 'completed' ? 'Completed' :
+      status === 'on_hold' ? 'On Hold' :
+      status === 'testing' ? 'Testing' :
+      'Awaiting Feedback';
+      
+      return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+      }
+      },
     { label: 'Assignees', key: 'users', render: (users) => users && users.length > 0 
       ? users.map(user => user.name).join(', ') 
       : 'No Assignees' },

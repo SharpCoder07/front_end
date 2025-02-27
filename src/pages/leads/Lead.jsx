@@ -302,9 +302,10 @@ const Lead = () => {
                               </div>
                               <div className="card-body">
                                 <div className="list-group list-group-flush mt-n4 ">
+                                  {/* First Row - Name and Email */}
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6 mb-3 mb-md-0">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -314,7 +315,7 @@ const Lead = () => {
                                           placeholder="Enter Name"
                                         />
                                       </div>
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -326,9 +327,10 @@ const Lead = () => {
                                       </div>
                                     </div>
                                   </div>
+                                  {/* Second Row - Mobile No and Source */}
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6 mb-3 mb-md-0">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -338,7 +340,7 @@ const Lead = () => {
                                           placeholder="Enter Phone"
                                         />
                                       </div>
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -350,9 +352,10 @@ const Lead = () => {
                                       </div>
                                     </div>
                                   </div>
+                                 {/* Third Row - Department and Company */}
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6 mb-3 mb-md-0">
                                         <input
                                           type="text"
                                           className="form-control"

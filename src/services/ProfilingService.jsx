@@ -5,7 +5,7 @@ const axiosConfig = {
     'Content-Type': 'application/json',
   },
 };
-const BASE_URL = process.env.REACT_APP_API_URL;
+const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 
 const ProfilingService = {
   createProfiling: async (data) => {

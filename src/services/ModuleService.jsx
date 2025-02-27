@@ -10,7 +10,7 @@ const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 const ModulesService = {
     getAll: async() => {
         try{
-            return await api.get(`${BASE_URL}/module`, axiosConfig);
+            return await api.get(`${BASE_URL}/modules`, axiosConfig);
         }catch(error){
             console.log("Error in get module", error)
             throw new Error(error.response?.data?.message || error.message);
@@ -18,7 +18,7 @@ const ModulesService = {
     },
     create: async(data) => {
         try{
-            return await api.post(`${BASE_URL}/module`, data, axiosConfig);
+            return await api.post(`${BASE_URL}/modules`, data, axiosConfig);
         }catch(error){
             if(error.response.status === 422){
                 throw error.response.data;
@@ -30,7 +30,7 @@ const ModulesService = {
     },
     getById: async(id) => {
         try{
-            return await api.get(`${BASE_URL}/module/${id}`, axiosConfig);
+            return await api.get(`${BASE_URL}/modules/${id}`, axiosConfig);
         }catch(error){
             console.log("Error in get module by id", error)
             throw new Error(error.response?.data?.message || error.message);
@@ -38,7 +38,7 @@ const ModulesService = {
     },
     update: async(id, data) => {
         try{
-            return await api.put(`${BASE_URL}/module/${id}`, data, axiosConfig);
+            return await api.put(`${BASE_URL}/modules/${id}`, data, axiosConfig);
         }catch(error){
             if(error.response.status === 422){
                 throw error.response.data;
@@ -50,7 +50,7 @@ const ModulesService = {
     },
     delete: async (id) => {
         try {
-            return await api.delete(`${BASE_URL}/module/${id}`, axiosConfig);
+            return await api.delete(`${BASE_URL}/modules/${id}`, axiosConfig);
         } catch (error) {
             console.log("Error in delete module.", [error]);
             throw new Error(error.response?.data?.message || error.message);
