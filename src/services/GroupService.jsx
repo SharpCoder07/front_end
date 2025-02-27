@@ -60,7 +60,7 @@ const GroupService = {
   },
   checklist: async () => {
     try {
-      return await api.get(`${BASE_URL}/groups-with-checklists`, axiosConfig);
+      return await api.get(`${BASE_URL}/groups?checklists=true`, axiosConfig);
     } catch (error) {
       console.log("Error in getting group checklists.", [error]);
       throw new Error(error.message);
