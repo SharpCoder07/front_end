@@ -3,6 +3,7 @@ import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
+    'Cache-Control':  'no-cache'
   },
 };
 const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');

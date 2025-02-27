@@ -229,28 +229,28 @@ const EditCustomer = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6 mb-3">
-  <div className="form-group">
-    <label className="form-label">Product</label>
-    <Controller
-      name="product_id"
-      control={control}
-      rules={{ required: "Product is required" }}
-      render={({ field }) => (
-        <Select
-          {...field}
-          options={productList}
-          placeholder="Select a product"
-          isSearchable
-          isMulti
-          classNamePrefix="react-select"
-          value={productList.filter(option => field.value?.includes(option.value))} // Fix: Supports multiple selected values
-          onChange={(selectedOptions) => field.onChange(selectedOptions.map(opt => opt.value))} // Fix: Handles multiple selections properly
-        />
-      )}
-    />
-    {errors.product_id && <span className="text-danger">Product is required</span>}
-  </div>
-</div>
+                      <div className="form-group">
+                        <label className="form-label">Product</label>
+                        <Controller
+                          name="product_id"
+                          control={control}
+                          rules={{ required: "Product is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={productList}
+                              placeholder="Select a product"
+                              isSearchable
+                              isMulti
+                              classNamePrefix="react-select"
+                              value={productList.filter(option => field.value?.includes(option.value))} // Fix: Supports multiple selected values
+                              onChange={(selectedOptions) => field.onChange(selectedOptions.map(opt => opt.value))} // Fix: Handles multiple selections properly
+                            />
+                          )}
+                        />
+                        {errors.product_id && <span className="text-danger">Product is required</span>}
+                      </div>
+                    </div>
 
                     {/* <div className="col-12 col-md-6 mb-3">
                       <div className="form-group">
