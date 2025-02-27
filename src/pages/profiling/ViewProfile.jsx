@@ -79,7 +79,7 @@ function ViewProfile() {
     
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
-    const type = "profilings";
+    const type = "profiling";
     useEffect(() => {
         const fetchProfile = async () => {
             try {
@@ -139,7 +139,7 @@ function ViewProfile() {
         try {
             const requestBody = {
                 data: {
-                    type: "profilings",
+                    type: type || 'profiling',
                     type_id: parseInt(id) || 0,
                     status: data.status || 'Status not found',
                     feedback_type: data.feedback_type || "negative",
@@ -306,14 +306,14 @@ function ViewProfile() {
                         />
                         <div className="container card p-3">
                             <div>
-                                <NavLink className='float-end pb-4' to={`/profiling/${id}/edit`}>
+                                <NavLink className='float-end pb-4' to={`/${type}/${id}/edit`}>
                                     <FaRegEdit size={20} />
                                 </NavLink>
                             </div>
                             <div className="row">
                                 <ViewCard data={profile} handleShowStatusModal = {handleShowStatusModal} fields={fields}/>
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <RecentActivity type={"profilings"} />
+                                    <RecentActivity type={type} />
                                 </div>
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />

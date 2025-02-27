@@ -149,8 +149,8 @@ const EditPlan = () => {
                                                             className={`form-control ${errors.label ? "is-invalid" : ""}`}
                                                             {...register("label", {
                                                                 maxLength: {
-                                                                    value: 20,
-                                                                    message: "Plan label cannot exceed 20 characters",
+                                                                    value: 100,
+                                                                    message: "Plan label cannot exceed 100 characters",
                                                                 },
                                                             })}
                                                             placeholder="Enter label"

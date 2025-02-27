@@ -51,7 +51,7 @@ const CategoryService = {
     },
     listAll: async () => {
         try {
-            return await api.get(`${BASE_URL}/categories-list`, axiosConfig);
+            return await api.get(`${BASE_URL}/categories/list`, axiosConfig);
         } catch (error) {
             console.log("Error in getting category list.", [error]);
             throw new Error(error.message);

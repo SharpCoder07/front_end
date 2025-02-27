@@ -3,6 +3,7 @@ import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache'
   },
 };
 const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
@@ -64,8 +65,7 @@ const ProfilingService = {
 
   changeProfilingStatus: async (id, data) => {
     try{
-      const response =  await api.post(`${BASE_URL}/profiling/${id}`, data, axiosConfig);
-      return response;
+      return await api.post(`${BASE_URL}/profiling/change-status/${id}`, data, axiosConfig);
     }catch(error){
       console.log("Error in changing profiling status.", error);
       throw new Error(error?.response?.data?.message || "Internal server error");

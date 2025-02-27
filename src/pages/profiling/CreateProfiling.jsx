@@ -8,11 +8,13 @@ import { ToastContainer, toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
+import ProductService from '../../services/ProductService';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
   const { register, handleSubmit, control, formState: { errors } } = useForm();
-  const [AssigneeList, setAssigneeList] = useState();
+  const [assigneeList, setAssigneeList] = useState();
+  const [productList, setProductList] = useState();
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -29,7 +31,22 @@ const CreateProfiling = () => {
       }
     };
 
+    const fetchProducts = async () => {
+      try {
+        const response = await ProductService.list();
+        const products = response.data.data;
+        const formattedProductList = products.map((product) => ({
+          value: product.id,
+          label: product.name,
+        }));
+        setProductList(formattedProductList);
+      } catch (err) {
+        toast.error('Failed to load products');
+      }
+    };
+
     fetchAssignees();
+    fetchProducts();
   }, []);
 
   const onSubmit = async (data) => {
@@ -38,6 +55,7 @@ const CreateProfiling = () => {
       data: {
         ...data,
         assigned_to: data.assigned_to.value || null,
+        product_id: data.product_id.value || null,
       }
     }; 
 
@@ -98,7 +116,7 @@ const CreateProfiling = () => {
                           className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
                         />
                         {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
-                          </div>
+                      </div>
                       <div className="col-md-4">
                         <div className="form-group">
                           <label className="form-label">Assigned To</label>
@@ -109,7 +127,7 @@ const CreateProfiling = () => {
                             render={({ field }) => (
                               <Select
                                 {...field}
-                                options={AssigneeList}
+                                options={assigneeList}
                                 closeMenuOnSelect={true}
                                 isClearable={true}
                               />
@@ -120,19 +138,22 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Product Name</label>
-                        <input
-                          type="text"
-                          {...register('product_name', {
-                            required: "The product name field is required.",
-                            minLength: {
-                              value: 2,
-                              message: "Product Name must be longer than or equal to 2 characters"
-                            }
-                          })}
-                          className={`form-control ${errors.product_name ? 'is-invalid' : ''}`}
+                        <label className="form-label">Product</label>
+                        <Controller
+                          name="product_id"
+                          control={control}
+                          rules={{ required: "Product field is required" }}
+                          defaultValue=""
+                          render={({field }) => (
+                            <Select
+                              {...field}
+                              options={productList}
+                              closeMenuOnSelect={true}
+                              isClearable={true}
+                            />
+                          )}
                         />
-                        {errors?.product_name && <div className="invalid-feedback">{errors?.product_name?.message}</div>}
+                        {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -317,11 +338,11 @@ const CreateProfiling = () => {
                       </div>
                     </div>
                   </div>
-                <div className="text-end">
-                <button type="submit" className="btn btn-primary">
-                  Create
-                </button>
-                </div>
+                  <div className="text-end">
+                    <button type="submit" className="btn btn-primary">
+                      Create
+                    </button>
+                  </div>
                 </form>
                 <ToastContainer />
               </div>

@@ -8,46 +8,62 @@ import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
+import ProductService from '../../services/ProductService';
 
 const EditProfiling = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, formState: { errors } } = useForm();
+  const { 
+      register, 
+      handleSubmit, 
+      reset, 
+      control, 
+      formState: { errors } 
+    } = useForm({});
   const [assigneeList, setAssigneeList] = useState({});
-  
+  const [productList, setProductList] = useState();
+  const [isLoading, setIsLoading] = useState(true);
+
   const fetchData = useCallback(async () => {
     try {
       const profileResponse = await ProfilingService.getProfiling(id);
       const assigneeResponse = await UsersService.getAll();
-      const profileData = profileResponse.data.data;
+      const productResponse = await ProductService.list();
+
+      const profiling = profileResponse.data.data;
       const assignees = assigneeResponse.data.data;
+      const products = productResponse.data.data;
+      if (profiling) {
+        const formattedAssignees = assignees.map((assignee) => ({
+          value: assignee.id,
+          label: assignee.name,
+        }));
 
-      if (profileData) {
-
-        let assignedToData = {};
-        if (profileData.assignedTo) {
-          assignedToData = {
-            value: profileData.assignedTo.id, 
-            label: profileData.assignedTo.name
-          };
-        }
-  
-        setAssigneeList(
-          assignees.map((assignee) => ({
-            value: assignee.id,
-            label: assignee.name,
-          }))
-        );
-
+        const formattedProducts = products.map((product) => ({
+          value: product.id,
+          label: product.name,
+        }));
+        console.log("Formatted Products: ", profiling.product)
+        setAssigneeList(formattedAssignees);
+        setProductList(formattedProducts);
         reset({
-          ...profileData,
-          assigned_to: assignedToData, 
+          ...profiling,
+          assigned_to: profiling.assignedTo
+            ? formattedAssignees.find((a) => a.value === profiling.assignedTo.id) || null
+            : null,
+          product_id: profiling.product
+            ? formattedProducts.find((a) => a.value === profiling.product.id) || null
+            : null,
         });
+        
+        setIsLoading(false);
       } else {
         toast.error('Profile data is empty or undefined');
+        setIsLoading(false);
       }
     } catch (error) {
       console.error('Error fetching data', error);
       toast.error('Error fetching data');
+      setIsLoading(false);
     }
   }, [id, reset]);
 
@@ -60,6 +76,7 @@ const EditProfiling = () => {
       data: {
         ...data,
         assigned_to: data.assigned_to?.value || null,
+        product_id: data.product_id?.value || null,
       }      
     };
 
@@ -78,6 +95,9 @@ const EditProfiling = () => {
   const handleInputChange = (e, maxLength) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
   }; 
+  if (isLoading) {
+    return <p>Loading...</p>; // Prevent rendering before data is loaded
+  }
 
   return (
     <>
@@ -121,14 +141,18 @@ const EditProfiling = () => {
                           <Controller
                             name="assigned_to"
                             control={control}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                options={assigneeList}
-                                closeMenuOnSelect={true}
-                                isClearable={true}
-                              />
-                            )}
+                            render={({ field }) =>{ 
+                              return (
+                                <Select
+                                  {...field}
+                                  value={assigneeList.find(assignee => assignee.value === field.value?.value) || null}
+                                  onChange={field.onChange}
+                                  options={assigneeList}
+                                  closeMenuOnSelect={true}
+                                  isClearable={true}
+                                />
+                              )}
+                            }
                           />
                         </div>
                       </div>
@@ -136,18 +160,26 @@ const EditProfiling = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="form-label">Product Name</label>
-                        <input
-                          type="text"
-                          {...register('product_name', {
-                            required: "The product name field is required.",
-                            minLength: {
-                              value: 2,
-                              message: "Product Name must be longer than or equal to 2 characters"
-                            }
-                          })}
-                          className={`form-control ${errors?.product_name ? 'is-invalid' : ''}`}
+                        <Controller
+                          name="product_id"
+                          control={control}
+                          rules={{ required: "Product field is required" }}
+                          defaultValue=""
+                          render={({field }) => { 
+                              console.log("Product id :", field.value)
+                            return (
+                              <Select
+                                {...field}
+                                value={field.value || null}
+                                onChange={field.onChange}
+                                options={productList}
+                                closeMenuOnSelect={true}
+                                isClearable={true}
+                              />
+                            )}
+                          }
                         />
-                        {errors?.product_name && <div className="invalid-feedback">{errors?.product_name?.message}</div>}
+                        {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
