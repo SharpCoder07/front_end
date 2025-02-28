@@ -63,6 +63,38 @@ export const navigation =[
         },
       ]
     },
+    {
+      "label": "Purchase",
+      "link": "/purchase",
+      "icon": "CiBadgeDollar",
+      "subItems": [
+        {
+          "label": "Vendors",
+          "link": "/vendors",
+          "icon": "MdCardMembership"
+        },
+        {
+          "label": "Orders",
+          "link": "/orders",
+          "icon": "MdCardMembership"
+        },
+        {
+          "label": "Invoices",
+          "link": "/purchanse-invoices",
+          "icon": "MdCardMembership"
+        },
+        {
+          "label": "Credit Notes",
+          "link": "/purchanse-credit-notes",
+          "icon": "MdCardMembership"
+        },
+        {
+          "label": "Payments",
+          "link": "/purchase-payments",
+          "icon": "MdCardMembership"
+        },
+      ]
+    },
     
     {
       "label": "Users",
