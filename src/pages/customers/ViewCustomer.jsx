@@ -279,7 +279,7 @@ const ViewCustomer = () => {
                 </div>
                 {/* Recent Activity Section */}
                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                    <RecentActivity type={'customers'}/>
+                    <RecentActivity type={'customer'}/>
                 </div>
             </div>
         </div>
