@@ -2,9 +2,15 @@ import React, { useEffect, useState } from 'react'
 import { IoSettingsOutline } from 'react-icons/io5'
 import { GrCheckmark } from 'react-icons/gr'
 import ProductService from '../services/ProductService'
+import Select from "react-select";
+import { MdAdd } from "react-icons/md";
+
 
 const DocumentForm = () => {
     const [productOptions, setProductOptions] = useState([]);
+    const handleAddItem = () => {
+        console.log("Add Item");
+    }
     const fetchProducts = async () => {
         try {
             const response = await ProductService.list();
@@ -26,14 +32,20 @@ const DocumentForm = () => {
             {/* Input Group - 2 Columns */}
             <div className="row">
                 <div className="col-xl-4">
-                    <div className="input-group mt-3">
-                        <select className="form-control" name="item" id="item">
-                            <option value="">Select Item</option>
-                            {productOptions?.map((option, index) => (
-                                <option key={index} value={option.value}>{option.label}</option>
-                            ))}
-                        </select>
-                        <button type="button" className="btn btn-light">+</button>
+                    <div className="input-group mt-3 d-flex align-items-center">
+                        <div className="flex-grow-1">
+                            <Select
+                                name="item"
+                                className="basic-single"
+                                classNamePrefix="select"
+                                isSearchable
+                                placeholder="Select Product"
+                                options={productOptions}
+                            />
+                        </div>
+                        <button type="button" className="btn btn-white" onClick={() => handleAddItem()}>
+                            <MdAdd />
+                        </button>
                     </div>
                 </div>
 
