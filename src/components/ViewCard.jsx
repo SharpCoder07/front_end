@@ -12,7 +12,7 @@ const InfoRow = ({ label, value, onEdit, isAttachment, render }) => (
             {onEdit && (
                 <span>
                     <Button size="sm" className="btnC" onClick={onEdit}>
-                        <FaRegEdit size={15} />
+                        <FaRegEdit size={15} className="mb-2"   />
                     </Button>
                 </span>
             )}

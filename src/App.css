@@ -147,3 +147,23 @@ button.ReactTags__remove {
       border-left: none;
     }
   }
+
+ #sidebar::-webkit-scrollbar {
+    width: 9px;
+  }
+  
+  #sidebar::-webkit-scrollbar-thumb {
+    background-color: #cacaca; 
+  }
+  
+
+  .table-responsive::-webkit-scrollbar {
+    height: 9px !important;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background-color: #cacaca;  
+  }
+  
+
+  
