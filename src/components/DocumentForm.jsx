@@ -1,9 +1,26 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { IoSettingsOutline } from 'react-icons/io5'
 import { GrCheckmark } from 'react-icons/gr'
-import { proposalStatusOptions } from '../utils/StatusPriorityUtils'
+import ProductService from '../services/ProductService'
 
 const DocumentForm = () => {
+    const [productOptions, setProductOptions] = useState([]);
+    const fetchProducts = async () => {
+        try {
+            const response = await ProductService.list();
+            if (response.status === 200) {
+                setProductOptions(response?.data?.data?.map((item) => ({
+                    label: item.name,
+                    value: item.id,
+                })));
+            }
+        } catch (error) {
+            console.log("Error in getting users.", [error]);
+        }
+    }
+    useEffect(() => {
+        fetchProducts();
+    }, []);
     return (
         <>
             {/* Input Group - 2 Columns */}
@@ -12,7 +29,7 @@ const DocumentForm = () => {
                     <div className="input-group mt-3">
                         <select className="form-control" name="item" id="item">
                             <option value="">Select Item</option>
-                            {proposalStatusOptions?.map((option, index) => (
+                            {productOptions?.map((option, index) => (
                                 <option key={index} value={option.value}>{option.label}</option>
                             ))}
                         </select>

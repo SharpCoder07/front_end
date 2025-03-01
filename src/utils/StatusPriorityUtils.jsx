@@ -41,3 +41,9 @@ export const currencyOptions = [
     { value: 'inr', label: 'INR' },
     { value: 'aed', label: 'AED' },
 ];
+
+export const discountTypeOptions = [
+    { value: 'no_discount', label: 'No Discount' },
+    { value: 'before_tax', label: 'Before Tax' },
+    { value: 'after_tax', label: 'After Tax' },
+];

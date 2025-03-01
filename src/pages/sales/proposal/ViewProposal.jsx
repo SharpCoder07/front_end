@@ -81,11 +81,11 @@ const ViewProposal = () => {
               <p><b>Phone:</b> +971567196755</p>
               <p><b>Email:</b> <a href="mailto:support@company.com">support@company.com</a></p>
               <hr />
-              <h6 className="fw-bold">Status:</h6>
-              <p className="text-warning">Draft</p>
-              <h6 className="fw-bold">Date:</h6>
+              <h4 className="fw-bold">Status:</h4>
+              <span className="text-warning">Draft</span>
+              <h4 className="fw-bold">Date:</h4>
               <p>21/09/2024</p>
-              <h6 className="fw-bold">Open Till:</h6>
+              <h4 className="fw-bold">Open Till:</h4>
               <p>28/09/2024</p>
             </div>
           </div>

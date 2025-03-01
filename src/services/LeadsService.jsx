@@ -58,6 +58,15 @@ const LeadsService = {
       throw new Error(error.message);
     }
   },
+  listAll: async () => {
+    try {
+      return await api.get(`${BASE_URL}/lead/list`, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in getting leads.", [error]);
+      throw new Error(error.message);
+    }
+  },
 
   leadAssignToUser: async (id, assignees) => {
     try{
