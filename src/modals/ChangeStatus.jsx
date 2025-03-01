@@ -7,7 +7,7 @@ const ChangeStatusModal = ({ show, handleClose, handleSubmit, control, status, o
   return (
     <Modal show={show} onHide={handleClose}>
       <Modal.Header closeButton>
-        <Modal.Title>Change Task Status</Modal.Title>
+        <Modal.Title>Change Status</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)}>

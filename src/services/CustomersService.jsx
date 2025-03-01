@@ -6,7 +6,7 @@ const axiosConfig = {
   },
 };
 
-const API_BASE_URL = process.env.REACT_APP_API_URL;
+const API_BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 
 const CustomersService = {
   create: async (data) => {

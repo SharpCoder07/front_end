@@ -295,15 +295,16 @@ const Profiling = ({ type }) => {
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
                               </div>
                               <div className="card-body">
-                                <div className="list-group list-group-flush mt-n4 ">
+                                <div className="list-group list-group-flush mt-n4">
+                                  {/* First Row - Name and Email */}
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6 mb-3 mb-md-0">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -313,7 +314,7 @@ const Profiling = ({ type }) => {
                                           placeholder="Enter name"
                                         />
                                       </div>
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -325,9 +326,11 @@ const Profiling = ({ type }) => {
                                       </div>
                                     </div>
                                   </div>
+
+                                  {/* Second Row - Mobile No and Source */}
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6 mb-3 mb-md-0">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -337,7 +340,7 @@ const Profiling = ({ type }) => {
                                           placeholder="Enter mobile"
                                         />
                                       </div>
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -349,9 +352,11 @@ const Profiling = ({ type }) => {
                                       </div>
                                     </div>
                                   </div>
+
+                                  {/* Third Row - Department and Company */}
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6 mb-3 mb-md-0">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -361,7 +366,7 @@ const Profiling = ({ type }) => {
                                           placeholder="Enter department"
                                         />
                                       </div>
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6">
                                         <input
                                           type="text"
                                           className="form-control"
@@ -373,36 +378,40 @@ const Profiling = ({ type }) => {
                                       </div>
                                     </div>
                                   </div>
+
+                                  {/* Fourth Row - Product Name and Phone */}
                                   <div className="list-group-item">
                                     <div className="row">
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6 mb-3 mb-md-0">
                                         <input
                                           type="text"
                                           className="form-control"
                                           name="product_name"
                                           value={filters?.product_name || ''}
                                           onChange={handleFilterChange}
-                                          placeholder="Enter Product name"
+                                          placeholder="Enter product name"
                                         />
                                       </div>
-                                      <div className="col-6">
+                                      <div className="col-12 col-md-6">
                                         <input
                                           type="text"
                                           className="form-control"
                                           name="phone"
                                           value={filters?.phone || ''}
                                           onChange={handleFilterChange}
-                                          placeholder="Enter Phone no"
+                                          placeholder="Enter phone no"
                                         />
                                       </div>
                                     </div>
                                   </div>
                                 </div>
                               </div>
+
                               <div className="card-footer">
                                 <button className="btn btn-sm btn-primary" type="submit">Apply</button>
                               </div>
                             </form>
+
                           </div>
                         </div>
                       </div>
