@@ -10,6 +10,10 @@ import CustomerService from '../../../services/CustomersService';
 import LeadService from '../../../services/LeadsService';
 import UsersService from '../../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
+import { HiOutlineCurrencyRupee } from "react-icons/hi";
+import Select from "react-select";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 
 const CreateProposal = () => {
@@ -17,6 +21,8 @@ const CreateProposal = () => {
   const [selectedValue, setSelectedValue] = useState(null);
   const [options, setOptions] = useState([]);
   const [userOptions, setUserOptions] = useState([]);
+  const [startDate, setStartDate] = useState(new Date());
+  const [openTillDate, setOpenTillDate] = useState(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]);
   const handleChange = async (value) => {
     if (!value) {
       setSelectedValue(null);
@@ -170,13 +176,29 @@ const CreateProposal = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="date" className="form-label">Date</label>
-                          <input type="date" className="form-control" name="date" id="date" defaultValue={new Date().toISOString().split("T")[0]} />
+                          <DatePicker
+                            minDate={new Date()}
+                            selected={startDate}
+                            onChange={(date) => setStartDate(date)}
+                            className="form-control"
+                            name="date"
+                            id="date"
+                            showIcon
+                          />
                         </div>
                       </div>
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="open_till" className="form-label">Open Till</label>
-                          <input type="date" className="form-control" name="open_till" id="open_till" defaultValue={new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]} />
+                          <DatePicker
+                            minDate={startDate}
+                            selected={openTillDate}
+                            onChange={(date) => setOpenTillDate(date)}
+                            className="form-control"
+                            name="open_till"
+                            id="open_till"
+                            showIcon
+                          />
                         </div>
                       </div>
                     </div>
@@ -186,41 +208,46 @@ const CreateProposal = () => {
                         <div className="mb-3">
                           <label htmlFor="currency" className="form-label">Currency</label>
                           <div className="input-group">
-                            <div className="input-group-text">$</div>
-                            <Controller
-                              name="currency"
-                              control={control}
-                              render={({ field }) => (
-                                <select
-                                  {...field}
-                                  className="form-select"
-                                  id="currency"
-                                  value={field.value || "INR"}
-                                  onChange={(e) => {
-                                    field.onChange(e.target.value);
-                                  }}
-                                >
-                                  <option value="" disabled>Select currency</option>
-                                  {currencyOptions.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                      {option.label}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
-                            />
+                            <div className="input-group-text"><HiOutlineCurrencyRupee /></div>
+                            <div className="flex-grow-1">
+                              <Controller
+                                name="currency"
+                                control={control}
+                                render={({ field }) => (
+                                  <Select
+                                    {...field}
+                                    className="basic-single"
+                                    classNamePrefix="select"
+                                    isSearchable
+                                    placeholder="Select currency"
+                                    defaultValue={currencyOptions[3]}
+                                    options={currencyOptions}
+                                  />
+                                )}
+                              />
+                            </div>
+                            {errors.currency && <span className="text-danger">Currency is required</span>}
                           </div>
                         </div>
                       </div>
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="discount_type" className="form-label">Discount Type</label>
-                          <select className="form-control form-select" name="discount_type" id="discount_type" defaultValue={'no_discount'}>
-                            <option value="">Select Discount Type</option>
-                            {discountTypeOptions?.map((option, index) => (
-                              <option key={index} value={option.value}>{option.label}</option>
-                            ))}
-                          </select>
+                          <Controller
+                            name="discount_type"
+                            control={control}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                className="basic-single"
+                                classNamePrefix="select"
+                                isSearchable
+                                placeholder="Select discount type"
+                                defaultValue={discountTypeOptions[0]}
+                                options={discountTypeOptions}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -232,23 +259,40 @@ const CreateProposal = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="status" className="form-label">Status</label>
-                          <select className="form-control form-select" name="status" id="status" defaultValue={'draft'}>
-                            <option value="">Select Status</option>
-                            {proposalStatusOptions?.map((option, index) => (
-                              <option key={index} value={option.value}>{option.label}</option>
-                            ))}
-                          </select>
+                          <Controller
+                            name="status"
+                            control={control}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                className="basic-single"
+                                classNamePrefix="select"
+                                isSearchable
+                                placeholder="Select status"
+                                defaultValue={proposalStatusOptions[0]}
+                                options={proposalStatusOptions}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="assign" className="form-label">Assign</label>
-                          <select className="form-control form-select" name="assign" id="assign">
-                            <option value="">Select</option>
-                            {userOptions?.map((option, index) => (
-                              <option key={index} value={option.value}>{option.label}</option>
-                            ))}
-                          </select>
+                          <Controller
+                            name="assign"
+                            control={control}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                className="basic-single"
+                                classNamePrefix="select"
+                                isSearchable
+                                placeholder="Select assignee"
+                                options={userOptions}
+                              />
+                            )}
+                          />
                           {errors.assign && <span className="text-danger">Assign is required</span>}
                         </div>
                       </div>

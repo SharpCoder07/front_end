@@ -90,7 +90,7 @@ const CreateUser = () => {
                               <AsyncSelect 
                                 {...field} 
                                 cacheOptions 
-                                defaultOptions 
+                                defaultOptions
                                 loadOptions={fetchCompanyOptions} 
                                 onChange={(selectedOption) => {
                                   setSelectedCompany(selectedOption);
@@ -183,12 +183,12 @@ const CreateUser = () => {
                       <div className="col-12 col-md-12 mb-4">
                         <div className="form-group pb-4">
                           <label className="mb-1 form-label">Status</label>
-                          <select {...register('status')} 
-                            className="form-select">
+                          <select {...register('status', { required: 'Status is required' })}
+                            className={`form-select ${errors.status ? 'is-invalid' : ''}`}>
                             <option value="">Select</option>
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
-                          </select>                         
+                          </select>
                           {errors.status && <div className="text-danger">{errors.status.message}</div>}
                         </div>
                       </div>

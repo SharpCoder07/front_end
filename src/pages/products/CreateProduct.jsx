@@ -175,7 +175,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="description">Description</label>
-                                                    <textarea className="form-control" rows={4} placeholder="Enter product description"></textarea>
+                                                    <textarea className="form-control" rows={4} placeholder="Enter product description" {...register("description")}></textarea>
                                                 </div>
                                             </div>
                                         </div>

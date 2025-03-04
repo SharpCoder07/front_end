@@ -76,6 +76,7 @@ import CreateInvoice from './pages/sales/invoice/CreateInvoice';
 import ViewProposal from './pages/sales/proposal/ViewProposal';
 import ListCreditNote from './pages/sales/credit-note/ListCreditNote';
 import CreateCreditNote from './pages/sales/credit-note/CreateCreditNote';
+import ViewCompany from './pages/company/ViewCompany';
 
 function App() {
 
@@ -200,6 +201,9 @@ function App() {
             {/* Payment Routes */}
             <Route path='payments' element={<ListInvoice />} />
             <Route path='payments/create' element={<CreateInvoice />} />
+
+             {/* Company Routes */}
+             <Route path='company/:id/view' element={<ViewCompany />} />
 
         </Route>
 

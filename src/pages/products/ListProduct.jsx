@@ -170,6 +170,7 @@ const ListProduct = () => {
                                                         <th scope="col">Type</th>
                                                         <th scope="col">ID Code</th>
                                                         <th scope="col">SKU</th>
+                                                        <th scope="col">Status</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
@@ -183,6 +184,7 @@ const ListProduct = () => {
                                                                 <td>{row.type}</td>
                                                                 <td>{row.identification_code}</td>
                                                                 <td>{row.sku}</td>
+                                                                <td>{row.status}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDelete(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>
                                                         ))

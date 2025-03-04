@@ -19,7 +19,7 @@ const RolesService = {
         throw error.response.data;
       }else{
         console.log("Error in creating role.", [error]);
-        throw new Error(error.message);
+        throw new Error(error?.response?.data?.message || error?.message);
       }
     }
   },

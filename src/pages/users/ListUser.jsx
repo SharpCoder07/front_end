@@ -293,7 +293,7 @@ export default function ListUser() {
                                   </div>
                                 </td>
                                 <td>
-                                  <NavLink to={`/company/${row.company.id}/edit`}> <span className="tables-company text-reset" to="">{row.company.name}</span></NavLink>
+                                  <NavLink to={`/company/${row.company.id}/view`}> <span className="tables-company text-reset" to="">{row.company.name}</span></NavLink>
                                 </td>
                                 <td>
                                   <NavLink to={`/user/${row.id}/edit`}> <span className="tables-vatNumber">{row.name}</span></NavLink>
