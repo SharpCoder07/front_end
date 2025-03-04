@@ -13,6 +13,7 @@ import { useForm, Controller } from 'react-hook-form';
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import SelectTag from "../../../components/SelectTag";
+import { countries } from '../../../utils/countries';
 
 
 const CreateProposal = () => {
@@ -245,7 +246,6 @@ const CreateProposal = () => {
                             label={"Status"}
                             control={control}
                           />
-
                         </div>
                       </div>
                       <div className="col-6">
@@ -295,7 +295,7 @@ const CreateProposal = () => {
                         <div className="mb-3">
                           <label htmlFor="country" className="form-label">Country</label>
                           <SelectTag
-                            options={userOptions}
+                            options={countries}
                             name={"country"}
                             label={"Country"}
                             control={control}
