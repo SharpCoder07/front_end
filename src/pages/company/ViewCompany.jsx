@@ -39,6 +39,7 @@ const ViewCompany = () => {
                             title='Company'
                             button_label1="Back"
                             link_to1="/user"
+                            className1="btn btn-primary btn-sm"
                         />
                         <div className="container card p-3">
                             <div className="row">
