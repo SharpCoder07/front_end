@@ -10,10 +10,9 @@ import CustomerService from '../../../services/CustomersService';
 import LeadService from '../../../services/LeadsService';
 import UsersService from '../../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
-import { HiOutlineCurrencyRupee } from "react-icons/hi";
-import Select from "react-select";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import SelectTag from "../../../components/SelectTag";
 
 
 const CreateProposal = () => {
@@ -69,16 +68,16 @@ const CreateProposal = () => {
         if (response.status === 200) {
           const result = response.data?.data;
           setValue("related", result.id);
-          setValue("related_name", type === "lead" ? `${result.name} - ${result.email}` : result.company);
-          setValue("to", type === "lead" ? result.name : result.company);
+          setValue("related_name", type === "Lead" ? `${result.name} - ${result.email}` : result.company);
+          setValue("to", type === "Lead" ? result.name : result.company);
           setValue("address", result.address);
           setValue("city", result.city);
           setValue("state", result.state);
           setValue("zipcode", result.zipcode || result.zipCode);
           setValue("country", result.country);
-          setValue("email", type === "lead" ? result.email : result.official_email);
+          setValue("email", type === "Lead" ? result.email : result.official_email);
           setValue("phone", result.phone);
-          setValue("currencty", result.currency || "INR");
+          setValue("currency", result.currency ? "inr" : "INR");
         }
       }
     }
@@ -208,22 +207,12 @@ const CreateProposal = () => {
                         <div className="mb-3">
                           <label htmlFor="currency" className="form-label">Currency</label>
                           <div className="input-group">
-                            <div className="input-group-text"><HiOutlineCurrencyRupee /></div>
                             <div className="flex-grow-1">
-                              <Controller
-                                name="currency"
+                              <SelectTag
+                                options={currencyOptions}
+                                name={"currency"}
+                                label={"Currency"}
                                 control={control}
-                                render={({ field }) => (
-                                  <Select
-                                    {...field}
-                                    className="basic-single"
-                                    classNamePrefix="select"
-                                    isSearchable
-                                    placeholder="Select currency"
-                                    defaultValue={currencyOptions[3]}
-                                    options={currencyOptions}
-                                  />
-                                )}
                               />
                             </div>
                             {errors.currency && <span className="text-danger">Currency is required</span>}
@@ -233,20 +222,11 @@ const CreateProposal = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="discount_type" className="form-label">Discount Type</label>
-                          <Controller
-                            name="discount_type"
+                          <SelectTag
+                            options={discountTypeOptions}
+                            name={"discount_type"}
+                            label={"Discount Type"}
                             control={control}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                className="basic-single"
-                                classNamePrefix="select"
-                                isSearchable
-                                placeholder="Select discount type"
-                                defaultValue={discountTypeOptions[0]}
-                                options={discountTypeOptions}
-                              />
-                            )}
                           />
                         </div>
                       </div>
@@ -259,39 +239,23 @@ const CreateProposal = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="status" className="form-label">Status</label>
-                          <Controller
-                            name="status"
+                          <SelectTag
+                            options={proposalStatusOptions}
+                            name={"status"}
+                            label={"Status"}
                             control={control}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                className="basic-single"
-                                classNamePrefix="select"
-                                isSearchable
-                                placeholder="Select status"
-                                defaultValue={proposalStatusOptions[0]}
-                                options={proposalStatusOptions}
-                              />
-                            )}
                           />
+
                         </div>
                       </div>
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="assign" className="form-label">Assign</label>
-                          <Controller
-                            name="assign"
+                          <SelectTag
+                            options={userOptions}
+                            name={"assign"}
+                            label={"Assignee"}
                             control={control}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                className="basic-single"
-                                classNamePrefix="select"
-                                isSearchable
-                                placeholder="Select assignee"
-                                options={userOptions}
-                              />
-                            )}
                           />
                           {errors.assign && <span className="text-danger">Assign is required</span>}
                         </div>
@@ -330,9 +294,12 @@ const CreateProposal = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="country" className="form-label">Country</label>
-                          <select className="form-control form-select" name="country" id="country">
-                            <option value="">Select Country</option>
-                          </select>
+                          <SelectTag
+                            options={userOptions}
+                            name={"country"}
+                            label={"Country"}
+                            control={control}
+                          />
                         </div>
                       </div>
                       <div className="col-6">
