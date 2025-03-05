@@ -5,9 +5,10 @@ import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
-import CustomersService from '../../services/CustomersService';
+import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import { useNavigate } from 'react-router-dom/dist';
+import { useAuth } from '../../contexts/AuthContext';
 
 const CreateUser = () => {
   const {register, handleSubmit, control, formState: {errors}, setError} = useForm({
@@ -16,6 +17,11 @@ const CreateUser = () => {
       status: 'active',
     },
   });
+  const {user} = useAuth();
+  const authUserCompany = user?.company_id
+  ? { value: user.company_id, label: user.company_name }
+  : null;
+
   const [selectedCompany, setSelectedCompany] = useState(null);
   const navigate = useNavigate();
 
@@ -43,11 +49,11 @@ const CreateUser = () => {
 
   const fetchCompanyOptions = async(inputValue) => {
     try{
-      const companyList = await CustomersService.listAll(inputValue);
+      const companyList = await CompanyService.listAll(inputValue);
       if(companyList && Array.isArray(companyList.data.data)){
         return companyList.data.data.map(company => ({
           value: company.id,
-          label:company.company
+          label:company.name
         }));
       }else{
         console.error('Expected an array in companyList.data.data, but got:', companyList.data);
@@ -85,6 +91,7 @@ const CreateUser = () => {
                           <Controller 
                             name="company_id" 
                             control={control}
+                            defaultValue={authUserCompany}
                             rules={{ required: "Company is required" }}
                             render={({field}) => (
                               <AsyncSelect 
@@ -96,7 +103,7 @@ const CreateUser = () => {
                                   setSelectedCompany(selectedOption);
                                   field.onChange(selectedOption ? selectedOption.value : null);
                                 }} 
-                                value={selectedCompany} 
+                                value={authUserCompany || selectedCompany}
                                 placeholder="Select a company"/>
                             )}
                           />

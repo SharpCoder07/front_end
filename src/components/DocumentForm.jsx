@@ -7,7 +7,7 @@ import { MdAdd } from "react-icons/md";
 import { toast, ToastContainer } from 'react-toastify';
 
 
-const DocumentForm = () => {
+const DocumentForm = (props) => {
     const [productOptions, setProductOptions] = useState([]);
     const [quantityType, setQuantityType] = useState("Quantity");
     const [rows, setRows] = useState([
@@ -99,6 +99,7 @@ const DocumentForm = () => {
         newRows[index][field] = e.target.value;
         setRows(newRows);
     }
+
     return (
         <>
             {/* Input Group - 2 Columns */}
@@ -131,18 +132,18 @@ const DocumentForm = () => {
                                 className="form-check-input"
                                 type="radio"
                                 name="quantity"
-                                id="quantity1"
+                                id="quantity"
                                 value="Quantity"
                                 checked={quantityType === "Quantity"}
                                 onChange={handleQuantityChange}
                             />
-                            <label className="form-check-label" htmlFor="quantity1">Quantity</label>
+                            <label className="form-check-label" htmlFor="quantity">Quantity</label>
                         </div>
                         <div className="form-check form-check-inline">
                             <input
                                 className="form-check-input"
                                 type="radio"
-                                name="quantity"
+                                name="hours"
                                 id="hours"
                                 value="Hours"
                                 checked={quantityType === "Hours"}
@@ -276,7 +277,6 @@ const DocumentForm = () => {
                                 </tr>
                             ))}
 
-                            {/* Display errors if any */}
                             {Object.keys(errors).length > 0 && (
                                 <tr>
                                     <td colSpan="7">
@@ -305,7 +305,7 @@ const DocumentForm = () => {
                             <tbody>
                                 <tr>
                                     <td className="w-50">Sub Total:</td>
-                                    <td data-subtotal="0" className="fw-bold w-50 text-secondary">INR 0.00</td>
+                                    <td data-subtotal="0" className="w-50 text-secondary">INR 0.00</td>
                                 </tr>
                                 <tr>
                                     <td className="w-50">

@@ -1,18 +1,57 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import { currencyOptions } from '../../../utils/StatusPriorityUtils'
-import { proposalStatusOptions } from '../../../utils/StatusPriorityUtils'
 import DocumentForm from '../../../components/DocumentForm'
 import TagsInput from '../../../components/TagsInput'
+import CustomersService from '../../../services/CustomersService'
+import { toast, ToastContainer } from 'react-toastify'
+import SelectTag from "../../../components/SelectTag";
+import { useForm } from 'react-hook-form'
+import { discountTypeOptions } from '../../../../src/utils/StatusPriorityUtils';
+import UsersService from '../../../services/UsersService'
+
 
 const CreateInvoice = () => {
+    const { control } = useForm();
     const [isInfinite, setIsInfinite] = useState(false);
     const [tags, setTags] = useState([]);
+    const [customerOptions, setCustomerOptions] = useState([]);
+    const [userOptions, setUserOptions] = useState([]);
     const handleCheckboxChange = (e) => {
         setIsInfinite((prev) => !prev);
     };
+    const fetchCustomersList = async () => {
+        try {
+            const response = await CustomersService.listAll();
+            if (response.status === 200) {
+                setCustomerOptions(response?.data?.data?.map((item) => ({
+                    label: item.company,
+                    value: item.id,
+                })));
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+    const fetchUsersList = async () => {
+        try {
+            const response = await UsersService.getAll();
+            if (response.status === 200) {
+                setUserOptions(response?.data?.data?.map((item) => ({
+                    label: item.name,
+                    value: item.id,
+                })));
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+    useEffect(() => {
+        fetchCustomersList();
+        fetchUsersList();
+    }, []);
     return (
         <>
             <AppSidebar />
@@ -29,7 +68,12 @@ const CreateInvoice = () => {
                                     <div className="col-12 col-xl-6">
                                         <div className="mb-3">
                                             <label htmlFor="customer" className="form-label">Customer</label>
-                                            <input type="text" className="form-control" name="customer" id="customer" />
+                                            <SelectTag
+                                                options={customerOptions}
+                                                name={"customer"}
+                                                label={"Customer"}
+                                                control={control}
+                                            />
                                         </div>
                                         <div className="row">
                                             <div className="col-6">
@@ -73,7 +117,7 @@ const CreateInvoice = () => {
                                         <div className="mb-3">
                                             <label htmlFor="tags" className="form-label">Tags</label>
                                             <TagsInput tags={tags} setTags={setTags} />
-                                            </div>
+                                        </div>
                                         <div className="mb-3">
                                             <label htmlFor="payment_modes" className="form-label">Allowed payment modes for this invoice </label>
                                             <select className="form-control form-select" name="payment_modes" id="payment_modes" defaultValue={'cash'}>
@@ -86,22 +130,37 @@ const CreateInvoice = () => {
                                             <div className="col-6">
                                                 <div className="mb-3">
                                                     <label htmlFor="currency" className="form-label">Currency</label>
-                                                    <select className="form-control form-select" name="currency" id="currency" defaultValue={'inr'}>
+                                                    {/* <select className="form-control form-select" name="currency" id="currency" defaultValue={'inr'}>
                                                         <option value="">Select Currency</option>
                                                         {currencyOptions?.map((option, index) => (
                                                             <option key={index} value={option.value}>{option.label}</option>
                                                         ))}
-                                                    </select>                                                </div>
+                                                    </select> */}
+                                                    <SelectTag
+                                                        options={currencyOptions}
+                                                        name={"currency"}
+                                                        label={"Currency"}
+                                                        control={control}
+                                                        defaultValue={"inr"}
+                                                    />
+                                                </div>
                                             </div>
                                             <div className="col-6">
                                                 <div className="mb-3">
                                                     <label htmlFor="sales_agent" className="form-label">Sales Agent</label>
-                                                    <select className="form-control form-select" name="sales_agent" id="sales_agent" defaultValue={'draft'}>
+                                                    {/* <select className="form-control form-select" name="sales_agent" id="sales_agent" defaultValue={'draft'}>
                                                         <option value="">Select Status</option>
-                                                        {proposalStatusOptions?.map((option, index) => (
+                                                        {userOptions?.map((option, index) => (
                                                             <option key={index} value={option.value}>{option.label}</option>
                                                         ))}
-                                                    </select>
+                                                    </select> */}
+                                                    <SelectTag
+                                                        options={userOptions}
+                                                        name={"status"}
+                                                        label={"Status"}
+                                                        control={control}
+                                                        defaultValue={"no_discount"}
+                                                    />
                                                 </div>
                                             </div>
                                         </div>
@@ -115,11 +174,13 @@ const CreateInvoice = () => {
                                             <div className="col-6">
                                                 <div className="mb-3">
                                                     <label htmlFor="discount_type" className="form-label">Discount Type</label>
-                                                    <select className="form-control form-select" name="discount_type" id="discount_type">
-                                                        <option value="">Select Discount Type</option>
-                                                        <option value="fixed">Fixed</option>
-                                                        <option value="percentage">Percentage</option>
-                                                    </select>
+                                                    <SelectTag
+                                                        options={discountTypeOptions}
+                                                        name={"discount_type"}
+                                                        label={"Discount Type"}
+                                                        control={control}
+                                                        defaultValue={"no_discount"}
+                                                    />
                                                 </div>
                                             </div>
                                         </div>
@@ -128,7 +189,7 @@ const CreateInvoice = () => {
                                             <div className="input-group">
                                                 <input type="text" className="form-control" name="cycles" id="cycles" defaultValue={0} disabled={isInfinite} />
                                                 <div className="input-group-text">
-                                                    <input type="checkbox" className="form-check-input" id="infinityCheckbox" onChange={handleCheckboxChange}  checked={isInfinite}/>
+                                                    <input type="checkbox" className="form-check-input" id="infinityCheckbox" onChange={handleCheckboxChange} checked={isInfinite} />
                                                 </div>
                                                 <span className="input-group-text">Infinity</span>
                                             </div>
@@ -148,6 +209,7 @@ const CreateInvoice = () => {
                     </div>
                 </div>
             </div>
+            <ToastContainer />
         </>
     )
 }
