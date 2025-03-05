@@ -8,12 +8,14 @@ import { toast, ToastContainer } from 'react-toastify';
 import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import { useNavigate, useParams } from 'react-router-dom/dist';
+import RolesService from '../../services/RolesService';
 
 const EditUser = () => {
     const { register, handleSubmit, control, reset, formState: { errors }, setError } = useForm();
     const { id: userId } = useParams();
 
     const [selectedCompany, setSelectedCompany] = useState(null);
+    const [selectedRole, setSelectedRole] = useState(null);
     const navigate = useNavigate();
     useEffect(() => {
         const fetchUser = async () => {
@@ -28,6 +30,14 @@ const EditUser = () => {
                                 value: userData.company_id,
                                 label: userData.company.name,
                             });
+                        }
+                        if (userData.roles && userData.roles.length > 0) {
+                            setSelectedRole(
+                                userData.roles.map(role => ({
+                                    value: role.id,
+                                    label: role.label
+                                }))
+                            );
                         }
                     }
                 }
@@ -82,6 +92,23 @@ const EditUser = () => {
     const handlePhoneInputChange = (e) => {
         e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
     };
+    const fetchRoleOptions = async (inputValue) => {
+        try {
+            const roleList = await RolesService.listAll(inputValue);
+            if (roleList && Array.isArray(roleList.data.data)) {
+                return roleList.data.data.map(role => ({
+                    value: role.id,
+                    label: role.label
+                }));
+            } else {
+                console.error('Expected an array in roleList.data.data, but got:', roleList.data);
+                return [];
+            }
+        } catch (error) {
+            console.error('Error fetching roles:', error);
+            return [];
+        }
+    }
     return (
         <>
             <AppSidebar />
@@ -181,6 +208,31 @@ const EditUser = () => {
                                                     />
                                                     {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
 
+                                                </div>
+                                            </div>
+                                            <div className="col-12 col-md-12 mb-4">
+                                                <div className="form-group pb-4">
+                                                    <label className="mb-1 form-label">Role</label>
+                                                    <Controller
+                                                        name="roles"
+                                                        control={control}
+                                                        rules={{ required: "Role is required" }}
+                                                        render={({ field }) => (
+                                                            <AsyncSelect
+                                                                {...field}
+                                                                cacheOptions
+                                                                defaultOptions
+                                                                isMulti={true}
+                                                                loadOptions={fetchRoleOptions}
+                                                                onChange={(selectedOption) => {
+                                                                    setSelectedRole(selectedOption);
+                                                                    field.onChange(selectedOption ? selectedOption.map(opt => opt.value) : []);
+                                                                }}
+                                                                value={selectedRole}
+                                                                placeholder="Select a role" />
+                                                        )}
+                                                    />
+                                                    {errors.roles && <div className="text-danger">{errors.roles.message}</div>}
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-12 mb-4">

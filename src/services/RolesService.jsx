@@ -50,6 +50,14 @@ const RolesService = {
       throw new Error(error.message);
     }
   },
+  listAll: async (query) => {
+    try {
+      return await api.get(`${BASE_URL}/role/list`,{params:{search: query}}, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting role list.", [error]);
+      throw new Error(error.message);
+    }
+  },
 
   getAll: async () => {
     try {

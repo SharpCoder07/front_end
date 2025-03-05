@@ -9,6 +9,7 @@ import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import { useNavigate } from 'react-router-dom/dist';
 import { useAuth } from '../../contexts/AuthContext';
+import RolesService from '../../services/RolesService';
 
 const CreateUser = () => {
   const {register, handleSubmit, control, formState: {errors}, setError} = useForm({
@@ -23,7 +24,26 @@ const CreateUser = () => {
   : null;
 
   const [selectedCompany, setSelectedCompany] = useState(null);
+  const [selectedRole, setSelectedRole] = useState(null);
   const navigate = useNavigate();
+
+  const fetchRoleOptions = async(inputValue) => {
+    try{
+      const roleList = await RolesService.listAll(inputValue);
+      if(roleList && Array.isArray(roleList.data.data)){
+        return roleList.data.data.map(role => ({
+          value: role.id,
+          label:role.label
+        }));
+      }else{
+        console.error('Expected an array in roleList.data.data, but got:', roleList.data);
+        return [];
+      }
+    }catch(error){
+      console.error('Error fetching roles:', error);
+      return [];
+    }
+  }
 
   const onSubmit = async(data) => {
     try{
@@ -88,17 +108,17 @@ const CreateUser = () => {
                       <div className="col-12 col-md-12 mb-4">
                         <div className="form-group">
                           <label className="form-label">Company</label>
-                          <Controller 
-                            name="company_id" 
+                          <Controller
+                            name="company_id"
                             control={control}
                             defaultValue={authUserCompany}
                             rules={{ required: "Company is required" }}
                             render={({field}) => (
-                              <AsyncSelect 
-                                {...field} 
-                                cacheOptions 
+                              <AsyncSelect
+                                {...field}
+                                cacheOptions
                                 defaultOptions
-                                loadOptions={fetchCompanyOptions} 
+                                loadOptions={fetchCompanyOptions}
                                 onChange={(selectedOption) => {
                                   setSelectedCompany(selectedOption);
                                   field.onChange(selectedOption ? selectedOption.value : null);
@@ -185,6 +205,31 @@ const CreateUser = () => {
                             className={`form-control ${errors.password ? 'is-invalid' : ''}`}
                           />
                          {errors.password && <div className="text-danger">{errors.password.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-12 mb-4">
+                        <div className="form-group pb-4">
+                          <label className="mb-1 form-label">Role</label>
+                          <Controller
+                            name="roles"
+                            control={control}
+                            rules={{ required: "Role is required" }}
+                            render={({field}) => (
+                              <AsyncSelect
+                                {...field}
+                                cacheOptions
+                                defaultOptions
+                                isMulti ={true}
+                                loadOptions={fetchRoleOptions}
+                                onChange={(selectedOption) => {
+                                  setSelectedRole(selectedOption);
+                                  field.onChange(selectedOption ? selectedOption.map(opt => opt.value) : []);
+                                }}
+                                value={selectedRole}
+                                placeholder="Select a role"/>
+                            )}
+                          />
+                         {errors.roles && <div className="text-danger">{errors.roles.message}</div>}
                         </div>
                       </div>
                       <div className="col-12 col-md-12 mb-4">
