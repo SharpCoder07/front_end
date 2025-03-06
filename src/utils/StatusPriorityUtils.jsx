@@ -47,3 +47,21 @@ export const discountTypeOptions = [
     { value: 'before_tax', label: 'Before Tax' },
     { value: 'after_tax', label: 'After Tax' },
 ];
+
+
+export const recurringOptions = [
+    { value: 'no', label: 'No' },
+    { value: '1', label: 'Every 1 month' },
+    { value: '2', label: 'Every 2 months' },
+    { value: '3', label: 'Every 3 months' },
+    { value: '4', label: 'Every 4 months' },
+    { value: '5', label: 'Every 5 months' },
+    { value: '6', label: 'Every 6 months' },
+    { value: '7', label: 'Every 7 months' },
+    { value: '8', label: 'Every 8 months' },
+    { value: '9', label: 'Every 9 months' },
+    { value: '10', label: 'Every 10 months' },
+    { value: '11', label: 'Every 11 months' },
+    { value: '12', label: 'Every 12 months' },
+    { value: 'custom', label: 'Custom' },
+];

@@ -11,6 +11,7 @@ import SelectTag from "../../../components/SelectTag";
 import { useForm } from 'react-hook-form'
 import { discountTypeOptions } from '../../../../src/utils/StatusPriorityUtils';
 import UsersService from '../../../services/UsersService'
+import { recurringOptions } from '../../../../src/utils/StatusPriorityUtils';
 
 
 const CreateInvoice = () => {
@@ -167,8 +168,14 @@ const CreateInvoice = () => {
                                         <div className="row">
                                             <div className="col-6">
                                                 <div className="mb-3">
-                                                    <label htmlFor="sales_agent" className="form-label">Recurring Invoice?</label>
-                                                    <input type="text" className="form-control" name="sales_agent" id="sales_agent" />
+                                                    <label htmlFor="recurring" className="form-label">Recurring Invoice?</label>
+                                                    <SelectTag
+                                                        options={recurringOptions}
+                                                        name={"recurring"}
+                                                        label={"Recurring"}
+                                                        control={control}
+                                                        defaultValue={"no"}
+                                                    />
                                                 </div>
                                             </div>
                                             <div className="col-6">

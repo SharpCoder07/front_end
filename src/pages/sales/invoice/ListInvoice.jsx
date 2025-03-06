@@ -141,7 +141,7 @@ const ListInvoice = () => {
                                                             <tbody>
                                                                 <tr>
                                                                     <th scope="row">1</th>
-                                                                    <td><Link Link to="#" onClick={openModal}>Mark</Link></td>
+                                                                    <td><Link to="#" onClick={openModal}>Mark</Link></td>
                                                                     <td>Otto</td>
                                                                     <td>@mdo</td>
                                                                     <td>Mark</td>

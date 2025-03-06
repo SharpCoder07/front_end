@@ -14,6 +14,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import SelectTag from "../../../components/SelectTag";
 import { countries } from '../../../utils/countries';
+import { toast, ToastContainer } from 'react-toastify';
 
 
 const CreateProposal = () => {
@@ -52,6 +53,7 @@ const CreateProposal = () => {
         })));
       }
     } catch (error) {
+      toast.error(error?.message || "An error occurred");
       console.log("Error in getting users.", [error]);
     }
   }
@@ -90,6 +92,7 @@ const CreateProposal = () => {
 
   return (
     <>
+    <ToastContainer />
       <AppSidebar />
       <div className="main-content">
         <AppHeader />

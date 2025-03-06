@@ -1,11 +1,33 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
-import { currencyOptions } from '../../../utils/StatusPriorityUtils'
+import { currencyOptions, discountTypeOptions } from '../../../utils/StatusPriorityUtils'
 import DocumentForm from '../../../components/DocumentForm'
+import CustomersService from '../../../services/CustomersService'
+import { toast, ToastContainer } from 'react-toastify'
+import SelectTag from '../../../components/SelectTag'
+import { useForm } from 'react-hook-form'
 
 const CreateCreditNote = () => {
+  const { control } = useForm();
+  const [customerOptions, setCustomerOptions] = useState([]);
+  const fetchCustomersList = async () => {
+    try {
+      const response = await CustomersService.listAll();
+      if (response.status === 200) {
+        setCustomerOptions(response?.data?.data?.map((item) => ({
+          label: item.company,
+          value: item.id,
+        })));
+      }
+    } catch (error) {
+      toast.error(error?.message || "An error occurred");
+    }
+  }
+  useEffect(() => {
+    fetchCustomersList();
+  }, [])
 
   return (
     <>
@@ -14,7 +36,6 @@ const CreateCreditNote = () => {
         <AppHeader />
         <div className="container-fluid">
           <PageHeader title="Create Credit Note" className="btn btn-sm btn-primary" link_to="/credit-notes" button_label="Back" />
-
           <div className="card mt-4 shadow-sm">
             <div className="card-body">
               <form>
@@ -23,7 +44,12 @@ const CreateCreditNote = () => {
                   <div className="col-12 col-xl-6">
                     <div className="mb-3">
                       <label htmlFor="customer" className="form-label">Customer</label>
-                      <input type="text" className="form-control" name="customer" id="customer" />
+                      <SelectTag
+                        options={customerOptions}
+                        name={"customer"}
+                        label={"Customer"}
+                        control={control}
+                      />
                     </div>
                     <div className="row">
                       <div className="col-6">
@@ -66,22 +92,25 @@ const CreateCreditNote = () => {
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="currency" className="form-label">Currency</label>
-                          <select className="form-control form-select" name="currency" id="currency" defaultValue={'inr'}>
-                            <option value="">Select Currency</option>
-                            {currencyOptions?.map((option, index) => (
-                              <option key={index} value={option.value}>{option.label}</option>
-                            ))}
-                          </select>                                                </div>
+                          <SelectTag
+                            options={currencyOptions}
+                            name={"currency"}
+                            label={"Currency"}
+                            control={control}
+                            defaultValue={'inr'}
+                          />
+                        </div>
                       </div>
                       <div className="col-6">
                         <div className="mb-3">
                           <label htmlFor="discount_type" className="form-label">Discount Type</label>
-                          <select className="form-control form-select" name="discount_type" id="discount_type" defaultValue={'draft'}>
-                            <option value="">Select Discount Type</option>
-                            <option value={'no_tax'}>No Tax</option>
-                            <option value={'before_tax'}>Before Tax</option>
-                            <option value={'after_tax'}>After Tax</option>
-                          </select>
+                          <SelectTag
+                            options={discountTypeOptions}
+                            name={"discount_type"}
+                            label={"Discount Type"}
+                            control={control}
+                            defaultValue={'no_discount'}
+                          />
                         </div>
                       </div>
                     </div>
@@ -108,6 +137,7 @@ const CreateCreditNote = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </>
   )
 }

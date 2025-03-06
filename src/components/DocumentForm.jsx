@@ -28,6 +28,7 @@ const DocumentForm = (props) => {
                 })));
             }
         } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message);
             console.log("Error in getting users.", [error]);
         }
     }
