@@ -23,7 +23,7 @@ const ProductService = {
       return await api.put(`${BASE_URL}/products/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating product.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const ProductService = {
       return await api.delete(`${BASE_URL}/products/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting product.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const ProductService = {
       return await api.get(`${BASE_URL}/products/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting product detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async () => {
@@ -47,7 +47,7 @@ const ProductService = {
       return await api.get(`${BASE_URL}/products`, axiosConfig)
     } catch (error) {
       console.log("Error in getting products", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   checkUniqueSKU: async (sku) => {
@@ -55,7 +55,7 @@ const ProductService = {
       return await api.get(`${BASE_URL}/products/checksku/${sku}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting products", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   list: async () => {
@@ -63,7 +63,7 @@ const ProductService = {
       return await api.get(`${BASE_URL}/products/list`, axiosConfig)
     } catch (error) {
       console.log("Error in getting products", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   import: async (data) => {
