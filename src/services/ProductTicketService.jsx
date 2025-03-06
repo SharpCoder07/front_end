@@ -23,7 +23,7 @@ const ProductTicketService = {
       return await api.put(`${BASE_URL}/product-tickets/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating support.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const ProductTicketService = {
       return await api.delete(`${BASE_URL}/product-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting support.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const ProductTicketService = {
       return await api.get(`${BASE_URL}/product-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting support detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async () => {
@@ -47,7 +47,7 @@ const ProductTicketService = {
       return await api.get(`${BASE_URL}/product-tickets`, axiosConfig)
     } catch (error) {
       console.log("Error in getting product-tickets", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -56,7 +56,7 @@ const ProductTicketService = {
       return await api.post(`${BASE_URL}/product-tickets/change/${columnType}/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in changing support status or priority.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -74,7 +74,7 @@ const ProductTicketService = {
       return await api.get(`${BASE_URL}/product-tickets/${id}/by-customer`, axiosConfig);
     } catch (error) {
       console.log("Error in getting support detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 }

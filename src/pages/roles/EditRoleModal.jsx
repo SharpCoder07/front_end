@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Modal } from 'react-bootstrap';
 import ModulesService from '../../services/ModuleService';
 import PermissionService from '../../services/PermissionService';
+import { toast, ToastContainer } from 'react-toastify';
 
 const EditModal = ({data, show, handleSave, handleClose }) => {
   const { register, handleSubmit, setValue, formState: { errors } } = useForm();
@@ -17,7 +18,9 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
         setModules(result.data?.data);
       }catch(error){
         console.log("Error in get module", error)
-        throw new Error(error.response?.data?.message || error.message);
+        toast.error(error.response?.data?.message || error.message);
+
+        // throw new Error(error.response?.data?.message || error.message);
       }
     }
     async function getPermissions() {
@@ -26,7 +29,8 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
         setPermissions(result.data?.data);
       }catch(error){
         console.log("Error in get permission", error)
-        throw new Error(error.response?.data?.message || error.message);
+        toast.error(error.response?.data?.message || error.message);
+        // throw new Error(error.response?.data?.message || error.message);
       }
     }
 
@@ -162,6 +166,7 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
         </Modal.Body>
       </Modal>
       )}
+      <ToastContainer />
     </>
   );
 };

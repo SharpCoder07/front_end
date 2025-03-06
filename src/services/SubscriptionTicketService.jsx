@@ -23,7 +23,7 @@ const SubscriptionTicketService = {
       return await api.put(`${BASE_URL}/subscription-tickets/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating ticket.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const SubscriptionTicketService = {
       return await api.delete(`${BASE_URL}/subscription-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting ticket.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const SubscriptionTicketService = {
       return await api.get(`${BASE_URL}/subscription-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting ticket detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async () => {
@@ -47,7 +47,7 @@ const SubscriptionTicketService = {
       return await api.get(`${BASE_URL}/subscription-tickets`, axiosConfig)
     } catch (error) {
       console.log("Error in getting tickets", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -56,7 +56,7 @@ const SubscriptionTicketService = {
       return await api.post(`${BASE_URL}/subscription-tickets/change/${columnType}/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in changing ticket status or priority.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -65,7 +65,7 @@ const SubscriptionTicketService = {
       return await api.post(`${BASE_URL}/subscription-tickets/change-assignee/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in assigning ticket.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 }
