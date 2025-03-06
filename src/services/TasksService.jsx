@@ -13,7 +13,7 @@ const TasksService = {
       return await api.post(`${BASE_URL}/tasks`, data, axiosConfig);
     }catch(error){
       console.log("Error in creating task.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   
@@ -22,7 +22,7 @@ const TasksService = {
       return await api.put(`${BASE_URL}/tasks/${id}`, data, axiosConfig);
     }catch(error){
       console.log("Error in updating task.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   
@@ -31,7 +31,7 @@ const TasksService = {
       return await api.delete(`${BASE_URL}/tasks/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in deleting task.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   
@@ -40,7 +40,7 @@ const TasksService = {
       return await api.get(`${BASE_URL}/tasks/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in getting task detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -49,7 +49,7 @@ const TasksService = {
       return await api.get(`${BASE_URL}/tasks`, axiosConfig);
     }catch(error){
       console.log("Error in getting tasks.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -58,7 +58,7 @@ const TasksService = {
       return await api.post(`${BASE_URL}/tasks/assign/${id}`, assignees , axiosConfig);
     }catch(error){
       console.log("Error in assigning tasks.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -67,7 +67,7 @@ const TasksService = {
       return await api.get(`${BASE_URL}/tasks-count`, axiosConfig);
     }catch(error){
       console.log("Error in getting task count.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -76,7 +76,7 @@ const TasksService = {
       return await api.post(`${BASE_URL}/tasks/change-status/${id}`, data, axiosConfig);
     }catch(error){
       console.log("Error in changing task status.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -85,7 +85,7 @@ const TasksService = {
       return await api.post(`${BASE_URL}/tasks/change-priority/${id}`, data, axiosConfig);
     }catch(error){
       console.log("Error in changing task priority.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 };

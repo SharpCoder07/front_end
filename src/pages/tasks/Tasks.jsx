@@ -68,6 +68,8 @@ const Tasks = () => {
         }
       } catch (error) {
         console.error('Error fetching tasks:', error);
+        toast.error(error?.response?.data?.message || error?.message);
+
       } finally {
         setLoading(false);
       }
