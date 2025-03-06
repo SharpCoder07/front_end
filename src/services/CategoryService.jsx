@@ -14,7 +14,7 @@ const CategoryService = {
             return await api.get(`${BASE_URL}/categories`, axiosConfig);
         } catch (error) {
             console.log("Error in getting categories.", [error]);
-            throw new Error(error.message);
+            throw new Error(error.response?.data?.message || error.message);
         }
     },
     get: async (id) => {
@@ -22,7 +22,7 @@ const CategoryService = {
             return await api.get(`${BASE_URL}/categories/${id}`, axiosConfig);
         } catch (error) {
             console.log("Error in getting category details.", [error]);
-            throw new Error(error.message);
+            throw new Error(error.response?.data?.message || error.message);
         }
     },
     create: async (data) => {
@@ -54,7 +54,7 @@ const CategoryService = {
             return await api.get(`${BASE_URL}/categories/list`, axiosConfig);
         } catch (error) {
             console.log("Error in getting category list.", [error]);
-            throw new Error(error.message);
+            throw new Error(error.response?.data?.message || error.message);
         }
     },
 };

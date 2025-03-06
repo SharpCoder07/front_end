@@ -15,7 +15,7 @@ const ConfigurationService = {
     } catch (error) {
 
       console.log("Error in creating configuration.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -25,7 +25,7 @@ const ConfigurationService = {
     } catch (error) {
 
       console.log("Error in updating configuration.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -35,7 +35,7 @@ const ConfigurationService = {
     } catch (error) {
 
       console.log("Error in deleting configuration.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -44,7 +44,7 @@ const ConfigurationService = {
       return await api.get(`${BASE_URL}/configurations/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting configuration detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -63,7 +63,7 @@ const ConfigurationService = {
     } catch (error) {
 
       console.log("Error in getting modules.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 }

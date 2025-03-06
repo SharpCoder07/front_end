@@ -23,7 +23,7 @@ const GroupService = {
       return await api.put(`${BASE_URL}/groups/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating group.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const GroupService = {
       return await api.delete(`${BASE_URL}/groups/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting group.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const GroupService = {
       return await api.get(`${BASE_URL}/groups/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting group detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async () => {
@@ -47,7 +47,7 @@ const GroupService = {
       return await api.get(`${BASE_URL}/groups`, axiosConfig)
     } catch (error) {
       console.log("Error in getting groups", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   list: async () => {
@@ -55,7 +55,7 @@ const GroupService = {
       return await api.get(`${BASE_URL}/groups/list`, axiosConfig);
     } catch (error) {
       console.log("Error in getting groups list.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   checklist: async () => {
@@ -63,7 +63,7 @@ const GroupService = {
       return await api.get(`${BASE_URL}/groups?checklists=true`, axiosConfig);
     } catch (error) {
       console.log("Error in getting group checklists.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 }

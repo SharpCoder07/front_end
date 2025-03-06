@@ -23,7 +23,7 @@ const FeedbackLinkService = {
       return await api.put(`${BASE_URL}/feedback-links/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating feedback-link.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const FeedbackLinkService = {
       return await api.delete(`${BASE_URL}/feedback-links/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting feedback-link.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const FeedbackLinkService = {
       return await api.get(`${BASE_URL}/feedback-links/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting feedback-link detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async (page=1) => {
@@ -47,7 +47,7 @@ const FeedbackLinkService = {
       return await api.get(`${BASE_URL}/feedback-links?page=${page}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting feedback-links", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   checkUrl: async (data) => {
@@ -55,7 +55,7 @@ const FeedbackLinkService = {
       return await api.post(`${BASE_URL}/feedback-links/check-url`, data, axiosConfig);
     } catch (error) {
       console.log("Error in getting feedback-link detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   activeUrl: async (data) => {
@@ -63,7 +63,7 @@ const FeedbackLinkService = {
       return await api.post(`${BASE_URL}/feedback-links/active-url`, data, axiosConfig);
     } catch (error) {
       console.log("Error in getting feedback-link detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 }
