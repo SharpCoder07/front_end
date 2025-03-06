@@ -19,7 +19,7 @@ const UsersService = {
         throw error.response.data;
       }else{
         console.log("Error in creating user.", [error]);
-        throw new Error(error);
+        throw new Error(error.response?.data?.message || error.message);
       }
     }
   },
@@ -29,7 +29,7 @@ const UsersService = {
       return await api.put(`${BASE_URL}/user/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating user.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -38,7 +38,7 @@ const UsersService = {
       return await api.delete(`${BASE_URL}/user/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting user.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -47,7 +47,7 @@ const UsersService = {
       return await api.get(`${BASE_URL}/user/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting user detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -56,7 +56,7 @@ const UsersService = {
       return await api.get(`${BASE_URL}/user`, axiosConfig);
     } catch (error) {
       console.log("Error in getting users.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 };

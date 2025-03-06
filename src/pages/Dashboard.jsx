@@ -1,8 +1,11 @@
 import React from 'react'
 import Sidebar from '../components/AppSidebar'
 import Header from '../components/AppHeader'
+import { useAuth } from '../contexts/AuthContext';
 export default function Dashboard() {
     console.log('Dashboard component rendered'); // Debugging line
+    const { user } = useAuth();
+
     return (
         <>
             <Sidebar />
@@ -11,6 +14,21 @@ export default function Dashboard() {
                 <Header />
                 {/* <--CARDS --> */}
                 <div className="container-fluid">
+                    <div className="row mt-3">
+                        <div className="col-12 col-lg-6 col-xl">
+                            {/* <--Hours --> */}
+                            {user?.name && (
+                                <div className="card">
+                                    <div className="card-body">
+                                        <div className="row align-items-center">
+                                            <div className="col">
+                                                <h2 className='text-primary'>Welcome Back! {(user?.name).toUpperCase()}</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>)}
+                        </div>
+                    </div>
                     <div className="row">
                         <div className="col-12 col-lg-6 col-xl">
                             {/* <--Value  --> */}
@@ -127,7 +145,7 @@ export default function Dashboard() {
                                     {/* <--Switch --> */}
                                     <div className="form-check form-switch">
                                         <input className="form-check-input" type="checkbox" id="cardToggle" data-toggle="chart" data-target="#conversionsChart" data-trigger="change" data-action="add" data-dataset="1" />
-                                        <label className="form-check-label" htmlFor ="cardToggle"></label>
+                                        <label className="form-check-label" htmlFor="cardToggle"></label>
                                     </div>
                                 </div>
                                 <div className="card-body">
@@ -149,12 +167,12 @@ export default function Dashboard() {
                                     {/* <--Tabs --> */}
                                     <ul className="nav nav-tabs nav-tabs-sm card-header-tabs">
                                         <li className="nav-item" data-toggle="chart" data-target="#trafficChart" data-trigger="click" data-action="toggle" data-dataset="0">
-                                            <button  className="nav-link active" data-bs-toggle="tab">
+                                            <button className="nav-link active" data-bs-toggle="tab">
                                                 All
                                             </button >
                                         </li>
                                         <li className="nav-item" data-toggle="chart" data-target="#trafficChart" data-trigger="click" data-action="toggle" data-dataset="1">
-                                            <button  className="nav-link" data-bs-toggle="tab">
+                                            <button className="nav-link" data-bs-toggle="tab">
                                                 Direct
                                             </button >
                                         </li>
@@ -207,7 +225,7 @@ export default function Dashboard() {
                                                 <div className="col-auto">
                                                     {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -246,7 +264,7 @@ export default function Dashboard() {
                                                 <div className="col-auto">
                                                     {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -285,7 +303,7 @@ export default function Dashboard() {
                                                 <div className="col-auto">
                                                     {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -324,7 +342,7 @@ export default function Dashboard() {
                                                 <div className="col-auto">
                                                     {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -407,22 +425,22 @@ export default function Dashboard() {
                                         <thead>
                                             <tr>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-project">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-project">
                                                         Goal
                                                     </button >
                                                 </th>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-status">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-status">
                                                         Status
                                                     </button >
                                                 </th>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-progress">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-progress">
                                                         Progress
                                                     </button >
                                                 </th>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-date">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-date">
                                                         Due date
                                                     </button >
                                                 </th>
@@ -464,7 +482,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -509,7 +527,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -554,7 +572,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -596,7 +614,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <span className="fe fe-more-vertical"></span>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -644,7 +662,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -821,6 +839,6 @@ export default function Dashboard() {
                     </div>  {/* <--/ .row --> */}
                 </div>
             </div> {/* <--/ .main-content --> */}
-      </>
+        </>
     )
 }
