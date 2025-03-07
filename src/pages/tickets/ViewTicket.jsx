@@ -25,14 +25,14 @@ import {
     priorityClasses,
     priorityOptions,
     statusOptions,
-} from '../../utils/StatusPriorityUtils';
+} from '../../utils/OptionUtils';
 import { DateFormat } from '../../utils/DateFormat';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
-    const type = service === 'basic' ? 'product_tickets' : 'subscription_tickets';
+    const type = service === 'basic' ? 'product_ticket' : 'subscription_ticket';
     const [comments, setComments] = useState([]);
     const { user } = useAuth();
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
@@ -273,7 +273,7 @@ const ViewTicket = () => {
 
         try {
             const requestData = {
-                type: "product_tickets",
+                type: "product_ticket",
                 type_id: parseInt(id) || 0,
                 status: data?.status || '',
                 feedback_type: data?.feedback_type || "negative",
@@ -423,9 +423,7 @@ const ViewTicket = () => {
                                                     </div>
                                                 )}
                                                 <div className="card mt-4">
-                                                    {/* <div className="card-header">
-                                                            <h5>Reply</h5>
-                                                        </div> */}
+
                                                     <div className="card-body">
                                                         <div className="mt-4">
                                                             {comments?.length ? (

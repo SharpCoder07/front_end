@@ -116,7 +116,7 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
                   {modules.length > 0 ?  
                     modules.map((module) => (
                       
-                      <div className="col-6 col-md-3" key={`module_${module.id}`}>
+                      <div className="col-3 col-md-3" key={`module_${module.id}`}>
                         <div className="form-group">
                           <label className="mb-1">
                             {module.label || '-'}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import ProductTicketService from '../../../services/ProductTicketService'
 import { Link } from 'react-router-dom'
-import { priorityClasses, statusClasses, priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils'
+import { priorityClasses, statusClasses, priorityOptions, statusOptions } from '../../../utils/OptionUtils'
 import { BsBookmarksFill } from "react-icons/bs";
 import Assign from '../../../modals/Assign'
 import EditTicketModal from './modals/EditTicketModal'

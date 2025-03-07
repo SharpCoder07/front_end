@@ -414,7 +414,7 @@ const Lead = () => {
                         id={selectedRows}
                         heading='Delete Lead'
                         content='Are you sure you want to delete this lead ?'
-                        type="leads"
+                        type="lead"
                       />
                     )}
 

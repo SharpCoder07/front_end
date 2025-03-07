@@ -52,20 +52,20 @@ const PlanService = {
   },
   list: async () => {
     try {
-      return await api.get(`${BASE_URL}/plans-list`, axiosConfig);
+      return await api.get(`${BASE_URL}/plans/list`, axiosConfig);
     } catch (error) {
       console.log("Error in getting groups list.", [error]);
       throw new Error(error.message);
     }
   },
-  subscriptionPlan: async (id = null) => {
-    try {
-      return await api.get(`${BASE_URL}/plans?subscription=true/${id}`, axiosConfig);
-    } catch (error) {
-      console.log("Error in getting subscription plans.", [error]);
-      throw new Error(error.message);
-    }
-  },
+  // subscriptionPlan: async (id = null) => {
+  //   try {
+  //     return await api.get(`${BASE_URL}/plans?subscription=true/${id}`, axiosConfig);
+  //   } catch (error) {
+  //     console.log("Error in getting subscription plans.", [error]);
+  //     throw new Error(error.message);
+  //   }
+  // },
 }
 
 export default PlanService
