@@ -72,15 +72,6 @@ const TasksService = {
     }
   },
 
-  getTaskCount: async () => {
-    try{
-      return await api.get(`${BASE_URL}/tasks-count`, axiosConfig);
-    }catch(error){
-      console.log("Error in getting task count.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
-    }
-  },
-
   changeTaskStatus: async (id, data) => {
     try{
       return await api.post(`${BASE_URL}/tasks/change-status/${id}`, data, axiosConfig);
