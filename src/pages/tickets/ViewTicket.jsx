@@ -84,6 +84,7 @@ const ViewTicket = () => {
                     console.error('Unexpected response:', response);
                 }
             } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || "An error occurred");
                 console.error('Error fetching replies:', error.message);
             }
         };
@@ -192,6 +193,7 @@ const ViewTicket = () => {
             }
         } catch (error) {
             console.error('Error:', error);
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         } finally {
             setLoading(false);
         }

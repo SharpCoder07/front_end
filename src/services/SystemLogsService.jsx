@@ -15,7 +15,7 @@ getLog: async (id) => {
         return await api.get(`${BASE_URL}/system-logs/${id}`, axiosConfig);
     }catch(error){
         console.log("Error in getting log detail.", [error]);
-        throw new Error(error.message);
+        throw new Error(error.response?.data?.message || error.message);
     }
     },
 
@@ -24,7 +24,7 @@ getLog: async (id) => {
       return await api.get(`${BASE_URL}/system-logs`, data, axiosConfig);
     }catch(error){
       console.log("Error in getting logs.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -33,7 +33,7 @@ getLog: async (id) => {
       return await api.get(`${BASE_URL}/system-logs/${type}/${id}`, axiosConfig);  
     } catch (error) {
       console.log("Error in getting system-logs data.", [error]);
-      throw error;
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 };

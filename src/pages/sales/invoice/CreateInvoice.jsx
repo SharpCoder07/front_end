@@ -157,10 +157,9 @@ const CreateInvoice = () => {
                                                     </select> */}
                                                     <SelectTag
                                                         options={userOptions}
-                                                        name={"status"}
-                                                        label={"Status"}
+                                                        name={"sales_agent"}
+                                                        label={"Sales Agent"}
                                                         control={control}
-                                                        defaultValue={"no_discount"}
                                                     />
                                                 </div>
                                             </div>
