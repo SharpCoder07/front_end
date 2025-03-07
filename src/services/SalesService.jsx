@@ -2,6 +2,7 @@ import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache'
   },
 };
 

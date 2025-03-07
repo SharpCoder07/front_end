@@ -41,3 +41,11 @@ export const currencyOptions = [
     { value: 'inr', label: 'INR' },
     { value: 'aed', label: 'AED' },
 ];
+
+export const validityInMonths ={
+    "monthly": 1,
+    "3 monthly": 3,
+    "6 monthly": 6,
+    "yearly" : 12,
+};
+

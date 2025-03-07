@@ -62,7 +62,7 @@ const SubscriptionTicketService = {
 
   assign: async (id, data) => {
     try {
-      return await api.post(`${BASE_URL}/subscription-tickets/change-assignee/${id}`, data, axiosConfig);
+      return await api.post(`${BASE_URL}/subscription-tickets/assign/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in assigning ticket.", [error]);
       throw new Error(error.message);

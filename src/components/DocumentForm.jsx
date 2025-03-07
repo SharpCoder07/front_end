@@ -1,7 +1,7 @@
 import React from 'react'
 import { IoSettingsOutline } from 'react-icons/io5'
 import { GrCheckmark } from 'react-icons/gr'
-import { proposalStatusOptions } from '../utils/StatusPriorityUtils'
+import { proposalStatusOptions } from '../utils/OptionUtils'
 
 const DocumentForm = () => {
     return (

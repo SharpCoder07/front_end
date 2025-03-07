@@ -190,7 +190,6 @@ const ViewCustomer = () => {
     const onContactSubmit = async (data) => {
         try {
             if (tabState.contact.editData.id) {
-                console.log("update")
                 const updateContact = await EmployeeService.update(tabState.contact.editData.id, { data });
                 setCustomer(prevCustomer => ({
                     ...prevCustomer,
@@ -201,7 +200,6 @@ const ViewCustomer = () => {
                 toggleView('contact', 'card');
 
             } else {
-                console.log("create")
                 const createContact = await EmployeeService.create({ data });
                 console.log("createContact", createContact)
                 setCustomer(prevCustomer => ({
@@ -279,7 +277,7 @@ const ViewCustomer = () => {
                 </div>
                 {/* Recent Activity Section */}
                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                    <RecentActivity type={'customers'}/>
+                    <RecentActivity type={'customer'}/>
                 </div>
             </div>
         </div>
@@ -446,7 +444,7 @@ const ViewCustomer = () => {
             )
         )
     }
-    const renderSubscriptionTicket = (tab, subscriptionTickets, onSubmit) => {
+    const renderSubscriptionTicket = (tab, subscriptionTickets) => {
         const tabCurrentState = tabState[tab];
         if (tabCurrentState.isListVisible && customer?.subscriptions) {
             return (

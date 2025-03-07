@@ -1,53 +1,95 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
-import { Controller } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
+import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
+import AsyncSelect from 'react-select/async';
 
-const EditTicketDetailsModal = ({
+const EditSubscriptionTicketDetailsModal = ({
     show,
     handleClose,
-    handleSubmit,
-    control,
     handleUpdate,
-    errors,
     planData,
-    usersList
+    usersList,
+    ticket
 }) => {
-    const priorityOptions = [
-        { value: 'low', label: 'Low' },
-        { value: 'medium', label: 'Medium' },
-        { value: 'high', label: 'High' },
-        { value: 'urgent', label: 'Urgent' },
-    ];
-    const statusOptions = [
-        { value: 'open', label: 'Open' },
-        { value: 'closed', label: 'Closed' },
-        { value: 'disputed', label: 'Disputed' },
-        { value: 'reopened', label: 'Reopened' },
-    ];
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [users, setUsers] = useState([]);
+
+    const {
+        formState: { errors },
+        control,
+        handleSubmit,
+        register,
+        setValue,
+        reset,
+        watch
+    } = useForm({
+        defaultValues: {
+            checklist_id: ticket.checkList.id || "" 
+        }
+    });
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                const result = await usersList();
+                console.log("✅ Users fetched:", result);
+                setUsers(result || []);
+            } catch (error) {
+                console.error("Failed to fetch users", error);
+                setUsers([]);
+            }
+        };
+        
+        fetchUsers();
+    }, []);
+
+    useEffect(() => {
+        if (!ticket || users.length === 0) {
+            return;
+        }
+        const result = users.find(user => user.value === ticket?.assignedTo?.id) || null;
+        setSelectedUser(result);
+        reset({
+            checklist_id: ticket?.checkList.id || "",
+            priority: ticket?.priority || "",
+            status: ticket?.status || "",
+            assigned_to: ticket?.assignedTo?.id || "",
+            title: ticket?.title || "",
+            description: ticket?.description || ""
+        });
+    }, [ticket, users, reset]);
+
     return (
-        <Modal show={show} onHide={handleClose}>
+        <Modal show={show} onHide={handleClose} className='modal-lg'>
             <Modal.Header closeButton>
                 <Modal.Title>Update Ticket</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 <form onSubmit={handleSubmit(handleUpdate)}>
-                    {planData?.map((plan) => (
-                        <div key={plan.id} className="mb-4">
-                            <h4 className="text-primary mb-3">{plan.name}</h4>
-
-                            {plan.groups?.map((group) => (
-                                <div key={group.id} className="mb-3">
-                                    <label className="fw-bold">{group.name}</label>
-                                    <div className="ps-3">
-                                        {group.checklists?.map((checklist) => (
-                                            <div key={checklist.id} className="form-check">
+                    {planData && (
+                        <div key={planData.id} className="mb-4">
+                            <h3 className="text-primary text-center mb-3">{planData.name}</h3>
+                            <div className="mb-3">
+                                <div className="ps-3 row">
+                                    {planData.checklists?.map((checklist) => (
+                                        <div className="col-6 col-md-6" key={checklist.id}>
+                                            <div className="form-check">
                                                 <input
                                                     type="radio"
                                                     className="form-check-input"
                                                     id={`checklist-${checklist.id}`}
                                                     value={checklist.id}
-                                                    defaultChecked={checklist.id.isChecked}
-                                                    {...control.register('checklist_id', { required: true })}
+                                                    {...register('checklist_id', { required: true })}
+                                                    checked={String(watch("checklist_id")) === String(checklist.id)}
+                                                    onChange={() => {
+                                                        console.log("🔍 watch(checklist_id):", watch("checklist_id")); 
+                                                        console.log("🔍 checklist.id:", checklist.id); 
+                                                        console.log("✅ Equality check:", watch("checklist_id") === checklist.id);
+
+                                                            setValue("checklist_id", checklist.id)
+                                                        }
+                                                    } 
                                                 />
                                                 <label
                                                     htmlFor={`checklist-${checklist.id}`}
@@ -56,14 +98,13 @@ const EditTicketDetailsModal = ({
                                                     {checklist.name}
                                                 </label>
                                             </div>
-                                        ))}
-                                    </div>
-                                    {errors.checklist_id && (
-                                        <p className="text-danger mt-3">Please select a checklist to proceed.</p>
-                                    )}
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
-
+                                {errors.checklist_id && (
+                                    <p className="text-danger mt-3">Please select a checklist to proceed.</p>
+                                )}
+                            </div>
                             <div className="row mt-3">
                                 <div className="col-6">
                                     <label className="fw-bold">Priority</label>
@@ -125,24 +166,20 @@ const EditTicketDetailsModal = ({
                                 <div className="col-6">
                                     <label className="fw-bold">Assign</label>
                                     <Controller
-                                        name="assigned_to"
+                                        name='assigned_to'
                                         control={control}
                                         render={({ field }) => (
-                                            <select
+                                            <AsyncSelect
                                                 {...field}
-                                                className="form-select"
-                                                value={field.value || ''}
-                                                onChange={(e) => field.onChange(e.target.value)}
-                                            >
-                                                <option value="" disabled>
-                                                    Select a Assignee
-                                                </option>
-                                                {usersList.map((option) => (
-                                                    <option key={option.value} value={option.value}>
-                                                        {option.label}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                                cacheOptions
+                                                defaultOptions
+                                                loadOptions={usersList}
+                                                onChange={(selectedOption) => {
+                                                    setSelectedUser(selectedOption);
+                                                    field.onChange(selectedOption ? selectedOption.value : null);
+                                                }}
+                                                value={selectedUser}
+                                            />
                                         )}
                                     />
                                     {errors.assigned_to && (
@@ -159,7 +196,7 @@ const EditTicketDetailsModal = ({
                                     <textarea
                                         className="form-control"
                                         placeholder="Title"
-                                        {...control.register('title', { required: true, maxLength: 100 })}
+                                        {...register('title', { required: true, maxLength: 100 })}
                                     />
                                     {errors?.title && (
                                         <p className="text-danger mt-2">Title is required.</p>
@@ -172,7 +209,7 @@ const EditTicketDetailsModal = ({
                                     <textarea
                                         className="form-control"
                                         placeholder="Enter description"
-                                        {...control.register('description', { required: true, maxLength: 255 })}
+                                        {...register('description', { required: true, maxLength: 255 })}
                                     />
                                     {errors.description && (
                                         <p className="text-danger mt-2">Description is required.</p>
@@ -180,7 +217,7 @@ const EditTicketDetailsModal = ({
                                 </div>
                             </div>
                         </div>
-                    ))}
+                    )}
 
                     <div className="modal-footer">
                         <Button variant="danger" onClick={handleClose}>
@@ -196,4 +233,4 @@ const EditTicketDetailsModal = ({
     );
 };
 
-export default EditTicketDetailsModal;
+export default EditSubscriptionTicketDetailsModal;

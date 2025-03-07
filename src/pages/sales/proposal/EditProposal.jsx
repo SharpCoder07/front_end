@@ -2,8 +2,7 @@ import React from 'react';
 import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import { proposalStatusOptions } from '../../../../src/utils/StatusPriorityUtils';
-import { currencyOptions } from '../../../../src/utils/StatusPriorityUtils';
+import { proposalStatusOptions, currencyOptions } from '../../../../src/utils/OptionUtils';
 import DocumentForm from '../../../components/DocumentForm';
 
 

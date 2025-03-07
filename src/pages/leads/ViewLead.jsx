@@ -87,7 +87,7 @@ function ViewLead() {
     
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
-    const type = "leads";
+    const type = "lead";
 
     useEffect(() => {
         const fetchLead = async () => {
@@ -151,7 +151,7 @@ function ViewLead() {
         try {
             const requestBody = {
                 data: {
-                    type: "leads",
+                    type: "lead",
                     type_id: parseInt(id) || 0,
                     status: data.status || 'Status not found',
                     feedback_type: data.feedback_type || "negative",
@@ -310,7 +310,7 @@ function ViewLead() {
                             <div className="row">
                             <ViewCard data={lead} handleShowStatusModal = {handleShowStatusModal} fields={fields}/>
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <RecentActivity type={"leads"} />
+                                    <RecentActivity type={"lead"} />
                                 </div>
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />

@@ -2,7 +2,7 @@ import React from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
-import { currencyOptions } from '../../../utils/StatusPriorityUtils'
+import { currencyOptions } from '../../../utils/OptionUtils'
 import DocumentForm from '../../../components/DocumentForm'
 
 const CreateCreditNote = () => {

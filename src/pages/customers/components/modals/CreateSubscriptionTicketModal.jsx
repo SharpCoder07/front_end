@@ -1,9 +1,9 @@
 import React from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
-import { priorityOptions } from '../../../../utils/StatusPriorityUtils';
+import { priorityOptions } from '../../../../utils/OptionUtils';
 
-const CreatePlanTicketModal = ({
+const CreateSubscriptionTicketModal = ({
   show,
   handleClose,
   handleSubmit,
@@ -12,45 +12,42 @@ const CreatePlanTicketModal = ({
   errors,
   planData,
 }) => {
-
   return (
-    <Modal show={show} onHide={handleClose}>
+    <Modal show={show} onHide={handleClose} className='modal-lg'>
       <Modal.Header closeButton>
         <Modal.Title>Create Ticket</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit(onTicketSubmit)}>
-          {planData?.map((plan) => (
-            <div key={plan.id} className="mb-4">
-              <h4 className="text-primary mb-3">{plan.name}</h4>
-
-              {plan.groups?.map((group) => (
-                <div key={group.id} className="mb-3">
-                  <label className="fw-bold">{group.name}</label>
-                  <div className="ps-3">
-                    {group.checklists?.map((checklist) => (
-                      <div key={checklist.id} className="form-check">
-                        <input
-                          type="radio"
-                          className="form-check-input"
-                          id={`checklist-${checklist.id}`}
-                          value={checklist.id}
-                          {...control.register('checklist_id', { required: true })}
-                        />
-                        <label
-                          htmlFor={`checklist-${checklist.id}`}
-                          className="form-check-label"
-                        >
-                          {checklist.name}
-                        </label>
+          {planData && (
+            <div key={planData.id} className="mb-4">
+              <h3 className="text-primary mb-3 text-center">{planData.name}</h3>
+              <div className="mb-3">
+                <div className="ps-3 row">
+                  {planData.checklists?.map((checklist) => (
+                      <div className="col-6 col-md-6" key={checklist.id} >
+                        <div className="form-check">
+                          <input
+                            type="radio"
+                            className="form-check-input"
+                            id={`checklist-${checklist.id}`}
+                            value={checklist.id}
+                            {...control.register('checklist_id', { required: true })}
+                          />
+                          <label
+                            htmlFor={`checklist-${checklist.id}`}
+                            className="form-check-label"
+                          >
+                            {checklist.name}
+                          </label>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                  {errors.checklist_id && (
-                    <p className="text-danger mt-3">Please select a checklist to proceed.</p>
-                  )}
+                  ))}
                 </div>
-              ))}
+                {errors.checklist_id && (
+                  <p className="text-danger mt-3">Please select a checklist to proceed.</p>
+                )}
+              </div>
               <div className="mb-3">
                 <div className="col">
                   <label className="fw-bold">Title</label>
@@ -116,7 +113,7 @@ const CreatePlanTicketModal = ({
                 </div>
               </div>
             </div>
-          ))}
+          )}
 
           <div className="modal-footer">
             <Button variant="danger" size='sm' onClick={handleClose}>
@@ -132,4 +129,4 @@ const CreatePlanTicketModal = ({
   );
 };
 
-export default CreatePlanTicketModal;
+export default CreateSubscriptionTicketModal;
