@@ -132,7 +132,7 @@ const EditTask = () => {
       }
     } catch (error) {
       console.error('Error updating task', error);
-      toast.error('Something went wrong while updating the task');
+      toast.error(error?.response?.data?.message || error?.message || "An error occurred");
     } finally {
       setLoading(false);
     }

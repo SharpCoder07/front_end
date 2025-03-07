@@ -13,7 +13,12 @@ const TasksService = {
       return await api.post(`${BASE_URL}/tasks`, data, axiosConfig);
     }catch(error){
       console.log("Error in creating task.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if(error.response.status === 422){
+        throw error.response.data;
+      }else{
+        console.log("Error in creating task.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
     }
   },
   
@@ -22,7 +27,12 @@ const TasksService = {
       return await api.put(`${BASE_URL}/tasks/${id}`, data, axiosConfig);
     }catch(error){
       console.log("Error in updating task.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if(error.response.status === 422){
+        throw error.response.data;
+      }else{
+        console.log("Error in updating task.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      };
     }
   },
   
