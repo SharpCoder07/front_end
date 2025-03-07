@@ -158,8 +158,14 @@ const CommonTable = ({
                                             <span>
                                                 {formatStatus(row[column.accessor])}
                                             </span>
+                                        ): column.accessor === 'department.name' ? (
+                                            <span>
+                                                {row.department && row.department.name
+                                                    ? row.department.name
+                                                    : "No user"
+                                                }
+                                            </span>
                                         )
-                                        
                                         
                                         : (
                                             column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'

@@ -4,7 +4,6 @@ import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import DesignationService from '../../../services/DesignationService';
-import CustomersService from '../../../services/CustomersService';
 import DepartmentService from '../../../services/DepartmentService';
 import { ToastContainer, toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
@@ -14,31 +13,15 @@ const CreateDesignation = () => {
     const navigate = useNavigate();
     const { register, handleSubmit, control, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
-    const [companyList, setCompanyList] = useState([]);
     const [departmentList, setDepartmentList] = useState([]);
 
     useEffect(() => {
-        const fetchCompanies = async () => {
-            try {
-                const response = await CustomersService.listAll();
-                console.log(response.data.data)
-                const companyList = response.data.data;
-                const formattedCompanyList = companyList.map((company) => ({
-                    value: company.id,
-                    label: company.company,
-                }));
-                setCompanyList(formattedCompanyList);
-            } catch (err) {
-                toast.error('Failed to load companies');
-            }
-        };
 
         const fetchDepartment = async () => {
             try {
                 const response = await DepartmentService.listAll();
-                console.log(response.data.data)
-                const departmentList = response.data.data;
-                const formattedDepartmentList = departmentList.map((department) => ({
+                const departmentList = response?.data?.data;
+                const formattedDepartmentList = departmentList?.map((department) => ({
                     value: department.id,
                     label: department.name,
                 }));
@@ -49,7 +32,6 @@ const CreateDesignation = () => {
         };
 
         fetchDepartment();
-        fetchCompanies();
     }, []);
 
     const onSubmit = async (data) => {
@@ -57,13 +39,12 @@ const CreateDesignation = () => {
         const requestBody = {
             data: {
                 ...data,
-                company_id: data.company ? data.company.value : null,
-                department_id: data.department ? data.department.value : null,
+                department_id: data?.department ? data?.department?.value : null,
             }
         };
         try {
             const response = await DesignationService.create(requestBody);
-            if (response.status === 201) {
+            if (response?.status === 201) {
                 toast.success('Designation created successfully');
                 setTimeout(() => {
                     navigate('/designations');
@@ -85,7 +66,7 @@ const CreateDesignation = () => {
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Create Designation' button_label1="Back"
-               link_to1="/designations" className1="btn btn-primary btn-sm" />
+                                link_to1="/designations" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -99,35 +80,12 @@ const CreateDesignation = () => {
                                                         required: 'Name is required',
                                                         minLength: { value: 3, message: 'Name must be at least 3 characters' }
                                                     })}
-                                                    className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                                                    className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                                                 />
-                                                {errors.name && <div className="invalid-feedback">{errors.name.message}</div>}
+                                                {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                                                 <hr />
                                             </div>
                                         </div>
-                                        {/* Companies List*/}
-                                        <div className="col-12 col-md-12">
-                                            <div className="form-group">
-                                                <label className="form-label">Company</label>
-                                                <Controller
-                                                    name="company"
-                                                    control={control}
-                                                    rules={{ required: "Company field is required" }}
-                                                    defaultValue=""
-                                                    render={({ field }) => (
-                                                        <Select
-                                                            {...field}
-                                                            options={companyList}
-                                                            closeMenuOnSelect={true}
-                                                            isClearable={true}
-                                                        />
-                                                    )}
-                                                />
-                                                {errors?.company && <div className="invalid-feedback d-block">{errors?.company?.message}</div>}
-                                                <hr />
-                                            </div>
-                                        </div>
-
                                         {/* Department List*/}
                                         <div className="col-12 col-md-12">
                                             <div className="form-group">
@@ -159,10 +117,10 @@ const CreateDesignation = () => {
                                                     {...register('description', {
                                                         maxLength: { value: 255, message: 'Description must be at least 255 characters' }
                                                     })}
-                                                    className={`form-control ${errors.description ? 'is-invalid' : ''}`}
+                                                    className={`form-control ${errors?.description ? 'is-invalid' : ''}`}
                                                     rows="4"
                                                 />
-                                                {errors.description && <div className="invalid-feedback">{errors.description.message}</div>}
+                                                {errors?.description && <div className="invalid-feedback">{errors?.description?.message}</div>}
                                                 <hr />
                                             </div>
                                         </div>
