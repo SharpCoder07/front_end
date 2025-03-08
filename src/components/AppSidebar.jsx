@@ -6,7 +6,7 @@ import { LiaSellsy } from "react-icons/lia";
 import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,MdSupportAgent , MdGroupWork ,MdOutlinePendingActions, MdOutlineVerifiedUser,MdHistory, MdOutlineFeedback } from "react-icons/md";
 import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { FaUsers, FaRegUser } from "react-icons/fa";
-import { navigation } from '../utils/navigation';
+import { navigation } from '../utils/Navigation';
 import { GrDocumentConfig, GrCurrency } from "react-icons/gr";
 import { RiShieldUserFill, RiOrganizationChart,RiUserStarLine } from 'react-icons/ri';
 import { VscFileSubmodule, VscChecklist  } from "react-icons/vsc";

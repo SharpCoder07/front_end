@@ -16,7 +16,7 @@ const CreateDepartment = () => {
         setLoading(true);
         try {
             const response = await DepartmentService.create({ data });
-            if (response.status === 201) {
+            if (response?.status === 201) {
                 toast.success(response?.data?.message);
                 setTimeout(() => {
                     navigate('/departments');
@@ -38,7 +38,7 @@ const CreateDepartment = () => {
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Create Department' button_label1="Back"
-               link_to1="/departments" className1="btn btn-primary btn-sm"  />
+                             link_to1="/departments" className1="btn btn-primary btn-sm"  />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -52,9 +52,9 @@ const CreateDepartment = () => {
                                                         required: 'Name is required',
                                                         minLength: { value: 2, message: 'Name must be at least 2 characters' }
                                                     })}
-                                                    className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                                                    className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                                                 />
-                                                {errors.name && <div className="text-danger">{errors.name.message}</div>}
+                                                {errors?.name && <div className="text-danger">{errors?.name?.message}</div>}
                                                 <hr />
                                             </div>
                                         </div>
@@ -67,17 +67,19 @@ const CreateDepartment = () => {
                                                         required: 'Description is required',
                                                         minLength: { value: 10, message: 'Description must be at least 10 characters' }
                                                     })}
-                                                    className={`form-control ${errors.description ? 'is-invalid' : ''}`}
+                                                    className={`form-control ${errors?.description ? 'is-invalid' : ''}`}
                                                     rows="4"
                                                 />
-                                                {errors.description && <div className="text-danger">{errors.description.message}</div>}
+                                                {errors?.description && <div className="text-danger">{errors?.description?.message}</div>}
                                                 <hr />
                                             </div>
                                         </div>
                                     </div>
+                                    <div className='text-end'>
                                     <button type="submit" className="btn btn-primary" disabled={loading}>
                                         {loading ? 'Creating...' : 'Create'}
                                     </button>
+                                    </div>
                                 </form>
                                 <ToastContainer />
                             </div>

@@ -25,7 +25,7 @@ const ListPlan = () => {
         try {
             const response = await PlanService.getAll();
             if (response.status === 200) {
-                setRows(response?.data?.data?.plans);
+                setRows(response?.data?.data);
                 setLoading(false);
             }
         } catch (error) {

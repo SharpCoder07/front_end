@@ -1,121 +1,57 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
+import { toast } from 'react-toastify';
+import { useAuth } from '../../contexts/AuthContext';
 
 const currency_API_URL = 'http://worldtimeapi.org/api/timezone';
-
 const Currency = () => {
-    const { currencyId } = useParams();
-    const [formData, setFormData] = useState({
-
-        currency: ''
-
-    });
     const [currencies, setCurrencies] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [errors, setErrors] = useState({});
-    const [isEditing, setIsEditing] = useState(false);
+    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const { user } = useAuth();
 
     useEffect(() => {
         const fetchCurrencies = async () => {
-            setLoading(true);
             try {
                 const response = await axios.get(currency_API_URL);
-                console.log(response.data)
-                setCurrencies(response.data.map(currency => ({
+                setCurrencies(response?.data?.map(currency => ({
                     id: currency,
                     name: currency,
-                })));
+                })) ?? []);
             } catch (error) {
                 console.error('Failed to fetch currencies:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        const fetchConfiguration = async () => {
-            if (currencyId) {
-                setLoading(true);
-                try {
-                    const response = await configurationService.getConfiguration(currencyId);
-                    if (response.data) {
-                        setFormData({
-
-                            currency: response.data.currency,
-
-                        });
-                        setIsEditing(true);
-                    }
-                } catch (error) {
-                    console.error('Failed to fetch configuration:', error);
-                } finally {
-                    setLoading(false);
-                }
             }
         };
 
         fetchCurrencies();
-        fetchConfiguration();
-    }, [currencyId]);
+    }, []);
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prevFormData => ({
-            ...prevFormData,
-            [name]: value,
-        }));
-    };
-
-    const validateForm = () => {
-        const newErrors = {};
-        if (!formData.currency) newErrors.currency = 'currency is required';
-        return newErrors;
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const formErrors = validateForm();
-        if (Object.keys(formErrors).length > 0) {
-            setErrors(formErrors);
-            return;
-        }
-
-        const requestBody = RequestHandler(formData, "currency", "optional" , null , true);
+    const onSubmit = async (data) => {
+        const requestBody = RequestHandler(data, "Currency", "configurations", null, true, user);
         console.log(requestBody);
-
-        setLoading(true);
         try {
-            const response = isEditing
-            ? await configurationService.updateConfiguration(currencyId, requestBody)
-            : await configurationService.createConfiguration(requestBody);
+            const response = await configurationService.createConfiguration(requestBody);
 
-            if (response.data.status) {
-                alert(response.data.data.message);
-
-                setFormData({
-                    currency: '',
-
-                });
+            if (response?.data?.status) { 
+                toast.success(response?.data?.data?.message);
+                reset();
             }
         } catch (error) {
-            if (error.response) {
-
-                const validationErrors = error.response.data.data.errors || [];
+            if (error?.response) { 
+                const validationErrors = error?.response?.data?.data?.errors ?? [];
                 validationErrors.forEach(err => {
-                    console.error(`${err.field}: ${err.message}`);
-                    setErrors(prev => ({ ...prev, [err.field]: err.message }));
+                    console.error(`${err?.field}: ${err?.message}`); 
+                    toast.error(`${err?.field}: ${err?.message}`);
                 });
             } else {
                 console.error('Failed to submit data:', error);
-                alert('Something went wrong.');
+                toast.error('Something went wrong.');
             }
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -129,36 +65,32 @@ const Currency = () => {
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Currency' />
                             <div className="card p-4">
-                                <form onSubmit={handleSubmit}>
+                                <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
-
-
                                         {/* Currency Select */}
                                         <div className="col-12 col-md-12">
                                             <div className="form-group">
                                                 <label className="form-label">Default Currency</label>
                                                 <select
-                                                    name="currency"
+                                                    {...register('currency')}
                                                     className="form-select"
                                                     aria-label="Default currency"
-                                                    onChange={handleChange}
-                                                    value={formData.currency}
                                                 >
                                                     <option value="">Select Currency</option>
-                                                    
-                                                    {currencies.map(currency => (
-                                                        <option key={currency.id} value={currency.id}>{currency.name}</option>
+                                                    {currencies?.map(currency => (
+                                                        <option key={currency?.id} value={currency?.id}>{currency?.name}</option>
                                                     ))}
                                                 </select>
-                                                {errors.currency && <div className="text-danger">{errors.currency}</div>}
+                                                {errors?.currency && <div className="text-danger">{errors?.currency?.message}</div>}
                                                 <hr />
                                             </div>
                                         </div>
-
                                     </div>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Saving...' : 'Save'}
-                                    </button>
+                                    <div className='text-end'>
+                                        <button type="submit" className="btn btn-primary">
+                                            Save
+                                        </button>
+                                    </div>
                                 </form>
                                 <hr className="my-5" />
                             </div>

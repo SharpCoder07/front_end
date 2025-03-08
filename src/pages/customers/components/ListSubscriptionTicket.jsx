@@ -11,10 +11,10 @@ import ProductTicketService from '../../../services/ProductTicketService';
 
 import EditTicketModal from './modals/EditTicketModal';
 import ConfirmModal from '../../../modals/ConfirmModal';
-import CreatePlanTicketModal from './modals/CreatePlanTicketModal';
-import EditTicketDetailsModal from './modals/EditTicketDetailsModal';
+import CreateSubscriptionTicketModal from './modals/CreateSubscriptionTicketModal';
+import EditSubscriptionTicketDetailsModal from './modals/EditSubscriptionTicketDetailsModal';
 import Assign from '../../../modals/Assign';
-import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
+import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/OptionUtils';
 import ListProductTicket from './ListProductTicket';
 import ProductService from '../../../services/ProductService';
 import CreateProductTicket from './modals/CreateProductTicket';
@@ -34,16 +34,19 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const [activeTab, setActiveTab] = useState('premium')
     const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
     const [productOptions, setProductOptions] = useState([]);
+    const [ticket, setTicket] = useState({});
 
     const fetchCustomerPlans = useCallback(async () => {
         try {
-            const response = await PlanService.subscriptionPlan(planId);
+            if(!planId || typeof planId === 'undefined') return;
+            const response = await PlanService.get(planId);
             if (response.status === 200) {
                 setPlan(response?.data?.data);
             } else {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
+            console.error('Error in fetch customer plans', error);
             toast.error(error?.message || "An error occurred");
         }
     }, [planId]);
@@ -52,19 +55,9 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         fetchCustomerPlans();
     }, [fetchCustomerPlans]);
 
-    const handleEdit = async (id) => {
-        setTicketId(id);
-        try {
-            const response = await SubscriptionTicketService.get(id);
-            if (response.status === 200) {
-                reset(response?.data?.data);
-                setShowEditModal(true);
-            } else {
-                toast.error(response?.data?.message);
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred");
-        }
+    const handleEdit = async (ticket) => {
+        setTicket(ticket);
+        setShowEditModal(true);
     };
 
     const handleDelete = (id) => {
@@ -111,7 +104,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         try {
             if (activeTab === 'premium') {
                 setShowCreateTicketModal(true);
-
                 return;
             }
             if (activeTab === 'basic') {
@@ -120,7 +112,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     setProductOptions(response?.data?.data);
                     setShowCreateProductTicket(true);
                     return;
-
                 } else {
                     toast.error(response?.data?.message);
                 }
@@ -193,12 +184,10 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         }
     };
 
-
     const handleUpdate = async (data) => {
-        data.customer_id = customerId;
-        data.plan_id = planId;
+        data.subscription_id = subscriptionId || '';
         try {
-            const response = await SubscriptionTicketService.update(ticketId, { data });
+            const response = await SubscriptionTicketService.update(ticket.id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, ...data } : ticket));
@@ -223,6 +212,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     label: user.name,
                 }));
                 setUsersList(formattedUsers);
+                return formattedUsers;
             } else {
                 toast.error(response?.data?.message);
             }
@@ -287,7 +277,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                 <div className="col-auto">
                                     {activeTab === "premium" ? (
                                         planId ? (
-                                            tickets?.length < plan?.map(plan => plan.no_of_tickets) ? (
+                                            tickets?.length < plan?.no_of_tickets ? (
                                                 <button className="btn btn-primary btn-sm" onClick={handleCreate}>
                                                     Create Ticket
                                                 </button>
@@ -352,7 +342,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                             <tr key={row?.id}>
                                                                 <td> {index + 1} </td>
                                                                 <td><Link to={`/tickets/${row?.id}/premium`}>{row?.ticket_no || 'N/A'}</Link></td>
-                                                                <td>{row?.subscription?.plan?.name || 'No Plan Name'}</td>
+                                                                <td>{row?.subscription?.plan?.name || 'N/A'}</td>
                                                                 <td>{row?.title || 'No Title'}</td>
                                                                 <td>{row?.checkList?.name || 'N/A'}</td>
                                                                 <td>{row?.assignedTo?.name || 'Unassigned'}</td>
@@ -373,7 +363,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                                     </span>
                                                                 </td>
                                                                 <td>
-                                                                    <Link to="#" onClick={() => handleEdit(row?.id)}><BsPencil title='Edit' /></Link> |
+                                                                    <Link to="#" onClick={() => handleEdit(row)}><BsPencil title='Edit' /></Link> |
                                                                     <Link to="#" onClick={() => handleDelete(row?.id)}><BsFillTrashFill title='Delete' /></Link> |
                                                                     <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title='Assign' /></Link>
                                                                 </td>
@@ -439,7 +429,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
             )}
 
             {showCreateTicketModal && (
-                <CreatePlanTicketModal
+                <CreateSubscriptionTicketModal
                     show={showCreateTicketModal}
                     handleClose={handleClose}
                     onTicketSubmit={onTicketSubmit}
@@ -451,15 +441,14 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
             )}
 
             {showEditModal && (
-                <EditTicketDetailsModal
+                <EditSubscriptionTicketDetailsModal
                     show={showEditModal}
                     handleClose={handleClose}
                     handleUpdate={handleUpdate}
                     handleSubmit={handleSubmit}
-                    control={control}
-                    errors={errors}
                     planData={plan}
-                    usersList={usersList}
+                    usersList={fetchUsers}
+                    ticket={ticket}
                 />
             )}
 
@@ -487,7 +476,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     control={control}
                     onProductTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
-                    setShowCreateTicketModal={setShowCreateTicketModal}
                 />
             )}
         </>

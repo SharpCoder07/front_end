@@ -2,16 +2,16 @@ import React, { useEffect, useState } from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
-import { currencyOptions } from '../../../utils/StatusPriorityUtils'
+import { currencyOptions } from '../../../utils/OptionUtils'
 import DocumentForm from '../../../components/DocumentForm'
 import TagsInput from '../../../components/TagsInput'
 import CustomersService from '../../../services/CustomersService'
 import { toast, ToastContainer } from 'react-toastify'
 import SelectTag from "../../../components/SelectTag";
 import { useForm } from 'react-hook-form'
-import { discountTypeOptions } from '../../../../src/utils/StatusPriorityUtils';
+import { discountTypeOptions } from '../../../../src/utils/OptionUtils';
 import UsersService from '../../../services/UsersService'
-import { recurringOptions } from '../../../../src/utils/StatusPriorityUtils';
+import { recurringOptions } from '../../../../src/utils/OptionUtils';
 
 
 const CreateInvoice = () => {

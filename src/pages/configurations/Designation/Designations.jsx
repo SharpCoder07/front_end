@@ -20,6 +20,7 @@ const Designations = () => {
         { Header: '', accessor: '' },
         { Header: 'Name', accessor: 'name' },
         { Header: 'Description', accessor: 'description' },
+        { Header: 'Department', accessor: 'department.name' },
         { Header: 'Status', accessor: 'status' },
       ];
 
@@ -27,9 +28,8 @@ const Designations = () => {
         try {
           setLoading(true);
           const response = await DesignationService.getAll();
-          console.log(response.data.data.designation)
-          if (response.status === 200 && response.data.success) {
-            setRows(response.data.data.designation);
+          if (response?.status === 200 && response?.data?.success) {
+            setRows(response?.data?.data?.designation);
           } else {
             console.error('Error in fetching designation data:', response);
             setRows([]);
@@ -113,7 +113,7 @@ const Designations = () => {
         }
       };
    
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
+  const totalPages = Math.ceil(filteredRows?.length / (itemsPerPage === 'All' ? filteredRows?.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>

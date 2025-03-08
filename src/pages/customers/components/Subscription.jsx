@@ -4,22 +4,24 @@ import SubscriptionService from "../../../services/SubscriptionService";
 import { toast } from "react-toastify";
 import ConfirmModal from "../../../modals/ConfirmModal";
 import SubscriptionLogsModal from "./modals/SubscriptionLogsModal";
+import { validityInMonths } from "../../../utils/OptionUtils";
 
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedPlanId, setSelectedPlanId] = useState(props.planId || null);
     const [validities, setValidities] = useState({});
-    const [planName, setPlanName] = useState("No Active Plan");
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const validityOptions = ["Monthly", "3 Monthly", "6 Monthly", "Yearly"];
     const [showSubscriptionLogsModal, setShowSubscriptionLogsModal] = useState(false);
     const [subscriptionLogs, setSubscriptionLogs] = useState([]);
+    const [subscriptionPlan, setSubscriptionPlan] = useState({});
+    const [tempPlanId, setTempPlanId] = useState(null);
 
     const fetchPlansWithGroupsAndChecklists = async () => {
         setLoading(true);
         try {
-            const response = await PlanService.subscriptionPlan();
+            const response = await PlanService.getAll();
             if (response.status === 200) {
                 setPlans(response?.data?.data);
                 const initialValidities = {};
@@ -34,6 +36,8 @@ const Subscription = (props) => {
             console.error("Error in fetching plans", error);
             toast.error(error?.message || "An error occurred");
         } finally {
+            setShowConfirmModal(false);
+            setTempPlanId(null);
             setLoading(false);
         }
     };
@@ -43,9 +47,7 @@ const Subscription = (props) => {
             const activeSubscription = props.subscriptions.find(sub => sub.status === "active");
             const activePlanId = activeSubscription?.plan?.id;
             setSelectedPlanId(activePlanId);
-            setPlanName( activeSubscription?.plan?.name + " Valid Till " + activeSubscription?.end_date);
-            console.log('activeSubscription', activeSubscription?.plan?.name + " Valid Till " + activeSubscription?.end_date);
-
+            setSubscriptionPlan( activeSubscription);
         }
         fetchPlansWithGroupsAndChecklists();
     }, [props.subscriptions]);
@@ -57,26 +59,10 @@ const Subscription = (props) => {
     const handlePlanSelection = async (planId) => {
         try {
             setLoading(true);
-            const validityInMonths =
-                validities[planId]?.toLowerCase() === "monthly"
-                    ? 1
-                    : validities[planId]?.toLowerCase() === "3 monthly"
-                        ? 3
-                        : validities[planId]?.toLowerCase() === "6 monthly"
-                            ? 6
-                            : validities[planId]?.toLowerCase() === "yearly"
-                                ? 12
-                                : 0;
-
-            if (validityInMonths === 0) {
-                toast.error("Invalid validity option selected.");
-                return;
-            }
-
+            const validity = validityInMonths[validities[planId]?.toLowerCase()];
             const startDate = new Date();
             const endDate = new Date(startDate);
-            endDate.setMonth(startDate.getMonth() + validityInMonths);
-
+            endDate.setMonth(startDate.getMonth() + validity);
             const data = {
                 plan_id: planId,
                 start_date: startDate.toISOString(),
@@ -87,14 +73,8 @@ const Subscription = (props) => {
             const response = await SubscriptionService.create({ data });
 
             if (response.status === 201) {
+                setSubscriptionPlan(response?.data?.data);
                 toast.success(response?.data?.message);
-                const newSubscription = response?.data?.data;
-                const planId = newSubscription?.plan?.id;
-                const planName = newSubscription?.plan?.name;
-                const endDate = newSubscription?.end_date;
-
-                setSelectedPlanId(planId);
-                setPlanName(`${planName} Valid Till ${endDate}`);
                 setShowConfirmModal(false);
                 props.setPlanId(planId);
             }
@@ -117,10 +97,19 @@ const Subscription = (props) => {
     };
 
     const handleCancel = () => {
+        setTempPlanId(null);
         setShowConfirmModal(false);
     }
+    const handleConfirm = async () => {
+        if (tempPlanId) {
+            await handlePlanSelection(tempPlanId);
+            setSelectedPlanId(tempPlanId);
+        }
+        setShowConfirmModal(false);
+        setTempPlanId(null);
+    };
     const handleConfirmModal = (id) => {
-        setSelectedPlanId(id);
+        setTempPlanId(id);
         setShowConfirmModal(true);
     };
 
@@ -138,7 +127,6 @@ const Subscription = (props) => {
     const handleClose = () => {
         setShowSubscriptionLogsModal(false);
     }
-
     return (
         <>
         <div className="tab-content">
@@ -156,7 +144,7 @@ const Subscription = (props) => {
                                     <h2 className="header-title">{props.company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button className="btn btn-primary btn-sm" onClick={() => handleShowSubscriptionLogs()}>Active Plan: {planName}</button>
+                                    <button className="btn btn-primary btn-sm" onClick={() => handleShowSubscriptionLogs()}>Active Plan: {subscriptionPlan.plan?.name} (Valid till: {subscriptionPlan.end_date})</button>
                                 </div>
                             </div>
                         </div>
@@ -172,9 +160,7 @@ const Subscription = (props) => {
                             <div className="row">
                                 {plans
                                     .sort((a, b) => (a.id === selectedPlanId ? -1 : b.id === selectedPlanId ? 1 : 0))
-                                    .filter((plan) =>
-                                        plan.groups.some((group) => group.checklists.length > 0)
-                                    )
+                                    .filter((plan) => plan.checklists.length > 0)
                                     .map((plan) => (
                                         <div key={plan.id} className="col-md-6 col-lg-4 mb-4">
                                             <div
@@ -186,33 +172,43 @@ const Subscription = (props) => {
                                                 <div className="card-header d-flex justify-content-between align-items-center">
                                                     <h4>{plan.name}</h4>
                                                     {selectedPlanId === plan.id && (
-                                                    <button className="btn btn-sm btn-primary">
+                                                    <button className="btn btn-sm btn-primary" >
                                                         Ticket
                                                     </button>
                                                     )}
                                                 </div>
                                                 <div className="card-body overflow-auto" style={{ height: '300px', maxHeight: '300px' , scrollbarWidth: 'thin'}}>
-                                                    {plan.groups.map((group) => (
-                                                        <div key={group.id} className="mb-3">
+                                                    {Object.entries(
+                                                        plan.checklists.reduce((acc, checklist) => {
+                                                            if(!checklist.group) return acc;
+                                                            const groupId = checklist.group.id;
+                                                            if(!acc[groupId]) {
+                                                                acc[groupId] = {
+                                                                    name: checklist.group.name,
+                                                                    checklists: []
+                                                                }
+                                                            }
+                                                            acc[groupId].checklists.push(checklist);
+                                                            return acc;
+                                                        }, {})
+                                                    )
+                                                    .map(([groupId, group]) => (
+                                                        <div key={groupId} className="mb-3">
                                                             <h5 className="text-primary">{group.name}</h5>
-                                                            {group.checklists.length > 0 ? (
-                                                                <ul>
-                                                                    {group.checklists.map((checklist) => (
-                                                                        <li
-                                                                            key={checklist.id}
-                                                                            className="custom-checklist-item text-muted"
-                                                                        >
-                                                                            {checklist.name}
-                                                                        </li>
-                                                                    ))}
-                                                                </ul>
-                                                            ) : (
-                                                                <p className="text-muted">
-                                                                    No checklists available
-                                                                </p>
-                                                            )}
+                                                            <ul>
+                                                            {group.checklists.map((checklist, index) => (
+                                                                <li
+                                                                    key={index}
+                                                                    className="custom-checklist-item text-muted"
+                                                                >
+                                                                    {checklist.name}
+                                                                </li>                                                            
+                                                                ))
+                                                            }
+                                                            </ul>
                                                         </div>
-                                                    ))}
+                                                    ))
+                                                    }
                                                 </div>
                                                 <div className="card-footer">
                                                     {!plan.is_billing_cycle && (
@@ -241,6 +237,7 @@ const Subscription = (props) => {
                                                                 : "btn-secondary"
                                                             } w-100`}
                                                         onClick={() => handleConfirmModal(plan.id)}
+                                                        disabled={selectedPlanId === plan.id ? true : false}
                                                     >
                                                         {selectedPlanId === plan.id ? "Selected" : "Select Plan"}
                                                     </button>
@@ -258,8 +255,8 @@ const Subscription = (props) => {
             <ConfirmModal
                 show={showConfirmModal}
                 onCancel={ handleCancel }
-                onConfirm={ handlePlanSelection }
-                id={selectedPlanId}
+                onConfirm={ handleConfirm }
+                id={tempPlanId}
                 heading="Confirm Plan"
                 content="Are you sure you want to select this plan?"
             />

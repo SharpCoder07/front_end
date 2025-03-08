@@ -15,8 +15,7 @@ const ModuleSettings = () => {
     const fetchModules = async () => {
       try {
         const response = await configurationService.getAllModules(); 
-        const jsonData = response.data.data; 
-        setModules(jsonData);
+        setModules(response.data.data);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         console.error('Error fetching modules:', error);

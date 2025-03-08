@@ -8,7 +8,7 @@ import ProductService from '../../../services/ProductService';
 import CustomerService from '../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
 import SupportTickets from './SupportTickets';
-import { priorityOptions, statusOptions } from '../../../utils/StatusPriorityUtils';
+import { priorityOptions, statusOptions } from '../../../utils/OptionUtils';
 
 const ListProduct = ({ products: initialProducts = [], company, customerId }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();

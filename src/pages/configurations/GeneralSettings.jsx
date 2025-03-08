@@ -1,54 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
+import { useAuth } from '../../contexts/AuthContext';
+import { toast, ToastContainer } from 'react-toastify';
 
 const GeneralSettings = () => {
-    const { generalId } = useParams();
-    const [formData, setFormData] = useState({
-        companyName: '',
-        companyDomain: '',
-    });
+    const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [image, setImage] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [errors, setErrors] = useState({});
-    const [isEditing, setIsEditing] = useState(false);
-
-    useEffect(() => {
-        const fetchConfiguration = async () => {
-            if (generalId) {
-                setLoading(true);
-                try {
-                    const response = await configurationService.getConfiguration(generalId);
-                    if (response.data) {
-                        setFormData({
-                            companyName: response.data.companyName,
-                            companyDomain: response.data.companyDomain,
-                        });
-                        setImagePreview(response.data.imagePath);
-                        setIsEditing(true);
-                    }
-                } catch (error) {
-                    console.error('Failed to fetch configuration:', error);
-                } finally {
-                    setLoading(false);
-                }
-            }
-        };
-
-        fetchConfiguration();
-    }, [generalId]);
-
-    const validateForm = () => {
-        const newErrors = {};
-        if (!formData.companyName) newErrors.companyName = 'Company is required';
-        if (!formData.companyDomain) newErrors.companyDomain = 'Company domain is required';
-        return newErrors;
-    };
+    const { user } = useAuth();
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
@@ -58,67 +22,33 @@ const GeneralSettings = () => {
         }
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setErrors({});
+    const onSubmit = async (data) => {
+        const logoPath = image ? `www.wroffy_crm.com/${image.name}` : '';
+        const requestBody = RequestHandler(data, "General Settings", "configurations", logoPath, true, user);
 
-        const formErrors = validateForm();
-        if (Object.keys(formErrors).length > 0) {
-            setErrors(formErrors);
-            return;
-        }
-
-        const logoPath = image ? `uploads/${image.name}` : '';
-        const requestBody = RequestHandler(formData, "General Settings", "settings", logoPath,true);
-
-        console.log(requestBody)
-
-        const formDataToSend = new FormData();
-        for (const key in requestBody.data) {
-            formDataToSend.append(key, JSON.stringify(requestBody.data[key]));
-        }
-
-        if (image) {
-            formDataToSend.append('image', image);
-        }
-
-        setLoading(true);
         try {
-            let response;
-            if (isEditing) {
+            const response = await configurationService.createConfiguration(requestBody);
 
-                response = await configurationService.updateConfiguration(generalId, formDataToSend);
-                
-            } else {
-
-                response = await configurationService.createConfiguration(formDataToSend);
-
-            }
-
-            if (response.data && response.data.status) {
-                alert(response.data.data.message);
-                setFormData({
-                    companyName: '',
-                    companyDomain: '',
-                });
+            if (response?.data?.status) {
+                toast.success(response?.data?.message);
+                reset();
                 setImage(null);
                 setImagePreview(null);
             }
         } catch (error) {
-            if (error.response && error.response.data && error.response.data.data) {
-                const validationErrors = error.response.data.data.errors || [];
-                validationErrors.forEach(err => {
-                    console.error(`${err.field}: ${err.message}`);
-                    setErrors(prev => ({ ...prev, [err.field]: err.message }));
-                });
-            } else {
+            const errorsData = error?.response?.data?.data ?? {};
+            const validationErrors = errorsData?.errors ?? [];
+            validationErrors.forEach((err) => {
+                console.error(`${err.field}: ${err.message}`);
+                toast.error(`${err.field}: ${err.message}`);
+            });
+            
+            if (!validationErrors.length) {
                 console.error('Failed to submit data:', error);
+                toast.error('Failed to submit data');
             }
-        } finally {
-            setLoading(false);
         }
     };
-
 
     return (
         <>
@@ -128,9 +58,9 @@ const GeneralSettings = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='General Settings' />
+                            <PageHeader title="General Settings" />
                             <div className="card p-4">
-                                <form onSubmit={handleSubmit}>
+                                <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
                                         <div className="col-12 col-md-12">
                                             <div className="form-group">
@@ -145,8 +75,11 @@ const GeneralSettings = () => {
                                             </div>
                                             {imagePreview && (
                                                 <div className="form-group">
-
-                                                    <img src={imagePreview} alt="Preview" style={{ width: '200px', height: 'auto' }} />
+                                                    <img
+                                                        src={imagePreview}
+                                                        alt="Preview"
+                                                        style={{ width: '200px', height: 'auto' }}
+                                                    />
                                                 </div>
                                             )}
                                             <div className="form-group">
@@ -154,11 +87,11 @@ const GeneralSettings = () => {
                                                 <input
                                                     type="text"
                                                     className="form-control"
-                                                    id="companyName"
-                                                    value={formData.companyName}
-                                                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                                                    {...register('companyName', { required: 'Company is required' })}
                                                 />
-                                                {errors.companyName && <div className="text-danger">{errors.companyName}</div>}
+                                                {errors.companyName && (
+                                                    <div className="text-danger">{errors.companyName?.message}</div>
+                                                )}
                                                 <hr />
                                             </div>
                                             <div className="form-group">
@@ -166,19 +99,20 @@ const GeneralSettings = () => {
                                                 <input
                                                     type="text"
                                                     className="form-control"
-                                                    id="companyDomain"
-                                                    value={formData.companyDomain}
-                                                    onChange={(e) => setFormData({ ...formData, companyDomain: e.target.value })}
+                                                    {...register('companyDomain', { required: 'Company domain is required' })}
                                                 />
-                                                {errors.companyDomain && <div className="text-danger">{errors.companyDomain}</div>}
+                                                {errors.companyDomain && (
+                                                    <div className="text-danger">{errors.companyDomain?.message}</div>
+                                                )}
                                                 <hr />
                                             </div>
-
                                         </div>
                                     </div>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Saving...' : 'Save'}
-                                    </button>
+                                    <div className="text-end">
+                                        <button type="submit" className="btn btn-primary">
+                                            Save
+                                        </button>
+                                    </div>
                                 </form>
                                 <hr className="my-5" />
                             </div>
@@ -186,6 +120,7 @@ const GeneralSettings = () => {
                     </div>
                 </div>
             </div>
+            <ToastContainer />
         </>
     );
 };

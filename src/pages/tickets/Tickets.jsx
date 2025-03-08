@@ -11,7 +11,7 @@ import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import { toast } from 'react-toastify';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import ProductTicketService from '../../services/ProductTicketService';
-import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/StatusPriorityUtils';
+import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
 
 const Tickets = () => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();

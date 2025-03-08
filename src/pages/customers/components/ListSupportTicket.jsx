@@ -6,7 +6,7 @@ import { toast, ToastContainer } from "react-toastify";
 import Assign from '../../../modals/Assign';
 import EditTicketModal from './modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
-import { statusClasses, priorityClasses } from '../../../utils/StatusPriorityUtils';
+import { statusClasses, priorityClasses } from '../../../utils/OptionUtils';
 
 
 const ListSupportTicket = ({

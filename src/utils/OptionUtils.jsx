@@ -65,3 +65,9 @@ export const recurringOptions = [
     { value: '12', label: 'Every 12 months' },
     { value: 'custom', label: 'Custom' },
 ];
+export const validityInMonths ={
+    "monthly": 1,
+    "3 monthly": 3,
+    "6 monthly": 6,
+    "yearly" : 12,
+};

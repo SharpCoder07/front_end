@@ -27,9 +27,8 @@ const Departments = () => {
         try {
           setLoading(true);
           const response = await DepartmentService.getAll();
-          console.log(response.data.data.department)
-          if (response.status === 200 && response.data.success) {
-            setRows(response.data.data.department);
+          if (response?.status === 200 && response?.data?.success) {
+            setRows(response?.data?.data?.department);
           } else {
             console.error('Error in fetching department data:', response);
             setRows([]);
@@ -51,15 +50,15 @@ const Departments = () => {
       const filteredRows = useMemo(() => {
         return rows.filter(row => {
           const matchesSearch = searchTerm === '' ||
-            row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            row?.description?.toLowerCase().includes(searchTerm.toLowerCase());
+            row?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+            row?.description?.toLowerCase()?.includes(searchTerm?.toLowerCase());
           return matchesSearch;
        });
       }, [searchTerm,rows]);
 
       const paginatedRows = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+        const endIndex = itemsPerPage === 'All' ? filteredRows?.length : startIndex + parseInt(itemsPerPage, 10);
         return filteredRows.slice(startIndex, endIndex);
       }, [filteredRows, currentPage, itemsPerPage]);
     
@@ -74,8 +73,8 @@ const Departments = () => {
     
       const handleSelectAllChange = (e) => {
         const isChecked = e.target.checked;
-        if (isChecked && filteredRows.length > 0) {
-          setSelectedRows(filteredRows.map(row => row.id));
+        if (isChecked && filteredRows?.length > 0) {
+          setSelectedRows(filteredRows?.map(row => row?.id));
           setShowConfirmModal(true);
         } else {
           setSelectedRows([]);
@@ -85,14 +84,14 @@ const Departments = () => {
     
       const handleCheckboxChange = (rowId) => {
         setSelectedRows(prevSelectedRows =>
-          prevSelectedRows.includes(rowId)
-            ? prevSelectedRows.filter(id => id !== rowId)
+          prevSelectedRows?.includes(rowId)
+            ? prevSelectedRows?.filter(id => id !== rowId)
             : [...prevSelectedRows, rowId]
         );
     
-        if (!selectedRows.includes(rowId)) {
+        if (!selectedRows?.includes(rowId)) {
           setShowConfirmModal(true);
-        } else if (selectedRows.length === 1) {
+        } else if (selectedRows?.length === 1) {
           setShowConfirmModal(false);
         }
       };
@@ -103,7 +102,7 @@ const Departments = () => {
           for (const id of ids) {
             await DepartmentService.delete(id);
           }
-          setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
+          setRows(prevRows => prevRows?.filter(row => !ids?.includes(row?.id)));
           setShowConfirmModal(false);
           setSelectedRows([]);
           toast.success('Departments deleted successfully!');
@@ -113,7 +112,7 @@ const Departments = () => {
         }
       };
    
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
+  const totalPages = Math.ceil(filteredRows?.length / (itemsPerPage === 'All' ? filteredRows?.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
