@@ -57,7 +57,8 @@ const CreateProduct = () => {
             } finally {
                 setIsChecking(false);
             }
-        }, 1000), [setIsChecking, setSkuAvailable]);
+        }, 1000), [setValue]
+    );
 
     useEffect(() => {
         if (name) {
