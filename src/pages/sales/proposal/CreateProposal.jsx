@@ -10,20 +10,17 @@ import CustomerService from '../../../services/CustomersService';
 import LeadService from '../../../services/LeadsService';
 import UsersService from '../../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import SelectTag from "../../../components/SelectTag";
-import { countries } from '../../../utils/countries';
+import {Countries} from "../../../utils/Countries"
 import { toast, ToastContainer } from 'react-toastify';
 
-
 const CreateProposal = () => {
-  const { register, handleSubmit, setValue, control, formState: { errors } } = useForm();
+  const { register, handleSubmit, setValue, control, getValues, watch, formState: { errors } } = useForm();
   const [selectedValue, setSelectedValue] = useState(null);
   const [options, setOptions] = useState([]);
   const [userOptions, setUserOptions] = useState([]);
-  const [startDate, setStartDate] = useState(new Date());
-  const [openTillDate, setOpenTillDate] = useState(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]);
+  const today = new Date().toISOString().split('T')[0];
+  const startDate = watch('date')
   const handleChange = async (value) => {
     if (!value) {
       setSelectedValue(null);
@@ -176,34 +173,38 @@ const CreateProposal = () => {
                     )}
 
                     <div className="row">
-                      <div className="col-6">
-                        <div className="mb-3">
-                          <label htmlFor="date" className="form-label">Date</label>
-                          <DatePicker
-                            minDate={new Date()}
-                            selected={startDate}
-                            onChange={(date) => setStartDate(date)}
-                            className="form-control"
-                            name="date"
-                            id="date"
-                            showIcon
+                    <div className="col-6">
+                        <div className="form-group mb-3">
+                          <label className="mb-1 form-label">Start Date</label>
+                          <input
+                            type="date"
+                            {...register('date', {
+                              required: "date is required",
+                              validate: (value) => {
+                                const openTill = getValues('open_till');
+                                if (new Date(value) > new Date(openTill)) {
+                                  return 'date cannot be later than open till';
+                                }
+                              }
+                            })}
+                            className={`form-control ${errors?.date ? 'is-invalid' : ''}`}
+                            min={today || startDate}
                           />
+                          {errors.date && <div className="invalid-feedback">{errors?.date?.message}</div>}
                         </div>
                       </div>
                       <div className="col-6">
-                        <div className="mb-3">
-                          <label htmlFor="open_till" className="form-label">Open Till</label>
-                          <DatePicker
-                            minDate={startDate}
-                            selected={openTillDate}
-                            onChange={(date) => setOpenTillDate(date)}
-                            className="form-control"
-                            name="open_till"
-                            id="open_till"
-                            showIcon
-                          />
-                        </div>
+                      <div className="form-group mb-3">
+                        <label className="mb-1 form-label">Open Till</label>
+                        <input
+                          type="date"
+                          {...register('open_till', { required: "Open till is required" })}
+                          className={`form-control ${errors.open_till ? 'is-invalid' : ''}`}
+                          min={startDate}
+                        />
+                        {errors?.open_till && <div className="invalid-feedback">{errors?.open_till?.message}</div>}
                       </div>
+                    </div>
                     </div>
 
                     <div className="row">
@@ -298,7 +299,7 @@ const CreateProposal = () => {
                         <div className="mb-3">
                           <label htmlFor="country" className="form-label">Country</label>
                           <SelectTag
-                            options={countries}
+                            options={Countries}
                             name={"country"}
                             label={"Country"}
                             control={control}
