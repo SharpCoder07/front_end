@@ -268,7 +268,7 @@ const EditProduct = () => {
                                             <div className="form-group">
                                                 <label htmlFor="selling_price">Selling Price</label>
                                                 <input type="number" {...register("selling_price", { required: true })} className="form-control" min={0} placeholder="Enter selling price" />
-                                                {errors.price && <span className="text-danger">Selling price is required</span>}
+                                                {errors.selling_price && <span className="text-danger">Selling price is required</span>}
                                             </div>
                                         </div>
                                     </div>

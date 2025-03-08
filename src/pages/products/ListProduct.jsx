@@ -30,6 +30,7 @@ const ListProduct = () => {
             setRows(products?.data?.data?.data);
         } catch (error) {
             console.error("Error in fetching products", error)
+            toast.error(error?.response?.data?.message || error?.message);
             setError(error);
         } finally {
             setLoading(false);
@@ -61,7 +62,7 @@ const ListProduct = () => {
 
         } catch (error) {
             console.error("Error in deleting product", error)
-            toast.error(error.message);
+            toast.error(error?.response?.data?.message || error?.message);
             setError(error);
         }
     }
@@ -85,6 +86,7 @@ const ListProduct = () => {
             setShowEditModal(false);
         } catch (error) {
             console.error("Error in updating product", error)
+            toast.error(error?.response?.data?.message || error?.message);
             setError(error);
         }
     }
@@ -107,7 +109,7 @@ const ListProduct = () => {
         } catch (error) {
             console.error("Error in updating product", error)
             setError(error);
-            toast.error(error.message);
+            toast.error(error?.response?.data?.message || error?.message);
         }
     }
 
@@ -170,6 +172,7 @@ const ListProduct = () => {
                                                         <th scope="col">Type</th>
                                                         <th scope="col">ID Code</th>
                                                         <th scope="col">SKU</th>
+                                                        <th scope="col">Status</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
@@ -183,6 +186,7 @@ const ListProduct = () => {
                                                                 <td>{row.type}</td>
                                                                 <td>{row.identification_code}</td>
                                                                 <td>{row.sku}</td>
+                                                                <td>{row.status}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDelete(row)}><BsFillTrashFill /></Link></td>
                                                             </tr>
                                                         ))

@@ -23,7 +23,7 @@ const CheckListService = {
       return await api.put(`${BASE_URL}/checklists/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating checklist.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const CheckListService = {
       return await api.delete(`${BASE_URL}/checklists/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting checklist.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const CheckListService = {
       return await api.get(`${BASE_URL}/checklists/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting checklist detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async () => {
@@ -47,7 +47,7 @@ const CheckListService = {
       return await api.get(`${BASE_URL}/checklists`, axiosConfig)
     } catch (error) {
       console.log("Error in getting checklists", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 }

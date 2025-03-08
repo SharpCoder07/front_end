@@ -151,7 +151,7 @@ function ViewLead() {
         try {
             const requestBody = {
                 data: {
-                    type: "lead",
+                    type: type,
                     type_id: parseInt(id) || 0,
                     status: data.status || 'Status not found',
                     feedback_type: data.feedback_type || "negative",
@@ -310,7 +310,7 @@ function ViewLead() {
                             <div className="row">
                             <ViewCard data={lead} handleShowStatusModal = {handleShowStatusModal} fields={fields}/>
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <RecentActivity type={"lead"} />
+                                    <RecentActivity type={type} />
                                 </div>
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />

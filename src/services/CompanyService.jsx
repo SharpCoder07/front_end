@@ -13,52 +13,60 @@ const CompanyService = {
     try {
       return await api.post(`${API_BASE_URL}/company`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating company.", [error]);
-      throw new Error(error.message);
+      if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in creating company.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
     }
   },
-  
+
   update: async (id, data) => {
-    try{
-      return await api.put(`${API_BASE_URL}/company/${id}`, data,axiosConfig);
-    }catch (error) {
-      console.log("Error in updating company.", [error]);
-      throw new Error(error.message);
+    try {
+      return await api.put(`${API_BASE_URL}/company/${id}`, data, axiosConfig);
+    } catch (error) {
+      if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in updatig company.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
     }
   },
-  
+
   delete: async (id) => {
-    try{
+    try {
       return await api.delete(`${API_BASE_URL}/company/${id}`, axiosConfig);
-    }catch(error){
+    } catch (error) {
       console.log("Error in deleting company.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
-  
+
   get: async (id) => {
-    try{
+    try {
       return await api.get(`${API_BASE_URL}/company/${id}`, axiosConfig);
-    }catch(error){
+    } catch (error) {
       console.log("Error in getting customer details.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
   getAll: async () => {
-    try{
-      return await api.get(`${API_BASE_URL}/company`, axiosConfig); 
-    }catch(error){
+    try {
+      return await api.get(`${API_BASE_URL}/company`, axiosConfig);
+    } catch (error) {
       console.log("Error in getting company.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   listAll: async (query) => {
-    try{
-      return await api.get(`${API_BASE_URL}/company-list`, {params:{search: query}}, axiosConfig); 
-    }catch(error){
+    try {
+      return await api.get(`${API_BASE_URL}/company/list`, { params: { search: query } }, axiosConfig);
+    } catch (error) {
       console.log("Error in getting customer list", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 }

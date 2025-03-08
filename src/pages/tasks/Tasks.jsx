@@ -68,6 +68,8 @@ const Tasks = () => {
         }
       } catch (error) {
         console.error('Error fetching tasks:', error);
+        toast.error(error?.response?.data?.message || error?.message);
+
       } finally {
         setLoading(false);
       }
@@ -83,7 +85,8 @@ const Tasks = () => {
         label: assignee.name,
       }));
       setAssigneeList(formattedAssigneeList);
-    } catch (err) {
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
       console.error('Failed to load assignees');
     }
   };
@@ -105,7 +108,7 @@ const Tasks = () => {
         if (taskResponse.status) {
           updateTaskInRows(taskResponse.data.data);
         } else {
-          toast.error('Failed to update task');
+          toast.error(taskResponse?.data?.message);
         }
 
         toast.success('Task assigned to user successfully');
@@ -114,7 +117,7 @@ const Tasks = () => {
         toast.error('Failed to assign task');
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error.response?.data?.message || error.message);
     }
   };
 

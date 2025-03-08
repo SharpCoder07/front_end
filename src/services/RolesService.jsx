@@ -19,7 +19,7 @@ const RolesService = {
         throw error.response.data;
       }else{
         console.log("Error in creating role.", [error]);
-        throw new Error(error.message);
+        throw new Error(error?.response?.data?.message || error?.message);
       }
     }
   },
@@ -29,7 +29,7 @@ const RolesService = {
       return await api.put(`${BASE_URL}/role/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating role.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -38,7 +38,7 @@ const RolesService = {
       return await api.delete(`${BASE_URL}/role/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting role.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -47,7 +47,15 @@ const RolesService = {
       return await api.get(`${BASE_URL}/role/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting role detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+  listAll: async (query) => {
+    try {
+      return await api.get(`${BASE_URL}/role/list`,{params:{search: query}}, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting role list.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -56,7 +64,7 @@ const RolesService = {
       return await api.get(`${BASE_URL}/role`, axiosConfig);
     } catch (error) {
       console.log("Error in fetch roles.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 };

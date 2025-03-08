@@ -3,6 +3,7 @@ import SystemLogsService from '../services/SystemLogsService'
 import { NavLink, useParams } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
 import ViewData from '../modals/ViewData';
+import { toast, ToastContainer } from 'react-toastify';
 
 const RecentActivity = ({ type }) => {
     const [systemLogs, setSystemLogs] = useState({ data: [] });
@@ -27,6 +28,7 @@ const RecentActivity = ({ type }) => {
                 }
             } catch (error) {
                 console.error('Something went wrong', error);
+                toast.error(error?.response?.data?.message || error?.message);
             }
         };
         fetchSystemLogs();
@@ -74,6 +76,7 @@ const RecentActivity = ({ type }) => {
                     </div>
                 </div>
             </div>
+            <ToastContainer />
         </>
     )
 }

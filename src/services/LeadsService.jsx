@@ -13,9 +13,12 @@ const LeadsService = {
     try {
       return await api.post(`${BASE_URL}/lead`, data, axiosConfig);
     } catch (error) {
-
-      console.log("Error in creating lead.", [error]);
-      throw new Error(error.message);
+     if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in creating lead.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
     }
   },
 
@@ -23,9 +26,12 @@ const LeadsService = {
     try {
       return await api.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
     } catch (error) {
-
-      console.log("Error in updating lead.", [error]);
-      throw new Error(error.message);
+     if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in updating lead.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
     }
   },
 
@@ -35,7 +41,7 @@ const LeadsService = {
     } catch (error) {
 
       console.log("Error in deleting leads.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -45,7 +51,7 @@ const LeadsService = {
     } catch (error) {
 
       console.log("Error in getting lead detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -55,7 +61,16 @@ const LeadsService = {
     } catch (error) {
 
       console.log("Error in getting leads.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+  listAll: async () => {
+    try {
+      return await api.get(`${BASE_URL}/lead/list`, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in getting leads.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -64,7 +79,7 @@ const LeadsService = {
       return await api.post(`${BASE_URL}/lead/assign/${id}`, assignees , axiosConfig); 
     }catch(error){
       console.log("Error in assigning lead.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -74,7 +89,7 @@ const LeadsService = {
       return response;
     }catch(error){
       console.log("Error in changing lead status.", error);
-      throw new Error(error?.response?.data?.message || "Internal server error");
+      throw new Error(error?.response?.data?.message || error.message);
     }
   },
 
@@ -89,7 +104,7 @@ const LeadsService = {
       });
     } catch (error) {
       console.log("Error in uploading file.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 };

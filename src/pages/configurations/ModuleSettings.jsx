@@ -4,6 +4,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
+import { toast, ToastContainer } from 'react-toastify';
 
 const ModuleSettings = () => {
   const [formData, setFormData] = useState({});
@@ -16,13 +17,13 @@ const ModuleSettings = () => {
         const response = await configurationService.getAllModules(); 
         setModules(response.data.data);
       } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         console.error('Error fetching modules:', error);
       }
     };
 
     fetchModules();
   }, []);
-  
   const handleChange = (e) => {
     const { name, type, checked } = e.target;
 
@@ -128,6 +129,7 @@ const ModuleSettings = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </>
   );
 };

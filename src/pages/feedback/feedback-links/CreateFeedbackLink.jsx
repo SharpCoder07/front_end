@@ -85,7 +85,6 @@ const CreateFeedbackLink = () => {
     }
     const handleSelectChange = (customerId) => {
         setCustomer(customerOptions.find(option => option.value === customerId) || {});
-        setEmployeeOptions([{ value: "", label: "Select an Employee" }]);
         setLink(null);
         fetchCustomerProducts(customerId);
         employeeList(customerId);

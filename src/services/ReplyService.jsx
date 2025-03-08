@@ -23,7 +23,7 @@ const ReplyService = {
       return await api.put(`${BASE_URL}/replies/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating reply.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const ReplyService = {
       return await api.delete(`${BASE_URL}/replies/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting reply.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const ReplyService = {
       return await api.get(`${BASE_URL}/replies/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting reply detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async (type) => {
@@ -47,7 +47,7 @@ const ReplyService = {
       return await api.get(`${BASE_URL}/replies?type=${type}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting replies", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -56,7 +56,7 @@ const ReplyService = {
       return await api.get(`${BASE_URL}/replies/by-ticket/${id}?type=${type}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting replies", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 }

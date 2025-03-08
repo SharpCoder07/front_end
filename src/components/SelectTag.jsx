@@ -1,0 +1,31 @@
+import React from "react";
+import { Controller } from "react-hook-form";
+import Select from "react-select";
+
+const SelectTag = ({ name, control, options, label, onChange, defaultValue }) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue || null} // Set defaultValue from props
+      render={({ field }) => (
+        <Select
+          {...field}
+          cacheOptions
+          defaultOptions
+          options={options}
+          value={options.find(option => option.value === field.value) || null} // Ensure correct pre-selection
+          onChange={(selectedOption) => {
+            field.onChange(selectedOption ? selectedOption.value : null);
+            if (onChange) {
+              onChange(selectedOption); // Call external onChange if provided
+            }
+          }}
+          placeholder={`Select ${label}`}
+        />
+      )}
+    />
+  );
+};
+
+export default SelectTag;

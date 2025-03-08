@@ -5,9 +5,11 @@ import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
-import CustomersService from '../../services/CustomersService';
+import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import { useNavigate } from 'react-router-dom/dist';
+import { useAuth } from '../../contexts/AuthContext';
+import RolesService from '../../services/RolesService';
 
 const CreateUser = () => {
   const {register, handleSubmit, control, formState: {errors}, setError} = useForm({
@@ -16,8 +18,32 @@ const CreateUser = () => {
       status: 'active',
     },
   });
+  const {user} = useAuth();
+  const authUserCompany = user?.company_id
+  ? { value: user.company_id, label: user.company_name }
+  : null;
+
   const [selectedCompany, setSelectedCompany] = useState(null);
+  const [selectedRole, setSelectedRole] = useState(null);
   const navigate = useNavigate();
+
+  const fetchRoleOptions = async(inputValue) => {
+    try{
+      const roleList = await RolesService.listAll(inputValue);
+      if(roleList && Array.isArray(roleList.data.data)){
+        return roleList.data.data.map(role => ({
+          value: role.id,
+          label:role.label
+        }));
+      }else{
+        console.error('Expected an array in roleList.data.data, but got:', roleList.data);
+        return [];
+      }
+    }catch(error){
+      console.error('Error fetching roles:', error);
+      return [];
+    }
+  }
 
   const onSubmit = async(data) => {
     try{
@@ -43,11 +69,11 @@ const CreateUser = () => {
 
   const fetchCompanyOptions = async(inputValue) => {
     try{
-      const companyList = await CustomersService.listAll(inputValue);
+      const companyList = await CompanyService.listAll(inputValue);
       if(companyList && Array.isArray(companyList.data.data)){
         return companyList.data.data.map(company => ({
           value: company.id,
-          label:company.company
+          label:company.name
         }));
       }else{
         console.error('Expected an array in companyList.data.data, but got:', companyList.data);
@@ -82,21 +108,22 @@ const CreateUser = () => {
                       <div className="col-12 col-md-12 mb-4">
                         <div className="form-group">
                           <label className="form-label">Company</label>
-                          <Controller 
-                            name="company_id" 
+                          <Controller
+                            name="company_id"
                             control={control}
+                            defaultValue={authUserCompany}
                             rules={{ required: "Company is required" }}
                             render={({field}) => (
-                              <AsyncSelect 
-                                {...field} 
-                                cacheOptions 
-                                defaultOptions 
-                                loadOptions={fetchCompanyOptions} 
+                              <AsyncSelect
+                                {...field}
+                                cacheOptions
+                                defaultOptions
+                                loadOptions={fetchCompanyOptions}
                                 onChange={(selectedOption) => {
                                   setSelectedCompany(selectedOption);
                                   field.onChange(selectedOption ? selectedOption.value : null);
                                 }} 
-                                value={selectedCompany} 
+                                value={authUserCompany || selectedCompany}
                                 placeholder="Select a company"/>
                             )}
                           />
@@ -182,13 +209,38 @@ const CreateUser = () => {
                       </div>
                       <div className="col-12 col-md-12 mb-4">
                         <div className="form-group pb-4">
+                          <label className="mb-1 form-label">Role</label>
+                          <Controller
+                            name="roles"
+                            control={control}
+                            rules={{ required: "Role is required" }}
+                            render={({field}) => (
+                              <AsyncSelect
+                                {...field}
+                                cacheOptions
+                                defaultOptions
+                                isMulti ={true}
+                                loadOptions={fetchRoleOptions}
+                                onChange={(selectedOption) => {
+                                  setSelectedRole(selectedOption);
+                                  field.onChange(selectedOption ? selectedOption.map(opt => opt.value) : []);
+                                }}
+                                value={selectedRole}
+                                placeholder="Select a role"/>
+                            )}
+                          />
+                         {errors.roles && <div className="text-danger">{errors.roles.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-12 mb-4">
+                        <div className="form-group pb-4">
                           <label className="mb-1 form-label">Status</label>
-                          <select {...register('status')} 
-                            className="form-select">
+                          <select {...register('status', { required: 'Status is required' })}
+                            className={`form-select ${errors.status ? 'is-invalid' : ''}`}>
                             <option value="">Select</option>
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
-                          </select>                         
+                          </select>
                           {errors.status && <div className="text-danger">{errors.status.message}</div>}
                         </div>
                       </div>

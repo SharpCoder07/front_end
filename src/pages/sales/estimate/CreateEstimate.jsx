@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import AppHeader from '../../../components/AppHeader'
 import AppSidebar from '../../../components/AppSidebar'
 import PageHeader from '../../../components/PageHeader'
-import {proposalStatusOptions, currencyOptions } from '../../../utils/OptionUtils'
+import { proposalStatusOptions, currencyOptions } from '../../../utils/OptionUtils'
 import DocumentForm from '../../../components/DocumentForm'
 import TagsInput from '../../../components/TagsInput'
 

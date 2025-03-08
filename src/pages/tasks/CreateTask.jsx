@@ -60,7 +60,7 @@ const CreateTask = () => {
 
         setTypeOptions(formattedType);
       } catch (err) {
-        toast.error('Failed to load types');
+        toast.error(err?.response?.data?.message || err?.message || 'Failed to load types');
       }
     };
 
@@ -103,7 +103,7 @@ const CreateTask = () => {
         toast.error('Failed to create task. Please try again.');
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'An error occurred. Please try again.');
     } finally {
       setLoading(false);
     }

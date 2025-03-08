@@ -14,6 +14,8 @@ import { GoUnverified } from "react-icons/go";
 import { BsClipboard2 } from "react-icons/bs";
 import { FaLink } from "react-icons/fa6";
 import { PiNotebookLight } from "react-icons/pi";
+import { MdCardMembership, MdCabin } from "react-icons/md";
+import { CiBadgeDollar } from "react-icons/ci";
 
 
 const iconMap = {
@@ -48,7 +50,10 @@ const iconMap = {
   MdHistory : MdHistory,
   MdOutlineFeedback : MdOutlineFeedback,
   FaLink : FaLink,
-  PiNotebookLight: PiNotebookLight
+  PiNotebookLight: PiNotebookLight,
+  MdCardMembership: MdCardMembership,
+  MdCabin: MdCabin,
+  CiBadgeDollar: CiBadgeDollar
 };
 
 export default function AppSidebar() {

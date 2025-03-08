@@ -42,7 +42,7 @@ const ViewFeedback = () => {
 
     const fetchCallLogs = useCallback(async () => {
         try {
-            const response = await CallLogService.getLogByType('feedbacks', id);
+            const response = await CallLogService.getLogByType(type, id);
             if (response.status === 200) {
                 setAllCallLogs(response?.data?.data || []);
             } else {

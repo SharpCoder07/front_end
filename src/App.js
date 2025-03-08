@@ -70,13 +70,12 @@ import ListFeedbackLinks from './pages/feedback/feedback-links/ListFeedbackLinks
 import ListProposal from './pages/sales/proposal/ListProposal';
 import CreateProposal from './pages/sales/proposal/CreateProposal';
 import EditProposal from './pages/sales/proposal/EditProposal';
-import ListEstimate from './pages/sales/estimate/ListEstimate';
-import CreateEstimate from './pages/sales/estimate/CreateEstimate';
 import ListInvoice from './pages/sales/invoice/ListInvoice';
 import CreateInvoice from './pages/sales/invoice/CreateInvoice';
 import ViewProposal from './pages/sales/proposal/ViewProposal';
 import ListCreditNote from './pages/sales/credit-note/ListCreditNote';
 import CreateCreditNote from './pages/sales/credit-note/CreateCreditNote';
+import ViewCompany from './pages/company/ViewCompany';
 
 function App() {
 
@@ -187,10 +186,6 @@ function App() {
            <Route path='proposals/:id/edit' element={<EditProposal />} />
            <Route path='proposals/:id/view' element={<ViewProposal />} />
 
-           {/* Estimate Routes */}
-            <Route path='estimates' element={<ListEstimate />} />
-            <Route path='estimates/create' element={<CreateEstimate />} />
-
             {/* Invoice Routes */}
             <Route path='invoices' element={<ListInvoice />} />
             <Route path='invoices/create' element={<CreateInvoice />} />
@@ -202,6 +197,9 @@ function App() {
             {/* Payment Routes */}
             <Route path='payments' element={<ListInvoice />} />
             <Route path='payments/create' element={<CreateInvoice />} />
+
+             {/* Company Routes */}
+             <Route path='company/:id/view' element={<ViewCompany />} />
 
         </Route>
 

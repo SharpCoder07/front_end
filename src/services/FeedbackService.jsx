@@ -23,7 +23,7 @@ const FeedbackService = {
       return await api.put(`${BASE_URL}/feedbacks/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating feedback.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   delete: async (id) => {
@@ -31,7 +31,7 @@ const FeedbackService = {
       return await api.delete(`${BASE_URL}/feedbacks/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting feedback.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   get: async (id) => {
@@ -39,7 +39,7 @@ const FeedbackService = {
       return await api.get(`${BASE_URL}/feedbacks/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting feedback detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   getAll: async (page=1) => {
@@ -47,7 +47,7 @@ const FeedbackService = {
       return await api.get(`${BASE_URL}/feedbacks?page=${page}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting feedbacks", [error])
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 }

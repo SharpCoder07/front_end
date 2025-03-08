@@ -5,6 +5,7 @@ import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import CustomersService from "../../services/CustomersService";
 import ConfirmModal from '../../modals/ConfirmModal';
+import { toast, ToastContainer } from 'react-toastify';
 
 const Customer = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -31,6 +32,7 @@ const Customer = () => {
         setRows(response.data.data); 
       } catch (error) {
         console.error('Error fetching data:', error);
+        toast.error(error?.response?.data?.message || error?.message);
       } finally {
         setLoading(false); 
       }
@@ -439,6 +441,7 @@ const Customer = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </>
   );
 };

@@ -64,6 +64,7 @@ const ViewTicket = () => {
                     console.error('Unexpected response:', response);
                 }
             } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || "An error occurred");
                 console.error('Error fetching ticket:', error.message);
             }
         };
@@ -84,6 +85,7 @@ const ViewTicket = () => {
                     console.error('Unexpected response:', response);
                 }
             } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || "An error occurred");
                 console.error('Error fetching replies:', error.message);
             }
         };
@@ -106,7 +108,7 @@ const ViewTicket = () => {
                 reset();
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
     };
     const handleColumnChange = (record, type) => {
@@ -130,7 +132,7 @@ const ViewTicket = () => {
                 setShowAssignModal(true);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
     };
 
@@ -148,7 +150,7 @@ const ViewTicket = () => {
                 reset();
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
     };
 
@@ -171,7 +173,7 @@ const ViewTicket = () => {
                 reset();
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
     };
 
@@ -192,6 +194,7 @@ const ViewTicket = () => {
             }
         } catch (error) {
             console.error('Error:', error);
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         } finally {
             setLoading(false);
         }
