@@ -6,8 +6,8 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 
-const CreateLead = ({ show, handleClose, refreshData}) => {
-  const { register, handleSubmit, reset, control, formState: { errors } } = useForm();
+const CreateLead = ({ show, handleClose, refreshData }) => {
+  const { register, handleSubmit, reset, control, formState: { errors }, setError } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
 
   useEffect(() => {
@@ -44,15 +44,24 @@ const CreateLead = ({ show, handleClose, refreshData}) => {
       refreshData();
       handleClose();
     } catch (error) {
-      console.log('Error in creating new lead:', [error]);
-      toast.error('An error occurred while creating the lead.');
+      if (error.errors) {
+        error.errors.forEach((fieldError) => {
+          setError(fieldError.field, {
+            type: 'manual',
+            message: fieldError.message.isNotEmpty
+          })
+        });
+      } else {
+        console.log('Error in creating new lead:', [error]);
+        toast.error('An error occurred while creating the lead.');
+      }
     }
   };
 
- // Function to only allow numbers
- const handleInputChange = (e, maxLength) => {
-  e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
-};  
+  // Function to only allow numbers
+  const handleInputChange = (e, maxLength) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
+  };
 
   return (
     <>
@@ -253,7 +262,7 @@ const CreateLead = ({ show, handleClose, refreshData}) => {
                         value: /^[0-9]+$/,
                         message: ""
                       }
-                      
+
                     })}
                     onInput={(e) => handleInputChange(e, 20)}
                     className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
