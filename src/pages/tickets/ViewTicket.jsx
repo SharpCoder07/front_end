@@ -77,7 +77,7 @@ const ViewTicket = () => {
     useEffect(() => {
         const getByTicketId = async () => {
             try {
-                const ticketType = service === 'basic' ? 'product' : 'plan';
+                const ticketType = service === 'basic' ? 'product' : 'subscription';
                 const response = await ReplyService.getByTicketId(id, ticketType);
                 if (response.status === 200) {
                     setComments(response?.data?.data);
@@ -98,7 +98,7 @@ const ViewTicket = () => {
     const onSubmit = async (data) => {
         try {
             data.ticket_id = id;
-            data.ticket_type = 'product';
+            data.ticket_type = service === 'basic' ? 'product' : 'subscription';;
             data.replier_type = user?.guard || 'user';
             data.replier_id = user.id;
             const response = await ReplyService.create({ data });
