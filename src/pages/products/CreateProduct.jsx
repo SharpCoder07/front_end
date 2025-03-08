@@ -232,8 +232,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="selling_price">Selling Price</label>
-                                                    <input type="number" {...register("selling_price", { required: true })} className="form-control" min={0} placeholder="Enter selling price" />
-                                                    {errors.price && <span className="text-danger">Selling price is required</span>}
+                                                    <input type="number" {...register("selling_price")} className="form-control" min={0} placeholder="Enter selling price" />
                                                 </div>
                                             </div>
                                         </div>

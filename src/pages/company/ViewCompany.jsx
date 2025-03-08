@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import { toast, ToastContainer } from 'react-toastify';
 import CompanyService from '../../services/CompanyService';
@@ -13,21 +13,20 @@ const ViewCompany = () => {
     const type = "company";
 
 
-    useEffect(() => {
-        const fetchCompanyDetails = async () => {
-            try {
-                const response = await CompanyService.get(id);
-                if (response.status === 200) {
-                    setCompanyData(response?.data?.data);
-                }
-            } catch (error) {
-                toast.error(error.message || "An error occured");
+    const fetchCompanyDetails = useCallback(async () => {
+        try {
+            const response = await CompanyService.get(id);
+            if (response.status === 200) {
+                setCompanyData(response?.data?.data);
             }
+        } catch (error) {
+            toast.error(error.message || 'An error occurred');
         }
-        if (id) {
-            fetchCompanyDetails();
-        }
-    }, [id])
+    }, [id]);
+
+    useEffect(() => {
+        fetchCompanyDetails();
+    }, [fetchCompanyDetails]);
     return (
         <>
             <AppSidebar />

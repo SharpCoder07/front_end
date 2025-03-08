@@ -73,6 +73,7 @@ const Profiling = ({ type }) => {
         console.error('Error in fetching profillings data:', response);
       }
     } catch (error) {
+      console.error('Error in fetching profillings data:', error);
         toast.error(error?.response?.data?.message || error?.message);
     } finally {
       setLoading(false);

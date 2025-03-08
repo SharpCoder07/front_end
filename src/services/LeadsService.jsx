@@ -13,9 +13,12 @@ const LeadsService = {
     try {
       return await api.post(`${BASE_URL}/lead`, data, axiosConfig);
     } catch (error) {
-
-      console.log("Error in creating lead.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+     if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in creating lead.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
     }
   },
 
@@ -23,9 +26,12 @@ const LeadsService = {
     try {
       return await api.put(`${BASE_URL}/lead/${id}`, data , axiosConfig);
     } catch (error) {
-
-      console.log("Error in updating lead.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+     if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in updating lead.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
     }
   },
 
