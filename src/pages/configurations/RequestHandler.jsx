@@ -1,16 +1,4 @@
-import { jwtDecode } from "jwt-decode";
-
-const getCompanyIdFromToken = () => {
-    const token = sessionStorage.getItem('token'); 
-    if (token) {
-        const decoded = jwtDecode(token);
-        return decoded.company_id; 
-    }
-    return null; 
-};
-
-
-const RequestHandler = (formData, name, type, logoPath, includeCompanyId = false) => {
+const RequestHandler = (formData, name, type, logoPath, includeCompanyId = false, user) => {
     const valuesArray = Object.entries(formData).map(([key, value]) => ({
         name: key,
         value: value,
@@ -31,9 +19,8 @@ const RequestHandler = (formData, name, type, logoPath, includeCompanyId = false
         },
     };
 
-    
     if (includeCompanyId) {
-        const companyId = getCompanyIdFromToken();
+        const companyId = user.company_id;
         requestData.data.company_id = companyId;
     }
 
@@ -41,4 +28,3 @@ const RequestHandler = (formData, name, type, logoPath, includeCompanyId = false
 };
 
 export default RequestHandler;
-

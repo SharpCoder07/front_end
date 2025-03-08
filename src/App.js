@@ -21,6 +21,7 @@ import Localization from './pages/configurations/Localization';
 import Currency from './pages/configurations/Currency';
 import GeneralSettings from './pages/configurations/GeneralSettings';
 import ModuleSettings from './pages/configurations/ModuleSettings';
+import Tax from './pages/configurations/Tax';
 import Login from './pages/auth/Login';
 import Tasks from './pages/tasks/Tasks';
 import CreateTask from './pages/tasks/CreateTask';
@@ -124,6 +125,7 @@ function App() {
           <Route path='general-settings' element={<GeneralSettings />} />
           <Route path='module-settings' element={<ModuleSettings />} />
           <Route path='system-logs' element={<SystemLogs/>} />
+          <Route path='tax' element={<Tax/>} />
 
           {/* Department Routes */}
           <Route path='departments/' element={<Departments/>} />

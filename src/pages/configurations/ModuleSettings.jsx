@@ -14,8 +14,7 @@ const ModuleSettings = () => {
     const fetchModules = async () => {
       try {
         const response = await configurationService.getAllModules(); 
-        const jsonData = response.data.data; 
-        setModules(jsonData);
+        setModules(response.data.data);
       } catch (error) {
         console.error('Error fetching modules:', error);
       }
@@ -23,7 +22,7 @@ const ModuleSettings = () => {
 
     fetchModules();
   }, []);
-console.log("modules", modules);
+  
   const handleChange = (e) => {
     const { name, type, checked } = e.target;
 
