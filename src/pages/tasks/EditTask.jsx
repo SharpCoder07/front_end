@@ -48,7 +48,7 @@ const EditTask = () => {
 
         setTypeOptions(modules.map((module, index) => ({
           value: index.toString(),
-          label: module.name
+          label: module.label
         })));
 
         setAttachment(taskData.attachment || null);
@@ -281,7 +281,7 @@ const EditTask = () => {
                           name="type"
                           control={control}
                           render={({ field }) => (
-                            <Select {...field} options={typeOptions} />
+                            <Select {...field} options={typeOptions}  placeholder="Select Type" />
                           )}
                         />
                       </div>
