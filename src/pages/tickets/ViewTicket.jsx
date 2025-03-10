@@ -20,12 +20,7 @@ import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import CallLog from '../../modals/CallLog';
 
 import { useAuth } from '../../contexts/AuthContext';
-import {
-    statusClasses,
-    priorityClasses,
-    priorityOptions,
-    statusOptions,
-} from '../../utils/OptionUtils';
+import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
 import { DateFormat } from '../../utils/DateFormat';
 
 const ViewTicket = () => {
@@ -97,11 +92,13 @@ const ViewTicket = () => {
 
     const onSubmit = async (data) => {
         try {
+
             data.ticket_id = id;
             data.ticket_type = service === 'basic' ? 'product' : 'subscription';;
             data.replier_type = user?.guard || 'user';
             data.replier_id = user.id;
             const response = await ReplyService.create({ data });
+
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 setComments([...comments, response?.data?.data]);
@@ -548,7 +545,7 @@ const ViewTicket = () => {
                     today={today}
                 />
             )}
-            <ToastContainer />
+            <ToastContainer containerId={'ticket-toast-container'}/>
         </>
     );
 }
