@@ -355,7 +355,7 @@ function ViewLead() {
                     onSubmit={onSubmitStatus}
                     errors={errors}
                 />
-                <ToastContainer />
+                <ToastContainer containerId={'main'}/>
             </div>
         </>
     );

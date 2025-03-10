@@ -166,7 +166,7 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
         </Modal.Body>
       </Modal>
       )}
-      <ToastContainer />
+      <ToastContainer containerId={"main"} />
     </>
   );
 };
