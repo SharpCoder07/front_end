@@ -403,7 +403,7 @@ const Lead = () => {
                     basePath="leads"
                     showLimitedOptions={false}
                     />
-                    <ToastContainer />
+                    <ToastContainer containerId={'toast-container'}/>
 
                     {/* Confirm Modal */}
                     {showConfirmModal && (
