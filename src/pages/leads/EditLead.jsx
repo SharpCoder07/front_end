@@ -9,11 +9,14 @@ import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
+import ProductService from '../../services/ProductService';
 
 const EditLead = () => {
     const { id } = useParams();
     const { register, handleSubmit, formState: { errors }, reset, control } = useForm();
-    const [AssigneeList, setAssigneeList] = useState();
+    const [AssigneeList, setAssigneeList] = useState([]);
+    const [productList, setProductList] = useState([]);
+
     const fetchData = useCallback(async () => {
         try {
             const leadResponse = await LeadsService.get(id);
@@ -37,7 +40,7 @@ const EditLead = () => {
                         label: assignee.name,
                     }))
                 );
-
+                
                 reset({
                     ...leadData,
                     assigned_to: assignedToData,
@@ -74,6 +77,25 @@ const EditLead = () => {
     const handleInputChange = (e, maxLength) => {
         e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
     };
+    const fetchProducts = useCallback(async () => {
+        try {
+            const response = await ProductService.list();
+            if (response.status === 200) {
+                const productData = response?.data?.data;
+                const options = productData.map((product) => ({
+                    id: product.id,
+                    name: product.name,
+                }));
+                setProductList(options);
+            }
+        } catch (error) {
+            console.log(error)
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchProducts();
+    }, [fetchProducts]);
 
     return (
         <>
@@ -85,7 +107,7 @@ const EditLead = () => {
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title="Edit Lead" button_label1="Back"
-               link_to1="/leads" className1="btn btn-primary btn-sm" />
+                                link_to1="/leads" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="col-md-4">
@@ -258,6 +280,26 @@ const EditLead = () => {
                                     <div className="col-md-6">
                                         <label className="form-label">Tags</label>
                                         <input type="text" className="form-control" {...register('tags')} />
+                                    </div>
+                                    <div className="col-md-6">
+                                        <label className="form-label">Product</label>
+                                        <Controller
+  name="product_id"
+  control={control}
+  defaultValue={null}
+  render={({ field }) => (
+    <Select
+      options={productList}
+      getOptionLabel={(option) => option.name}
+      getOptionValue={(option) => String(option.id)}
+      value={productList.find(option => option.id === field.value) || null}
+      onChange={(option) => field.onChange(option?.id || null)} // Sync value with form state
+      closeMenuOnSelect
+      isClearable
+    />
+  )}
+/>
+
                                     </div>
                                     <div className="text-end">
                                         <button type="submit" className="btn btn-primary">Save</button>

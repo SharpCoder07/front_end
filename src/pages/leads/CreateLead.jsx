@@ -5,10 +5,12 @@ import UsersService from '../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
+import ProductService from '../../services/ProductService';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors }, setError } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
+  const [ProductList, setProductList] = useState([]);
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -27,7 +29,24 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     };
 
     fetchAssignees();
+    fetchProducts();
   }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const response = await ProductService.list();
+      if (response.status === 200) {
+        const productData = response?.data?.data;
+        const options = productData.map((product) => ({
+          id: product.id,
+          name: product.name,
+        }));
+        setProductList(options);
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   const onSubmit = async (data) => {
     const requestBody = {
@@ -68,7 +87,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       <ToastContainer />
       <Modal show={show} onHide={handleClose} size="lg" centered>
         <Modal.Header closeButton>
-          <Modal.Title h2>Create Lead</Modal.Title>
+          <Modal.Title>Create Lead</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form onSubmit={handleSubmit(onSubmit)}>
@@ -285,16 +304,37 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Website</Form.Label>
                   <Form.Control type="text" {...register('website')} />
                 </Form.Group>
               </div>
-              <div className="col-md-6">
+              <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Tags</Form.Label>
                   <Form.Control type="text" {...register('tags')} />
+                </Form.Group>
+              </div>
+              <div className="col-md-4">
+                <Form.Group>
+                  <Form.Label>Product</Form.Label>
+                  <Controller
+                    name="product_id"
+                    rules={{ required: true }}
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        options={ProductList}
+                        getOptionLabel={(option) => option.name}
+                        getOptionValue={(option) => option.id}
+                        value={ProductList.find(option => option.id === field.value) || null}
+                        onChange={(option) => field.onChange(option?.id || '')}
+                        isClearable={true}
+                      />
+                    )}
+                  />
                 </Form.Group>
               </div>
             </div>
