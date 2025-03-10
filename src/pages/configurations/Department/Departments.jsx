@@ -32,11 +32,11 @@ const Departments = () => {
           } else {
             console.error('Error in fetching department data:', response);
             setRows([]);
-            toast.error('Failed to fetch departments. Please try again later.');
+            toast.error(response?.data?.message || 'Failed to fetch departments. Please try again later.');
           }
         } catch (error) {
             console.error('Error fetching data:', error);
-            toast.error('Failed to fetch departments. Please try again later.');
+            toast.error(error?.response?.data?.message || error?.message || 'An error occurred');
             setRows([]);
         } finally {
           setLoading(false);

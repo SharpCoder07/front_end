@@ -19,7 +19,7 @@ const DesignationService = {
         throw error.response.data;
       }else{
         console.log("Error in creating designation.", [error]);
-        throw new Error(error);
+        throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
       }
     }
   },
@@ -29,7 +29,7 @@ const DesignationService = {
       return await api.put(`${BASE_URL}/designation/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating designation.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
@@ -38,7 +38,7 @@ const DesignationService = {
       return await api.delete(`${BASE_URL}/designation/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting designation.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
@@ -47,7 +47,7 @@ const DesignationService = {
       return await api.get(`${BASE_URL}/designation/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting designation detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
@@ -56,7 +56,7 @@ const DesignationService = {
       return await api.get(`${BASE_URL}/designation`, axiosConfig);
     } catch (error) {
       console.log("Error in getting designations.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
@@ -65,7 +65,7 @@ const DesignationService = {
       return await api.get(`${BASE_URL}/designation-list`, axiosConfig);
     } catch (error) {
       console.log("Error in getting designations.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   }
 };
