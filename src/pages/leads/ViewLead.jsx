@@ -61,6 +61,7 @@ function ViewLead() {
         { label: 'Department', key: 'department' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
+        { label: 'Product', key: 'product', render: (product) => product?.name || 'No Product' },
         { 
             label: 'Status', 
             key: 'status', 
