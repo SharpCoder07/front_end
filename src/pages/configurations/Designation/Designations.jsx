@@ -33,11 +33,11 @@ const Designations = () => {
           } else {
             console.error('Error in fetching designation data:', response);
             setRows([]);
-            toast.error('Failed to fetch designations. Please try again later.');
+            toast.error(response?.data?.message || 'Failed to fetch designations. Please try again later.');
           }
         } catch (error) {
             console.error('Error fetching data:', error);
-            toast.error('Failed to fetch designations. Please try again later.');
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch designations. Please try again later.');
             setRows([]);
         } finally {
           setLoading(false);
@@ -109,7 +109,7 @@ const Designations = () => {
           toast.success('Designations deleted successfully!');
         } catch (error) {
           console.error('Error deleting records:', error);
-          toast.error('Failed to delete designations. Please try again later.');
+          toast.error(error?.response?.data?.message || error?.message || 'Failed to delete designations. Please try again later.');
         }
       };
    

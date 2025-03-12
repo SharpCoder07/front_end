@@ -29,6 +29,7 @@ const FeedbackSettings = () => {
         } catch (error) {
             setLoading(false);
             console.error(error);
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
     };
     useEffect(() => {

@@ -19,7 +19,7 @@ const DepartmentService = {
         throw error.response.data;
       }else{
         console.log("Error in creating department.", [error]);
-        throw new Error(error);
+        throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
       }
     }
   },
