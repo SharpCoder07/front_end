@@ -42,17 +42,9 @@ const ProductService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  getAll: async () => {
+  getAll: async (sku=null) => {
     try {
-      return await api.get(`${BASE_URL}/products`, axiosConfig)
-    } catch (error) {
-      console.log("Error in getting products", [error])
-      throw new Error(error.response?.data?.message || error.message);
-    }
-  },
-  checkUniqueSKU: async (sku) => {
-    try {
-      return await api.get(`${BASE_URL}/products/checksku/${sku}`, axiosConfig)
+      return await api.get(`${BASE_URL}/products?checkSku=${sku}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting products", [error])
       throw new Error(error.response?.data?.message || error.message);
