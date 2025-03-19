@@ -71,7 +71,7 @@ const ViewCustomer = () => {
                     setTab('billing', customerData.billingaddresses, false, true)
                     setTab('shipping', customerData.shippingaddresses, false, true)
                     setTab('contact', customerData.employees, false, true)
-                    setTab('subscription', customerData?.subscriptions, false, true)
+                    setTab('subscription', customerData?.subscriptions, true, false)
                     setTab('subscriptionTicket', customerData.subscriptions.flatMap(sub => sub.subscriptionTickets), true, false)
                     setTab('product', customerData?.products, false, true)
                     setSubscriptionId(customerData?.subscriptions[0]?.id);
@@ -416,34 +416,24 @@ const ViewCustomer = () => {
     }
     const renderSubscription = (tab, subscriptions, onSubmit) => {
         const tabCurrentState = tabState[tab];
-        return tabCurrentState.isListVisible && customer[`subscriptions`]?.length ? (
-            <Subscription
-                company={customer.company}
-                customerId={customer.id}
-                subscriptions={subscriptions}
-                type={tab}
-                planId={planId}
-                toggleView={toggleView}
-                onDelete={onDelete}
-                setCustomer={setCustomer}
-                setPlanId={setPlanId}
-            />
-        ) : (
-            tabCurrentState.isFormVisible && (
+        if (tabCurrentState?.isListVisible && customer?.subscriptions) {
+            return (
                 <Subscription
                     company={customer.company}
                     customerId={customer.id}
-                    editData={tabCurrentState.editData}
-                    onSubmit={onSubmit}
+                    subscriptions={subscriptions}
+                    type={tab}
                     planId={planId}
                     toggleView={toggleView}
-                    tab={tab}
+                    onDelete={onDelete}
                     setCustomer={setCustomer}
                     setPlanId={setPlanId}
                 />
-            )
-        )
-    }
+            );
+        }
+        return null;
+    };
+
     const renderSubscriptionTicket = (tab, subscriptionTickets) => {
         const tabCurrentState = tabState[tab];
         if (tabCurrentState.isListVisible && customer?.subscriptions) {
