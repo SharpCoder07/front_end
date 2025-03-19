@@ -339,7 +339,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                 <tbody>
                                                     {tickets.length > 0 ? (
                                                         tickets.map((row, index) => (
-                                                            <tr key={row?.id || index}>
+                                                            <tr key={index}>
                                                                 <td> {index + 1} </td>
                                                                 <td><Link to={`/tickets/${row?.id}/premium`}>{row?.ticket_no || 'N/A'}</Link></td>
                                                                 <td>{row?.subscription?.plan?.name || 'N/A'}</td>
