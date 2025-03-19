@@ -44,10 +44,16 @@ const Subscription = (props) => {
 
     useEffect(() => {
         if (props.subscriptions?.length > 0) {
-            const activeSubscription = props.subscriptions.find(sub => sub.status === "active");
-            const activePlanId = activeSubscription?.plan?.id;
+            const latestActiveSubscription = props.subscriptions
+                .filter(sub => sub.status === "active")
+                .reduce((latest, current) =>
+                    current.id > latest.id ? current : latest,
+                    props.subscriptions[0]
+                );
+
+            const activePlanId = latestActiveSubscription?.plan?.id;
             setSelectedPlanId(activePlanId);
-            setSubscriptionPlan( activeSubscription);
+            setSubscriptionPlan(latestActiveSubscription);
         }
         fetchPlansWithGroupsAndChecklists();
     }, [props.subscriptions]);
@@ -73,10 +79,18 @@ const Subscription = (props) => {
             const response = await SubscriptionService.create({ data });
 
             if (response.status === 201) {
-                setSubscriptionPlan(response?.data?.data);
+                const newSubscription = response?.data?.data;
+                setSubscriptionPlan(newSubscription);
                 toast.success(response?.data?.message);
                 setShowConfirmModal(false);
                 props.setPlanId(planId);
+                props.setCustomer((prevCustomer) => {
+                    const updatedCustomer = {
+                        ...prevCustomer,
+                        subscriptions: [...(prevCustomer.subscriptions || []), newSubscription],
+                    };
+                    return updatedCustomer;
+                });
             }
              else {
                 toast.error(response?.data?.message);
@@ -144,7 +158,7 @@ const Subscription = (props) => {
                                     <h2 className="header-title">{props.company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button className="btn btn-primary btn-sm" onClick={() => handleShowSubscriptionLogs()}>Active Plan: {subscriptionPlan.plan?.name} (Valid till: {subscriptionPlan.end_date})</button>
+                                    <button className="btn btn-primary btn-sm" onClick={() => handleShowSubscriptionLogs()}>Active Plan: {subscriptionPlan.plan?.name || "No active plan"} | (Valid till: {subscriptionPlan.end_date || "N/A"})</button>
                                 </div>
                             </div>
                         </div>

@@ -30,19 +30,10 @@ const EditSubscriptionTicketDetailsModal = ({
     });
 
     useEffect(() => {
-        const fetchUsers = async () => {
-            try {
-                const result = await usersList();
-                console.log("✅ Users fetched:", result);
-                setUsers(result || []);
-            } catch (error) {
-                console.error("Failed to fetch users", error);
-                setUsers([]);
-            }
-        };
-        
-        fetchUsers();
-    }, []);
+        if (usersList && usersList.length > 0) {
+            setUsers(usersList);
+        }
+    }, [usersList]);
 
     useEffect(() => {
         if (!ticket || users.length === 0) {

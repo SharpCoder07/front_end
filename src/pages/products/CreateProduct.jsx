@@ -9,7 +9,6 @@ import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
-import debounce from 'lodash.debounce';
 
 
 const CreateProduct = () => {
@@ -37,28 +36,29 @@ const CreateProduct = () => {
     ]
 
     const validateSku = useCallback(
-        debounce(async (sku) => {
-            if (!sku) {
-                setSkuAvailable(false);
-                return false;
+        async (sku) => {
+          if (!sku) {
+            setSkuAvailable(false);
+            return false;
+          }
+          setIsChecking(true);
+          try {
+            const response = await ProductService.getAll(sku);
+            if (response?.data?.success) {
+              setValue('sku', response?.data?.data);
+              setSkuAvailable(true);
+            } else {
+              setSkuAvailable(false);
             }
-            setIsChecking(true);
-            try {
-                const response = await ProductService.checkUniqueSKU(sku);
-                if (response?.data?.success) {
-                    setValue('sku', response?.data?.data);
-                    setSkuAvailable(true);
-                } else {
-                    setSkuAvailable(false);
-                }
-            } catch (error) {
-                console.error("Error in checking SKU:", error);
-                setSkuAvailable(false);
-            } finally {
-                setIsChecking(false);
-            }
-        }, 1000), [setValue]
-    );
+          } catch (error) {
+            console.error("Error in checking SKU:", error);
+            setSkuAvailable(false);
+          } finally {
+            setIsChecking(false);
+          }
+        },
+        [setValue, setSkuAvailable, setIsChecking]
+      );
 
     useEffect(() => {
         if (name) {
