@@ -19,7 +19,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         const assignees = response.data.data;
         const formattedAssigneeList = assignees.map((assignee) => ({
           value: assignee.id,
-          label: assignee.name,
+          label: assignee.name + '-' + assignee.email,
         }));
 
         setAssigneeList(formattedAssigneeList);

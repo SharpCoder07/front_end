@@ -37,7 +37,7 @@ const EditLead = () => {
                 setAssigneeList(
                     assignees.map((assignee) => ({
                         value: assignee.id,
-                        label: assignee.name,
+                        label: assignee.name + '-' + assignee.email,
                     }))
                 );
                 

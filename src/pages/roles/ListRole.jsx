@@ -23,7 +23,7 @@ const ListRole = () => {
         }catch(error){
             console.error('Error in fetching roles:', error.message);
             setAlert(true)
-            setErrors(error.message)
+            setErrors(error.response?.data?.message || error.message)
         }finally{
             setLoading(false)
         }
@@ -78,7 +78,7 @@ const ListRole = () => {
                         <PageHeader title="Role" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
                         {alert && (
                             <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                <strong> {errors ? errors.message : null}!</strong>
+                                <strong> {errors ?? ''}!</strong>
                                 <button type="button" onClick={() =>setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         )}
