@@ -41,7 +41,7 @@ function ViewLead() {
         { value: 'open', label: 'Open' },
         { value: 'converted', label: 'Converted' },
         { value: 'closed', label: 'Closed' },
-        { value: 'Lost', label: 'Lost' }
+        { value: 'lost', label: 'Lost' }
     ];
 
     const fields = [
@@ -94,10 +94,10 @@ function ViewLead() {
         const fetchLead = async () => {
             try {
                 const response = await LeadsService.get(id);
-                if (response.status) {
-                    setLead(response.data.data);
+                if (response?.status) {
+                    setLead(response?.data?.data);
                 } else {
-                    setError(response.data.message);
+                    setError(response?.data?.message);
                 }
             } catch (error) {
                 setError('Something went wrong');
@@ -113,7 +113,7 @@ function ViewLead() {
 
                 const formattedAssigneeList = assignees.map((assignee) => ({
                     value: assignee.id,
-                    label: assignee.name,
+                    label: assignee.name +'-' + assignee.email,
                 }));
 
                 setAssigneeList(formattedAssigneeList);
