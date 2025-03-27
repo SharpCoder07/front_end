@@ -5,6 +5,7 @@ import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
 import { Link, NavLink } from 'react-router-dom';
 import { Button, Modal } from 'react-bootstrap';
+import { toast, ToastContainer } from 'react-toastify';
 
 export default function ListUser() {
   const [rows, setRows] = useState([]);
@@ -23,7 +24,7 @@ export default function ListUser() {
       setRows(users.data.data);
     }catch(error){
       console.error('Error fetching users:', error);
-      throw new Error(error);
+      toast.error(error?.response?.data?.message || error?.message);
     }finally{
       setLoading(false);
     }
@@ -381,6 +382,7 @@ export default function ListUser() {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </>
   )
 }

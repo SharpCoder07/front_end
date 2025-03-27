@@ -70,8 +70,8 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                 <tbody>
                     {productTickets.length > 0 ? (
                         productTickets.map((row, index) => (
-                            <tr key={row?.id}>
-                                <td>{index + 1}</td>
+                            <tr key={`productticket-${row.id}`} data-ticket-id={row.id}>
+                                    <td>{index + 1}</td>
                                 <td>
                                     <Link to={`/tickets/${row?.id}/basic`}>
                                         {row?.ticket_no}

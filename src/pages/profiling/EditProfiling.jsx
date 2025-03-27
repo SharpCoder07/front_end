@@ -35,7 +35,7 @@ const EditProfiling = () => {
       if (profiling) {
         const formattedAssignees = assignees.map((assignee) => ({
           value: assignee.id,
-          label: assignee.name,
+          label: assignee.name + '-' + assignee.email,
         }));
 
         const formattedProducts = products.map((product) => ({
