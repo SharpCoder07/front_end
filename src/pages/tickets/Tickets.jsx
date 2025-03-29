@@ -37,7 +37,7 @@ const Tickets = () => {
                 const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({
                     value: user.id,
-                    label: user.name,
+                    label: user.name  + '-' + user.email,
                 }));
                 setUsersList(formattedUsers);
                 setShowAssignModal(true);

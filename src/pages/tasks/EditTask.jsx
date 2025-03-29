@@ -43,7 +43,7 @@ const EditTask = () => {
       if (taskData) {
         setAssigneeList(assignees.map(assignee => ({
           value: assignee.id,
-          label: assignee.name
+          label: assignee.name + '-' + assignee.email,
         })));
 
         setTypeOptions(modules.map((module, index) => ({

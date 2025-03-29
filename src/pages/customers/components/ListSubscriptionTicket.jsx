@@ -29,6 +29,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
     const [tickets, setTickets] = useState(initialTickets || []);
+    const [productTickets, setProductTickets] = useState([]);
     const [plan, setPlan] = useState(null);
     const [usersList, setUsersList] = useState([]);
     const [activeTab, setActiveTab] = useState('premium')
@@ -152,10 +153,9 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
             if (response.status === 201) {
                 toast.success(response?.data?.message);
-
-                setTickets(prevTickets => [...prevTickets, response?.data?.data]);
-
+                setProductTickets(prevTickets => [...prevTickets, response?.data?.data]);
                 if (activeTab === 'premium') {
+                    setTickets(prevTickets => [...prevTickets, response?.data?.data]);
                     setCustomer(prevCustomer => ({
                         ...prevCustomer,
                         subscriptions: prevCustomer.subscriptions?.map(sub => {
@@ -209,7 +209,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 const data = response?.data?.data;
                 const formattedUsers = data.map(user => ({
                     value: user.id,
-                    label: user.name,
+                    label: user.name + ' (' + user.email + ')',
                 }));
                 setUsersList(formattedUsers);
                 return formattedUsers;
@@ -385,7 +385,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                 onSubmitAssign={onSubmitAssign}
                                                 onSubmit={onSubmit}
                                                 usersList={usersList}
-                                                tickets={tickets}
+                                                tickets={productTickets}
                                                 reset={reset}
                                                 handleColumnChange={handleColumnChange}
                                                 handleClose={handleClose}
