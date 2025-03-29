@@ -10,7 +10,7 @@ import ConfirmModal from "../../modals/ConfirmModal";
 import { toast, ToastContainer } from "react-toastify";
 import ViewCheckListModal from './ViewCheckListModal';
 import  Pagination  from '../../components/Pagination';
-
+import UseDebounce from '../../hooks/UseDebounce';
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -26,6 +26,8 @@ const ListCheckList = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const pageLimit = process.env.REACT_APP_PAGE_LIMIT || 20;
     const offset = (currentPage - 1) * pageLimit || 0;
+    const debouncedSearchTerm = UseDebounce(searchTerm, 100); // 👈 Debounce for 100ms
+
 
     const fetchCheckLists = useCallback(async () => {
         try {
@@ -33,7 +35,7 @@ const ListCheckList = () => {
             const response = await CheckListService.getAll({
                 page: currentPage,
                 limit: pageLimit,
-                search: searchTerm,
+                search: debouncedSearchTerm,
                 offset: offset,
             });
             setLoading(true);
@@ -50,7 +52,7 @@ const ListCheckList = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, pageLimit, searchTerm, offset]); // ✅ Add dependencies here
+    }, [currentPage, pageLimit, debouncedSearchTerm, offset]); // ✅ Add dependencies here
 
     useEffect(() => {
         fetchCheckLists();
