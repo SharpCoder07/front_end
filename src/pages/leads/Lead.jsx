@@ -177,6 +177,12 @@ const Lead = () => {
     }));
   };
 
+  const handleReset = () => {
+    setFilters();
+    setAppliedFilters();
+    fetchData();
+  };
+
   const handleFilterSubmit = (e) => {
     e.preventDefault();
     setAppliedFilters(filters);
@@ -290,7 +296,7 @@ const Lead = () => {
                               className="btn btn-sm btn-white"
                               type="button"
                               data-bs-toggle="dropdown"
-                              data-bs-auto-close="inside"
+                              data-bs-auto-close="true"
                               aria-haspopup="true"
                               aria-expanded="false"
                             >
@@ -381,6 +387,8 @@ const Lead = () => {
                               </div>
                               <div className="card-footer">
                                 <button className="btn btn-sm btn-primary" type="submit">Apply</button>
+                                <button className="btn btn-sm btn-secondary ms-2" type="button" onClick={handleReset}>Reset
+                                </button>
                               </div>
                             </form>
                           </div>
