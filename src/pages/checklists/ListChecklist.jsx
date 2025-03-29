@@ -12,6 +12,7 @@ import ViewCheckListModal from './ViewCheckListModal';
 import  Pagination  from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils';
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -27,7 +28,8 @@ const ListCheckList = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const pageLimit = PageLimit || 20; // 👈 Default page limit
     const offset = (currentPage - 1) * pageLimit || 0;
-    const debouncedSearchTerm = UseDebounce(searchTerm, 100); // 👈 Debounce for 100ms
+
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100); // 👈 Debounce for 100ms
 
 
     const fetchCheckLists = useCallback(async () => {
