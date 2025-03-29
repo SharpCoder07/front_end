@@ -11,6 +11,7 @@ import { toast, ToastContainer } from "react-toastify";
 import ViewCheckListModal from './ViewCheckListModal';
 import  Pagination  from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -24,7 +25,7 @@ const ListCheckList = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
-    const pageLimit = process.env.REACT_APP_PAGE_LIMIT || 20;
+    const pageLimit = PageLimit || 20; // 👈 Default page limit
     const offset = (currentPage - 1) * pageLimit || 0;
     const debouncedSearchTerm = UseDebounce(searchTerm, 100); // 👈 Debounce for 100ms
 
