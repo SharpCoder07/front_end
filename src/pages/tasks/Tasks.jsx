@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -52,13 +52,10 @@ const Tasks = () => {
     testing: 0,
 })
 
-  useEffect(() => {
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
       try {
         setLoading(true);
-        const response = await TasksService.getAllTasks({
-          search: searchTerm,
-        });
+        const response = await TasksService.getAllTasks();
         if (response.status === 200 && response.data.success) {
           setRows(response.data.data.task || []);
           setTaskCounts(response?.data?.data?.counts);
@@ -73,9 +70,11 @@ const Tasks = () => {
       } finally {
         setLoading(false);
       }
-    };
+    },[]);
+
+    useEffect(() => {
     fetchData();
-  }, [searchTerm]);
+  }, [fetchData]);
 
   const fetchAssignees = async () => {
     try {
@@ -161,6 +160,12 @@ const Tasks = () => {
       ...prevFilters,
       [name]: value,
     }));
+  };
+
+  const handleReset = () => {
+    setFilters();
+    setAppliedFilters();
+    fetchData();
   };
 
   const handleFilterSubmit = (e) => {
@@ -351,6 +356,8 @@ const Tasks = () => {
                               </div>
                               <div className="card-footer">
                                 <button className="btn btn-sm btn-primary" type="submit">Apply</button>
+                                <button className="btn btn-sm btn-secondary ms-2" type="button" onClick={handleReset}>Reset
+                                </button>
                               </div>
                             </form>
                           </div>

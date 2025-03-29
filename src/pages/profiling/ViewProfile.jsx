@@ -44,7 +44,7 @@ function ViewProfile() {
     ];
 
     const fields = [
-        { label: 'Product Name', key: 'product_name' },
+        { label: 'Product Name', key: 'product', render: (product) => product?.name || 'No Product' },
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email' },
         { label: 'Phone No', key: 'phone' },
