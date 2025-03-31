@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
@@ -10,7 +10,9 @@ import ConfirmModal from "../../modals/ConfirmModal";
 import { toast, ToastContainer } from "react-toastify";
 import ViewCheckListModal from './ViewCheckListModal';
 import  Pagination  from '../../components/Pagination';
-
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils';
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -23,10 +25,23 @@ const ListCheckList = () => {
     const [selectedGroup, setSelectedGroup] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [searchTerm, setSearchTerm] = useState('');
+    const pageLimit = PageLimit || 20; // 👈 Default page limit
+    const offset = (currentPage - 1) * pageLimit || 0;
 
-    const fetchCheckLists = async () => {
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100); // 👈 Debounce for 100ms
+
+
+    const fetchCheckLists = useCallback(async () => {
         try {
-            const response = await CheckListService.getAll();
+            setLoading(true);
+            const response = await CheckListService.getAll({
+                page: currentPage,
+                limit: pageLimit,
+                search: debouncedSearchTerm,
+                offset: offset,
+            });
+            setLoading(true);
             if (response.status === 200) {
                 setRows(response?.data?.data?.checklists);
                 setTotalPages(response?.data?.data?.totalPages);
@@ -40,17 +55,18 @@ const ListCheckList = () => {
         } finally {
             setLoading(false);
         }
-    }
+    }, [currentPage, pageLimit, debouncedSearchTerm, offset]); // ✅ Add dependencies here
+
+    useEffect(() => {
+        fetchCheckLists();
+    }, [fetchCheckLists]); // ✅ No lint warning since it's stable
+
     const handleCancel = () => {
         setShowConfirmModal(false);
     }
     const handleClose = () => {
         setShowViewModal(false);
     }
-
-    useEffect(() => {
-        fetchCheckLists();
-    }, [])
 
     const handleEditClick = (row) => {
         setSelectedGroup(row);
@@ -80,6 +96,10 @@ const ListCheckList = () => {
              console.log("Error in deleting checklist", error);
          }
      };
+     const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+        setCurrentPage(1);
+    };
 
     return (
         <>
@@ -102,6 +122,20 @@ const ListCheckList = () => {
                                         <div className="card-header">
                                             <div className="row align-items-center">
                                                 <div className="col">
+                                                <form>
+                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                    <input
+                                                        className="form-control list-search"
+                                                        type="text"
+                                                        placeholder="Search"
+                                                        value={searchTerm}
+                                                        onChange={handleSearchChange}
+                                                    />
+                                                    <span className="input-group-text">
+                                                        <i className="fe fe-search" />
+                                                    </span>
+                                                    </div>
+                                                </form>
                                                 </div>
                                                 <div className="col-auto">
                                                     <div className="dropdown">
@@ -136,8 +170,8 @@ const ListCheckList = () => {
                                                 <tbody>
                                                     {Array.isArray(rows) && rows.length > 0 ? (
                                                         rows.map((row, index) => (
-                                                            <tr key={row.id}>
-                                                                <th scope="row">{index + 1}</th>
+                                                            <tr key={`checklist-` + row.id}>
+                                                                <th scope="row">{offset + index + 1}</th>
                                                                 <td> <NavLink to={`/checklists/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.group?.name}</td>
