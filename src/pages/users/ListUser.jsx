@@ -1,62 +1,115 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useCallback, useState } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { Link, NavLink } from 'react-router-dom';
-import { Button, Modal } from 'react-bootstrap';
 import { toast, ToastContainer } from 'react-toastify';
+import ConfirmModal from '../../modals/ConfirmModal';
+import Pagination from '../../components/Pagination';
+import CommonTable from '../../components/CommonTable';
 
-export default function ListUser() {
+  const ListUser = () => {
+  const [searchTerm, setSearchTerm] = useState('');
   const [rows, setRows] = useState([]);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [searchValue, setSearchValue] = useState('');
-  const dropdownRef = useRef(null);
-  const [openDropdownId, setOpenDropdownId] = useState(null);
+  const [filters, setFilters] = useState({
+      company: '',
+      name: '',
+      phone: '',
+      status: ''  
+    });
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+  const columns = [
+    { Header: '', accessor: '', sample: 'Sample Data' },
+    { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+    { Header: 'Company', accessor: 'company.name', sample: 'Sample Data' },
+    { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+    { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
+    { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
+    { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+    { Header: 'Is Verified', accessor: 'is_verified', sample: 'Sample Data' },
+   
+  ];
 
-  const getUsers = async() => {
+  const fetchData = useCallback(async() => {
     try{
       const users = await UsersService.getAll();
       setRows(users.data.data);
+      console.log("nsdbcms",users.data.data)
     }catch(error){
       console.error('Error fetching users:', error);
       toast.error(error?.response?.data?.message || error?.message);
     }finally{
       setLoading(false);
     }
-  }
-  useEffect(() => {
-    setLoading(true); 
-    getUsers();
-  }, []);
+  },[]);
 
-  const toggleDropDown = (id) => {
-    setOpenDropdownId((prevId) => (prevId === id ? null : id));  
-  }
+  useEffect(() => { 
+    fetchData();
+  }, [fetchData]);
+
+   const filteredRows = useMemo(() => {
+      return rows.filter(row => {
+        const matchesSearch = searchTerm === '' ||
+          row?.company?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          row?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          row?.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          row?.status?.toLowerCase().includes(searchTerm.toLowerCase());
+        
+        const matchesCompany = !appliedFilters?.company || row?.company?.name?.toLowerCase().includes(appliedFilters?.company.toLowerCase());
+        const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
+        const matchesEmail = !appliedFilters?.email || row?.email?.toLowerCase().includes(appliedFilters?.email?.toLowerCase());
+        const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
+        const matchesStatus = !appliedFilters?.status || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
+        
+  
+        return matchesSearch && matchesCompany && matchesName && matchesEmail && matchesPhone && matchesStatus;
+      });
+    }, [searchTerm, appliedFilters, rows]);
+
+  const paginatedRows = useMemo(() => {
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+      return filteredRows.slice(startIndex, endIndex);
+    }, [filteredRows, currentPage, itemsPerPage]);
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
   const handleItemsPerPageChange = (e) => {
     setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
-  const handleSearchValue = (e) => {
-    setSearchValue(e.target.value);
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters(prevFilters => ({
+      ...prevFilters,
+      [name]: value,
+    }));
   };
-  const paginatedRows = useMemo(() => {
-    if (!Array.isArray(rows)) {
-      return [];
-    }
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = itemsPerPage === 'All' ? rows.length : startIndex + parseInt(itemsPerPage, 10);
-    return rows.slice(startIndex, endIndex);
-  }, [rows, currentPage, itemsPerPage]);
+
+  const handleReset = () => {
+    setFilters();
+    setAppliedFilters();
+    fetchData();
+  };
+
+  const handleFilterSubmit = (e) => {
+    e.preventDefault();
+    setAppliedFilters(filters);
+  };
 
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
-    if (isChecked) {
-      setSelectedRows(paginatedRows.map(row => row.id));
+    if (isChecked && filteredRows.length > 0) {
+      setSelectedRows(filteredRows.map(row => row.id));
       setShowConfirmModal(true);
     } else {
       setSelectedRows([]);
@@ -80,24 +133,19 @@ export default function ListUser() {
 
   const handleDelete = async (ids) => {
     try {
+
       for (const id of ids) {
-        await UsersService.deleteUsers(id);
+        await UsersService.delete(id);
       }
-      
       setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      
-      setSelectedRows([]);
       setShowConfirmModal(false);
+      setSelectedRows([]);
     } catch (error) {
       console.error('Error deleting records:', error);
     }
   };
 
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
-  };
-
-  const totalPages = Math.ceil(rows.length / (itemsPerPage === 'All' ? rows.length : parseInt(itemsPerPage, 10)));
+  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
@@ -120,8 +168,8 @@ export default function ListUser() {
                                 className="form-control list-search"
                                 type="search"
                                 placeholder="Search"
-                                value={searchValue}
-                                onChange={handleSearchValue}
+                                value={searchTerm}
+                                onChange={handleSearchChange}
                               />
                               <span className="input-group-text">
                                 <i className="fe fe-search" />
@@ -148,13 +196,13 @@ export default function ListUser() {
                               className="btn btn-sm btn-white"
                               type="button"
                               data-bs-toggle="dropdown"
-                              data-bs-auto-close="outside"
+                              data-bs-auto-close="true"
                               aria-haspopup="true"
                               aria-expanded="false"
                             >
                               <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                             </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" style={{ width: '550px' }}>
+                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
                               <div className="card-header">
                                 <h4 className="card-header-title">Filters</h4>
                               </div>
@@ -167,6 +215,8 @@ export default function ListUser() {
                                           type="text"
                                           className="form-control"
                                           name="company"
+                                          value={filters?.company || ''}
+                                          onChange={handleFilterChange}
                                           placeholder="Enter Company"
                                         />  
                                       </div>
@@ -174,8 +224,10 @@ export default function ListUser() {
                                         <input
                                           type="text"
                                           className="form-control"
-                                          name="gst_no"
-                                          placeholder="Enter GST Number"
+                                          name="name"
+                                          value={filters?.name || ''}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Name"
                                         />
                                       </div>
                                     </div>
@@ -188,6 +240,8 @@ export default function ListUser() {
                                           type="text"
                                           className="form-control"
                                           name="phone"
+                                          value={filters?.phone || ''}
+                                          onChange={handleFilterChange}
                                           placeholder="Enter Phone"
                                         />
                                       </div>
@@ -195,8 +249,10 @@ export default function ListUser() {
                                         <input
                                           type="text"
                                           className="form-control"
-                                          name="groups"
-
+                                          name="status"
+                                          value={filters?.status || ''}
+                                          onChange={handleFilterChange}
+                                          placeholder="Enter Status"
                                         />
                                       </div>
                                     </div>
@@ -206,175 +262,53 @@ export default function ListUser() {
                               </div>
                               <div className="card-footer">
                                 <button className="btn btn-sm btn-primary" type="submit">Apply</button>
+                                <button className="btn btn-sm btn-secondary ms-2" type="button" onClick={handleReset}>Reset
+                                </button>
                               </div>
                             </form>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="table-responsive">
-                      {loading ? ( 
-                        <div className="text-center">Loading...</div>
-                      ) : (
-                        <table className="table table-sm table-hover table-nowrap card-table">
-                          <thead>
-                            <tr>
-                              <th scope="col">
-                                <div className="form-check mb-n2">
-                                  <input
-                                    className="form-check-input list-checkbox-all"
-                                    id="listCheckboxAll"
-                                    type="checkbox"
-                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                    onChange={handleSelectAllChange}
-                                  />
-                                </div>
-                              </th>
-                              <th colSpan={1} scope="col">
-                              
-                              </th>
-                              <th scope="col">
-                                <Link className="list-sort text-body-secondary" >Company Name</Link>
-                              </th>
-                              <th scope="col">
-                                <Link className="list-sort text-body-secondary">Name</Link>
-                              </th>
-                              <th scope="col">
-                                <Link className="list-sort text-body-secondary">Email</Link>
-                              </th>                              
-                              <th scope="col">
-                                <Link className="list-sort text-body-secondary">Phone</Link>
-                              </th>
-                              <th scope="col">
-                                <Link className="list-sort text-body-secondary">Status</Link>
-                              </th>
-                              <th scope="col">
-                                <Link className="list-sort text-body-secondary">Is Verified?</Link>
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="list fs-base">
-                            {paginatedRows.map((row) => (
-                              <tr key={row.id}>
-                                <td>
-                                  <div className="form-check">
-                                    <input
-                                      className="form-check-input list-checkbox"
-                                      id={`listCheckbox${row.id}`}
-                                      type="checkbox"
-                                      checked={selectedRows.includes(row.id)}
-                                      onChange={() => handleCheckboxChange(row.id)}
-                                    />
-                                  </div>
-                                </td>
-                                <td className="text-end">
-                                  <div className="dropdown profiling-dropdown">
-                                    <Link
-                                      className="dropdown-ellipses dropdown-toggle"
-                                      aria-haspopup="true"
-                                      aria-expanded={openDropdownId === row.id ? 'true' : 'false'}
-                                      onClick={() => toggleDropDown(row.id)}>
-                                      <i className="fe fe-more-vertical" />
-                                    </Link>
-                                  { openDropdownId === row.id && (
-                                    <div className={`dropdown-menu dropdown-menu-end ${openDropdownId === row.id ? 'show' : ''}`} ref={dropdownRef}>
-                                      <Link to={`/user/${row.id}/edit`} className="dropdown-item">Edit</Link>
-                                      <Link to="#" 
-                                        className="dropdown-item" 
-                                        onClick={(e) => {
-                                          e.preventDefault();
-                                          setSelectedRows([row.id]);
-                                          setShowConfirmModal(true);
-                                        }}
-                                      >
-                                        Delete
-                                      </Link>
-                                    </div>
-                                  )}
-                                  </div>
-                                </td>
-                                <td>
-                                  <NavLink to={`/company/${row.company.id}/view`}> <span className="tables-company text-reset" to="">{row.company.name}</span></NavLink>
-                                </td>
-                                <td>
-                                  <NavLink to={`/user/${row.id}/edit`}> <span className="tables-vatNumber">{row.name}</span></NavLink>
-                                </td>
-                                <td>
-                                  <NavLink to={`/user/${row.id}/edit`}> <span className="tables-vatNumber"></span><span className="tables-phone">{row.email}</span></NavLink>
-                                </td>
-                                <td>
-                                  <span className="tables-website">{row.phone}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-groups">{row.status}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-currency">{row.is_verified ? 'TRUE' : "FALSE"}</span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      )}
-                    </div>
+                   
+                    {/* Common Table component*/}
+                    <CommonTable
+                      loading={loading}
+                      paginatedRows={paginatedRows}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      selectedRows={selectedRows}
+                      onCheckboxChange={handleCheckboxChange}
+                      setSelectedRows={setSelectedRows}
+                      setShowConfirmModal={setShowConfirmModal}
+                      basePath="user"
+                      showLimitedOptions={true}
+                    />
+                    <ToastContainer />
 
-                    {/* Delete Confirmation Modal */}
-                    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
-                    <Modal.Header closeButton>
-                      <Modal.Title>Confirm Deletion</Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
-                    <Modal.Footer>
-                      <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
-                          handleDelete(selectedRows[0]);
+                    {/* Confirm Modal */}
+                    {showConfirmModal && (
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => {
+                          setShowConfirmModal(false);
+                          setSelectedRows([]);
                         }}
-                      >
-                        Delete
-                      </Button>
-                    </Modal.Footer>
-                    </Modal>
-                    <div className="card-footer">
-                      {totalPages > 1 && (
-                        <nav aria-label="Page navigation">
-                          <ul className="pagination">
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage - 1)}
-                                disabled={currentPage === 1}
-                              >
-                                Previous
-                              </button>
-                            </li>
-                            {[...Array(totalPages)].map((_, index) => (
-                              <li
-                                key={index}
-                                className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
-                              >
-                                <button
-                                  className="page-link"
-                                  onClick={() => handlePageChange(index + 1)}
-                                >
-                                  {index + 1}
-                                </button>
-                              </li>
-                            ))}
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage + 1)}
-                                disabled={currentPage === totalPages}
-                              >
-                                Next
-                              </button>
-                            </li>
-                          </ul>
-                        </nav>
-                      )}
-                    </div>
+                        onConfirm={() => handleDelete(selectedRows)}
+                        id={selectedRows}
+                        heading='Delete Profile'
+                        content='Are you sure you want to delete this profile?'
+                        type="profile"
+                      />
+                    )}
+
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
                   </div>
                 </div>
               </div>
@@ -382,7 +316,8 @@ export default function ListUser() {
           </div>
         </div>
       </div>
-      <ToastContainer />
     </>
   )
 }
+
+export default ListUser;

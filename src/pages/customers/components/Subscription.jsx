@@ -87,7 +87,10 @@ const Subscription = (props) => {
                 props.setCustomer((prevCustomer) => {
                     const updatedCustomer = {
                         ...prevCustomer,
-                        subscriptions: [...(prevCustomer.subscriptions || []), newSubscription],
+                        subscriptions: [
+                            ...(prevCustomer?.subscriptions || []).filter(sub => sub.id !== newSubscription.id),
+                            { ...newSubscription, subscriptionTickets: [] } // Reset tickets to empty
+                        ],
                     };
                     return updatedCustomer;
                 });

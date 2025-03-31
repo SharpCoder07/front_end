@@ -23,28 +23,28 @@ const Profiling = ({ type }) => {
     email: '',
     mobile_no: '',
     source: '',
-    product_name: '',
+    product: '',
     phone: '',
   });
   const columns = [
-    { Header: '', accessor: '' , sample : 'Sample Data' },
-    { Header: 'ID', accessor: 'id' , sample : 'Sample Data' },
-    { Header: 'Company', accessor: 'company' , sample : 'Sample Data' },
-    { Header: 'Name', accessor: 'name' , sample : 'Sample Data' },
-    { Header: 'Email', accessor: 'email' , sample : 'Sample Data' },
-    { Header: 'Phone No', accessor: 'phone' , sample : 'Sample Data' },
-    { Header: 'Mobile No', accessor: 'mobile_no' , sample : 'Sample Data' },
-    { Header: 'Department', accessor: 'department' , sample : 'Sample Data' },
-    { Header: 'Designation', accessor: 'designation' , sample : 'Sample Data' },
-    { Header: 'Product Name', accessor: 'product_name' , sample : 'Sample Data' },
-    { Header: 'Source', accessor: 'source' , sample : 'Sample Data' },
-    { Header: 'Zipcode', accessor: 'zipcode' , sample : 'Sample Data' },
-    { Header: 'Status', accessor: 'status' , sample : 'Sample Data' },
-    { Header: 'Address', accessor: 'address' , sample : 'Sample Data' },
-    { Header: 'City', accessor: 'city' , sample : 'Sample Data' },
-    { Header: 'State', accessor: 'state' , sample : 'Sample Data' },
-    { Header: 'Country', accessor: 'country' , sample : 'Sample Data' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name' , sample : 'Sample Data' },
+    { Header: '', accessor: '', sample: 'Sample Data' },
+    { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+    { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
+    { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+    { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
+    { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
+    { Header: 'Mobile No', accessor: 'mobile_no', sample: 'Sample Data' },
+    { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
+    { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
+    { Header: 'Product Name', accessor: 'product', sample: 'Sample Data' },
+    { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
+    { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
+    { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+    { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
+    { Header: 'City', accessor: 'city', sample: 'Sample Data' },
+    { Header: 'State', accessor: 'state', sample: 'Sample Data' },
+    { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
+    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' },
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -74,7 +74,7 @@ const Profiling = ({ type }) => {
       }
     } catch (error) {
       console.error('Error in fetching profillings data:', error);
-        toast.error(error?.response?.data?.message || error?.message);
+      toast.error(error?.response?.data?.message || error?.message);
     } finally {
       setLoading(false);
     }
@@ -129,7 +129,7 @@ const Profiling = ({ type }) => {
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
       const matchesSearch = searchTerm === '' ||
-        row?.product_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.product?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         row?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         row?.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -146,7 +146,7 @@ const Profiling = ({ type }) => {
       const matchesMobile = !appliedFilters?.mobile_no || row?.mobile_no?.toString().includes(appliedFilters?.mobile_no);
       const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
       const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
-      const matchesProduct = !appliedFilters?.product_name || row?.product_name?.toLowerCase().includes(appliedFilters?.product_name?.toLowerCase());
+      const matchesProduct = !appliedFilters?.product || row?.product?.name?.toLowerCase().includes(appliedFilters?.product?.toLowerCase());
 
       return matchesSearch && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
     });
@@ -173,6 +173,12 @@ const Profiling = ({ type }) => {
       ...prevFilters,
       [name]: value,
     }));
+  };
+
+  const handleReset = () => {
+    setFilters();
+    setAppliedFilters();
+    fetchData();
   };
 
   const handleFilterSubmit = (e) => {
@@ -290,7 +296,7 @@ const Profiling = ({ type }) => {
                               className="btn btn-sm btn-white"
                               type="button"
                               data-bs-toggle="dropdown"
-                              data-bs-auto-close="inside"
+                              data-bs-auto-close="true"
                               aria-haspopup="true"
                               aria-expanded="false"
                             >
@@ -387,8 +393,8 @@ const Profiling = ({ type }) => {
                                         <input
                                           type="text"
                                           className="form-control"
-                                          name="product_name"
-                                          value={filters?.product_name || ''}
+                                          name="product"
+                                          value={filters?.product || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter product name"
                                         />
@@ -410,6 +416,8 @@ const Profiling = ({ type }) => {
 
                               <div className="card-footer">
                                 <button className="btn btn-sm btn-primary" type="submit">Apply</button>
+                                <button className="btn btn-sm btn-secondary ms-2" type="button" onClick={handleReset}>Reset
+                                </button>
                               </div>
                             </form>
 
@@ -420,20 +428,20 @@ const Profiling = ({ type }) => {
 
                     {/* Common Table component*/}
                     <CommonTable
-                    loading={loading}
-                    paginatedRows={paginatedRows}
-                    rows = {rows}
-                    columns={columns}
-                    onSelectAllChange={handleSelectAllChange}
-                    selectedRows={selectedRows}
-                    onCheckboxChange={handleCheckboxChange}
-                    handleShowAssignModal = {handleShowAssignModal}
-                    setSelectedRows = {setSelectedRows}
-                    setShowConfirmModal ={setShowConfirmModal}
-                    basePath="profiling"
-                    showLimitedOptions={false}
-                  />
-                  <ToastContainer />
+                      loading={loading}
+                      paginatedRows={paginatedRows}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      selectedRows={selectedRows}
+                      onCheckboxChange={handleCheckboxChange}
+                      handleShowAssignModal={handleShowAssignModal}
+                      setSelectedRows={setSelectedRows}
+                      setShowConfirmModal={setShowConfirmModal}
+                      basePath="profiling"
+                      showLimitedOptions={false}
+                    />
+                    <ToastContainer />
 
                     {/* Confirm Modal */}
                     {showConfirmModal && (
@@ -484,10 +492,10 @@ const Profiling = ({ type }) => {
 
                     {/* Pagination Component */}
                     <Pagination
-                     currentPage={currentPage}
-                     totalPages={totalPages}
-                     setCurrentPage={setCurrentPage}
-                     />
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
                   </div>
                 </div>
               </div>
