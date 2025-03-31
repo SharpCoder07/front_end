@@ -31,7 +31,6 @@ const ListCheckList = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [filters, setFilters] = useState({});
     const [appliedFilters, setAppliedFilters] = useState(filters);
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
 
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
@@ -106,7 +105,6 @@ const ListCheckList = () => {
         setCurrentPage(1);
         setAppliedFilters(filters);
         fetchCheckLists();
-        setIsDropdownOpen(false);
     };
 
     const handleInputChange = (e) => {
@@ -120,9 +118,6 @@ const ListCheckList = () => {
     const handleItemsPerPageChange = (e) => {
         setCurrentPage(1);
         setPageLimit(e.target.value);
-    };
-    const toggleDropdown = () => {
-        setIsDropdownOpen((prev) => !prev);
     };
     return (
         <>
@@ -180,10 +175,8 @@ const ListCheckList = () => {
                                                             className="btn btn-sm btn-white"
                                                             type="button"
                                                             data-bs-toggle="dropdown"
-                                                            onClick={toggleDropdown}
                                                             data-bs-auto-close="outside"
                                                             aria-haspopup="true"
-                                                            aria-expanded={isDropdownOpen}
                                                             >
                                                             <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
                                                         </button>
