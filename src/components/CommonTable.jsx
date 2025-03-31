@@ -34,12 +34,12 @@ const CommonTable = ({
 
     function formatStatus(statusName) {
         return statusName
-          .split('_')  
-          .map(word => 
-            word.charAt(0).toUpperCase() + word.slice(1)
-          )
-          .join(' ');
-      }
+            .split('_')
+            .map(word =>
+                word.charAt(0).toUpperCase() + word.slice(1)
+            )
+            .join(' ');
+    }
 
     return (
         <div className="table-responsive">
@@ -105,7 +105,9 @@ const CommonTable = ({
                                                         <NavLink to={`/${basePath}/${row.id}`} className="dropdown-item">View</NavLink>
                                                         <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                                             e.preventDefault();
-                                                            handleShowAssignModal(row.id);
+                                                            if (handleShowAssignModal) {
+                                                                handleShowAssignModal(row.id);
+                                                            }
                                                         }}>Assign</NavLink>
                                                     </>
                                                 )}
@@ -126,7 +128,11 @@ const CommonTable = ({
                                                 e.preventDefault();
                                                 handleShowViewModal(row.id);
                                             }}><FaEye /></NavLink>
-                                        ) : (column.accessor === 'name' || column.accessor === 'subject') ? (
+                                        ) : (column.accessor === 'company' || column.accessor === 'company.name') ? (
+                                            <NavLink to={`/${row.company?.name ? 'customers' : basePath}/${row.id}`}>
+                                                <span>{row.company?.name || row.company || 'Not found'}</span>
+                                            </NavLink>
+                                        ) : column.accessor === 'subject' ? (
                                             !showLimitedOptions ? (
                                                 <NavLink to={`/${basePath}/${row.id}`}>
                                                     {row[column.accessor] ?? 'Not found'}
@@ -154,20 +160,23 @@ const CommonTable = ({
                                             <span>
                                                 {renderTags(row[column.accessor])}
                                             </span>
-                                        ): column.accessor === 'status' ? (
+                                        ) : column.accessor === 'status' ? (
                                             <span>
                                                 {formatStatus(row[column.accessor])}
                                             </span>
-                                        ): column.accessor === 'department.name' ? (
+                                        ) : column.accessor === 'department.name' ? (
                                             <span>
                                                 {row.department && row.department.name
                                                     ? row.department.name
                                                     : "No user"
                                                 }
                                             </span>
-                                        )
-                                        
-                                        : (
+                                        ) : column.accessor === 'product' ? (
+                                            <span>{row.product?.name ?? 'No Product'}</span>
+
+                                        ) : column.accessor === 'is_verified' ? (
+                                            <span>{row.is_verified ? 'Yes' : 'No'}</span>
+                                        ) : (
                                             column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
                                         )}
                                     </td>

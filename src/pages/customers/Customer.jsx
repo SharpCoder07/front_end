@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useState, useEffect, useMemo , useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import CustomersService from "../../services/CustomersService";
 import ConfirmModal from '../../modals/ConfirmModal';
 import { toast, ToastContainer } from 'react-toastify';
+import Pagination from '../../components/Pagination';
+import CommonTable from '../../components/CommonTable';
 
 const Customer = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -18,28 +19,42 @@ const Customer = () => {
     groups: '',
     status : ''
   });
+  const columns = [
+    { Header: '', accessor: '', sample: 'Sample Data' },
+    { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
+    { Header: 'GST Number', accessor: 'gst_no', sample: 'Sample Data' },
+    { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
+    { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
+    { Header: 'Groups', accessor: 'groups', sample: 'Sample Data' },
+    { Header: 'Currency', accessor: 'currency', sample: 'Sample Data' },
+    { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
+    { Header: 'Zipcode', accessor: 'zipCode', sample: 'Sample Data' },
+    
+  ];
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]); 
   const [loading, setLoading] = useState(true); 
    
-  useEffect(() => {
-    const fetchData = async () => {
+    const fetchData =useCallback(async () => {
       try {
         setLoading(true); 
         const response = await CustomersService.getAll(); 
-        setRows(response.data.data); 
+        if (response.status === 200 && response.data.success) {
+          setRows(response.data.data);
+        } 
       } catch (error) {
         console.error('Error fetching data:', error);
         toast.error(error?.response?.data?.message || error?.message);
       } finally {
         setLoading(false); 
       }
-    };
+    },[])
 
+    useEffect(() => {
     fetchData();
-  }, []); 
+  }, [fetchData]); 
   
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -53,11 +68,11 @@ const Customer = () => {
       row?.address?.toLowerCase().includes(searchTerm.toLowerCase())
       row?.zipCode?.toLowerCase().includes(searchTerm.toLowerCase());
        
-      const matchesCompany = appliedFilters?.company === '' || row?.company?.toLowerCase() === appliedFilters?.company?.toLowerCase();
-      const matchesGst_no = appliedFilters?.gst_no === '' || row?.gst_no?.toLowerCase() === appliedFilters?.gst_no?.toLowerCase();
-      const matchesPhone = appliedFilters?.phone === '' || row?.phone?.toString().includes(appliedFilters?.phone);
-      const matchesGroups = appliedFilters?.groups === '' || row?.groups?.toLowerCase() === appliedFilters?.groups?.toLowerCase();
-      const matchesStatus = appliedFilters?.status === '' || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
+      const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
+      const matchesGst_no = !appliedFilters?.gst_no || row?.gst_no?.toLowerCase().includes(appliedFilters?.gst_no?.toLowerCase());
+      const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
+      const matchesGroups = !appliedFilters?.groups || row?.groups?.toLowerCase().includes(appliedFilters?.groups?.toLowerCase());
+      const matchesStatus = !appliedFilters?.status || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
       
       return matchesSearchTerm && matchesCompany && matchesGst_no && matchesPhone && matchesGroups && matchesStatus;
     });
@@ -85,19 +100,22 @@ const Customer = () => {
       [name]: value,
     }));
   };
+  
+  const handleReset = () => {
+    setFilters();
+    setAppliedFilters();
+    fetchData();
+  };
 
   const handleFilterSubmit = (e) => {
     e.preventDefault();
     setAppliedFilters(filters); 
   };
 
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
-  };
-
+  
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
-    if (isChecked) {
+    if (isChecked && filteredRows.length > 0) {
       setSelectedRows(paginatedRows.map(row => row.id));
       setShowConfirmModal(true);
     } else {
@@ -185,7 +203,7 @@ const Customer = () => {
                               className="btn btn-sm btn-white"
                               type="button"
                               data-bs-toggle="dropdown"
-                              data-bs-auto-close="outside"
+                              data-bs-auto-close="true"
                               aria-haspopup="true"
                               aria-expanded="false"
                             >
@@ -204,7 +222,7 @@ const Customer = () => {
                                           type="text"
                                           className="form-control"
                                           name="company"
-                                          value={filters.company}
+                                          value={filters?.company || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Company"
                                         />  
@@ -214,7 +232,7 @@ const Customer = () => {
                                           type="text"
                                           className="form-control"
                                           name="gst_no"
-                                          value={filters.gst_no}
+                                          value={filters?.gst_no || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter GST Number"
                                         />
@@ -229,7 +247,7 @@ const Customer = () => {
                                           type="text"
                                           className="form-control"
                                           name="phone"
-                                          value={filters.phone}
+                                          value={filters?.phone || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Phone"
                                         />
@@ -239,145 +257,41 @@ const Customer = () => {
                                           type="text"
                                           className="form-control"
                                           name="groups"
-                                          value={filters.groups}
+                                          value={filters?.groups || ''}
                                           onChange={handleFilterChange}
                                           placeholder="Enter Groups"
                                         />
                                       </div>
                                     </div>
-                                  </div>
-                                  
-                                
-                                  
+                                  </div> 
                                 </div>
                               </div>
                               <div className="card-footer">
                                 <button className="btn btn-sm btn-primary" type="submit">Apply</button>
+                                <button className="btn btn-sm btn-secondary ms-2" type="button" onClick={handleReset}>Reset
+                                </button>
                               </div>
                             </form>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="table-responsive">
-                      {loading ? ( 
-                        <div className="text-center">Loading...</div>
-                      ) : (
-                        <table className="table table-sm table-hover table-nowrap card-table">
-                          <thead>
-                            <tr>
-                              <th scope="col">
-                                <div className="form-check mb-n2">
-                                  <input
-                                    className="form-check-input list-checkbox-all"
-                                    id="listCheckboxAll"
-                                    type="checkbox"
-                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                    onChange={handleSelectAllChange}
-                                  />
-                                </div>
-                              </th>
-                              <th colSpan={1} scope="col">
-                              
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Company Name</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">GST Number</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Phone No</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary">Website</NavLink>
-                              </th>
-                              <th scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Groups</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Currency</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Address</NavLink>
-                              </th>
-                              <th colSpan={1} scope="col">
-                                <NavLink to="" className="list-sort text-body-secondary" >Zipcode</NavLink>
-                              </th>
-
-                            </tr>
-                          </thead>
-                          <tbody className="list fs-base">
-                            {paginatedRows.map((row) => (
-                              <tr key={row.id}>
-                                <td>
-                                  <div className="form-check">
-                                    <input
-                                      className="form-check-input list-checkbox"
-                                      id={`listCheckbox${row.id}`}
-                                      type="checkbox"
-                                      checked={selectedRows.includes(row.id)}
-                                      onChange={() => handleCheckboxChange(row.id)}
-                                    />
-                                  </div>
-                                </td>
-                                <td className="text-end">
-                                  <div className="dropdown profiling-dropdown">
-                                    <NavLink
-                                      className="dropdown-ellipses dropdown-toggle"
-                                      to={`/customers/${row.id}`}
-                                      role="button"
-                                      data-bs-toggle="dropdown"
-                                      aria-haspopup="true"
-                                      aria-expanded="false"
-                                    >
-                                      <i className="fe fe-more-vertical" />
-                                    </NavLink>
-                                    <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/customers/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/customers/${row.id}/edit`} className="dropdown-item">Edit</NavLink>
-                                      <NavLink to="/" className="dropdown-item">Assign</NavLink>
-                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                                                                e.preventDefault();
-                                                                                setSelectedRows([row.id]);
-                                                                                setShowConfirmModal(true);
-                                                                              }}>Delete
-                                      </NavLink>
-
-                                    </div>
-                                  </div>
-                                </td>
-                                <td>
-                                 
-                                <NavLink to={`/customers/${row.id}`}> <span className="tables-company text-reset" to="">{row.company}</span></NavLink>
-                                </td>
-                                <td>
-                                  <span className="tables-gst_no">{row.gst_no}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-phone">{row.phone}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-website">{row.website}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-groups">{row.groups}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-currency">{row.currency}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-address">{row.address}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-zipCode">{row.zipCode}</span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      )}
-                    </div>
+                    
+                    {/* Common Table component*/}
+                    <CommonTable
+                      loading={loading}
+                      paginatedRows={paginatedRows}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      selectedRows={selectedRows}
+                      onCheckboxChange={handleCheckboxChange}
+                      setSelectedRows={setSelectedRows}
+                      setShowConfirmModal={setShowConfirmModal}
+                      basePath="customers"
+                      showLimitedOptions={false}
+                    />
+                    <ToastContainer />
 
                      {/* Confirm Modal */}
                      {showConfirmModal && (
@@ -395,45 +309,12 @@ const Customer = () => {
                       />
                     )}
 
-                    <div className="card-footer">
-                      {totalPages > 1 && (
-                        <nav aria-label="Page navigation">
-                          <ul className="pagination">
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage - 1)}
-                                disabled={currentPage === 1}
-                              >
-                                Previous
-                              </button>
-                            </li>
-                            {[...Array(totalPages)].map((_, index) => (
-                              <li
-                                key={index}
-                                className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
-                              >
-                                <button
-                                  className="page-link"
-                                  onClick={() => handlePageChange(index + 1)}
-                                >
-                                  {index + 1}
-                                </button>
-                              </li>
-                            ))}
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage + 1)}
-                                disabled={currentPage === totalPages}
-                              >
-                                Next
-                              </button>
-                            </li>
-                          </ul>
-                        </nav>
-                      )}
-                    </div>
+                   {/* Pagination Component */}
+                   <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
                   </div>
                 </div>
               </div>
