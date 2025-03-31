@@ -13,6 +13,7 @@ import Pagination from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
+import Filters from '../../components/Filters';
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -29,10 +30,7 @@ const ListCheckList = () => {
     const pageLimit = PageLimit || 20;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
-    const [filters, setFilters] = useState({});
-    const [appliedFilters, setAppliedFilters] = useState(filters);
-
-
+    const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
 
     const fetchCheckLists = useCallback(async () => {
@@ -100,24 +98,17 @@ const ListCheckList = () => {
         setCurrentPage(1);
     };
 
-    const handleFilterSubmit = (e) => {
-        e.preventDefault();
-        setCurrentPage(1);
-        setAppliedFilters(filters);
-        fetchCheckLists();
-    };
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFilters((prevFilters) => ({
-            ...prevFilters,
-            [name]: value,
-        }));
-    };
-
     const handleItemsPerPageChange = (e) => {
         setCurrentPage(1);
         setPageLimit(e.target.value);
+    };
+    const filterFields = [
+        { name: "name", placeholder: "Enter Name" },
+        { name: "label", placeholder: "Enter Label" },
+    ];
+    const handleApplyFilters = (filters) => {
+        setAppliedFilters(filters);
+        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
     };
     return (
         <>
@@ -170,55 +161,7 @@ const ListCheckList = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <div className="dropdown">
-                                                        <button
-                                                            className="btn btn-sm btn-white"
-                                                            type="button"
-                                                            data-bs-toggle="dropdown"
-                                                            data-bs-auto-close="outside"
-                                                            aria-haspopup="true"
-                                                            >
-                                                            <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                                                        </button>
-                                                        <form className="dropdown-menu dropdown-menu-end dropdown-menu-card w-auto h-auto" onSubmit={handleFilterSubmit}>
-                                                            <div className="card-header">
-                                                                <h4 className="card-header-title">Filters</h4>
-                                                            </div>
-                                                            <div className="card-body">
-                                                                <div className="list-group list-group-flush mt-n4 ">
-                                                                    {/* First Row - Name and Label */}
-                                                                    <div className="list-group-item">
-                                                                        <div className="row">
-                                                                            <div className="col-12 col-md-6 mb-3 mb-md-0">
-                                                                                <input
-                                                                                    type="text"
-                                                                                    className="form-control"
-                                                                                    name="name"
-                                                                                    value={filters?.name || ''}
-                                                                                    onChange={handleInputChange}
-                                                                                    placeholder="Name"
-                                                                                />
-                                                                            </div>
-                                                                            <div className="col-12 col-md-6">
-                                                                                <input
-                                                                                    type="text"
-                                                                                    className="form-control"
-                                                                                    name="label"
-                                                                                    value={filters?.label || ''}
-                                                                                    onChange={handleInputChange}
-                                                                                    placeholder="Label"
-                                                                                />
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                </div>
-                                                            </div>
-                                                            <div className="card-footer">
-                                                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
-                                                            </div>
-                                                        </form>
-                                                    </div>
+                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
                                                 </div>
                                             </div>
                                         </div>
