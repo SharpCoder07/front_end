@@ -297,9 +297,9 @@ import CommonTable from '../../components/CommonTable';
                         }}
                         onConfirm={() => handleDelete(selectedRows)}
                         id={selectedRows}
-                        heading='Delete Profile'
-                        content='Are you sure you want to delete this profile?'
-                        type="profile"
+                        heading='Delete User'
+                        content='Are you sure you want to delete this user?'
+                        type="user"
                       />
                     )}
 

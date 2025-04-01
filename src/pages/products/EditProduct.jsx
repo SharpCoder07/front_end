@@ -12,7 +12,6 @@ import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import debounce from 'lodash.debounce';
 
-
 const EditProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset, getValues } = useForm({

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
@@ -7,7 +7,34 @@ import { Link, useNavigate } from "react-router-dom";
 import { BsFillTrashFill, BsPencil } from "react-icons/bs";
 import EditRoleModal from "./EditRoleModal";
 import { toast, ToastContainer } from "react-toastify";
+import Pagination from '../../components/Pagination';
+import CommonTable from '../../components/CommonTable';
+import ConfirmModal from '../../modals/ConfirmModal';
+
 const ListRole = () => {
+     const [searchTerm, setSearchTerm] = useState('');
+      const [itemsPerPage, setItemsPerPage] = useState('10');
+      const [currentPage, setCurrentPage] = useState(1);
+      const [filters, setFilters] = useState({
+        department: '',
+        company: '',
+        name: '',
+        email: '',
+        mobile_no: '',
+        source: '',
+        product: '',
+        phone: '',
+      });
+      const columns = [
+        { Header: '', accessor: '', sample: 'Sample Data' },
+        { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+        { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+        { Header: 'Label', accessor: 'label', sample: 'Sample Data' },
+        { Header: 'Action', accessor: 'action1', sample: 'Sample Data' },
+      ];
+    const [appliedFilters, setAppliedFilters] = useState(filters);
+    const [selectedRows, setSelectedRows] = useState([]);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [rows, setRows] = useState([]);
     const [errors, setErrors] = useState('');
     const [alert, setAlert] = useState(false);
@@ -67,6 +94,96 @@ const ListRole = () => {
     const handleClose = () => {
         setShowEditModal(false);
     }
+
+     const filteredRows = useMemo(() => {
+        return rows.filter(row => {
+          const matchesSearch = searchTerm === '' ||
+            row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            row?.label?.toLowerCase().includes(searchTerm.toLowerCase());
+           
+          const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
+          const matchesLabel = !appliedFilters?.label || row?.label?.toLowerCase().includes(appliedFilters?.label?.toLowerCase());
+          
+    
+          return matchesSearch && matchesName && matchesLabel;
+        });
+      }, [searchTerm, appliedFilters, rows]);
+
+    const paginatedRows = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+        return filteredRows.slice(startIndex, endIndex);
+      }, [filteredRows, currentPage, itemsPerPage]);
+
+      const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+      };
+    
+      const handleItemsPerPageChange = (e) => {
+        setItemsPerPage(e.target.value);
+        setCurrentPage(1);
+      };
+    
+      const handleFilterChange = (e) => {
+        const { name, value } = e.target;
+        setFilters(prevFilters => ({
+          ...prevFilters,
+          [name]: value,
+        }));
+      };
+    
+      const handleReset = () => {
+        setFilters();
+        setAppliedFilters();
+        fetchRoles();
+      };
+    
+      const handleFilterSubmit = (e) => {
+        e.preventDefault();
+        setAppliedFilters(filters);
+      };
+    
+      const handleSelectAllChange = (e) => {
+        const isChecked = e.target.checked;
+        if (isChecked && filteredRows.length > 0) {
+          setSelectedRows(filteredRows.map(row => row.id));
+          setShowConfirmModal(true);
+        } else {
+          setSelectedRows([]);
+          setShowConfirmModal(false);
+        }
+      };
+    
+      const handleCheckboxChange = (rowId) => {
+        setSelectedRows(prevSelectedRows =>
+          prevSelectedRows.includes(rowId)
+            ? prevSelectedRows.filter(id => id !== rowId)
+            : [...prevSelectedRows, rowId]
+        );
+    
+        if (!selectedRows.includes(rowId)) {
+          setShowConfirmModal(true);
+        } else if (selectedRows.length === 1) {
+          setShowConfirmModal(false);
+        }
+      };
+    
+      const handleDelete = async (ids) => {
+        try {
+    
+          for (const id of ids) {
+            await RolesService.delete(id);
+          }
+          setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
+          setShowConfirmModal(false);
+          setSelectedRows([]);
+        } catch (error) {
+          console.error('Error deleting records:', error);
+        }
+      };
+
+      const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
+
     return (
         <>
         <AppSidebar />
@@ -105,37 +222,38 @@ const ListRole = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="table-responsive">
-                                        {loading && (
-                                            <div className="text-center">Loading...</div>
-                                        )}
-                                        <table className="table table-sm table-nowrap">
-                                            <thead>
-                                                <tr>
-                                                <th scope="col">#</th>
-                                                <th scope="col">Name</th>
-                                                <th scope="col">Label</th>
-                                                <th scope="col">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                            {rows.length > 0 ? 
-                                                rows.map((row, index) => (
-                                                    <tr key={row.id}>
-                                                        <th scope="row">{row.id} {++index}</th>
-                                                        <td>{row.name}</td>
-                                                        <td>{row.label}</td>
-                                                        <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil/></Link> | <Link to=''><BsFillTrashFill/></Link></td>
-                                                    </tr>
-                                                ))
-                                            :
-                                                <tr>
-                                                    <td> No data</td>
-                                                </tr>
-                                            }
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                    {/* Common Table component*/}
+                                    <CommonTable
+                                        loading={loading}
+                                        paginatedRows={paginatedRows}
+                                        rows={rows}
+                                        columns={columns}
+                                        onSelectAllChange={handleSelectAllChange}
+                                        selectedRows={selectedRows}
+                                        onCheckboxChange={handleCheckboxChange}
+                                        setSelectedRows={setSelectedRows}
+                                        setShowConfirmModal={setShowConfirmModal}
+                                        handleEditClick={handleEditClick}
+                                        basePath="role"
+                                        showLimitedOptions={true}
+                                    />
+                                    <ToastContainer />
+
+                                     {/* Confirm Modal */}
+                                    {showConfirmModal && (
+                                        <ConfirmModal
+                                        show={showConfirmModal}
+                                        onCancel={() => {
+                                            setShowConfirmModal(false);
+                                            setSelectedRows([]);
+                                        }}
+                                        onConfirm={() => handleDelete(selectedRows)}
+                                        id={selectedRows}
+                                        heading='Delete Role'
+                                        content='Are you sure you want to delete this role?'
+                                        type="role"
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </div>
