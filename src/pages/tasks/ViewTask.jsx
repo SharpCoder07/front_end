@@ -99,7 +99,6 @@ function ViewTask() {
     { label: 'Assignees', key: 'users', render: (users) => users && users.length > 0 
       ? users.map(user => user.name).join(', ') 
       : 'No Assignees' },
-    { label: 'Attachment', key: 'attachment' },
     { label: 'Description', key: 'description' },
 ];
     const [showAssignModal, setShowAssignModal] = useState(false);
