@@ -9,11 +9,14 @@ import CustomersService from "../../services/CustomersService";
 import 'react-toastify/dist/ReactToastify.css';
 import ProductService from '../../services/ProductService';
 import Select from 'react-select'
+import { industryOptions, currencyOptions } from '../../utils/OptionUtils';
 
 const EditCustomer = () => {
   const { id } = useParams();
   const { register, handleSubmit, reset, control, formState: { errors }, setValue } = useForm();
   const [productList, setProductList] = useState([]);
+  const [showOtherInput, setShowOtherInput] = useState(false);
+
 
   useEffect(() => {
     const fetchProductList = async () => {
@@ -39,6 +42,9 @@ const EditCustomer = () => {
         const customerData = response?.data?.data;
         reset(customerData);
         setValue("product_id", customerData.products.map(p => p.product_id));
+        if (customerData.industry_type === "other") {
+          setShowOtherInput(true);
+        }
       } catch (error) {
         console.error('Error fetching customer data', error);
         toast.error('Failed to load customer data');
@@ -73,8 +79,8 @@ const EditCustomer = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Customer"  button_label1="Back"
-               link_to1="/customers" className1="btn btn-primary btn-sm" />
+              <PageHeader title="Edit Customer" button_label1="Back"
+                link_to1="/customers" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
@@ -142,29 +148,61 @@ const EditCustomer = () => {
                     <div className="col-12 col-md-6 mb-3">
                       {/* Group */}
                       <div className="form-group">
-                        <label className="form-label">Group</label>
-                        <textarea
-                          {...register('groups')}
-                          className="form-control"
-                          rows={1}
+                        <label className="form-label">Industry Type</label>
+                        <Controller
+                          name="industry_type"
+                          {...register('industry_type')}
+                          control={control}
+                          rules={{ required: "The industry field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={industryOptions}
+                              placeholder="Select an industry"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={industryOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => {
+                                field.onChange(selectedOption?.value);
+                                setShowOtherInput(selectedOption?.value === 'other');
+                                if (selectedOption?.value !== "Other") {
+                                  setValue("specifiy_other", "");
+                                }
+                              }}
+                            />
+                          )}
                         />
                       </div>
+                      {showOtherInput && (
+                        <div className="form-group mt-2">
+                          <input
+                            type="text"
+                            {...register('specifiy_other')}
+                            className="form-control"
+                            placeholder="Please specify the industry"
+                          />
+                        </div>
+                      )}
                     </div>
                     <div className="col-12 col-md-6 mb-3">
                       {/* Currency */}
                       <div className="form-group">
                         <label className="form-label">Currency</label>
-                        <input
-                          type="text"
-                          {...register('currency', {
-                            required: 'The currency field is required.',
-                            maxLength: {
-                              value: 9,
-                              message: 'The currency must be less than 10 characters.',
-                            },
-                            validate: value => typeof value === 'string' || 'Currency must be a string.',
-                          })}
-                          className={`form-control ${errors.currency ? 'is-invalid' : ''}`}
+                        <Controller
+                          name="currency"
+                          control={control}
+                          rules={{ required: "The currency field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={currencyOptions}
+                              placeholder="Select a currency"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={currencyOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                            />
+                          )}
                         />
                         {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
                       </div>
@@ -274,25 +312,25 @@ const EditCustomer = () => {
                       <div className="form-group">
                         <label className="mb-1 form-label">Official Email</label>
                         <input
-                              type="text"
-                              {...register('official_email', {
-                                required: "Official email is required",
-                                pattern: {
-                                  value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                                  message: "Invalid email format"
-                                }
-                              })}
-                              className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
-                            />
+                          type="text"
+                          {...register('official_email', {
+                            required: "Official email is required",
+                            pattern: {
+                              value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                              message: "Invalid email format"
+                            }
+                          })}
+                          className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
+                        />
                         {errors.official_email && <span className="text-danger">Official email is required</span>}
                       </div>
                     </div>
                   </div>
                   <div className="text-end">
                     <button type="submit" className="btn btn-primary">
-                     Save
+                      Save
                     </button>
-                    </div>
+                  </div>
                 </form>
                 <ToastContainer />
               </div>

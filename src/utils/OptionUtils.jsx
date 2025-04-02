@@ -71,3 +71,34 @@ export const validityInMonths ={
     "6 monthly": 6,
     "yearly" : 12,
 };
+
+export const industryOptions = [
+    { value: 'agriculture', label: 'Agriculture' },
+    { value: 'automotive', label: 'Automotive' },
+    { value: 'banking', label: 'Banking' },
+    { value: 'construction', label: 'Construction' },
+    { value: 'consulting', label: 'Consulting' },
+    { value: 'education', label: 'Education' },
+    { value: 'energy', label: 'Energy' },
+    { value: 'finance', label: 'Finance' },
+    { value: 'government', label: 'Government' },
+    { value: 'healthcare', label: 'Healthcare' },
+    { value: 'hospitality', label: 'Hospitality' },
+    { value: 'manufacturing', label: 'Manufacturing' },
+    { value: 'media', label: 'Media' },
+    { value: 'retail', label: 'Retail' },
+    { value: 'research', label: 'Research' },
+    { value: 'staffing-and-recruiting', label: 'Staffing and Recruiting' },
+    { value: 'information-technology', label: 'Information Technology' },
+    { value: 'transportation', label: 'Transportation' },
+    { value: 'other', label: 'Other' },
+];
+
+export const empoyeeCountOptions = [
+    { value: '1-10', label: '1-10' },
+    { value: '11-50', label: '11-50' },
+    { value: '51-200', label: '51-200' },
+    { value: '201-500', label: '201-500' },
+    { value: '501-1000', label: '501-1000' },
+    { value: '1001+', label: '1001+' },
+]
