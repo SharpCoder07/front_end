@@ -28,7 +28,7 @@ const EditUser = () => {
                 if (userId) {
                     const response = await UsersService.get(userId);
                     if (response.status) {
-                        const userData = response.data.data;
+                        const userData = response?.data?.data;
                         reset(userData);
                         if (userData.company_id && userData.company.name) {
                             setSelectedCompany({
@@ -43,6 +43,9 @@ const EditUser = () => {
                                     label: role.label
                                 }))
                             );
+                        }
+                        if (userData.department_id && userData.department.name) {
+                            await fetchDesignationOptions(userData.department_id);
                         }
                     }
                 }
@@ -317,7 +320,7 @@ const EditUser = () => {
                                                                 isMulti={true}
                                                                 loadOptions={fetchRoleOptions}
                                                                 onChange={(selectedOption) => {
-                                                                    setSelectedRole(selectedOption);
+                                                                    setSelectedRole(selectedOption.value);
                                                                     field.onChange(selectedOption ? selectedOption.map(opt => opt.value) : []);
                                                                 }}
                                                                 value={selectedRole}

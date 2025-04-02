@@ -6,6 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 import ProductService from '../../services/ProductService';
+import { leadOptions, leadSourceOptions } from '../../utils/OptionUtils';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors }, setError } = useForm();
@@ -96,11 +97,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
                   <Form.Control as="select" {...register('status', { required: "The status must be open, converted, closed or closed." })}>
-                    <option value="">Select</option>
-                    <option value="open">Open</option>
-                    <option value="converted">Converted</option>
-                    <option value="closed">Closed</option>
-                    <option value="lost">Lost</option>
+                    <option value="">Select Status</option>
+                    {leadOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
                   </Form.Control>
                   {errors?.status && <div className="invalid-feedback">{errors?.status?.message}</div>}
                 </Form.Group>
@@ -108,17 +110,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Source</Form.Label>
-                  <Form.Control
-                    type="text"
-                    {...register('source', {
-                      required: 'The source field is required.',
-                      minLength: {
-                        value: 2,
-                        message: "Source name must be longer than or equal to 2 characters"
-                      }
-                    })}
-                    className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
-                  />
+                  <Form.Control as="select" {...register('source', { required: "The status field is required." })}>
+                    <option value="">Select Source</option>
+                    {leadSourceOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </Form.Control>
                   {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                 </Form.Group>
               </div>

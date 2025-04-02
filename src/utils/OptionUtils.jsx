@@ -65,11 +65,11 @@ export const recurringOptions = [
     { value: '12', label: 'Every 12 months' },
     { value: 'custom', label: 'Custom' },
 ];
-export const validityInMonths ={
+export const validityInMonths = {
     "monthly": 1,
     "3 monthly": 3,
     "6 monthly": 6,
-    "yearly" : 12,
+    "yearly": 12,
 };
 
 export const industryOptions = [
@@ -102,3 +102,38 @@ export const empoyeeCountOptions = [
     { value: '501-1000', label: '501-1000' },
     { value: '1001+', label: '1001+' },
 ]
+
+export const leadOptions = [
+    { value: 'call-done', label: 'Call Done' },
+    { value: 'follow-up', label: 'Follow Up' },
+    { value: 'in-progress', label: 'In Progress' },
+    { value: 'invalid', label: 'Invalid' },
+    { value: 'loss', label: 'Loss' },
+    { value: 'mail-done', label: 'Mail Done' },
+    { value: 'no-action', label: 'No Action' },
+    { value: 'on-hold', label: 'On Hold' },
+    { value: 'price-awaited', label: 'Price Awaited' },
+    { value: 'quotation-shared', label: 'Quotation Shared' },
+    { value: 'won', label: 'Won' }
+];
+
+
+export const leadSourceOptions = [
+    { value: 'broadline', label: 'Broadline' },
+    { value: 'cold-call', label: 'Cold Call' },
+    { value: 'company', label: 'Company' },
+    { value: 'field-sales-calling', label: 'Field Sales Calling' },
+    { value: 'indiamart', label: 'Indiamart' },
+    { value: 'mail', label: 'Mail' },
+    { value: 'mailer', label: 'Mailer' },
+    { value: 'microsoft', label: 'Microsoft' },
+    { value: 'old-client', label: 'Old Client' },
+    { value: 'other', label: 'Other' },
+    { value: 'pre-sale', label: 'Pre Sale' },
+    { value: 'referral', label: 'Referral' },
+    { value: 'social-media', label: 'Social Media' },
+    { value: 'visit', label: 'Visit' },
+    { value: 'warm-call', label: 'Warm Call' },
+    { value: 'website', label: 'Website' }
+];
+

@@ -53,11 +53,14 @@ const ViewUser = () => {
                                 <p><strong>Name:</strong> {user.name}</p>
                                 <p><strong>Email:</strong> {user.email}</p>
                                 <p><strong>Phone:</strong> {user.phone}</p>
+                                <p><strong>Department:</strong> {user.department?.name || 'N/A'}</p>
+
                             </div>
                             <div className="col-md-6">
                                 <p><strong>Company:</strong> {user.company?.name || 'N/A'}</p>
-                                <p><strong>Role:</strong> {user.roles?.label || 'N/A'}</p>
+                                <p><strong>Role:</strong> {user.roles?.length ? user.roles.map(role => role.label).join(', ') : 'N/A'}</p>
                                 <p><strong>Status:</strong> {user.status}</p>
+                                <p><strong>Designation:</strong> {user?.designation?.name || 'N/A'}</p>
                             </div>
                         </div>
                     </div>
