@@ -3,7 +3,6 @@ import { NavLink } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
 import { BsFillTrashFill, BsPencil } from "react-icons/bs";
 
-
 const CommonTable = ({
     loading,
     paginatedRows,
@@ -137,15 +136,19 @@ const CommonTable = ({
                                                 handleEditClick(row);
                                             }}><FaEye /></NavLink>
 
-                                        ): column.accessor === 'action1' ? (
-                                            <NavLink to="#" onClick={(e) => {
-                                                e.preventDefault();
-                                                handleEditClick(row);
-                                            }}><BsPencil/> | <BsFillTrashFill/> </NavLink>
-
-                                        )
-                                        
-                                        : column.accessor === 'name' ? (
+                                        ) : column.accessor === 'action1' ? (
+                                            <>
+                                                <NavLink to="#" onClick={(e) => {
+                                                    e.preventDefault();
+                                                    handleEditClick(row);
+                                                }}><BsPencil /></NavLink>
+                                                <NavLink to="#" onClick={(e) => {
+                                                    e.preventDefault();
+                                                    setSelectedRows([row.id]);
+                                                    setShowConfirmModal(true);
+                                                }}>| <BsFillTrashFill /></NavLink>
+                                            </>
+                                        ) : column.accessor === 'name' ? (
 
                                             <NavLink to={`/${basePath}/${row.id}/edit`}>
                                                 {row[column.accessor] ?? 'Not found'}
@@ -201,9 +204,7 @@ const CommonTable = ({
                                                     : "No Category"
                                                 }
                                             </span>
-                                        )
-
-                                            : column.accessor === 'product' ? (
+                                        ): column.accessor === 'product' ? (
                                                 <span>{row.product?.name ?? 'No Product'}</span>
 
                                             ) : column.accessor === 'is_verified' ? (

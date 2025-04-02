@@ -22,12 +22,12 @@ const Filters = ({ filterFields, onApplyFilters }) => {
                 className="btn btn-sm btn-white"
                 type="button"
                 data-bs-toggle="dropdown"
-                data-bs-auto-close="outside"
+                data-bs-auto-close="true"
                 aria-haspopup="true"
             >
                 <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
             </button>
-            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card w-auto h-auto" onSubmit={handleFilterSubmit}>
+            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit} style={{ width: '550px' }}>
                 <div className="card-header">
                     <h4 className="card-header-title">Filters</h4>
                 </div>
