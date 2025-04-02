@@ -60,9 +60,9 @@ const DesignationService = {
     }
   },
 
-  listAll: async () => {
+  listAll: async (departmentId = '') => {
     try {
-      return await api.get(`${BASE_URL}/designation-list`, axiosConfig);
+      return await api.get(`${BASE_URL}/designation/list/${departmentId}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting designations.", [error]);
       throw new Error(error?.response?.data?.message || error?.message || "An error occurred");

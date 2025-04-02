@@ -76,6 +76,7 @@ import ViewProposal from './pages/sales/proposal/ViewProposal';
 import ListCreditNote from './pages/sales/credit-note/ListCreditNote';
 import CreateCreditNote from './pages/sales/credit-note/CreateCreditNote';
 import ViewCompany from './pages/company/ViewCompany';
+import ViewUser from './pages/users/ViewUser';
 
 function App() {
 
@@ -106,6 +107,7 @@ function App() {
           <Route path='user' element={<ListUser />} />
           <Route path='user/create' element={<CreateUser />} />
           <Route path='user/:id/edit' element={<EditUser />} />
+          <Route path='user/:id' element={<ViewUser />} />
 
           <Route path='role' element={<ListRole />} />
           <Route path='role/create' element={<CreateRole />} />
