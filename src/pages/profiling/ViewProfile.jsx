@@ -58,6 +58,9 @@ function ViewProfile() {
         { label: 'Department', key: 'department' },
         { label: 'Designation', key: 'designation' },
         { label: 'Source', key: 'source' },
+        { label: 'Industry Type', key: 'industry_type' },
+        { label: 'Specify Other', key: 'specify_other' },
+        { label: 'Employee Count', key: 'employee_count' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
         { 
             label: 'Status', 

@@ -181,7 +181,7 @@ const CreateCustomer = () => {
                           <div className="form-group mt-2">
                             <input
                               type="text"
-                              {...register('specifiy_other')}
+                              {...register('specify_other')}
                               className="form-control"
                               placeholder="Please specify the industry"
                             />

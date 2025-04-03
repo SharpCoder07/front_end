@@ -9,6 +9,7 @@ import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
+import { industryOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -16,12 +17,14 @@ const EditProfiling = () => {
       register, 
       handleSubmit, 
       reset, 
-      control, 
+      control,
+      setValue,
       formState: { errors } 
     } = useForm({});
   const [assigneeList, setAssigneeList] = useState({});
   const [productList, setProductList] = useState();
   const [isLoading, setIsLoading] = useState(true);
+  const [showOtherInput, setShowOtherInput] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -54,6 +57,9 @@ const EditProfiling = () => {
             ? formattedProducts.find((a) => a.value === profiling.product.id) || null
             : null,
         });
+        if (profileResponse.industry_type === "other") {
+          setShowOtherInput(true);
+        }
         
         setIsLoading(false);
       } else {
@@ -254,6 +260,69 @@ const EditProfiling = () => {
                           className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                         />
                         {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6 mb-3">
+                      <div className="form-group">
+                        <label className="form-label">Industry Type</label>
+                        <Controller
+                          name="industry_type"
+                          control={control}
+                          rules={{ required: "The industry field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={industryOptions}
+                              placeholder="Select an industry"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={industryOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => {
+                                field.onChange(selectedOption?.value);
+                                setShowOtherInput(selectedOption?.value === 'other');
+                                if (selectedOption?.value !== "other") {
+                                  setValue("specify_other", "");
+                                }
+                              }}
+                            />
+                          )}
+                        />
+                        {errors.industry_type && <span className="text-danger">The industry field is required</span>}
+                      </div>
+                      {showOtherInput && (
+                        <div className="form-group mt-2">
+                          <input
+                            type="text"
+                            {...register('specify_other')}
+                            className="form-control"
+                            placeholder="Please specify the industry"
+                          />
+                        </div>
+                      )}
+                    </div>
+                    <div className="col-12 col-md-6 mb-3">
+                      <div className="form-group">
+                        <label className="form-label">Employee Count</label>
+                        <Controller
+                          name="employee_count"
+                          control={control}
+                          rules={{ required: "The employee count field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={empoyeeCountOptions}
+                              placeholder="Select employee count"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={empoyeeCountOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => {
+                                field.onChange(selectedOption?.value);
+                                setShowOtherInput(selectedOption?.value === 'other');
+                              }}
+                            />
+                          )}
+                        />
+                        {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

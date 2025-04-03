@@ -9,12 +9,16 @@ import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
+import { industryOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
   const { register, handleSubmit, control, formState: { errors } } = useForm();
   const [assigneeList, setAssigneeList] = useState();
   const [productList, setProductList] = useState();
+  const [showOtherInput, setShowOtherInput] = useState(false);
+
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -57,7 +61,7 @@ const CreateProfiling = () => {
         assigned_to: data.assigned_to.value || null,
         product_id: data.product_id.value || null,
       }
-    }; 
+    };
 
     try {
       const response = await ProfilingService.createProfiling(requestBody);
@@ -75,7 +79,7 @@ const CreateProfiling = () => {
   // Function to only allow numbers
   const handleInputChange = (e, maxLength) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
-  };  
+  };
 
   return (
     <>
@@ -86,7 +90,7 @@ const CreateProfiling = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title='Create Profiling' button_label1="Back"
-               link_to1="/profiling" className1="btn btn-primary btn-sm" />
+                link_to1="/profiling" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
@@ -94,7 +98,7 @@ const CreateProfiling = () => {
                       <div className="col-md-4">
                         <label className="form-label">Status</label>
                         <select {...register('status')}
-                          className="form-select">
+                          className="form-select" defaultValue="pending">
                           <option value="">Select</option>
                           <option value="pending">Pending</option>
                           <option value="verified">Verified</option>
@@ -144,7 +148,7 @@ const CreateProfiling = () => {
                           control={control}
                           rules={{ required: "Product field is required" }}
                           defaultValue=""
-                          render={({field }) => (
+                          render={({ field }) => (
                             <Select
                               {...field}
                               options={productList}
@@ -244,6 +248,66 @@ const CreateProfiling = () => {
                         {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                       </div>
                     </div>
+                    <div className="col-12 col-md-6 mb-3">
+                      <div className="form-group">
+                        <label className="form-label">Industry Type</label>
+                        <Controller
+                          name="industry_type"
+                          control={control}
+                          rules={{ required: "The industry field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={industryOptions}
+                              placeholder="Select an industry"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={industryOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => {
+                                field.onChange(selectedOption?.value);
+                                setShowOtherInput(selectedOption?.value === 'other');
+                              }}
+                            />
+                          )}
+                        />
+                        {errors.industry_type && <span className="text-danger">The industry field is required</span>}
+                      </div>
+                      {showOtherInput && (
+                        <div className="form-group mt-2">
+                          <input
+                            type="text"
+                            {...register('specify_other')}
+                            className="form-control"
+                            placeholder="Please specify the industry"
+                          />
+                        </div>
+                      )}
+                    </div>
+                    <div className="col-12 col-md-6 mb-3">
+                      <div className="form-group">
+                        <label className="form-label">Employee Count</label>
+                        <Controller
+                          name="employee_count"
+                          control={control}
+                          rules={{ required: "The employee count field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={empoyeeCountOptions}
+                              placeholder="Select employee count"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={empoyeeCountOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => {
+                                field.onChange(selectedOption?.value);
+                                setShowOtherInput(selectedOption?.value === 'other');
+                              }}
+                            />
+                          )}
+                        />
+                        {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
+                      </div>
+                    </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="form-label">Address</label>
@@ -318,8 +382,8 @@ const CreateProfiling = () => {
                       <div className="form-group pb-4">
                         <label className="form-label">Zip Code</label>
                         <input
-                         maxLength={6}
-                         type="tel"
+                          maxLength={6}
+                          type="tel"
                           {...register('zipcode', {
                             required: "The zipcode field is required.",
                             minLength: {
@@ -330,11 +394,11 @@ const CreateProfiling = () => {
                               value: /^[0-9]+$/,
                               message: ""
                             }
-                            })}
-                            onInput={(e) => handleInputChange(e, 6)}
+                          })}
+                          onInput={(e) => handleInputChange(e, 6)}
                           className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
-                          />
-                          {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
+                        />
+                        {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                       </div>
                     </div>
                   </div>
