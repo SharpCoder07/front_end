@@ -24,7 +24,7 @@ const InfoRow = ({ label, value, onEdit, isAttachment, render }) => (
 const ViewCard = ({ data, fields, handleShowStatusModal, handleShowPriorityModal }) => {
 
     return (
-        <div className="col-12 col-md-12 col-lg-8 mb-4">
+        <div className="col-12 col-md-12 col-lg-8">
             <div className="container card p-4 d-flex">
                 <div className="row">
                     {fields?.map((field, index) => (

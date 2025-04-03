@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
+import { BsFillTrashFill, BsPencil } from "react-icons/bs";
 
 const CommonTable = ({
     loading,
@@ -13,6 +14,7 @@ const CommonTable = ({
     handleShowAssignModal,
     setSelectedRows,
     setShowConfirmModal,
+    handleEditClick,
     basePath,
     showLimitedOptions,
     showCheckboxes = true,
@@ -128,6 +130,30 @@ const CommonTable = ({
                                                 e.preventDefault();
                                                 handleShowViewModal(row.id);
                                             }}><FaEye /></NavLink>
+                                        ) : column.accessor === 'action' ? (
+                                            <NavLink to="#" onClick={(e) => {
+                                                e.preventDefault();
+                                                handleEditClick(row);
+                                            }}><FaEye /></NavLink>
+
+                                        ) : column.accessor === 'action1' ? (
+                                            <>
+                                                <NavLink to="#" onClick={(e) => {
+                                                    e.preventDefault();
+                                                    handleEditClick(row);
+                                                }}><BsPencil /></NavLink>
+                                                <NavLink to="#" onClick={(e) => {
+                                                    e.preventDefault();
+                                                    setSelectedRows([row.id]);
+                                                    setShowConfirmModal(true);
+                                                }}>| <BsFillTrashFill /></NavLink>
+                                            </>
+                                        ) : column.accessor === 'name' ? (
+
+                                            <NavLink to={`/${basePath}/${row.id}/edit`}>
+                                                {row[column.accessor] ?? 'Not found'}
+                                            </NavLink>
+
                                         ) : (column.accessor === 'company' || column.accessor === 'company.name') ? (
                                             <NavLink to={`/${row.company?.name ? 'customers' : basePath}/${row.id}`}>
                                                 <span>{row.company?.name || row.company || 'Not found'}</span>
@@ -171,14 +197,21 @@ const CommonTable = ({
                                                     : "No user"
                                                 }
                                             </span>
-                                        ) : column.accessor === 'product' ? (
-                                            <span>{row.product?.name ?? 'No Product'}</span>
+                                        ) : column.accessor === 'category.name' ? (
+                                            <span>
+                                                {row.category && row.category.name
+                                                    ? row.category.name
+                                                    : "No Category"
+                                                }
+                                            </span>
+                                        ): column.accessor === 'product' ? (
+                                                <span>{row.product?.name ?? 'No Product'}</span>
 
-                                        ) : column.accessor === 'is_verified' ? (
-                                            <span>{row.is_verified ? 'Yes' : 'No'}</span>
-                                        ) : (
-                                            column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
-                                        )}
+                                            ) : column.accessor === 'is_verified' ? (
+                                                <span>{row.is_verified ? 'Yes' : 'No'}</span>
+                                            ) : (
+                                                column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
+                                            )}
                                     </td>
                                 ))}
                             </tr>

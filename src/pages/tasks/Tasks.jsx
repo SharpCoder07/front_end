@@ -11,10 +11,11 @@ import Assign from '../../modals/Assign';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
+import Filters from '../../components/Filters';
 
 const Tasks = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('10');
+  const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
     subject: '',
@@ -139,9 +140,9 @@ const Tasks = () => {
     });
   }, [searchTerm, appliedFilters, rows]);
 
- const paginatedRows = useMemo(() => {
-     const startIndex = (currentPage - 1) * itemsPerPage;
-     const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
+  const paginatedRows = useMemo(() => {
+     const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
+     const endIndex = startIndex + parseInt(itemsPerPage, 10);
      return filteredRows.slice(startIndex, endIndex);
    }, [filteredRows, currentPage, itemsPerPage]);
 
@@ -154,23 +155,9 @@ const Tasks = () => {
     setCurrentPage(1);
   };
 
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters(prevFilters => ({
-      ...prevFilters,
-      [name]: value,
-    }));
-  };
-
-  const handleReset = () => {
-    setFilters();
-    setAppliedFilters();
-    fetchData();
-  };
-
-  const handleFilterSubmit = (e) => {
-    e.preventDefault();
-    setAppliedFilters(filters);
+  const handleFilterSubmit = (newFilters) => {
+    setFilters(newFilters);
+    setAppliedFilters(newFilters);
   };
 
   const handleSelectAllChange = (e) => {
@@ -226,7 +213,16 @@ const Tasks = () => {
     );
   };
 
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
+  const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
+
+  // Define filter fields for the Filters component
+  const filterFields = [
+    { name: 'subject', placeholder: 'Enter Subject' },
+    { name: 'priority', placeholder: 'Enter Priority' },
+    { name: 'tags', placeholder: 'Enter Tags' },
+    { name: 'type', placeholder: 'Enter Type' },
+    { name: 'status', placeholder: 'Enter Status' },
+  ];
 
   return (
     <div>
@@ -266,101 +262,16 @@ const Tasks = () => {
                               value={itemsPerPage}
                               onChange={handleItemsPerPageChange}
                             >
-                              <option value="5">5 per page</option>
-                              <option value="10">10 per page</option>
-                              <option value="All">All Records</option>
+                               <option value="20">20 per page</option>
+                              <option value="40">40 per page</option>
+                              <option value="60">60 per page</option>
+                              <option value="100">100 per page</option>
                             </select>
                           </form>
                         </div>
                         <div className="col-auto">
-                          <div className="dropdown">
-                            <button
-                              className="btn btn-sm btn-white"
-                              type="button"
-                              data-bs-toggle="dropdown"
-                              data-bs-auto-close="inside"
-                              aria-haspopup="true"
-                              aria-expanded="false"
-                            >
-                              <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                            </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
-                              <div className="card-header">
-                                <h4 className="card-header-title">Filters</h4>
-                              </div>
-                              <div className="card-body">
-                                <div className="list-group list-group-flush mt-n4 ">
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="subject"
-                                          value={filters?.subject || ''}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter Subject"
-                                        />
-                                      </div>
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="priority"
-                                          value={filters?.priority || ''}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter Priority"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="tags"
-                                          value={filters?.tags || ''}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter Tags"
-                                        />
-                                      </div>
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="type"
-                                          value={filters?.type || ''}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter Type"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="status"
-                                          value={filters?.status || ''}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter Status"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="card-footer">
-                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
-                                <button className="btn btn-sm btn-secondary ms-2" type="button" onClick={handleReset}>Reset
-                                </button>
-                              </div>
-                            </form>
-                          </div>
+                          {/* Use the Filters component here */}
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
                         </div>
                       </div>
                     </div>

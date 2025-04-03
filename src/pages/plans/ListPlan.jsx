@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect , useCallback} from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
@@ -9,6 +9,11 @@ import PlanService from '../../services/PlanService';
 import ConfirmModal from "../../modals/ConfirmModal";
 import { toast, ToastContainer } from "react-toastify";
 import ViewPlanModal from './ViewPlanModal';
+import Pagination from '../../components/Pagination';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils';
+import Filters from '../../components/Filters';
 
 const ListPlan = () => {
     const [rows, setRows] = useState([]);
@@ -20,12 +25,28 @@ const ListPlan = () => {
     const [moduleType, setModuleType] = useState(null);
     const [showViewModal, setShowViewModal] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState({});
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [searchTerm, setSearchTerm] = useState('');
+    const pageLimit = PageLimit || 20;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
+    const [appliedFilters, setAppliedFilters] = useState({});
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
 
-    const fetchPlans = async () => {
+    const fetchPlans = useCallback(async () => {
         try {
-            const response = await PlanService.getAll();
+            const response = await PlanService.getAll({
+                page: currentPage,
+                limit: itemsPerPage,
+                search: debouncedSearchTerm,
+                offset: offset || 0,
+                filters: appliedFilters,
+            });
             if (response.status === 200) {
                 setRows(response?.data?.data);
+                setTotalPages(response?.data?.totalPages);
+                setCurrentPage(response?.data?.currentPage);
                 setLoading(false);
             }
         } catch (error) {
@@ -35,7 +56,8 @@ const ListPlan = () => {
         } finally {
             setLoading(false);
         }
-    }
+    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+
     const handleCancel = () => {
         setShowConfirmModal(false);
     }
@@ -45,7 +67,7 @@ const ListPlan = () => {
 
     useEffect(() => {
         fetchPlans();
-    }, [])
+    }, [appliedFilters, fetchPlans])
 
     const handleEditClick = (row) => {
         setSelectedPlan(row);
@@ -75,6 +97,24 @@ const ListPlan = () => {
         }
     };
 
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+        setCurrentPage(1);
+    };
+
+    const handleItemsPerPageChange = (e) => {
+        setCurrentPage(1);
+        setPageLimit(e.target.value);
+    };
+    const filterFields = [
+        { name: "name", placeholder: "Enter Name" },
+        { name: "label", placeholder: "Enter Label" },
+    ];
+    const handleApplyFilters = (filters) => {
+        setAppliedFilters(filters);
+        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
+    };
+
     return (
         <>
             <AppSidebar />
@@ -93,31 +133,40 @@ const ListPlan = () => {
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
-                                        <div className="card-header">
+                                    <div className="card-header">
                                             <div className="row align-items-center">
                                                 <div className="col">
+                                                    <form>
+                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                            <input
+                                                                className="form-control list-search"
+                                                                type="text"
+                                                                placeholder="Search"
+                                                                value={searchTerm}
+                                                                onChange={handleSearchChange}
+                                                            />
+                                                            <span className="input-group-text">
+                                                                <i className="fe fe-search" />
+                                                            </span>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                                <div className="col-auto me-n3">
+                                                    <form>
+                                                        <select
+                                                            className="form-select form-select-sm form-control-flush"
+                                                            value={itemsPerPage}
+                                                            onChange={handleItemsPerPageChange}
+                                                        >
+                                                            <option value="20">20 per page</option>
+                                                            <option value="40">40 per page</option>
+                                                            <option value="60">60 per page</option>
+                                                            <option value="100">100 Records</option>
+                                                        </select>
+                                                    </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <div className="dropdown">
-                                                        <button
-                                                            className="btn btn-sm btn-white"
-                                                            type="button"
-                                                            data-bs-toggle="dropdown"
-                                                            data-bs-auto-close="outside"
-                                                            aria-haspopup="true"
-                                                            aria-expanded="false"
-                                                        >
-                                                            <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                                                        </button>
-                                                        <ul className="dropdown-menu">
-                                                            <li>
-                                                                <a className="dropdown-item" href="/page1">Option 1</a>
-                                                            </li>
-                                                            <li>
-                                                                <a className="dropdown-item" href="/page2">Option 2</a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
+                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
                                                 </div>
                                             </div>
                                         </div>
@@ -157,6 +206,7 @@ const ListPlan = () => {
                                                     )}
                                                 </tbody>
                                             </table>
+                                            <Pagination {...{ currentPage, totalPages, setCurrentPage }} className="pagination justify-content-end" />
                                         </div>
                                     </div>
                                 </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
@@ -8,6 +8,11 @@ import { Link } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import UpdateFeedbackSettings from './UpdateFeedbackSettings';
+import Pagination from '../../../components/Pagination';
+import UseDebounce from '../../../hooks/UseDebounce';
+import { PageLimit } from '../../../utils/ConstantUtils';
+import { DebounceDelay } from '../../../utils/ConstantUtils';
+import Filters from '../../../components/Filters';
 
 const FeedbackSettings = () => {
     const [rows, setRows] = useState([]);
@@ -17,24 +22,43 @@ const FeedbackSettings = () => {
     const moduleType = "feedback-settings";
     const [showUpdateModal, setShowUpdateModal] = useState(false);
     const [feedbackData, setFeedbackData] = useState({});
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [searchTerm, setSearchTerm] = useState('');
+    const pageLimit = PageLimit || 20;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
+    const [appliedFilters, setAppliedFilters] = useState({});
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
 
-    const fetchFeedbackSettings = async () => {
+    const fetchFeedbackSettings = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await ConfigurationService.getAllConfiguration('feedback-settings');
+            const response = await ConfigurationService.getAllConfiguration('feedback-settings',
+                {
+                    page: currentPage,
+                    limit: itemsPerPage,
+                    search: debouncedSearchTerm,
+                    offset: offset,
+                    filters: appliedFilters,
+                }
+            );
             if (response.status === 200) {
                 setLoading(false);
                 setRows(response?.data?.data?.configuration);
+                setTotalPages(response?.data?.data?.totalPages);
+                setCurrentPage(response?.data?.data?.currentPage);
             }
         } catch (error) {
             setLoading(false);
             console.error(error);
             toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
-    };
+    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+
     useEffect(() => {
         fetchFeedbackSettings();
-    }, []);
+    }, [appliedFilters, fetchFeedbackSettings]);
 
     const handleEditClick = async (row) => {
         if (!row.id) return;
@@ -84,6 +108,26 @@ const FeedbackSettings = () => {
             toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
     }
+
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+        setCurrentPage(1);
+    };
+
+    const handleItemsPerPageChange = (e) => {
+        setCurrentPage(1);
+        setPageLimit(e.target.value);
+    };
+    const filterFields = [
+        { name: "name", placeholder: "Enter Name" },
+        { name: "value", placeholder: "Enter Value" },
+    ];
+    const handleApplyFilters = (filters) => {
+        setAppliedFilters(filters);
+        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
+    };
+
+
     return (
         <>
             <AppSidebar />
@@ -96,23 +140,40 @@ const FeedbackSettings = () => {
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
-                                        <div className="card-header">
+                                    <div className="card-header">
                                             <div className="row align-items-center">
                                                 <div className="col">
+                                                    <form>
+                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                            <input
+                                                                className="form-control list-search"
+                                                                type="text"
+                                                                placeholder="Search"
+                                                                value={searchTerm}
+                                                                onChange={handleSearchChange}
+                                                            />
+                                                            <span className="input-group-text">
+                                                                <i className="fe fe-search" />
+                                                            </span>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                                <div className="col-auto me-n3">
+                                                    <form>
+                                                        <select
+                                                            className="form-select form-select-sm form-control-flush"
+                                                            value={itemsPerPage}
+                                                            onChange={handleItemsPerPageChange}
+                                                        >
+                                                            <option value="20">20 per page</option>
+                                                            <option value="40">40 per page</option>
+                                                            <option value="60">60 per page</option>
+                                                            <option value="100">100 Records</option>
+                                                        </select>
+                                                    </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <div className="dropdown">
-                                                        <button
-                                                            className="btn btn-sm btn-white"
-                                                            type="button"
-                                                            data-bs-toggle="dropdown"
-                                                            data-bs-auto-close="outside"
-                                                            aria-haspopup="true"
-                                                            aria-expanded="false"
-                                                        >
-                                                            <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                                                        </button>
-                                                    </div>
+                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
                                                 </div>
                                             </div>
                                         </div>
@@ -147,6 +208,7 @@ const FeedbackSettings = () => {
                                                     )}
                                                 </tbody>
                                             </table>
+                                            <Pagination {...{ currentPage, totalPages, setCurrentPage }} className="pagination justify-content-end" />
                                         </div>
                                     </div>
                                 </div>

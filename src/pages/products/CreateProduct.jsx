@@ -120,7 +120,7 @@ const CreateProduct = () => {
             <div className="main-content">
                 <AppHeader />
                 <div className="container-fluid">
-                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" button_disabled="" />
+                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" />
                     <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
                         <div className="row mt-5">
                             <div className="col-12 col-xl-8">
