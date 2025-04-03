@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { industryOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { industryOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 
 
 const CreateProfiling = () => {
@@ -99,10 +99,12 @@ const CreateProfiling = () => {
                         <label className="form-label">Status</label>
                         <select {...register('status')}
                           className="form-select" defaultValue="pending">
-                          <option value="">Select</option>
-                          <option value="pending">Pending</option>
-                          <option value="verified">Verified</option>
-                          <option value="unverified">Unverified</option>
+                          <option value="">Select Status</option>
+                            {profilingStatusOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
                         </select>
                         {errors?.status && <p className="text-danger">{errors?.status?.message}</p>}
                       </div>

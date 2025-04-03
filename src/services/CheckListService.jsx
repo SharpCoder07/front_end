@@ -42,7 +42,7 @@ const CheckListService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  getAll: async ({page, limit, search, offset, filters}) => {
+  getAll: async ({currentPage, limit, search, offset, filters}) => {
     try {
       let filterParams = [];
       for (const key in filters) {
@@ -51,7 +51,7 @@ const CheckListService = {
         }
       }
 
-      return await api.get(`${BASE_URL}/checklists?page=${page}&limit=${limit}&search=${search}&offset=${offset}${filterParams}`, axiosConfig)
+      return await api.get(`${BASE_URL}/checklists?page=${currentPage}&limit=${limit}&search=${search}&offset=${offset}${filterParams}`, axiosConfig)
     } catch (error) {
       console.log("Error in getting checklists", [error])
       throw new Error(error.response?.data?.message || error.message);

@@ -38,7 +38,7 @@ const ListCheckList = () => {
             setLoading(true);
 
             const response = await CheckListService.getAll({
-                page: currentPage,
+                currentPage: currentPage,
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,

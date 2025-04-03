@@ -137,3 +137,18 @@ export const leadSourceOptions = [
     { value: 'website', label: 'Website' }
 ];
 
+export const profilingStatusOptions = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'verified', label: 'Verified' },
+    { value: 'unverified', label: 'Unverified' },
+    { value: 'convert', label: 'Convert to Lead' },
+];
+
+export const billingCycleOptions = [
+    { value: 'monthly', label: 'Monthly' },
+    { value: '3 monthly', label: '3 Monthly' },
+    { value: '6 monthly', label: '6 Monthly' },
+    { value: 'yearly', label: 'Yearly' },
+    { value: 'custom', label: 'Custom' },
+];
+
