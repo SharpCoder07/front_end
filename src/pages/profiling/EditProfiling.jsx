@@ -57,10 +57,9 @@ const EditProfiling = () => {
             ? formattedProducts.find((a) => a.value === profiling.product.id) || null
             : null,
         });
-        if (profileResponse.industry_type === "other") {
+        if (profiling.industry_type === "other") {
           setShowOtherInput(true);
         }
-        
         setIsLoading(false);
       } else {
         toast.error('Profile data is empty or undefined');
