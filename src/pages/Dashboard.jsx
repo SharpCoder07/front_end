@@ -22,7 +22,7 @@ export default function Dashboard() {
                                     <div className="card-body">
                                         <div className="row align-items-center">
                                             <div className="col">
-                                                <h2 className='text-primary'>Welcome Back! {(user?.name).toUpperCase()}</h2>
+                                                <h2 className='text-primary mb-0'>Welcome Back! {(user?.name).toUpperCase()}</h2>
                                             </div>
                                         </div>
                                     </div>

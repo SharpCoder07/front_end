@@ -312,7 +312,7 @@ function ViewProfile() {
                             </div>
                             <div className="row">
                                 <ViewCard data={profile} handleShowStatusModal = {handleShowStatusModal} fields={fields}/>
-                                <div className="col-12 col-md-12 col-lg-4 mb-4">
+                                <div className="col-12 col-md-12 col-lg-4">
                                     <RecentActivity type={type} />
                                 </div>
                             </div>
