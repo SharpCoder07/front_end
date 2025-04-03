@@ -103,7 +103,7 @@ export const empoyeeCountOptions = [
     { value: '1001+', label: '1001+' },
 ]
 
-export const leadOptions = [
+export const leadStatusOptions = [
     { value: 'call-done', label: 'Call Done' },
     { value: 'follow-up', label: 'Follow Up' },
     { value: 'in-progress', label: 'In Progress' },

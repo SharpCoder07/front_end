@@ -6,7 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 import ProductService from '../../services/ProductService';
-import { leadOptions, leadSourceOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions, leadSourceOptions } from '../../utils/OptionUtils';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors }, setError } = useForm();
@@ -98,7 +98,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   <Form.Label>Status</Form.Label>
                   <Form.Control as="select" {...register('status', { required: "The status must be open, converted, closed or closed." })}>
                     <option value="">Select Status</option>
-                    {leadOptions.map((option) => (
+                    {leadStatusOptions.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>

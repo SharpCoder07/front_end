@@ -10,7 +10,7 @@ import LeadsService from '../../services/LeadsService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { leadOptions, leadSourceOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions, leadSourceOptions } from '../../utils/OptionUtils';
 
 const EditLead = () => {
     const { id } = useParams();
@@ -120,11 +120,11 @@ const EditLead = () => {
                                             render={({ field }) => (
                                                 <Select
                                                     {...field}
-                                                    options={leadOptions}
+                                                    options={leadStatusOptions}
                                                     placeholder="Select status"
                                                     isSearchable
                                                     classNamePrefix="react-select"
-                                                    value={leadOptions.find(option => option.value === field.value) || null}
+                                                    value={leadStatusOptions.find(option => option.value === field.value) || null}
                                                     onChange={(selectedOption) => field.onChange(selectedOption?.value)}
                                                 />
                                             )}
