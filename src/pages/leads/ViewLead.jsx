@@ -15,6 +15,7 @@ import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/ViewCard';
+import { leadStatusOptions } from '../../utils/OptionUtils';
 
 function ViewLead() {
     const { id } = useParams();
@@ -37,12 +38,6 @@ function ViewLead() {
     const [showStatusModal, setShowStatusModal] = useState(false);
     const handleCloseStatusModal = () => setShowStatusModal(false);
     const handleShowStatusModal = () => setShowStatusModal(true);
-    const status = [
-        { value: 'open', label: 'Open' },
-        { value: 'converted', label: 'Converted' },
-        { value: 'closed', label: 'Closed' },
-        { value: 'lost', label: 'Lost' }
-    ];
 
     const fields = [
         { label: 'Name', key: 'name' },
@@ -352,7 +347,7 @@ function ViewLead() {
                     handleClose={handleCloseStatusModal}
                     handleSubmit={handleStatusSubmit}
                     control={statusControl}
-                    status={status}
+                    status={leadStatusOptions}
                     onSubmit={onSubmitStatus}
                     errors={errors}
                 />

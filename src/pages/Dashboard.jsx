@@ -1,10 +1,8 @@
 import React from 'react'
 import Sidebar from '../components/AppSidebar'
 import Header from '../components/AppHeader'
-import { useAuth } from '../contexts/AuthContext';
 export default function Dashboard() {
     console.log('Dashboard component rendered'); // Debugging line
-    const { user } = useAuth();
 
     return (
         <>
@@ -15,21 +13,6 @@ export default function Dashboard() {
                 {/* <--CARDS --> */}
                 <div className="container-fluid">
                     <div className="row mt-3">
-                        <div className="col-12 col-lg-6 col-xl">
-                            {/* <--Hours --> */}
-                            {user?.name && (
-                                <div className="card">
-                                    <div className="card-body">
-                                        <div className="row align-items-center">
-                                            <div className="col">
-                                                <h2 className='text-primary mb-0'>Welcome Back! {(user?.name).toUpperCase()}</h2>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>)}
-                        </div>
-                    </div>
-                    <div className="row">
                         <div className="col-12 col-lg-6 col-xl">
                             {/* <--Value  --> */}
                             <div className="card">

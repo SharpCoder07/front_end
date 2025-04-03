@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback,useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -19,7 +19,6 @@ const EditTask = () => {
   const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue, reset } = useForm();
   const [assigneeList, setAssigneeList] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
-  const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
@@ -51,7 +50,6 @@ const EditTask = () => {
           label: module.label
         })));
 
-        setAttachment(taskData.attachment || null);
         const tags = formattedTags(taskData?.tags);
         setTags(tags);
 
@@ -76,16 +74,11 @@ const EditTask = () => {
       console.error('Error fetching data', error);
       toast.error('Error fetching data');
     }
-  }, [id, reset,options]);
+  }, [id, reset, options]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) setAttachment(file);
-  };
 
   const formattedTags = (tags) => {
     if (typeof tags === "string") {
@@ -106,15 +99,12 @@ const EditTask = () => {
 
   const onSubmit = async (data) => {
     setLoading(true);
-    const attachmentUrl = attachment ? `https://www.wroffy_crm.com/${attachment.name}` : null;
-
     const requestBody = {
       data: {
         customer_id: user?.id,
         type: data?.type?.label,
         is_public: data?.is_public,
         is_billable: data?.is_billable,
-        attachment: attachmentUrl || data.attachment,
         subject: data?.subject,
         start_date: data?.start_date,
         due_date: data?.due_date,
@@ -147,7 +137,7 @@ const EditTask = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Edit Task" button_label1="Back"
-               link_to1="/tasks" className1="btn btn-primary btn-sm" />
+                link_to1="/tasks" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -172,41 +162,20 @@ const EditTask = () => {
                         <label className="form-check-label">Billable</label>
                       </div>
                     </div>
-                    <hr className="my-5" />
-                    {/* File Input */}
-                    <div className="col-12 col-md-12">
-                      <div className="form-group pb-4">
-                        <label className="form-label">Attach File</label>
-                        <input
-                          type="file"
-                          className="form-control"
-                          onChange={handleFileChange}
-                        />
-                        {attachment && (
-                          <div className="mt-2">
-                            <strong className="text-danger">Current Attachment:</strong>
-                            {attachment?.name ? (
-                              <span>{attachment?.name || 'Attachment not found'}</span>
-                            ) : (
-                              <a href={attachment} target="_blank" rel="noopener noreferrer">{attachment}</a>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <hr className="my-3" />
                     {/* Task Form Fields */}
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Subject</label>
                         <input
                           type="text"
-                          {...register('subject', { 
-                          required: "Subject is required",
-                          minLength: {
-                            value: 2,
-                            message: "Product Name must be longer than or equal to 2 characters"
-                          }
-                        })}
+                          {...register('subject', {
+                            required: "Subject is required",
+                            minLength: {
+                              value: 2,
+                              message: "Product Name must be longer than or equal to 2 characters"
+                            }
+                          })}
                           className={`form-control ${errors?.subject ? 'is-invalid' : ''}`}
                         />
                         {errors?.subject && <div className="invalid-feedback">{errors?.subject?.message}</div>}
@@ -281,9 +250,15 @@ const EditTask = () => {
                           name="type"
                           control={control}
                           render={({ field }) => (
-                            <Select {...field} options={typeOptions}  placeholder="Select Type" />
+                            <Select {...field} options={typeOptions} placeholder="Select Type" />
                           )}
                         />
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group pb-4">
+                        <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
+                        <TagsInput tags={tags} setTags={setTags} />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -296,12 +271,7 @@ const EditTask = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
-                        <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-                        <TagsInput tags={tags} setTags={setTags} />
-                      </div>
-                    </div>
+
                   </div>
                   <div className="modal-footer">
                     <button type="submit" className="btn btn-primary" disabled={loading}>

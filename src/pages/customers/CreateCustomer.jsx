@@ -9,9 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
 import ProductService from '../../services/ProductService';
 import Select from 'react-select'
+import { industryOptions, currencyOptions } from '../../utils/OptionUtils';
 
 
 const CreateCustomer = () => {
+  const [showOtherInput, setShowOtherInput] = useState(false);
   const navigate = useNavigate();
   const {
     register,
@@ -71,8 +73,8 @@ const CreateCustomer = () => {
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
                 title='Customer'
-                 button_label1="Back"
-                 link_to1="/customers" className1="btn btn-primary btn-sm"
+                button_label1="Back"
+                link_to1="/customers" className1="btn btn-primary btn-sm"
               />
               <div className="container-fluid">
                 <div className="card row p-4">
@@ -96,20 +98,20 @@ const CreateCustomer = () => {
                         <div className="form-group">
                           <label className="mb-1 form-label">GST Number</label>
                           <input
-                              type="text"
-                              {...register('gst_no', {
-                                maxLength: {
-                                  value: 15,
-                                  message: "The GST number must be 15 characters long."
-                                },
-                                pattern: {
-                                  value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}[Z]{1}[A-Z0-9]{1}$/,
-                                  message: "The GST number format is invalid."
-                                }
-                              })}
-                              className="form-control"
-                            />
-                            {errors.gst_no && <div className="text-danger">{errors.gst_no.message}</div>}
+                            type="text"
+                            {...register('gst_no', {
+                              maxLength: {
+                                value: 15,
+                                message: "The GST number must be 15 characters long."
+                              },
+                              pattern: {
+                                value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}[Z]{1}[A-Z0-9]{1}$/,
+                                message: "The GST number format is invalid."
+                              }
+                            })}
+                            className="form-control"
+                          />
+                          {errors.gst_no && <div className="text-danger">{errors.gst_no.message}</div>}
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-3">
@@ -152,39 +154,58 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
-                          <label className="form-label">Groups</label>
-                          <textarea
-                            {...register('groups')}
-                            className="form-control"
-                            rows={1}
+                          <label className="form-label">Industry Type</label>
+                          <Controller
+                            name="industry_type"
+                            {...register('industry_type')}
+                            control={control}
+                            rules={{ required: "The industry field is required" }}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={industryOptions}
+                                placeholder="Select an industry"
+                                isSearchable
+                                classNamePrefix="react-select"
+                                value={industryOptions.find(option => option.value === field.value) || null}
+                                onChange={(selectedOption) => {
+                                  field.onChange(selectedOption?.value);
+                                  setShowOtherInput(selectedOption?.value === 'other');
+                                }}
+                              />
+                            )}
                           />
+                          {errors.industry_type && <span className="text-danger">The industry field is required</span>}
                         </div>
+                        {showOtherInput && (
+                          <div className="form-group mt-2">
+                            <input
+                              type="text"
+                              {...register('specify_other')}
+                              className="form-control"
+                              placeholder="Please specify the industry"
+                            />
+                          </div>
+                        )}
                       </div>
                       <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">Currency</label>
-                          <input
-                            type="text"
-                            maxLength={9}
-                            defaultValue={'INR'}
-                            {...register('currency', {
-                              required: 'The currency field is required.',
-                              maxLength: {
-                                value: 9,
-                                message: 'The currency must be less than 10 characters.'
-                              },
-                              pattern: {
-                                value: /^[A-Za-z]+$/,
-                                message: "Currency must contain only letters."
-                              }
-                            })}
-                            onKeyDown={(e) => {
-
-                              if (!/^[A-Za-z]$/.test(e.key) && e.key !== 'Backspace') {
-                                e.preventDefault();
-                              }
-                            }}
-                            className={`form-control ${errors.currency ? 'is-invalid' : ''}`}
+                          <Controller
+                            name="currency"
+                            control={control}
+                            rules={{ required: "The currency field is required" }}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={currencyOptions}
+                                placeholder="Select a currency"
+                                isSearchable
+                                classNamePrefix="react-select"
+                                value={currencyOptions.find(option => option.value === field.value) || null}
+                                onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                              />
+                            )}
                           />
                           {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
                         </div>
@@ -209,7 +230,7 @@ const CreateCustomer = () => {
                             {...register('zipCode')}
                             onInput={handleInputChange}
                             className={`form-control ${errors.zipCode ? 'is-invalid' : ''}`}
-                            />
+                          />
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-3">
@@ -247,6 +268,7 @@ const CreateCustomer = () => {
                           <label className="form-label">Product</label>
                           <Controller
                             name="product_id"
+                            {...register('product_id')}
                             control={control}
                             rules={{ required: "Product is required" }}
                             render={({ field }) => (
@@ -266,7 +288,7 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
-                          <label className="mb-1 form-label">Quantity</label>
+                          <label className="mb-1 form-label">Qty</label>
                           <input
                             type="text"
                             {...register('quantity', {
@@ -302,9 +324,9 @@ const CreateCustomer = () => {
                       </div>
                     </div>
                     <div className="text-end">
-                    <button type="submit" className="btn btn-primary">
-                      Create
-                    </button>
+                      <button type="submit" className="btn btn-primary">
+                        Create
+                      </button>
                     </div>
                   </form>
                 </div>

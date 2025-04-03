@@ -10,6 +10,7 @@ import LeadsService from '../../services/LeadsService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
+import { leadStatusOptions, leadSourceOptions } from '../../utils/OptionUtils';
 
 const EditLead = () => {
     const { id } = useParams();
@@ -40,7 +41,7 @@ const EditLead = () => {
                         label: assignee.name + '-' + assignee.email,
                     }))
                 );
-                
+
                 reset({
                     ...leadData,
                     assigned_to: assignedToData,
@@ -112,21 +113,41 @@ const EditLead = () => {
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="col-md-4">
                                         <label className="form-label">Status</label>
-                                        <select {...register('status', { required: "The status must be open, converted, closed or closed." })} className="form-select">
-                                            <option value="">Select</option>
-                                            <option value="open">Open</option>
-                                            <option value="converted">Converted</option>
-                                            <option value="closed">Closed</option>
-                                            <option value="lost">Lost</option>
-                                        </select>
+                                        <Controller
+                                            name="status"
+                                            control={control}
+                                            rules={{ required: "The status field is required" }}
+                                            render={({ field }) => (
+                                                <Select
+                                                    {...field}
+                                                    options={leadStatusOptions}
+                                                    placeholder="Select status"
+                                                    isSearchable
+                                                    classNamePrefix="react-select"
+                                                    value={leadStatusOptions.find(option => option.value === field.value) || null}
+                                                    onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                                                />
+                                            )}
+                                        />
                                         {errors?.status && <p className="invalid-feedback">{errors?.status?.message}</p>}
                                     </div>
                                     <div className="col-md-4">
                                         <label className="form-label">Source</label>
-                                        <input
-                                            type="text"
-                                            {...register('source', { required: "The source field is required." })}
-                                            className={`form-control ${errors?.source ? 'is-invalid' : ''} `}
+                                        <Controller
+                                            name="source"
+                                            control={control}
+                                            rules={{ required: "The source field is required" }}
+                                            render={({ field }) => (
+                                                <Select
+                                                    {...field}
+                                                    options={leadSourceOptions}
+                                                    placeholder="Select source"
+                                                    isSearchable
+                                                    classNamePrefix="react-select"
+                                                    value={leadSourceOptions.find(option => option.value === field.value) || null}
+                                                    onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                                                />
+                                            )}
                                         />
                                         {errors?.source && <p className="invalid-feedback">{errors?.source?.message}</p>}
                                     </div>
@@ -136,7 +157,7 @@ const EditLead = () => {
                                             <Controller
                                                 name="assigned_to"
                                                 control={control}
-                                                defaultValue=""
+                                                defaultValue={null}
                                                 render={({ field }) => (
                                                     <Select
                                                         {...field}
@@ -284,21 +305,21 @@ const EditLead = () => {
                                     <div className="col-md-6">
                                         <label className="form-label">Product</label>
                                         <Controller
-  name="product_id"
-  control={control}
-  defaultValue={null}
-  render={({ field }) => (
-    <Select
-      options={productList}
-      getOptionLabel={(option) => option.name}
-      getOptionValue={(option) => String(option.id)}
-      value={productList.find(option => option.id === field.value) || null}
-      onChange={(option) => field.onChange(option?.id || null)} // Sync value with form state
-      closeMenuOnSelect
-      isClearable
-    />
-  )}
-/>
+                                            name="product_id"
+                                            control={control}
+                                            defaultValue={null}
+                                            render={({ field }) => (
+                                                <Select
+                                                    options={productList}
+                                                    getOptionLabel={(option) => option.name}
+                                                    getOptionValue={(option) => String(option.id)}
+                                                    value={productList.find(option => option.id === field.value) || null}
+                                                    onChange={(option) => field.onChange(option?.id || null)} // Sync value with form state
+                                                    closeMenuOnSelect
+                                                    isClearable
+                                                />
+                                            )}
+                                        />
 
                                     </div>
                                     <div className="text-end">

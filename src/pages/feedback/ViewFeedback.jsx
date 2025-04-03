@@ -195,7 +195,7 @@ const ViewFeedback = () => {
                                     <span className="text-primary w-50">{feedback?.feedbackLink?.link || "N/A"}</span>
                                 </div>
                                 <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Description:</label>
+                                    <label className="form-label">Feedback:</label>
                                     <span>{feedback?.feedback || "N/A"}</span>
                                 </div>
                             </div>

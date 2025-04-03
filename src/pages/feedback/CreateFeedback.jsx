@@ -22,15 +22,11 @@ const CreateFeedback = () => {
     const [showPrompt, setShowPrompt] = useState(false);
     const [selectedTags, setSelectedTags] = useState([]);
     const prompts = [
-        "Design",
-        "Support",
+        "Tech Support",
         "Service",
-        "User Experience (UX)",
         "Pricing & Value",
-        "Customer Support",
+        "Sales Support",
         "Delivery Speed",
-        "Feature Requests",
-        "Bug & Errors",
         "Trust & Security",
         "Product Quality",
         "Overall Satisfaction"

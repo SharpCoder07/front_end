@@ -161,7 +161,7 @@ const Subscription = (props) => {
                                     <h2 className="header-title">{props.company}</h2>
                                 </div>
                                 <div className="col-auto">
-                                    <button className="btn btn-primary btn-sm" onClick={() => handleShowSubscriptionLogs()}>Active Plan: {subscriptionPlan.plan?.name || "No active plan"} | (Valid till: {subscriptionPlan.end_date || "N/A"})</button>
+                                    <button className={`btn ${subscriptionPlan.plan?.name ? "btn-success" : "btn-primary"} btn-sm`}  onClick={() => handleShowSubscriptionLogs()}>Active Plan: {subscriptionPlan.plan?.name || "No active plan"} | (Valid till: {subscriptionPlan.end_date || "N/A"})</button>
                                 </div>
                             </div>
                         </div>

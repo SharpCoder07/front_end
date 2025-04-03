@@ -7,7 +7,7 @@ import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useNavigate} from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import TagsInput from "../../components/TagsInput";
@@ -19,11 +19,10 @@ const CreateTask = () => {
   const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const today = new Date().toISOString().split('T')[0];
-  const {user} = useAuth(); 
+  const { user } = useAuth();
   const startDate = watch('start_date')
   const options = [
     { value: 'low', label: 'Low' },
@@ -68,22 +67,13 @@ const CreateTask = () => {
     fetchType();
   }, []);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setAttachment(file);
-    }
-  };
-
   const onSubmit = async (data) => {
     setLoading(true);
 
-    const attachmentUrl = attachment ? 'https://www.wroffy_crm.com/' + attachment.name : null;
     const requestBody = {
       data: {
         ...data,
         company_id: user?.company_id || 0,
-        attachment: attachmentUrl || '',
         assignees: (data?.assignees?.map(assignee => assignee.value) || []),
         tags: (tags?.map(tag => tag.text) || []),
         priority: data?.priority?.value || 'defaultValue',
@@ -118,7 +108,7 @@ const CreateTask = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Create Task" button_label1="Back"
-               link_to1="/tasks" className1="btn btn-primary btn-sm" />
+                link_to1="/tasks" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -142,26 +132,7 @@ const CreateTask = () => {
                         <label className="form-check-label">Billable</label>
                       </div>
                     </div>
-                    <hr className="my-5" />
-                    <div className="col-12 col-md-12">
-                      <div className="form-group pb-4">
-                        <label className="form-label">Attach File</label>
-                        <div className="input-group">
-                          <input
-                            type="file"
-                            className="form-control"
-                            id="inputGroupFile01"
-                            onChange={handleFileChange}
-                          />
-                        </div>
-                        {/* Display the file name if a file is selected */}
-                        {attachment && (
-                          <div className="mt-2">
-                            <strong className='text-danger'>Selected File:</strong> {attachment?.name || 'Attachment not found'}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <hr className="my-3" />
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Subject</label>
@@ -262,6 +233,12 @@ const CreateTask = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
+                        <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
+                        <TagsInput tags={tags} setTags={setTags} />
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group pb-4">
                         <label className="mb-1 form-label">Description</label>
                         <textarea
                           {...register('description')}
@@ -270,12 +247,7 @@ const CreateTask = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
-                      <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-                      <TagsInput tags={tags} setTags={setTags} />
-                      </div>
-                  </div>
+
                   </div>
                   <div className="text-end">
                     <button type="submit" className="btn btn-primary" disabled={loading}>

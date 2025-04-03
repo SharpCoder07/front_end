@@ -155,7 +155,7 @@ const CommonTable = ({
                                             </NavLink>
 
                                         ) : (column.accessor === 'company' || column.accessor === 'company.name') ? (
-                                            <NavLink to={`/${row.company?.name ? 'customers' : basePath}/${row.id}`}>
+                                            <NavLink to={`/${basePath}/${row.id}`}>
                                                 <span>{row.company?.name || row.company || 'Not found'}</span>
                                             </NavLink>
                                         ) : column.accessor === 'subject' ? (

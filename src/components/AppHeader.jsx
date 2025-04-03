@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 export default function AppHeader() {
     const dropdownRef = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
-    const {logout} = useAuth();
+    const {logout, user} = useAuth();
     
     useEffect(() => {
         if(dropdownRef.current){
@@ -95,6 +95,7 @@ export default function AppHeader() {
                         </button >
                         { isOpen && (
                             <div className="dropdown-menu dropdown-menu-end" ref={dropdownRef} data-bs-popper="static">
+                            {user?.name && <h6 className="dropdown-header">Welcome {user?.name.toUpperCase()}</h6>}
                                 <Link to="/" className="dropdown-item">Profile</Link>
                                 <Link to="/" className="dropdown-item">Settings</Link>
                                 <hr className="dropdown-divider" />
