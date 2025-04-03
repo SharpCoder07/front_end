@@ -44,7 +44,7 @@ export default function AppHeader() {
                         {/* <--Toggle --> */}
                         <button  className="navbar-user-link" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <span className="icon active">
-                                <i className="fe fe-bell"></i>
+                                <i className="fe fe-bell fs-4"></i>
                             </span>
                         </button >
                         {/* <--Menu --> */}

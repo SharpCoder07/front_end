@@ -2,31 +2,52 @@ import AppSidebar from "../../components/AppSidebar"
 import AppHeader from "../../components/AppHeader"
 import PageHeader from "../../components/PageHeader"
 import ProductService from "../../services/ProductService"
-import { useEffect, useState } from "react"
-import { Link, NavLink } from "react-router-dom"
-import { BsFillTrashFill } from "react-icons/bs";
-import { FaEye } from "react-icons/fa";
+import { useEffect, useState, useMemo } from "react"
 import { ToastContainer, toast } from "react-toastify"
 import ViewProductModal from "./ViewProductModal"
 import ConfirmModal from "../../modals/ConfirmModal";
 import ImportFile from "../../modals/ImportFile"
+import Pagination from '../../components/Pagination';
+import CommonTable from '../../components/CommonTable';
+import Filters from '../../components/Filters';
 
 const ListProduct = () => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [itemsPerPage, setItemsPerPage] = useState('20');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [filters, setFilters] = useState({
+        name: '',
+        type: '',
+        sku: '',
+        status: '',
+    });
+    const columns = [
+        { Header: '', accessor: '', sample: 'Sample Data' },
+        { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+        { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+        { Header: 'Category', accessor: 'category.name', sample: 'Sample Data' },
+        { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
+        { Header: 'ID Code', accessor: 'identification_code', sample: 'Sample Data' },
+        { Header: 'SKU', accessor: 'sku', sample: 'Sample Data' },
+        { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data' },
+
+    ];
+    const [appliedFilters, setAppliedFilters] = useState(filters);
+    const [selectedRows, setSelectedRows] = useState([]);
     const [rows, setRows] = useState([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState({});
     const [showEditModal, setShowEditModal] = useState(false);
     const [alert, setAlert] = useState(false);
-    const [moduleType, setModuleType] = useState(false);
-    const [productId, setProductId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showImportModal, setShowImportModal] = useState(false);
-
 
     const fetchProducts = async () => {
         try {
             const products = await ProductService.getAll();
+            console.log(products.data.data)
             setRows(products?.data?.data?.data);
         } catch (error) {
             console.error("Error in fetching products", error)
@@ -45,33 +66,45 @@ const ListProduct = () => {
         setShowEditModal(true);
         setSelectedProduct(products)
     }
-    const handleCancel = () => {
-        setShowConfirmModal(false);
-    }
-    const handleDeleteClick = async (product) => {
-        try {
-            const response = await ProductService.delete(product.id);
-            if (response.status === 200) {
-                toast.success(response?.data?.message);
-                fetchProducts();
-                setShowConfirmModal(false);
-            } else {
-                console.error("Error in deleting product", response);
-                toast.error(response?.message);
-            }
 
-        } catch (error) {
-            console.error("Error in deleting product", error)
-            toast.error(error?.response?.data?.message || error?.message);
-            setError(error);
+    const handleSelectAllChange = (e) => {
+        const isChecked = e.target.checked;
+        if (isChecked && filteredRows.length > 0) {
+            setSelectedRows(filteredRows.map(row => row.id));
+            setShowConfirmModal(true);
+        } else {
+            setSelectedRows([]);
+            setShowConfirmModal(false);
         }
-    }
-    const handleDelete = async (id) => {
-        if (!id) return;
-        setModuleType('product');
-        setProductId(id);
-        setShowConfirmModal(true);
-    }
+    };
+
+    const handleCheckboxChange = (rowId) => {
+        setSelectedRows(prevSelectedRows =>
+            prevSelectedRows.includes(rowId)
+                ? prevSelectedRows.filter(id => id !== rowId)
+                : [...prevSelectedRows, rowId]
+        );
+
+        if (!selectedRows.includes(rowId)) {
+            setShowConfirmModal(true);
+        } else if (selectedRows.length === 1) {
+            setShowConfirmModal(false);
+        }
+    };
+
+    const handleDelete = async (ids) => {
+        try {
+
+            for (const id of ids) {
+                await ProductService.delete(id);
+            }
+            setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
+            setShowConfirmModal(false);
+            setSelectedRows([]);
+        } catch (error) {
+            console.error('Error deleting records:', error);
+        }
+    };
 
     const handleClose = () => {
         setShowEditModal(false);
@@ -98,6 +131,21 @@ const ListProduct = () => {
         setShowImportModal(false);
         // Add functionality for importing file
     };
+
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+    };
+
+    const handleItemsPerPageChange = (e) => {
+        setItemsPerPage(e.target.value);
+        setCurrentPage(1);
+    };
+
+    const handleFilterSubmit = (newFilters) => {
+        setFilters(newFilters);
+        setAppliedFilters(newFilters);
+      };
+
     const onSubmitImport = async (data) => {
         try {
             const response = await ProductService.import(data);
@@ -113,6 +161,45 @@ const ListProduct = () => {
         }
     }
 
+    const filteredRows = useMemo(() => {
+        return rows.filter(row => {
+            const matchesSearch = searchTerm === '' ||
+                row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                row?.category?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                row?.type?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                row?.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                row?.status?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                row?.identification_code?.toLowerCase().includes(searchTerm.toLowerCase());
+
+            const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
+            const matchesCategory = !appliedFilters?.category || row?.category?.name?.toLowerCase().includes(appliedFilters?.category?.toLowerCase());
+            const matchesType = !appliedFilters?.type || row?.type?.toLowerCase().includes(appliedFilters?.type?.toLowerCase());
+            const matchesSku = !appliedFilters?.sku || row?.sku?.toLowerCase().includes(appliedFilters?.sku?.toLowerCase());
+            const matchesStatus = !appliedFilters?.status || row?.status?.includes(appliedFilters?.status);
+            const matchesIdcode = !appliedFilters?.identification_code || row?.identification_code?.toString().includes(appliedFilters?.identification_code);
+
+            return matchesSearch && matchesName && matchesCategory && matchesType && matchesSku && matchesStatus && matchesIdcode;
+        });
+    }, [searchTerm, appliedFilters, rows]);
+
+    const paginatedRows = useMemo(() => {
+        const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
+        const endIndex = startIndex + parseInt(itemsPerPage, 10);
+        return filteredRows.slice(startIndex, endIndex);
+      }, [filteredRows, currentPage, itemsPerPage]);
+
+      const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
+
+       // Define filter fields for the Filters component
+        const filterFields = [
+        { name: 'name', placeholder: 'Enter name' },
+        { name: 'category', placeholder: 'Enter Category' },
+        { name: 'type', placeholder: 'Enter Type' },
+        { name: 'identification_code', placeholder: 'Enter ID Code' },
+        { name: 'sku', placeholder: 'Enter SKU' },
+        { name: 'status', placeholder: 'Enter Status' }
+        ];
+
     return (
         <>
             <AppSidebar />
@@ -127,10 +214,10 @@ const ListProduct = () => {
                                 link_to="/products/create"
                                 className="btn btn-sm btn-primary me-2"
                                 button_label1="Import"
-                                buttonAttributes1={{ onClick: handleButtonClick}}
-                                 className1="btn btn-sm btn-secondary"
-                                />
-                                {alert && (
+                                buttonAttributes1={{ onClick: handleButtonClick }}
+                                className1="btn btn-sm btn-secondary"
+                            />
+                            {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
                                     <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -142,62 +229,81 @@ const ListProduct = () => {
                                         <div className="card-header">
                                             <div className="row align-items-center">
                                                 <div className="col">
+                                                    <form>
+                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                            <input
+                                                                className="form-control list-search"
+                                                                type="search"
+                                                                placeholder="Search"
+                                                                value={searchTerm}
+                                                                onChange={handleSearchChange}
+                                                            />
+                                                            <span className="input-group-text">
+                                                                <i className="fe fe-search" />
+                                                            </span>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                                <div className="col-auto me-n3">
+                                                    <form>
+                                                        <select
+                                                            className="form-select form-select-sm form-control-flush"
+                                                            value={itemsPerPage}
+                                                            onChange={handleItemsPerPageChange}
+                                                        >
+                                                             <option value="20">20 per page</option>
+                                                             <option value="40">40 per page</option>
+                                                             <option value="60">60 per page</option>
+                                                             <option value="100">100 per page</option>
+                                                        </select>
+                                                    </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <div className="dropdown">
-                                                        <button
-                                                            className="btn btn-sm btn-white"
-                                                            type="button"
-                                                            data-bs-toggle="dropdown"
-                                                            data-bs-auto-close="outside"
-                                                            aria-haspopup="true"
-                                                            aria-expanded="false"
-                                                        >
-                                                            <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                                                        </button>
-                                                    </div>
+                                                    {/* Use the Filters component here */}
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="table-responsive">
-                                            {loading && (
-                                                <div className="text-center">Loading...</div>
-                                            )}
-                                            <table className="table table-sm table-nowrap">
-                                                <thead>
-                                                    <tr>
-                                                        <th scope="col">#</th>
-                                                        <th scope="col">Name</th>
-                                                        <th scope="col">Category</th>
-                                                        <th scope="col">Type</th>
-                                                        <th scope="col">ID Code</th>
-                                                        <th scope="col">SKU</th>
-                                                        <th scope="col">Status</th>
-                                                        <th scope="col">Action</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {Array.isArray(rows) && rows.length > 0 ? (
-                                                        rows.map((row, index) => (
-                                                            <tr key={row.id}>
-                                                                <th scope="row">{index + 1}</th>
-                                                                <td> <NavLink to={`/products/${row.id}/edit`}>{row.name}</NavLink></td>
-                                                                <td>{row.category?.name}</td>
-                                                                <td>{row.type}</td>
-                                                                <td>{row.identification_code}</td>
-                                                                <td>{row.sku}</td>
-                                                                <td>{row.status}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDelete(row)}><BsFillTrashFill /></Link></td>
-                                                            </tr>
-                                                        ))
-                                                    ) : (
-                                                        <tr>
-                                                            <td colSpan="7" className="text-center">No data available</td>
-                                                        </tr>
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
+
+                                        {/* Common Table component*/}
+                                        <CommonTable
+                                            loading={loading}
+                                            paginatedRows={paginatedRows}
+                                            rows={rows}
+                                            columns={columns}
+                                            onSelectAllChange={handleSelectAllChange}
+                                            selectedRows={selectedRows}
+                                            onCheckboxChange={handleCheckboxChange}
+                                            setSelectedRows={setSelectedRows}
+                                            setShowConfirmModal={setShowConfirmModal}
+                                            handleEditClick={handleEditClick}
+                                            basePath="products"
+                                            showLimitedOptions={true}
+                                        />
+                                        <ToastContainer />
+
+                                        {/* Pagination Component */}
+                                        <Pagination
+                                            currentPage={currentPage}
+                                            totalPages={totalPages}
+                                            setCurrentPage={setCurrentPage}
+                                        />
+
+                                        {/* Confirm Modal */}
+                                        {showConfirmModal && (
+                                            <ConfirmModal
+                                                show={showConfirmModal}
+                                                onCancel={() => {
+                                                    setShowConfirmModal(false);
+                                                    setSelectedRows([]);
+                                                }}
+                                                onConfirm={() => handleDelete(selectedRows)}
+                                                id={selectedRows}
+                                                heading='Delete Product'
+                                                content='Are you sure you want to delete this product?'
+                                                type="products"
+                                            />
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -206,17 +312,7 @@ const ListProduct = () => {
                 </div>
             </div>
             <ViewProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
-            {showConfirmModal && (
-                <ConfirmModal
-                    show={showConfirmModal}
-                    onCancel={handleCancel}
-                    onConfirm={handleDeleteClick}
-                    id={productId}
-                    heading='Delete Product'
-                    content='Are you sure you want to delete this product?'
-                    type={moduleType} />
-            )
-            }
+
             {showImportModal && (
                 <ImportFile
                     show={showImportModal}
