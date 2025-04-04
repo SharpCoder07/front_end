@@ -6,7 +6,6 @@ import { priorityClasses, statusClasses, priorityOptions, statusOptions } from '
 import { BsBookmarksFill } from "react-icons/bs";
 import Assign from '../../../modals/Assign'
 import EditTicketModal from './modals/EditTicketModal'
-// import CustomersService from '../../../services/CustomersService'
 
 const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets: initialTickets, handleColumnChange, showEditModal, setShowEditTicketModal }) => {
     const [productTickets, setProductTickets] = useState(initialTickets || []);

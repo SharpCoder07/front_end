@@ -158,6 +158,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                       <th>Quantity</th>
                       <th>ID Code</th>
                       <th>In Stock</th>
+                      <th>status</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -181,6 +182,11 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                           <td>{product.quantity}</td>
                           <td>{product.identification_code}</td>
                           <td>{product.in_stock ? 'Yes' : 'No'}</td>
+                          <td>
+                            <span className={`badge ${product.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
+                                {product.status.charAt(0).toUpperCase() + product.status.slice(1)}
+                            </span>
+                        </td>
                           <td>
                             <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>
                             {' | '}
