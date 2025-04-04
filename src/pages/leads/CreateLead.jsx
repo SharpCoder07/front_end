@@ -267,22 +267,21 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
               <div className="col-12 col-md-6">
                 <Form.Group>
-                  <Form.Label>Lead Value</Form.Label>
+                  <Form.Label>No. of users</Form.Label>
                   <Form.Control
                     type="text"
                     {...register('value', {
-                      required: "The Lead value field is required.",
+                      required: "The no of users field is required.",
                       maxLength: {
                         value: 20,
-                        message: ""
+                        message: "The no of users must be less than or equal to 20 characters"
                       },
-                      pattern: {
-                        value: /^[0-9]+$/,
-                        message: ""
-                      }
-
                     })}
-                    onInput={(e) => handleInputChange(e, 20)}
+                    onKeyDown={(e) => {
+                      if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Delete") {
+                        e.preventDefault(); // Prevent non-numeric input
+                      }
+                    }}
                     className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                   />
                   {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}

@@ -49,7 +49,7 @@ function ViewLead() {
         { label: 'State', key: 'state' },
         { label: 'Country', key: 'country' },
         { label: 'Zip Code', key: 'zipcode' },
-        { label: 'Lead Value', key: 'value' },
+        { label: 'No. of users', key: 'value' },
         { label: 'Tags', key: 'tags' },
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
