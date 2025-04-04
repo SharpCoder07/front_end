@@ -43,8 +43,6 @@ const CreateProductModal = ({
         }
     };
 
-    // console.log('start_date', start_date);
-
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
@@ -204,6 +202,21 @@ const CreateProductModal = ({
                                         onChange={(selectedOption) => field.onChange(selectedOption?.value)}
                                     />
                                 )}
+                            />
+                            {errors.status && (
+                                <span className="text-danger mt-2">{errors.status.message}</span>
+                            )}
+                        </div>
+                    </div>
+                    <div className="row mt-3">
+                        <div className="col-12 col-md-6">
+                            <label className="fw-bold">Invoice No</label>
+                            <input type="text"
+                                {...register('invoice_no', {
+                                    required: 'The invoice no field is required.',
+                                })}
+                                placeholder='Enter invoice no'
+                                className={`form-control ${errors.invoice_no ? 'is-invalid' : ''}`}
                             />
                             {errors.status && (
                                 <span className="text-danger mt-2">{errors.status.message}</span>

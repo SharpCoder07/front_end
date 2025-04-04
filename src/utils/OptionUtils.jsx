@@ -146,8 +146,8 @@ export const profilingStatusOptions = [
 
 export const billingCycleOptions = [
     { value: 'monthly', label: 'Monthly' },
-    { value: '3 monthly', label: '3 Monthly' },
-    { value: '6 monthly', label: '6 Monthly' },
+    { value: '3-monthly', label: '3 Monthly' },
+    { value: '6-monthly', label: '6 Monthly' },
     { value: 'yearly', label: 'Yearly' },
     { value: 'custom', label: 'Custom' },
 ];
