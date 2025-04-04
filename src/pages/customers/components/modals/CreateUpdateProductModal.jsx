@@ -3,8 +3,8 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { billingCycleOptions } from '../../../../utils/OptionUtils';
-
-const CreateProductModal = ({
+import { ConvertToInputDate } from '../../../../utils/DateFormat';
+const CreateUpdateProductModal = ({
     show,
     handleClose,
     handleSubmit,
@@ -30,6 +30,14 @@ const CreateProductModal = ({
         if (initialValues?.id) {
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
             setValue('quantity', initialValues.quantity || '');
+            setValue('purchase_date', ConvertToInputDate(initialValues.purchase_date) || '');
+            setValue('start_date', ConvertToInputDate(initialValues.start_date) || '');
+            setValue('expiry_date', ConvertToInputDate(initialValues.expiry_date) || '');
+            setValue('licence_no', initialValues.licence_no || '');
+            setValue('proposal_no', initialValues.proposal_no || '');
+            setValue('invoice_no', initialValues.invoice_no || '');
+            setValue('billing_cycle', initialValues.billing_cycle || '');
+            setValue('status', initialValues.status || '');
         } else {
             reset();
             setValue('status', 'active');
@@ -239,4 +247,4 @@ const CreateProductModal = ({
     );
 };
 
-export default CreateProductModal;
+export default CreateUpdateProductModal;
