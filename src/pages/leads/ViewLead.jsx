@@ -57,30 +57,30 @@ function ViewLead() {
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
         { label: 'Product', key: 'product', render: (product) => product?.name || 'No Product' },
-        { 
-            label: 'Status', 
-            key: 'status', 
+        {
+            label: 'Status',
+            key: 'status',
             render: (status) => {
-                const badgeClass = 
-                    status === 'closed' ? 'bg-success' : 
-                    status === 'open' ? 'bg-warning' : 
-                    status === 'lost' ? 'bg-primary' : 
-                    status === 'converted' ? 'bg-dark' : 
-                    'bg-primary';
-        
-                const statusText = 
-                    status === 'closed' ? 'Closed' : 
-                    status === 'open' ? 'Open' : 
-                    status === 'lost' ? 'Lost' : 
-                    status === 'converted' ? 'Converted' : 
-                    'Unverified';
-        
+                const badgeClass =
+                    status === 'closed' ? 'bg-success' :
+                        status === 'open' ? 'bg-warning' :
+                            status === 'lost' ? 'bg-primary' :
+                                status === 'converted' ? 'bg-dark' :
+                                    'bg-primary';
+
+                const statusText =
+                    status === 'closed' ? 'Closed' :
+                        status === 'open' ? 'Open' :
+                            status === 'lost' ? 'Lost' :
+                                status === 'converted' ? 'Converted' :
+                                    'Unverified';
+
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
         }
-        
+
     ];
-    
+
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const type = "lead";
@@ -108,7 +108,7 @@ function ViewLead() {
 
                 const formattedAssigneeList = assignees.map((assignee) => ({
                     value: assignee.id,
-                    label: assignee.name +'-' + assignee.email,
+                    label: assignee.name + '-' + assignee.email,
                 }));
 
                 setAssigneeList(formattedAssigneeList);
@@ -304,7 +304,7 @@ function ViewLead() {
                                 </NavLink>
                             </div>
                             <div className="row">
-                            <ViewCard data={lead} handleShowStatusModal = {handleShowStatusModal} fields={fields}/>
+                                <ViewCard data={lead} handleShowStatusModal={handleShowStatusModal} fields={fields} />
                                 <div className="col-12 col-md-12 col-lg-4 mb-4">
                                     <RecentActivity type={type} />
                                 </div>
@@ -351,7 +351,7 @@ function ViewLead() {
                     onSubmit={onSubmitStatus}
                     errors={errors}
                 />
-                <ToastContainer containerId={'main'}/>
+                <ToastContainer containerId={'main'} />
             </div>
         </>
     );
