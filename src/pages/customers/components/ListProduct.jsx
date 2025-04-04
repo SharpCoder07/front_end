@@ -9,6 +9,7 @@ import CustomerService from '../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
 import SupportTickets from './SupportTickets';
 import { priorityOptions, statusOptions } from '../../../utils/OptionUtils';
+import { DateFormat } from '../../../utils/DateFormat';
 
 const ListProduct = ({ products: initialProducts = [], company, customerId }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -151,6 +152,9 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                     <tr>
                       <th>Product Name</th>
                       <th>Type</th>
+                      <th>Product Type</th>
+                      <th>Start Date</th>
+                      <th>Expiry Date</th>
                       <th>Quantity</th>
                       <th>ID Code</th>
                       <th>In Stock</th>
@@ -171,6 +175,9 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
                         <tr key={product.id}>
                           <td>{product.name}</td>
                           <td>{product.type}</td>
+                          <td>{product.product_type}</td>
+                          <td>{DateFormat(product.start_date)}</td>
+                          <td>{DateFormat(product.expiry_date)}</td>
                           <td>{product.quantity}</td>
                           <td>{product.identification_code}</td>
                           <td>{product.in_stock ? 'Yes' : 'No'}</td>
