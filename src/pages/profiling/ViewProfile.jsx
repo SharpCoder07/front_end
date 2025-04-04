@@ -15,6 +15,7 @@ import CallLog from '../../modals/CallLog';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/ViewCard';
+import { profilingStatusOptions } from '../../utils/OptionUtils';
 
 function ViewProfile() {
     const { id } = useParams();
@@ -37,11 +38,6 @@ function ViewProfile() {
     const [showStatusModal, setShowStatusModal] = useState(false);
     const handleCloseStatusModal = () => setShowStatusModal(false);
     const handleShowStatusModal = () => setShowStatusModal(true);
-    const status = [
-        { value: 'pending', label: 'Pending' },
-        { value: 'verified', label: 'Verified' },
-        { value: 'unverified', label: 'Unverified' }
-    ];
 
     const fields = [
         { label: 'Product Name', key: 'product', render: (product) => product?.name || 'No Product' },
@@ -62,24 +58,27 @@ function ViewProfile() {
         { label: 'Specify Other', key: 'specify_other' },
         { label: 'Employee Count', key: 'employee_count' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
-        { 
-            label: 'Status', 
-            key: 'status', 
+        {
+            label: 'Status',
+            key: 'status',
             render: (status) => {
-                const badgeClass = 
-                    status === 'verified' ? 'bg-success' : 
-                    status === 'pending' ? 'bg-warning' : 
-                    'bg-primary';
-                const statusText = 
-                    status === 'verified' ? 'Verified' : 
-                    status === 'pending' ? 'Pending' : 
-                    'Unverified';
-    
+                const badgeClass =
+                    status === 'verified' ? 'bg-success' :
+                        status === 'pending' ? 'bg-warning' :
+                            status === 'unverified' ? 'bg-danger' :
+                                status === 'convert' ? 'bg-primary' :
+                                    'bg-primary';
+                const statusText =
+                    status === 'verified' ? 'Verified' :
+                        status === 'pending' ? 'Pending' :
+                            status === 'unverified' ? 'Unverified' :
+                                'converted';
+
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
         }
     ];
-    
+
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const type = "profiling";
@@ -268,7 +267,7 @@ function ViewProfile() {
                                 {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
                             </div>
                         )}
-                        <div className="form-group mt-3">
+                        {/* <div className="form-group mt-3">
                             <select
                                 className="form-select"
                                 {...register('response', { required: 'response type is required' })}
@@ -279,7 +278,7 @@ function ViewProfile() {
                                 <option value="not_interested">Not Interested</option>
                             </select>
                             {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
-                        </div>
+                        </div> */}
                     </form>
                 </div>
             );
@@ -314,7 +313,7 @@ function ViewProfile() {
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <ViewCard data={profile} handleShowStatusModal = {handleShowStatusModal} fields={fields}/>
+                                <ViewCard data={profile} handleShowStatusModal={handleShowStatusModal} fields={fields} />
                                 <div className="col-12 col-md-12 col-lg-4">
                                     <RecentActivity type={type} />
                                 </div>
@@ -357,11 +356,11 @@ function ViewProfile() {
                     handleClose={handleCloseStatusModal}
                     handleSubmit={handleStatusSubmit}
                     control={statusControl}
-                    status={status}
+                    status={profilingStatusOptions}
                     onSubmit={onSubmitStatus}
                     errors={errors}
                 />
-                <ToastContainer containerId={'main'}/>
+                <ToastContainer containerId={'main'} />
             </div>
         </>
     );

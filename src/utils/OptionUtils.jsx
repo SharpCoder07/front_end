@@ -137,18 +137,17 @@ export const leadSourceOptions = [
     { value: 'website', label: 'Website' }
 ];
 
-
 export const profilingStatusOptions = [
     { value: 'pending', label: 'Pending' },
     { value: 'verified', label: 'Verified' },
-    { value: 'unverified', label: 'Unverified' }
+    { value: 'unverified', label: 'Unverified' },
+    { value: 'convert', label: 'Convert to Lead' },
 ];
 
-
-export const leadsStatusOptions = [
-    { value: 'closed', label: 'Closed' },
-    { value: 'open', label: 'Open' },
-    { value: 'lost', label: 'Lost' },
-    { value: 'converted', label: 'Converted' }
-
-  ];
+export const billingCycleOptions = [
+    { value: 'monthly', label: 'Monthly' },
+    { value: '3-monthly', label: '3 Monthly' },
+    { value: '6-monthly', label: '6 Monthly' },
+    { value: 'yearly', label: 'Yearly' },
+    { value: 'custom', label: 'Custom' },
+];

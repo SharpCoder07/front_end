@@ -16,8 +16,8 @@ import EditSubscriptionTicketDetailsModal from './modals/EditSubscriptionTicketD
 import Assign from '../../../modals/Assign';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/OptionUtils';
 import ListProductTicket from './ListProductTicket';
-import ProductService from '../../../services/ProductService';
 import CreateProductTicket from './modals/CreateProductTicket';
+import CustomersService from '../../../services/CustomersService';
 
 export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
@@ -36,6 +36,8 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
     const [productOptions, setProductOptions] = useState([]);
     const [ticket, setTicket] = useState({});
+    const [validProductAvailable, setValidProductAvailable] = useState(false);
+    console.log('validProductAvailable', validProductAvailable)
 
     const fetchCustomerPlans = useCallback(async () => {
         try {
@@ -108,7 +110,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 return;
             }
             if (activeTab === 'basic') {
-                const response = await ProductService.list();
+                const response = await CustomersService.customerProductList(customerId);
                 if (response.status === 200) {
                     setProductOptions(response?.data?.data);
                     setShowCreateProductTicket(true);
@@ -264,6 +266,30 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         setShowCreateTicketModal(false);
     }, [activeTab]);
 
+    const fetchValidProductList = useCallback(async () => {
+        try {
+            const response = await CustomersService.validProductList(customerId);
+            if (response.status === 200) {
+                    console.log("✅ Setting valid product available: TRUE");
+                    setValidProductAvailable(true);
+              } else {
+                  console.log("❌ Setting valid product available: FALSE");
+                  setValidProductAvailable(false);
+                }
+        } catch (error) {
+            if (error?.response?.status === 404) {
+                console.log("❌ Setting valid product available: FALSE");
+                setValidProductAvailable(false);
+            }
+            toast.error(error?.message || 'An error occurred.');
+        }
+    }, [customerId, setValidProductAvailable]);
+        useEffect(() => {
+            if (customerId) {
+                fetchValidProductList();
+            }
+        }, [customerId, fetchValidProductList]);
+
     return (
         <>
             <div className="container-fluid">
@@ -292,9 +318,15 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                             </button>
                                         )
                                     ) : (
-                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>
-                                            Create Ticket
-                                        </button>
+                                        validProductAvailable ? (
+                                            <button className="btn btn-primary btn-sm" onClick={handleCreate}>
+                                                Create Ticket
+                                            </button>
+                                        ) : (
+                                            <button className="text-white btn btn-danger btn-sm">
+                                                Please purchase a product to create tickets.
+                                            </button>
+                                        )
                                     )}
 
                                 </div>

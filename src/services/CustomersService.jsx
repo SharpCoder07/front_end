@@ -109,5 +109,13 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+  validProductList: async (id) => {
+    try {
+      return await api.get(`${API_BASE_URL}/customers/valid-products-list/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting valid products list.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
 }
 export default CustomersService;

@@ -7,7 +7,7 @@ import { BsBookmarksFill } from "react-icons/bs";
 import Assign from '../../../modals/Assign'
 import EditTicketModal from './modals/EditTicketModal'
 
-const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets:initialTickets, handleColumnChange, showEditModal, setShowEditTicketModal }) => {
+const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets: initialTickets, handleColumnChange, showEditModal, setShowEditTicketModal }) => {
     const [productTickets, setProductTickets] = useState(initialTickets || []);
     const [showAssignModal, setShowAssignModal] = useState(false);
     const [columnType, setColumnType] = useState(null);
@@ -31,7 +31,11 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
         if (initialTickets) {
             setProductTickets(initialTickets)
         }
+
     }, [fetchProductTickets, customerId, initialTickets]);
+
+
+
 
     const columnChange = (record, type) => {
         setTicketId(record.id);
@@ -47,7 +51,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
         setShowAssignModal(false);
         setShowEditTicketModal(false);
     }
-    const handleAssignSubmit = async(data) => {
+    const handleAssignSubmit = async (data) => {
         data.ticket_id = ticketId;
         onSubmitAssign(data);
         handleClose();
@@ -71,7 +75,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                     {productTickets.length > 0 ? (
                         productTickets.map((row, index) => (
                             <tr key={`productticket-${row.id}`} data-ticket-id={row.id}>
-                                    <td>{index + 1}</td>
+                                <td>{index + 1}</td>
                                 <td>
                                     <Link to={`/tickets/${row?.id}/basic`}>
                                         {row?.ticket_no}

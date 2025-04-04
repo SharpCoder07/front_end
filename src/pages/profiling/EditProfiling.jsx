@@ -9,7 +9,7 @@ import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { industryOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { industryOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -122,10 +122,11 @@ const EditProfiling = () => {
                         <label className="form-label">Status</label>
                         <select {...register('status')}
                           className="form-select">
-                          <option value="">Select</option>
-                          <option value="pending">Pending</option>
-                          <option value="verified">Verified</option>
-                          <option value="unverified">Unverified</option>
+                           {profilingStatusOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
                         </select>
                         {errors?.status && <p className="text-danger">{errors?.status?.message}</p>}
                       </div>

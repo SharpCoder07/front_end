@@ -157,7 +157,6 @@ const CreateCustomer = () => {
                           <label className="form-label">Industry Type</label>
                           <Controller
                             name="industry_type"
-                            {...register('industry_type')}
                             control={control}
                             rules={{ required: "The industry field is required" }}
                             render={({ field }) => (
@@ -268,7 +267,6 @@ const CreateCustomer = () => {
                           <label className="form-label">Product</label>
                           <Controller
                             name="product_id"
-                            {...register('product_id')}
                             control={control}
                             rules={{ required: "Product is required" }}
                             render={({ field }) => (

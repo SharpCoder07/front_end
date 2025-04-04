@@ -266,21 +266,21 @@ const EditLead = () => {
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <div className="form-group pb-4">
-                                            <label className='form-label'>Lead Value</label>
+                                            <label className='form-label'>No. of users</label>
                                             <input
                                                 type="text"
                                                 {...register('value', {
                                                     required: "The Lead value field is required.",
                                                     maxLength: {
                                                         value: 20,
-                                                        message: ""
+                                                        message: "The Lead value must be at most 20 character."
                                                     },
-                                                    pattern: {
-                                                        value: /^[0-9]+$/,
-                                                        message: ""
-                                                    }
                                                 })}
-                                                onInput={(e) => handleInputChange(e, 20)}
+                                                onKeyDown={(e) => {
+                                                    if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Delete") {
+                                                      e.preventDefault(); // Prevent non-numeric input
+                                                    }
+                                                  }}
                                                 className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                                             />
                                             {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
