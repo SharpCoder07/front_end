@@ -197,7 +197,8 @@ const FeedbackSettings = () => {
                                                                 <td>{index + 1}</td>
                                                                 <td>{row?.name}</td>
                                                                 <td>{row?.value}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil /></Link> </td>
+                                                                {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
 
                                                             </tr>
                                                         ))

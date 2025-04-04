@@ -90,6 +90,7 @@ function App() {
           <Route path='/dashboard' element={<Dashboard />} />
           <Route path='/profiling' element={<Profiling />} />
           <Route path='/verified-data' element={<VerifiedProfiling />} />
+          <Route path='/verified-data/create' element={<CreateProfiling />} />
           <Route path='profiling/create' element={<CreateProfiling />} />
           <Route path='profiling/:id/edit' element={<EditProfiling />} />
           <Route path='profiling/:id' element={<ViewProfile />} />

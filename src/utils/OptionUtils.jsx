@@ -137,3 +137,18 @@ export const leadSourceOptions = [
     { value: 'website', label: 'Website' }
 ];
 
+
+export const profilingStatusOptions = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'verified', label: 'Verified' },
+    { value: 'unverified', label: 'Unverified' }
+];
+
+
+export const leadsStatusOptions = [
+    { value: 'closed', label: 'Closed' },
+    { value: 'open', label: 'Open' },
+    { value: 'lost', label: 'Lost' },
+    { value: 'converted', label: 'Converted' }
+
+  ];
