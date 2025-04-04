@@ -413,7 +413,7 @@ const ViewTicket = () => {
                                                                 </div>
                                                                 <div className="form-group d-flex justify-content-between mb-3">
                                                                     <label className="form-label">Status</label>
-                                                                    <span className={`badge ${ticket?.subscription?.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
+                                                                    <span className={`badge mb-auto ${ticket?.subscription?.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
                                                                         {ticket?.subscription?.status}
                                                                     </span>
 

@@ -151,4 +151,3 @@ export const billingCycleOptions = [
     { value: 'yearly', label: 'Yearly' },
     { value: 'custom', label: 'Custom' },
 ];
-

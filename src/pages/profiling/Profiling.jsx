@@ -12,11 +12,17 @@ import Import from '../../modals/Import';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
+import ChangeStatusModal from '../../modals/ChangeStatus';
+import { profilingStatusOptions } from '../../utils/OptionUtils';
 
 const Profiling = ({ type }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const [selectedProfileId, setSelectedProfileId] = useState(null);
+    
   const [filters, setFilters] = useState({
     department: '',
     company: '',
@@ -45,7 +51,8 @@ const Profiling = ({ type }) => {
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
     { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' },
+    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' }
+    
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -127,6 +134,60 @@ const Profiling = ({ type }) => {
       toast.error('An error occurred. Please try again.');
     }
   };
+
+  const onSubmitStatus = async (data) => {
+    if (!selectedProfileId) return; 
+    try {
+        const { status } = data;
+        const requestBody = {
+            data: {
+                status: status ? status.value : null,
+            },
+        };
+
+        const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
+
+        console.log(response)
+
+        if (response.status === 200) {
+          setRows(prevRows => prevRows.map(row => 
+            row.id === selectedProfileId ? { ...row, status: data.status.value } : row
+          ));            
+          toast.success("Profile status updated successfully");
+          handleCloseStatusModal();
+        }
+        else {
+            toast.error(response.message || "An error occurred.");
+        }
+
+    } catch (error) {
+        toast.error(error?.message || "An error occurred.");
+
+    }
+};
+
+const handleShowStatusModal = (profileId) => {
+  setSelectedProfileId(profileId); 
+  setShowStatusModal(true);
+};
+
+const handleCloseStatusModal = () => {
+  setShowStatusModal(false);
+  setSelectedProfileId(null); 
+};
+
+const getStatusBadgeClass = (status) => {
+  switch (status) {
+    case 'verified':
+      return 'badge bg-success'; 
+    case 'unverified':
+      return 'badge bg-danger'; 
+    case 'pending':
+      return 'badge bg-warning';
+    default:
+      return 'badge bg-secondary'; 
+  }
+};
 
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
@@ -312,6 +373,8 @@ const Profiling = ({ type }) => {
                       setShowConfirmModal={setShowConfirmModal}
                       basePath="profiling"
                       showLimitedOptions={false}
+                      handleShowStatusModal = {handleShowStatusModal}
+                      getStatusBadgeClass = {getStatusBadgeClass}
                     />
                     <ToastContainer />
 
@@ -341,6 +404,17 @@ const Profiling = ({ type }) => {
                       onSubmit={onSubmit}
                       errors={errors}
                     />
+
+                    {/* Change Status Modal */}
+                <ChangeStatusModal
+                    show={showStatusModal}
+                    handleClose={handleCloseStatusModal}
+                    handleSubmit={handleStatusSubmit}
+                    control={statusControl}
+                    status={profilingStatusOptions}
+                    onSubmit={onSubmitStatus}
+                    errors={errors}
+                />
 
                     {/* Import Modal */}
                     <Import

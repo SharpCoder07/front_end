@@ -12,11 +12,15 @@ import ConfirmModal from '../../modals/ConfirmModal';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
+import ChangeStatusModal from '../../modals/ChangeStatus';
 
 const Tasks = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [filters, setFilters] = useState({
     subject: '',
     priority: '',
@@ -33,7 +37,7 @@ const Tasks = () => {
     { Header: 'Status', accessor: 'status' },
     { Header: 'Type', accessor: 'type' },
     { Header: 'Tags', accessor: 'tags' },
-    { Header: 'Attachment', accessor: 'attachment' }, 
+    { Header: 'Attachment', accessor: 'attachment' },
   ];
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -51,29 +55,29 @@ const Tasks = () => {
     canceled: 0,
     awaiting_feedback: 0,
     testing: 0,
-})
+  })
 
-    const fetchData = useCallback(async () => {
-      try {
-        setLoading(true);
-        const response = await TasksService.getAllTasks();
-        if (response.status === 200 && response.data.success) {
-          setRows(response.data.data.task || []);
-          setTaskCounts(response?.data?.data?.counts);
-          await fetchAssignees();
-        } else {
-          console.error('Error in fetching Tasks data:', response);
-        }
-      } catch (error) {
-        console.error('Error fetching tasks:', error);
-        toast.error(error?.response?.data?.message || error?.message);
-
-      } finally {
-        setLoading(false);
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await TasksService.getAllTasks();
+      if (response.status === 200 && response.data.success) {
+        setRows(response.data.data.task || []);
+        setTaskCounts(response?.data?.data?.counts);
+        await fetchAssignees();
+      } else {
+        console.error('Error in fetching Tasks data:', response);
       }
-    },[]);
+    } catch (error) {
+      console.error('Error fetching tasks:', error);
+      toast.error(error?.response?.data?.message || error?.message);
 
-    useEffect(() => {
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
     fetchData();
   }, [fetchData]);
 
@@ -121,6 +125,57 @@ const Tasks = () => {
     }
   };
 
+  const onSubmitStatus = async (data) => {
+    try {
+      const requestBody = {
+        data: {
+          status: data.status ? data.status.value : null
+        }
+      };
+
+      const response = await TasksService.changeTaskStatus(selectedTaskId, requestBody);
+      if (response.status === 200) {
+        setRows(prevRows => prevRows.map(row =>
+          row.id === selectedTaskId ? { ...row, status: data.status.value } : row
+        ));
+        toast.success('Task status updated successfully');
+        handleCloseStatusModal();
+      } else {
+        toast.error('Failed to update task status');
+      }
+    } catch (error) {
+      toast.error('An error occurred while updating the task status');
+    }
+  };
+
+  const handleShowStatusModal = (taskId) => {
+    setSelectedTaskId(taskId);
+    setShowStatusModal(true);
+  };
+
+  const handleCloseStatusModal = () => {
+    setShowStatusModal(false);
+    setSelectedTaskId(null);
+  };
+
+
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'not_started':
+        return 'badge bg-primary';
+      case 'in_progress':
+        return 'badge bg-warning';
+      case 'completed':
+        return 'badge bg-success';
+      case 'on_hold':
+        return 'badge bg-danger';
+      case 'testing':
+        return 'badge bg-secondary';
+      default:
+        return 'badge bg-info';
+    }
+  };
+
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
       const matchesSearch = searchTerm === '' ||
@@ -141,10 +196,10 @@ const Tasks = () => {
   }, [searchTerm, appliedFilters, rows]);
 
   const paginatedRows = useMemo(() => {
-     const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-     const endIndex = startIndex + parseInt(itemsPerPage, 10);
-     return filteredRows.slice(startIndex, endIndex);
-   }, [filteredRows, currentPage, itemsPerPage]);
+    const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
+    const endIndex = startIndex + parseInt(itemsPerPage, 10);
+    return filteredRows.slice(startIndex, endIndex);
+  }, [filteredRows, currentPage, itemsPerPage]);
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -224,6 +279,15 @@ const Tasks = () => {
     { name: 'status', placeholder: 'Enter Status' },
   ];
 
+  const status = [
+    { value: 'not_started', label: 'Not Started' },
+    { value: 'in_progress', label: 'In Progress' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'on_hold', label: 'On Hold' },
+    { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
+    { value: 'testing', label: 'Testing' },
+  ];
+
   return (
     <div>
       <AppSidebar />
@@ -262,7 +326,7 @@ const Tasks = () => {
                               value={itemsPerPage}
                               onChange={handleItemsPerPageChange}
                             >
-                               <option value="20">20 per page</option>
+                              <option value="20">20 per page</option>
                               <option value="40">40 per page</option>
                               <option value="60">60 per page</option>
                               <option value="100">100 per page</option>
@@ -277,34 +341,36 @@ const Tasks = () => {
                     </div>
                     {/* Common Table component*/}
                     <CommonTable
-                    loading={loading}
-                    paginatedRows={paginatedRows}
-                    rows = {rows}
-                    columns={columns}
-                    onSelectAllChange={handleSelectAllChange}
-                    selectedRows={selectedRows}
-                    onCheckboxChange={handleCheckboxChange}
-                    handleShowAssignModal = {handleShowAssignModal}
-                    setSelectedRows = {setSelectedRows}
-                    setShowConfirmModal ={setShowConfirmModal}
-                    basePath="tasks"
+                      loading={loading}
+                      paginatedRows={paginatedRows}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      selectedRows={selectedRows}
+                      onCheckboxChange={handleCheckboxChange}
+                      handleShowAssignModal={handleShowAssignModal}
+                      setSelectedRows={setSelectedRows}
+                      setShowConfirmModal={setShowConfirmModal}
+                      basePath="tasks"
+                      handleShowStatusModal={handleShowStatusModal}
+                      getStatusBadgeClass={getStatusBadgeClass}
                     />
                     <ToastContainer />
-                          
+
                     {/* Confirm Modal */}
                     {showConfirmModal && (
-                    <ConfirmModal
-                      show={showConfirmModal}
-                      onCancel={() => {
-                        setShowConfirmModal(false);
-                        setSelectedRows([]);
-                      }}
-                      onConfirm={() => handleDelete(selectedRows)}
-                      id={selectedRows}
-                      heading='Delete Task'
-                      content='Are you sure you want to delete this task?'
-                      type="task"
-                    />
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => {
+                          setShowConfirmModal(false);
+                          setSelectedRows([]);
+                        }}
+                        onConfirm={() => handleDelete(selectedRows)}
+                        id={selectedRows}
+                        heading='Delete Task'
+                        content='Are you sure you want to delete this task?'
+                        type="task"
+                      />
                     )}
                     {/* Assign Task Modal */}
                     <Assign
@@ -316,6 +382,18 @@ const Tasks = () => {
                       onSubmit={onSubmit}
                       errors={errors}
                     />
+
+                    {/* Change Status Modal */}
+                    <ChangeStatusModal
+                      show={showStatusModal}
+                      handleClose={handleCloseStatusModal}
+                      handleSubmit={handleStatusSubmit}
+                      control={statusControl}
+                      status={status}
+                      onSubmit={onSubmitStatus}
+                      errors={errors}
+                    />
+
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}

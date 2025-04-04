@@ -13,11 +13,16 @@ import Import from '../../modals/Import';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
+import ChangeStatusModal from '../../modals/ChangeStatus';
+import { leadsStatusOptions } from '../../utils/OptionUtils';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [filters, setFilters] = useState({
     name: '',
     email: '',
@@ -81,11 +86,11 @@ const Lead = () => {
     } finally {
       setLoading(false);
     }
-  },[]);
+  }, []);
 
   useEffect(() => {
     fetchData();
-  },[fetchData]);
+  }, [fetchData]);
 
   const fetchAssignees = async () => {
     try {
@@ -129,6 +134,31 @@ const Lead = () => {
     }
   };
 
+  const onSubmitStatus = async (data) => {
+    if (!selectedLeadId) return;
+    try {
+      const { status } = data;
+      const requestBody = {
+        data: {
+          status: status ? status.value : null,
+        },
+      };
+      const response = await LeadsService.changeLeadStatus(selectedLeadId, requestBody);
+      if (response.status === 200) {
+        setRows(prevRows => prevRows.map(row =>
+          row.id === selectedLeadId ? { ...row, status: data.status.value } : row
+        ));
+        toast.success("Lead status updated successfully");
+        handleCloseStatusModal();
+      }
+      else {
+        toast.error(response.message || "An error occurred.");
+      }
+    } catch (error) {
+      toast.error(error?.message || "An error occurred.");
+    }
+  };
+
   const filteredRows = useMemo(() => {
     return rows.filter(row => {
       const matchesSearch = searchTerm === '' ||
@@ -155,11 +185,11 @@ const Lead = () => {
     });
   }, [searchTerm, appliedFilters, rows]);
 
-   const paginatedRows = useMemo(() => {
-      const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-      const endIndex = startIndex + parseInt(itemsPerPage, 10);
-      return filteredRows.slice(startIndex, endIndex);
-    }, [filteredRows, currentPage, itemsPerPage]);
+  const paginatedRows = useMemo(() => {
+    const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
+    const endIndex = startIndex + parseInt(itemsPerPage, 10);
+    return filteredRows.slice(startIndex, endIndex);
+  }, [filteredRows, currentPage, itemsPerPage]);
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -221,6 +251,30 @@ const Lead = () => {
     setSelectedRows([]);
   };
 
+  const handleShowStatusModal = (leadId) => {
+    setSelectedLeadId(leadId);
+    setShowStatusModal(true);
+  };
+
+  const handleCloseStatusModal = () => {
+    setShowStatusModal(false);
+    setSelectedLeadId(null);
+  };
+
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'closed':
+        return 'badge bg-success';
+      case 'open':
+        return 'badge bg-danger';
+      case 'lost':
+        return 'badge bg-primary';
+      default:
+        return 'badge bg-dark';
+    }
+  };
+
+
   const updateLeadInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -233,8 +287,8 @@ const Lead = () => {
 
   const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
 
-   // Define filter fields for the Filters component
-   const filterFields = [
+  // Define filter fields for the Filters component
+  const filterFields = [
     { name: 'name', placeholder: 'Enter name' },
     { name: 'email', placeholder: 'Enter email' },
     { name: 'phone', placeholder: 'Enter phone no' },
@@ -285,34 +339,35 @@ const Lead = () => {
                               <option value="40">40 per page</option>
                               <option value="60">60 per page</option>
                               <option value="100">100 per page</option>
-
-
                             </select>
                           </form>
                         </div>
                         <div className="col-auto">
-                           {/* Use the Filters component here */}
-                           <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                          {/* Use the Filters component here */}
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
                         </div>
                       </div>
                     </div>
 
                     {/* Common Table component*/}
                     <CommonTable
-                    loading={loading}
-                    paginatedRows={paginatedRows}
-                    rows = {rows}
-                    columns={columns}
-                    onSelectAllChange={handleSelectAllChange}
-                    selectedRows={selectedRows}
-                    onCheckboxChange={handleCheckboxChange}
-                    handleShowAssignModal = {handleShowAssignModal}
-                    setSelectedRows = {setSelectedRows}
-                    setShowConfirmModal ={setShowConfirmModal}
-                    basePath="leads"
-                    showLimitedOptions={false}
+                      loading={loading}
+                      paginatedRows={paginatedRows}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      selectedRows={selectedRows}
+                      onCheckboxChange={handleCheckboxChange}
+                      handleShowAssignModal={handleShowAssignModal}
+                      setSelectedRows={setSelectedRows}
+                      setShowConfirmModal={setShowConfirmModal}
+                      basePath="leads"
+                      showLimitedOptions={false}
+                      handleShowStatusModal={handleShowStatusModal}
+                      getStatusBadgeClass={getStatusBadgeClass}
+
                     />
-                    <ToastContainer containerId={'toast-container'}/>
+                    <ToastContainer containerId={'toast-container'} />
 
                     {/* Confirm Modal */}
                     {showConfirmModal && (
@@ -341,6 +396,17 @@ const Lead = () => {
                       errors={errors}
                     />
 
+                    {/* Change Status Modal */}
+                    <ChangeStatusModal
+                      show={showStatusModal}
+                      handleClose={handleCloseStatusModal}
+                      handleSubmit={handleStatusSubmit}
+                      control={statusControl}
+                      status={leadsStatusOptions}
+                      onSubmit={onSubmitStatus}
+                      errors={errors}
+                    />
+
                     {/* Import Modal */}
                     <Import
                       show={showImportModal}
@@ -357,23 +423,23 @@ const Lead = () => {
                         { value: 'closed', label: 'Closed' },
                         { value: 'lost', label: 'Lost' }
                       ]}
-                      sampleFileUrl = "/assets/sample files/sample_leads_import_file.xlsx"
-                      sampleFileName = "sample_leads_import_file.xlsx"
+                      sampleFileUrl="/assets/sample files/sample_leads_import_file.xlsx"
+                      sampleFileName="sample_leads_import_file.xlsx"
                     />
 
                     {/* CreateLead Modal */}
                     <CreateLead
                       show={showCreateModal}
                       handleClose={handleCloseCreateModal}
-                      refreshData = {refreshData}
+                      refreshData={refreshData}
                     />
 
-                     {/* Pagination Component */}
-                     <Pagination
-                     currentPage={currentPage}
-                     totalPages={totalPages}
-                     setCurrentPage={setCurrentPage}
-                     />
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
                   </div>
                 </div>
               </div>

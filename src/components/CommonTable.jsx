@@ -20,7 +20,8 @@ const CommonTable = ({
     showCheckboxes = true,
     showActions = true,
     handleShowViewModal,
-}) => {
+    handleShowStatusModal,
+    getStatusBadgeClass = (status) => 'bg-transparent' }) => {
 
     const renderTags = (tags) => {
         try {
@@ -43,6 +44,30 @@ const CommonTable = ({
             .join(' ');
     }
 
+    const renderStatus = (row) => {
+        const statusClass = getStatusBadgeClass(row.status);
+
+        if (statusClass === 'bg-transparent') {
+            return <span>{formatStatus(row.status)}</span>;
+        }
+
+        return (
+            <span
+                className={statusClass}
+                to="#"
+                onClick={(e) => {
+                    e.preventDefault();
+                    if (typeof handleShowStatusModal === 'function' && statusClass !== 'bg-transparent') {
+                        handleShowStatusModal(row.id);
+                    }
+                }}
+            >
+                {formatStatus(row.status)}
+            </span>
+        );
+    };
+
+
     return (
         <div className="table-responsive">
             {loading ? (
@@ -51,7 +76,7 @@ const CommonTable = ({
                 <table className="table table-hover table-sm table-nowrap card-table">
                     <thead>
                         <tr>
-                            {showCheckboxes && (
+                            {/* {showCheckboxes && (
                                 <th scope="col">
                                     <div className="form-check">
                                         <input
@@ -66,7 +91,7 @@ const CommonTable = ({
                                         />
                                     </div>
                                 </th>
-                            )}
+                            )} */}
                             {columns.map((column) => (
                                 <th key={column.accessor} scope="col">{column.Header}</th>
                             ))}
@@ -75,7 +100,7 @@ const CommonTable = ({
                     <tbody className="list fs-base">
                         {Array.isArray(paginatedRows) && paginatedRows.map((row) => (
                             <tr key={row.id}>
-                                {showCheckboxes && (
+                                {/* {showCheckboxes && (
                                     <td>
                                         <div className="form-check">
                                             <input
@@ -87,7 +112,7 @@ const CommonTable = ({
                                             />
                                         </div>
                                     </td>
-                                )}
+                                )} */}
                                 {showActions && (
                                     <td className="text-end">
                                         <div className="dropdown profiling-dropdown">
@@ -101,7 +126,7 @@ const CommonTable = ({
                                             >
                                                 <i className="fe fe-more-vertical" />
                                             </NavLink>
-                                            <div className="dropdown-menu dropdown-menu-end">
+                                            <div className="dropdown-menu dropdown-menu-end custom-dropdown">
                                                 {!showLimitedOptions && (
                                                     <>
                                                         <NavLink to={`/${basePath}/${row.id}`} className="dropdown-item">View</NavLink>
@@ -114,11 +139,11 @@ const CommonTable = ({
                                                     </>
                                                 )}
                                                 <NavLink to={`/${basePath}/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
-                                                <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                {/* <NavLink to="#" className="dropdown-item" onClick={(e) => {
                                                     e.preventDefault();
                                                     setSelectedRows([row.id]);
                                                     setShowConfirmModal(true);
-                                                }}>Delete</NavLink>
+                                                }}>Delete</NavLink> */}
                                             </div>
                                         </div>
                                     </td>
@@ -142,11 +167,6 @@ const CommonTable = ({
                                                     e.preventDefault();
                                                     handleEditClick(row);
                                                 }}><BsPencil /></NavLink>
-                                                <NavLink to="#" onClick={(e) => {
-                                                    e.preventDefault();
-                                                    setSelectedRows([row.id]);
-                                                    setShowConfirmModal(true);
-                                                }}>| <BsFillTrashFill /></NavLink>
                                             </>
                                         ) : column.accessor === 'name' ? (
 
@@ -187,9 +207,8 @@ const CommonTable = ({
                                                 {renderTags(row[column.accessor])}
                                             </span>
                                         ) : column.accessor === 'status' ? (
-                                            <span>
-                                                {formatStatus(row[column.accessor])}
-                                            </span>
+                                            renderStatus(row)
+
                                         ) : column.accessor === 'department.name' ? (
                                             <span>
                                                 {row.department && row.department.name
@@ -204,14 +223,14 @@ const CommonTable = ({
                                                     : "No Category"
                                                 }
                                             </span>
-                                        ): column.accessor === 'product' ? (
-                                                <span>{row.product?.name ?? 'No Product'}</span>
+                                        ) : column.accessor === 'product' ? (
+                                            <span>{row.product?.name ?? 'No Product'}</span>
 
-                                            ) : column.accessor === 'is_verified' ? (
-                                                <span>{row.is_verified ? 'Yes' : 'No'}</span>
-                                            ) : (
-                                                column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
-                                            )}
+                                        ) : column.accessor === 'is_verified' ? (
+                                            <span>{row.is_verified ? 'Yes' : 'No'}</span>
+                                        ) : (
+                                            column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
+                                        )}
                                     </td>
                                 ))}
                             </tr>

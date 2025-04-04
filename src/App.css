@@ -165,6 +165,8 @@ button.ReactTags__remove {
 .table-responsive::-webkit-scrollbar-thumb {
     background-color: #cacaca;  
   }
-  
 
-  
+  .card-header-tabs .nav-link.active {
+    background-color: transparent !important;
+    border: none !important;
+  }
