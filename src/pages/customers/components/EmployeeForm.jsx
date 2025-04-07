@@ -4,50 +4,55 @@ import DepartmentService from "../../../services/DepartmentService";
 import { ToastContainer } from "react-toastify";
 
 const EmployeeForm = (props) => {
-    const {register, handleSubmit, control, setValue, reset, formState: {errors}} = useForm({
-        defaultValues: props.editData
-    });
+    const { register, handleSubmit, control, setValue, reset, formState: { errors } } = useForm();
     const [departments, setDepartments] = useState([]);
     const [selectedDesignations, setSelectedDesignations] = useState([]);
 
-    
-    const onSubmit = async(data) => {
-        try{
-            props.onSubmit(data)
+    const onSubmit = async (data) => {
+        try {
+            props.onSubmit(data);
             reset();
-        }catch(error){
-            console.log("Error in add contact person", error)
+        } catch (error) {
+            console.log("Error in add contact person", error);
         }
-    }
+    };
 
     useEffect(() => {
-        const fetchDepartments = async() => {
-            try{
+        const fetchDepartments = async () => {
+            try {
                 const response = await DepartmentService.listAll();
                 const departmentData = response.data.data;
                 setDepartments(departmentData);
-                if (props.editData?.department_id) {
-                        const selectedDepartment = departmentData.find(dept => dept.id === props.editData.department_id);
-                        setSelectedDesignations(selectedDepartment?.designations || []);
+
+                if (props.editData) {
+                    const formData = {
+                        ...props.editData,
+                        department_id: props.editData.department.id,
+                        designation_id: props.editData.designation.id,
+                    };
+                    reset(formData);
+
+                    const selectedDepartment = departmentData.find(dept => dept.id === formData.department_id);
+                    setSelectedDesignations(selectedDepartment?.designations || []);
                 }
-                reset(props.editData || {});
-            }catch(error){
+            } catch (error) {
                 console.error("Error in get departments", error);
             }
-        }
+        };
 
         fetchDepartments();
-    }, [props.editData, reset])
+    }, [props.editData, reset]);
 
-    const handleDepartmentChange = (department_id) =>{
-        setValue('designation_id', '');
-        if(!department_id){
+    const handleDepartmentChange = (department_id) => {
+        setValue('designation_id', ''); 
+        if (!department_id) {
             setSelectedDesignations([]);
-            return ;
+            return;
         }
-        const selectedDepartment = departments.find((department) => department.id === parseInt(department_id, 10));
+        const selectedDepartment = departments.find(department => department.id === parseInt(department_id, 10));
         setSelectedDesignations(selectedDepartment?.designations || []);
-    }
+    };
+
     const handlePhoneInputChange = (e) => {
         e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
     };
@@ -80,8 +85,8 @@ const EmployeeForm = (props) => {
                                         <input
                                             type="text"
                                             {...register('first_name', {
-                                            required: 'First name field is required.',
-                                            validate: value => typeof value === 'string' || 'First Name must be a string'
+                                                required: 'First name field is required.',
+                                                validate: value => typeof value === 'string' || 'First Name must be a string'
                                             })}
                                             className={`form-control ${errors.first_name ? 'is-invalid' : ''}`}
                                         />
@@ -94,7 +99,7 @@ const EmployeeForm = (props) => {
                                         <input
                                             type="text"
                                             {...register('last_name', {
-                                            validate: value => typeof value === 'string' || 'Last Name must be a string'
+                                                validate: value => typeof value === 'string' || 'Last Name must be a string'
                                             })}
                                             className={`form-control ${errors.last_name ? 'is-invalid' : ''}`}
                                         />
@@ -111,11 +116,11 @@ const EmployeeForm = (props) => {
                                         <input
                                             type="email"
                                             {...register('email', { 
-                                            required: "The email field is required.",
-                                            pattern: {
-                                                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                                                message: "Email must be a valid email address"
-                                            }
+                                                required: "The email field is required.",
+                                                pattern: {
+                                                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                                    message: "Email must be a valid email address"
+                                                }
                                             })}
                                             className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                                         />
@@ -128,20 +133,20 @@ const EmployeeForm = (props) => {
                                         <input
                                             type="tel"
                                             maxLength={10}
-                                            {...register('phone',{
-                                            required: "The phone number field is required.",
-                                            minLength: {
-                                                value: 10,
-                                                message: "The phone number must be 10 digits number"
-                                            },
-                                            maxLength: {
-                                                value: 10,
-                                                message: "The phone number must be 10 digits number"
-                                            },
-                                            pattern: {
-                                                value: /^[0-9]+$/,
-                                                message: "Phone number must contain only digits"
-                                            }
+                                            {...register('phone', {
+                                                required: "The phone number field is required.",
+                                                minLength: {
+                                                    value: 10,
+                                                    message: "The phone number must be 10 digits number"
+                                                },
+                                                maxLength: {
+                                                    value: 10,
+                                                    message: "The phone number must be 10 digits number"
+                                                },
+                                                pattern: {
+                                                    value: /^[0-9]+$/,
+                                                    message: "Phone number must contain only digits"
+                                                }
                                             })}
                                             onInput={handlePhoneInputChange}
                                             className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
@@ -208,7 +213,7 @@ const EmployeeForm = (props) => {
                                             name="department_id"
                                             control={control}
                                             rules={{ required: "Please select a department" }}
-                                            render={({field}) => (
+                                            render={({ field }) => (
                                                 <select 
                                                     {...field}
                                                     value={field.value || ""} 
@@ -235,17 +240,16 @@ const EmployeeForm = (props) => {
                                             name="designation_id"
                                             control={control}
                                             rules={{ required: "Please select a designation" }}
-                                            render={({field}) => (
+                                            render={({ field }) => (
                                                 <select 
                                                     {...field}
                                                     value={field.value || ""}
                                                     disabled={!selectedDesignations.length}
                                                     className="form-select">
                                                     <option value="">Select Designation</option>
-                                                    { selectedDesignations.map((designation) => (
+                                                    {selectedDesignations.map((designation) => (
                                                         <option key={designation.id} value={designation.id}>{designation.name}</option>
-                                                    ))
-                                                    }
+                                                    ))}
                                                 </select> 
                                             )}
                                         />
@@ -264,6 +268,7 @@ const EmployeeForm = (props) => {
                                                         type="checkbox"
                                                         id="is_contact_person"
                                                         className="form-check-input"
+                                                        checked={field.value}
                                                     />
                                                     <label htmlFor="is_contact_person" className="form-check-label">
                                                         Yes
@@ -273,36 +278,27 @@ const EmployeeForm = (props) => {
                                         />
                                         {errors.is_contact_person && <span className="text-danger">{errors.is_contact_person.message}</span>}
                                     </div>
-                                    {/* <div className="form-group pb-4">
-                                        <label className="mb-1 form-label">Status</label>
-                                        <select {...register('status')} 
-                                            className="form-select">
-                                            <option value="">Select</option>
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
-                                        </select>                         
-                                        {errors.status && <div className="text-danger">{errors.status.message}</div>}
-                                    </div> */}
                                 </div>
                             </div>
                             <div className="text-end">
-                            <button
-                                type="submit"
-                                className="btn btn-sm btn-danger me-2"
-                                onClick={handleCancel}
-                            >
-                                Cancel
-                            </button>
-                            <button type="submit" className="btn btn-sm btn-primary">
-                                {props.editData?.id ? 'Update' : 'Save'}
-                            </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-danger me-2"
+                                    onClick={handleCancel}
+                                >
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn btn-sm btn-primary">
+                                    {props.editData?.id ? 'Update' : 'Save'}
+                                </button>
                             </div>
                         </form>
                     </div>
                 </div>
             </div>
-            <ToastContainer/>
+            <ToastContainer />
         </>
-    )
-}
+    );
+};
+
 export default EmployeeForm;
