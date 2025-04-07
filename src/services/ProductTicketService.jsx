@@ -18,9 +18,13 @@ const ProductTicketService = {
     }
   },
 
-  update: async (id, data) => {
+  update: async (id, data, reference_ticket=null) => {
     try {
-      return await api.put(`${BASE_URL}/product-tickets/${id}`, data, axiosConfig);
+      const url = reference_ticket
+      ? `${BASE_URL}/product-tickets/${id}?reference_ticket=${true}`
+      : `${BASE_URL}/product-tickets/${id}`;
+
+    return await api.put(url, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating support.", [error]);
       throw new Error(error.response?.data?.message || error.message);
