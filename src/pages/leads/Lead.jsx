@@ -14,7 +14,7 @@ import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
 import ChangeStatusModal from '../../modals/ChangeStatus';
-import { leadsStatusOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions } from '../../utils/OptionUtils';
 
 const Lead = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -402,7 +402,7 @@ const Lead = () => {
                       handleClose={handleCloseStatusModal}
                       handleSubmit={handleStatusSubmit}
                       control={statusControl}
-                      status={leadsStatusOptions}
+                      status={leadStatusOptions}
                       onSubmit={onSubmitStatus}
                       errors={errors}
                     />
@@ -417,12 +417,7 @@ const Lead = () => {
                       service={LeadsService}
                       columns={columns}
                       instructions={instructions}
-                      statusOptions={[
-                        { value: 'open', label: 'Open' },
-                        { value: 'converted', label: 'Converted' },
-                        { value: 'closed', label: 'Closed' },
-                        { value: 'lost', label: 'Lost' }
-                      ]}
+                      statusOptions={leadStatusOptions}
                       sampleFileUrl="/assets/sample files/sample_leads_import_file.xlsx"
                       sampleFileName="sample_leads_import_file.xlsx"
                     />

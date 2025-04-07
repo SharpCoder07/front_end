@@ -25,6 +25,7 @@ import { DateFormat } from '../../utils/DateFormat';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
+    const referenceForm = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
     const type = service === 'basic' ? 'product_ticket' : 'subscription_ticket';
@@ -55,6 +56,7 @@ const ViewTicket = () => {
 
                 if (response.status === 200) {
                     setTicket(response?.data?.data);
+                    referenceForm.setValue('reference_ticket', response?.data?.data?.reference_ticket || '');
                 } else {
                     console.error('Unexpected response:', response);
                 }
@@ -67,7 +69,7 @@ const ViewTicket = () => {
         if (id && service) {
             fetchTicket();
         }
-    }, [id, service]);
+    }, [id, service, referenceForm]);
 
     useEffect(() => {
         const getByTicketId = async () => {
@@ -123,7 +125,7 @@ const ViewTicket = () => {
                 const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({
                     value: user.id,
-                    label: user.name  + '-' + user.email,
+                    label: user.name + '-' + user.email,
                 }));
                 setUsersList(formattedUsers);
                 setShowAssignModal(true);
@@ -298,6 +300,21 @@ const ViewTicket = () => {
 
     if (loading) return <p>Loading...</p>;
 
+    const onReferenceTicketSubmit = async (data) => {
+        try {
+            const reference_ticket = data?.reference_ticket || null;
+            const response = await ProductTicketService.update(id, { data }, reference_ticket);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                reset();
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
 
     return (
         <>
@@ -394,6 +411,28 @@ const ViewTicket = () => {
                                                                 <label className="form-label">Created At:</label>
                                                                 <span>{DateFormat(ticket.createdAt) || 'N/A'}</span>
                                                             </div>
+                                                            <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
+                                                                <label className="form-label">Reference Ticket No (OEM):</label>
+
+                                                                <div className="relative-container mb-2">
+                                                                    <input
+                                                                        type='text'
+                                                                        className='form-control'
+                                                                        {...referenceForm.register('reference_ticket', { required: "Reference ticket is required" })}
+                                                                        placeholder='Reference Ticket No (OEM)'
+                                                                    />
+
+                                                                    {referenceForm.formState.errors.reference_ticket && (
+                                                                        <small className="text-danger error-text">
+                                                                            {referenceForm.formState.errors.reference_ticket.message}
+                                                                        </small>
+                                                                    )}
+                                                                </div>
+
+                                                                <button type="submit" className='btn btn-primary btn-sm'>Save</button>
+                                                            </form>
+
+
                                                         </div>
                                                     </div>
                                                 </div>
@@ -545,7 +584,7 @@ const ViewTicket = () => {
                     today={today}
                 />
             )}
-            <ToastContainer containerId={'ticket-toast-container'}/>
+            <ToastContainer containerId={'ticket-toast-container'} />
         </>
     );
 }
