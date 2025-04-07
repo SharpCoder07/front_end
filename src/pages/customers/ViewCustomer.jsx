@@ -163,11 +163,11 @@ const ViewCustomer = () => {
 
     const onShippingSubmit = async (data) => {
         try {
-            if (tabState.billing.editData.id) {
+            if (tabState.shipping.editData.id) {
                 const updateShippingAddress = await BillingShippingService.updateShippingAddress({ data });
                 setCustomer(prevCustomer => ({
                     ...prevCustomer,
-                    billingaddresses: prevCustomer.billingaddresses.map(address => address.id === data.id ? data : address)
+                    shippingaddresses: prevCustomer.shippingaddresses.map(address => address.id === data.id ? data : address)
                 })
                 );
                 toast.success(updateShippingAddress.data.message);
@@ -175,7 +175,7 @@ const ViewCustomer = () => {
                 const createShippingAddress = await BillingShippingService.createShippingAddress({ data });
                 setCustomer(prevCustomer => ({
                     ...prevCustomer,
-                    billingaddresses: [...prevCustomer.billingaddresses, createShippingAddress.data.data]
+                    shippingaddresses: [...prevCustomer.shippingaddresses, createShippingAddress.data.data]
                 })
                 );
                 toast.success(createShippingAddress.data.message);
