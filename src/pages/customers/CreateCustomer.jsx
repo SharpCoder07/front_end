@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
 import ProductService from '../../services/ProductService';
 import Select from 'react-select'
-import { industryOptions, currencyOptions } from '../../utils/OptionUtils';
+import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
 
 
 const CreateCustomer = () => {
@@ -174,7 +174,7 @@ const CreateCustomer = () => {
                               />
                             )}
                           />
-                          {errors.industry_type && <span className="text-danger">The industry field is required</span>}
+                          {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                         </div>
                         {showOtherInput && (
                           <div className="form-group mt-2">
@@ -202,6 +202,28 @@ const CreateCustomer = () => {
                                 isSearchable
                                 classNamePrefix="react-select"
                                 value={currencyOptions.find(option => option.value === field.value) || null}
+                                onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                              />
+                            )}
+                          />
+                          {errors.employee_count && <div className="text-danger">{errors.employee_count.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6 mb-3">
+                        <div className="form-group">
+                          <label className="form-label">Employee Count</label>
+                          <Controller
+                            name="employee_count"
+                            control={control}
+                            rules={{ required: "The employee_count field is required" }}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={empoyeeCountOptions}
+                                placeholder="Select employee count"
+                                isSearchable
+                                classNamePrefix="react-select"
+                                value={empoyeeCountOptions.find(option => option.value === field.value) || null}
                                 onChange={(selectedOption) => field.onChange(selectedOption?.value)}
                               />
                             )}
