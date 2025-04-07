@@ -426,12 +426,7 @@ const getStatusBadgeClass = (status) => {
                       service={ProfilingService}
                       columns={columns}
                       instructions={instructions}
-                      statusOptions={[
-                        { value: '', label: 'Select' },
-                        { value: 'verified', label: 'Verified' },
-                        { value: 'unverified', label: 'Unverified' },
-                        { value: 'pending', label: 'Pending' }
-                      ]}
+                      statusOptions={profilingStatusOptions}
                       sampleFileUrl="/assets/sample files/sample_profiling_import_file.xlsx"
                       sampleFileName="sample_profiling_import_file.xlsx"
                     />

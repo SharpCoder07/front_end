@@ -12,6 +12,8 @@ RUN pnpm config set ignore-scripts true
 
 RUN pnpm install --frozen-lockfile --prefer-offline --strict-peer-dependencies=false
 
+RUN pnpm add -D cross-env
+
 COPY . .
 
 CMD ["sh", "-c", "pnpm start"]
