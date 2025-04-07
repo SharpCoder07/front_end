@@ -165,19 +165,36 @@ const ViewCustomer = () => {
         try {
             if (tabState.billing.editData.id) {
                 const updateShippingAddress = await BillingShippingService.updateShippingAddress({ data });
-                setCustomer(prevCustomer => ({
-                    ...prevCustomer,
-                    billingaddresses: prevCustomer.billingaddresses.map(address => address.id === data.id ? data : address)
-                })
-                );
+                if (activeTab === 'shipping') {
+                    setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        shippingaddresses: prevCustomer.shippingaddresses.map(address => address.id === data.id ? data : address)
+                    })
+                    );
+                } else {
+                    setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        shippingaddresses: prevCustomer.shippingaddresses.map(address => address.id === data.id ? data : address)
+                    })
+                    );
+                }
+
                 toast.success(updateShippingAddress.data.message);
             } else {
                 const createShippingAddress = await BillingShippingService.createShippingAddress({ data });
-                setCustomer(prevCustomer => ({
-                    ...prevCustomer,
-                    billingaddresses: [...prevCustomer.billingaddresses, createShippingAddress.data.data]
-                })
-                );
+                if (activeTab === 'shipping') {
+                    setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        shippingaddresses: [...prevCustomer.shippingaddresses, createShippingAddress.data.data]
+                    })
+                    );
+                } else {
+                    setCustomer(prevCustomer => ({
+                        ...prevCustomer,
+                        billingaddresses: [...prevCustomer.billingaddresses, createShippingAddress.data.data]
+                    })
+                    );
+                }
                 toast.success(createShippingAddress.data.message);
             }
         } catch (error) {
@@ -279,7 +296,7 @@ const ViewCustomer = () => {
                 </div>
                 {/* Recent Activity Section */}
                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                    <RecentActivity type={'customer'}/>
+                    <RecentActivity type={'customer'} />
                 </div>
             </div>
         </div>
@@ -491,24 +508,24 @@ const ViewCustomer = () => {
             <div className="main-content">
                 <AppHeader />
                 {/* <div className="container-fluid"> */}
-                    <div className="row justify-content-center">
-                        <div className="col-12 col-lg-10 col-xl-12">
-                            <div className="container-fluid">
-                                <div className=" row">
-                                    {renderContentHeader(activeTab)}
-                                    <div className="tab-content">
-                                        {activeTab === 'Customer' && (renderCustomer(customer))}
-                                        {activeTab === 'billing' && renderAddress('billing', customer.billingaddresses, onBillingSubmit)}
-                                        {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
-                                        {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
-                                        {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
-                                        {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets ), onTicketSubmit))}
-                                        {activeTab === 'product' && (renderListProduct('product', customer.products))}
-                                    </div>
+                <div className="row justify-content-center">
+                    <div className="col-12 col-lg-10 col-xl-12">
+                        <div className="container-fluid">
+                            <div className=" row">
+                                {renderContentHeader(activeTab)}
+                                <div className="tab-content">
+                                    {activeTab === 'Customer' && (renderCustomer(customer))}
+                                    {activeTab === 'billing' && renderAddress('billing', customer.billingaddresses, onBillingSubmit)}
+                                    {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
+                                    {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
+                                    {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
+                                    {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
+                                    {activeTab === 'product' && (renderListProduct('product', customer.products))}
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
                 {/* </div> */}
             </div>
         </>
