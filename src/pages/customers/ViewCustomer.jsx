@@ -274,6 +274,7 @@ const ViewCustomer = () => {
                         <p className='d-flex justify-content-between'><strong>State:</strong> {customer.state || 'N/A'}</p>
                         <p className='d-flex justify-content-between'><strong>Zipcode:</strong> {customer.zipCode || 'N/A'}</p>
                         <p className='d-flex justify-content-between'><strong>Country:</strong> {customer.country || 'N/A'}</p>
+                        <p className='d-flex justify-content-between'><strong>Employee Count:</strong> {customer.employee_count || 'N/A'}</p>
                     </div>
                 </div>
                 {/* Recent Activity Section */}

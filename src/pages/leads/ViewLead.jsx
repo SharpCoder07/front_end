@@ -61,19 +61,33 @@ function ViewLead() {
             label: 'Status',
             key: 'status',
             render: (status) => {
-                const badgeClass =
-                    status === 'closed' ? 'bg-success' :
-                        status === 'open' ? 'bg-warning' :
-                            status === 'lost' ? 'bg-primary' :
-                                status === 'converted' ? 'bg-dark' :
-                                    'bg-primary';
+                const badgeClass = {
+                    'call-done': 'bg-success',
+                    'follow-up': 'bg-warning',
+                    'in-progress': 'bg-info',
+                    'invalid': 'bg-danger',
+                    'loss': 'bg-secondary',
+                    'mail-done': 'bg-success',
+                    'no-action': 'bg-dark',
+                    'on-hold': 'bg-warning',
+                    'price-awaited': 'bg-primary',
+                    'quotation-shared': 'bg-info',
+                    'won': 'bg-success',
+                }[status] || 'bg-secondary';
 
-                const statusText =
-                    status === 'closed' ? 'Closed' :
-                        status === 'open' ? 'Open' :
-                            status === 'lost' ? 'Lost' :
-                                status === 'converted' ? 'Converted' :
-                                    'Unverified';
+                const statusText = {
+                    'call-done': 'Call Done',
+                    'follow-up': 'Follow Up',
+                    'in-progress': 'In Progress',
+                    'invalid': 'Invalid',
+                    'loss': 'Loss',
+                    'mail-done': 'Mail Done',
+                    'no-action': 'No Action',
+                    'on-hold': 'On Hold',
+                    'price-awaited': 'Price Awaited',
+                    'quotation-shared': 'Quotation Shared',
+                    'won': 'Won',
+                }[status] || 'Unverified';
 
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
