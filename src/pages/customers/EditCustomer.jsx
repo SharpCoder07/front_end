@@ -9,7 +9,7 @@ import CustomersService from "../../services/CustomersService";
 import 'react-toastify/dist/ReactToastify.css';
 import ProductService from '../../services/ProductService';
 import Select from 'react-select'
-import { industryOptions, currencyOptions } from '../../utils/OptionUtils';
+import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -208,6 +208,28 @@ const EditCustomer = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6 mb-3">
+                      <div className="form-group">
+                        <label className="form-label">Employee Count</label>
+                        <Controller
+                          name="employee_count"
+                          control={control}
+                          rules={{ required: "The employee_count field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={empoyeeCountOptions}
+                              placeholder="Select employee count"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={empoyeeCountOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                            />
+                          )}
+                        />
+                        {errors.employee_count && <div className="text-danger">{errors.employee_count.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Address */}
                       <div className="form-group">
                         <label className="form-label">Address</label>
@@ -218,18 +240,7 @@ const EditCustomer = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6 mb-3">
-                      {/* Zipcode */}
-                      <div className="form-group">
-                        <label className="form-label">Zipcode</label>
-                        <input
-                          type="text"
-                          maxLength={6}
-                          {...register('zipCode')}
-                          onInput={handleInputChange}
-                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`} />
-                      </div>
-                    </div>
+                   
                   </div>
                   <div className="row">
                     <div className="col-12 col-md-6 mb-3">
@@ -308,6 +319,18 @@ const EditCustomer = () => {
 
                       </div>
                     </div> */}
+                     <div className="col-12 col-md-6 mb-3">
+                      {/* Zipcode */}
+                      <div className="form-group">
+                        <label className="form-label">Zipcode</label>
+                        <input
+                          type="text"
+                          maxLength={6}
+                          {...register('zipCode')}
+                          onInput={handleInputChange}
+                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`} />
+                      </div>
+                    </div>
                     <div className="col-12 col-md-6 mb-3">
                       <div className="form-group">
                         <label className="mb-1 form-label">Official Email</label>
