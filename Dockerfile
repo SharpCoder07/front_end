@@ -1,13 +1,17 @@
 FROM node:20
 
+ENV NODE_OPTIONS="--max-old-space-size=2048"
+
+RUN npm install -g pnpm
+
 WORKDIR /app
 
-COPY package*.json ./
+COPY package*.json pnpm-lock.yaml ./
 
-RUN npm install
+RUN pnpm config set ignore-scripts true
+
+RUN pnpm install --frozen-lockfile --prefer-offline --strict-peer-dependencies=false
 
 COPY . .
 
-# RUN npm run build
-
-CMD [ "npm", "start" ]
+CMD ["sh", "-c", "pnpm start"]

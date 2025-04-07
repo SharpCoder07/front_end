@@ -191,7 +191,9 @@ const ListGroup = () => {
                                                                 <th scope="row">{index + 1}</th>
                                                                 <td> <NavLink to={`/groups/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
+
+                                                                {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
                                                             </tr>
                                                         ))
                                                     ) : (

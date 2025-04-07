@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { toast, ToastContainer } from "react-toastify";
 import ProductTicketService from '../../services/ProductTicketService';
 import { Link } from 'react-router-dom';
-import { BsBookmarksFill } from 'react-icons/bs';
+import {BsPencil } from "react-icons/bs";
 
 const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRows, statusClasses = {}, priorityClasses = {} }) => {
     const [loading, setLoading] = useState(false);
@@ -82,7 +82,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRow
                                 </td>
                                 <td>
                                     <Link to="#" onClick={() => handleSupportAssign(row.id)}>
-                                        <BsBookmarksFill title="Assign" />
+                                    <BsPencil title="Assign" />
                                     </Link>
                                 </td>
                             </tr>

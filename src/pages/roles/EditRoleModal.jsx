@@ -90,7 +90,7 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
       {show && (
       <Modal show={show} onHide={handleClose} className='modal-lg'>
         <Modal.Header closeButton>
-          <Modal.Title>Assign Role</Modal.Title>
+          <Modal.Title>Edit Role</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <form id="row g-3" onSubmit={handleSubmit(onSubmit)}>

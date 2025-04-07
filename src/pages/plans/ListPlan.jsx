@@ -196,7 +196,8 @@ const ListPlan = () => {
                                                                 <td>{row?.price || "Not Set"}</td>
                                                                 <td>{row?.duration || 0}</td>
                                                                 <td>{row?.description}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link></td>
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
+                                                                {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
                                                             </tr>
                                                         ))
                                                     ) : (
