@@ -26,7 +26,7 @@ const Customer = () => {
     { Header: 'GST Number', accessor: 'gst_no', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
     { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
-    { Header: 'Groups', accessor: 'groups', sample: 'Sample Data' },
+    { Header: 'Industry Type', accessor: 'industry_type', sample: 'Sample Data' },
     { Header: 'Currency', accessor: 'currency', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'Zipcode', accessor: 'zipCode', sample: 'Sample Data' },
