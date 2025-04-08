@@ -16,6 +16,7 @@ export default function AppHeader() {
                 menu.classList.remove('show');
             }
         }
+        document.getElementsByTagName('body')[0].className = '';
     }, [isOpen]);
 
     const toggleDropDown = () => {

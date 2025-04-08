@@ -15,17 +15,13 @@ import DepartmentService from '../../services/DepartmentService';
 import DesignationService from '../../services/DesignationService';
 
 const CreateUser = () => {
-  const {register, handleSubmit, control, formState: {errors}, setError} = useForm({
+  const {register, handleSubmit, control, formState: {errors}, setError, setValue} = useForm({
     defaultValues: {
       password: 'Qwaszx@123',
       status: 'active',
     },
   });
   const {user} = useAuth();
-  const authUserCompany = user?.company_id
-  ? { value: user.company_id, label: user.company_name }
-  : null;
-
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [selectedRole, setSelectedRole] = useState(null);
   const navigate = useNavigate();
@@ -89,8 +85,17 @@ const CreateUser = () => {
   }
 
   useEffect(() => {
+    if (user?.company_id) {
+      fetchCompanyOptions("").then(options => {
+        const matched = options.find(opt => opt.value === user.company_id);
+        if (matched) {
+          setSelectedCompany(matched);
+          setValue("company_id", matched.value); // ✅ Important
+        }
+      });
+    }
     fetchDepartmentOptions();
-  }, []);
+  }, [user]);
 
   const onSubmit = async(data) => {
     try{
@@ -131,7 +136,6 @@ const CreateUser = () => {
       return [];
     }
   }
-
   const handlePhoneInputChange = (e) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
@@ -148,6 +152,7 @@ const CreateUser = () => {
                  button_label1="Back"
                  link_to1="/user" className1="btn btn-primary btn-sm"
               />
+              
               <div className="container-fluid">
                 <div className="card row p-4">
                   <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
@@ -158,7 +163,6 @@ const CreateUser = () => {
                           <Controller
                             name="company_id"
                             control={control}
-                            defaultValue={authUserCompany}
                             rules={{ required: "Company is required" }}
                             render={({field}) => (
                               <AsyncSelect
@@ -170,7 +174,7 @@ const CreateUser = () => {
                                   setSelectedCompany(selectedOption);
                                   field.onChange(selectedOption ? selectedOption.value : null);
                                 }} 
-                                value={authUserCompany || selectedCompany}
+                                value={selectedCompany}
                                 placeholder="Select a company"/>
                             )}
                           />

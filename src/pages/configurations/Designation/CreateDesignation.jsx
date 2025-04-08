@@ -48,7 +48,7 @@ const CreateDesignation = () => {
                 toast.success('Designation created successfully');
                 setTimeout(() => {
                     navigate('/designations');
-                }, 2000);
+                }, 500);
             }
         } catch (error) {
             toast.error('An error occurred. Please try again.');

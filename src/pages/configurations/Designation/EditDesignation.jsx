@@ -1,5 +1,5 @@
 import React, { useState, useEffect} from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
@@ -14,6 +14,7 @@ const EditDesignation = () => {
     const { register, handleSubmit, control, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
     const [departmentList, setDepartmentList] = useState([]);
+    const navigate = useNavigate();
 
     useEffect(() => {
 
@@ -72,6 +73,9 @@ const EditDesignation = () => {
             const response = await DesignationService.update(id, requestBody);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
+                setTimeout(() => {
+                    navigate('/designations');
+                }, 500);
             }
         } catch (error) {
             toast.error('An error occurred. Please try again.');
@@ -136,7 +140,6 @@ const EditDesignation = () => {
                                                 <label className="form-label">Description</label>
                                                 <textarea
                                                     {...register('description', {
-                                                        required: 'Description is required',
                                                         maxLength: { value: 255, message: 'Description must be at least 255 characters' }
                                                     })}
                                                     className={`form-control ${errors?.description ? 'is-invalid' : ''}`}
