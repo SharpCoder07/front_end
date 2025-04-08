@@ -14,7 +14,12 @@ import { industryOptions, empoyeeCountOptions, profilingStatusOptions } from '..
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors } } = useForm();
+  const { register, handleSubmit, control, formState: { errors } } = useForm({
+    defaultValues: {
+      source: 'Profliling',
+    }
+
+  });
   const [assigneeList, setAssigneeList] = useState();
   const [productList, setProductList] = useState();
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -58,8 +63,8 @@ const CreateProfiling = () => {
     const requestBody = {
       data: {
         ...data,
-        assigned_to: data.assigned_to.value || null,
-        product_id: data.product_id.value || null,
+        assigned_to: data?.assigned_to?.value || null,
+        product_id: data?.product_id?.value || null,
       }
     };
 
@@ -120,6 +125,7 @@ const CreateProfiling = () => {
                             }
                           })}
                           className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
+                          readOnly
                         />
                         {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                       </div>
@@ -148,8 +154,6 @@ const CreateProfiling = () => {
                         <Controller
                           name="product_id"
                           control={control}
-                          rules={{ required: "Product field is required" }}
-                          defaultValue=""
                           render={({ field }) => (
                             <Select
                               {...field}
