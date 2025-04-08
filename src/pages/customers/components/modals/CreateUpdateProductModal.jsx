@@ -20,6 +20,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     const productOptions = productList.map(product => ({ value: product.id, label: product.name }));
 
     useEffect(() => {
+        if (!initialValues) return; 
         if (initialValues?.id) {
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
             setValue('quantity', initialValues.quantity || '');
