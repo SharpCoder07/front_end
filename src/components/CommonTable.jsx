@@ -98,7 +98,7 @@ const CommonTable = ({
                         </tr>
                     </thead>
                     <tbody className="list fs-base">
-                        {Array.isArray(paginatedRows) && paginatedRows.map((row) => (
+                        {Array.isArray(rows) && rows.map((row) => (
                             <tr key={row.id}>
                                 {/* {showCheckboxes && (
                                     <td>

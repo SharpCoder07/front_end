@@ -210,7 +210,16 @@ const getStatusBadgeClass = (status) => {
         row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         row?.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         row?.designation?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.source?.toLowerCase().includes(searchTerm.toLowerCase());
+        row?.source?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.city?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.state?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.country?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.industry_type?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.employee_count?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.status?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row?.zipcode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (row?.assignedTo && typeof row?.assignedTo === 'string' && row?.assignedTo.toLowerCase().includes(searchTerm.toLowerCase())) || 
+        row?.assignedBy?.toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesDepartment = !appliedFilters?.department || row?.department?.toLowerCase().includes(appliedFilters?.department?.toLowerCase());
       const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
@@ -223,9 +232,9 @@ const getStatusBadgeClass = (status) => {
       const matchesCity = !appliedFilters?.city || row?.city?.toLowerCase().includes(appliedFilters?.city?.toLowerCase());
       const matchesDesignation = !appliedFilters?.designation || row?.designation?.toLowerCase().includes(appliedFilters?.designation?.toLowerCase());
       const matchesIndustry = !appliedFilters?.industry_type || row?.industry_type?.toLowerCase().includes(appliedFilters?.industry_type?.toLowerCase());
-      const matchesCreatedBy = !appliedFilters?.created_by || row?.created_by?.toLowerCase().includes(appliedFilters?.created_by?.toLowerCase());
+      const matchesCreatedBy = !appliedFilters?.created_by || row?.created_by?.toString().includes(appliedFilters?.created_by);
       const matchesAssignedTo = !appliedFilters?.assignedTo || row?.assignedTo?.name?.toLowerCase().includes(appliedFilters?.assignedTo?.toLowerCase());
-      const matchesAssignedBy = !appliedFilters?.assignedBy || row?.assignedBy?.toLowerCase().includes(appliedFilters?.assignedBy?.toLowerCase());
+      const matchesAssignedBy = !appliedFilters?.assignedBy || row?.assignedBy?.name?.toLowerCase().includes(appliedFilters?.assignedBy?.toLowerCase());
 
       return matchesSearch && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct && matchesCity && matchesDesignation && matchesIndustry && matchesCreatedBy && matchesAssignedTo && matchesAssignedBy;
     });
@@ -311,21 +320,21 @@ const getStatusBadgeClass = (status) => {
   const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
 
   const filterFields = [
-    { name: 'name', placeholder: 'Enter name' },
-    { name: 'email', placeholder: 'Enter email' },
-    { name: 'mobile_no', placeholder: 'Enter mobile' },
-    { name: 'source', placeholder: 'Enter source' },
-    { name: 'department', placeholder: 'Enter department' },
-    { name: 'company', placeholder: 'Enter company' },
-    { name: 'product', placeholder: 'Enter product name' },
-    { name: 'phone', placeholder: 'Enter phone no' },
-    { name: 'city', placeholder: 'Enter City' },
-    { name: 'designation', placeholder: 'Enter Designation' },
-    { name: 'industry_type', placeholder: 'Enter Industry Type' },
-    { name: 'status', placeholder: 'Enter Status' },
-    { name: 'created_by', placeholder: 'Enter Created By' },
-    { name: 'assignedTo', placeholder: 'Enter Assigned To' },
-    { name: 'assignedBy', placeholder: 'Enter Assigned By' },
+    { name: 'name', placeholder: 'Name' },
+    { name: 'email', placeholder: 'Email' },
+    { name: 'mobile_no', placeholder: 'Mobile No' },
+    { name: 'source', placeholder: 'Source' },
+    { name: 'department', placeholder: 'Department' },
+    { name: 'company', placeholder: 'Company' },
+    { name: 'product', placeholder: 'Product Name' },
+    { name: 'phone', placeholder: 'Phone No' },
+    { name: 'city', placeholder: 'City' },
+    { name: 'designation', placeholder: 'Designation' },
+    { name: 'industry_type', placeholder: 'Industry Type' },
+    { name: 'status', placeholder: 'Status' },
+    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'assignedTo', placeholder: 'Assigned To' },
+    { name: 'assignedBy', placeholder: 'Assigned By' },
 
   ];
 

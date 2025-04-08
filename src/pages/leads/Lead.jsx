@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import CreateLead from './CreateLead';
@@ -10,54 +10,54 @@ import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
-import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
+import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import { leadStatusOptions } from '../../utils/OptionUtils';
 
 const Lead = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit || 20;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedLeadId, setSelectedLeadId] = useState(null);
-  const [filters, setFilters] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    company: '',
-    department: '',
-    source: ''
-  });
+
   const columns = [
-    { Header: '', accessor: '' , sample : 'Sample Data' },
-    { Header: 'ID', accessor: 'id' , sample : 'Sample Data' },
-    { Header: 'Company', accessor: 'company' , sample : 'Sample Data' },
-    { Header: 'Name', accessor: 'name' , sample : 'Sample Data' },
-    { Header: 'Email', accessor: 'email' , sample : 'Sample Data' },
-    { Header: 'Phone No', accessor: 'phone' , sample : 'Sample Data' },
-    { Header: 'Address', accessor: 'address' , sample : 'Sample Data' },
-    { Header: 'City', accessor: 'city' , sample : 'Sample Data' },
-    { Header: 'State', accessor: 'state' , sample : 'Sample Data' },
-    { Header: 'Country', accessor: 'country' , sample : 'Sample Data' },
-    { Header: 'No. of users', accessor: 'value' , sample : 'Sample Data' },
-    { Header: 'Zipcode', accessor: 'zipcode' , sample : 'Sample Data' },
-    { Header: 'Tags', accessor: 'tags' , sample : 'Sample Data' },
-    { Header: 'Status', accessor: 'status' , sample : 'Sample Data' },
-    { Header: 'Source', accessor: 'source' , sample : 'Sample Data' },
-    { Header: 'Designation', accessor: 'designation' , sample : 'Sample Data' },
-    { Header: 'Department', accessor: 'department' , sample : 'Sample Data' },
-    { Header: 'Website', accessor: 'website' , sample : 'Sample Data' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name' , sample : 'Sample Data' },
+    { Header: '', accessor: '', sample: 'Sample Data' },
+    { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+    { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
+    { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+    { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
+    { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
+    { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
+    { Header: 'City', accessor: 'city', sample: 'Sample Data' },
+    { Header: 'State', accessor: 'state', sample: 'Sample Data' },
+    { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
+    { Header: 'No. of users', accessor: 'value', sample: 'Sample Data' },
+    { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
+    { Header: 'Tags', accessor: 'tags', sample: 'Sample Data' },
+    { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+    { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
+    { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
+    { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
+    { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
+    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' },
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
     "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
     "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
-  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
@@ -71,12 +71,22 @@ const Lead = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await LeadsService.getAll();
+      const response = await LeadsService.getAll({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset || 0,
+        filters: appliedFilters,
+      });
+
       if (response.status === 200 && response.data.success) {
-        setRows(response.data.data);
+        setRows(response?.data?.data);
+        setTotalPages(response?.data.totalPages);
+        setCurrentPage(response?.data.currentPage);
         await fetchAssignees();
       } else {
         console.error('Error in fetching leads data:', response);
@@ -86,11 +96,11 @@ const Lead = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+  }, [appliedFilters, fetchData]);
 
   const fetchAssignees = async () => {
     try {
@@ -159,61 +169,18 @@ const Lead = () => {
     }
   };
 
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const matchesSearch = searchTerm === '' ||
-        row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.designation?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.city?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.state?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.website?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.phone?.toString().includes(searchTerm.toLowerCase()) ||
-        row?.zipcode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.source?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
-      const matchesEmail = !appliedFilters?.email || row?.email?.toLowerCase().includes(appliedFilters?.email?.toLowerCase());
-      const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
-      const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
-      const matchesDepartment = !appliedFilters?.department || row?.department?.toLowerCase().includes(appliedFilters?.department?.toLowerCase());
-      const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
-      return matchesSearch && matchesName && matchesEmail && matchesPhone && matchesCompany && matchesDepartment && matchesSource;
-
-    });
-  }, [searchTerm, appliedFilters, rows]);
-
-  const paginatedRows = useMemo(() => {
-    const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-    const endIndex = startIndex + parseInt(itemsPerPage, 10);
-    return filteredRows.slice(startIndex, endIndex);
-  }, [filteredRows, currentPage, itemsPerPage]);
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
 
-  const handleFilterSubmit = (newFilters) => {
-    setFilters(newFilters);
-    setAppliedFilters(newFilters);
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
   };
 
-  const handleSelectAllChange = (e) => {
-    const isChecked = e.target.checked;
-    if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(rows.map(row => row.id));
-      setShowConfirmModal(true);
-    } else {
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    }
+  const handleFilterSubmit = (newFilters) => {
+    setAppliedFilters(newFilters);
   };
 
   const handleCheckboxChange = (rowId) => {
@@ -285,18 +252,27 @@ const Lead = () => {
     fetchData();
   };
 
-  const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
 
-  // Define filter fields for the Filters component
   const filterFields = [
-    { name: 'name', placeholder: 'Enter name' },
-    { name: 'email', placeholder: 'Enter email' },
-    { name: 'phone', placeholder: 'Enter phone no' },
-    { name: 'company', placeholder: 'Enter company' },
-    { name: 'department', placeholder: 'Enter department' },
-    { name: 'source', placeholder: 'Enter source' },
-  ];
+    { name: 'name', placeholder: 'Name' },
+    { name: 'email', placeholder: 'Email' },
+    { name: 'phone', placeholder: 'Phone no' },
+    { name: 'company', placeholder: 'Company' },
+    { name: 'department', placeholder: 'Department' },
+    { name: 'source', placeholder: 'Source' },
+    { name: 'designation', placeholder: 'Designation' },
+    { name: 'website', placeholder: 'Website' },
+    { name: 'city', placeholder: 'City' },
+    { name: 'value', placeholder: 'Leadvalue' },
+    { name: 'tags', placeholder: 'Tags' },
+    { name: 'status', placeholder: 'Status' },
+    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'assignedTo', placeholder: 'Assigned To' },
+    { name: 'assignedBy', placeholder: 'Assigned By' },
+    { name: 'product', placeholder: 'Product Name' },
 
+  ];
+  console.log('rows', rows)
   return (
     <>
       <AppSidebar />
@@ -352,10 +328,8 @@ const Lead = () => {
                     {/* Common Table component*/}
                     <CommonTable
                       loading={loading}
-                      paginatedRows={paginatedRows}
                       rows={rows}
                       columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
                       selectedRows={selectedRows}
                       onCheckboxChange={handleCheckboxChange}
                       handleShowAssignModal={handleShowAssignModal}
@@ -368,6 +342,13 @@ const Lead = () => {
 
                     />
                     <ToastContainer containerId={'toast-container'} />
+
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
 
                     {/* Confirm Modal */}
                     {showConfirmModal && (
@@ -429,12 +410,6 @@ const Lead = () => {
                       refreshData={refreshData}
                     />
 
-                    {/* Pagination Component */}
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      setCurrentPage={setCurrentPage}
-                    />
                   </div>
                 </div>
               </div>
