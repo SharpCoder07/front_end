@@ -44,14 +44,23 @@ const GroupService = {
   },
   getAll: async ({page, limit, search, offset, filters}) => {
     try {
-      let filterParams = [];
-      for (const key in filters) {
-        if (filters.hasOwnProperty(key)) {
-          filterParams += `&filters[${encodeURIComponent(key)}]=${encodeURIComponent(filters[key])}`;
-        }
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
       }
 
-      return await api.get(`${BASE_URL}/groups?page=${page}&limit=${limit}&search=${search}&offset=${offset}${filterParams}`, axiosConfig)
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/groups${queryString}`;
+
+      return await api.get(url, axiosConfig);
     } catch (error) {
       console.log("Error in getting groups", [error])
       throw new Error(error.response?.data?.message || error.message);
