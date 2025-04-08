@@ -32,7 +32,16 @@ const Profiling = ({ type }) => {
     source: '',
     product: '',
     phone: '',
+    city: '',
+    designation: '',
+    industry_type: '',
+    status : '',
+    created_by : '',
+    assignedTo : '',
+    assignedBy : ''
+
   });
+
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
@@ -75,6 +84,7 @@ const Profiling = ({ type }) => {
     try {
       setLoading(true);
       const response = await ProfilingService.getAllProfiling(type);
+      console.log("+++++++++", response.data.data.data)
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.data);
         await fetchAssignees();
@@ -210,8 +220,14 @@ const getStatusBadgeClass = (status) => {
       const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
       const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
       const matchesProduct = !appliedFilters?.product || row?.product?.name?.toLowerCase().includes(appliedFilters?.product?.toLowerCase());
+      const matchesCity = !appliedFilters?.city || row?.city?.toLowerCase().includes(appliedFilters?.city?.toLowerCase());
+      const matchesDesignation = !appliedFilters?.designation || row?.designation?.toLowerCase().includes(appliedFilters?.designation?.toLowerCase());
+      const matchesIndustry = !appliedFilters?.industry_type || row?.industry_type?.toLowerCase().includes(appliedFilters?.industry_type?.toLowerCase());
+      const matchesCreatedBy = !appliedFilters?.created_by || row?.created_by?.toLowerCase().includes(appliedFilters?.created_by?.toLowerCase());
+      const matchesAssignedTo = !appliedFilters?.assignedTo || row?.assignedTo?.name?.toLowerCase().includes(appliedFilters?.assignedTo?.toLowerCase());
+      const matchesAssignedBy = !appliedFilters?.assignedBy || row?.assignedBy?.toLowerCase().includes(appliedFilters?.assignedBy?.toLowerCase());
 
-      return matchesSearch && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
+      return matchesSearch && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct && matchesCity && matchesDesignation && matchesIndustry && matchesCreatedBy && matchesAssignedTo && matchesAssignedBy;
     });
   }, [searchTerm, appliedFilters, rows]);
 
@@ -294,7 +310,6 @@ const getStatusBadgeClass = (status) => {
 
   const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
 
-  // Define filter fields for the Filters component
   const filterFields = [
     { name: 'name', placeholder: 'Enter name' },
     { name: 'email', placeholder: 'Enter email' },
@@ -304,6 +319,14 @@ const getStatusBadgeClass = (status) => {
     { name: 'company', placeholder: 'Enter company' },
     { name: 'product', placeholder: 'Enter product name' },
     { name: 'phone', placeholder: 'Enter phone no' },
+    { name: 'city', placeholder: 'Enter City' },
+    { name: 'designation', placeholder: 'Enter Designation' },
+    { name: 'industry_type', placeholder: 'Enter Industry Type' },
+    { name: 'status', placeholder: 'Enter Status' },
+    { name: 'created_by', placeholder: 'Enter Created By' },
+    { name: 'assignedTo', placeholder: 'Enter Assigned To' },
+    { name: 'assignedBy', placeholder: 'Enter Assigned By' },
+
   ];
 
   return (
