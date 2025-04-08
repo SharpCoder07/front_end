@@ -30,7 +30,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('status', initialValues.status || 'active');
         } else {
             reset();
-            setValue('status', 'active');
         }
     }, [initialValues, setValue, reset]);
 

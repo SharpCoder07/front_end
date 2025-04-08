@@ -346,7 +346,7 @@ const getStatusBadgeClass = (status) => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Profiling" button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
+              <PageHeader title={type ? "Verified" : "Profiling"} button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
                 className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
