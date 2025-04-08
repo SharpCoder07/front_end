@@ -183,7 +183,7 @@ const ListCheckList = () => {
                                                     {Array.isArray(rows) && rows.length > 0 ? (
                                                         rows.map((row, index) => (
                                                             <tr key={`checklist-` + row.id}>
-                                                                <th scope="row">{index + 1}</th>
+                                                                <th scope="row">{index+ offset + 1}</th>
                                                                 <td> <NavLink to={`/checklists/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.group?.name}</td>
