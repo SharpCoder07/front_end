@@ -40,7 +40,6 @@ import Filters from '../../components/Filters';
     try{
       const users = await UsersService.getAll();
       setRows(users.data.data);
-      console.log("nsdbcms",users.data.data)
     }catch(error){
       console.error('Error fetching users:', error);
       toast.error(error?.response?.data?.message || error?.message);
