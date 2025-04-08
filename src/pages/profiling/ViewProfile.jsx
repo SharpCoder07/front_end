@@ -208,8 +208,9 @@ function ViewProfile() {
             console.log(response)
 
             if (response.status === 200) {
-                setProfile((prevProfile) => ({ ...prevProfile, status: status.value }));
-                toast.success("Profile status updated successfully");
+                const updatedStatus  = response?.data?.data?.status;
+                setProfile((prevProfile) => ({ ...prevProfile, status: updatedStatus }));
+                toast.success(response?.data?.message || "Status updated successfully!");
                 handleCloseStatusModal();
             }
             else {

@@ -34,7 +34,7 @@ const ListFeedbackLinks = () => {
                 filters: appliedFilters,
             });
             if (response.status === 200) {
-                setRows(response?.data?.data);
+                setRows(response?.data?.data?.feedbackLinks);
                 setTotalPages(response?.data?.data?.meta?.totalPages);
                 setCurrentPage(response?.data?.data?.meta?.currentPage);
                 setLoading(false);
