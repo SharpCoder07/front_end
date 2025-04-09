@@ -1,25 +1,26 @@
-import React, { useState, useEffect, useMemo , useCallback } from 'react';
+import React, { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import CustomersService from "../../services/CustomersService";
-import ConfirmModal from '../../modals/ConfirmModal';
 import { toast, ToastContainer } from 'react-toastify';
-import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
+import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
 
 const Customer = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({
-    company: '',
-    gst_no: '',
-    phone : '',
-    groups: '',
-    status : ''
-  });
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit || 20;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
@@ -30,123 +31,64 @@ const Customer = () => {
     { Header: 'Currency', accessor: 'currency', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'Zipcode', accessor: 'zipCode', sample: 'Sample Data' },
-    
+
   ];
-  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [rows, setRows] = useState([]); 
-  const [loading, setLoading] = useState(true); 
-   
-    const fetchData =useCallback(async () => {
-      try {
-        setLoading(true); 
-        const response = await CustomersService.getAll(); 
-        if (response.status === 200 && response.data.success) {
-          setRows(response?.data?.data?.customers);
-        } 
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        toast.error(error?.response?.data?.message || error?.message);
-      } finally {
-        setLoading(false); 
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await CustomersService.getAll({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset || 0,
+        filters: appliedFilters,
+      });
+      if (response.status === 200 && response.data.success) {
+        setRows(response?.data?.data?.customers);
+        setTotalPages(response?.data?.data?.totalPages);
+        setCurrentPage(response?.data?.data?.currentPage);
       }
-    },[])
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      toast.error(error?.response?.data?.message || error?.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
 
-    useEffect(() => {
+  useEffect(() => {
     fetchData();
-  }, [fetchData]); 
-  
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const matchesSearchTerm = searchTerm === '' ||
-      row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row?.gst_no?.toLowerCase().includes(searchTerm.toLowerCase())||
-      row?.phone?.toString().includes(searchTerm.toLowerCase()) ||
-      row?.website?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row?.groups?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row?.currency?.toLowerCase().includes(searchTerm.toLowerCase())||
-      row?.address?.toLowerCase().includes(searchTerm.toLowerCase())
-      row?.zipCode?.toLowerCase().includes(searchTerm.toLowerCase());
-       
-      const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
-      const matchesGst_no = !appliedFilters?.gst_no || row?.gst_no?.toLowerCase().includes(appliedFilters?.gst_no?.toLowerCase());
-      const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
-      const matchesGroups = !appliedFilters?.groups || row?.groups?.toLowerCase().includes(appliedFilters?.groups?.toLowerCase());
-      const matchesStatus = !appliedFilters?.status || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
-      
-      return matchesSearchTerm && matchesCompany && matchesGst_no && matchesPhone && matchesGroups && matchesStatus;
-    });
-  }, [searchTerm, appliedFilters, rows]);
+  }, [appliedFilters, fetchData]);
 
-   const paginatedRows = useMemo(() => {
-      const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-      const endIndex = startIndex + parseInt(itemsPerPage, 10);
-      return filteredRows.slice(startIndex, endIndex);
-    }, [filteredRows, currentPage, itemsPerPage]);
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
 
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
+  };
+
   const handleFilterSubmit = (newFilters) => {
-    setFilters(newFilters);
     setAppliedFilters(newFilters);
   };
 
-  const handleSelectAllChange = (e) => {
-    const isChecked = e.target.checked;
-    if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(paginatedRows.map(row => row.id));
-      setShowConfirmModal(true);
-    } else {
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleCheckboxChange = (rowId) => {
-    setSelectedRows(prevSelectedRows =>
-      prevSelectedRows.includes(rowId)
-        ? prevSelectedRows.filter(id => id !== rowId)
-        : [...prevSelectedRows, rowId]
-    );
-
-    if (!selectedRows.includes(rowId)) {
-      setShowConfirmModal(true);
-    } else if (selectedRows.length === 1) {
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleDelete = async (ids) => {
-    try {
-      
-      for (const id of ids) {
-        await CustomersService.delete(id);
-      }
-      
-      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    } catch (error) {
-      console.error('Error deleting records:', error);
-    }
-  };
-
-  const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
-
-  // Define filter fields for the Filters component
   const filterFields = [
-    { name: 'company', placeholder: 'Enter Company' },
-    { name: 'gst_no', placeholder: 'Enter GST No' },
-    { name: 'phone', placeholder: 'Enter Phone no' },
-    { name: 'groups', placeholder: 'Enter group' },
+    { name: 'company', placeholder: 'Company Name' },
+    { name: 'gst_no', placeholder: 'GST No' },
+    { name: 'phone', placeholder: 'Phone No' },
+    { name: 'website', placeholder: 'Website' },
+    { name: 'official_email', placeholder: 'Official Email' },
+    { name: 'currency', placeholder: 'Currency' },
+    { name: 'city', placeholder: 'City' },
+    { name: 'industry_type', placeholder: 'Industry Type' },
+    { name: 'created_by', placeholder: 'Created By' },
   ];
 
   return (
@@ -186,55 +128,34 @@ const Customer = () => {
                               value={itemsPerPage}
                               onChange={handleItemsPerPageChange}
                             >
-                               <option value="20">20 per page</option>
+                              <option value="20">20 per page</option>
                               <option value="40">40 per page</option>
                               <option value="60">60 per page</option>
                               <option value="100">100 per page</option>
-
                             </select>
                           </form>
                         </div>
                         <div className="col-auto">
-                         {/* Use the Filters component here */}
-                         <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                          {/* Use the Filters component here */}
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Common Table component*/}
                     <CommonTable
                       loading={loading}
-                      paginatedRows={paginatedRows}
                       rows={rows}
                       columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
                       selectedRows={selectedRows}
-                      onCheckboxChange={handleCheckboxChange}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       basePath="customers"
                       showLimitedOptions={false}
                     />
                     <ToastContainer />
 
-                     {/* Confirm Modal */}
-                     {showConfirmModal && (
-                      <ConfirmModal
-                        show={showConfirmModal}
-                        onCancel={() => {
-                          setShowConfirmModal(false);
-                          setSelectedRows([]);
-                        }}
-                        onConfirm={() => handleDelete(selectedRows)}
-                        id={selectedRows}
-                        heading='Delete Customer'
-                        content='Are you sure you want to delete this customer ?'
-                        type="customers"
-                      />
-                    )}
-
-                   {/* Pagination Component */}
-                   <Pagination
+                    {/* Pagination Component */}
+                    <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}

@@ -1,38 +1,35 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import ProfilingService from '../../services/ProfilingService';
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
 import Assign from '../../modals/Assign';
-import ConfirmModal from '../../modals/ConfirmModal';
-import UsersService from '../../services/UsersService';
 import Import from '../../modals/Import';
-import Pagination from '../../components/Pagination';
-import CommonTable from '../../components/CommonTable';
-import Filters from '../../components/Filters';
+import UsersService from '../../services/UsersService';
+import ProfilingService from '../../services/ProfilingService';
 import ChangeStatusModal from '../../modals/ChangeStatus';
+import CommonTable from '../../components/CommonTable';
+import Pagination from '../../components/Pagination';
+import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 
 const Profiling = ({ type }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit || 20;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedProfileId, setSelectedProfileId] = useState(null);
     
-  const [filters, setFilters] = useState({
-    department: '',
-    company: '',
-    name: '',
-    email: '',
-    mobile_no: '',
-    source: '',
-    product: '',
-    phone: '',
-  });
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
@@ -51,17 +48,14 @@ const Profiling = ({ type }) => {
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
     { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' }
-    
+    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' }   
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
     "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
     "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
-  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAssignModal, setShowAssignModal] = useState(false);
@@ -74,9 +68,18 @@ const Profiling = ({ type }) => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await ProfilingService.getAllProfiling(type);
+      const response = await ProfilingService.getAllProfiling({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset || 0,
+        filters: appliedFilters,
+        type : type
+      });
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.data);
+        setTotalPages(response?.data?.data?.totalPages);
+        setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
         console.error('Error in fetching profillings data:', response);
@@ -87,7 +90,7 @@ const Profiling = ({ type }) => {
     } finally {
       setLoading(false);
     }
-  }, [type]);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters,type]);
 
   const fetchAssignees = async () => {
     try {
@@ -104,7 +107,7 @@ const Profiling = ({ type }) => {
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+  }, [appliedFilters,fetchData]);
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
@@ -189,89 +192,20 @@ const getStatusBadgeClass = (status) => {
   }
 };
 
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const matchesSearch = searchTerm === '' ||
-        row?.product?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.mobile_no?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.designation?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.source?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesDepartment = !appliedFilters?.department || row?.department?.toLowerCase().includes(appliedFilters?.department?.toLowerCase());
-      const matchesCompany = !appliedFilters?.company || row?.company?.toLowerCase().includes(appliedFilters?.company?.toLowerCase());
-      const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
-      const matchesEmail = !appliedFilters?.email || row?.email?.toLowerCase().includes(appliedFilters?.email?.toLowerCase());
-      const matchesMobile = !appliedFilters?.mobile_no || row?.mobile_no?.toString().includes(appliedFilters?.mobile_no);
-      const matchesPhone = !appliedFilters?.phone || row?.phone?.toString().includes(appliedFilters?.phone);
-      const matchesSource = !appliedFilters?.source || row?.source?.toLowerCase().includes(appliedFilters?.source?.toLowerCase());
-      const matchesProduct = !appliedFilters?.product || row?.product?.name?.toLowerCase().includes(appliedFilters?.product?.toLowerCase());
-
-      return matchesSearch && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesPhone && matchesSource && matchesProduct;
-    });
-  }, [searchTerm, appliedFilters, rows]);
-
-  const paginatedRows = useMemo(() => {
-    const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-    const endIndex = startIndex + parseInt(itemsPerPage, 10);
-    return filteredRows.slice(startIndex, endIndex);
-  }, [filteredRows, currentPage, itemsPerPage]);
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
 
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
+  };
+
   const handleFilterSubmit = (newFilters) => {
-    setFilters(newFilters);
     setAppliedFilters(newFilters);
   };
 
-  const handleSelectAllChange = (e) => {
-    const isChecked = e.target.checked;
-    if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(filteredRows.map(row => row.id));
-      setShowConfirmModal(true);
-    } else {
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleCheckboxChange = (rowId) => {
-    setSelectedRows(prevSelectedRows =>
-      prevSelectedRows.includes(rowId)
-        ? prevSelectedRows.filter(id => id !== rowId)
-        : [...prevSelectedRows, rowId]
-    );
-
-    if (!selectedRows.includes(rowId)) {
-      setShowConfirmModal(true);
-    } else if (selectedRows.length === 1) {
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleDelete = async (ids) => {
-    try {
-      for (const id of ids) {
-        await ProfilingService.deleteProfiling(id);
-      }
-      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      setShowConfirmModal(false);
-      setSelectedRows([]);
-    } catch (error) {
-      console.error('Error deleting records:', error);
-    }
-  };
 
   const handleShowAssignModal = (profileId) => {
     setSelectedRows([profileId]);
@@ -292,19 +226,26 @@ const getStatusBadgeClass = (status) => {
     fetchData();
   };
 
-  const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
-
-  // Define filter fields for the Filters component
   const filterFields = [
-    { name: 'name', placeholder: 'Enter name' },
-    { name: 'email', placeholder: 'Enter email' },
-    { name: 'mobile_no', placeholder: 'Enter mobile' },
-    { name: 'source', placeholder: 'Enter source' },
-    { name: 'department', placeholder: 'Enter department' },
-    { name: 'company', placeholder: 'Enter company' },
-    { name: 'product', placeholder: 'Enter product name' },
-    { name: 'phone', placeholder: 'Enter phone no' },
+    { name: 'name', placeholder: 'Name' },
+    { name: 'email', placeholder: 'Email' },
+    { name: 'mobile_no', placeholder: 'Mobile No' },
+    { name: 'source', placeholder: 'Source' },
+    { name: 'department', placeholder: 'Department' },
+    { name: 'company', placeholder: 'Company' },
+    { name: 'product', placeholder: 'Product Name' },
+    { name: 'phone', placeholder: 'Phone No' },
+    { name: 'city', placeholder: 'City' },
+    { name: 'designation', placeholder: 'Designation' },
+    { name: 'industry_type', placeholder: 'Industry Type' },
+    { name: 'status', placeholder: 'Status' },
+    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'assignedTo', placeholder: 'Assigned To' },
+    { name: 'assignedBy', placeholder: 'Assigned By' },
+
   ];
+
+  console.log('currentPage', currentPage, 'totalPage', totalPages)
 
   return (
     <>
@@ -348,7 +289,6 @@ const getStatusBadgeClass = (status) => {
                               <option value="40">40 per page</option>
                               <option value="60">60 per page</option>
                               <option value="100">100 per page</option>
-
                             </select>
                           </form>
                         </div>
@@ -362,15 +302,11 @@ const getStatusBadgeClass = (status) => {
                     {/* Common Table component*/}
                     <CommonTable
                       loading={loading}
-                      paginatedRows={paginatedRows}
                       rows={rows}
                       columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
                       selectedRows={selectedRows}
-                      onCheckboxChange={handleCheckboxChange}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       basePath="profiling"
                       showLimitedOptions={false}
                       handleShowStatusModal = {handleShowStatusModal}
@@ -378,21 +314,12 @@ const getStatusBadgeClass = (status) => {
                     />
                     <ToastContainer />
 
-                    {/* Confirm Modal */}
-                    {showConfirmModal && (
-                      <ConfirmModal
-                        show={showConfirmModal}
-                        onCancel={() => {
-                          setShowConfirmModal(false);
-                          setSelectedRows([]);
-                        }}
-                        onConfirm={() => handleDelete(selectedRows)}
-                        id={selectedRows}
-                        heading='Delete Profile'
-                        content='Are you sure you want to delete this profile?'
-                        type="profile"
-                      />
-                    )}
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    /> 
 
                     {/* Assign Modal */}
                     <Assign
@@ -406,15 +333,15 @@ const getStatusBadgeClass = (status) => {
                     />
 
                     {/* Change Status Modal */}
-                <ChangeStatusModal
-                    show={showStatusModal}
-                    handleClose={handleCloseStatusModal}
-                    handleSubmit={handleStatusSubmit}
-                    control={statusControl}
-                    status={profilingStatusOptions}
-                    onSubmit={onSubmitStatus}
-                    errors={errors}
-                />
+                    <ChangeStatusModal
+                        show={showStatusModal}
+                        handleClose={handleCloseStatusModal}
+                        handleSubmit={handleStatusSubmit}
+                        control={statusControl}
+                        status={profilingStatusOptions}
+                        onSubmit={onSubmitStatus}
+                        errors={errors}
+                    />
 
                     {/* Import Modal */}
                     <Import
@@ -429,13 +356,6 @@ const getStatusBadgeClass = (status) => {
                       statusOptions={profilingStatusOptions}
                       sampleFileUrl="/assets/sample files/sample_profiling_import_file.xlsx"
                       sampleFileName="sample_profiling_import_file.xlsx"
-                    />
-
-                    {/* Pagination Component */}
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      setCurrentPage={setCurrentPage}
                     />
                   </div>
                 </div>
