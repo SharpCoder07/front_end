@@ -50,7 +50,7 @@ const Lead = () => {
     { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
     { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
     { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' },
+    { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -58,7 +58,6 @@ const Lead = () => {
     "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAssignModal, setShowAssignModal] = useState(false);
@@ -182,7 +181,6 @@ const Lead = () => {
     setAppliedFilters(newFilters);
   };
 
-
   const handleShowAssignModal = (leadId) => {
     setSelectedRows([leadId]);
     setShowAssignModal(true);
@@ -305,12 +303,10 @@ const Lead = () => {
                       selectedRows={selectedRows}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       basePath="leads"
                       showLimitedOptions={false}
                       handleShowStatusModal={handleShowStatusModal}
                       getStatusBadgeClass={getStatusBadgeClass}
-
                     />
                     <ToastContainer containerId={'toast-container'} />
 

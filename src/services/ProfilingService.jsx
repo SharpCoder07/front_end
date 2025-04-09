@@ -36,16 +36,6 @@ const ProfilingService = {
     }
   },
   
-
-  getAllProfiling: async (type = "") => {
-    try{
-      return await api.get(`${BASE_URL}/profiling?type=${type}`, axiosConfig); 
-    }catch(error){
-      console.log("Error in getting profilings data.", [error]);
-      throw error;
-    }
-  },
-
   getAllProfiling: async ({page, limit, search, offset, filters,type} = {}) => {
     try {
       let queryParams = [];
@@ -67,7 +57,7 @@ const ProfilingService = {
 
       return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting leads", [error])
+      console.log("Error in getting profilings", [error])
       throw new Error(error.response?.data?.message || error.message);
     }
   },

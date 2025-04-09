@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -43,7 +43,6 @@ const Tasks = () => {
     { Header: 'Attachment', accessor: 'attachment' },
   ];
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [AssigneeList, setAssigneeList] = useState([]);
@@ -62,7 +61,13 @@ const Tasks = () => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await TasksService.getAllTasks();
+      const response = await TasksService.getAllTasks({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset || 0,
+        filters: appliedFilters,
+      });
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.task || []);
         setTaskCounts(response?.data?.data?.counts);
@@ -79,11 +84,11 @@ const Tasks = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+  }, [appliedFilters,fetchData]);
 
   const fetchAssignees = async () => {
     try {
@@ -162,7 +167,6 @@ const Tasks = () => {
     setSelectedTaskId(null);
   };
 
-
   const getStatusBadgeClass = (status) => {
     switch (status) {
       case 'not_started':
@@ -179,7 +183,6 @@ const Tasks = () => {
         return 'badge bg-info';
     }
   };
-
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -211,11 +214,15 @@ const Tasks = () => {
   };
 
   const filterFields = [
-    { name: 'subject', placeholder: 'Enter Subject' },
-    { name: 'priority', placeholder: 'Enter Priority' },
-    { name: 'tags', placeholder: 'Enter Tags' },
-    { name: 'type', placeholder: 'Enter Type' },
-    { name: 'status', placeholder: 'Enter Status' },
+    { name: 'company', placeholder: 'Company Name' },
+    { name: 'subject', placeholder: 'Subject' },
+    { name: 'priority', placeholder: 'Priority' },
+    { name: 'tags', placeholder: 'Tags' },
+    { name: 'type', placeholder: 'Type' },
+    { name: 'status', placeholder: 'Status' },
+    { name: 'start_date', placeholder: 'Start Date' },
+    { name: 'due_date', placeholder: 'Due Date' },
+    { name: 'created_by', placeholder: 'Created By' },
   ];
 
   const status = [
@@ -286,7 +293,6 @@ const Tasks = () => {
                       selectedRows={selectedRows}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       basePath="tasks"
                       handleShowStatusModal={handleShowStatusModal}
                       getStatusBadgeClass={getStatusBadgeClass}
@@ -321,7 +327,6 @@ const Tasks = () => {
                       onSubmit={onSubmitStatus}
                       errors={errors}
                     />
-
                   </div>
                 </div>
               </div>

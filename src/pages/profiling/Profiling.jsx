@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -48,8 +48,7 @@ const Profiling = ({ type }) => {
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
     { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' }
-    
+    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' }   
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -57,7 +56,6 @@ const Profiling = ({ type }) => {
     "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAssignModal, setShowAssignModal] = useState(false);
@@ -194,7 +192,6 @@ const getStatusBadgeClass = (status) => {
   }
 };
 
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
@@ -292,7 +289,6 @@ const getStatusBadgeClass = (status) => {
                               <option value="40">40 per page</option>
                               <option value="60">60 per page</option>
                               <option value="100">100 per page</option>
-
                             </select>
                           </form>
                         </div>
@@ -311,7 +307,6 @@ const getStatusBadgeClass = (status) => {
                       selectedRows={selectedRows}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       basePath="profiling"
                       showLimitedOptions={false}
                       handleShowStatusModal = {handleShowStatusModal}
@@ -362,7 +357,6 @@ const getStatusBadgeClass = (status) => {
                       sampleFileUrl="/assets/sample files/sample_profiling_import_file.xlsx"
                       sampleFileName="sample_profiling_import_file.xlsx"
                     />
-
                   </div>
                 </div>
               </div>

@@ -146,7 +146,7 @@ const CommonTable = ({
                                             ) : (
                                                 <span>{row[column.accessor] ?? 'Not found'}</span>
                                             )
-                                        ) : column.accessor === 'assignedTo.name' ? (
+                                        ) : column.accessor === 'assignedTo' ? (
                                             <span>{row.assignedTo?.name ?? 'No assignees'}</span>
                                         ) : column.accessor === 'assignees' ? (
                                             <span>

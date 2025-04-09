@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -34,7 +34,6 @@ const Customer = () => {
 
   ];
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,9 +48,9 @@ const Customer = () => {
         filters: appliedFilters,
       });
       if (response.status === 200 && response.data.success) {
-        setRows(response.data.data);
-        setTotalPages(response?.data?.totalPages);
-        setCurrentPage(response?.data?.currentPage);
+        setRows(response?.data?.data?.customers);
+        setTotalPages(response?.data?.data?.totalPages);
+        setCurrentPage(response?.data?.data?.currentPage);
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -81,10 +80,15 @@ const Customer = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Enter Company' },
-    { name: 'gst_no', placeholder: 'Enter GST No' },
-    { name: 'phone', placeholder: 'Enter Phone no' },
-    { name: 'groups', placeholder: 'Enter group' },
+    { name: 'company', placeholder: 'Company Name' },
+    { name: 'gst_no', placeholder: 'GST No' },
+    { name: 'phone', placeholder: 'Phone No' },
+    { name: 'website', placeholder: 'Website' },
+    { name: 'official_email', placeholder: 'Official Email' },
+    { name: 'currency', placeholder: 'Currency' },
+    { name: 'city', placeholder: 'City' },
+    { name: 'industry_type', placeholder: 'Industry Type' },
+    { name: 'created_by', placeholder: 'Created By' },
   ];
 
   return (
@@ -128,7 +132,6 @@ const Customer = () => {
                               <option value="40">40 per page</option>
                               <option value="60">60 per page</option>
                               <option value="100">100 per page</option>
-
                             </select>
                           </form>
                         </div>
@@ -146,7 +149,6 @@ const Customer = () => {
                       columns={columns}
                       selectedRows={selectedRows}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       basePath="customers"
                       showLimitedOptions={false}
                     />
@@ -158,8 +160,6 @@ const Customer = () => {
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
                     />
-
-
                   </div>
                 </div>
               </div>

@@ -1,40 +1,51 @@
 import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import CategoryService from "../../services/CategoryService";
 import { toast, ToastContainer } from "react-toastify";
-import ConfirmModal from "../../modals/ConfirmModal";
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
 
 const ListCategory = () => {
 
-    const [searchTerm, setSearchTerm] = useState('');
-    const [itemsPerPage, setItemsPerPage] = useState('20');
     const [currentPage, setCurrentPage] = useState(1);
-    const [filters, setFilters] = useState({
-        name: '',
-    });
+    const [totalPages, setTotalPages] = useState(1);
+    const [searchTerm, setSearchTerm] = useState('');
+    const pageLimit = PageLimit || 20;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
+    const [appliedFilters, setAppliedFilters] = useState({});
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Description', accessor: 'description', sample: 'Sample Data' }
     ];
-    const [appliedFilters, setAppliedFilters] = useState(filters);
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
     const [alert, setAlert] = useState(false);
     const [error, setError] = useState('');
-    const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedRows, setSelectedRows] = useState([]);
 
-    const fetchCategories = async () => {
+    const fetchCategories = useCallback(async () => {
         try {
-            const response = await CategoryService.getAll();
+            const response = await CategoryService.getAll({
+                page: currentPage,
+                limit: itemsPerPage,
+                search: debouncedSearchTerm,
+                offset: offset || 0,
+                filters: appliedFilters,
+            });
             setRows(response?.data?.data);
+            setTotalPages(response?.data?.data?.totalPages);
+            setCurrentPage(response?.data?.data?.currentPage);
         } catch (error) {
             console.error("Error in fetching categories", error)
             toast.error("Error in fetching categories")
@@ -42,7 +53,7 @@ const ListCategory = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
     useEffect(() => {
         fetchCategories();
@@ -50,84 +61,25 @@ const ListCategory = () => {
             setAlert(false);
         }, 3000);
         return () => clearTimeout(timer);
-    }, []);
-
-    const handleDelete = async (ids) => {
-        try {
-
-            for (const id of ids) {
-                await CategoryService.delete(id);
-            }
-            setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-            setShowConfirmModal(false);
-            setSelectedRows([]);
-        } catch (error) {
-            console.error('Error deleting records:', error);
-        }
-    };
+    }, [appliedFilters, fetchCategories]);
 
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
-    };
-
-    const handleItemsPerPageChange = (e) => {
-        setItemsPerPage(e.target.value);
         setCurrentPage(1);
     };
 
+    const handleItemsPerPageChange = (e) => {
+        setCurrentPage(1);
+        setPageLimit(e.target.value);
+    };
+
     const handleFilterSubmit = (newFilters) => {
-        setFilters(newFilters);
         setAppliedFilters(newFilters);
-      };
-
-    const handleSelectAllChange = (e) => {
-        const isChecked = e.target.checked;
-        if (isChecked && filteredRows.length > 0) {
-            setSelectedRows(filteredRows.map(row => row.id));
-            setShowConfirmModal(true);
-        } else {
-            setSelectedRows([]);
-            setShowConfirmModal(false);
-        }
     };
 
-    const handleCheckboxChange = (rowId) => {
-        setSelectedRows(prevSelectedRows =>
-            prevSelectedRows.includes(rowId)
-                ? prevSelectedRows.filter(id => id !== rowId)
-                : [...prevSelectedRows, rowId]
-        );
-
-        if (!selectedRows.includes(rowId)) {
-            setShowConfirmModal(true);
-        } else if (selectedRows.length === 1) {
-            setShowConfirmModal(false);
-        }
-    };
-
-    const filteredRows = useMemo(() => {
-        return rows.filter(row => {
-            const matchesSearch = searchTerm === '' ||
-                row?.name?.toLowerCase().includes(searchTerm.toLowerCase());
-
-            const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
-            return matchesSearch && matchesName;
-        });
-    }, [searchTerm, appliedFilters, rows]);
-
-    const paginatedRows = useMemo(() => {
-        const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-        const endIndex = startIndex + parseInt(itemsPerPage, 10);
-        return filteredRows.slice(startIndex, endIndex);
-      }, [filteredRows, currentPage, itemsPerPage]);
-
-      const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
-
-        // Define filter fields for the Filters component
-        const filterFields = [
-        { name: 'name', placeholder: 'Enter name' },
-        ];
-
+    const filterFields = [
+        { name: 'name', placeholder: 'Name' },
+    ];
 
     return (
         <>
@@ -172,10 +124,10 @@ const ListCategory = () => {
                                                             value={itemsPerPage}
                                                             onChange={handleItemsPerPageChange}
                                                         >
-                                                             <option value="20">20 per page</option>
-                                                             <option value="40">40 per page</option>
-                                                             <option value="60">60 per page</option>
-                                                             <option value="100">100 per page</option>
+                                                            <option value="20">20 per page</option>
+                                                            <option value="40">40 per page</option>
+                                                            <option value="60">60 per page</option>
+                                                            <option value="100">100 per page</option>
                                                         </select>
                                                     </form>
                                                 </div>
@@ -188,14 +140,10 @@ const ListCategory = () => {
                                         {/* Common Table component*/}
                                         <CommonTable
                                             loading={loading}
-                                            paginatedRows={paginatedRows}
                                             rows={rows}
                                             columns={columns}
-                                            onSelectAllChange={handleSelectAllChange}
                                             selectedRows={selectedRows}
-                                            onCheckboxChange={handleCheckboxChange}
                                             setSelectedRows={setSelectedRows}
-                                            setShowConfirmModal={setShowConfirmModal}
                                             basePath="categories"
                                             showLimitedOptions={true}
                                         />
@@ -206,21 +154,6 @@ const ListCategory = () => {
                                             totalPages={totalPages}
                                             setCurrentPage={setCurrentPage}
                                         />
-                                        {/* Confirm Modal */}
-                                        {showConfirmModal && (
-                                            <ConfirmModal
-                                                show={showConfirmModal}
-                                                onCancel={() => {
-                                                    setShowConfirmModal(false);
-                                                    setSelectedRows([]);
-                                                }}
-                                                onConfirm={() => handleDelete(selectedRows)}
-                                                id={selectedRows}
-                                                heading='Delete Category'
-                                                content='Are you sure you want to delete this category?'
-                                                type="categories"
-                                            />
-                                        )}
                                     </div>
                                 </div>
                             </div>

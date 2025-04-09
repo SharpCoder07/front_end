@@ -53,7 +53,7 @@ const CustomersService = {
     }
   },
   
-  getAll: async ({page, limit, search, offset, filters}) => {
+  getAll: async ({page, limit, search, offset, filters} = {}) => {
     try {
       let queryParams = [];
 
