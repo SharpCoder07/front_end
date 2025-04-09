@@ -43,7 +43,7 @@ const ListCategory = () => {
                 offset: offset || 0,
                 filters: appliedFilters,
             });
-            setRows(response?.data?.data);
+            setRows(response?.data?.data?.categories);
             setTotalPages(response?.data?.data?.totalPages);
             setCurrentPage(response?.data?.data?.currentPage);
         } catch (error) {

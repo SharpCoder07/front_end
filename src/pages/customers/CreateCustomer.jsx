@@ -228,7 +228,7 @@ const CreateCustomer = () => {
                               />
                             )}
                           />
-                          {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
+                          {errors.employee_count && <div className="text-danger">{errors.employee_count.message}</div>}
                         </div>
                       </div>
 
