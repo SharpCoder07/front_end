@@ -151,3 +151,12 @@ export const billingCycleOptions = [
     { value: 'yearly', label: 'Yearly' },
     { value: 'custom', label: 'Custom' },
 ];
+
+export const taskStatusOptions = [
+    { value: 'not_started', label: 'Not Started' },
+    { value: 'in_progress', label: 'In Progress' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'on_hold', label: 'On Hold' },
+    { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
+    { value: 'testing', label: 'Testing' },
+  ];

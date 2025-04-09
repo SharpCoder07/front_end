@@ -103,8 +103,8 @@ const ListCheckList = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Enter Name" },
-        { name: "label", placeholder: "Enter Label" },
+        { name: "name", placeholder: "Name" },
+        { name: "label", placeholder: "Label" },
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);

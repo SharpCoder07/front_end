@@ -14,7 +14,8 @@ import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
-import { DebounceDelay } from '../../utils/ConstantUtils'
+import { DebounceDelay } from '../../utils/ConstantUtils';
+import { taskStatusOptions } from '../../utils/OptionUtils';
 
 const Tasks = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -225,15 +226,6 @@ const Tasks = () => {
     { name: 'created_by', placeholder: 'Created By' },
   ];
 
-  const status = [
-    { value: 'not_started', label: 'Not Started' },
-    { value: 'in_progress', label: 'In Progress' },
-    { value: 'completed', label: 'Completed' },
-    { value: 'on_hold', label: 'On Hold' },
-    { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
-    { value: 'testing', label: 'Testing' },
-  ];
-
   return (
     <div>
       <AppSidebar />
@@ -323,7 +315,7 @@ const Tasks = () => {
                       handleClose={handleCloseStatusModal}
                       handleSubmit={handleStatusSubmit}
                       control={statusControl}
-                      status={status}
+                      status={taskStatusOptions}
                       onSubmit={onSubmitStatus}
                       errors={errors}
                     />
