@@ -57,14 +57,6 @@ const LeadsService = {
 
   getAll: async ({page, limit, search, offset, filters}) => {
     try {
-      // let filterParams = [];
-      // for (const key in filters) {
-      //   if (filters.hasOwnProperty(key)) {
-      //     filterParams += `&filters[${encodeURIComponent(key)}]=${encodeURIComponent(filters[key])}`;
-      //   }
-      // }
-
-      // return await api.get(`${BASE_URL}/lead?page=${page}&limit=${limit}&search=${search}&offset=${offset}${filterParams}`, axiosConfig)
       let queryParams = [];
 
       if (page !== undefined) queryParams.push(`page=${page}`);

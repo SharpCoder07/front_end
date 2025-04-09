@@ -1,22 +1,21 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import CreateLead from './CreateLead';
-import LeadsService from '../../services/LeadsService';
 import PageHeader from '../../components/PageHeader';
-import ConfirmModal from '../../modals/ConfirmModal';
 import { toast, ToastContainer } from 'react-toastify';
 import { useForm } from 'react-hook-form';
-import UsersService from '../../services/UsersService';
+import CreateLead from './CreateLead';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
+import UsersService from '../../services/UsersService';
+import LeadsService from '../../services/LeadsService';
+import ChangeStatusModal from '../../modals/ChangeStatus';
 import CommonTable from '../../components/CommonTable';
 import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
-import { DebounceDelay } from '../../utils/ConstantUtils';
-import ChangeStatusModal from '../../modals/ChangeStatus';
+import { DebounceDelay } from '../../utils/ConstantUtils'
 import { leadStatusOptions } from '../../utils/OptionUtils';
 
 const Lead = () => {
@@ -84,9 +83,9 @@ const Lead = () => {
       });
 
       if (response.status === 200 && response.data.success) {
-        setRows(response?.data?.data);
-        setTotalPages(response?.data.totalPages);
-        setCurrentPage(response?.data.currentPage);
+        setRows(response?.data?.data?.leads);
+        setTotalPages(response?.data?.data?.totalPages);
+        setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
         console.error('Error in fetching leads data:', response);
@@ -183,31 +182,6 @@ const Lead = () => {
     setAppliedFilters(newFilters);
   };
 
-  const handleCheckboxChange = (rowId) => {
-    setSelectedRows(prevSelectedRows =>
-      prevSelectedRows.includes(rowId)
-        ? prevSelectedRows.filter(id => id !== rowId)
-        : [...prevSelectedRows, rowId]
-    );
-    if (!selectedRows.includes(rowId)) {
-      setShowConfirmModal(true);
-    } else if (selectedRows.length === 1) {
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleDelete = async (ids) => {
-    try {
-      for (const id of ids) {
-        await LeadsService.delete(id);
-      }
-      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      setShowConfirmModal(false);
-      setSelectedRows([]);
-    } catch (error) {
-      console.error('Error deleting records:', error);
-    }
-  };
 
   const handleShowAssignModal = (leadId) => {
     setSelectedRows([leadId]);
@@ -241,7 +215,6 @@ const Lead = () => {
     }
   };
 
-
   const updateLeadInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -251,7 +224,6 @@ const Lead = () => {
   const refreshData = () => {
     fetchData();
   };
-
 
   const filterFields = [
     { name: 'name', placeholder: 'Name' },
@@ -272,7 +244,7 @@ const Lead = () => {
     { name: 'product', placeholder: 'Product Name' },
 
   ];
-  console.log('rows', rows)
+ 
   return (
     <>
       <AppSidebar />
@@ -331,7 +303,6 @@ const Lead = () => {
                       rows={rows}
                       columns={columns}
                       selectedRows={selectedRows}
-                      onCheckboxChange={handleCheckboxChange}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}
                       setShowConfirmModal={setShowConfirmModal}
@@ -349,22 +320,6 @@ const Lead = () => {
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
                     />
-
-                    {/* Confirm Modal */}
-                    {showConfirmModal && (
-                      <ConfirmModal
-                        show={showConfirmModal}
-                        onCancel={() => {
-                          setShowConfirmModal(false);
-                          setSelectedRows([]);
-                        }}
-                        onConfirm={() => handleDelete(selectedRows)}
-                        id={selectedRows}
-                        heading='Delete Lead'
-                        content='Are you sure you want to delete this lead ?'
-                        type="lead"
-                      />
-                    )}
 
                     {/* Assign Modal */}
                     <Assign

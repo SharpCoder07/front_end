@@ -36,14 +36,6 @@ const ProfilingService = {
     }
   },
   
-  getProfiling: async (id) => {
-    try{
-      return await api.get(`${BASE_URL}/profiling/${id}`, axiosConfig);
-    }catch(error){
-      console.log("Error in getting profiling data.", [error]);
-      return error;
-    }
-  },
 
   getAllProfiling: async (type = "") => {
     try{
@@ -51,6 +43,32 @@ const ProfilingService = {
     }catch(error){
       console.log("Error in getting profilings data.", [error]);
       throw error;
+    }
+  },
+
+  getAllProfiling: async ({page, limit, search, offset, filters,type} = {}) => {
+    try {
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (offset !== undefined) queryParams.push(`type=${type}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/profiling${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting leads", [error])
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
