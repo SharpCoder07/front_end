@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -8,24 +8,27 @@ import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import Assign from '../../modals/Assign';
-import ConfirmModal from '../../modals/ConfirmModal';
-import Pagination from '../../components/Pagination';
-import CommonTable from '../../components/CommonTable';
-import Filters from '../../components/Filters';
 import ChangeStatusModal from '../../modals/ChangeStatus';
+import CommonTable from '../../components/CommonTable';
+import Pagination from '../../components/Pagination';
+import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
 
 const Tasks = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit || 20;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100)
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
-  const [filters, setFilters] = useState({
-    subject: '',
-    priority: '',
-    tags: '',
-  });
+  
   const columns = [
     { Header: '', accessor: '' },
     { Header: 'Subject', accessor: 'subject' },
@@ -39,9 +42,7 @@ const Tasks = () => {
     { Header: 'Tags', accessor: 'tags' },
     { Header: 'Attachment', accessor: 'attachment' },
   ];
-  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [AssigneeList, setAssigneeList] = useState([]);
@@ -60,10 +61,18 @@ const Tasks = () => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await TasksService.getAllTasks();
+      const response = await TasksService.getAllTasks({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset || 0,
+        filters: appliedFilters,
+      });
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.task || []);
         setTaskCounts(response?.data?.data?.counts);
+        setTotalPages(response?.data?.data?.totalPages);
+        setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
         console.error('Error in fetching Tasks data:', response);
@@ -75,11 +84,11 @@ const Tasks = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+  }, [appliedFilters,fetchData]);
 
   const fetchAssignees = async () => {
     try {
@@ -158,7 +167,6 @@ const Tasks = () => {
     setSelectedTaskId(null);
   };
 
-
   const getStatusBadgeClass = (status) => {
     switch (status) {
       case 'not_started':
@@ -176,81 +184,18 @@ const Tasks = () => {
     }
   };
 
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const matchesSearch = searchTerm === '' ||
-        row?.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.priority?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.tags?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.type?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.status?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesSubject = !appliedFilters?.subject || row?.subject?.toLowerCase().includes(appliedFilters.subject.toLowerCase());
-      const matchesPriority = !appliedFilters?.priority || row?.priority?.toLowerCase().includes(appliedFilters.priority.toLowerCase());
-      const matchesTags = !appliedFilters?.tags || row?.tags?.toLowerCase().includes(appliedFilters?.tags?.toLowerCase());
-      const matchesType = !appliedFilters?.type || row?.type?.toLowerCase().includes(appliedFilters?.type?.toLowerCase());
-      const matchesStatus = !appliedFilters?.status || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
-
-      return matchesSearch && matchesSubject && matchesPriority && matchesTags && matchesType && matchesStatus;
-    });
-  }, [searchTerm, appliedFilters, rows]);
-
-  const paginatedRows = useMemo(() => {
-    const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-    const endIndex = startIndex + parseInt(itemsPerPage, 10);
-    return filteredRows.slice(startIndex, endIndex);
-  }, [filteredRows, currentPage, itemsPerPage]);
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
 
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
+  };
+
   const handleFilterSubmit = (newFilters) => {
-    setFilters(newFilters);
     setAppliedFilters(newFilters);
-  };
-
-  const handleSelectAllChange = (e) => {
-    const isChecked = e.target.checked;
-    if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(filteredRows.map(row => row.id));
-      setShowConfirmModal(true);
-    } else {
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleCheckboxChange = (rowId) => {
-    setSelectedRows(prevSelectedRows =>
-      prevSelectedRows.includes(rowId)
-        ? prevSelectedRows.filter(id => id !== rowId)
-        : [...prevSelectedRows, rowId]
-    );
-
-    if (!selectedRows.includes(rowId)) {
-      setShowConfirmModal(true);
-    } else if (selectedRows.length === 1) {
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleDelete = async (ids) => {
-    try {
-      for (const id of ids) {
-        await TasksService.deleteTask(id);
-      }
-      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    } catch (error) {
-      console.error('Error deleting records:', error);
-    }
   };
 
   const handleShowAssignModal = (taskId) => {
@@ -268,15 +213,16 @@ const Tasks = () => {
     );
   };
 
-  const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
-
-  // Define filter fields for the Filters component
   const filterFields = [
-    { name: 'subject', placeholder: 'Enter Subject' },
-    { name: 'priority', placeholder: 'Enter Priority' },
-    { name: 'tags', placeholder: 'Enter Tags' },
-    { name: 'type', placeholder: 'Enter Type' },
-    { name: 'status', placeholder: 'Enter Status' },
+    { name: 'company', placeholder: 'Company Name' },
+    { name: 'subject', placeholder: 'Subject' },
+    { name: 'priority', placeholder: 'Priority' },
+    { name: 'tags', placeholder: 'Tags' },
+    { name: 'type', placeholder: 'Type' },
+    { name: 'status', placeholder: 'Status' },
+    { name: 'start_date', placeholder: 'Start Date' },
+    { name: 'due_date', placeholder: 'Due Date' },
+    { name: 'created_by', placeholder: 'Created By' },
   ];
 
   const status = [
@@ -342,36 +288,24 @@ const Tasks = () => {
                     {/* Common Table component*/}
                     <CommonTable
                       loading={loading}
-                      paginatedRows={paginatedRows}
                       rows={rows}
                       columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
                       selectedRows={selectedRows}
-                      onCheckboxChange={handleCheckboxChange}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       basePath="tasks"
                       handleShowStatusModal={handleShowStatusModal}
                       getStatusBadgeClass={getStatusBadgeClass}
                     />
                     <ToastContainer />
-
-                    {/* Confirm Modal */}
-                    {showConfirmModal && (
-                      <ConfirmModal
-                        show={showConfirmModal}
-                        onCancel={() => {
-                          setShowConfirmModal(false);
-                          setSelectedRows([]);
-                        }}
-                        onConfirm={() => handleDelete(selectedRows)}
-                        id={selectedRows}
-                        heading='Delete Task'
-                        content='Are you sure you want to delete this task?'
-                        type="task"
-                      />
-                    )}
+                    
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
+                    
                     {/* Assign Task Modal */}
                     <Assign
                       show={showAssignModal}
@@ -392,13 +326,6 @@ const Tasks = () => {
                       status={status}
                       onSubmit={onSubmitStatus}
                       errors={errors}
-                    />
-
-                    {/* Pagination Component */}
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      setCurrentPage={setCurrentPage}
                     />
                   </div>
                 </div>

@@ -52,15 +52,32 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-
-  getAll: async () => {
+  
+  getAll: async ({page, limit, search, offset, filters} = {}) => {
     try {
-      return await api.get(`${API_BASE_URL}/customers`, axiosConfig);
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${API_BASE_URL}/customers${queryString}`;
+
+      return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting customers.", [error]);
+      console.log("Error in getting customers", [error])
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+
   listAll: async (query) => {
     try {
       return await api.get(`${API_BASE_URL}/customers/list`, { params: { search: query } }, axiosConfig);

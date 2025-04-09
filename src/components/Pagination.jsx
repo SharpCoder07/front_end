@@ -1,6 +1,7 @@
 import React from 'react'
 
 const Pagination = ({ currentPage, totalPages, setCurrentPage }) => {
+  console.log(currentPage, 'currenct page', totalPages, 'totalPages')
   return (
     <>
       {totalPages > 1 && (

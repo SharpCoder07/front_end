@@ -1,19 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
-import { BsFillTrashFill, BsPencil } from "react-icons/bs";
+import {BsPencil } from "react-icons/bs";
 
 const CommonTable = ({
     loading,
-    paginatedRows,
     rows,
     columns,
-    onSelectAllChange,
-    selectedRows,
-    onCheckboxChange,
     handleShowAssignModal,
-    setSelectedRows,
-    setShowConfirmModal,
     handleEditClick,
     basePath,
     showLimitedOptions,
@@ -76,43 +70,14 @@ const CommonTable = ({
                 <table className="table table-hover table-sm table-nowrap card-table">
                     <thead>
                         <tr>
-                            {/* {showCheckboxes && (
-                                <th scope="col">
-                                    <div className="form-check">
-                                        <input
-                                            className="form-check-input"
-                                            type="checkbox"
-                                            checked={
-                                                (Array.isArray(selectedRows) && selectedRows.length === (Array.isArray(paginatedRows) ? paginatedRows.length : 0)) &&
-                                                (Array.isArray(paginatedRows) && paginatedRows.length > 0)
-                                            }
-                                            onChange={onSelectAllChange}
-                                            disabled={Array.isArray(rows) && rows.length === 0}
-                                        />
-                                    </div>
-                                </th>
-                            )} */}
                             {columns.map((column) => (
                                 <th key={column.accessor} scope="col">{column.Header}</th>
                             ))}
                         </tr>
                     </thead>
                     <tbody className="list fs-base">
-                        {Array.isArray(paginatedRows) && paginatedRows.map((row) => (
+                        {Array.isArray(rows) && rows.map((row) => (
                             <tr key={row.id}>
-                                {/* {showCheckboxes && (
-                                    <td>
-                                        <div className="form-check">
-                                            <input
-                                                className="form-check-input list-checkbox"
-                                                id={`listCheckbox${row.id}`}
-                                                type="checkbox"
-                                                checked={Array.isArray(selectedRows) && selectedRows.includes(row.id)}
-                                                onChange={() => onCheckboxChange(row.id)}
-                                            />
-                                        </div>
-                                    </td>
-                                )} */}
                                 {showActions && (
                                     <td className="text-end">
                                         <div className="dropdown profiling-dropdown">
@@ -139,11 +104,6 @@ const CommonTable = ({
                                                     </>
                                                 )}
                                                 <NavLink to={`/${basePath}/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
-                                                {/* <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                                    e.preventDefault();
-                                                    setSelectedRows([row.id]);
-                                                    setShowConfirmModal(true);
-                                                }}>Delete</NavLink> */}
                                             </div>
                                         </div>
                                     </td>
@@ -186,7 +146,7 @@ const CommonTable = ({
                                             ) : (
                                                 <span>{row[column.accessor] ?? 'Not found'}</span>
                                             )
-                                        ) : column.accessor === 'assignedTo.name' ? (
+                                        ) : column.accessor === 'assignedTo' ? (
                                             <span>{row.assignedTo?.name ?? 'No assignees'}</span>
                                         ) : column.accessor === 'assignees' ? (
                                             <span>

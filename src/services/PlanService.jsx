@@ -62,7 +62,7 @@ const PlanService = {
 
       return await api.get(url, axiosConfig);
     } catch (error) {
-      console.error("Error in getting checklists", error);
+      console.error("Error in getting plans", error);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
