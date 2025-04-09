@@ -43,7 +43,7 @@ const Customer = () => {
         setLoading(true); 
         const response = await CustomersService.getAll(); 
         if (response.status === 200 && response.data.success) {
-          setRows(response.data.data);
+          setRows(response?.data?.data?.customers);
         } 
       } catch (error) {
         console.error('Error fetching data:', error);

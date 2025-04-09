@@ -132,7 +132,7 @@ export const leadSourceOptions = [
     { value: 'pre-sale', label: 'Pre Sale' },
     { value: 'referral', label: 'Referral' },
     { value: 'social-media', label: 'Social Media' },
-    { value: 'visit', label: 'Visit' },
+    { value: 'field-visit', label: 'Field Visit' },
     { value: 'warm-call', label: 'Warm Call' },
     { value: 'website', label: 'Website' }
 ];

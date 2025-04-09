@@ -76,7 +76,7 @@ const Lead = () => {
       setLoading(true);
       const response = await LeadsService.getAll();
       if (response.status === 200 && response.data.success) {
-        setRows(response.data.data);
+        setRows(response?.data?.data?.leads || []);
         await fetchAssignees();
       } else {
         console.error('Error in fetching leads data:', response);
