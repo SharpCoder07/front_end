@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState} from 'react'
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
@@ -14,11 +14,19 @@ import ProductTicketService from '../../services/ProductTicketService';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
 import Filters from '../../components/Filters';
 import Pagination from '../../components/Pagination';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
 
 const Tickets = () => {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [itemsPerPage, setItemsPerPage] = useState('20');
     const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [searchTerm, setSearchTerm] = useState('');
+    const pageLimit = PageLimit || 20;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
+    const [appliedFilters, setAppliedFilters] = useState({});
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
     const [activeTab, setActiveTab] = useState('support');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
@@ -28,19 +36,7 @@ const Tickets = () => {
     const [columnType, setColumnType] = useState(null);
     const [type, setType] = useState(null);
     const [rows, setRows] = useState([]);
-    const [filters, setFilters] = useState({
-        ticket_no: '',
-        plan_name: '',
-        product_name: '',
-        customer_name: '',
-        title: '',
-        assignedTo: '',
-        status: '',
-        priority: '',
-    });
-    const [appliedFilters, setAppliedFilters] = useState(filters);
-
-
+  
     const handleClose = () => {
         setShowStatusPriorityModal(false);
         setShowAssignModal(false);
@@ -112,66 +108,31 @@ const Tickets = () => {
         reset({ [type]: record[type] });
     };
 
-    const filteredRows = useMemo(() => {
-        return rows.filter(row => {
-            const matchesSearch = searchTerm === '' ||
-                row?.ticket_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                row?.product?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (row?.customer?.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    row?.subscription?.customer?.company?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                row?.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                row?.assignedTo?.name?.toLowerCase()?.includes(searchTerm.toLowerCase()) ||
-                row?.status?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                row?.priority?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                row?.subscription?.plan?.name.toLowerCase().includes(searchTerm.toLowerCase());
-
-
-            const matchesTicket = !appliedFilters?.ticket_no || row?.ticket_no?.toLowerCase().includes(appliedFilters?.ticket_no?.toLowerCase());
-            const matchesProduct = !appliedFilters?.product_name || row?.product?.name?.toLowerCase().includes(appliedFilters?.product_name?.toLowerCase());
-            const matchesCustomer = !appliedFilters?.customer_name ||
-                (row?.customer?.company?.toLowerCase().includes(appliedFilters?.customer_name?.toLowerCase()) || row?.subscription?.customer?.company?.toLowerCase().includes(appliedFilters?.customer_name?.toLowerCase()));
-            const matchesTitle = !appliedFilters?.title || row?.title?.toLowerCase().includes(appliedFilters?.title?.toLowerCase());
-            const matchesAssignedTo = !appliedFilters.assignedTo || row?.assignedTo?.name?.toLowerCase().includes(appliedFilters?.assignedTo?.toLowerCase());
-            const matchesStatus = !appliedFilters?.status || row?.status?.toLowerCase().includes(appliedFilters?.status?.toLowerCase());
-            const matchesPriority = !appliedFilters?.priority || row?.priority?.toLowerCase().includes(appliedFilters?.priority?.toLowerCase());
-            const matchesPlanName = !appliedFilters?.plan_name || row?.subscription?.plan?.name?.toLowerCase().includes(appliedFilters?.plan_name?.toLowerCase());
-
-            return matchesSearch && matchesTicket && matchesProduct && matchesCustomer && matchesTitle && matchesAssignedTo && matchesStatus && matchesPriority && matchesPlanName;
-        });
-    }, [searchTerm, appliedFilters, rows]);
-
-    const paginatedRows = useMemo(() => {
-        const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-        const endIndex = startIndex + parseInt(itemsPerPage, 10);
-        return filteredRows.slice(startIndex, endIndex);
-    }, [filteredRows, currentPage, itemsPerPage]);
-
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
-    };
-
-    const handleItemsPerPageChange = (e) => {
-        setItemsPerPage(e.target.value);
         setCurrentPage(1);
-    };
-
-    const handleFilterSubmit = (newFilters) => {
-        setFilters(newFilters);
+      };
+    
+      const handleItemsPerPageChange = (e) => {
+        setCurrentPage(1);
+        setPageLimit(e.target.value);
+      };
+    
+      const handleFilterSubmit = (newFilters) => {
         setAppliedFilters(newFilters);
-    };
+      };
 
-    const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
-
-    // Define filter fields for the Filters component
     const filterFields = [
-        { name: 'ticket_no', placeholder: 'Enter Ticket No' },
-        { name: 'plan_name', placeholder: 'Enter Plan Name' },
-        { name: 'product_name', placeholder: 'Enter Product Name' },
-        { name: 'customer_name', placeholder: 'Enter Customer Name' },
-        { name: 'title', placeholder: 'Enter Title' },
-        { name: 'assignedTo', placeholder: 'Enter Assigned To' },
-        { name: 'status', placeholder: 'Enter Status' },
-        { name: 'priority', placeholder: 'Enter Priority' },
+        { name: 'ticket_no', placeholder: 'Ticket No' },
+        { name: 'plan_name', placeholder: 'Plan Name' },
+        { name: 'product_name', placeholder: 'Product Name' },
+        { name: 'customer_name', placeholder: 'Customer Name' },
+        { name: 'title', placeholder: 'Title' },
+        { name: 'status', placeholder: 'Status' },
+        { name: 'priority', placeholder: 'Priority' },
+        { name: 'created_by', placeholder: 'Created By' },
+        { name: 'assignedTo', placeholder: 'Assigned To' },
+        { name: 'assignedBy', placeholder: 'Assigned By' },
     ];
 
     return (
@@ -253,7 +214,7 @@ const Tickets = () => {
                                     <div className="table-responsive">
                                         {activeTab === 'support' &&
                                             <ListSupportTicket
-                                                rows={paginatedRows}
+                                                rows={rows}
                                                 setRows={setRows}
                                                 statusClasses={statusClasses}
                                                 priorityClasses={priorityClasses}
@@ -269,7 +230,7 @@ const Tickets = () => {
                                                 handleAssign={handleAssign}
                                                 handleColumnChange={handleColumnChange}
                                                 handleStatusPriority={handleStatusPriority}
-                                                rows={paginatedRows}
+                                                rows={rows}
                                                 setRows={setRows}
                                             />}
 

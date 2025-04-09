@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
@@ -8,17 +8,21 @@ import EditRoleModal from "./EditRoleModal";
 import { toast, ToastContainer } from "react-toastify";
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
-import ConfirmModal from '../../modals/ConfirmModal';
 import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
 
 const ListRole = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('20');
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({ 
-    name: '',
-    label: '', 
-  });
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit || 20;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
@@ -26,9 +30,7 @@ const ListRole = () => {
     { Header: 'Label', accessor: 'label', sample: 'Sample Data' },
     { Header: 'Action', accessor: 'action1', sample: 'Sample Data' },
   ];
-  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [errors, setErrors] = useState('');
   const [alert, setAlert] = useState(false);
@@ -36,11 +38,20 @@ const ListRole = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedRole, setSelectedRole] = useState({ name: "", label: "" });
   const navigate = useNavigate();
-  const fetchRoles = async () => {
+
+  const fetchRoles = useCallback( async () => {
     setLoading(true);
     try {
-      const roles = await RolesService.getAll();
+      const roles = await RolesService.getAll({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset || 0,
+        filters: appliedFilters,
+      });
       setRows(roles.data.data);
+      setTotalPages(roles?.data?.data?.totalPages);
+      setCurrentPage(roles?.data?.data?.currentPage);
     } catch (error) {
       console.error('Error in fetching roles:', error.message);
       setAlert(true)
@@ -48,11 +59,11 @@ const ListRole = () => {
     } finally {
       setLoading(false)
     }
-  }
-  useEffect(() => {
+  },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
 
+  useEffect(() => {
     fetchRoles();
-  }, []);
+  }, [appliedFilters,fetchRoles]);
 
   const handleEditClick = (role) => {
     setShowEditModal(true);
@@ -89,85 +100,24 @@ const ListRole = () => {
     setShowEditModal(false);
   }
 
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const matchesSearch = searchTerm === '' ||
-        row?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        row?.label?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesName = !appliedFilters?.name || row?.name?.toLowerCase().includes(appliedFilters?.name?.toLowerCase());
-      const matchesLabel = !appliedFilters?.label || row?.label?.toLowerCase().includes(appliedFilters?.label?.toLowerCase());
-
-
-      return matchesSearch && matchesName && matchesLabel;
-    });
-  }, [searchTerm, appliedFilters, rows]);
-
-   const paginatedRows = useMemo(() => {
-      const startIndex = (currentPage - 1) * parseInt(itemsPerPage, 10);
-      const endIndex = startIndex + parseInt(itemsPerPage, 10);
-      return filteredRows.slice(startIndex, endIndex);
-    }, [filteredRows, currentPage, itemsPerPage]);
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
 
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
+  };
+
   const handleFilterSubmit = (newFilters) => {
-    setFilters(newFilters);
     setAppliedFilters(newFilters);
   };
 
-  const handleSelectAllChange = (e) => {
-    const isChecked = e.target.checked;
-    if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(filteredRows.map(row => row.id));
-      setShowConfirmModal(true);
-    } else {
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    }
-  };
 
-  const handleCheckboxChange = (rowId) => {
-    setSelectedRows(prevSelectedRows =>
-      prevSelectedRows.includes(rowId)
-        ? prevSelectedRows.filter(id => id !== rowId)
-        : [...prevSelectedRows, rowId]
-    );
-
-    if (!selectedRows.includes(rowId)) {
-      setShowConfirmModal(true);
-    } else if (selectedRows.length === 1) {
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleDelete = async (ids) => {
-    try {
-
-      for (const id of ids) {
-        await RolesService.delete(id);
-      }
-      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      setShowConfirmModal(false);
-      setSelectedRows([]);
-    } catch (error) {
-      console.error('Error deleting records:', error);
-    }
-  };
-
-  const totalPages = Math.ceil(filteredRows.length / parseInt(itemsPerPage, 10));
-
-  // Define filter fields for the Filters component
   const filterFields = [
-    { name: 'name', placeholder: 'Enter Name' },
-    { name: 'label', placeholder: 'Enter Label' },
+    { name: 'name', placeholder: 'Name' },
+    { name: 'label', placeholder: 'Label' },
   ];
 
   return (
@@ -188,7 +138,7 @@ const ListRole = () => {
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
-                  <div className="card-header">
+                    <div className="card-header">
                       <div className="row align-items-center">
                         <div className="col">
                           <form>
@@ -213,7 +163,7 @@ const ListRole = () => {
                               value={itemsPerPage}
                               onChange={handleItemsPerPageChange}
                             >
-                               <option value="20">20 per page</option>
+                              <option value="20">20 per page</option>
                               <option value="40">40 per page</option>
                               <option value="60">60 per page</option>
                               <option value="100">100 per page</option>
@@ -229,38 +179,18 @@ const ListRole = () => {
                     {/* Common Table component*/}
                     <CommonTable
                       loading={loading}
-                      paginatedRows={paginatedRows}
                       rows={rows}
                       columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
                       selectedRows={selectedRows}
-                      onCheckboxChange={handleCheckboxChange}
                       setSelectedRows={setSelectedRows}
-                      setShowConfirmModal={setShowConfirmModal}
                       handleEditClick={handleEditClick}
                       basePath="role"
                       showLimitedOptions={true}
                     />
                     <ToastContainer />
 
-                    {/* Confirm Modal */}
-                    {showConfirmModal && (
-                      <ConfirmModal
-                        show={showConfirmModal}
-                        onCancel={() => {
-                          setShowConfirmModal(false);
-                          setSelectedRows([]);
-                        }}
-                        onConfirm={() => handleDelete(selectedRows)}
-                        id={selectedRows}
-                        heading='Delete Role'
-                        content='Are you sure you want to delete this role?'
-                        type="role"
-                      />
-                    )}
-
-                     {/* Pagination Component */}
-                     <Pagination
+                    {/* Pagination Component */}
+                    <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}

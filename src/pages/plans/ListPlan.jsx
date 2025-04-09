@@ -107,12 +107,16 @@ const ListPlan = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Enter Name" },
-        { name: "label", placeholder: "Enter Label" },
+        { name: "name", placeholder: "Name" },
+        { name: "label", placeholder: "Label" },
+        { name: "price", placeholder: "Price" },
+        { name: "duration", placeholder: "Duration" },
+        { name: "no_of_tickets", placeholder: "No of Tickets" },
+        { name: "level", placeholder: "Level" },
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
+        console.log("Applied Filters:", filters); 
     };
 
     return (
