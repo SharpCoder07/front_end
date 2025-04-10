@@ -1,45 +1,24 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import SubscriptionTicketService from '../../services/SubscriptionTicketService';
+import React, { useState, useCallback } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
 
-const ListSubscriptionPlanTicket = ({
-    handleColumnChange,
-    handleAssign,
-    rows = [],
-    setRows,
-    statusClasses = {},
-    priorityClasses = {}
+const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}
 }) => {
     const [loading, setLoading] = useState(false);
 
-    const fetchSubscriptionPlanTicketList = useCallback(async () => {
-        setLoading(true);
-        try {
-            const response = await SubscriptionTicketService.getAll();
-            if (response.status === 200) {
-                setRows(response?.data?.data || []);
-            } else {
-                toast.error("Failed to fetch subscription plan tickets");
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred while fetching tickets");
-        } finally {
-            setLoading(false);
-        }
-    }, [setRows]);
-
-    useEffect(() => {
-        fetchSubscriptionPlanTicketList();
-    }, [fetchSubscriptionPlanTicketList]);
-
     const handleSubscriptionColumnChange = useCallback((row, type) => {
+        setLoading(true);
         handleColumnChange(row.id, type, 'subscription');
+        setLoading(false);
+        toast.success('Column changed successfully!');
     }, [handleColumnChange]);
 
     const handleSubscriptionAssign = useCallback((id) => {
+        setLoading(true);
         handleAssign(id, 'subscription');
+        setLoading(false);
+        toast.success('Assigned successfully!');
     }, [handleAssign]);
 
     const renderRow = (row, index) => (

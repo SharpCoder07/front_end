@@ -1,36 +1,24 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { toast, ToastContainer } from "react-toastify";
-import ProductTicketService from '../../services/ProductTicketService';
 import { Link } from 'react-router-dom';
-import {BsPencil } from "react-icons/bs";
+import { BsPencil } from "react-icons/bs";
 
-const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRows, statusClasses = {}, priorityClasses = {} }) => {
+const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {} }) => {
+
     const [loading, setLoading] = useState(false);
 
-    const fetchSupportTicketList = useCallback(async () => {
-        setLoading(true);
-        try {
-            const response = await ProductTicketService.getAll();
-            if (response.status === 200) {
-                setRows(response?.data?.data || []);
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred");
-        } finally {
-            setLoading(false);
-        }
-    }, [setRows]);
-
-    useEffect(() => {
-        fetchSupportTicketList();
-    }, [fetchSupportTicketList]);
-
     const handleSupportColumnChange = useCallback((row, type) => {
+        setLoading(true);
         handleColumnChange(row.id, type, 'support');
+        setLoading(true);
+        toast.success('Column changed successfully!');
     }, [handleColumnChange]);
 
     const handleSupportAssign = useCallback((id) => {
+        setLoading(true);
         handleAssign(id, 'support');
+        setLoading(true);
+        toast.success('Assigned successfully!');
     }, [handleAssign]);
 
     return (
@@ -82,7 +70,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], setRow
                                 </td>
                                 <td>
                                     <Link to="#" onClick={() => handleSupportAssign(row.id)}>
-                                    <BsPencil title="Assign" />
+                                        <BsPencil title="Assign" />
                                     </Link>
                                 </td>
                             </tr>

@@ -48,12 +48,29 @@ const ConfigurationService = {
     }
   },
 
-  getAllConfiguration: async (settingType = '') => {
+  getAllConfiguration: async (settingType = '', {page, limit, search, offset, filters} = {}) => {
     try {
-      return await api.get(`${BASE_URL}/configurations?settingType=${settingType}`, axiosConfig);
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (settingType !== undefined) queryParams.push(`settingType=${settingType}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/configurations${queryString}`;
+
+      return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting configurations.", [error]);
-      throw new Error(error?.response?.data?.message|| error?.message);
+      console.log("Error in getting configurations", [error])
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
