@@ -61,12 +61,14 @@ const ListFeedback = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Enter Name" },
-        { name: "label", placeholder: "Enter Label" },
+        { name: "customer", placeholder: "Customer Name" },
+        { name: "product", placeholder: "Product Name" },
+        { name: "name", placeholder: "Name" },
+        { name: "email", placeholder: "Email" },
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
+        console.log("Applied Filters:", filters);
     };
 
     return (

@@ -1,4 +1,4 @@
-import React, { useState} from 'react'
+import React, { useState,useCallback,useEffect} from 'react'
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
@@ -36,6 +36,31 @@ const Tickets = () => {
     const [columnType, setColumnType] = useState(null);
     const [type, setType] = useState(null);
     const [rows, setRows] = useState([]);
+
+    const fetchTickets = useCallback (async () => {
+        const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
+        try {
+            const response = await service.getAll({
+                page: currentPage,
+                limit: itemsPerPage ,
+                search: debouncedSearchTerm,
+                offset: offset || 0,
+                filters: appliedFilters,
+              });
+            if (response.status === 200) {
+                setRows(response?.data?.data);
+                setTotalPages(response?.data?.totalPages);
+                setCurrentPage(response?.data?.currentPage);
+            }
+        } catch (error) {
+            toast.error("Failed to fetch tickets");
+        }
+    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
+
+    useEffect(() => {
+        fetchTickets();
+      }, [appliedFilters,fetchTickets]);
+    
   
     const handleClose = () => {
         setShowStatusPriorityModal(false);

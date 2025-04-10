@@ -3,7 +3,7 @@ import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import ConfigurationService from '../../../services/ConfigurationsServices';
-import { BsFillTrashFill, BsPencil } from 'react-icons/bs';
+import { BsPencil } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import ConfirmModal from '../../../modals/ConfirmModal';
@@ -34,12 +34,12 @@ const FeedbackSettings = () => {
     const fetchFeedbackSettings = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await ConfigurationService.getAllConfiguration('feedback-settings',
+            const response = await ConfigurationService.getAllConfiguration(moduleType,
                 {
                     page: currentPage,
                     limit: itemsPerPage,
                     search: debouncedSearchTerm,
-                    offset: offset,
+                    offset: offset || 0,
                     filters: appliedFilters,
                 }
             );
@@ -54,7 +54,7 @@ const FeedbackSettings = () => {
             console.error(error);
             toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
     useEffect(() => {
         fetchFeedbackSettings();
@@ -62,16 +62,16 @@ const FeedbackSettings = () => {
 
     const handleEditClick = async (row) => {
         if (!row.id) return;
-       try {
-        const response = await ConfigurationService.getConfiguration(row.id);
-        if (response.status === 200) {
-            setFeedbackData(response?.data?.data);
-            setShowUpdateModal(true);
-            setFeedbackId(row.id);
+        try {
+            const response = await ConfigurationService.getConfiguration(row.id);
+            if (response.status === 200) {
+                setFeedbackData(response?.data?.data);
+                setShowUpdateModal(true);
+                setFeedbackId(row.id);
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
         }
-       } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || "An error occurred");
-       }
     }
     const handleDeleteClick = async (row) => {
         setFeedbackId(row.id);
@@ -119,14 +119,15 @@ const FeedbackSettings = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Enter Name" },
-        { name: "value", placeholder: "Enter Value" },
+        { name: "name", placeholder: "Name" },
+        { name: "type", placeholder: "Type" },
+        { name: "status", placeholder: "Status" },
+        { name: "value", placeholder: "Value" },
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
+        console.log("Applied Filters:", filters);
     };
-
 
     return (
         <>
@@ -140,7 +141,7 @@ const FeedbackSettings = () => {
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
-                                    <div className="card-header">
+                                        <div className="card-header">
                                             <div className="row align-items-center">
                                                 <div className="col">
                                                     <form>
@@ -173,7 +174,7 @@ const FeedbackSettings = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
                                                 </div>
                                             </div>
                                         </div>
