@@ -6,15 +6,15 @@ import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import { FaRegEdit } from "react-icons/fa";
-import AddressFormComponent from './components/AddressFormComponent';
-import AddressCardComponent from './components/AddressCardComponent';
-import EmployeeForm from './components/EmployeeForm';
-import EmployeeList from './components/EmployeeList';
+import AddressFormComponent from './components/address/AddressFormComponent';
+import AddressCardComponent from './components/address/AddressCardComponent';
+import EmployeeForm from './components/employee/EmployeeForm';
+import EmployeeList from './components/employee/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
-import Subscription from './components/Subscription';
+import Subscription from './components/premium-support/Subscription';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
-import { ListSubscriptionTicket } from './components/ListSubscriptionTicket';
-import ListProduct from './components/ListProduct';
+import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
+import ListProduct from './components/product/ListProduct';
 import RecentActivity from '../../components/RecentActivity';
 
 const ViewCustomer = () => {

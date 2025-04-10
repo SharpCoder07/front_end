@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs';
 import { TbHelpTriangle } from "react-icons/tb";
-import CreateUpdateProductModal from './modals/CreateUpdateProductModal';
+import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
-import ProductService from '../../../services/ProductService';
-import CustomerService from '../../../services/CustomersService';
+import ProductService from '../../../../services/ProductService';
+import CustomerService from '../../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
 import SupportTickets from './SupportTickets';
-import { priorityOptions, statusOptions } from '../../../utils/OptionUtils';
-import { DateFormat } from '../../../utils/DateFormat';
+import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
+import { DateFormat } from '../../../../utils/DateFormat';
 
 const ListProduct = ({ products: initialProducts = [], company, customerId }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();

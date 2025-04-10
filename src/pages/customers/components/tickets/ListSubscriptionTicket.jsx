@@ -4,20 +4,20 @@ import { BsFillTrashFill, BsPencil, BsBookmarksFill } from "react-icons/bs";
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
 
-import SubscriptionTicketService from '../../../services/SubscriptionTicketService';
-import PlanService from '../../../services/PlanService';
-import UsersService from '../../../services/UsersService';
-import ProductTicketService from '../../../services/ProductTicketService';
+import SubscriptionTicketService from '../../../../services/SubscriptionTicketService';
+import PlanService from '../../../../services/PlanService';
+import UsersService from '../../../../services/UsersService';
+import ProductTicketService from '../../../../services/ProductTicketService';
 
-import EditTicketModal from './modals/EditTicketModal';
-import ConfirmModal from '../../../modals/ConfirmModal';
-import CreateSubscriptionTicketModal from './modals/CreateSubscriptionTicketModal';
-import EditSubscriptionTicketDetailsModal from './modals/EditSubscriptionTicketDetailsModal';
-import Assign from '../../../modals/Assign';
-import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../utils/OptionUtils';
+import EditTicketModal from '../modals/EditTicketModal';
+import ConfirmModal from '../../../../modals/ConfirmModal';
+import CreateSubscriptionTicketModal from '../modals/CreateSubscriptionTicketModal';
+import EditSubscriptionTicketDetailsModal from '../modals/EditSubscriptionTicketDetailsModal';
+import Assign from '../../../../modals/Assign';
+import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import ListProductTicket from './ListProductTicket';
-import CreateProductTicket from './modals/CreateProductTicket';
-import CustomersService from '../../../services/CustomersService';
+import CreateProductTicket from '../modals/CreateProductTicket';
+import CustomersService from '../../../../services/CustomersService';
 
 export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
@@ -32,7 +32,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const [productTickets, setProductTickets] = useState([]);
     const [plan, setPlan] = useState(null);
     const [usersList, setUsersList] = useState([]);
-    const [activeTab, setActiveTab] = useState('premium')
+    const [activeTab, setActiveTab] = useState('basic')
     const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
     const [productOptions, setProductOptions] = useState([]);
     const [ticket, setTicket] = useState({});
