@@ -36,12 +36,12 @@ const ListSupportTicket = ({
     const handleAssign = async (id) => {
         setTicketId(id);
         try {
-            const response = await UsersService.getAll();
+            const response = await UsersService.list();
             if (response.status === 200) {
                 const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({
                     value: user.id,
-                    label: user.name,
+                    label: user.name + ' ' + user.email,
                 }));
                 setUsersList(formattedUsers);
                 setShowAssignModal(true);

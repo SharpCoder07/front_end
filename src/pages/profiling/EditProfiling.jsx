@@ -29,7 +29,7 @@ const EditProfiling = () => {
   const fetchData = useCallback(async () => {
     try {
       const profileResponse = await ProfilingService.getProfiling(id);
-      const assigneeResponse = await UsersService.getAll();
+      const assigneeResponse = await UsersService.list();
       const productResponse = await ProductService.list();
 
       const profiling = profileResponse.data.data;

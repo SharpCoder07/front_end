@@ -51,6 +51,15 @@ const UsersService = {
     }
   },
 
+  list: async () => {
+    try {
+      return await api.get(`${BASE_URL}/user/list`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting user detail.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
   getAll: async ({page, limit, search, offset, filters} = {}) => {
     try {
       let queryParams = [];

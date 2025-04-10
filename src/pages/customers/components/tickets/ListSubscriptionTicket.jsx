@@ -206,7 +206,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
     const fetchUsers = async () => {
         try {
-            const response = await UsersService.getAll();
+            const response = await UsersService.list();
             if (response.status === 200) {
                 const data = response?.data?.data;
                 const formattedUsers = data.map(user => ({

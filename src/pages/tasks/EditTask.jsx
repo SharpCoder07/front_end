@@ -33,7 +33,7 @@ const EditTask = () => {
   const fetchData = useCallback(async () => {
     try {
       const taskResponse = await TasksService.getTask(id);
-      const assigneeResponse = await UsersService.getAll();
+      const assigneeResponse = await UsersService.list();
       const typeResponse = await ConfigurationsService.getAllModules();
       const taskData = taskResponse.data.data;
       const assignees = assigneeResponse.data.data;
