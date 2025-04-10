@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import PlanService from "../../../services/PlanService";
-import SubscriptionService from "../../../services/SubscriptionService";
+import PlanService from "../../../../services/PlanService";
+import SubscriptionService from "../../../../services/SubscriptionService";
 import { toast } from "react-toastify";
-import ConfirmModal from "../../../modals/ConfirmModal";
-import SubscriptionLogsModal from "./modals/SubscriptionLogsModal";
-import { validityInMonths } from "../../../utils/OptionUtils";
+import ConfirmModal from "../../../../modals/ConfirmModal";
+import SubscriptionLogsModal from "../modals/SubscriptionLogsModal";
+import { validityInMonths } from "../../../../utils/OptionUtils";
 
 const Subscription = (props) => {
     const [plans, setPlans] = useState([]);

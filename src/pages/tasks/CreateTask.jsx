@@ -34,7 +34,7 @@ const CreateTask = () => {
   useEffect(() => {
     const fetchAssignees = async () => {
       try {
-        const response = await UsersService.getAll();
+        const response = await UsersService.list();
         const assignees = response.data.data;
 
         const formattedAssigneeList = assignees.map((assignee) => ({

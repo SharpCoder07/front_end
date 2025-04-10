@@ -11,8 +11,12 @@ const CreateFeedbackSettings = () => {
 
     const onSubmit = async(data) => {
         try {
+            const valuesArray = Object.entries(data).map(([key, value]) => ({
+                name: key,
+                value: value,
+              }));
             data.type = "feedback-settings";
-            data.value = [data.value];
+            data.value = valuesArray;
             const response = await ConfigurationService.createConfiguration({data});
             if (response.status === 201) {
                 toast.success(response?.data?.message);
@@ -53,7 +57,7 @@ const CreateFeedbackSettings = () => {
                                             <form onSubmit={handleSubmit(onSubmit)}>
                                                 <div className="row g-3">
                                                     <div className="col-12">
-                                                        <label className="form-label">Name</label>
+                                                        <label className="form-label">Social Media Platform</label>
                                                         <input type="text" 
                                                             {...register("name", { required: "Name is required" })} 
                                                             name="name" 

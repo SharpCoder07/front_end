@@ -44,9 +44,9 @@ const ListPlan = () => {
                 filters: appliedFilters,
             });
             if (response.status === 200) {
-                setRows(response?.data?.data);
-                setTotalPages(response?.data?.totalPages);
-                setCurrentPage(response?.data?.currentPage);
+                setRows(response?.data?.data?.plans);
+                setTotalPages(response?.data?.meta?.totalPages);
+                setCurrentPage(response?.data?.meta?.currentPage);
                 setLoading(false);
             }
         } catch (error) {
@@ -201,7 +201,7 @@ const ListPlan = () => {
                                                                 <td>{row?.duration || 0}</td>
                                                                 <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
-                                                                {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
+                                                                | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link>
                                                             </tr>
                                                         ))
                                                     ) : (

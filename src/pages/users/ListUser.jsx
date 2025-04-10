@@ -37,16 +37,16 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 
   const fetchData = useCallback(async() => {
     try{
-      const users = await UsersService.getAll({
+      const response = await UsersService.getAll({
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset || 0,
         filters: appliedFilters,
       });
-      setRows(users.data.data);
-      setTotalPages(users?.data?.data?.totalPages);
-      setCurrentPage(users?.data?.data?.currentPage);
+      setRows(response?.data?.data?.users);
+      setTotalPages(response?.data?.data?.totalPages);
+      setCurrentPage(response?.data?.data?.currentPage);
     }catch(error){
       console.error('Error fetching users:', error);
       toast.error(error?.response?.data?.message || error?.message);

@@ -42,16 +42,16 @@ const ListRole = () => {
   const fetchRoles = useCallback( async () => {
     setLoading(true);
     try {
-      const roles = await RolesService.getAll({
+      const response = await RolesService.getAll({
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset || 0,
         filters: appliedFilters,
       });
-      setRows(roles.data.data);
-      setTotalPages(roles?.data?.data?.totalPages);
-      setCurrentPage(roles?.data?.data?.currentPage);
+      setRows(response.data?.data?.roles);
+      setTotalPages(response?.data?.data?.totalPages);
+      setCurrentPage(response?.data?.data?.currentPage);
     } catch (error) {
       console.error('Error in fetching roles:', error.message);
       setAlert(true)

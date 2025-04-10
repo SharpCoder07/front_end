@@ -1,7 +1,7 @@
 import React from 'react'
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
-import ProductTicketService from '../../../services/ProductTicketService';
+import ProductTicketService from '../../../../services/ProductTicketService';
 import ListSupportTicket from './ListSupportTicket';
 import SupportTicketForm from './SupportTicketForm';
 

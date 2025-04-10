@@ -21,7 +21,7 @@ const EditLead = () => {
     const fetchData = useCallback(async () => {
         try {
             const leadResponse = await LeadsService.get(id);
-            const assigneeResponse = await UsersService.getAll();
+            const assigneeResponse = await UsersService.list();
             const leadData = leadResponse.data.data;
             const assignees = assigneeResponse.data.data;
 

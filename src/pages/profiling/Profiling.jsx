@@ -94,10 +94,10 @@ const Profiling = ({ type }) => {
 
   const fetchAssignees = async () => {
     try {
-      const response = await UsersService.getAll();
+      const response = await UsersService.list();
       const formattedAssigneeList = response.data.data.map(assignee => ({
         value: assignee.id,
-        label: assignee.name,
+        label: assignee.name + ' - ' + assignee.email,
       }));
       setAssigneeList(formattedAssigneeList);
     } catch (err) {

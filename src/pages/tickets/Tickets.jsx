@@ -45,7 +45,7 @@ const Tickets = () => {
         setTicketId(id);
         setType(type);
         try {
-            const response = await UsersService.getAll();
+            const response = await UsersService.list();
             if (response.status === 200) {
                 const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({

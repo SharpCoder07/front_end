@@ -42,10 +42,10 @@ const CreateProposal = () => {
   };
   const fetchUsers = async () => {
     try {
-      const response = await UsersService.getAll();
+      const response = await UsersService.list();
       if (response.status === 200) {
         setUserOptions(response?.data?.data?.map((item) => ({
-          label: item.name,
+          label: item.name + " - " + item.email,
           value: item.id,
         })));
       }

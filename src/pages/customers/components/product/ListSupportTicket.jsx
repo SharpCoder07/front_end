@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BsPencil, BsBookmarksFill } from 'react-icons/bs';
-import UsersService from '../../../services/UsersService';
+import UsersService from '../../../../services/UsersService';
 import { toast, ToastContainer } from "react-toastify";
-import Assign from '../../../modals/Assign';
-import EditTicketModal from './modals/EditTicketModal';
+import Assign from '../../../../modals/Assign';
+import EditTicketModal from '../modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
-import { statusClasses, priorityClasses } from '../../../utils/OptionUtils';
+import { statusClasses, priorityClasses } from '../../../../utils/OptionUtils';
 
 
 const ListSupportTicket = ({
@@ -36,12 +36,12 @@ const ListSupportTicket = ({
     const handleAssign = async (id) => {
         setTicketId(id);
         try {
-            const response = await UsersService.getAll();
+            const response = await UsersService.list();
             if (response.status === 200) {
                 const data = response?.data?.data || [];
                 const formattedUsers = data.map(user => ({
                     value: user.id,
-                    label: user.name,
+                    label: user.name + ' ' + user.email,
                 }));
                 setUsersList(formattedUsers);
                 setShowAssignModal(true);
