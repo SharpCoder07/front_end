@@ -196,7 +196,7 @@ const FeedbackSettings = () => {
                                                             <tr key={row.id}>
                                                                 <td>{index + 1}</td>
                                                                 <td>{row?.name}</td>
-                                                                <td>{row?.value}</td>
+                                                                <td><pre>{JSON.stringify(row.value)}</pre></td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil /></Link> </td>
                                                                 {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
 

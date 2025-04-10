@@ -8,7 +8,7 @@ const UpdateFeedbackSettings = ({ show, handleClose, onSubmit, data }) => {
     useEffect(() => {
         if (data) {
             setValue("name", data?.name);
-            setValue("value", data?.value[0]);
+            setValue("value", Array.isArray(data.value) ? data.value.join(", ") : data.value);
         }
     }, [data, setValue]);
 
