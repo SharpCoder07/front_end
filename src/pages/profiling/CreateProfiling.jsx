@@ -207,7 +207,6 @@ const CreateProfiling = () => {
                           type="tel"
                           maxLength={10}
                           {...register('phone', {
-                            required: "The phone number field is required.",
                             minLength: {
                               value: 10,
                               message: "The phone number must be 10 digits number"
@@ -222,9 +221,9 @@ const CreateProfiling = () => {
                             }
                           })}
                           onInput={(e) => handleInputChange(e, 10)}
-                          className={`form-control ${errors?.phone_no ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                         />
-                        {errors?.phone_no && <div className="invalid-feedback">{errors?.phone_no?.message}</div>}
+                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
