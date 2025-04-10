@@ -49,7 +49,7 @@ const ListRole = () => {
         offset: offset || 0,
         filters: appliedFilters,
       });
-      setRows(response.data?.data?.roles);
+      setRows(response.data?.data);
       setTotalPages(response?.data?.data?.totalPages);
       setCurrentPage(response?.data?.data?.currentPage);
     } catch (error) {
