@@ -32,6 +32,7 @@ const Tasks = () => {
   
   const columns = [
     { Header: '', accessor: '' },
+    { Header: '#', accessor: 'id' },
     { Header: 'Subject', accessor: 'subject' },
     { Header: 'Start Date', accessor: 'start_date' },
     { Header: 'Due Date', accessor: 'due_date' },
@@ -288,6 +289,7 @@ const Tasks = () => {
                       basePath="tasks"
                       handleShowStatusModal={handleShowStatusModal}
                       getStatusBadgeClass={getStatusBadgeClass}
+                      offset = {offset}
                     />
                     <ToastContainer />
                     

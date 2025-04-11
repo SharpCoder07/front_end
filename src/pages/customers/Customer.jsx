@@ -23,6 +23,7 @@ const Customer = () => {
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
+    { Header: '#', accessor: 'id' , sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
     { Header: 'GST Number', accessor: 'gst_no', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
@@ -151,6 +152,7 @@ const Customer = () => {
                       setSelectedRows={setSelectedRows}
                       basePath="customers"
                       showLimitedOptions={false}
+                      offset={offset}
                     />
                     <ToastContainer />
 

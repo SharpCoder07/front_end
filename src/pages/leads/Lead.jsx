@@ -33,7 +33,7 @@ const Lead = () => {
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
-    { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+    { Header: '#', accessor: 'id', sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
@@ -307,6 +307,7 @@ const Lead = () => {
                       showLimitedOptions={false}
                       handleShowStatusModal={handleShowStatusModal}
                       getStatusBadgeClass={getStatusBadgeClass}
+                      offset = {offset}
                     />
                     <ToastContainer containerId={'toast-container'} />
 

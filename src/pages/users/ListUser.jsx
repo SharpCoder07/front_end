@@ -26,7 +26,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
   
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
-    { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+    { Header: '#', accessor: 'id', sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company.name', sample: 'Sample Data' },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
@@ -45,8 +45,8 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
         filters: appliedFilters,
       });
       setRows(response?.data?.data?.users);
-      setTotalPages(response?.data?.data?.totalPages);
-      setCurrentPage(response?.data?.data?.currentPage);
+      setTotalPages(response?.data?.data?.meta?.totalPages);
+      setCurrentPage(response?.data?.data?.meta?.currentPage);
     }catch(error){
       console.error('Error fetching users:', error);
       toast.error(error?.response?.data?.message || error?.message);
@@ -141,6 +141,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
                       setSelectedRows={setSelectedRows}
                       basePath="user"
                       showLimitedOptions={true}
+                      offset={offset}
                     />
                     <ToastContainer />
 

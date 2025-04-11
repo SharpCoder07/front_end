@@ -32,7 +32,7 @@ const Profiling = ({ type }) => {
     
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
-    { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+    { Header: '#', accessor: 'id', sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
@@ -77,7 +77,7 @@ const Profiling = ({ type }) => {
         type : type
       });
       if (response.status === 200 && response.data.success) {
-        setRows(response.data.data.data);
+        setRows(response?.data?.data?.data);
         setTotalPages(response?.data?.data?.totalPages);
         setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
@@ -242,10 +242,8 @@ const getStatusBadgeClass = (status) => {
     { name: 'created_by', placeholder: 'Created By' },
     { name: 'assignedTo', placeholder: 'Assigned To' },
     { name: 'assignedBy', placeholder: 'Assigned By' },
-
   ];
 
-  console.log('currentPage', currentPage, 'totalPage', totalPages)
 
   return (
     <>
@@ -311,6 +309,7 @@ const getStatusBadgeClass = (status) => {
                       showLimitedOptions={false}
                       handleShowStatusModal = {handleShowStatusModal}
                       getStatusBadgeClass = {getStatusBadgeClass}
+                      offset = {offset}
                     />
                     <ToastContainer />
 
