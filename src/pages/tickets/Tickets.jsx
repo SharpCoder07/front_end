@@ -17,8 +17,8 @@ import Pagination from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
-import  CreateProductTicket  from '../customers/components/modals/CreateProductTicket';
-import  CreateSubscriptionTicketModal  from '../customers/components/modals/CreateSubscriptionTicketModal';
+import CreateProductTicket from '../customers/components/modals/CreateProductTicket';
+import CreateSubscriptionTicketModal from '../customers/components/modals/CreateSubscriptionTicketModal';
 import CustomersService from '../../services/CustomersService';
 
 const Tickets = () => {
@@ -41,6 +41,9 @@ const Tickets = () => {
     const [rows, setRows] = useState([]);
     const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
     const [showSubscriptionTicket, setShowSubscriptionTicket] = useState(false);
+    const [customerOptions, setCustomerOptions] = useState([]);
+    const [customerId, setCustomerId] = useState(null);
+    const [productOptions, setProductOptions] = useState([]);
 
     const fetchTickets = useCallback(async () => {
         const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
@@ -62,16 +65,14 @@ const Tickets = () => {
         }
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
-    useEffect(() => {
-        fetchTickets();
-    }, [appliedFilters, fetchTickets]);
+
 
 
     const handleClose = () => {
         setShowStatusPriorityModal(false);
         setShowCreateProductTicket(false);
         setShowAssignModal(false);
-        // setShowSubscriptionTicket(false);
+        setShowSubscriptionTicket(false);
     };
     const handleAssign = async (id, type) => {
         setTicketId(id);
@@ -167,27 +168,48 @@ const Tickets = () => {
         { name: 'assignedBy', placeholder: 'Assigned By' },
     ];
 
-    const handleCreateTicket = async() => {
+    const fetchCustomers = useCallback(async () => {
+        try {
+            const response = await CustomersService.listAll();
+            if (response.status === 200) {
+                const data = response?.data?.data || [];
+                const formattedCustomers = data.map(customer => ({
+                    value: customer.id,
+                    label: customer.company,
+                }));
+                setCustomerOptions(formattedCustomers);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchCustomers();
+    }, [fetchCustomers]);
+
+    const handleCreateTicket = async () => {
         console.log(activeTab);
-       try {
-        if (activeTab === 'support') {
-            setShowCreateProductTicket(true);
-            return;
-        }
-        if (activeTab === 'subscription') {
-            // const response = await CustomersService.customerProductList(customerId);
-            // if (response.status === 200) {
-                // setProductOptions(response?.data?.data);
-                setShowSubscriptionTicket(true);
+        try {
+            if (activeTab === 'support') {
+                setShowCreateProductTicket(true);
                 return;
-            // } else {
-            //     toast.error(response?.data?.message);
-            // }
-            return;
+            }
+            if (activeTab === 'subscription') {
+                if (!customerId) return;
+                const response = await CustomersService.customerProductList(customerId);
+                if (response.status === 200) {
+                    setProductOptions(response?.data?.data);
+                    setShowSubscriptionTicket(true);
+                    return;
+                } else {
+                    toast.error(response?.data?.message);
+                }
+                return;
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
         }
-       } catch (error) {
-        
-       }
     };
     const onTicketSubmit = async (data) => {
         try {
@@ -201,6 +223,11 @@ const Tickets = () => {
             toast.error(error?.message || "An error occurred");
         }
     };
+
+    useEffect(() => {
+        fetchTickets();
+        // fetchCustomers();
+    }, [appliedFilters, fetchTickets]);
 
     return (
         <>
@@ -346,18 +373,20 @@ const Tickets = () => {
             {showCreateProductTicket && (
                 <CreateProductTicket
                     show={showCreateProductTicket}
-                    // customerId={customerId}
+                    customerId={customerId}
+                    setCustomerId={setCustomerId}
                     priorityOptions={priorityOptions}
                     statusOptions={statusOptions}
                     handleClose={handleClose}
                     handleSubmit={handleSubmit}
                     register={register}
                     control={control}
+                    customerOptions={customerOptions}
                     onProductTicketSubmit={onTicketSubmit}
-                    // productOptions={productOptions}
+                    productOptions={productOptions}
                 />
             )}
-              {showSubscriptionTicket && (
+            {showSubscriptionTicket && (
                 <CreateSubscriptionTicketModal
                     show={showSubscriptionTicket}
                     handleClose={handleClose}
@@ -365,9 +394,11 @@ const Tickets = () => {
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
-                    // planData={plan}
+                    setCustomerId={setCustomerId}
+                    customerOptions={customerOptions}
+                // planData={plan}
                 />
-                        )}
+            )}
         </>
     )
 }

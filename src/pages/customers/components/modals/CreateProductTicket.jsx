@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import UploadFile from '../../../../components/UploadFile';
+import SelectTag from '../../../../components/SelectTag';
 
-const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketSubmit, control, register, errors, priorityOptions = [], statusOptions = [], productOptions = [],
-}) => {
+const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketSubmit, control, register, errors, priorityOptions = [], statusOptions = [], productOptions = [], customerOptions = [], setCustomerId={} }) => {
   const [uploadedUrls, setUploadedUrls] = useState([]);
   const options = productOptions.map(product => ({
     value: product.id,
@@ -21,6 +21,21 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit((data) => onProductTicketSubmit({ ...data, document: uploadedUrls }))}>
+        {customerOptions.length > 0 && (
+            <div className="mb-3">
+              <label className="form-label fw-bold">Customer</label>
+              <SelectTag
+                name="customer_id"
+                control={control}
+                options={customerOptions}
+                label="customer"
+                onChange={(selectedCustomer) => {
+                  setCustomerId(selectedCustomer?.value);
+                }}
+              />
+              {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
+            </div>
+          )}
           <div className="mb-3">
             <label className="form-label fw-bold">Product</label>
             <Controller
@@ -43,25 +58,11 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
           <div className="row">
             <div className="col-md-6">
               <label className="fw-bold">Priority</label>
-              <Controller
+              <SelectTag
                 name="priority"
                 control={control}
-                rules={{ required: 'Priority is required.' }}
-                render={({ field }) => (
-                  <select
-                    {...field}
-                    className="form-select"
-                  >
-                    <option value="">
-                      Select a priority
-                    </option>
-                    {priorityOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                options={priorityOptions}
+                label="priority"
               />
               {errors?.priority && (
                 <p className="text-danger mt-2">{errors?.priority?.message}</p>
@@ -69,24 +70,11 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
             </div>
             <div className="col-md-6">
               <label className="fw-bold">Status</label>
-              <Controller
+              <SelectTag
                 name="status"
                 control={control}
-                render={({ field }) => (
-                  <select
-                    {...field}
-                    className="form-select"
-                  >
-                    <option value="">
-                      Select a status
-                    </option>
-                    {statusOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                options={statusOptions}
+                label="status"
               />
               {errors?.status && (
                 <p className="text-danger mt-2">{errors?.status?.message}</p>
