@@ -11,12 +11,18 @@ import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
 import { leadStatusOptions, leadSourceOptions } from '../../utils/OptionUtils';
+import { Country, State, City } from 'country-state-city';
+import SelectTag from '../../components/SelectTag';
 
 const EditLead = () => {
     const { id } = useParams();
-    const { register, handleSubmit, formState: { errors }, reset, control } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset, control, setValue } = useForm();
     const [AssigneeList, setAssigneeList] = useState([]);
     const [productList, setProductList] = useState([]);
+    const [countryList, setCountryList] = useState([]);
+    const [stateList, setStateList] = useState([]);
+    const [cityList, setCityList] = useState([]);
+    const [selectedCountry, setSelectedCountry] = useState(null);
 
     const fetchData = useCallback(async () => {
         try {
@@ -41,6 +47,20 @@ const EditLead = () => {
                         label: assignee.name + '-' + assignee.email,
                     }))
                 );
+                if (leadData.country && leadData.state) {
+                    setSelectedCountry(leadData.country);
+
+                    const states = State.getStatesOfCountry(leadData.country).map((state) => ({
+                        value: state.isoCode,
+                        label: state.name,
+                    }));
+                    setStateList(states);
+                    const cities = City.getCitiesOfState(leadData.country, leadData.state).map((city) => ({
+                        value: city.name,
+                        label: city.name,
+                    }));
+                    setCityList(cities);
+                }
 
                 reset({
                     ...leadData,
@@ -93,10 +113,45 @@ const EditLead = () => {
             console.log(error)
         }
     }, []);
+    const fetchCountries = useCallback(async () => {
+        const countries = Country.getAllCountries().map((country) => ({
+            value: country.isoCode,
+            label: country.name,
+        }));
+        setCountryList(countries);
+    }, []);
+    const handleCountryChange = (selectedCountry) => {
+        if (selectedCountry) {
+            setSelectedCountry(selectedCountry);
+            const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
+                value: state.isoCode,
+                label: state.name
+            }));
+            setStateList(states);
+            setValue("state", null);
+        } else {
+            setStateList([]);
+            setValue("state", null);
+        }
+    };
 
+    const handleStateChange = (selectedState) => {
+        if (selectedState && selectedCountry) {
+            const cities = City.getCitiesOfState(selectedCountry.value || selectedCountry, selectedState.value).map(city => ({
+                value: city.name,
+                label: city.name
+            }));
+            setCityList(cities);
+            setValue("city", null);
+        } else {
+            setCityList([]);
+            setValue("city", null);
+        }
+    };
     useEffect(() => {
         fetchProducts();
-    }, [fetchProducts]);
+        fetchCountries();
+    }, [fetchProducts, fetchCountries]);
 
     return (
         <>
@@ -230,16 +285,40 @@ const EditLead = () => {
                                         <input type="text" className="form-control" {...register('address')} />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">City</label>
-                                        <input type="text" className="form-control" {...register('city')} />
+                                        <label className="form-label">Country</label>
+                                        <SelectTag
+                                            name="country"
+                                            control={control}
+                                            label="Country"
+                                            options={countryList}
+                                            onChange={(selectedCountry) => {
+                                                handleCountryChange(selectedCountry); // Fetch states based on selected country
+                                                setValue("state", null); // Clear dependent fields
+                                                setValue("city", null);
+                                            }}
+                                        />
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">State</label>
-                                        <input type="text" className="form-control" {...register('state')} />
+                                        <SelectTag
+                                            name="state"
+                                            control={control}
+                                            label="State"
+                                            options={stateList}
+                                            onChange={(selectedState) => {
+                                                handleStateChange(selectedState); // Fetch cities based on selected state
+                                                setValue("city", null);
+                                            }}
+                                        />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Country</label>
-                                        <input type="text" className="form-control" {...register('country')} />
+                                        <label className="form-label">City</label>
+                                        <SelectTag
+                                            name="city"
+                                            control={control}
+                                            label="City"
+                                            options={cityList}
+                                        />
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <div className="form-group pb-4">
@@ -278,9 +357,9 @@ const EditLead = () => {
                                                 })}
                                                 onKeyDown={(e) => {
                                                     if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Delete") {
-                                                      e.preventDefault(); // Prevent non-numeric input
+                                                        e.preventDefault(); // Prevent non-numeric input
                                                     }
-                                                  }}
+                                                }}
                                                 className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                                             />
                                             {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
