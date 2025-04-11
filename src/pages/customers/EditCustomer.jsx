@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
@@ -9,19 +9,74 @@ import CustomersService from "../../services/CustomersService";
 import 'react-toastify/dist/ReactToastify.css';
 import Select from 'react-select'
 import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import SelectTag from '../../components/SelectTag';
+import { Country, State, City } from 'country-state-city';
 
 const EditCustomer = () => {
   const { id } = useParams();
   const { register, handleSubmit, reset, control, formState: { errors }, setValue } = useForm();
   const [showOtherInput, setShowOtherInput] = useState(false);
+  const [countryList, setCountryList] = useState([]);
+  const [stateList, setStateList] = useState([]);
+  const [cityList, setCityList] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState(null);
+
+  const fetchCountries = useCallback(async () => {
+    const countries = Country.getAllCountries().map((country) => ({
+      value: country.isoCode,
+      label: country.name,
+    }));
+    setCountryList(countries);
+  }, []);
+  const handleCountryChange = (selectedCountry) => {
+    if (selectedCountry) {
+      setSelectedCountry(selectedCountry);
+      const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
+        value: state.isoCode,
+        label: state.name
+      }));
+      setStateList(states);
+      setValue("state", null);
+    } else {
+      setStateList([]);
+      setValue("state", null);
+    }
+  };
+
+  const handleStateChange = (selectedState) => {
+    if (selectedState && selectedCountry) {
+      const cities = City.getCitiesOfState(selectedCountry.value || selectedCountry, selectedState.value).map(city => ({
+        value: city.name,
+        label: city.name
+      }));
+      setCityList(cities);
+      setValue("city", null);
+    } else {
+      setCityList([]);
+      setValue("city", null);
+    }
+  };
 
   useEffect(() => {
     const fetchCustomerData = async () => {
       try {
         const response = await CustomersService.get(id);
         const customerData = response?.data?.data;
+        if (customerData.country && customerData.state) {
+          setSelectedCountry(customerData.country);
+
+          const states = State.getStatesOfCountry(customerData.country).map((state) => ({
+            value: state.isoCode,
+            label: state.name,
+          }));
+          setStateList(states);
+          const cities = City.getCitiesOfState(customerData.country, customerData.state).map((city) => ({
+            value: city.name,
+            label: city.name,
+          }));
+          setCityList(cities);
+        }
         reset(customerData);
-        setValue("product_id", customerData.products.map(p => p.product_id));
         if (customerData.industry_type === "other") {
           setShowOtherInput(true);
         }
@@ -32,7 +87,8 @@ const EditCustomer = () => {
     };
 
     fetchCustomerData();
-  }, [id, reset, setValue]);
+    fetchCountries();
+  }, [id, reset, setValue, fetchCountries]);
 
   const onSubmit = async (data) => {
     try {
@@ -220,40 +276,51 @@ const EditCustomer = () => {
                         />
                       </div>
                     </div>
-                   
+
                   </div>
                   <div className="row">
                     <div className="col-12 col-md-6 mb-3">
                       {/* City */}
                       <div className="form-group">
-                        <label className="form-label">City</label>
-                        <input
-                          type="text"
-                          {...register('city', { required: 'City is required.' })}
-                          className={`form-control ${errors.city ? 'is-invalid' : ''}`}
+                        <label className="form-label">Country</label>
+                        <SelectTag
+                          name="country"
+                          control={control}
+                          label="Country"
+                          options={countryList}
+                          onChange={(selectedCountry) => {
+                            handleCountryChange(selectedCountry); // Fetch states based on selected country
+                            setValue("state", null); // Clear dependent fields
+                            setValue("city", null);
+                          }}
                         />
-                        {errors.city && <div className="text-danger">{errors.city.message}</div>}
+                        {errors.country && <div className="text-danger">{errors.country.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6 mb-3">
                       {/* State */}
                       <div className="form-group">
                         <label className="form-label">State</label>
-                        <input
-                          type="text"
-                          {...register('state')}
-                          className="form-control"
+                        <SelectTag
+                          name="state"
+                          control={control}
+                          label="State"
+                          options={stateList}
+                          onChange={(selectedState) => {
+                            handleStateChange(selectedState); // Fetch cities based on selected state
+                            setValue("city", null);
+                          }}
                         />
                       </div>
                     </div>
                     <div className="col-12 col-md-6 mb-3">
-                      {/* Country */}
                       <div className="form-group">
-                        <label className="form-label">Country</label>
-                        <input
-                          type="text"
-                          {...register('country')}
-                          className="form-control"
+                        <label className="form-label">City</label>
+                        <SelectTag
+                          name="city"
+                          control={control}
+                          label="City"
+                          options={cityList}
                         />
                       </div>
                     </div>
@@ -275,7 +342,7 @@ const EditCustomer = () => {
 
                       </div>
                     </div> */}
-                     <div className="col-12 col-md-6 mb-3">
+                    <div className="col-12 col-md-6 mb-3">
                       {/* Zipcode */}
                       <div className="form-group">
                         <label className="form-label">Zipcode</label>
