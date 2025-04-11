@@ -1,4 +1,4 @@
-import React, { useState,useCallback,useEffect} from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
@@ -17,6 +17,9 @@ import Pagination from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
+import  CreateProductTicket  from '../customers/components/modals/CreateProductTicket';
+import  CreateSubscriptionTicketModal  from '../customers/components/modals/CreateSubscriptionTicketModal';
+import CustomersService from '../../services/CustomersService';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -27,7 +30,7 @@ const Tickets = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    const { formState: { errors }, control, handleSubmit, reset } = useForm();
+    const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [activeTab, setActiveTab] = useState('support');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -36,17 +39,19 @@ const Tickets = () => {
     const [columnType, setColumnType] = useState(null);
     const [type, setType] = useState(null);
     const [rows, setRows] = useState([]);
+    const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
+    const [showSubscriptionTicket, setShowSubscriptionTicket] = useState(false);
 
-    const fetchTickets = useCallback (async () => {
+    const fetchTickets = useCallback(async () => {
         const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
         try {
             const response = await service.getAll({
                 page: currentPage,
-                limit: itemsPerPage ,
+                limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset || 0,
                 filters: appliedFilters,
-              });
+            });
             if (response.status === 200) {
                 setRows(response?.data?.data);
                 setTotalPages(response?.data?.totalPages);
@@ -55,16 +60,18 @@ const Tickets = () => {
         } catch (error) {
             toast.error("Failed to fetch tickets");
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
     useEffect(() => {
         fetchTickets();
-      }, [appliedFilters,fetchTickets]);
-    
-  
+    }, [appliedFilters, fetchTickets]);
+
+
     const handleClose = () => {
         setShowStatusPriorityModal(false);
+        setShowCreateProductTicket(false);
         setShowAssignModal(false);
+        // setShowSubscriptionTicket(false);
     };
     const handleAssign = async (id, type) => {
         setTicketId(id);
@@ -136,16 +143,16 @@ const Tickets = () => {
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
         setCurrentPage(1);
-      };
-    
-      const handleItemsPerPageChange = (e) => {
+    };
+
+    const handleItemsPerPageChange = (e) => {
         setCurrentPage(1);
         setPageLimit(e.target.value);
-      };
-    
-      const handleFilterSubmit = (newFilters) => {
+    };
+
+    const handleFilterSubmit = (newFilters) => {
         setAppliedFilters(newFilters);
-      };
+    };
 
     const filterFields = [
         { name: 'ticket_no', placeholder: 'Ticket No' },
@@ -160,6 +167,41 @@ const Tickets = () => {
         { name: 'assignedBy', placeholder: 'Assigned By' },
     ];
 
+    const handleCreateTicket = async() => {
+        console.log(activeTab);
+       try {
+        if (activeTab === 'support') {
+            setShowCreateProductTicket(true);
+            return;
+        }
+        if (activeTab === 'subscription') {
+            // const response = await CustomersService.customerProductList(customerId);
+            // if (response.status === 200) {
+                // setProductOptions(response?.data?.data);
+                setShowSubscriptionTicket(true);
+                return;
+            // } else {
+            //     toast.error(response?.data?.message);
+            // }
+            return;
+        }
+       } catch (error) {
+        
+       }
+    };
+    const onTicketSubmit = async (data) => {
+        try {
+            const service = activeTab === 'basic' ? ProductTicketService : SubscriptionTicketService;
+            const response = await service.create({ data });
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+            }
+        } catch (error) {
+            console.log('error', error);
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
     return (
         <>
             <AppSidebar />
@@ -168,7 +210,11 @@ const Tickets = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Tickets" />
+                            <PageHeader
+                                title="Tickets"
+                                button_label1="Create"
+                                buttonAttributes1={{ onClick: handleCreateTicket }}
+                                className1="btn btn-sm btn-primary" />
                         </div>
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -297,6 +343,31 @@ const Tickets = () => {
                 totalPages={totalPages}
                 setCurrentPage={setCurrentPage}
             />
+            {showCreateProductTicket && (
+                <CreateProductTicket
+                    show={showCreateProductTicket}
+                    // customerId={customerId}
+                    priorityOptions={priorityOptions}
+                    statusOptions={statusOptions}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    register={register}
+                    control={control}
+                    onProductTicketSubmit={onTicketSubmit}
+                    // productOptions={productOptions}
+                />
+            )}
+              {showSubscriptionTicket && (
+                <CreateSubscriptionTicketModal
+                    show={showSubscriptionTicket}
+                    handleClose={handleClose}
+                    onTicketSubmit={onTicketSubmit}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    // planData={plan}
+                />
+                        )}
         </>
     )
 }

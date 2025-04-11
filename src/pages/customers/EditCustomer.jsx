@@ -249,7 +249,7 @@ const EditCustomer = () => {
                         <Controller
                           name="employee_count"
                           control={control}
-                          rules={{ required: "The employee_count field is required" }}
+                          rules={{ required: "The employee count field is required" }}
                           render={({ field }) => (
                             <Select
                               {...field}

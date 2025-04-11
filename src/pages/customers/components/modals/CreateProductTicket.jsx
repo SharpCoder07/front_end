@@ -3,17 +3,7 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import UploadFile from '../../../../components/UploadFile';
 
-const CreateProductTicket = ({
-  show,
-  handleClose,
-  handleSubmit,
-  onProductTicketSubmit,
-  control,
-  register,
-  errors,
-  priorityOptions = [],
-  statusOptions = [],
-  productOptions = [],
+const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketSubmit, control, register, errors, priorityOptions = [], statusOptions = [], productOptions = [],
 }) => {
   const [uploadedUrls, setUploadedUrls] = useState([]);
   const options = productOptions.map(product => ({

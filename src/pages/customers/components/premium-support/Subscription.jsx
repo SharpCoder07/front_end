@@ -23,9 +23,10 @@ const Subscription = (props) => {
         try {
             const response = await PlanService.getAll();
             if (response.status === 200) {
-                setPlans(response?.data?.data);
+                const plans = response?.data?.data?.plans;
+                setPlans(plans);
                 const initialValidities = {};
-                response?.data?.data.forEach((plan) => {
+                plans.forEach((plan) => {
                     initialValidities[plan.id] = plan.duration;
                 });
                 setValidities(initialValidities);
