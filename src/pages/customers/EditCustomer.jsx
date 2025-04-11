@@ -351,7 +351,7 @@ const EditCustomer = () => {
                           maxLength={6}
                           {...register('zipcode')}
                           onInput={handleInputChange}
-                          className={`form-control ${errors.phone ? 'is-invalid' : ''}`} />
+                          className={`form-control ${errors.zipcode ? 'is-invalid' : ''}`} />
                       </div>
                     </div>
                     <div className="col-12 col-md-6 mb-3">

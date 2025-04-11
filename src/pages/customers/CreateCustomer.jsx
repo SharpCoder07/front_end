@@ -267,9 +267,9 @@ const CreateCustomer = () => {
                           <input
                             type="text"
                             maxLength={6}
-                            {...register('zipCode')}
+                            {...register('zipcode')}
                             onInput={handleInputChange}
-                            className={`form-control ${errors.zipCode ? 'is-invalid' : ''}`}
+                            className={`form-control ${errors.zipcode ? 'is-invalid' : ''}`}
                           />
                         </div>
                       </div>
