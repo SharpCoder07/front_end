@@ -10,21 +10,20 @@ import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
 import { industryOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { Country, State, City } from 'country-state-city';
+import SelectTag from '../../components/SelectTag';
 
 const EditProfiling = () => {
   const { id } = useParams();
-  const { 
-      register, 
-      handleSubmit, 
-      reset, 
-      control,
-      setValue,
-      formState: { errors } 
-    } = useForm({});
+  const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({});
   const [assigneeList, setAssigneeList] = useState({});
   const [productList, setProductList] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [showOtherInput, setShowOtherInput] = useState(false);
+  const [countryList, setCountryList] = useState([]);
+  const [stateList, setStateList] = useState([]);
+  const [cityList, setCityList] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -45,9 +44,22 @@ const EditProfiling = () => {
           value: product.id,
           label: product.name,
         }));
-        console.log("Formatted Products: ", profiling.product)
         setAssigneeList(formattedAssignees);
         setProductList(formattedProducts);
+        if (profiling.country && profiling.state) {
+          setSelectedCountry(profiling.country);
+
+          const states = State.getStatesOfCountry(profiling.country).map((state) => ({
+            value: state.isoCode,
+            label: state.name,
+          }));
+          setStateList(states);
+          const cities = City.getCitiesOfState(profiling.country, profiling.state).map((city) => ({
+            value: city.name,
+            label: city.name,
+          }));
+          setCityList(cities);
+        }
         reset({
           ...profiling,
           assigned_to: profiling.assignedTo
@@ -56,6 +68,7 @@ const EditProfiling = () => {
           product_id: profiling.product
             ? formattedProducts.find((a) => a.value === profiling.product.id) || null
             : null,
+
         });
         if (profiling.industry_type === "other") {
           setShowOtherInput(true);
@@ -72,9 +85,7 @@ const EditProfiling = () => {
     }
   }, [id, reset]);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+
 
   const onSubmit = async (data) => {
     const requestBody = {
@@ -82,7 +93,7 @@ const EditProfiling = () => {
         ...data,
         assigned_to: data.assigned_to?.value || null,
         product_id: data.product_id?.value || null,
-      }      
+      }
     };
 
     try {
@@ -99,7 +110,49 @@ const EditProfiling = () => {
   // Function to only allow numbers
   const handleInputChange = (e, maxLength) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
-  }; 
+  };
+
+
+  const fetchCountries = useCallback(async () => {
+    const countries = Country.getAllCountries().map((country) => ({
+      value: country.isoCode,
+      label: country.name,
+    }));
+    setCountryList(countries);
+  }, []);
+  const handleCountryChange = (selectedCountry) => {
+    if (selectedCountry) {
+      setSelectedCountry(selectedCountry);
+      const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
+        value: state.isoCode,
+        label: state.name
+      }));
+      setStateList(states);
+      setValue("state", null);
+    } else {
+      setStateList([]);
+      setValue("state", null);
+    }
+  };
+
+  const handleStateChange = (selectedState) => {
+    if (selectedState && selectedCountry) {
+      const cities = City.getCitiesOfState(selectedCountry.value || selectedCountry, selectedState.value).map(city => ({
+        value: city.name,
+        label: city.name
+      }));
+      setCityList(cities);
+      setValue("city", null);
+    } else {
+      setCityList([]);
+      setValue("city", null);
+    }
+  };
+  useEffect(() => {
+    fetchData();
+    fetchCountries();
+  }, [fetchData, fetchCountries]);
+
   if (isLoading) {
     return <p>Loading...</p>; // Prevent rendering before data is loaded
   }
@@ -113,7 +166,7 @@ const EditProfiling = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Edit Profiling" button_label1="Back"
-               link_to1="/profiling" className1="btn btn-primary btn-sm" />
+                link_to1="/profiling" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
@@ -122,11 +175,11 @@ const EditProfiling = () => {
                         <label className="form-label">Status</label>
                         <select {...register('status')}
                           className="form-select">
-                           {profilingStatusOptions.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
+                          {profilingStatusOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
                         </select>
                         {errors?.status && <p className="text-danger">{errors?.status?.message}</p>}
                       </div>
@@ -147,7 +200,7 @@ const EditProfiling = () => {
                           <Controller
                             name="assigned_to"
                             control={control}
-                            render={({ field }) =>{ 
+                            render={({ field }) => {
                               return (
                                 <Select
                                   {...field}
@@ -157,7 +210,8 @@ const EditProfiling = () => {
                                   closeMenuOnSelect={true}
                                   isClearable={true}
                                 />
-                              )}
+                              )
+                            }
                             }
                           />
                         </div>
@@ -169,10 +223,8 @@ const EditProfiling = () => {
                         <Controller
                           name="product_id"
                           control={control}
-                          rules={{ required: "Product field is required" }}
                           defaultValue=""
-                          render={({field }) => { 
-                              console.log("Product id :", field.value)
+                          render={({ field }) => {
                             return (
                               <Select
                                 {...field}
@@ -182,7 +234,8 @@ const EditProfiling = () => {
                                 closeMenuOnSelect={true}
                                 isClearable={true}
                               />
-                            )}
+                            )
+                          }
                           }
                         />
                         {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
@@ -216,7 +269,6 @@ const EditProfiling = () => {
                         <input
                           type="text"
                           {...register('phone', {
-                            required: 'The phone number field is required.',
                             minLength: {
                               value: 10,
                               message: "The phone number must be 10 digits long"
@@ -337,31 +389,44 @@ const EditProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">City</label>
-                        <input
-                          type="text"
-                          {...register('city')}
-                          className="form-control"
+                        <label className="form-label">Country</label>
+                        <SelectTag
+                          name="country"
+                          control={control}
+                          label="Country"
+                          options={countryList}
+                          onChange={(selectedCountry) => {
+                            handleCountryChange(selectedCountry); // Fetch states based on selected country
+                            setValue("state", null); // Clear dependent fields
+                            setValue("city", null);
+                          }}
                         />
+
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="form-label">State</label>
-                        <input
-                          type="text"
-                          {...register('state')}
-                          className="form-control"
+                        <SelectTag
+                          name="state"
+                          control={control}
+                          label="State"
+                          options={stateList}
+                          onChange={(selectedState) => {
+                            handleStateChange(selectedState); // Fetch cities based on selected state
+                            setValue("city", null);
+                          }}
                         />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Country</label>
-                        <input
-                          type="text"
-                          {...register('country')}
-                          className="form-control"
+                        <label className="form-label">City</label>
+                        <SelectTag
+                          name="city"
+                          control={control}
+                          label="City"
+                          options={cityList}
                         />
                       </div>
                     </div>
@@ -421,9 +486,9 @@ const EditProfiling = () => {
                     </div>
                   </div>
                   <div className="text-end">
-                  <button type="submit" className="btn btn-primary">
-                  Save
-                  </button>
+                    <button type="submit" className="btn btn-primary">
+                      Save
+                    </button>
                   </div>
                 </form>
                 <ToastContainer />

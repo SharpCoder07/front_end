@@ -245,8 +245,6 @@ const getStatusBadgeClass = (status) => {
 
   ];
 
-  console.log('currentPage', currentPage, 'totalPage', totalPages)
-
   return (
     <>
       <AppSidebar />
