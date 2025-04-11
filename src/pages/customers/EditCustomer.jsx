@@ -349,7 +349,7 @@ const EditCustomer = () => {
                         <input
                           type="text"
                           maxLength={6}
-                          {...register('zipCode')}
+                          {...register('zipcode')}
                           onInput={handleInputChange}
                           className={`form-control ${errors.phone ? 'is-invalid' : ''}`} />
                       </div>
