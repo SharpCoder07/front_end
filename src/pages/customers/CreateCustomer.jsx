@@ -7,21 +7,20 @@ import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
-import ProductService from '../../services/ProductService';
 import Select from 'react-select'
 import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { Country, State, City } from 'country-state-city';
+import SelectTag from '../../components/SelectTag';
 
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
   const navigate = useNavigate();
-  const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors }
-  } = useForm();
-  const [productList, setProductList] = useState([]);
+  const { register, handleSubmit, control, formState: { errors }, setValue } = useForm();
+  const [countryList, setCountryList] = useState([]);
+  const [stateList, setStateList] = useState([]);
+  const [cityList, setCityList] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState(null);
 
   const onSubmit = async (data) => {
 
@@ -44,23 +43,43 @@ const CreateCustomer = () => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
 
-  const fetchProducts = async () => {
-    try {
-      const response = await ProductService.list();
-      if (response.status === 200) {
-        const productData = response?.data?.data;
-        const options = productData.map((product) => ({
-          value: product.id,
-          label: product.name,
-        }));
-        setProductList(options);
-      }
-    } catch (error) {
-      console.log(error)
+  const fetchCountries = () => {
+    const countries = Country.getAllCountries().map((country) => ({
+      value: country.isoCode,
+      label: country.name,
+    }));
+    setCountryList(countries);
+  };
+  const handleCountryChange = (selectedCountry) => {
+    if (selectedCountry) {
+      setSelectedCountry(selectedCountry);
+      const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
+        value: state.isoCode,
+        label: state.name
+      }));
+      setStateList(states);
+      setValue("state", null);
+    } else {
+      setStateList([]);
+      setValue("state", null);
     }
-  }
+  };
+
+  const handleStateChange = (selectedState) => {
+    if (selectedState && selectedCountry) {
+      const cities = City.getCitiesOfState(selectedCountry.value, selectedState.value).map(city => ({
+        value: city.name,
+        label: city.name
+      }));
+      setCityList(cities);
+      setValue("city", null);
+    } else {
+      setCityList([]);
+      setValue("city", null);
+    }
+  };
   useEffect(() => {
-    fetchProducts();
+    fetchCountries();
   }, []);
 
   return (
@@ -256,54 +275,44 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
-                          <label className="form-label">City</label>
-                          <input
-                            type="text"
-                            {...register('city')}
-                            className="form-control"
+                          <label className="form-label">Country</label>
+                          <SelectTag
+                            name="country"
+                            control={control}
+                            label="country"
+                            options={countryList}
+                            onChange={(selectedCountry) => {
+                              handleCountryChange(selectedCountry);
+                              setValue("state", null);
+                              setValue("city", null);
+                            }}
                           />
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-3">
                         <div className="form-group">
                           <label className="form-label">State</label>
-                          <input
-                            type="text"
-                            {...register('state')}
-                            className="form-control"
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-md-6 mb-3">
-                        <div className="form-group">
-                          <label className="form-label">Country</label>
-                          <input
-                            type="text"
-                            {...register('country')}
-                            className="form-control"
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-md-6 mb-3">
-                        <div className="form-group">
-                          <label className="form-label">Product</label>
-                          <Controller
-                            name="product_id"
+                          <SelectTag
+                            name="state"
                             control={control}
-                            rules={{ required: "Product is required" }}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                options={productList}
-                                placeholder="Select a product"
-                                isSearchable
-                                classNamePrefix="react-select"
-                                value={productList.find(option => option.value === field.value) || null}
-                                onChange={(selectedOption) => field.onChange(selectedOption?.value)}
-                              />
-                            )}
+                            label="state"
+                            options={stateList}
+                            onChange={(selectedState) => {
+                              handleStateChange(selectedState); // Fetch cities based on selected state
+                              setValue("city", null);
+                            }}
                           />
-                          {errors.product_id && <span className="text-danger">Product is required</span>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6 mb-3">
+                        <div className="form-group">
+                          <label className="form-label">City</label>
+                          <SelectTag
+                            name="city"
+                            control={control}
+                            label="city"
+                            options={cityList}
+                          />
                         </div>
                       </div>
                       <div className="col-12 col-md-6 mb-3">
