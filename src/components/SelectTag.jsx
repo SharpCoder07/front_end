@@ -2,10 +2,11 @@ import React from "react";
 import { Controller } from "react-hook-form";
 import Select from "react-select";
 
-const SelectTag = ({ name, control, options, label, onChange, defaultValue }) => {
+const SelectTag = ({ name, control, options, label, onChange, defaultValue, isRequired = false }) => {
   return (
     <Controller
       name={name}
+      rules={isRequired ? { required: `${label} is required.` } : {}}
       control={control}
       defaultValue={defaultValue || null} // Set defaultValue from props
       render={({ field }) => (

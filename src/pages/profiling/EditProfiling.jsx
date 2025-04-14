@@ -354,7 +354,7 @@ const EditProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6 mb-3">
                       <div className="form-group">
-                        <label className="form-label">Employee Count</label>
+                        <label className="form-label">No. of employees</label>
                         <Controller
                           name="employee_count"
                           control={control}
