@@ -1,24 +1,17 @@
-import React, { useState, useCallback } from 'react';
-import { toast, ToastContainer } from "react-toastify";
+import React, { useCallback } from 'react';
+import { ToastContainer } from "react-toastify";
 import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 
 const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {} }) => {
 
-    const [loading, setLoading] = useState(false);
-
     const handleSupportColumnChange = useCallback((row, type) => {
-        setLoading(true);
         handleColumnChange(row.id, type, 'support');
-        setLoading(true);
-        toast.success('Column changed successfully!');
     }, [handleColumnChange]);
 
     const handleSupportAssign = useCallback((id) => {
         if (!id) return;
-        setLoading(true);
         handleAssign(id, 'support');
-        setLoading(false);
     }, [handleAssign]);
 
     return (
@@ -38,12 +31,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                     </tr>
                 </thead>
                 <tbody>
-                    {loading && (
-                        <tr>
-                            <td colSpan="8" className="text-center">Loading...</td>
-                        </tr>
-                    )}
-                    {!loading && rows.length > 0 ? (
+                    {rows.length > 0 ? (
                         rows.map((row, index) => (
                             <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
@@ -76,12 +64,11 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                             </tr>
                         ))
                     ) : (
-                        !loading && (
-                            <tr>
-                                <td colSpan="8" className="text-center">No data found</td>
-                            </tr>
-                        )
-                    )}
+                        <tr>
+                            <td colSpan="8" className="text-center">No data found</td>
+                        </tr>
+                    )
+                    }
                 </tbody>
             </table>
             <ToastContainer />

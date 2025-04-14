@@ -8,8 +8,7 @@ import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
-import { PageLimit } from '../../utils/ConstantUtils';
-import { DebounceDelay } from '../../utils/ConstantUtils'
+import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils';
 
 const ListCategory = () => {
 
