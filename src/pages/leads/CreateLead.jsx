@@ -334,7 +334,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
               <div className="col-12 col-md-6">
                 <Form.Group>
-                  <Form.Label>No. of users</Form.Label>
+                  <Form.Label>No. of users/Licence</Form.Label>
                   <Form.Control
                     type="text"
                     {...register('value', {

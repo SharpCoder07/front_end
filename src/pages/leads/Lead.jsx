@@ -42,7 +42,7 @@ const Lead = () => {
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
     { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
-    { Header: 'No. of users', accessor: 'value', sample: 'Sample Data' },
+    { Header: 'No. of users/Licence', accessor: 'value', sample: 'Sample Data' },
     { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
     { Header: 'Tags', accessor: 'tags', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
