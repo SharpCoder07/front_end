@@ -13,8 +13,6 @@ import { industryOptions, empoyeeCountOptions, profilingStatusOptions } from '..
 import { Country, State, City }  from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
-
-
 const CreateProfiling = () => {
   const navigate = useNavigate();
   const { register, handleSubmit, control, formState: { errors }, setValue } = useForm({
@@ -30,8 +28,6 @@ const CreateProfiling = () => {
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
-
-
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -64,7 +60,7 @@ const CreateProfiling = () => {
 
     fetchAssignees();
     fetchProducts();
-    fetchCountries(); // Fetch countries when the component mounts
+    fetchCountries();
   }, [ ]);
 
   const onSubmit = async (data) => {

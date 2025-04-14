@@ -15,6 +15,7 @@ const CommonTable = ({
     showActions = true,
     handleShowViewModal,
     handleShowStatusModal,
+    offset,
     getStatusBadgeClass = (status) => 'bg-transparent' }) => {
 
     const renderTags = (tags) => {
@@ -76,7 +77,7 @@ const CommonTable = ({
                         </tr>
                     </thead>
                     <tbody className="list fs-base">
-                        {Array.isArray(rows) && rows.map((row) => (
+                        {Array.isArray(rows) && rows.map((row,index) => (
                             <tr key={row.id}>
                                 {showActions && (
                                     <td className="text-end">
@@ -128,13 +129,19 @@ const CommonTable = ({
                                                     handleEditClick(row);
                                                 }}><BsPencil /></NavLink>
                                             </>
-                                        ) : column.accessor === 'name' ? (
+                                        ) : column.accessor === 'id' ? (
+
+                                            <span>
+                                                {offset + index + 1 ?? 'Not found'}
+                                            </span>
+
+                                        ): column.accessor === 'name' ? (
 
                                             <NavLink to={`/${basePath}/${row.id}/edit`}>
                                                 {row[column.accessor] ?? 'Not found'}
                                             </NavLink>
 
-                                        ) : (column.accessor === 'company' || column.accessor === 'company.name') ? (
+                                        ): (column.accessor === 'company' || column.accessor === 'company.name') ? (
                                             <NavLink to={`/${basePath}/${row.id}`}>
                                                 <span>{row.company?.name || row.company || 'Not found'}</span>
                                             </NavLink>

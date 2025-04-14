@@ -25,7 +25,7 @@ const ListRole = () => {
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
-    { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+    { Header: '#', accessor: 'id', sample: 'Sample Data' },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Label', accessor: 'label', sample: 'Sample Data' },
     { Header: 'Action', accessor: 'action1', sample: 'Sample Data' },
@@ -49,7 +49,7 @@ const ListRole = () => {
         offset: offset || 0,
         filters: appliedFilters,
       });
-      setRows(response.data?.data?.roles);
+      setRows(response.data?.data);
       setTotalPages(response?.data?.data?.totalPages);
       setCurrentPage(response?.data?.data?.currentPage);
     } catch (error) {
@@ -186,6 +186,7 @@ const ListRole = () => {
                       handleEditClick={handleEditClick}
                       basePath="role"
                       showLimitedOptions={true}
+                      offset={offset}
                     />
                     <ToastContainer />
 

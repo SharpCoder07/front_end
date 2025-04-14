@@ -1,100 +1,145 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Country, State, City } from "country-state-city";
+import Select from "react-select";
 
 const AddressFormComponent = (props) => {
-    const { register, handleSubmit, formState: { errors }, reset } = useForm({defaultValues: props.editData});
-    
+    const { register, handleSubmit, formState: { errors }, reset, watch, setValue } = useForm({
+        defaultValues: props.editData || {}
+    });
+
+    const [countries, setCountries] = useState([]);
+    const [states, setStates] = useState([]);
+    const [cities, setCities] = useState([]);
+
+    const selectedCountry = watch("country");
+    const selectedState = watch("state");
+
+    useEffect(() => {
+        const countryList = Country.getAllCountries();
+        setCountries(countryList.map(country => ({
+            value: country.isoCode,
+            label: country.name
+        })));
+    }, []);
+
+    useEffect(() => {
+        if (selectedCountry) {
+            const stateList = State.getStatesOfCountry(selectedCountry);
+            setStates(stateList.map(state => ({
+                value: state.isoCode,
+                label: state.name
+            })));
+        }
+    }, [selectedCountry]);
+
+    useEffect(() => {
+        if (selectedState) {
+            const cityList = City.getCitiesOfState(selectedCountry, selectedState);
+            setCities(cityList.map(city => ({
+                value: city.name,
+                label: city.name
+            })));
+        }
+    }, [selectedState, selectedCountry]);
+
+    useEffect(() => {
+        if (props.editData) {
+            reset(props.editData);
+        }
+    }, [props.editData, reset]);
+
+    const onFormSubmit = (data) => {
+        props.onSubmit(data);
+        reset();
+        props.toggleView(props.tab, 'card');
+    };
+
     const handleCancel = () => {
         props.toggleView(props.tab, 'card');
     };
-    useEffect(() => {
-        reset(props.editData || {});
-    }, [props.editData, reset]);
-    
-    const onFormSubmit = (data) => {
-        props.onSubmit(data)
-        reset();
-        props.toggleView(props.tab, 'card');
-    }
-    console.log("test address form component")
+
+    const fields = [
+        { name: 'address', label: 'Address', type: 'text' },
+        { name: 'country', label: 'Country', type: 'react-select', options: countries },
+        { name: 'state', label: 'State', type: 'react-select', options: states },
+        { name: 'city', label: 'City', type: 'react-select', options: cities },
+        { name: 'zipcode', label: 'Zip Code', type: 'text' },
+        { name: 'customer_id', type: 'hidden', defaultValue: props.customerId }
+    ];
+
     return (
-        <>
-            <div className="container-fluid">
-                <div className="card row p-4">
-                    <div className="card-header">
-                        <div className="card-title">
-                            <div className="row align-items-end">
-                                <div className="col">
-                                    <h2 className="header-title">
-                                        {props.company}
-                                    </h2>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="card-body">
-                        <form onSubmit={handleSubmit(onFormSubmit)}>
-                            <div className="row">
-                                {['address', 'city', 'state', 'country'].map((field) => (
-                                    <div key={field} className="col-12 col-md-6 mb-4">
-                                        <div className="form-group">
-                                            <label className="form-label">{field.charAt(0).toUpperCase() + field.slice(1)}</label>
+        <div className="container-fluid">
+            <div className="card row p-4">
+                <div className="card-header">
+                    <h2 className="header-title">{props.company}</h2>
+                </div>
+                <div className="card-body">
+                    <form onSubmit={handleSubmit(onFormSubmit)}>
+                        <div className="row">
+                            {fields.map(({ name, label, type, options, defaultValue }) => {
+                                if (type === 'react-select') {
+                                    return (
+                                        <div key={name} className="col-12 col-md-6 mb-4">
+                                            <label className="form-label">{label}</label>
+                                            <Select
+                                                {...register(name, { required: `${label} is required.` })}
+                                                options={options}
+                                                onChange={selectedOption => {
+                                                    // Update the form value when the user selects an option
+                                                    setValue(name, selectedOption?.value);
+                                                }}
+                                                getOptionLabel={e => e.label}
+                                                getOptionValue={e => e.value}
+                                                value={options.find(option => option.value === watch(name))}
+                                            />
+                                            {errors[name] && <small className="text-danger">{errors[name].message}</small>}
+                                        </div>
+                                    );
+                                } else if (type === 'text') {
+                                    return (
+                                        <div key={name} className="col-12 col-md-6 mb-4">
+                                            <label className="form-label">{label}</label>
                                             <input
-                                                type="text"
-                                                {...register(field, { required: { value: true, message: `The ${field} field is required.` } })}
+                                                type={type}
+                                                {...register(name, { required: `${label} is required.` })}
                                                 className="form-control"
                                             />
-                                            {errors[field] && (
-                                                <small className="text-danger">{errors[field].message}</small>
-                                            )}
+                                            {errors[name] && <small className="text-danger">{errors[name].message}</small>}
                                         </div>
-                                    </div>
-                                ))}
-                                <input type="hidden"     
-                                    {...register('customer_id')} 
-                                    defaultValue={props.customerId} 
-                                />
-                                <div className="col-12 col-md-6 mb-4">
-                                    <div className="form-group">
-                                        <label className="form-label">Zip Code</label>
+                                    );
+                                } else if (type === 'hidden') {
+                                    return (
                                         <input
-                                            type="text"
-                                            maxLength={6}
-                                            {...register("zipcode", {
-                                                required: { value: true, message: "The zip Code field is required." },
-                                                minLength: { value: 6, message: "The zip Code must be a 6-digit number." },
-                                                pattern: { value: /^[0-9]+$/, message: "zip Code must be a number conforming to the specified constraints" }
-                                            })}
-                                            className="form-control"
+                                            key={name}
+                                            type="hidden"
+                                            {...register(name)}
+                                            defaultValue={defaultValue}
                                         />
-                                        {errors.zipcode && (
-                                            <small className="text-danger">{errors.zipcode.message}</small>
-                                        )}
-                                    </div>
-                                </div>
+                                    );
+                                }
+                            })}
+                        </div>
+
+                        <div className="row d-flex justify-content-end">
+                            <div className="col-auto">
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-danger me-2"
+                                    onClick={handleCancel}
+                                >
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn btn-sm btn-primary">
+                                    {props.editData?.id ? 'Update' : 'Save'}
+                                </button>
                             </div>
-                            <div className="row d-flex justify-content-end">
-                                <div className="col-auto">
-                                    <button
-                                        type="submit"
-                                        className="btn btn-sm btn-danger me-2"
-                                        onClick={handleCancel}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        className="btn btn-sm btn-primary"
-                                    >
-                                        {props.editData?.id ? 'Update' : 'Save'}
-                                    </button>  
-                                </div>
-                            </div>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </div>
             </div>
-        </>
-    )
-}
+        </div>
+    );
+};
+
 export default AddressFormComponent;
