@@ -1,24 +1,17 @@
-import React, { useState, useCallback } from 'react';
-import { toast, ToastContainer } from 'react-toastify';
+import React, { useCallback } from 'react';
+import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsBookmarksFill } from 'react-icons/bs';
 
 const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}
 }) => {
-    const [loading, setLoading] = useState(false);
 
     const handleSubscriptionColumnChange = useCallback((row, type) => {
-        setLoading(true);
         handleColumnChange(row.id, type, 'subscription');
-        setLoading(false);
-        toast.success('Column changed successfully!');
     }, [handleColumnChange]);
 
     const handleSubscriptionAssign = useCallback((id) => {
-        setLoading(true);
         handleAssign(id, 'subscription');
-        setLoading(false);
-        toast.success('Assigned successfully!');
     }, [handleAssign]);
 
     const renderRow = (row, index) => (
@@ -70,11 +63,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                     </tr>
                 </thead>
                 <tbody>
-                    {loading ? (
-                        <tr>
-                            <td colSpan="8" className="text-center">Loading...</td>
-                        </tr>
-                    ) : rows.length > 0 ? (
+                    {rows.length > 0 ? (
                         rows.map(renderRow)
                     ) : (
                         <tr>
