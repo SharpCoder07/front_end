@@ -245,6 +245,7 @@ const Tickets = () => {
             const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
             if (activeTab === 'subscription') {
                 delete data.customer_id;
+                delete data?.status;
                 data.subscription_id = subscriptionId;
             }
             const response = await service.create({ data });
