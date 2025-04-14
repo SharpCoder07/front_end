@@ -25,7 +25,7 @@ const ListProduct = () => {
 
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
-        { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+        { Header: '#', accessor: 'id', sample: 'Sample Data' },
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Category', accessor: 'category.name', sample: 'Sample Data' },
         { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
@@ -52,10 +52,13 @@ const ListProduct = () => {
                 offset: offset || 0,
                 filters: appliedFilters,
               });
-            console.log(products.data.data)
+            if (products.status === 200 && products.data.success) {
             setRows(products?.data?.data?.data);
-            setTotalPages(products?.data?.data?.totalPages);
-            setCurrentPage(products?.data?.data?.currentPage);
+            setTotalPages(products?.data?.data?.meta?.totalPages);
+            setCurrentPage(products?.data?.data?.meta?.currentPage);
+        } else {
+            console.error('Error in fetching profillings data:', products);
+          }
         } catch (error) {
             console.error("Error in fetching products", error)
             toast.error(error?.response?.data?.message || error?.message);
@@ -215,6 +218,7 @@ const ListProduct = () => {
                                             handleEditClick={handleEditClick}
                                             basePath="products"
                                             showLimitedOptions={true}
+                                            offset={offset}
                                         />
                                         <ToastContainer />
 
