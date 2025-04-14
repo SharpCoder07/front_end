@@ -134,5 +134,13 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+  latestPlan: async (id) => {
+    try {
+      return await api.get(`${API_BASE_URL}/customers/latest/plan/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting latest plan.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
 }
 export default CustomersService;

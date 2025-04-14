@@ -44,6 +44,8 @@ const Tickets = () => {
     const [customerOptions, setCustomerOptions] = useState([]);
     const [customerId, setCustomerId] = useState(null);
     const [productOptions, setProductOptions] = useState([]);
+    const [plan, setPlan] = useState({});
+    const [subscriptionId, setSubscriptionId] = useState(null);
 
     const fetchTickets = useCallback(async () => {
         const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
@@ -56,7 +58,7 @@ const Tickets = () => {
                 filters: appliedFilters,
             });
             if (response.status === 200) {
-                setRows(response?.data?.data);
+                setRows(response?.data?.data?.tickets);
                 setTotalPages(response?.data?.totalPages);
                 setCurrentPage(response?.data?.currentPage);
             }
@@ -196,27 +198,67 @@ const Tickets = () => {
                 return;
             }
             if (activeTab === 'subscription') {
-                if (!customerId) return;
-                const response = await CustomersService.customerProductList(customerId);
-                if (response.status === 200) {
-                    setProductOptions(response?.data?.data);
-                    setShowSubscriptionTicket(true);
-                    return;
-                } else {
-                    toast.error(response?.data?.message);
+                setShowSubscriptionTicket(true);
+                if (customerId) {
+                    await fetchCustomerPlans(customerId);
                 }
-                return;
             }
         } catch (error) {
             toast.error(error?.message || "An error occurred");
         }
     };
+    const fetchCustomerProducts = useCallback(async (customerId) => {
+        try {
+            const response = await CustomersService.customerProductList(customerId);
+            if (response.status === 200) {
+                setProductOptions(response?.data?.data);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }, []);
+
+    const fetchCustomerPlans = useCallback(async (customerId) => {
+        try {
+            const response = await CustomersService.latestPlan(customerId);
+            console.log(response);
+            if (response.status === 200) {
+                setPlan(response?.data?.data);
+                setSubscriptionId(response?.data?.data?.subscription_id);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }, []);
+
+    useEffect(() => {
+        if (customerId && activeTab === 'support') {
+            fetchCustomerProducts(customerId);
+        }
+        if (customerId && activeTab === 'subscription') {
+            fetchCustomerPlans(customerId);
+        }
+    }, [customerId, fetchCustomerProducts, activeTab, fetchCustomerPlans]);
+
     const onTicketSubmit = async (data) => {
         try {
-            const service = activeTab === 'basic' ? ProductTicketService : SubscriptionTicketService;
+            const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
+            if (activeTab === 'subscription') {
+                delete data.customer_id;
+                data.subscription_id = subscriptionId;
+            }
             const response = await service.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
+                handleClose();
+                reset();
+                if (activeTab === 'support') {
+                    setRows(prevRows => [...prevRows, response?.data?.data]);
+                }
+                if (activeTab === 'subscription') {
+                    setRows(prevRows => [...prevRows, response?.data?.data]);
+                }
+
             }
         } catch (error) {
             console.log('error', error);
@@ -226,7 +268,6 @@ const Tickets = () => {
 
     useEffect(() => {
         fetchTickets();
-        // fetchCustomers();
     }, [appliedFilters, fetchTickets]);
 
     return (
@@ -396,7 +437,7 @@ const Tickets = () => {
                     errors={errors}
                     setCustomerId={setCustomerId}
                     customerOptions={customerOptions}
-                // planData={plan}
+                    planData={plan}
                 />
             )}
         </>
