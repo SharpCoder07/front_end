@@ -2,16 +2,9 @@ import React from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import { priorityOptions } from '../../../../utils/OptionUtils';
+import SelectTag from '../../../../components/SelectTag';
 
-const CreateSubscriptionTicketModal = ({
-  show,
-  handleClose,
-  handleSubmit,
-  control,
-  onTicketSubmit,
-  errors,
-  planData,
-}) => {
+const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, control, onTicketSubmit, errors, planData, customerOptions = [], setCustomerId = {} }) => {
   return (
     <Modal show={show} onHide={handleClose} className='modal-lg'>
       <Modal.Header closeButton>
@@ -19,29 +12,44 @@ const CreateSubscriptionTicketModal = ({
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit(onTicketSubmit)}>
+          {customerOptions.length > 0 && (
+            <div className="mb-3">
+              <label className="form-label fw-bold">Customer</label>
+              <SelectTag
+                name="customer_id"
+                control={control}
+                options={customerOptions}
+                label="customer"
+                onChange={(selectedCustomer) => {
+                  setCustomerId(selectedCustomer?.value);
+                }}
+              />
+              {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
+            </div>
+          )}
           {planData && (
             <div key={planData.id} className="mb-4">
               <h3 className="text-primary mb-3 text-center">{planData.name}</h3>
               <div className="mb-3">
                 <div className="ps-3 row">
                   {planData.checklists?.map((checklist) => (
-                      <div className="col-6 col-md-6" key={checklist.id} >
-                        <div className="form-check">
-                          <input
-                            type="radio"
-                            className="form-check-input"
-                            id={`checklist-${checklist.id}`}
-                            value={checklist.id}
-                            {...control.register('checklist_id', { required: true })}
-                          />
-                          <label
-                            htmlFor={`checklist-${checklist.id}`}
-                            className="form-check-label"
-                          >
-                            {checklist.name}
-                          </label>
-                        </div>
+                    <div className="col-6 col-md-6" key={checklist.id} >
+                      <div className="form-check">
+                        <input
+                          type="radio"
+                          className="form-check-input"
+                          id={`checklist-${checklist.id}`}
+                          value={checklist.id}
+                          {...control.register('checklist_id', { required: true })}
+                        />
+                        <label
+                          htmlFor={`checklist-${checklist.id}`}
+                          className="form-check-label"
+                        >
+                          {checklist.name}
+                        </label>
                       </div>
+                    </div>
                   ))}
                 </div>
                 {errors.checklist_id && (

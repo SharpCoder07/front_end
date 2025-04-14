@@ -15,10 +15,10 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
     }, [handleColumnChange]);
 
     const handleSupportAssign = useCallback((id) => {
+        if (!id) return;
         setLoading(true);
         handleAssign(id, 'support');
-        setLoading(true);
-        toast.success('Assigned successfully!');
+        setLoading(false);
     }, [handleAssign]);
 
     return (

@@ -1,4 +1,4 @@
-import React, { useState,useCallback,useEffect} from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
@@ -17,6 +17,9 @@ import Pagination from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
+import CreateProductTicket from '../customers/components/modals/CreateProductTicket';
+import CreateSubscriptionTicketModal from '../customers/components/modals/CreateSubscriptionTicketModal';
+import CustomersService from '../../services/CustomersService';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -27,7 +30,7 @@ const Tickets = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    const { formState: { errors }, control, handleSubmit, reset } = useForm();
+    const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [activeTab, setActiveTab] = useState('support');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -36,35 +39,42 @@ const Tickets = () => {
     const [columnType, setColumnType] = useState(null);
     const [type, setType] = useState(null);
     const [rows, setRows] = useState([]);
+    const [showCreateProductTicket, setShowCreateProductTicket] = useState(false);
+    const [showSubscriptionTicket, setShowSubscriptionTicket] = useState(false);
+    const [customerOptions, setCustomerOptions] = useState([]);
+    const [customerId, setCustomerId] = useState(null);
+    const [productOptions, setProductOptions] = useState([]);
+    const [plan, setPlan] = useState({});
+    const [subscriptionId, setSubscriptionId] = useState(null);
 
-    const fetchTickets = useCallback (async () => {
+    const fetchTickets = useCallback(async () => {
         const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
         try {
             const response = await service.getAll({
                 page: currentPage,
-                limit: itemsPerPage ,
+                limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset || 0,
                 filters: appliedFilters,
-              });
+            });
             if (response.status === 200) {
-                setRows(response?.data?.data);
+                setRows(response?.data?.data?.tickets);
                 setTotalPages(response?.data?.totalPages);
                 setCurrentPage(response?.data?.currentPage);
             }
         } catch (error) {
             toast.error("Failed to fetch tickets");
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
-    useEffect(() => {
-        fetchTickets();
-      }, [appliedFilters,fetchTickets]);
-    
-  
+
+
+
     const handleClose = () => {
         setShowStatusPriorityModal(false);
+        setShowCreateProductTicket(false);
         setShowAssignModal(false);
+        setShowSubscriptionTicket(false);
     };
     const handleAssign = async (id, type) => {
         setTicketId(id);
@@ -136,16 +146,16 @@ const Tickets = () => {
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
         setCurrentPage(1);
-      };
-    
-      const handleItemsPerPageChange = (e) => {
+    };
+
+    const handleItemsPerPageChange = (e) => {
         setCurrentPage(1);
         setPageLimit(e.target.value);
-      };
-    
-      const handleFilterSubmit = (newFilters) => {
+    };
+
+    const handleFilterSubmit = (newFilters) => {
         setAppliedFilters(newFilters);
-      };
+    };
 
     const filterFields = [
         { name: 'ticket_no', placeholder: 'Ticket No' },
@@ -160,6 +170,106 @@ const Tickets = () => {
         { name: 'assignedBy', placeholder: 'Assigned By' },
     ];
 
+    const fetchCustomers = useCallback(async () => {
+        try {
+            const response = await CustomersService.listAll();
+            if (response.status === 200) {
+                const data = response?.data?.data || [];
+                const formattedCustomers = data.map(customer => ({
+                    value: customer.id,
+                    label: customer.company,
+                }));
+                setCustomerOptions(formattedCustomers);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchCustomers();
+    }, [fetchCustomers]);
+
+    const handleCreateTicket = async () => {
+        console.log(activeTab);
+        try {
+            if (activeTab === 'support') {
+                setShowCreateProductTicket(true);
+                return;
+            }
+            if (activeTab === 'subscription') {
+                setShowSubscriptionTicket(true);
+                if (customerId) {
+                    await fetchCustomerPlans(customerId);
+                }
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+    const fetchCustomerProducts = useCallback(async (customerId) => {
+        try {
+            const response = await CustomersService.customerProductList(customerId);
+            if (response.status === 200) {
+                setProductOptions(response?.data?.data);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }, []);
+
+    const fetchCustomerPlans = useCallback(async (customerId) => {
+        try {
+            const response = await CustomersService.latestPlan(customerId);
+            console.log(response);
+            if (response.status === 200) {
+                setPlan(response?.data?.data);
+                setSubscriptionId(response?.data?.data?.subscription_id);
+            }
+        } catch (error) {
+            toast.error(error?.message || "An error occurred");
+        }
+    }, []);
+
+    useEffect(() => {
+        if (customerId && activeTab === 'support') {
+            fetchCustomerProducts(customerId);
+        }
+        if (customerId && activeTab === 'subscription') {
+            fetchCustomerPlans(customerId);
+        }
+    }, [customerId, fetchCustomerProducts, activeTab, fetchCustomerPlans]);
+
+    const onTicketSubmit = async (data) => {
+        try {
+            const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
+            if (activeTab === 'subscription') {
+                delete data.customer_id;
+                data.subscription_id = subscriptionId;
+            }
+            const response = await service.create({ data });
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                handleClose();
+                reset();
+                if (activeTab === 'support') {
+                    setRows(prevRows => [...prevRows, response?.data?.data]);
+                }
+                if (activeTab === 'subscription') {
+                    setRows(prevRows => [...prevRows, response?.data?.data]);
+                }
+
+            }
+        } catch (error) {
+            console.log('error', error);
+            toast.error(error?.message || "An error occurred");
+        }
+    };
+
+    useEffect(() => {
+        fetchTickets();
+    }, [appliedFilters, fetchTickets]);
+
     return (
         <>
             <AppSidebar />
@@ -168,7 +278,11 @@ const Tickets = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Tickets" />
+                            <PageHeader
+                                title="Tickets"
+                                button_label1="Create"
+                                buttonAttributes1={{ onClick: handleCreateTicket }}
+                                className1="btn btn-sm btn-primary" />
                         </div>
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -297,6 +411,35 @@ const Tickets = () => {
                 totalPages={totalPages}
                 setCurrentPage={setCurrentPage}
             />
+            {showCreateProductTicket && (
+                <CreateProductTicket
+                    show={showCreateProductTicket}
+                    customerId={customerId}
+                    setCustomerId={setCustomerId}
+                    priorityOptions={priorityOptions}
+                    statusOptions={statusOptions}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    register={register}
+                    control={control}
+                    customerOptions={customerOptions}
+                    onProductTicketSubmit={onTicketSubmit}
+                    productOptions={productOptions}
+                />
+            )}
+            {showSubscriptionTicket && (
+                <CreateSubscriptionTicketModal
+                    show={showSubscriptionTicket}
+                    handleClose={handleClose}
+                    onTicketSubmit={onTicketSubmit}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    setCustomerId={setCustomerId}
+                    customerOptions={customerOptions}
+                    planData={plan}
+                />
+            )}
         </>
     )
 }

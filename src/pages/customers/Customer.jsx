@@ -31,7 +31,7 @@ const Customer = () => {
     { Header: 'Industry Type', accessor: 'industry_type', sample: 'Sample Data' },
     { Header: 'Currency', accessor: 'currency', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
-    { Header: 'Zipcode', accessor: 'zipCode', sample: 'Sample Data' },
+    { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
 
   ];
   const [selectedRows, setSelectedRows] = useState([]);
