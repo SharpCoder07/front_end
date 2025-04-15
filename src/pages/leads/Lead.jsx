@@ -35,9 +35,15 @@ const Lead = () => {
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
+    { Header: 'Product', accessor: 'product', sample: 'Sample Data' },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
+    { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
+    { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
+    { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+    { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
+    { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
@@ -45,12 +51,10 @@ const Lead = () => {
     { Header: 'No. of users/Licence', accessor: 'value', sample: 'Sample Data' },
     { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
     { Header: 'Tags', accessor: 'tags', sample: 'Sample Data' },
-    { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
-    { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
-    { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
-    { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
-    { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
+    { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
+    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -202,12 +206,26 @@ const Lead = () => {
 
   const getStatusBadgeClass = (status) => {
     switch (status) {
-      case 'closed':
+      case 'won':
         return 'badge bg-success';
-      case 'open':
-        return 'badge bg-danger';
-      case 'lost':
+      case 'call-done':
+        return 'badge bg-secondary';
+      case 'follow-up':
+        return 'badge bg-warning';
+      case 'in-progress':
+        return 'badge bg-info';
+      case 'invalid':
         return 'badge bg-primary';
+      case 'loss':
+        return 'badge bg-primary';
+      case 'mail-done':
+        return 'badge bg-warning';
+      case 'no-action':
+        return 'badge bg-primary';
+      case 'on-hold':
+          return 'badge bg-primary'; 
+      case 'price-awaited':
+        return 'badge bg-primary';  
       default:
         return 'badge bg-dark';
     }
@@ -224,22 +242,21 @@ const Lead = () => {
   };
 
   const filterFields = [
+    { name: 'company', placeholder: 'Company' },
+    { name: 'product', placeholder: 'Product' },
     { name: 'name', placeholder: 'Name' },
     { name: 'email', placeholder: 'Email' },
     { name: 'phone', placeholder: 'Phone no' },
-    { name: 'company', placeholder: 'Company' },
-    { name: 'department', placeholder: 'Department' },
-    { name: 'source', placeholder: 'Source' },
     { name: 'designation', placeholder: 'Designation' },
+    { name: 'department', placeholder: 'Department' },
+    { name: 'status', placeholder: 'Status' },
+    { name: 'source', placeholder: 'Source' },
     { name: 'website', placeholder: 'Website' },
     { name: 'city', placeholder: 'City' },
-    { name: 'value', placeholder: 'Leadvalue' },
     { name: 'tags', placeholder: 'Tags' },
-    { name: 'status', placeholder: 'Status' },
-    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'createdBy', placeholder: 'Created By' },
     { name: 'assignedTo', placeholder: 'Assigned To' },
     { name: 'assignedBy', placeholder: 'Assigned By' },
-    { name: 'product', placeholder: 'Product Name' },
 
   ];
  

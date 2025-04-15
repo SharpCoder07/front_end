@@ -23,9 +23,11 @@ const ListCategory = () => {
 
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
-        { Header: 'ID', accessor: 'id', sample: 'Sample Data' },
+        { Header: '#', accessor: 'id', sample: 'Sample Data' },
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
-        { Header: 'Description', accessor: 'description', sample: 'Sample Data' }
+        { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
+        // { Header: 'Status', accessor: 'status', sample: 'Sample Data' }
+
     ];
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -78,6 +80,8 @@ const ListCategory = () => {
 
     const filterFields = [
         { name: 'name', placeholder: 'Name' },
+        { name: 'status', placeholder: 'Status' },
+
     ];
 
     return (
@@ -145,6 +149,7 @@ const ListCategory = () => {
                                             setSelectedRows={setSelectedRows}
                                             basePath="categories"
                                             showLimitedOptions={true}
+                                            offset={offset}
                                         />
                                         <ToastContainer />
                                         {/* Pagination Component */}

@@ -16,7 +16,7 @@ const CommonTable = ({
     handleShowViewModal,
     handleShowStatusModal,
     offset,
-    getStatusBadgeClass = (status) => 'bg-transparent' }) => {
+    getStatusBadgeClass = () => 'bg-transparent' }) => {
 
     const renderTags = (tags) => {
         try {
@@ -61,7 +61,6 @@ const CommonTable = ({
             </span>
         );
     };
-
 
     return (
         <div className="table-responsive">
@@ -153,9 +152,13 @@ const CommonTable = ({
                                             ) : (
                                                 <span>{row[column.accessor] ?? 'Not found'}</span>
                                             )
-                                        ) : column.accessor === 'assignedTo' ? (
-                                            <span>{row.assignedTo?.name ?? 'No assignees'}</span>
-                                        ) : column.accessor === 'assignees' ? (
+                                        ) : column.accessor === 'createdBy' ? (
+                                            <span>{row.createdBy?.name ?? 'No Created By'}</span>
+                                        ): column.accessor === 'assignedTo' ? (
+                                            <span>{row.assignedTo?.name ?? 'No Assigned To'}</span>
+                                        ): column.accessor === 'assignedBy' ? (
+                                            <span>{row.assignedBy?.name ?? 'No Assigned By'}</span>
+                                        ): column.accessor === 'assignees' ? (
                                             <span>
                                                 {Array.isArray(row.users) && row.users.length > 0
                                                     ? row.users.map(user => user.name).join(", ")
@@ -193,12 +196,17 @@ const CommonTable = ({
                                         ) : column.accessor === 'product' ? (
                                             <span>{row.product?.name ?? 'No Product'}</span>
 
-                                        ) : column.accessor === 'is_verified' ? (
+                                        ): column.accessor === 'in_stock' ? (
+                                            <span>{String(row.in_stock? "Available" : "Out of Stock") ?? 'Not Available'}</span>
+
+                                        ): column.accessor === 'is_verified' ? (
                                             <span>{row.is_verified ? 'Yes' : 'No'}</span>
                                         ) : (
                                             column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
                                         )}
                                     </td>
+
+                                    
                                 ))}
                             </tr>
                         ))}

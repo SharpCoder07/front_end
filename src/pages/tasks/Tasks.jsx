@@ -33,6 +33,7 @@ const Tasks = () => {
   const columns = [
     { Header: '', accessor: '' },
     { Header: '#', accessor: 'id' },
+    { Header: 'Company', accessor: 'company' },
     { Header: 'Subject', accessor: 'subject' },
     { Header: 'Start Date', accessor: 'start_date' },
     { Header: 'Due Date', accessor: 'due_date' },
@@ -42,7 +43,8 @@ const Tasks = () => {
     { Header: 'Status', accessor: 'status' },
     { Header: 'Type', accessor: 'type' },
     { Header: 'Tags', accessor: 'tags' },
-    { Header: 'Attachment', accessor: 'attachment' },
+    { Header: 'Created By', accessor: 'createdBy' },
+
   ];
   const [selectedRows, setSelectedRows] = useState([]);
   const [rows, setRows] = useState([]);
