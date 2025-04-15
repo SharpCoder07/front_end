@@ -6,18 +6,18 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 import ProductService from '../../services/ProductService';
-import { leadStatusOptions, leadSourceOptions } from '../../utils/OptionUtils';
-import { Country, State, City }  from 'country-state-city';
+import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors }, setError, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [ProductList, setProductList] = useState([]);
-    const [countryList, setCountryList] = useState([]);
-    const [stateList, setStateList] = useState([]);
-    const [cityList, setCityList] = useState([]);
-    const [selectedCountry, setSelectedCountry] = useState(null);
+  const [countryList, setCountryList] = useState([]);
+  const [stateList, setStateList] = useState([]);
+  const [cityList, setCityList] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState(null);
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -90,41 +90,41 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
   };
 
-    const fetchCountries = () => {
-      const countries = Country.getAllCountries().map((country) => ({
-        value: country.isoCode,
-        label: country.name,
+  const fetchCountries = () => {
+    const countries = Country.getAllCountries().map((country) => ({
+      value: country.isoCode,
+      label: country.name,
+    }));
+    setCountryList(countries);
+  };
+  const handleCountryChange = (selectedCountry) => {
+    if (selectedCountry) {
+      setSelectedCountry(selectedCountry);
+      const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
+        value: state.isoCode,
+        label: state.name
       }));
-      setCountryList(countries);
-    };
-    const handleCountryChange = (selectedCountry) => {
-      if (selectedCountry) {
-        setSelectedCountry(selectedCountry);
-        const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
-          value: state.isoCode,
-          label: state.name
-        }));
-        setStateList(states);
-        setValue("state", null);
-      } else {
-        setStateList([]);
-        setValue("state", null);
-      }
-    };
-    
-    const handleStateChange = (selectedState) => {
-      if (selectedState && selectedCountry) {
-        const cities = City.getCitiesOfState(selectedCountry.value, selectedState.value).map(city => ({
-          value: city.name,
-          label: city.name
-        }));
-        setCityList(cities);
-        setValue("city", null);
-      } else {
-        setCityList([]);
-        setValue("city", null);
-      }
-    };
+      setStateList(states);
+      setValue("state", null);
+    } else {
+      setStateList([]);
+      setValue("state", null);
+    }
+  };
+
+  const handleStateChange = (selectedState) => {
+    if (selectedState && selectedCountry) {
+      const cities = City.getCitiesOfState(selectedCountry.value, selectedState.value).map(city => ({
+        value: city.name,
+        label: city.name
+      }));
+      setCityList(cities);
+      setValue("city", null);
+    } else {
+      setCityList([]);
+      setValue("city", null);
+    }
+  };
 
   return (
     <>
@@ -267,16 +267,16 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 <Form.Group>
                   <Form.Label>Country</Form.Label>
                   <SelectTag
-                          name="country"
-                          control={control}
-                          label="country"
-                          options={countryList}
-                          onChange={(selectedCountry) => {
-                            handleCountryChange(selectedCountry);
-                            setValue("state", null);
-                            setValue("city", null);
-                          }}
-                        />
+                    name="country"
+                    control={control}
+                    label="country"
+                    options={countryList}
+                    onChange={(selectedCountry) => {
+                      handleCountryChange(selectedCountry);
+                      setValue("state", null);
+                      setValue("city", null);
+                    }}
+                  />
                 </Form.Group>
               </div>
 
@@ -284,15 +284,15 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 <Form.Group>
                   <Form.Label>State</Form.Label>
                   <SelectTag
-                            name="state"
-                            control={control}
-                            label="state"
-                            options={stateList}
-                            onChange={(selectedState) => {
-                              handleStateChange(selectedState); // Fetch cities based on selected state
-                              setValue("city", null);
-                            }}
-                          />
+                    name="state"
+                    control={control}
+                    label="state"
+                    options={stateList}
+                    onChange={(selectedState) => {
+                      handleStateChange(selectedState); // Fetch cities based on selected state
+                      setValue("city", null);
+                    }}
+                  />
                 </Form.Group>
               </div>
 
@@ -300,11 +300,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 <Form.Group>
                   <Form.Label>City</Form.Label>
                   <SelectTag
-                          name="city"
-                          control={control}
-                          label="city"
-                          options={cityList}
-                        />
+                    name="city"
+                    control={control}
+                    label="city"
+                    options={cityList}
+                  />
                 </Form.Group>
               </div>
 
@@ -334,7 +334,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
               <div className="col-12 col-md-6">
                 <Form.Group>
-                  <Form.Label>No. of users</Form.Label>
+                  <Form.Label>No. of users/Licence</Form.Label>
                   <Form.Control
                     type="text"
                     {...register('value', {
@@ -344,25 +344,34 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                         message: "The no of users must be less than or equal to 20 characters"
                       },
                     })}
-                    onKeyDown={(e) => {
-                      if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Delete") {
-                        e.preventDefault(); // Prevent non-numeric input
-                      }
-                    }}
                     className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                   />
                   {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-md-4">
+                <Form.Group>
+                  <Form.Label>No. of employees</Form.Label>
+                  <SelectTag
+                    name="employee_count"
+                    control={control}
+                    label="Employee Count"
+                    options={empoyeeCountOptions}
+                    isRequired={true}
+                  />
+                </Form.Group>
+                {errors?.employee_count && <div className="invalid-feedback">{errors?.employee_count?.message}</div>}
+              </div>
+
+              <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Designation</Form.Label>
                   <Form.Control type="text" {...register('designation')} />
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Department</Form.Label>
                   <Form.Control type="text" {...register('department')} />

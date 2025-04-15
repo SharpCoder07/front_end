@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Country, State, City } from "country-state-city";
 import Select from "react-select";
+import { ToastContainer } from "react-toastify";
 
 const AddressFormComponent = (props) => {
     const { register, handleSubmit, formState: { errors }, reset, watch, setValue } = useForm({
@@ -49,8 +50,9 @@ const AddressFormComponent = (props) => {
         }
     }, [props.editData, reset]);
 
-    const onFormSubmit = (data) => {
-        props.onSubmit(data);
+    const onFormSubmit = async (data) => {
+        const isSuccess = await props.onSubmit(data); // make onSubmit return a success flag
+        if (!isSuccess) return;
         reset();
         props.toggleView(props.tab, 'card');
     };
@@ -69,76 +71,88 @@ const AddressFormComponent = (props) => {
     ];
 
     return (
-        <div className="container-fluid">
-            <div className="card row p-4">
-                <div className="card-header">
-                    <h2 className="header-title">{props.company}</h2>
-                </div>
-                <div className="card-body">
-                    <form onSubmit={handleSubmit(onFormSubmit)}>
-                        <div className="row">
-                            {fields.map(({ name, label, type, options, defaultValue }) => {
-                                if (type === 'react-select') {
-                                    return (
-                                        <div key={name} className="col-12 col-md-6 mb-4">
-                                            <label className="form-label">{label}</label>
-                                            <Select
-                                                {...register(name, { required: `${label} is required.` })}
-                                                options={options}
-                                                onChange={selectedOption => {
-                                                    // Update the form value when the user selects an option
-                                                    setValue(name, selectedOption?.value);
-                                                }}
-                                                getOptionLabel={e => e.label}
-                                                getOptionValue={e => e.value}
-                                                value={options.find(option => option.value === watch(name))}
-                                            />
-                                            {errors[name] && <small className="text-danger">{errors[name].message}</small>}
-                                        </div>
-                                    );
-                                } else if (type === 'text') {
-                                    return (
-                                        <div key={name} className="col-12 col-md-6 mb-4">
-                                            <label className="form-label">{label}</label>
+        <>
+            <div className="container-fluid">
+                <div className="card row p-4">
+                    <div className="card-header">
+                        <h2 className="header-title">{props.company}</h2>
+                    </div>
+                    <div className="card-body">
+                        <form onSubmit={handleSubmit(onFormSubmit)}>
+                            <div className="row">
+                                {fields.map(({ name, label, type, options, defaultValue }) => {
+                                    if (type === 'react-select') {
+                                        return (
+                                            <div key={name} className="col-12 col-md-6 mb-4">
+                                                <label className="form-label">{label}</label>
+                                                <Select
+                                                    {...register(name, { required: `${label} is required.` })}
+                                                    options={options}
+                                                    onChange={selectedOption => {
+                                                        // Update the form value when the user selects an option
+                                                        setValue(name, selectedOption?.value);
+                                                    }}
+                                                    getOptionLabel={e => e.label}
+                                                    getOptionValue={e => e.value}
+                                                    value={options.find(option => option.value === watch(name))}
+                                                />
+                                                {errors[name] && <small className="text-danger">{errors[name].message}</small>}
+                                            </div>
+                                        );
+                                    } else if (type === 'text') {
+                                        return (
+                                            <div key={name} className="col-12 col-md-6 mb-4">
+                                                <label className="form-label">{label}</label>
+                                                <input
+                                                    type={type}
+                                                    {...register(name, {
+                                                        required: `${label} is required.`,
+                                                        ...(name === 'zipcode' && {
+                                                            pattern: {
+                                                                value: /^\d{6}$/,
+                                                                message: 'Zip Code must be exactly 6 digits.'
+                                                            }
+                                                        })
+                                                    })}
+                                                    className="form-control"
+                                                />
+                                                {errors[name] && <small className="text-danger">{errors[name].message}</small>}
+                                            </div>
+                                        );
+                                    } else if (type === 'hidden') {
+                                        return (
                                             <input
-                                                type={type}
-                                                {...register(name, { required: `${label} is required.` })}
-                                                className="form-control"
+                                                key={name}
+                                                type="hidden"
+                                                {...register(name)}
+                                                defaultValue={defaultValue}
                                             />
-                                            {errors[name] && <small className="text-danger">{errors[name].message}</small>}
-                                        </div>
-                                    );
-                                } else if (type === 'hidden') {
-                                    return (
-                                        <input
-                                            key={name}
-                                            type="hidden"
-                                            {...register(name)}
-                                            defaultValue={defaultValue}
-                                        />
-                                    );
-                                }
-                            })}
-                        </div>
-
-                        <div className="row d-flex justify-content-end">
-                            <div className="col-auto">
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-danger me-2"
-                                    onClick={handleCancel}
-                                >
-                                    Cancel
-                                </button>
-                                <button type="submit" className="btn btn-sm btn-primary">
-                                    {props.editData?.id ? 'Update' : 'Save'}
-                                </button>
+                                        );
+                                    }
+                                    return null;
+                                })}
                             </div>
-                        </div>
-                    </form>
+
+                            <div className="row d-flex justify-content-end">
+                                <div className="col-auto">
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-danger me-2"
+                                        onClick={handleCancel}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button type="submit" className="btn btn-sm btn-primary">
+                                        {props.editData?.id ? 'Update' : 'Save'}
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
-        </div>
+            <ToastContainer />
+        </>
     );
 };
 

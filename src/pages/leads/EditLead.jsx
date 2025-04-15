@@ -10,7 +10,7 @@ import LeadsService from '../../services/LeadsService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { leadStatusOptions, leadSourceOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
@@ -365,11 +365,23 @@ const EditLead = () => {
                                             {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
                                         </div>
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-md-4">
+                                        <label className="form-label">No. of Employees</label>
+                                        <SelectTag
+                                            name="employee_count"
+                                            isRequired={true}
+                                            control={control}
+                                            label="Employee Count"
+                                            options={empoyeeCountOptions}
+                                        />
+                                        {errors?.employee_count && <small className="text-danger">{errors?.employee_count?.message}</small>}
+                                    </div>
+                                    
+                                    <div className="col-md-4">
                                         <label className="form-label">Designation</label>
                                         <input type="text" className="form-control" {...register('designation')} />
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-md-4">
                                         <label className="form-label">Department</label>
                                         <input type="text" className="form-control" {...register('department')} />
                                     </div>
