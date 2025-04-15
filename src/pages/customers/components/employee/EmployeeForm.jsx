@@ -4,7 +4,18 @@ import DepartmentService from "../../../../services/DepartmentService";
 import { ToastContainer } from "react-toastify";
 
 const EmployeeForm = (props) => {
-    const { register, handleSubmit, control, setValue, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, control, setValue, reset, formState: { errors } } = useForm({
+        defaultValues: {
+            first_name: '',
+            last_name: '',
+            email: '',
+            phone: '',
+            gender: '',
+            department_id: '',
+            designation_id: '',
+            is_contact_person: false,
+        }
+    });
     const [departments, setDepartments] = useState([]);
     const [selectedDesignations, setSelectedDesignations] = useState([]);
 
@@ -27,8 +38,8 @@ const EmployeeForm = (props) => {
                 if (props.editData) {
                     const formData = {
                         ...props.editData,
-                        department_id: props.editData.department.id,
-                        designation_id: props.editData.designation.id,
+                        department_id: props.editData?.department?.id,
+                        designation_id: props.editData?.designation?.id,
                     };
                     reset(formData);
 
@@ -44,7 +55,7 @@ const EmployeeForm = (props) => {
     }, [props.editData, reset]);
 
     const handleDepartmentChange = (department_id) => {
-        setValue('designation_id', ''); 
+        setValue('designation_id', '');
         if (!department_id) {
             setSelectedDesignations([]);
             return;
@@ -106,16 +117,16 @@ const EmployeeForm = (props) => {
                                         {errors.last_name && <div className="text-danger">{errors.last_name.message}</div>}
                                     </div>
                                 </div>
-                                <input type="hidden"     
-                                    {...register('customer_id')} 
-                                    defaultValue={props.customerId} 
+                                <input type="hidden"
+                                    {...register('customer_id')}
+                                    value={props.customerId}
                                 />
                                 <div className="col-12 col-md-12">
                                     <div className="form-group pb-4">
                                         <label className="mb-1 form-label">Email address</label>
                                         <input
                                             type="email"
-                                            {...register('email', { 
+                                            {...register('email', {
                                                 required: "The email field is required.",
                                                 pattern: {
                                                     value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
@@ -214,9 +225,9 @@ const EmployeeForm = (props) => {
                                             control={control}
                                             rules={{ required: "Please select a department" }}
                                             render={({ field }) => (
-                                                <select 
+                                                <select
                                                     {...field}
-                                                    value={field.value || ""} 
+                                                    value={field.value || ""}
                                                     onChange={(e) => {
                                                         const departmentId = e.target.value;
                                                         field.onChange(departmentId);
@@ -241,7 +252,7 @@ const EmployeeForm = (props) => {
                                             control={control}
                                             rules={{ required: "Please select a designation" }}
                                             render={({ field }) => (
-                                                <select 
+                                                <select
                                                     {...field}
                                                     value={field.value || ""}
                                                     disabled={!selectedDesignations.length}
@@ -250,10 +261,10 @@ const EmployeeForm = (props) => {
                                                     {selectedDesignations.map((designation) => (
                                                         <option key={designation.id} value={designation.id}>{designation.name}</option>
                                                     ))}
-                                                </select> 
+                                                </select>
                                             )}
                                         />
-                        
+
                                         {errors.designation_id && <div className="text-danger">{errors.designation_id.message}</div>}
                                     </div>
                                     <div className="form-group">
