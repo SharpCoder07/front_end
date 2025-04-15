@@ -154,10 +154,11 @@ const ViewCustomer = () => {
                 );
                 toast.success(createBillingAddress.data.message);
             }
-
+            return true; // ✅ success
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving billing address!';
             toast.error(message);
+            return false; // ❌ failure
         }
     };
 
@@ -179,10 +180,12 @@ const ViewCustomer = () => {
                 })
                 );
                 toast.success(createShippingAddress.data.message);
+                return true; // ✅ success
             }
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving shipping address!';
             toast.error(message);
+            return false; // ❌ failure
         }
 
     };
@@ -279,7 +282,7 @@ const ViewCustomer = () => {
                 </div>
                 {/* Recent Activity Section */}
                 <div className="col-12 col-md-12 col-lg-4 mb-4">
-                    <RecentActivity type={'customer'}/>
+                    <RecentActivity type={'customer'} />
                 </div>
             </div>
         </div>
@@ -491,24 +494,24 @@ const ViewCustomer = () => {
             <div className="main-content">
                 <AppHeader />
                 {/* <div className="container-fluid"> */}
-                    <div className="row justify-content-center">
-                        <div className="col-12 col-lg-10 col-xl-12">
-                            <div className="container-fluid">
-                                <div className=" row">
-                                    {renderContentHeader(activeTab)}
-                                    <div className="tab-content">
-                                        {activeTab === 'Customer' && (renderCustomer(customer))}
-                                        {activeTab === 'billing' && renderAddress('billing', customer.billingaddresses, onBillingSubmit)}
-                                        {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
-                                        {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
-                                        {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
-                                        {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets ), onTicketSubmit))}
-                                        {activeTab === 'product' && (renderListProduct('product', customer.products))}
-                                    </div>
+                <div className="row justify-content-center">
+                    <div className="col-12 col-lg-10 col-xl-12">
+                        <div className="container-fluid">
+                            <div className=" row">
+                                {renderContentHeader(activeTab)}
+                                <div className="tab-content">
+                                    {activeTab === 'Customer' && (renderCustomer(customer))}
+                                    {activeTab === 'billing' && renderAddress('billing', customer.billingaddresses, onBillingSubmit)}
+                                    {activeTab === 'shipping' && renderAddress('shipping', customer.shippingaddresses, onShippingSubmit)}
+                                    {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
+                                    {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
+                                    {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
+                                    {activeTab === 'product' && (renderListProduct('product', customer.products))}
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
                 {/* </div> */}
             </div>
         </>
