@@ -42,13 +42,17 @@ const Profiling = ({ type }) => {
     { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
     { Header: 'Product Name', accessor: 'product', sample: 'Sample Data' },
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
+    { Header: 'Industry Type', accessor: 'industry_type', sample: 'Sample Data' },
     { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
     { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
-    { Header: 'Assigned To', accessor: 'assignedTo.name', sample: 'Sample Data' }   
+    { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },   
+    { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' }, 
+    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' }   
+  
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -227,23 +231,22 @@ const getStatusBadgeClass = (status) => {
   };
 
   const filterFields = [
+    { name: 'company', placeholder: 'Company' },
     { name: 'name', placeholder: 'Name' },
     { name: 'email', placeholder: 'Email' },
-    { name: 'mobile_no', placeholder: 'Mobile No' },
-    { name: 'source', placeholder: 'Source' },
-    { name: 'department', placeholder: 'Department' },
-    { name: 'company', placeholder: 'Company' },
-    { name: 'product', placeholder: 'Product Name' },
     { name: 'phone', placeholder: 'Phone No' },
-    { name: 'city', placeholder: 'City' },
+    { name: 'mobile_no', placeholder: 'Mobile No' },
+    { name: 'department', placeholder: 'Department' },
     { name: 'designation', placeholder: 'Designation' },
+    { name: 'product', placeholder: 'Product Name' },
+    { name: 'source', placeholder: 'Source' },
     { name: 'industry_type', placeholder: 'Industry Type' },
     { name: 'status', placeholder: 'Status' },
-    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'city', placeholder: 'City' },
+    { name: 'createdBy', placeholder: 'Created By' },
     { name: 'assignedTo', placeholder: 'Assigned To' },
     { name: 'assignedBy', placeholder: 'Assigned By' },
   ];
-
 
   return (
     <>

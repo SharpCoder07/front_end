@@ -32,7 +32,15 @@ const ListProduct = () => {
         { Header: 'ID Code', accessor: 'identification_code', sample: 'Sample Data' },
         { Header: 'SKU', accessor: 'sku', sample: 'Sample Data' },
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+        { Header: 'Qty', accessor: 'quantity', sample: 'Sample Data' },
+        { Header: 'Display Price', accessor: 'display_price', sample: 'Sample Data' },
+        { Header: 'Selling Price', accessor: 'selling_price', sample: 'Sample Data' },
+        { Header: 'Weight', accessor: 'weight', sample: 'Sample Data' },
+        { Header: 'Tags', accessor: 'tags', sample: 'Sample Data' },
+        { Header: 'In Stock', accessor: 'in_stock', sample: 'Sample Data' },
+        { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
         { Header: 'Action', accessor: 'action', sample: 'Sample Data' },
+
     ];
     const [selectedRows, setSelectedRows] = useState([]);
     const [rows, setRows] = useState([]);

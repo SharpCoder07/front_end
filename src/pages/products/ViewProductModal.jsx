@@ -3,23 +3,30 @@ import { useForm } from "react-hook-form";
 import { Modal, Button } from "react-bootstrap";
 
 const ViewProductModal = ({ data, show, handleClose }) => {
-  const { setValue } = useForm();
+  const { reset } = useForm();
 
   useEffect(() => {
     if (data) {
-      setValue("name", data.name);
-      setValue("category", data.category?.name);
-      setValue("quantity", data.quantity);
-      setValue("sku", data.sku);
-      setValue("type", data.type);
-      setValue("identification_code", data.identification_code);
-      setValue("display_price", data.display_price);
-      setValue("selling_price", data.selling_price);
-      setValue("image", data.image);
-      setValue("weight", data.weight);
-      setValue("description", data.description);
+      reset(data);
     }
-  }, [data, setValue]);
+  }, [data, reset]);
+
+  const fields = [
+    { label: "Name", value: data?.name },
+    { label: "Category", value: data?.category?.name },
+    { label: "Type", value: data?.type },
+    { label: "Identification Code", value: data?.identification_code },
+    { label: "SKU", value: data?.sku },
+    { label: "Status", value: data?.status },
+    { label: "Quantity", value: data?.quantity },
+    { label: "Display Price", value: data?.display_price },
+    { label: "Selling Price", value: data?.selling_price },
+    { label: "Weight", value: data?.weight },
+    { label: "Tags", value: data?.tags },
+    { label: "In Stock", value: data?.in_stock ? "Available" : "Out of Stock" },
+    { label: "Description", value: data?.description },
+    { label: "Image URL", value: data?.image },
+  ];
 
   return (
     <Modal show={show} onHide={handleClose} size="lg" centered>
@@ -29,65 +36,12 @@ const ViewProductModal = ({ data, show, handleClose }) => {
 
       <Modal.Body>
         <div className="row g-3">
-          {/* Name Field */}
-          <div className="col-md-6">
-            <label className="form-label">Name</label>
-            <div className="form-control-plaintext">{data?.name}</div>
-          </div>
-
-          {/* Category Field */}
-          <div className="col-md-6">
-            <label className="form-label">Category</label>
-            <div className="form-control-plaintext">{data?.category?.name}</div>
-          </div>
-
-          {/* Quantity */}
-          <div className="col-md-6">
-            <label className="form-label">Quantity</label>
-            <div className="form-control-plaintext">{data?.quantity}</div>
-          </div>
-
-          {/* SKU */}
-          <div className="col-md-6">
-            <label className="form-label">SKU</label>
-            <div className="form-control-plaintext">{data?.sku}</div>
-          </div>
-
-          {/* Identification Code */}
-          <div className="col-md-6">
-            <label className="form-label">Identification Code</label>
-            <div className="form-control-plaintext">{data?.identification_code}</div>
-          </div>
-
-          {/* Display Price */}
-          <div className="col-md-6">
-            <label className="form-label">Display Price</label>
-            <div className="form-control-plaintext">{data?.display_price}</div>
-          </div>
-
-          {/* Selling Price */}
-          <div className="col-md-6">
-            <label className="form-label">Selling Price</label>
-            <div className="form-control-plaintext">{data?.selling_price}</div>
-          </div>
-
-          {/* Image URL */}
-          <div className="col-md-6">
-            <label className="form-label">Image URL</label>
-            <div className="form-control-plaintext">{data?.image}</div>
-          </div>
-
-          {/* Weight */}
-          <div className="col-md-6">
-            <label className="form-label">Weight</label>
-            <div className="form-control-plaintext">{data?.weight}</div>
-          </div>
-
-          {/* Description */}
-          <div className="col-12">
-            <label className="form-label">Description</label>
-            <div className="form-control-plaintext">{data?.description}</div>
-          </div>
+          {fields.map((field, index) => (
+            <div className="col-md-6" key={index}>
+              <label className="form-label">{field.label}</label>
+              <div className="form-control-plaintext">{field.value}</div>
+            </div>
+          ))}
         </div>
       </Modal.Body>
 
