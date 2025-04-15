@@ -10,7 +10,12 @@ const EditSubscriptionTicketDetailsModal = ({ show, handleClose, handleUpdate, p
 
     const { formState: { errors }, control, handleSubmit, register, setValue, reset, watch } = useForm({
         defaultValues: {
-            checklist_id: ticket.checkList.id || "" 
+            checklist_id: ticket.checkList.id || "",
+            priority: ticket.priority || "",
+            status: ticket.status || "",
+            assigned_to: ticket.assigned_to|| "",
+            title: ticket.title || "",
+            description: ticket.description || ""
         }
     });
 
