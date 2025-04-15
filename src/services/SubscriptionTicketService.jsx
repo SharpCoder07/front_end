@@ -13,8 +13,12 @@ const SubscriptionTicketService = {
     try {
       return await api.post(`${BASE_URL}/subscription-tickets`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating ticket.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if(error.response.status === 422){
+        throw error.response.data;
+      }else{
+        console.log("Error in creating subscription ticket.", [error]);
+        throw new Error(error.response?.data?.message || error.message);
+      }
     }
   },
 
@@ -22,8 +26,12 @@ const SubscriptionTicketService = {
     try {
       return await api.put(`${BASE_URL}/subscription-tickets/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating ticket.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if(error.response.status === 422){
+        throw error.response.data;
+      }else{
+        console.log("Error in updating subscription ticket.", [error]);
+        throw new Error(error.response?.data?.message || error.message);
+      }
     }
   },
   delete: async (id) => {

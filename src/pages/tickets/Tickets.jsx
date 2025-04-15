@@ -221,7 +221,6 @@ const Tickets = () => {
     const fetchCustomerPlans = useCallback(async (customerId) => {
         try {
             const response = await CustomersService.latestPlan(customerId);
-            console.log(response);
             if (response.status === 200) {
                 setPlan(response?.data?.data);
                 setSubscriptionId(response?.data?.data?.subscription_id);
