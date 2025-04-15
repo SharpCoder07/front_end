@@ -37,7 +37,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const [productOptions, setProductOptions] = useState([]);
     const [ticket, setTicket] = useState({});
     const [validProductAvailable, setValidProductAvailable] = useState(false);
-    console.log('validProductAvailable', validProductAvailable)
 
     const fetchCustomerPlans = useCallback(async () => {
         try {
@@ -131,9 +130,12 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, [columnType]: data[columnType] } : ticket));
+                if (activeTab === 'premium') {
+                    setTickets(tickets.map(ticket => ticket.id === ticketId ? { ...ticket, [columnType]: data[columnType] } : ticket));
+                } else {
+                    setProductTickets(productTickets.map(ticket => ticket.id === ticketId ? { ...ticket, [columnType]: data[columnType] } : ticket));
+                }
                 setShowEditTicketModal(false);
-                toggleView('ticket', 'card');
                 reset();
             } else {
                 toast.error(response?.data?.message);
@@ -242,14 +244,23 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 const { assigned_to: assignedToId, assignedTo } = response?.data?.data;
-                setTickets(prevTickets =>
-                    prevTickets.map(ticket =>
-                        ticket.id === id
-                            ? { ...ticket, assigned_to: assignedToId, assignedTo }
-                            : ticket
-                    )
-                );
-                toggleView('ticket', 'card');
+                if (activeTab === 'premium') {
+                    setTickets(prevTickets =>
+                        prevTickets.map(ticket =>
+                            ticket.id === id
+                                ? { ...ticket, assigned_to: assignedToId, assignedTo }
+                                : ticket
+                        )
+                    );
+                } else {
+                    setProductTickets(prevTickets =>
+                        prevTickets.map(ticket =>
+                            ticket.id === id
+                                ? { ...ticket, assigned_to: assignedToId, assignedTo }
+                                : ticket
+                        )
+                    );
+                }
                 setShowAssignModal(false);
                 reset();
             } else {

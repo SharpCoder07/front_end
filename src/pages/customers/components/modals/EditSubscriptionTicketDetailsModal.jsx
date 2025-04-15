@@ -4,26 +4,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import AsyncSelect from 'react-select/async';
 
-const EditSubscriptionTicketDetailsModal = ({
-    show,
-    handleClose,
-    handleUpdate,
-    planData,
-    usersList,
-    ticket
-}) => {
+const EditSubscriptionTicketDetailsModal = ({ show, handleClose, handleUpdate, planData, usersList, ticket }) => {
     const [selectedUser, setSelectedUser] = useState(null);
     const [users, setUsers] = useState([]);
 
-    const {
-        formState: { errors },
-        control,
-        handleSubmit,
-        register,
-        setValue,
-        reset,
-        watch
-    } = useForm({
+    const { formState: { errors }, control, handleSubmit, register, setValue, reset, watch } = useForm({
         defaultValues: {
             checklist_id: ticket.checkList.id || "" 
         }
