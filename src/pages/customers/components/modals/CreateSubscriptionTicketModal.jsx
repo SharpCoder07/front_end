@@ -27,7 +27,7 @@ const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, contro
               {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
             </div>
           )}
-          {planData?.checklists?.length > 0 && (
+          {planData?.checklists?.length > 0 ? (
             <div key={planData.id} className="mb-4">
               <h3 className="text-primary mb-3 text-center">{planData.name}</h3>
               <div className="mb-3">
@@ -57,6 +57,10 @@ const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, contro
                 )}
 
               </div>
+            </div>
+          ) : (
+            <div className="text-center text-muted mb-4">
+              <p className='text-danger'>Please purchase a plan to create a ticket.</p>
             </div>
           )}
           <div className="mb-3">
