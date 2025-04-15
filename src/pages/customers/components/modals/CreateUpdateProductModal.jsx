@@ -107,7 +107,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 {...register('start_date', {
                                     required: 'Start date is required.',
                                 })}
-                                min={today}
+                                min={!initialValues?.id ? today : undefined}
                                 onChange={handleDateChange}
                                 className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
                             />
