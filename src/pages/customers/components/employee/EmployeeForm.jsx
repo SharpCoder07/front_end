@@ -13,6 +13,7 @@ const EmployeeForm = (props) => {
             gender: '',
             department_id: '',
             designation_id: '',
+            customer_id: props.customerId || '',
             is_contact_person: false,
         }
     });
