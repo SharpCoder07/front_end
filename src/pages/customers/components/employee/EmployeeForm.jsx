@@ -19,7 +19,7 @@ const EmployeeForm = (props) => {
     });
     const [departments, setDepartments] = useState([]);
     const [selectedDesignations, setSelectedDesignations] = useState([]);
-
+    console.log('props.customerId', props)
     const onSubmit = async (data) => {
         try {
             props.onSubmit(data);
@@ -120,7 +120,7 @@ const EmployeeForm = (props) => {
                                 </div>
                                 <input type="hidden"
                                     {...register('customer_id')}
-                                    value={props.customerId}
+                                    defaultValue={props.customerId}
                                 />
                                 <div className="col-12 col-md-12">
                                     <div className="form-group pb-4">
