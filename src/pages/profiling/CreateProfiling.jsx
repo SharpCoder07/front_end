@@ -336,6 +336,7 @@ const CreateProfiling = () => {
                           name="employee_count"
                           control={control}
                           label="employee count"
+                          isRequired={true}
                           options={empoyeeCountOptions}
                         />
                         {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
