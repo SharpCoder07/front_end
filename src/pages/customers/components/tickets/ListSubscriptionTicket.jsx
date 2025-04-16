@@ -20,6 +20,7 @@ import CreateProductTicket from '../modals/CreateProductTicket';
 import CustomersService from '../../../../services/CustomersService';
 
 export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
+    console.log('subscriptionId', subscriptionId);
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
