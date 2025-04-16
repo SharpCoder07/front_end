@@ -87,15 +87,15 @@ const Customer = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company Name' },
-    { name: 'gst_no', placeholder: 'GST No' },
-    { name: 'phone', placeholder: 'Phone No' },
-    { name: 'official_email', placeholder: 'Official Email' },
-    { name: 'website', placeholder: 'Website' },
-    { name: 'currency', placeholder: 'Currency' },
-    { name: 'city', placeholder: 'City' },
-    { name: 'industry_type', placeholder: 'Industry Type' },
-    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'company', placeholder: 'Company Name' , Dropdown : "yes" },
+    { name: 'gst_no', placeholder: 'GST No' , Dropdown : "yes" },
+    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
+    { name: 'official_email', placeholder: 'Official Email' , Dropdown : "yes" },
+    { name: 'website', placeholder: 'Website' , Dropdown : "no" },
+    { name: 'currency', placeholder: 'Currency' , Dropdown : "yes" },
+    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
+    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
   ];
 
   return (
@@ -144,7 +144,7 @@ const Customer = () => {
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomersService.getCustomersFilter} />
                         </div>
                       </div>
                     </div>
