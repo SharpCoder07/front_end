@@ -231,21 +231,21 @@ const getStatusBadgeClass = (status) => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company' },
-    { name: 'name', placeholder: 'Name' },
-    { name: 'email', placeholder: 'Email' },
-    { name: 'phone', placeholder: 'Phone No' },
-    { name: 'mobile_no', placeholder: 'Mobile No' },
-    { name: 'department', placeholder: 'Department' },
-    { name: 'designation', placeholder: 'Designation' },
-    { name: 'product', placeholder: 'Product Name' },
-    { name: 'source', placeholder: 'Source' },
-    { name: 'industry_type', placeholder: 'Industry Type' },
-    { name: 'status', placeholder: 'Status' },
-    { name: 'city', placeholder: 'City' },
-    { name: 'createdBy', placeholder: 'Created By' },
-    { name: 'assignedTo', placeholder: 'Assigned To' },
-    { name: 'assignedBy', placeholder: 'Assigned By' },
+    { name: 'company', placeholder: 'Type Company...', Dropdown : "yes" },
+    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
+    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
+    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
+    { name: 'mobile_no', placeholder: 'Mobile No' , Dropdown : "yes" },
+    { name: 'department', placeholder: 'Department' , Dropdown : "no" },
+    { name: 'designation', placeholder: 'Designation' , Dropdown : "no" },
+    { name: 'product', placeholder: 'Product Name' , Dropdown : "yes" },
+    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
+    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
+    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
   ];
 
   return (
@@ -295,7 +295,7 @@ const getStatusBadgeClass = (status) => {
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={ProfilingService.getProfilingFilter} />
                         </div>
                       </div>
                     </div>

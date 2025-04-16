@@ -22,22 +22,22 @@ const Customer = () => {
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
 
   const columns = [
-    { Header: '', accessor: '', sample: 'Sample Data' },
-    { Header: '#', accessor: 'id' , sample: 'Sample Data' },
-    { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
-    { Header: 'GST Number', accessor: 'gst_no', sample: 'Sample Data' },
-    { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
-    { Header: 'Official Email', accessor: 'official_email', sample: 'Sample Data' },
-    { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
-    { Header: 'Currency', accessor: 'currency', sample: 'Sample Data' },
-    { Header: 'City', accessor: 'city', sample: 'Sample Data' },
-    { Header: 'State', accessor: 'state', sample: 'Sample Data' },
-    { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
-    { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
-    { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
-    { Header: 'Industry Type', accessor: 'industry_type', sample: 'Sample Data' },
-    { Header: 'Employee Count', accessor: 'employee_count', sample: 'Sample Data' },
-    { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
+    { Header: '', accessor: ''},
+    { Header: '#', accessor: 'id'},
+    { Header: 'Company', accessor: 'company'},
+    { Header: 'GST Number', accessor: 'gst_no'},
+    { Header: 'Phone No', accessor: 'phone'},
+    { Header: 'Official Email', accessor: 'official_email'},
+    { Header: 'Website', accessor: 'website'},
+    { Header: 'Currency', accessor: 'currency'},
+    { Header: 'City', accessor: 'city'},
+    { Header: 'State', accessor: 'state'},
+    { Header: 'Country', accessor: 'country'},
+    { Header: 'Zipcode', accessor: 'zipcode'},
+    { Header: 'Address', accessor: 'address'},
+    { Header: 'Industry Type', accessor: 'industry_type'},
+    { Header: 'Employee Count', accessor: 'employee_count'},
+    { Header: 'Created By', accessor: 'createdBy'},
 
   ];
   const [selectedRows, setSelectedRows] = useState([]);
@@ -87,15 +87,15 @@ const Customer = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company Name' },
-    { name: 'gst_no', placeholder: 'GST No' },
-    { name: 'phone', placeholder: 'Phone No' },
-    { name: 'official_email', placeholder: 'Official Email' },
-    { name: 'website', placeholder: 'Website' },
-    { name: 'currency', placeholder: 'Currency' },
-    { name: 'city', placeholder: 'City' },
-    { name: 'industry_type', placeholder: 'Industry Type' },
-    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'company', placeholder: 'Company Name' , Dropdown : "yes" },
+    { name: 'gst_no', placeholder: 'GST No' , Dropdown : "yes" },
+    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
+    { name: 'official_email', placeholder: 'Official Email' , Dropdown : "yes" },
+    { name: 'website', placeholder: 'Website' , Dropdown : "no" },
+    { name: 'currency', placeholder: 'Currency' , Dropdown : "yes" },
+    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
+    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
   ];
 
   return (
@@ -144,7 +144,7 @@ const Customer = () => {
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomersService.getCustomersFilter} />
                         </div>
                       </div>
                     </div>

@@ -242,21 +242,21 @@ const Lead = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company' },
-    { name: 'product', placeholder: 'Product' },
-    { name: 'name', placeholder: 'Name' },
-    { name: 'email', placeholder: 'Email' },
-    { name: 'phone', placeholder: 'Phone no' },
-    { name: 'designation', placeholder: 'Designation' },
-    { name: 'department', placeholder: 'Department' },
-    { name: 'status', placeholder: 'Status' },
-    { name: 'source', placeholder: 'Source' },
-    { name: 'website', placeholder: 'Website' },
-    { name: 'city', placeholder: 'City' },
-    { name: 'tags', placeholder: 'Tags' },
-    { name: 'createdBy', placeholder: 'Created By' },
-    { name: 'assignedTo', placeholder: 'Assigned To' },
-    { name: 'assignedBy', placeholder: 'Assigned By' },
+    { name: 'company', placeholder: 'Company' , Dropdown : "yes" },
+    { name: 'product', placeholder: 'Product' , Dropdown : "yes" },
+    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
+    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
+    { name: 'phone', placeholder: 'Phone no' , Dropdown : "yes" },
+    { name: 'designation', placeholder: 'Designation' , Dropdown : "yes" },
+    { name: 'department', placeholder: 'Department' , Dropdown : "yes" },
+    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
+    { name: 'website', placeholder: 'Website' , Dropdown : "yes" },
+    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
+    { name: 'tags', placeholder: 'Tags' , Dropdown : "no" },
+    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
 
   ];
  
@@ -307,7 +307,7 @@ const Lead = () => {
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={LeadsService.getLeadsFilter} />
                         </div>
                       </div>
                     </div>

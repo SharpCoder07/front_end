@@ -1,4 +1,5 @@
 import React from 'react'
+import 'bootstrap/dist/js/bootstrap.bundle.min';
 import { Routes, Route } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import NoMatch from './pages/NoMatch';
