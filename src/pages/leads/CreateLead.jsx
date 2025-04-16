@@ -343,6 +343,10 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                         value: 20,
                         message: "The no of users must be less than or equal to 20 characters"
                       },
+                      pattern: {
+                        value: /^[0-9]+$/,
+                        message: "Only numeric values are allowed"
+                      }
                     })}
                     className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
                   />

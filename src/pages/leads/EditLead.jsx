@@ -354,6 +354,10 @@ const EditLead = () => {
                                                         value: 20,
                                                         message: "The Lead value must be at most 20 character."
                                                     },
+                                                    pattern: {
+                                                        value: /^[0-9]+$/,
+                                                        message: "Only numeric values are allowed"
+                                                      }
                                                 })}
                                                 onKeyDown={(e) => {
                                                     if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Delete") {

@@ -355,24 +355,12 @@ const EditProfiling = () => {
                     <div className="col-12 col-md-6 mb-3">
                       <div className="form-group">
                         <label className="form-label">No. of employees</label>
-                        <Controller
+                        <SelectTag
                           name="employee_count"
                           control={control}
-                          rules={{ required: "The employee count field is required" }}
-                          render={({ field }) => (
-                            <Select
-                              {...field}
-                              options={empoyeeCountOptions}
-                              placeholder="Select employee count"
-                              isSearchable
-                              classNamePrefix="react-select"
-                              value={empoyeeCountOptions.find(option => option.value === field.value) || null}
-                              onChange={(selectedOption) => {
-                                field.onChange(selectedOption?.value);
-                                setShowOtherInput(selectedOption?.value === 'other');
-                              }}
-                            />
-                          )}
+                          label="employee count"
+                          isRequired={true}
+                          options={empoyeeCountOptions}
                         />
                         {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
                       </div>
