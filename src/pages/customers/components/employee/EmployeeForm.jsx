@@ -19,9 +19,10 @@ const EmployeeForm = (props) => {
     });
     const [departments, setDepartments] = useState([]);
     const [selectedDesignations, setSelectedDesignations] = useState([]);
-    console.log('props.customerId', props)
+    console.log('=====================props===============', props)
     const onSubmit = async (data) => {
         try {
+            console.log("------------------data================", data);
             props.onSubmit(data);
             reset();
         } catch (error) {
