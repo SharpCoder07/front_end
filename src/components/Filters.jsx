@@ -1,57 +1,173 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback,useRef } from 'react';
+import AsyncSelect from 'react-select/async';
+import { Dropdown } from 'bootstrap';
 
-const Filters = ({ filterFields, onApplyFilters }) => {
+
+const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
     const [filters, setFilters] = useState({});
+    const [selectedOptions, setSelectedOptions] = useState({});
+    const [inputValues, setInputValues] = useState({});
+    const dropdownRef = useRef(null);
 
-    const handleInputChange = (e) => {
+
+
+    const handleInputChange = useCallback((e) => {
         const { name, value } = e.target;
         setFilters((prev) => ({
             ...prev,
             [name]: value,
         }));
-    };
+    }, []);
 
-    const handleFilterSubmit = (e) => {
+    const handleFieldChange = useCallback((fieldName, selectedOption) => {
+        setFilters((prev) => ({
+            ...prev,
+            [fieldName]: selectedOption ? selectedOption.value : '',
+        }));
+
+        setSelectedOptions((prev) => ({
+            ...prev,
+            [fieldName]: selectedOption || null,
+        }));
+    }, []);
+
+    const closeDropdown = () => {
+        if (dropdownRef.current) {
+            const dropdown = Dropdown.getInstance(dropdownRef.current);
+            if (dropdown) {
+                dropdown.hide();
+            }
+        }
+    };
+    
+    
+
+    const handleFilterSubmit = useCallback((e) => {
         e.preventDefault();
-        onApplyFilters(filters); // ✅ Pass filters back to parent
+        onApplyFilters(filters);
+        closeDropdown();
+    }, [filters, onApplyFilters]);
+    
+
+    const handleReset = () => {
+        setFilters({});
+        setSelectedOptions({});
+        closeDropdown();
     };
 
+    const loadOptions = useCallback(async (fieldName, inputValue, callback) => {
+        try {
+            const response = await getFilterService({
+                field: fieldName,
+                search: inputValue,
+            });
+
+            if (response.data?.success && Array.isArray(response.data.data)) {
+                const options = response.data.data.map((item) => {
+                    if (item.id !== undefined && item.name !== undefined) {
+                        return {
+                            value: item.id,
+                            label: item.name,
+                        };
+                    } else {
+                        return {
+                            value: item[fieldName],
+                            label: item[fieldName],
+                        };
+                    }
+                });
+
+                callback(options);
+            } else {
+                callback([]);
+            }
+        } catch (error) {
+            console.error(`Error fetching ${fieldName} options:`, error);
+            callback([]);
+        }
+    }, [getFilterService]);
+
+    const renderField = (field) => {
+        const matchedField = filterFields.find(f => f.name === field.name);
+
+        if (matchedField?.Dropdown === 'yes') {
+            return (
+                <AsyncSelect
+                    isClearable
+                    placeholder={field.placeholder}
+                    value={selectedOptions[field.name] || null}
+                    loadOptions={(inputValue, callback) =>
+                        loadOptions(field.name, inputValue, callback)
+                    }
+                    onInputChange={(newValue) => {
+                        setInputValues((prev) => ({
+                            ...prev,
+                            [field.name]: newValue,
+                        }));
+                        return newValue;
+                    }}
+
+                    onChange={(selectedOption) =>
+                        handleFieldChange(field.name, selectedOption)
+                    }
+                    components={{
+                        DropdownIndicator: () => null,
+                        IndicatorSeparator: () => null,
+                    }}
+                    menuIsOpen={!!inputValues[field.name]}
+                />
+            );
+        }
+
+        return (
+            <input
+                type="text"
+                className="form-control"
+                name={field.name}
+                value={filters[field.name] || ''}
+                onChange={handleInputChange}
+                placeholder={field.placeholder}
+            />
+        );
+    };
     return (
         <div className="dropdown">
             <button
+                ref={dropdownRef}
                 className="btn btn-sm btn-white"
                 type="button"
                 data-bs-toggle="dropdown"
-                data-bs-auto-close="true"
+                data-bs-auto-close="outside"
                 aria-haspopup="true"
             >
                 <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
             </button>
-            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card" onSubmit={handleFilterSubmit} style={{ width: '550px' }}>
+            <form
+                className="dropdown-menu dropdown-menu-end dropdown-menu-card"
+                onSubmit={handleFilterSubmit}
+                style={{ width: '550px' }}
+            >
                 <div className="card-header">
                     <h4 className="card-header-title">Filters</h4>
                 </div>
                 <div className="card-body">
                     <div className="list-group list-group-flush mt-n4">
                         <div className="row">
-                        {filterFields.map((field) => (
-                            <div key={field.name} className="mt-3 col-12 col-md-6">
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    name={field.name}
-                                    value={filters[field.name] || ''}
-                                    onChange={handleInputChange}
-                                    placeholder={field.placeholder}
-                                />
-                            </div>
-                        ))}
+                            {filterFields.map((field) => (
+                                <div key={field.name} className="mt-3 col-12 col-md-6">
+                                    {renderField(field)}
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
                 <div className="card-footer">
-                    <button className="btn btn-sm btn-primary me-2" type="submit">Apply</button>
-                    <button className="btn btn-sm btn-danger" onClick={() => setFilters({})} type="submit">Reset</button>
+                    <button className="btn btn-sm btn-primary me-2" type="submit">
+                        Apply
+                    </button>
+                    <button className="btn btn-sm btn-danger" type="button" onClick={handleReset}>
+                        Reset
+                    </button>
                 </div>
             </form>
         </div>

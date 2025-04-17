@@ -26,7 +26,7 @@ const ListCategory = () => {
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
-        // { Header: 'Status', accessor: 'status', sample: 'Sample Data' }
+        { Header: 'Status', accessor: 'status', sample: 'Sample Data' }
 
     ];
     const [rows, setRows] = useState([]);
