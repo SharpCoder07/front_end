@@ -24,6 +24,7 @@ const EmployeeForm = (props) => {
 
     const onSubmit = async (data) => {
         try {
+
             props.onSubmit(data);
             reset();
         } catch (error) {
@@ -57,7 +58,7 @@ const EmployeeForm = (props) => {
             const data = {
                 name: inputValue,
                 ...(watch('department_id') && { department_id: watch('department_id') })
-              };
+            };
             const response = await DesignationService.create({ data });
             if (response.status === 201 && response.data.success) {
                 const designationData = response?.data?.data;
@@ -79,15 +80,20 @@ const EmployeeForm = (props) => {
                 setDepartments(departmentData);
 
                 if (props.editData) {
+                    const designationObject = props.editData?.designation
+                        ? { value: props.editData.designation.id, label: props.editData.designation.name }
+                        : null;
                     const formData = {
                         ...props.editData,
                         department_id: props.editData?.department?.id,
                         designation_id: props.editData?.designation?.id,
                     };
                     reset(formData);
+                    setSelectedDesignations(designationObject);
 
-                    const selectedDepartment = departmentData.find(dept => dept.id === formData.department_id);
-                    setSelectedDesignations(selectedDepartment?.designations || []);
+
+                    // const selectedDepartment = departmentData.find(dept => dept.id === formData.department_id);
+                    // setSelectedDesignations(selectedDepartment?.designations || []);
                 }
             } catch (error) {
                 console.error("Error in get departments", error);
@@ -302,20 +308,22 @@ const EmployeeForm = (props) => {
                                                             watch("department_id") || "",
                                                             inputValue
                                                         )
-                                                    } onChange={(selectedOption) => {
+                                                    }
+                                                    onChange={(selectedOption) => {
                                                         setSelectedDesignations(selectedOption);
                                                         field.onChange(selectedOption ? selectedOption.value : null);
                                                     }}
-                                                    onCreateOption = { async(inputValue) => {
+                                                    onCreateOption={async (inputValue) => {
                                                         const newOption = await createNewDesignation(inputValue);
                                                         if (newOption) {
-                                                            field.onChange([...field.value || [], newOption]);
+                                                            setSelectedDesignations(newOption);
+                                                            field.onChange(newOption ? newOption.value : null);
                                                         }
                                                     }}
-                                                    value={selectedDesignations || []}
+                                                    value={selectedDesignations || null}
                                                     placeholder="Select Designation"
                                                     isClearable
-                                                    />
+                                                />
                                             )}
                                         />
                                     </div>
