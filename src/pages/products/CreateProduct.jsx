@@ -9,6 +9,7 @@ import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
+import SelectTag from "../../components/SelectTag";
 
 
 const CreateProduct = () => {
@@ -24,6 +25,9 @@ const CreateProduct = () => {
     const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
     const name = watch("name");
+    const selectedProductType = watch("type") || "product";
+    const gstSearchUrl = "https://services.gst.gov.in/services/searchhsnsac";
+
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -37,28 +41,28 @@ const CreateProduct = () => {
 
     const validateSku = useCallback(
         async (sku) => {
-          if (!sku) {
-            setSkuAvailable(false);
-            return false;
-          }
-          setIsChecking(true);
-          try {
-            const response = await ProductService.getAll(sku);
-            if (response?.data?.success) {
-              setValue('sku', response?.data?.data);
-              setSkuAvailable(true);
-            } else {
-              setSkuAvailable(false);
+            if (!sku) {
+                setSkuAvailable(false);
+                return false;
             }
-          } catch (error) {
-            console.error("Error in checking SKU:", error);
-            setSkuAvailable(false);
-          } finally {
-            setIsChecking(false);
-          }
+            setIsChecking(true);
+            try {
+                const response = await ProductService.getAll(sku);
+                if (response?.data?.success) {
+                    setValue('sku', response?.data?.data);
+                    setSkuAvailable(true);
+                } else {
+                    setSkuAvailable(false);
+                }
+            } catch (error) {
+                console.error("Error in checking SKU:", error);
+                setSkuAvailable(false);
+            } finally {
+                setIsChecking(false);
+            }
         },
         [setValue, setSkuAvailable, setIsChecking]
-      );
+    );
 
     useEffect(() => {
         if (name) {
@@ -137,8 +141,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="quantity">Quantity</label>
-                                                    <input type="number" {...register("quantity", { required: true })} className="form-control" placeholder="Enter product quantity" />
-                                                    {errors.quantity && <span className="text-danger">Quantity is required</span>}
+                                                    <input type="number" {...register("quantity")} className="form-control" placeholder="Enter product quantity" />
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
@@ -155,11 +158,37 @@ const CreateProduct = () => {
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
-                                                <div className="form-group">
-                                                    <label htmlFor="identification_code">ID Code</label>
-                                                    <input type="text" {...register("identification_code", { required: true })} className="form-control" placeholder="Enter identification code" />
-                                                    {errors.identification_code && <span className="text-danger">ID Code is required</span>}
-                                                </div>
+                                                {selectedProductType === 'product' && (
+                                                    <div className="form-group">
+                                                        <label htmlFor="identification_code">HSN Code</label>
+                                                        <input
+                                                            type="text"
+                                                            {...register("identification_code", { required: true })}
+                                                            className="form-control"
+                                                            placeholder="Enter HSN code"
+                                                        />
+                                                        {errors.identification_code && <span className="text-danger">HSN Code is required</span>}
+                                                        <div className="mt-1">
+                                                            <a href={gstSearchUrl} target="_blank" rel="noopener noreferrer">
+                                                                Click here to search HSN code
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {selectedProductType === 'service' && (
+                                                    <div className="form-group">
+                                                        <label htmlFor="identification_code">SAC Code</label>
+                                                        <input
+                                                            type="text"
+                                                            {...register("identification_code", { required: true })}
+                                                            className="form-control"
+                                                            placeholder="Enter SAC code"
+                                                        />
+                                                        {errors.identification_code && <span className="text-danger">SAC Code is required</span>}
+                                                    </div>
+                                                )}
+
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
@@ -198,16 +227,16 @@ const CreateProduct = () => {
                                             </div>
                                         </div>
                                         <div className="text-end">
-                                        <button type="submit" className="btn btn-primary" disabled={loading}>
-                                            {loading ? 'Creating...' : 'Create'}
-                                        </button>
-                                        {loading && (
-                                            <div className="mt-3">
-                                                <div className="spinner-border text-primary" role="status">
-                                                    <span className="sr-only">Loading...</span>
+                                            <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                {loading ? 'Creating...' : 'Create'}
+                                            </button>
+                                            {loading && (
+                                                <div className="mt-3">
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="sr-only">Loading...</span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -225,7 +254,7 @@ const CreateProduct = () => {
                                                 <div className="form-group">
                                                     <label htmlFor="display_price">Display Price</label>
                                                     <input type="number" {...register("display_price", { required: true })} className="form-control" min={0} placeholder="Enter display price" />
-                                                    {errors.display_price && <span className="text-danger">Display price is required</span>}
+                                                    {errors.display_price && <span className="text-danger">{errors.display_price.message}</span>}
                                                 </div>
                                             </div>
                                         </div>
@@ -260,26 +289,14 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="status">Status</label>
-                                                    <Controller
+                                                    <SelectTag
                                                         name="status"
                                                         control={control}
-                                                        render={({ field }) => (
-                                                            <select
-                                                                {...field}
-                                                                className="form-select"
-                                                                value={field.value || ""}
-                                                                onChange={(e) => field.onChange(e.target.value)}
-                                                            >
-                                                                <option value="" disabled>Select a status</option>
-                                                                {statusOptions.map((option) => (
-                                                                    <option key={option.value} value={option.value}>
-                                                                        {option.label}
-                                                                    </option>
-                                                                ))}
-                                                            </select>
-                                                        )}
+                                                        options={statusOptions}
+                                                        label="Status"
+                                                        defaultValue={statusOptions[1].value}
                                                     />
-                                                    {errors.status && <span className="text-danger">Status is required</span>}
+                                                    {errors.status && <span className="text-danger">{errors.status.message}</span>}
                                                 </div>
                                             </div>
                                         </div>
@@ -287,27 +304,14 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="type">Product Type</label>
-                                                    <Controller
+                                                    <SelectTag
                                                         name="type"
                                                         control={control}
-                                                        rules={{ required: "Product type is required" }}
-                                                        render={({ field }) => (
-                                                            <select
-                                                                {...field}
-                                                                className="form-select"
-                                                                value={field.value || ""}
-                                                                onChange={(e) => field.onChange(e.target.value)}
-                                                            >
-                                                                <option value="" disabled>Select a type</option>
-                                                                {productTypeOptions.map((option) => (
-                                                                    <option key={option.value} value={option.value}>
-                                                                        {option.label}
-                                                                    </option>
-                                                                ))}
-                                                            </select>
-                                                        )}
+                                                        options={productTypeOptions}
+                                                        label="type"
+                                                        defaultValue={productTypeOptions[0].value}
                                                     />
-                                                    {errors.type && <span className="text-danger">Type is required</span>}
+                                                    {errors.type && <span className="text-danger">{errors.type.message}</span>}
                                                 </div>
                                             </div>
                                         </div>
@@ -333,7 +337,13 @@ const CreateProduct = () => {
                                                                 placeholder="Select a category" />
                                                         )}
                                                     />
-                                                    {errors.category_id && <span className="text-danger">Category is required</span>}
+                                                    {/* <SelectTag 
+                                                    name="category_id" 
+                                                    control={control} 
+                                                    options={categoryOptions} 
+                                                    label="category"
+                                                    /> */}
+                                                    {errors.category_id && <span className="text-danger">{errors.category_id.message}</span>}
                                                 </div>
                                             </div>
                                         </div>

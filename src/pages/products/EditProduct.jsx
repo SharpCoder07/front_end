@@ -7,10 +7,11 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
-import {useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import debounce from 'lodash.debounce';
+import SelectTag from "../../components/SelectTag";
 
 const EditProduct = () => {
     const [loading, setLoading] = useState(false);
@@ -26,6 +27,8 @@ const EditProduct = () => {
     const [isChecking, setIsChecking] = useState(false);
     const sku = watch("sku");
     const { id } = useParams();
+    const selectedProductType = watch("type") || "product";
+    const gstSearchUrl = "https://services.gst.gov.in/services/searchhsnsac";
 
     const productTypeOptions = [
         { value: 'product', label: 'Product' },
@@ -62,45 +65,45 @@ const EditProduct = () => {
         }, 1000),
         [setIsChecking, setSkuAvailable]);
 
-        const formattedTags = (tags) => {
-            if (typeof tags === "string") {
-                try {
-                    tags = JSON.parse(tags);
-                } catch (error) {
-                    console.error("Error parsing tags:", error);
-                    tags = [];
-                }
+    const formattedTags = (tags) => {
+        if (typeof tags === "string") {
+            try {
+                tags = JSON.parse(tags);
+            } catch (error) {
+                console.error("Error parsing tags:", error);
+                tags = [];
             }
+        }
 
-            const timestamp = new Date().getTime();
-            return tags?.map((tag, index) => ({
-                id: `${timestamp}-${index}`,
-                text: tag,
-            })) || [];
-        };
+        const timestamp = new Date().getTime();
+        return tags?.map((tag, index) => ({
+            id: `${timestamp}-${index}`,
+            text: tag,
+        })) || [];
+    };
 
-        useEffect(() => {
-            const fetchProduct = async () => {
-                try {
-                    const response = await ProductService.get(id);
-                    if (response.status === 200) {
-                        const fetchedProduct = response?.data?.data;
-                        const tags = formattedTags(fetchedProduct?.tags);
-                        setTags(tags);
-                        reset(fetchedProduct);
-                        setSelectedCategory({
-                            value: fetchedProduct?.category?.id,
-                            label: fetchedProduct?.category?.name
-                        });
-                    } else {
-                        toast.error(response?.data?.message || 'Error fetching product');
-                    }
-                } catch (error) {
-                    toast.error(error?.message || "An error occurred!");
+    useEffect(() => {
+        const fetchProduct = async () => {
+            try {
+                const response = await ProductService.get(id);
+                if (response.status === 200) {
+                    const fetchedProduct = response?.data?.data;
+                    const tags = formattedTags(fetchedProduct?.tags);
+                    setTags(tags);
+                    reset(fetchedProduct);
+                    setSelectedCategory({
+                        value: fetchedProduct?.category?.id,
+                        label: fetchedProduct?.category?.name
+                    });
+                } else {
+                    toast.error(response?.data?.message || 'Error fetching product');
                 }
-            };
-            fetchProduct();
-        }, [id, reset]);
+            } catch (error) {
+                toast.error(error?.message || "An error occurred!");
+            }
+        };
+        fetchProduct();
+    }, [id, reset]);
 
     const categoryOptions = async () => {
         try {
@@ -162,10 +165,10 @@ const EditProduct = () => {
                                                 <div className="form-group">
                                                     <label htmlFor="name">Name</label>
                                                     <input type="text" {...register("name", { required: true })} className="form-control" placeholder="Enter product name" onBlur={(e) => {
-                                                            if (sku !== getValues("sku")) {
-                                                                setValue("sku", e.target.value.toLowerCase().replace(/\s+/g, '-'));
-                                                            }
-                                                        }} />
+                                                        if (sku !== getValues("sku")) {
+                                                            setValue("sku", e.target.value.toLowerCase().replace(/\s+/g, '-'));
+                                                        }
+                                                    }} />
                                                     {errors.name && <span className="text-danger">Name is required</span>}
                                                 </div>
                                             </div>
@@ -187,11 +190,37 @@ const EditProduct = () => {
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
-                                                <div className="form-group">
-                                                    <label htmlFor="identification_code">ID Code</label>
-                                                    <input type="text" {...register("identification_code", { required: true })} className="form-control" placeholder="Enter identification code" />
-                                                    {errors.identification_code && <span className="text-danger">ID Code is required</span>}
-                                                </div>
+                                                {selectedProductType === 'product' && (
+                                                    <div className="form-group">
+                                                        <label htmlFor="identification_code">HSN Code</label>
+                                                        <input
+                                                            type="text"
+                                                            {...register("identification_code", { required: true })}
+                                                            className="form-control"
+                                                            placeholder="Enter HSN code"
+                                                        />
+                                                        {errors.identification_code && <span className="text-danger">HSN Code is required</span>}
+                                                        <div className="mt-1">
+                                                            <a href={gstSearchUrl} target="_blank" rel="noopener noreferrer">
+                                                                Click here to search HSN code
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {selectedProductType === 'service' && (
+                                                    <div className="form-group">
+                                                        <label htmlFor="identification_code">SAC Code</label>
+                                                        <input
+                                                            type="text"
+                                                            {...register("identification_code", { required: true })}
+                                                            className="form-control"
+                                                            placeholder="Enter SAC code"
+                                                        />
+                                                        {errors.identification_code && <span className="text-danger">SAC Code is required</span>}
+                                                    </div>
+                                                )}
+
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
@@ -230,16 +259,16 @@ const EditProduct = () => {
                                             </div>
                                         </div>
                                         <div className="text-end">
-                                        <button type="submit" className="btn btn-primary" disabled={loading}>
-                                            {loading ? 'Saving...' : 'Save'}
-                                        </button>
-                                        {loading && (
-                                            <div className="mt-3">
-                                                <div className="spinner-border text-primary" role="status">
-                                                    <span className="sr-only">Loading...</span>
+                                            <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                {loading ? 'Saving...' : 'Save'}
+                                            </button>
+                                            {loading && (
+                                                <div className="mt-3">
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="sr-only">Loading...</span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -294,26 +323,14 @@ const EditProduct = () => {
                                         <div className="col-12 col-md-12 mb-3">
                                             <div className="form-group">
                                                 <label htmlFor="status">Status</label>
-                                                <Controller
+                                                <SelectTag
                                                     name="status"
                                                     control={control}
-                                                    render={({ field }) => (
-                                                        <select
-                                                            {...field}
-                                                            className="form-select"
-                                                            value={field?.value || ""}
-                                                            onChange={(e) => field.onChange(e.target.value)}
-                                                        >
-                                                            <option value="" disabled>Select a status</option>
-                                                            {statusOptions.map((option) => (
-                                                                <option key={option.value} value={option.value}>
-                                                                    {option.label}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                    )}
+                                                    options={statusOptions}
+                                                    label="Status"
+                                                    defaultValue={statusOptions[1].value}
                                                 />
-                                                {errors.status && <span className="text-danger">Status is required</span>}
+                                                {errors.status && <span className="text-danger">{errors.status?.message}</span>}
                                             </div>
                                         </div>
                                     </div>
@@ -321,27 +338,14 @@ const EditProduct = () => {
                                         <div className="col-12 col-md-12 mb-3">
                                             <div className="form-group">
                                                 <label htmlFor="type">Product Type</label>
-                                                <Controller
+                                                <SelectTag
                                                     name="type"
                                                     control={control}
-                                                    rules={{ required: "Product type is required" }}
-                                                    render={({ field }) => (
-                                                        <select
-                                                            {...field}
-                                                            className="form-select"
-                                                            value={field.value || ""}
-                                                            onChange={(e) => field.onChange(e.target.value)}
-                                                        >
-                                                            <option value="" disabled>Select a type</option>
-                                                            {productTypeOptions.map((option) => (
-                                                                <option key={option.value} value={option.value}>
-                                                                    {option.label}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                    )}
+                                                    options={productTypeOptions}
+                                                    label="type"
+                                                    defaultValue={productTypeOptions[1].value}
                                                 />
-                                                {errors.type && <span className="text-danger">Type is required</span>}
+                                                {errors.type && <span className="text-danger">{errors.type?.message}</span>}
                                             </div>
                                         </div>
                                     </div>
