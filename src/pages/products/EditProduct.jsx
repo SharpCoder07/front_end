@@ -90,11 +90,14 @@ const EditProduct = () => {
                     const fetchedProduct = response?.data?.data;
                     const tags = formattedTags(fetchedProduct?.tags);
                     setTags(tags);
-                    reset(fetchedProduct);
-                    setSelectedCategory({
+                    const categoryOption = {
                         value: fetchedProduct?.category?.id,
                         label: fetchedProduct?.category?.name
-                    });
+                      };
+                      reset(fetchedProduct);
+                    setSelectedCategory(categoryOption);
+                    setValue("category_id", categoryOption.value);
+
                 } else {
                     toast.error(response?.data?.message || 'Error fetching product');
                 }
@@ -103,7 +106,7 @@ const EditProduct = () => {
             }
         };
         fetchProduct();
-    }, [id, reset]);
+    }, [id, reset, setValue]);
 
     const categoryOptions = async () => {
         try {
@@ -135,13 +138,20 @@ const EditProduct = () => {
             if (response.status === 200) {
                 toast.success(response?.data?.message);
                 setSkuAvailable(false);
-                reset();
+                const responseData = response?.data?.data;
+                reset(responseData);
+                const categoryOption = {
+                    value: responseData?.category?.id,
+                    label: responseData?.category?.name
+                  };
+                  setValue("category_id", categoryOption.value);
+                  setSelectedCategory(categoryOption);
             } else {
-                console.error("Error in creating product:", response);
+                console.error("Error in updating product:", response);
                 toast.error(response?.data?.message);
             }
         } catch (error) {
-            console.error("Error creating product:", error);
+            console.error("Error updating product:", error);
             toast.error(error?.message || "An error occurred!");
         } finally {
             setLoading(false);
@@ -365,9 +375,10 @@ const EditProduct = () => {
                                                             loadOptions={categoryOptions}
                                                             onChange={(selectedOption) => {
                                                                 setSelectedCategory(selectedOption);
+                                                                setValue("category_id", selectedOption?.value);
                                                                 field.onChange(selectedOption ? selectedOption.value : null);
                                                             }}
-                                                            value={selectedCategory}
+                                                            value={selectedCategory || null}
                                                             placeholder="Select a category" />
                                                     )}
                                                 />
