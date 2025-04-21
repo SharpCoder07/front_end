@@ -93,8 +93,8 @@ const EditProduct = () => {
                     const categoryOption = {
                         value: fetchedProduct?.category?.id,
                         label: fetchedProduct?.category?.name
-                      };
-                      reset(fetchedProduct);
+                    };
+                    reset(fetchedProduct);
                     setSelectedCategory(categoryOption);
                     setValue("category_id", categoryOption.value);
 
@@ -143,9 +143,9 @@ const EditProduct = () => {
                 const categoryOption = {
                     value: responseData?.category?.id,
                     label: responseData?.category?.name
-                  };
-                  setValue("category_id", categoryOption.value);
-                  setSelectedCategory(categoryOption);
+                };
+                setValue("category_id", categoryOption.value);
+                setSelectedCategory(categoryOption);
             } else {
                 console.error("Error in updating product:", response);
                 toast.error(response?.data?.message);
@@ -210,11 +210,6 @@ const EditProduct = () => {
                                                             placeholder="Enter HSN code"
                                                         />
                                                         {errors.identification_code && <span className="text-danger">HSN Code is required</span>}
-                                                        <div className="mt-1">
-                                                            <a href={gstSearchUrl} target="_blank" rel="noopener noreferrer">
-                                                                Click here to search HSN code
-                                                            </a>
-                                                        </div>
                                                     </div>
                                                 )}
 
@@ -230,7 +225,11 @@ const EditProduct = () => {
                                                         {errors.identification_code && <span className="text-danger">SAC Code is required</span>}
                                                     </div>
                                                 )}
-
+                                                <div className="mt-1 d-flex" style={{ fontSize: '12px' }}>
+                                                    <span className="me-2">Check here: </span> <a href={gstSearchUrl} target="_blank" rel="noopener noreferrer">
+                                                        {gstSearchUrl}
+                                                    </a>
+                                                </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
@@ -288,6 +287,74 @@ const EditProduct = () => {
                             <div className="card">
                                 <div className="card-header">
                                     <h4 className="card-header-title">
+                                        Organize
+                                    </h4>
+                                </div>
+                                <div className="card-body">
+                                    <div className="row">
+                                        <div className="col-12 col-md-12 mb-3">
+                                            <div className="form-group">
+                                                <div className="form-group">
+                                                    <label htmlFor="type">Product Type</label>
+                                                    <SelectTag
+                                                        name="type"
+                                                        control={control}
+                                                        options={productTypeOptions}
+                                                        label="type"
+                                                        defaultValue={productTypeOptions[1].value}
+                                                    />
+                                                    {errors.type && <span className="text-danger">{errors.type?.message}</span>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-12 col-md-12 mb-3">
+                                            <div className="form-group">
+                                                <label htmlFor="status">Status</label>
+                                                <SelectTag
+                                                    name="status"
+                                                    control={control}
+                                                    options={statusOptions}
+                                                    label="Status"
+                                                    defaultValue={statusOptions[1].value}
+                                                />
+                                                {errors.status && <span className="text-danger">{errors.status?.message}</span>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="row mt-3">
+                                        <div className="col-12 col-md-12 mb-3">
+                                            <div className="form-group">
+                                                <label htmlFor="category_id">Category</label>
+                                                <Controller
+                                                    name="category_id"
+                                                    control={control}
+                                                    rules={{ required: "Category is required" }}
+                                                    render={({ field }) => (
+                                                        <AsyncSelect
+                                                            {...field}
+                                                            cacheOptions
+                                                            defaultOptions
+                                                            loadOptions={categoryOptions}
+                                                            onChange={(selectedOption) => {
+                                                                setSelectedCategory(selectedOption);
+                                                                setValue("category_id", selectedOption?.value);
+                                                                field.onChange(selectedOption ? selectedOption.value : null);
+                                                            }}
+                                                            value={selectedCategory || null}
+                                                            placeholder="Select a category" />
+                                                    )}
+                                                />
+                                                {errors.category_id && <span className="text-danger">Category is required</span>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="card">
+                                <div className="card-header">
+                                    <h4 className="card-header-title">
                                         Pricing
                                     </h4>
                                 </div>
@@ -317,72 +384,6 @@ const EditProduct = () => {
                                         <div className="w-25 d-flex justify-content-end">
                                             <div className="form-check form-switch me-n3">
                                                 <input type="checkbox" className="form-check-input"  {...register("in_stock")} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="card">
-                                <div className="card-header">
-                                    <h4 className="card-header-title">
-                                        Organize
-                                    </h4>
-                                </div>
-                                <div className="card-body">
-                                    <div className="row">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="status">Status</label>
-                                                <SelectTag
-                                                    name="status"
-                                                    control={control}
-                                                    options={statusOptions}
-                                                    label="Status"
-                                                    defaultValue={statusOptions[1].value}
-                                                />
-                                                {errors.status && <span className="text-danger">{errors.status?.message}</span>}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="row">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="type">Product Type</label>
-                                                <SelectTag
-                                                    name="type"
-                                                    control={control}
-                                                    options={productTypeOptions}
-                                                    label="type"
-                                                    defaultValue={productTypeOptions[1].value}
-                                                />
-                                                {errors.type && <span className="text-danger">{errors.type?.message}</span>}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="row mt-3">
-                                        <div className="col-12 col-md-12 mb-3">
-                                            <div className="form-group">
-                                                <label htmlFor="category_id">Category</label>
-                                                <Controller
-                                                    name="category_id"
-                                                    control={control}
-                                                    rules={{ required: "Category is required" }}
-                                                    render={({ field }) => (
-                                                        <AsyncSelect
-                                                            {...field}
-                                                            cacheOptions
-                                                            defaultOptions
-                                                            loadOptions={categoryOptions}
-                                                            onChange={(selectedOption) => {
-                                                                setSelectedCategory(selectedOption);
-                                                                setValue("category_id", selectedOption?.value);
-                                                                field.onChange(selectedOption ? selectedOption.value : null);
-                                                            }}
-                                                            value={selectedCategory || null}
-                                                            placeholder="Select a category" />
-                                                    )}
-                                                />
-                                                {errors.category_id && <span className="text-danger">Category is required</span>}
                                             </div>
                                         </div>
                                     </div>
