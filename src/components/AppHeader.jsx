@@ -99,6 +99,7 @@ export default function AppHeader() {
                             {user?.name && <h6 className="dropdown-header">Welcome {user?.name.toUpperCase()}</h6>}
                                 <Link to="/" className="dropdown-item">Profile</Link>
                                 <Link to="/" className="dropdown-item">Settings</Link>
+                                <Link to="/account" className="dropdown-item">Account</Link>
                                 <hr className="dropdown-divider" />
                                 <Link to="/" onClick={logout} className="dropdown-item">Logout</Link>
                             </div>
