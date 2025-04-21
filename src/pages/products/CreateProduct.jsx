@@ -168,11 +168,7 @@ const CreateProduct = () => {
                                                             placeholder="Enter HSN code"
                                                         />
                                                         {errors.identification_code && <span className="text-danger">HSN Code is required</span>}
-                                                        <div className="mt-1">
-                                                            <a href={gstSearchUrl} target="_blank" rel="noopener noreferrer">
-                                                                Click here to search HSN code
-                                                            </a>
-                                                        </div>
+
                                                     </div>
                                                 )}
 
@@ -188,6 +184,11 @@ const CreateProduct = () => {
                                                         {errors.identification_code && <span className="text-danger">SAC Code is required</span>}
                                                     </div>
                                                 )}
+                                                <div className="mt-1 d-flex" style={{ fontSize: '12px' }}>
+                                                    <span className="me-2">Check here: </span> <a href={gstSearchUrl} target="_blank" rel="noopener noreferrer">
+                                                        {gstSearchUrl}
+                                                    </a>
+                                                </div>
 
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
@@ -245,61 +246,10 @@ const CreateProduct = () => {
                                 <div className="card">
                                     <div className="card-header">
                                         <h4 className="card-header-title">
-                                            Pricing
-                                        </h4>
-                                    </div>
-                                    <div className="card-body">
-                                        <div className="row">
-                                            <div className="col-12 col-md-12 mb-3">
-                                                <div className="form-group">
-                                                    <label htmlFor="display_price">Display Price</label>
-                                                    <input type="number" {...register("display_price", { required: true })} className="form-control" min={0} placeholder="Enter display price" />
-                                                    {errors.display_price && <span className="text-danger">{errors.display_price.message}</span>}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="row">
-                                            <div className="col-12 col-md-12 mb-3">
-                                                <div className="form-group">
-                                                    <label htmlFor="selling_price">Selling Price</label>
-                                                    <input type="number" {...register("selling_price")} className="form-control" min={0} placeholder="Enter selling price" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="card-footer">
-                                        <div className="d-flex justify-content-between align-items-center pt-2">
-                                            <span className="mb-0">In stock</span>
-                                            <div className="w-25 d-flex justify-content-end">
-                                                <div className="form-check form-switch me-n3">
-                                                    <input type="checkbox" className="form-check-input"  {...register("in_stock")} />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="card">
-                                    <div className="card-header">
-                                        <h4 className="card-header-title">
                                             Organize
                                         </h4>
                                     </div>
                                     <div className="card-body">
-                                        <div className="row">
-                                            <div className="col-12 col-md-12 mb-3">
-                                                <div className="form-group">
-                                                    <label htmlFor="status">Status</label>
-                                                    <SelectTag
-                                                        name="status"
-                                                        control={control}
-                                                        options={statusOptions}
-                                                        label="Status"
-                                                        defaultValue={statusOptions[1].value}
-                                                    />
-                                                    {errors.status && <span className="text-danger">{errors.status.message}</span>}
-                                                </div>
-                                            </div>
-                                        </div>
                                         <div className="row">
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
@@ -312,6 +262,21 @@ const CreateProduct = () => {
                                                         defaultValue={productTypeOptions[0].value}
                                                     />
                                                     {errors.type && <span className="text-danger">{errors.type.message}</span>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="row">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="status">Status</label>
+                                                    <SelectTag
+                                                        name="status"
+                                                        control={control}
+                                                        options={statusOptions}
+                                                        label="Status"
+                                                        defaultValue={statusOptions[1].value}
+                                                    />
+                                                    {errors.status && <span className="text-danger">{errors.status.message}</span>}
                                                 </div>
                                             </div>
                                         </div>
@@ -349,6 +314,43 @@ const CreateProduct = () => {
                                         </div>
                                     </div>
                                 </div>
+                                <div className="card">
+                                    <div className="card-header">
+                                        <h4 className="card-header-title">
+                                            Pricing
+                                        </h4>
+                                    </div>
+                                    <div className="card-body">
+                                        <div className="row">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="display_price">Display Price</label>
+                                                    <input type="number" {...register("display_price", { required: true })} className="form-control" min={0} placeholder="Enter display price" />
+                                                    {errors.display_price && <span className="text-danger">{errors.display_price.message}</span>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="row">
+                                            <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group">
+                                                    <label htmlFor="selling_price">Selling Price</label>
+                                                    <input type="number" {...register("selling_price")} className="form-control" min={0} placeholder="Enter selling price" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="card-footer">
+                                        <div className="d-flex justify-content-between align-items-center pt-2">
+                                            <span className="mb-0">In stock</span>
+                                            <div className="w-25 d-flex justify-content-end">
+                                                <div className="form-check form-switch me-n3">
+                                                    <input type="checkbox" className="form-check-input"  {...register("in_stock")} />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
                     </form>
