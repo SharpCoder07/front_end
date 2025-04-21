@@ -103,8 +103,8 @@ const ViewCustomer = () => {
                     ...prevCustomer,
                     billingaddresses: updatedData
                 }));
-                setTab('billing', updatedData, false, true)
                 toast.success("Address deleted successfully!");
+                setTab('billing', updatedData, false, true)
             } else if (type === 'shipping') {
                 await BillingShippingService.deleteShippingAddress(id);
                 updatedData = customer.shippingaddresses.filter(address => address.id !== id);
@@ -113,8 +113,8 @@ const ViewCustomer = () => {
                     shippingaddresses: updatedData
                 })
                 );
-                setTab('shipping', updatedData, false, true)
                 toast.success("Address deleted successfully!");
+                setTab('shipping', updatedData, false, true)
             } else if (type === 'contact') {
                 await EmployeeService.delete(id);
                 updatedData = customer.employees.filter(employee => employee.id !== id);
@@ -123,8 +123,8 @@ const ViewCustomer = () => {
                     employees: updatedData
                 })
                 );
-                setTab('contact', updatedData, false, true)
                 toast.success("Contact deleted successfully!");
+                setTab('contact', updatedData, false, true)
             } else {
                 console.log("Some error");
                 toast.error("Some error!");
@@ -144,6 +144,7 @@ const ViewCustomer = () => {
                     billingaddresses: prevCustomer.billingaddresses.map(address => address.id === data.id ? data : address)
                 })
                 );
+                toggleView('billing', 'card');
                 toast.success(updateBillingAddress.data.message);
             } else {
                 const createBillingAddress = await BillingShippingService.createBillingAddress({ data });
@@ -152,13 +153,13 @@ const ViewCustomer = () => {
                     billingaddresses: [...prevCustomer.billingaddresses, createBillingAddress.data.data]
                 })
                 );
+                toggleView('billing', 'card');
                 toast.success(createBillingAddress.data.message);
             }
-            return true; // ✅ success
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving billing address!';
             toast.error(message);
-            return false; // ❌ failure
+            toggleView('billing', 'card');
         }
     };
 
@@ -171,6 +172,7 @@ const ViewCustomer = () => {
                     shippingaddresses: prevCustomer.shippingaddresses.map(address => address.id === data.id ? data : address)
                 })
                 );
+                toggleView('shipping', 'card');
                 toast.success(updateShippingAddress.data.message);
             } else {
                 const createShippingAddress = await BillingShippingService.createShippingAddress({ data });
@@ -179,13 +181,13 @@ const ViewCustomer = () => {
                     shippingaddresses: [...prevCustomer.shippingaddresses, createShippingAddress.data.data]
                 })
                 );
+                toggleView('shipping', 'card');
                 toast.success(createShippingAddress.data.message);
-                return true; // ✅ success
             }
         } catch (error) {
             const message = error.response?.data?.data?.message || 'Error saving shipping address!';
             toast.error(message);
-            return false; // ❌ failure
+            toggleView('shipping', 'card');
         }
 
     };
