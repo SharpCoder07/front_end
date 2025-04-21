@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import DepartmentService from "../../../../services/DepartmentService";
-import { ToastContainer } from "react-toastify";
+import DesignationService from "../../../../services/DesignationService";
+import { toast, ToastContainer } from "react-toastify";
+import AsyncCreatableSelect from 'react-select/async-creatable';
 
 const EmployeeForm = (props) => {
-    const { register, handleSubmit, control, setValue, reset, formState: { errors } } = useForm({
+    const { register, handleSubmit, control, setValue, reset, formState: { errors }, watch } = useForm({
         defaultValues: {
             first_name: '',
             last_name: '',
@@ -19,14 +21,54 @@ const EmployeeForm = (props) => {
     });
     const [departments, setDepartments] = useState([]);
     const [selectedDesignations, setSelectedDesignations] = useState([]);
-    console.log('=====================props===============', props)
+
     const onSubmit = async (data) => {
         try {
-            console.log("------------------data================", data);
+
             props.onSubmit(data);
             reset();
         } catch (error) {
             console.log("Error in add contact person", error);
+        }
+    };
+
+    const fetchDesignationOptions = async (departmentId = '', inputValue = '') => {
+        if (!inputValue) return [];
+        try {
+            const response = await DesignationService.listAll({
+                departmentId,
+                search: inputValue,
+            });
+            if (response.status === 200 && response.data.success) {
+                const designationData = response?.data?.data;
+                return designationData.map(designation => ({
+                    value: designation.id,
+                    label: designation.name
+                }))
+            }
+
+        } catch (error) {
+            console.error("Error in get departments", error);
+        }
+    };
+
+    const createNewDesignation = async (inputValue) => {
+        try {
+
+            const data = {
+                name: inputValue,
+                ...(watch('department_id') && { department_id: watch('department_id') })
+            };
+            const response = await DesignationService.create({ data });
+            if (response.status === 201 && response.data.success) {
+                const designationData = response?.data?.data;
+                const newDesignation = { value: designationData.id, label: designationData.name };
+                setSelectedDesignations(newDesignation);
+                return newDesignation;
+            }
+        } catch (error) {
+            console.warn("Error in create new designation", error);
+            toast.error(error?.message || "An error occurred");
         }
     };
 
@@ -38,15 +80,20 @@ const EmployeeForm = (props) => {
                 setDepartments(departmentData);
 
                 if (props.editData) {
+                    const designationObject = props.editData?.designation
+                        ? { value: props.editData.designation.id, label: props.editData.designation.name }
+                        : null;
                     const formData = {
                         ...props.editData,
                         department_id: props.editData?.department?.id,
                         designation_id: props.editData?.designation?.id,
                     };
                     reset(formData);
+                    setSelectedDesignations(designationObject);
 
-                    const selectedDepartment = departmentData.find(dept => dept.id === formData.department_id);
-                    setSelectedDesignations(selectedDepartment?.designations || []);
+
+                    // const selectedDepartment = departmentData.find(dept => dept.id === formData.department_id);
+                    // setSelectedDesignations(selectedDepartment?.designations || []);
                 }
             } catch (error) {
                 console.error("Error in get departments", error);
@@ -82,17 +129,16 @@ const EmployeeForm = (props) => {
                         <div className="card-title">
                             <div className="row align-items-end">
                                 <div className="col">
-                                    <h2 className="header-title">
-                                        {props.company}
-                                    </h2>
+                                    <h2 className="header-title">{props.company}</h2>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div className="card-body">
                         <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                             <div className="row">
-                                <div className="col-12 col-md-12 mb-4">
+                                <div className="col-12 mb-4">
                                     <div className="form-group">
                                         <label className="form-label">First Name</label>
                                         <input
@@ -103,10 +149,13 @@ const EmployeeForm = (props) => {
                                             })}
                                             className={`form-control ${errors.first_name ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.first_name && <div className="text-danger">{errors.first_name.message}</div>}
+                                        {errors.first_name && (
+                                            <div className="text-danger">{errors.first_name.message}</div>
+                                        )}
                                     </div>
                                 </div>
-                                <div className="col-12 col-md-12 mb-4">
+
+                                <div className="col-12 mb-4">
                                     <div className="form-group">
                                         <label className="form-label">Last Name</label>
                                         <input
@@ -116,16 +165,21 @@ const EmployeeForm = (props) => {
                                             })}
                                             className={`form-control ${errors.last_name ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.last_name && <div className="text-danger">{errors.last_name.message}</div>}
+                                        {errors.last_name && (
+                                            <div className="text-danger">{errors.last_name.message}</div>
+                                        )}
                                     </div>
                                 </div>
-                                <input type="hidden"
+
+                                <input
+                                    type="hidden"
                                     {...register('customer_id')}
                                     defaultValue={props.customerId}
                                 />
-                                <div className="col-12 col-md-12">
-                                    <div className="form-group pb-4">
-                                        <label className="mb-1 form-label">Email address</label>
+
+                                <div className="col-12 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Email address</label>
                                         <input
                                             type="email"
                                             {...register('email', {
@@ -137,12 +191,15 @@ const EmployeeForm = (props) => {
                                             })}
                                             className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
+                                        {errors.email && (
+                                            <div className="invalid-feedback">{errors.email.message}</div>
+                                        )}
                                     </div>
                                 </div>
-                                <div className="col-12 col-md-12 mb-4">
-                                    <div className="form-group pb-4">
-                                        <label className="mb-1 form-label">Phone no</label>
+
+                                <div className="col-12 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Phone no</label>
                                         <input
                                             type="tel"
                                             maxLength={10}
@@ -164,68 +221,51 @@ const EmployeeForm = (props) => {
                                             onInput={handlePhoneInputChange}
                                             className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
+                                        {errors.phone && (
+                                            <div className="text-danger">{errors.phone.message}</div>
+                                        )}
                                     </div>
+                                </div>
 
+                                <div className="col-12 mb-4">
                                     <div className="form-group">
-                                        <label>Gender</label>
+                                        <label className="form-label">Gender</label>
                                         <Controller
                                             name="gender"
                                             control={control}
                                             rules={{ required: "Please select a gender" }}
                                             render={({ field }) => (
                                                 <div>
-                                                    <div className="form-check">
-                                                        <input
-                                                            {...field}
-                                                            type="radio"
-                                                            id="male"
-                                                            value="male"
-                                                            checked={field.value === "male"}
-                                                            className="form-check-input"
-                                                        />
-                                                        <label htmlFor="male" className="form-check-label">
-                                                            Male
-                                                        </label>
-                                                    </div>
-                                                    <div className="form-check">
-                                                        <input
-                                                            {...field}
-                                                            type="radio"
-                                                            id="female"
-                                                            value="female"
-                                                            checked={field.value === "female"}
-                                                            className="form-check-input"
-                                                        />
-                                                        <label htmlFor="female" className="form-check-label">
-                                                            Female
-                                                        </label>
-                                                    </div>
-                                                    <div className="form-check">
-                                                        <input
-                                                            {...field}
-                                                            type="radio"
-                                                            id="other"
-                                                            value="other"
-                                                            checked={field.value === "other"}
-                                                            className="form-check-input"
-                                                        />
-                                                        <label htmlFor="other" className="form-check-label">
-                                                            Other
-                                                        </label>
-                                                    </div>
+                                                    {["male", "female", "other"].map(gender => (
+                                                        <div className="form-check" key={gender}>
+                                                            <input
+                                                                {...field}
+                                                                type="radio"
+                                                                id={gender}
+                                                                value={gender}
+                                                                checked={field.value === gender}
+                                                                className="form-check-input"
+                                                            />
+                                                            <label htmlFor={gender} className="form-check-label">
+                                                                {gender.charAt(0).toUpperCase() + gender.slice(1)}
+                                                            </label>
+                                                        </div>
+                                                    ))}
                                                 </div>
                                             )}
                                         />
-                                        {errors.gender && <span className="text-danger">{errors.gender.message}</span>}
+                                        {errors.gender && (
+                                            <span className="text-danger">{errors.gender.message}</span>
+                                        )}
                                     </div>
+                                </div>
 
-                                    <div className="form-group pb-4">
-                                        <label className="mb-1 form-label">Department</label>
+                                <div className="col-12 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Department</label>
                                         <Controller
                                             name="department_id"
                                             control={control}
-                                            rules={{ required: "Please select a department" }}
                                             render={({ field }) => (
                                                 <select
                                                     {...field}
@@ -239,38 +279,59 @@ const EmployeeForm = (props) => {
                                                 >
                                                     <option value="">Select Department</option>
                                                     {departments.map((department) => (
-                                                        <option key={department.id} value={department.id}>{department.name}</option>
+                                                        <option key={department.id} value={department.id}>
+                                                            {department.name}
+                                                        </option>
                                                     ))}
                                                 </select>
                                             )}
                                         />
-                                        {errors.department_id && <div className="text-danger">{errors.department_id.message}</div>}
+                                        {errors.department_id && (
+                                            <div className="text-danger">{errors.department_id.message}</div>
+                                        )}
                                     </div>
-                                    <div className="form-group pb-4">
-                                        <label className="mb-1 form-label">Designation</label>
+                                </div>
 
+                                <div className="col-12 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Designation</label>
                                         <Controller
                                             name="designation_id"
                                             control={control}
-                                            rules={{ required: "Please select a designation" }}
                                             render={({ field }) => (
-                                                <select
+                                                <AsyncCreatableSelect
                                                     {...field}
-                                                    value={field.value || ""}
-                                                    disabled={!selectedDesignations.length}
-                                                    className="form-select">
-                                                    <option value="">Select Designation</option>
-                                                    {selectedDesignations.map((designation) => (
-                                                        <option key={designation.id} value={designation.id}>{designation.name}</option>
-                                                    ))}
-                                                </select>
+                                                    cacheOptions
+                                                    defaultOptions
+                                                    loadOptions={(inputValue) =>
+                                                        fetchDesignationOptions(
+                                                            watch("department_id") || "",
+                                                            inputValue
+                                                        )
+                                                    }
+                                                    onChange={(selectedOption) => {
+                                                        setSelectedDesignations(selectedOption);
+                                                        field.onChange(selectedOption ? selectedOption.value : null);
+                                                    }}
+                                                    onCreateOption={async (inputValue) => {
+                                                        const newOption = await createNewDesignation(inputValue);
+                                                        if (newOption) {
+                                                            setSelectedDesignations(newOption);
+                                                            field.onChange(newOption ? newOption.value : null);
+                                                        }
+                                                    }}
+                                                    value={selectedDesignations || null}
+                                                    placeholder="Select Designation"
+                                                    isClearable
+                                                />
                                             )}
                                         />
-
-                                        {errors.designation_id && <div className="text-danger">{errors.designation_id.message}</div>}
                                     </div>
+                                </div>
+
+                                <div className="col-12 mb-4">
                                     <div className="form-group">
-                                        <label>Is Contact Person?</label>
+                                        <label className="form-label">Is Contact Person?</label>
                                         <Controller
                                             name="is_contact_person"
                                             control={control}
@@ -289,10 +350,13 @@ const EmployeeForm = (props) => {
                                                 </div>
                                             )}
                                         />
-                                        {errors.is_contact_person && <span className="text-danger">{errors.is_contact_person.message}</span>}
+                                        {errors.is_contact_person && (
+                                            <span className="text-danger">{errors.is_contact_person.message}</span>
+                                        )}
                                     </div>
                                 </div>
                             </div>
+
                             <div className="text-end">
                                 <button
                                     type="button"
