@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const Security = () => {
   return (
@@ -35,7 +36,7 @@ const Security = () => {
                     <small className="text-body-secondary">Google auth or 1Password</small>
                   </div>
                   <div className="col-auto">
-                    <button className="btn btn-sm btn-white">Setup</button>
+                    <Link to="/account/authenticator" className="btn btn-sm btn-white">Setup</Link>
                   </div>
                 </div>
               </div>
