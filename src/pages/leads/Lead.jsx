@@ -243,7 +243,7 @@ const Lead = () => {
 
   const filterFields = [
     { name: 'company', placeholder: 'Company' , Dropdown : "yes" },
-    { name: 'product', placeholder: 'Product' , Dropdown : "yes" },
+    { name: 'product_id', placeholder: 'Product' , Dropdown : "yes" },
     { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
     { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
     { name: 'phone', placeholder: 'Phone no' , Dropdown : "yes" },

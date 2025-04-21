@@ -238,7 +238,7 @@ const getStatusBadgeClass = (status) => {
     { name: 'mobile_no', placeholder: 'Mobile No' , Dropdown : "yes" },
     { name: 'department', placeholder: 'Department' , Dropdown : "no" },
     { name: 'designation', placeholder: 'Designation' , Dropdown : "no" },
-    { name: 'product', placeholder: 'Product Name' , Dropdown : "yes" },
+    { name: 'product_id', placeholder: 'Product Name' , Dropdown : "yes" },
     { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
     { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
     { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
