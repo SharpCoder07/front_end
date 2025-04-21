@@ -2,14 +2,11 @@ import React, { useState, useCallback,useRef } from 'react';
 import AsyncSelect from 'react-select/async';
 import { Dropdown } from 'bootstrap';
 
-
 const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
     const [filters, setFilters] = useState({});
     const [selectedOptions, setSelectedOptions] = useState({});
     const [inputValues, setInputValues] = useState({});
     const dropdownRef = useRef(null);
-
-
 
     const handleInputChange = useCallback((e) => {
         const { name, value } = e.target;
@@ -40,8 +37,6 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
         }
     };
     
-    
-
     const handleFilterSubmit = useCallback((e) => {
         e.preventDefault();
         onApplyFilters(filters);
@@ -50,10 +45,13 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
     
 
     const handleReset = () => {
-        setFilters({});
+        const emptyFilters = {};
+        setFilters(emptyFilters);
         setSelectedOptions({});
+        onApplyFilters(emptyFilters);
         closeDropdown();
     };
+    
 
     const loadOptions = useCallback(async (fieldName, inputValue, callback) => {
         try {
