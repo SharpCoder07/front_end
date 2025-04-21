@@ -50,6 +50,12 @@ const AddressFormComponent = (props) => {
         }
     }, [props.editData, reset]);
 
+    useEffect(() => {
+        if (props.customerId) {
+            setValue('customer_id', props.customerId);
+        }
+    }, [props.customerId, setValue]);
+    
     const onFormSubmit = async (data) => {
         const isSuccess = await props.onSubmit(data); // make onSubmit return a success flag
         if (!isSuccess) return;

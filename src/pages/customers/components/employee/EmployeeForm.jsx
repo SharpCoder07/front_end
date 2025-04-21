@@ -24,7 +24,6 @@ const EmployeeForm = (props) => {
 
     const onSubmit = async (data) => {
         try {
-
             props.onSubmit(data);
             reset();
         } catch (error) {
@@ -85,6 +84,7 @@ const EmployeeForm = (props) => {
                         : null;
                     const formData = {
                         ...props.editData,
+                        customer_id: props.customerId,
                         department_id: props.editData?.department?.id,
                         designation_id: props.editData?.designation?.id,
                     };
@@ -102,6 +102,12 @@ const EmployeeForm = (props) => {
 
         fetchDepartments();
     }, [props.editData, reset]);
+
+    useEffect(() => {
+        if (props.customerId) {
+            setValue('customer_id', props.customerId);
+        }
+    }, [props.customerId, setValue]);
 
     const handleDepartmentChange = (department_id) => {
         setValue('designation_id', '');
@@ -171,11 +177,7 @@ const EmployeeForm = (props) => {
                                     </div>
                                 </div>
 
-                                <input
-                                    type="hidden"
-                                    {...register('customer_id')}
-                                    defaultValue={props.customerId}
-                                />
+                                <input type="hidden" {...register('customer_id')} />
 
                                 <div className="col-12 mb-4">
                                     <div className="form-group">
