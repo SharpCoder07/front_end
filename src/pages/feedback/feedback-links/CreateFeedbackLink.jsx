@@ -28,6 +28,7 @@ const CreateFeedbackLink = () => {
     const productForm = useForm();
     const [customerId, setCustomerId] = useState('');
     const [selectedCustomer, setSelectedCustomer] = useState({});
+    const [submitType, setSubmitType] = useState('create');
     const fetchCustomerList = async () => {
         try {
             const response = await CustomerService.listAll();
@@ -126,6 +127,7 @@ const CreateFeedbackLink = () => {
         try {
             data.type = 'product_feedback';
             data.link = link;
+            data.send_email = submitType === 'create' ? false : true;
             const response = await FeedbackLinkService.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
@@ -307,8 +309,11 @@ const CreateFeedbackLink = () => {
                                                             />
                                                         </div>
                                                         <div className="text-end mt-5">
-                                                        <button type="submit" className="btn btn-primary">
+                                                        <button type="submit" className="btn btn-primary  btn-sm" onClick={() => setSubmitType("create")}>
                                                             Create
+                                                        </button>
+                                                        <button type="submit" className="btn btn-primary ms-2 btn-sm" onClick={() => setSubmitType("send_email")}>
+                                                            Create & Send Email
                                                         </button>
                                                         </div>
                                                     </div>
