@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { ToastContainer } from "react-toastify";
 import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
+import {DateFormat} from '../../utils/DateFormat';
 
 const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {} }) => {
 
@@ -25,6 +26,8 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                         <th scope="col">Customer Name</th>
                         <th scope="col">Title</th>
                         <th scope="col">Assign To</th>
+                        <th scope="col">Created On</th>
+                        <th scope="col">Closed On</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
                         <th scope="col">Action</th>
@@ -40,6 +43,8 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                                 <td>{row.customer?.company || 'N/A'}</td>
                                 <td>{row.title || 'No Title'}</td>
                                 <td>{row.assignedTo?.name || 'Unassigned'}</td>
+                                <td>{DateFormat(row.createdAt || '')}</td>
+                                <td className='text-center'>{row.status === 'closed' ? DateFormat(row.updatedAt || '') : '--'}</td>
                                 <td>
                                     <span
                                         className={`editable-field badge ${statusClasses[row.status] || ''}`}
@@ -65,7 +70,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                         ))
                     ) : (
                         <tr>
-                            <td colSpan="8" className="text-center">No data found</td>
+                            <td colSpan="10" className="text-center">No data found</td>
                         </tr>
                     )
                     }
