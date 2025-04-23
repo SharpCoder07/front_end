@@ -81,7 +81,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                                         {row?.ticket_no}
                                     </Link>
                                 </td>
-                                <td>{row?.product?.name}</td>
+                                <td>{row?.customerProduct?.product?.name}</td>
                                 <td>{row?.title}</td>
                                 <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                 <td>

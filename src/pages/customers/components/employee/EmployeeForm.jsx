@@ -101,7 +101,7 @@ const EmployeeForm = (props) => {
         };
 
         fetchDepartments();
-    }, [props.editData, reset]);
+    }, [props, reset]);
 
     useEffect(() => {
         if (props.customerId) {

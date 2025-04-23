@@ -379,7 +379,7 @@ const ViewTicket = () => {
                                                                 {service === 'basic' ? (
                                                                     <>
                                                                         <label className="form-label">Product Name:</label>
-                                                                        <span>{ticket.product?.name || 'N/A'}</span>
+                                                                        <span>{ticket.customerProduct?.product?.name || 'N/A'}</span>
                                                                     </>
                                                                 ) : service === 'premium' ? (
                                                                     <>

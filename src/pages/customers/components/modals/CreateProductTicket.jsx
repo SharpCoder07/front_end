@@ -39,7 +39,7 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
           <div className="mb-3">
             <label className="form-label fw-bold">Product</label>
             <Controller
-              name="product_id"
+              name="customer_product_id"
               control={control}
               rules={{ required: 'Product is required.' }}
               render={({ field }) => (
@@ -53,7 +53,7 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
                 </select>
               )}
             />
-            {errors?.product_id && <small className="text-danger">{errors?.product_id?.message}</small>}
+            {errors?.customer_product_id && <small className="text-danger">{errors?.customer_product_id?.message}</small>}
           </div>
           <div className="row">
             <div className="col-md-6">
