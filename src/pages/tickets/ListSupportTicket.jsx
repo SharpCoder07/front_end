@@ -23,6 +23,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                         <th scope="col">#</th>
                         <th scope="col">Ticket No</th>
                         <th scope="col">Product Name</th>
+                        <th scope="col">Quantity</th>
                         <th scope="col">Customer Name</th>
                         <th scope="col">Title</th>
                         <th scope="col">Assign To</th>
@@ -39,7 +40,8 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                             <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
                                 <td><Link to={`/tickets/${row.id}/basic`}>{row.ticket_no || 'N/A'}</Link></td>
-                                <td>{row.product?.name || 'N/A'}</td>
+                                <td> {row?.customerProduct?.product?.name || 'N/A'} </td>
+                                <td>{row.customerProduct?.quantity || 'N/A'}</td>
                                 <td>{row.customer?.company || 'N/A'}</td>
                                 <td>{row.title || 'No Title'}</td>
                                 <td>{row.assignedTo?.name || 'Unassigned'}</td>
