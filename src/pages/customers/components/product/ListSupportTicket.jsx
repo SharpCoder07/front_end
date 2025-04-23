@@ -92,7 +92,7 @@ const ListSupportTicket = ({
                         rows.map((row, index) => (
                             <tr key={row?.id}>
                                 <td>{index + 1}</td>
-                                <td>{row?.product?.name}</td>
+                                <td>{row?.customerProduct?.product?.name}</td>
                                 <td>{row?.description}</td>
                                 <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                 <td>
