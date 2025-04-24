@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
-import {BsPencil } from "react-icons/bs";
+import { BsPencil } from "react-icons/bs";
 
 const CommonTable = ({
     loading,
@@ -76,7 +76,7 @@ const CommonTable = ({
                         </tr>
                     </thead>
                     <tbody className="list fs-base">
-                        {Array.isArray(rows) && rows.map((row,index) => (
+                        {Array.isArray(rows) && rows.map((row, index) => (
                             <tr key={row.id}>
                                 {showActions && (
                                     <td className="text-end">
@@ -103,7 +103,19 @@ const CommonTable = ({
                                                         }}>Assign</NavLink>
                                                     </>
                                                 )}
-                                                <NavLink to={`/${basePath}/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
+                                                {basePath === 'role' ? (
+                                                    <NavLink to="#" className="dropdown-item" onClick={(e) => {
+                                                        e.preventDefault();
+                                                        handleEditClick(row);
+                                                    }}>
+                                                        Edit
+                                                    </NavLink>
+                                                ) : (
+                                                    <NavLink to={`/${basePath}/${row.id}/edit/`} className="dropdown-item">
+                                                        Edit
+                                                    </NavLink>
+                                                )}
+
                                             </div>
                                         </div>
                                     </td>
@@ -134,13 +146,16 @@ const CommonTable = ({
                                                 {offset + index + 1 ?? 'Not found'}
                                             </span>
 
-                                        ): column.accessor === 'name' ? (
+                                        ) : column.accessor === 'name' ? (
 
                                             <NavLink to={`/${basePath}/${row.id}/edit`}>
                                                 {row[column.accessor] ?? 'Not found'}
                                             </NavLink>
 
-                                        ): (column.accessor === 'company' || column.accessor === 'company.name') ? (
+                                        ) : column.accessor === 'role_name' ? (
+                                            <span>{row.name ?? 'Name not found'}</span>
+
+                                        ) : (column.accessor === 'company' || column.accessor === 'company.name') ? (
                                             <NavLink to={`/${basePath}/${row.id}`}>
                                                 <span>{row.company?.name || row.company || 'Not found'}</span>
                                             </NavLink>
@@ -154,11 +169,11 @@ const CommonTable = ({
                                             )
                                         ) : column.accessor === 'createdBy' ? (
                                             <span>{row.createdBy?.name ?? 'No Created By'}</span>
-                                        ): column.accessor === 'assignedTo' ? (
+                                        ) : column.accessor === 'assignedTo' ? (
                                             <span>{row.assignedTo?.name ?? 'No Assigned To'}</span>
-                                        ): column.accessor === 'assignedBy' ? (
+                                        ) : column.accessor === 'assignedBy' ? (
                                             <span>{row.assignedBy?.name ?? 'No Assigned By'}</span>
-                                        ): column.accessor === 'assignees' ? (
+                                        ) : column.accessor === 'assignees' ? (
                                             <span>
                                                 {Array.isArray(row.users) && row.users.length > 0
                                                     ? row.users.map(user => user.name).join(", ")
@@ -196,17 +211,17 @@ const CommonTable = ({
                                         ) : column.accessor === 'product' ? (
                                             <span>{row.product?.name ?? 'No Product'}</span>
 
-                                        ): column.accessor === 'in_stock' ? (
-                                            <span>{String(row.in_stock? "Available" : "Out of Stock") ?? 'Not Available'}</span>
+                                        ) : column.accessor === 'in_stock' ? (
+                                            <span>{String(row.in_stock ? "Available" : "Out of Stock") ?? 'Not Available'}</span>
 
-                                        ): column.accessor === 'is_verified' ? (
+                                        ) : column.accessor === 'is_verified' ? (
                                             <span>{row.is_verified ? 'Yes' : 'No'}</span>
                                         ) : (
                                             column.Cell ? column.Cell(row) : row[column.accessor] ?? 'Not found'
                                         )}
                                     </td>
 
-                                    
+
                                 ))}
                             </tr>
                         ))}
