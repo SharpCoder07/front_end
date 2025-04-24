@@ -186,7 +186,7 @@ const ListRole = () => {
                       handleEditClick={handleEditClick}
                       basePath="role"
                       showLimitedOptions={true}
-                      offset={offset}
+                      offset={0}
                     />
                     <ToastContainer />
 
