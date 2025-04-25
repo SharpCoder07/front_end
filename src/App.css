@@ -142,6 +142,15 @@ button.ReactTags__remove {
     padding-top: 5px !important;
 }
 
+.table-nowrap td{
+    white-space: normal !important;
+}
+
+span.badge{
+
+    cursor: pointer !important;
+}
+
 @media (max-width: 600px) {
     .custom-card-border {
       border-right: none; 

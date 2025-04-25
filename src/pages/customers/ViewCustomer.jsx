@@ -466,8 +466,8 @@ const ViewCustomer = () => {
         return tabCurrentState.isListVisible && customer[`products`]?.length ? (
             <ListProduct
                 company={customer.company}
-                planId={planId}
                 customerId={customer.id}
+                planId={planId}
                 products={products}
                 type={tab}
                 toggleView={toggleView}
@@ -479,10 +479,12 @@ const ViewCustomer = () => {
                     company={customer.company}
                     customerId={customer.id}
                     planId={planId}
+                    products={products}
                     editData={tabCurrentState.editData}
                     onSubmit={onSubmit}
                     toggleView={toggleView}
                     tab={tab}
+                    setCustomer={setCustomer}
                 />
             )
         )

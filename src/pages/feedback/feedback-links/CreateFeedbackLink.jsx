@@ -28,6 +28,9 @@ const CreateFeedbackLink = () => {
     const productForm = useForm();
     const [customerId, setCustomerId] = useState('');
     const [selectedCustomer, setSelectedCustomer] = useState({});
+    const [submitType, setSubmitType] = useState('create');
+    const [isLoading, setIsLoading] = useState(false);
+
     const fetchCustomerList = async () => {
         try {
             const response = await CustomerService.listAll();
@@ -123,10 +126,14 @@ const CreateFeedbackLink = () => {
         setProductId(productId);
     }
     const onFeedbackSubmit = async (data) => {
+        setIsLoading(true); // <- Moved here to ensure it's only set when form submits
         try {
             data.type = 'product_feedback';
             data.link = link;
+            data.send_email = submitType === 'create' ? false : true;
+
             const response = await FeedbackLinkService.create({ data });
+
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 reset();
@@ -134,8 +141,11 @@ const CreateFeedbackLink = () => {
             }
         } catch (error) {
             toast.error(error?.message || "An error occurred");
+        } finally {
+            setIsLoading(false); // <- Always stop loading here
         }
-    }
+    };
+
     const onProductSubmit = async (data) => {
         try {
             data.customer_id = parseInt(customerId);
@@ -307,9 +317,16 @@ const CreateFeedbackLink = () => {
                                                             />
                                                         </div>
                                                         <div className="text-end mt-5">
-                                                        <button type="submit" className="btn btn-primary">
-                                                            Create
-                                                        </button>
+                                                            <button type="submit" className="btn btn-primary  btn-sm" onClick={() => setSubmitType("create")}>
+                                                                Create
+                                                            </button>
+                                                            <button type="submit" className="btn btn-primary ms-2 btn-sm" onClick={() => {
+                                                                setSubmitType("send_email");
+                                                            }}
+                                                                disabled={isLoading}
+                                                            >
+                                                                {isLoading ? "Sending..." : "Create & Send Email"}
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -340,7 +357,7 @@ const CreateFeedbackLink = () => {
                 customer={selectedCustomer}
                 refreshEmployeeList={() => employeeList(customerId)}
             />
-            <ToastContainer containerId={"toast-container"}/>
+            <ToastContainer containerId={"toast-container"} />
         </>
     )
 }

@@ -11,10 +11,10 @@ import SupportTickets from './SupportTickets';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import { DateFormat } from '../../../../utils/DateFormat';
 
-const ListProduct = ({ products: initialProducts = [], company, customerId }) => {
+const ListProduct = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
   const [showProductModal, setShowProductModal] = useState(false);
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(initialProducts || []);
   const [productList, setProductList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
@@ -80,7 +80,14 @@ const ListProduct = ({ products: initialProducts = [], company, customerId }) =>
               ? [...prevProducts, ...responseData.map((item) => ({ ...item.product, ...item }))]
               : prevProducts;
           }
+
         });
+        setCustomer((prevCustomer) => ({
+          ...prevCustomer,
+          products: Array.isArray(responseData) && responseData.length
+            ? [...prevCustomer.products, ...responseData.map((item) => ({ ...item.product, ...item }))]
+            : prevCustomer.products,
+        }));
 
         toast.success(message);
         closeProductModal();
