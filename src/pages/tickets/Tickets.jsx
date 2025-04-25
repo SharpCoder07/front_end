@@ -158,16 +158,16 @@ const Tickets = () => {
     };
 
     const filterFields = [
-        { name: 'ticket_no', placeholder: 'Ticket No' },
-        { name: 'plan_name', placeholder: 'Plan Name' },
-        { name: 'product_name', placeholder: 'Product Name' },
-        { name: 'customer_name', placeholder: 'Customer Name' },
-        { name: 'title', placeholder: 'Title' },
-        { name: 'status', placeholder: 'Status' },
-        { name: 'priority', placeholder: 'Priority' },
-        { name: 'created_by', placeholder: 'Created By' },
-        { name: 'assignedTo', placeholder: 'Assigned To' },
-        { name: 'assignedBy', placeholder: 'Assigned By' },
+        { name: 'ticket_no', placeholder: 'Ticket No' , Dropdown : "yes"  },
+        { name: 'plan_name', placeholder: 'Plan Name'  , Dropdown : "yes" },
+        { name: 'product_name', placeholder: 'Product Name' , Dropdown : "yes"  },
+        { name: 'customer_id', placeholder: 'Customer Name' , Dropdown : "yes"  },
+        { name: 'title', placeholder: 'Title' , Dropdown : "yes"  },
+        { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
+        { name: 'priority', placeholder: 'Priority' , Dropdown : "yes"  },
+        { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes"  },
+        { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes"  },
+        { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes"  },
     ];
 
     const fetchCustomers = useCallback(async () => {
@@ -322,7 +322,7 @@ const Tickets = () => {
                                             </div>
                                             <div className="col-auto">
                                                 {/* Use the Filters component here */}
-                                                <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                                                <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={ProductTicketService.getProductTicketFilter}/>
                                             </div>
                                         </div>
                                     </div>
