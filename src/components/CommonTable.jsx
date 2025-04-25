@@ -76,7 +76,7 @@ const CommonTable = ({
                         </tr>
                     </thead>
                     <tbody className="list fs-base">
-                        {Array.isArray(rows) && rows.map((row,index) => (
+                        {Array.isArray(rows) && rows.map((row, index) => (
                             <tr key={row.id}>
                                 {showActions && (
                                     <td className="text-end">
