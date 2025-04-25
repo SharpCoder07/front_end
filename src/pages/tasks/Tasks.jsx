@@ -226,7 +226,7 @@ const Tasks = () => {
     { name: 'status', placeholder: 'Status' },
     { name: 'start_date', placeholder: 'Start Date' },
     { name: 'due_date', placeholder: 'Due Date' },
-    { name: 'created_by', placeholder: 'Created By' },
+    { name: 'created_by', placeholder: 'Created By', Dropdown : "yes" },
   ];
 
   return (
@@ -276,7 +276,7 @@ const Tasks = () => {
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={TasksService.getTasksFilter} />
                         </div>
                       </div>
                     </div>

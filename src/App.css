@@ -142,31 +142,57 @@ button.ReactTags__remove {
     padding-top: 5px !important;
 }
 
+.table-nowrap td{
+    white-space: normal !important;
+}
+
+span.badge{
+
+    cursor: pointer !important;
+}
+
 @media (max-width: 600px) {
     .custom-card-border {
       border-right: none; 
       border-left: none;
     }
-  }
+}
 
- #sidebar::-webkit-scrollbar {
+#sidebar::-webkit-scrollbar {
     width: 9px;
-  }
+}
   
-  #sidebar::-webkit-scrollbar-thumb {
+#sidebar::-webkit-scrollbar-thumb {
     background-color: #cacaca; 
-  }
-  
+}
 
-  .table-responsive::-webkit-scrollbar {
+.table-responsive::-webkit-scrollbar {
     height: 9px !important;
 }
 
 .table-responsive::-webkit-scrollbar-thumb {
     background-color: #cacaca;  
-  }
+}
 
-  .card-header-tabs .nav-link.active {
+.card-header-tabs .nav-link.active {
     background-color: transparent !important;
     border: none !important;
-  }
+}
+/* Sticky header cells */
+th.sticky-top {
+    position: sticky;
+    background-color: #fff !important; /* or use your table bg */
+    z-index: 2;
+}
+
+/* Sticky first column (both th and td) */
+.sticky-left {
+  position: sticky;
+  left: 0;
+  background-color: #fff !important; /* same as your td background */
+  z-index: 1;
+}
+
+th.sticky-left {
+  z-index: 3; /* Ensure it’s above normal cells */
+}
