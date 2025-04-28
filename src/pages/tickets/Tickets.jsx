@@ -160,7 +160,7 @@ const Tickets = () => {
     const filterFields = [
         { name: 'ticket_no', placeholder: 'Ticket No' , Dropdown : "yes"  },
         { name: 'plan_name', placeholder: 'Plan Name'  , Dropdown : "yes" },
-        { name: 'product_name', placeholder: 'Product Name' , Dropdown : "yes"  },
+        { name: 'customer_product_id', placeholder: 'Product Name' , Dropdown : "yes"  },
         { name: 'customer_id', placeholder: 'Customer Name' , Dropdown : "yes"  },
         { name: 'title', placeholder: 'Title' , Dropdown : "yes"  },
         { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
