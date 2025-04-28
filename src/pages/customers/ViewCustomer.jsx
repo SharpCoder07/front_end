@@ -472,6 +472,7 @@ const ViewCustomer = () => {
                 type={tab}
                 toggleView={toggleView}
                 onDelete={onDelete}
+                setCustomer={setCustomer}
             />
         ) : (
             tabCurrentState.isFormVisible && (
