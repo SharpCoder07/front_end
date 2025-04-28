@@ -218,14 +218,14 @@ const Tasks = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company Name' },
-    { name: 'subject', placeholder: 'Subject' },
-    { name: 'priority', placeholder: 'Priority' },
+    { name: 'company', placeholder: 'Company Name', Dropdown : "yes" },
+    { name: 'subject', placeholder: 'Subject', Dropdown : "yes" },
+    { name: 'priority', placeholder: 'Priority', Dropdown : "yes" },
     { name: 'tags', placeholder: 'Tags' },
-    { name: 'type', placeholder: 'Type' },
-    { name: 'status', placeholder: 'Status' },
-    { name: 'start_date', placeholder: 'Start Date' },
-    { name: 'due_date', placeholder: 'Due Date' },
+    { name: 'type', placeholder: 'Type', Dropdown : "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown : "yes" },
+    { name: 'start_date', placeholder: 'Start Date', Dropdown : "yes" },
+    { name: 'due_date', placeholder: 'Due Date', Dropdown : "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown : "yes" },
   ];
 
