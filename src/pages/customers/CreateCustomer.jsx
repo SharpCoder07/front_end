@@ -27,14 +27,14 @@ const CreateCustomer = () => {
     try {
       const response = await CustomersService.create({ data });
       if (response.status === 201) {
-        toast.success('Customer created successfully');
+        toast.success(response?.data?.message || 'Customer created successfully');
         setTimeout(() => {
           navigate('/customers');
         }, 1000);
       }
     } catch (error) {
       console.log(error)
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
     }
   };
 
