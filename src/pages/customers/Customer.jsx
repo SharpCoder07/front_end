@@ -175,7 +175,6 @@ const Customer = () => {
           </div>
         </div>
       </div>
-      <ToastContainer />
     </>
   );
 };
