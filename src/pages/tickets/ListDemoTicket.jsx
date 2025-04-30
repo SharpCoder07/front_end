@@ -1,12 +1,17 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { ToastContainer } from 'react-toastify';
-import ProductTicketService from '../../services/ProductTicketService';
 import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 
-const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign }) => {
-    const [demoRows, setDemoRows] = useState([]);
+const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], setRows = [] }) => {
+    const [filteredRows, setFilteredRows] = React.useState(rows);
+    const filterRows = (rows) => {
+        setFilteredRows(rows.filter(row => row.type === 'demo'));
+    };
+    useEffect(() => {
+        filterRows(rows);
+    }, [rows]);
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'demo');
     }, [handleColumnChange]);
@@ -15,22 +20,7 @@ const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumn
         if (!id) return;
         handleAssign(id, 'demo');
     }, [handleAssign]);
-    const fetchDeomoTicket = async () => {
-        try {
-            const response = await ProductTicketService.getAll({ filters: { type: 'demo' } });
-            if (response.status === 200) {
-                const data = response?.data?.data?.tickets;
-                const demo = data.filter((item) => item.type === 'demo');
-                setDemoRows(demo);
-                return response.data.data;
-            }
-        } catch (error) {
-            console.error('Error fetching demo tickets:', error);
-        }
-    }
-    useEffect(() => {
-        fetchDeomoTicket();
-    }, [])
+
     return (
         <>
             <table className="table table-sm table-nowrap">
@@ -51,8 +41,8 @@ const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumn
                     </tr>
                 </thead>
                 <tbody>
-                    {demoRows.length > 0 ? (
-                        demoRows.map((row, index) => (
+                    {filteredRows.length > 0 ? (
+                        filteredRows.map((row, index) => (
                             <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
                                 <td><Link to={`/tickets/${row.id}/basic`}>{row.ticket_no || 'N/A'}</Link></td>
@@ -96,7 +86,7 @@ const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumn
             </table>
             <ToastContainer />
         </>
-    )
-}
+    );
+};
 
 export default ListDemoTicket

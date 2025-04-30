@@ -49,7 +49,7 @@ const Tickets = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
 
     const fetchTickets = useCallback(async () => {
-        const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
+        const service = activeTab === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
         try {
             const response = await service.getAll({
                 page: currentPage,
@@ -253,7 +253,7 @@ const Tickets = () => {
 
     const onTicketSubmit = async (data) => {
         try {
-            const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
+            const service = activeTab === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
             if (activeTab === 'subscription') {
                 delete data.customer_id;
                 delete data?.status;
@@ -264,7 +264,7 @@ const Tickets = () => {
                 toast.success(response?.data?.message);
                 handleClose();
                 reset();
-                if (activeTab === 'support') {
+                if (activeTab === 'support' || activeTab === 'demo') {
                     setRows(prevRows => [...prevRows, response?.data?.data]);
                 }
                 if (activeTab === 'subscription') {
