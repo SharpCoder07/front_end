@@ -5,8 +5,8 @@ import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 
-const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], setRows }) => {
-    const [demoRows, setDemoRows] = useState(setRows || []);
+const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign }) => {
+    const [demoRows, setDemoRows] = useState([]);
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'demo');
     }, [handleColumnChange]);
