@@ -95,6 +95,7 @@ const Lead = () => {
       }
     } catch (error) {
       console.error('Error fetching data:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to load data');
     } finally {
       setLoading(false);
     }
@@ -114,6 +115,7 @@ const Lead = () => {
       setAssigneeList(formattedAssigneeList);
     } catch (err) {
       console.error('Failed to load assignees');
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to load assignees');
     }
   };
 
