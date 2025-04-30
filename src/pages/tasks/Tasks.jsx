@@ -33,7 +33,6 @@ const Tasks = () => {
   const columns = [
     { Header: '', accessor: '' },
     { Header: '#', accessor: 'id' },
-    { Header: 'Company', accessor: 'company' },
     { Header: 'Subject', accessor: 'subject' },
     { Header: 'Start Date', accessor: 'start_date' },
     { Header: 'Due Date', accessor: 'due_date' },
@@ -218,14 +217,12 @@ const Tasks = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company Name', Dropdown : "yes" },
     { name: 'subject', placeholder: 'Subject', Dropdown : "yes" },
     { name: 'priority', placeholder: 'Priority', Dropdown : "yes" },
-    { name: 'tags', placeholder: 'Tags' },
     { name: 'type', placeholder: 'Type', Dropdown : "yes" },
     { name: 'status', placeholder: 'Status', Dropdown : "yes" },
-    { name: 'start_date', placeholder: 'Start Date', Dropdown : "yes" },
-    { name: 'due_date', placeholder: 'Due Date', Dropdown : "yes" },
+    { name: 'start_date', placeholder: 'Start Date', Dropdown : "no" },
+    { name: 'due_date', placeholder: 'Due Date', Dropdown : "no" },
     { name: 'created_by', placeholder: 'Created By', Dropdown : "yes" },
   ];
 

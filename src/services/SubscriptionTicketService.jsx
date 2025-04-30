@@ -92,7 +92,31 @@ const SubscriptionTicketService = {
       console.log("Error in assigning ticket.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
-  }
+  },
+
+  getSubscriptionTicketFilter: async ({field, search, filters} = {}) => {
+    try {
+      let queryParams = [];
+
+      if (field !== undefined) queryParams.push(`field=${field}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/subscription-tickets/dynamic/list${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting subscription tickets filters", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
 }
 
 export default SubscriptionTicketService

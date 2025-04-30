@@ -52,7 +52,6 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
         closeDropdown();
     };
     
-
     const loadOptions = useCallback(async (fieldName, inputValue, callback) => {
         try {
             const response = await getFilterService({
@@ -62,12 +61,22 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
 
             if (response.data?.success && Array.isArray(response.data.data)) {
                 const options = response.data.data.map((item) => {
-                    if (item.id !== undefined && item.name !== undefined) {
+
+                    if (item.company !== undefined) {
+                        return {
+                            value: item.company,
+                            label: item.company,
+                        };
+                    }
+
+                    else if (item.id !== undefined && item.name !== undefined) {
                         return {
                             value: item.id,
                             label: item.name,
                         };
-                    } else {
+                    }
+                      
+                    else {
                         return {
                             value: item[fieldName],
                             label: item[fieldName],
@@ -104,10 +113,10 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
                         }));
                         return newValue;
                     }}
-
-                    onChange={(selectedOption) =>
-                        handleFieldChange(field.name, selectedOption)
-                    }
+                    onChange={(selectedOption) => {
+                        console.log('Selected Option:', selectedOption); 
+                        handleFieldChange(field.name, selectedOption);
+                    }}
                     components={{
                         DropdownIndicator: () => null,
                         IndicatorSeparator: () => null,
@@ -116,7 +125,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
                 />
             );
         }
-
+        
         return (
             <input
                 type="text"

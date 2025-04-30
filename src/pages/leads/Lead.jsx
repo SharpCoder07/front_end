@@ -253,10 +253,10 @@ const Lead = () => {
     { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
     { name: 'website', placeholder: 'Website' , Dropdown : "yes" },
     { name: 'city', placeholder: 'City' , Dropdown : "yes" },
-    { name: 'tags', placeholder: 'Tags' , Dropdown : "no" },
     { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
     { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
     { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
 
   ];
  
