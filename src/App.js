@@ -79,6 +79,11 @@ import ViewCompany from './pages/company/ViewCompany';
 import ViewUser from './pages/users/ViewUser';
 import Account from './pages/account/Account';
 import Enable2FactorAuth from './pages/account/Enable2FactorAuth';
+import Invoices from './pages/purchase/Invoices';
+import CreditNotes from './pages/purchase/CreditNotes';
+import Payments from './pages/purchase/Payments';
+import Orders from './pages/purchase/Orders';
+import Vendors from './pages/purchase/Vendors'
 import ListFieldVisit from './pages/field-visit/ListFieldVisit';
 
 function App() {
@@ -209,6 +214,17 @@ function App() {
              {/* Account Routes */}
              <Route path='account' element={<Account />} />
              <Route path='account/authenticator' element={<Enable2FactorAuth />} />
+
+             {/* Purchase Routes */}
+             <Route path='purchase-invoices' element={<Invoices />} />
+             <Route path='purchase-credit-notes' element={<CreditNotes />} />
+             <Route path='purchase-orders' element={<Orders />} />
+             <Route path='purchase-payments' element={<Payments />} />
+             <Route path='purchase-vendors' element={<Vendors />} />
+
+
+
+
 
              {/* Field Visit Routes */}
               <Route path='field-visits' element={<ListFieldVisit />} />

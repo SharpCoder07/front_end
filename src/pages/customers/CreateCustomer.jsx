@@ -34,7 +34,7 @@ const CreateCustomer = () => {
       }
     } catch (error) {
       console.log(error)
-      toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
+      toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useState, useCallback,useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import AsyncSelect from 'react-select/async';
 import { Dropdown } from 'bootstrap';
 
@@ -7,7 +7,6 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
     const [selectedOptions, setSelectedOptions] = useState({});
     const [inputValues, setInputValues] = useState({});
     const dropdownRef = useRef(null);
-
     const handleInputChange = useCallback((e) => {
         const { name, value } = e.target;
         setFilters((prev) => ({
@@ -36,13 +35,13 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
             }
         }
     };
-    
+
     const handleFilterSubmit = useCallback((e) => {
         e.preventDefault();
         onApplyFilters(filters);
         closeDropdown();
     }, [filters, onApplyFilters]);
-    
+
 
     const handleReset = () => {
         const emptyFilters = {};
@@ -51,7 +50,6 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
         onApplyFilters(emptyFilters);
         closeDropdown();
     };
-    
 
     const loadOptions = useCallback(async (fieldName, inputValue, callback) => {
         try {
@@ -62,12 +60,23 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
 
             if (response.data?.success && Array.isArray(response.data.data)) {
                 const options = response.data.data.map((item) => {
-                    if (item.id !== undefined && item.name !== undefined) {
+
+                    if (item.company !== undefined) {
                         return {
-                            value: item.id,
+                            value: item.company,
+                            label: item.company,
+                        };
+                    }
+
+                    else if (item.id !== undefined && item.name !== undefined) {
+                        const useName = fieldName === 'name';
+                        return {
+                            value: useName ? item.name : item.id,
                             label: item.name,
                         };
-                    } else {
+                    }
+
+                    else {
                         return {
                             value: item[fieldName],
                             label: item[fieldName],
@@ -104,10 +113,10 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
                         }));
                         return newValue;
                     }}
-
-                    onChange={(selectedOption) =>
-                        handleFieldChange(field.name, selectedOption)
-                    }
+                    onChange={(selectedOption) => {
+                        console.log('Selected Option:', selectedOption);
+                        handleFieldChange(field.name, selectedOption);
+                    }}
                     components={{
                         DropdownIndicator: () => null,
                         IndicatorSeparator: () => null,

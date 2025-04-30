@@ -95,6 +95,7 @@ const Lead = () => {
       }
     } catch (error) {
       console.error('Error fetching data:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to load data');
     } finally {
       setLoading(false);
     }
@@ -114,6 +115,7 @@ const Lead = () => {
       setAssigneeList(formattedAssigneeList);
     } catch (err) {
       console.error('Failed to load assignees');
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to load assignees');
     }
   };
 
@@ -253,10 +255,10 @@ const Lead = () => {
     { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
     { name: 'website', placeholder: 'Website' , Dropdown : "yes" },
     { name: 'city', placeholder: 'City' , Dropdown : "yes" },
-    { name: 'tags', placeholder: 'Tags' , Dropdown : "no" },
     { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
     { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
     { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
 
   ];
  

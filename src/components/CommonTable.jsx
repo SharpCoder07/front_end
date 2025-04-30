@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
 import { BsPencil } from "react-icons/bs";
+import { DateFormat } from '../utils/DateFormat';
 
 const CommonTable = ({
     loading,
@@ -144,6 +145,11 @@ const CommonTable = ({
 
                                             <span>
                                                 {offset + index + 1 ?? 'Not found'}
+                                            </span>
+
+                                        ) : column.accessor === 'start_date' || column.accessor === 'due_date' ? (
+                                            <span>
+                                                {DateFormat(column.accessor === 'start_date' ? row.start_date : row.due_date) || 'Not found'}
                                             </span>
 
                                         ) : column.accessor === 'name' ? (
