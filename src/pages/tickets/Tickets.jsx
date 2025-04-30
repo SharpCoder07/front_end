@@ -20,6 +20,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import CreateProductTicket from '../customers/components/modals/CreateProductTicket';
 import CreateSubscriptionTicketModal from '../customers/components/modals/CreateSubscriptionTicketModal';
 import CustomersService from '../../services/CustomersService';
+import ListDemoTicket from './ListDemoTicket';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -346,6 +347,14 @@ const Tickets = () => {
                                                             Premium Support
                                                         </button>
                                                     </li>
+                                                    <li className="nav-item">
+                                                        <button
+                                                            className={`nav-link ${activeTab === 'demo' ? 'active text-primary' : ''}`}
+                                                            onClick={() => setActiveTab('demo')}
+                                                        >
+                                                            Demo
+                                                        </button>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
@@ -371,6 +380,11 @@ const Tickets = () => {
                                                 handleStatusPriority={handleStatusPriority}
                                                 rows={rows}
                                                 setRows={setRows}
+                                            />}
+                                        {activeTab === 'demo' &&
+                                            <ListDemoTicket
+                                                statusClasses={statusClasses}
+                                                priorityClasses={priorityClasses}
                                             />}
 
                                     </div>
@@ -422,6 +436,7 @@ const Tickets = () => {
                     handleSubmit={handleSubmit}
                     register={register}
                     control={control}
+                    errors={errors}
                     customerOptions={customerOptions}
                     onProductTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
