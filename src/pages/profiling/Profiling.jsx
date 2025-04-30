@@ -231,7 +231,7 @@ const getStatusBadgeClass = (status) => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Type Company...', Dropdown : "yes" },
+    { name: 'company', placeholder: 'Company', Dropdown : "yes" },
     { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
     { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
     { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
@@ -246,6 +246,8 @@ const getStatusBadgeClass = (status) => {
     { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
     { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
     { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
+
   ];
 
   return (

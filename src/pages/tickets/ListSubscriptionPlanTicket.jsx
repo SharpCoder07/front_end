@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
-import { BsBookmarksFill } from 'react-icons/bs';
+import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 
 const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}
@@ -43,7 +43,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
             </td>
             <td>
                 <Link to="#" onClick={() => handleSubscriptionAssign(row.id)}>
-                    <BsBookmarksFill title="Assign" />
+                    <BsPencil title="Assign" />
                 </Link>
             </td>
         </tr>

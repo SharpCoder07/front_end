@@ -69,9 +69,6 @@ const Tickets = () => {
         
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
-
-
-
     const handleClose = () => {
         setShowStatusPriorityModal(false);
         setShowCreateProductTicket(false);
@@ -159,10 +156,8 @@ const Tickets = () => {
         setAppliedFilters(newFilters);
     };
 
-    const filterFields = [
+    const commonFilterFields = [
         { name: 'ticket_no', placeholder: 'Ticket No' , Dropdown : "yes"  },
-        { name: 'plan_name', placeholder: 'Plan Name'  , Dropdown : "yes" },
-        { name: 'customer_product_id', placeholder: 'Product Name' , Dropdown : "yes"  },
         { name: 'customer_id', placeholder: 'Customer Name' , Dropdown : "yes"  },
         { name: 'title', placeholder: 'Title' , Dropdown : "yes"  },
         { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
@@ -171,6 +166,20 @@ const Tickets = () => {
         { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes"  },
         { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes"  },
     ];
+    
+    // Product-specific filters
+    const productTicketFilterFields = [
+        { name: 'customer_product_id', placeholder: 'Product Name' , Dropdown : "yes"  },
+    ];
+    
+    // Subscription-specific filters
+    const subscriptionTicketFilterFields = [
+        { name: 'plan_id', placeholder: 'Plan Name', Dropdown: 'yes' },
+    ];
+
+    const filterFields = activeTab === 'support'
+    ? [...commonFilterFields, ...productTicketFilterFields]
+    : [...commonFilterFields, ...subscriptionTicketFilterFields];
 
     const fetchCustomers = useCallback(async () => {
         try {
@@ -324,7 +333,15 @@ const Tickets = () => {
                                             </div>
                                             <div className="col-auto">
                                                 {/* Use the Filters component here */}
-                                                <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={ProductTicketService.getProductTicketFilter}/>
+                                                <Filters 
+                                                filterFields={filterFields} 
+                                                onApplyFilters={handleFilterSubmit}
+                                                getFilterService={
+                                                    activeTab === 'support'
+                                                      ? ProductTicketService.getProductTicketFilter
+                                                      : SubscriptionTicketService.getSubscriptionTicketFilter
+                                                  }
+                                                />
                                             </div>
                                         </div>
                                     </div>
