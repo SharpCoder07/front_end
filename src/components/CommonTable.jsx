@@ -63,6 +63,24 @@ const CommonTable = ({
         );
     };
 
+    const renderAssign = (row) => {
+        const assignedUser = row.assignedTo ? row.assignedTo.name : 'Unassigned';
+
+        return (
+            <span
+                className={`badge ${row.assignedTo ? 'bg-success' : 'bg-danger'}`}
+                onClick={(e) => {
+                    e.preventDefault();
+                    if (handleShowAssignModal) {
+                        handleShowAssignModal(row.id);
+                    }
+                }}
+            >
+                {assignedUser}
+            </span>
+        );
+    };
+
     return (
         <div className="table-responsive">
             {loading ? (
@@ -176,7 +194,7 @@ const CommonTable = ({
                                         ) : column.accessor === 'createdBy' ? (
                                             <span>{row.createdBy?.name ?? 'No Created By'}</span>
                                         ) : column.accessor === 'assignedTo' ? (
-                                            <span>{row.assignedTo?.name ?? 'No Assigned To'}</span>
+                                            renderAssign(row)
                                         ) : column.accessor === 'assignedBy' ? (
                                             <span>{row.assignedBy?.name ?? 'No Assigned By'}</span>
                                         ) : column.accessor === 'assignees' ? (
