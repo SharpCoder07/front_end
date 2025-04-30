@@ -189,7 +189,7 @@ export const navigation =[
 
     {
       "label": "Field Visits",
-      "link": "/tasks",
+      "link": "/field-visits",
       "icon": "MdLocationPin"
     },
 

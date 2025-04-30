@@ -80,6 +80,7 @@ import ViewCompany from './pages/company/ViewCompany';
 import ViewUser from './pages/users/ViewUser';
 import Account from './pages/account/Account';
 import Enable2FactorAuth from './pages/account/Enable2FactorAuth';
+import ListFieldVisit from './pages/field-visit/ListFieldVisit';
 
 function App() {
 
@@ -210,6 +211,9 @@ function App() {
              {/* Account Routes */}
              <Route path='account' element={<Account />} />
              <Route path='account/authenticator' element={<Enable2FactorAuth />} />
+
+             {/* Field Visit Routes */}
+              <Route path='field-visits' element={<ListFieldVisit />} />
 
         </Route>
 
