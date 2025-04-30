@@ -63,8 +63,10 @@ const Tickets = () => {
                 setCurrentPage(response?.data?.currentPage);
             }
         } catch (error) {
-            toast.error("Failed to fetch tickets");
+            console.log(error)
+            toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
         }
+        
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
     const handleClose = () => {
