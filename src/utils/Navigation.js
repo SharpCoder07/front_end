@@ -65,22 +65,22 @@ export const navigation =[
       "subItems": [
         {
           "label": "Vendors",
-          "link": "/vendors",
+          "link": "/purchase-vendors",
           "icon": "MdCardMembership"
         },
         {
           "label": "Orders",
-          "link": "/orders",
+          "link": "/purchase-orders",
           "icon": "MdCardMembership"
         },
         {
           "label": "Invoices",
-          "link": "/purchanse-invoices",
+          "link": "/purchase-invoices",
           "icon": "MdCardMembership"
         },
         {
           "label": "Credit Notes",
-          "link": "/purchanse-credit-notes",
+          "link": "/purchase-credit-notes",
           "icon": "MdCardMembership"
         },
         {
