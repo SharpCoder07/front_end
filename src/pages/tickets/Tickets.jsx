@@ -102,7 +102,7 @@ const Tickets = () => {
             data.assigned_to = assignedTo;
             delete data?.assignee;
 
-            const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
+            const service = type === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.assign(ticketId, { data });
             if (response.status === 200) {
                 const responseData = response?.data?.data;
@@ -124,7 +124,7 @@ const Tickets = () => {
     }
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
+            const service = type === 'support' || type === 'demo' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
@@ -194,7 +194,7 @@ const Tickets = () => {
     const handleCreateTicket = async () => {
         console.log(activeTab);
         try {
-            if (activeTab === 'support') {
+            if (activeTab === 'support' || activeTab === 'demo') {
                 setShowCreateProductTicket(true);
                 return;
             }
@@ -385,6 +385,11 @@ const Tickets = () => {
                                             <ListDemoTicket
                                                 statusClasses={statusClasses}
                                                 priorityClasses={priorityClasses}
+                                                handleAssign={handleAssign}
+                                                handleColumnChange={handleColumnChange}
+                                                handleStatusPriority={handleStatusPriority}
+                                                rows={rows}
+                                                setRows={setRows}
                                             />}
 
                                     </div>
