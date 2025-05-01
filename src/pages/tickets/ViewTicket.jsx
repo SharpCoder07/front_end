@@ -22,13 +22,14 @@ import CallLog from '../../modals/CallLog';
 import { useAuth } from '../../contexts/AuthContext';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
 import { DateFormat } from '../../utils/DateFormat';
+import AnonymousTicketService from '../../services/AnonymousTicketService';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const referenceForm = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
-    const type = service === 'basic' ? 'product_ticket' : 'subscription_ticket';
+    const type = service === 'basic' ? 'product_ticket' : service === 'subscription' ? 'subscription_ticket' : service === 'anonymous' ? 'anonymous_ticket' : '';
     const [comments, setComments] = useState([]);
     const { user } = useAuth();
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
@@ -51,7 +52,14 @@ const ViewTicket = () => {
     useEffect(() => {
         const fetchTicket = async () => {
             try {
-                const selectedService = service === 'basic' ? ProductTicketService : SubscriptionTicketService;
+                let selectedService = null;
+                if (service === 'basic') {
+                    selectedService = ProductTicketService;
+                } else if (service === 'subscription') {
+                    selectedService = SubscriptionTicketService;
+                } else {
+                    selectedService = AnonymousTicketService;
+                }
                 const response = await selectedService.get(id);
 
                 if (response.status === 200) {
@@ -74,7 +82,7 @@ const ViewTicket = () => {
     useEffect(() => {
         const getByTicketId = async () => {
             try {
-                const ticketType = service === 'basic' ? 'product' : 'subscription';
+                const ticketType = service === 'basic' ? 'product' : service === 'subscription' ? 'subscription' : service === 'anonymous' ? 'anonymous' : '';
                 const response = await ReplyService.getByTicketId(id, ticketType);
                 if (response.status === 200) {
                     setComments(response?.data?.data);
@@ -96,7 +104,7 @@ const ViewTicket = () => {
         try {
 
             data.ticket_id = id;
-            data.ticket_type = service === 'basic' ? 'product' : 'subscription';;
+            data.ticket_type = service === 'basic' ? 'product' : service === 'subscription' ? 'subscription' : service === 'anonymous' ? 'anonymous' : '';
             data.replier_type = user?.guard || 'user';
             data.replier_id = user.id;
             const response = await ReplyService.create({ data });
@@ -137,7 +145,7 @@ const ViewTicket = () => {
 
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const selectedService = service === 'basic' ? ProductTicketService : SubscriptionTicketService;
+            const selectedService = service === 'basic' ? ProductTicketService : service === 'subscription' ? SubscriptionTicketService : AnonymousTicketService;
             const response = await selectedService.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -158,7 +166,7 @@ const ViewTicket = () => {
             const assignedTo = data.assignee[0]?.value;
             data.assigned_to = assignedTo;
             delete data?.assignee;
-            const selectedService = service === 'basic' ? ProductTicketService : SubscriptionTicketService;
+            const selectedService = service === 'basic' ? ProductTicketService : service === 'subscription' ? SubscriptionTicketService : AnonymousTicketService;
             const response = await selectedService.assign(ticketId, { data });
             if (response.status === 200) {
                 const resData = response?.data?.data;
