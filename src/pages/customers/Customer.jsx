@@ -15,7 +15,7 @@ const Customer = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const pageLimit = PageLimit || 20;
+  const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
   const [appliedFilters, setAppliedFilters] = useState({});
@@ -51,7 +51,7 @@ const Customer = () => {
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
-        offset: offset || 0,
+        offset: offset,
         filters: appliedFilters,
       });
       if (response.status === 200 && response.data.success) {

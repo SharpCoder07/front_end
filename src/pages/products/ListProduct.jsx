@@ -17,7 +17,7 @@ const ListProduct = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
-    const pageLimit = PageLimit || 20;
+    const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
@@ -57,7 +57,7 @@ const ListProduct = () => {
                 page: currentPage,
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
-                offset: offset || 0,
+                offset: offset,
                 filters: appliedFilters,
               });
             if (products.status === 200 && products.data.success) {
@@ -139,16 +139,16 @@ const ListProduct = () => {
     }
 
     const filterFields = [
-        { name: 'name', placeholder: 'Name' },
-        { name: 'category', placeholder: 'Category' },
-        { name: 'type', placeholder: 'Type' },
-        { name: 'identification_code', placeholder: 'ID Code' },
-        { name: 'sku', placeholder: 'SKU' },
-        { name: 'quantity', placeholder: 'Quantity' },
-        { name: 'display_price', placeholder: 'Display Price' },
-        { name: 'selling_price', placeholder: 'Selling Price' },
-        { name: 'weight', placeholder: 'Weight' },
-        { name: 'tags', placeholder: 'Tags' },
+        { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
+        { name: 'category_id', placeholder: 'Category', Dropdown : "yes" },
+        { name: 'type', placeholder: 'Type' , Dropdown : "yes"},
+        { name: 'identification_code', placeholder: 'ID Code', Dropdown : "yes" },
+        { name: 'sku', placeholder: 'SKU', Dropdown : "yes" },
+        { name: 'quantity', placeholder: 'Quantity', Dropdown : "yes" },
+        { name: 'display_price', placeholder: 'Display Price', Dropdown : "yes" },
+        { name: 'selling_price', placeholder: 'Selling Price', Dropdown : "yes" },
+        { name: 'weight', placeholder: 'Weight', Dropdown : "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown : "yes" },
     ];
 
     return (
@@ -211,7 +211,7 @@ const ListProduct = () => {
                                                 </div>
                                                 <div className="col-auto">
                                                     {/* Use the Filters component here */}
-                                                    <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={ProductService.getProductFilter} />
                                                 </div>
                                             </div>
                                         </div>

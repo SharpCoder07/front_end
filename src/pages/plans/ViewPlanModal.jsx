@@ -15,7 +15,7 @@ const ViewPlanModal = ({ data, show, handleClose, onSubmit}) => {
   }, [data, setValue]);
 
   return (
-    <Modal show={show} onHide={handleClose} size="md">
+    <Modal show={show} onHide={handleClose} size="lg">
       <Modal.Header closeButton>
         <Modal.Title>View Plan</Modal.Title>
       </Modal.Header>
@@ -34,10 +34,28 @@ const ViewPlanModal = ({ data, show, handleClose, onSubmit}) => {
               <div className="form-control-plaintext">{data?.label}</div>
             </div>
 
-            {/* Group */}
+            {/* Price */}
             <div className="col-md-6">
-              <label className="form-label">Group</label>
-              <div className="form-control-plaintext">{data?.group?.name}</div>
+              <label className="form-label">Price</label>
+              <div className="form-control-plaintext">{data?.price}</div>
+            </div>
+
+            {/* Duration */}
+            <div className="col-md-6">
+              <label className="form-label">Duration</label>
+              <div className="form-control-plaintext">{data?.duration}</div>
+            </div>
+
+            {/* Status */}
+            <div className="col-md-6">
+              <label className="form-label">Status</label>
+              <div className="form-control-plaintext">{data?.status}</div>
+            </div>
+
+            {/* Level */}
+            <div className="col-md-6">
+              <label className="form-label">Level</label>
+              <div className="form-control-plaintext">{data?.level}</div>
             </div>
 
             {/* Description */}

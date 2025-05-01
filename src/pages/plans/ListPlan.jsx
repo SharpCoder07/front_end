@@ -28,7 +28,7 @@ const ListPlan = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
-    const pageLimit = PageLimit || 20;
+    const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
@@ -40,13 +40,13 @@ const ListPlan = () => {
                 page: currentPage,
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
-                offset: offset || 0,
+                offset: offset,
                 filters: appliedFilters,
             });
             if (response.status === 200) {
                 setRows(response?.data?.data?.plans);
-                setTotalPages(response?.data?.meta?.totalPages);
-                setCurrentPage(response?.data?.meta?.currentPage);
+                setTotalPages(response?.data?.data?.meta?.totalPages);
+                setCurrentPage(response?.data?.data?.meta?.currentPage);
                 setLoading(false);
             }
         } catch (error) {
@@ -107,12 +107,14 @@ const ListPlan = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name" },
-        { name: "label", placeholder: "Label" },
-        { name: "price", placeholder: "Price" },
-        { name: "duration", placeholder: "Duration" },
-        { name: "no_of_tickets", placeholder: "No of Tickets" },
-        { name: "level", placeholder: "Level" },
+        { name: "name", placeholder: "Name" , Dropdown : "yes" },
+        { name: "label", placeholder: "Label" , Dropdown : "yes" },
+        { name: "price", placeholder: "Price" , Dropdown : "yes" },
+        { name: "duration", placeholder: "Duration" , Dropdown : "yes" },
+        { name: "no_of_tickets", placeholder: "No of Tickets" , Dropdown : "yes" },
+        { name: "level", placeholder: "Level" , Dropdown : "yes" },
+        { name: 'status', placeholder: 'status' , Dropdown : "yes" },
+
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
@@ -170,7 +172,7 @@ const ListPlan = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
+                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={PlanService.getPlansFilter} />
                                                 </div>
                                             </div>
                                         </div>
@@ -186,6 +188,8 @@ const ListPlan = () => {
                                                         <th scope="col">Label</th>
                                                         <th scope="col">Price</th>
                                                         <th scope="col">Duration</th>
+                                                        <th scope="col">Status</th>
+                                                        <th scope="col">Level</th>
                                                         <th scope="col">Description</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
@@ -194,11 +198,13 @@ const ListPlan = () => {
                                                     {Array.isArray(rows) && rows.length > 0 ? (
                                                         rows.map((row, index) => (
                                                             <tr key={row.id}>
-                                                                <th scope="row">{index + 1}</th>
+                                                                <th scope="row">{offset + index + 1}</th>
                                                                 <td> <NavLink to={`/plans/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.price || "Not Set"}</td>
-                                                                <td>{row?.duration || 0}</td>
+                                                                <td>{row?.duration ||"Not Set" }</td>
+                                                                <td>{row?.status ||"Not Set" }</td>
+                                                                <td>{row?.level ||"Not Set" }</td>
                                                                 <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
                                                                 {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}

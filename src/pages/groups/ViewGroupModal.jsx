@@ -31,8 +31,14 @@ const ViewGroupModal = ({ data, show, handleClose }) => {
             <div className="form-control-plaintext">{data?.label}</div>
           </div>
 
+          {/* Status */}
+          <div className="col-md-6">
+            <label className="form-label">Status</label>
+            <div className="form-control-plaintext">{data?.status}</div>
+          </div>
+
           {/* Description */}
-          <div className="col-12">
+          <div className="col-md-6">
             <label className="form-label">Description</label>
             <div className="form-control-plaintext">{data?.description}</div>
           </div>
