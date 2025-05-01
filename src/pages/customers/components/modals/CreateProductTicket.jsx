@@ -3,14 +3,10 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import UploadFile from '../../../../components/UploadFile';
 import SelectTag from '../../../../components/SelectTag';
-import { productTicketTypeOptions } from '../../../../utils/OptionUtils';
-import ProductService from '../../../../services/ProductService';
-import { toast } from 'react-toastify';
 
 const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketSubmit, control, register, errors, priorityOptions = [], statusOptions = [], productOptions = [], customerOptions = [], setCustomerId = {} }) => {
   const [uploadedUrls, setUploadedUrls] = useState([]);
   const [options, setOptions] = useState([]);
-  const [requiredProduct, setRequiredProduct] = useState(true);
 
   useEffect(() => {
     let productList = productOptions.map(product => ({
@@ -22,33 +18,6 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
   const handleFileUpload = (urls) => {
     setUploadedUrls(urls);
   };
-  const handleTypeChange = async (selectedType) => {
-    if (selectedType === 'demo') {
-      await fetchAllProducts(); // Fetch all products if demo
-      setRequiredProduct(true);
-    } else {
-      setOptions([]);
-      setRequiredProduct(false); // Clear product options if not demo
-
-    }
-  }
-
-  const fetchAllProducts = async () => {
-    try {
-      const response = await ProductService.list();
-      if (response.status === 200) {
-        const data = response?.data?.data.map(product => ({
-          value: product.id,
-          label: product.name,
-        }));
-        setOptions(data);
-        console.log('Product list:', options);
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Error fetching products');
-      console.error('Error fetching products:', error);
-    }
-  }
 
   return (
     <Modal show={show} onHide={handleClose}>
@@ -58,7 +27,6 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
       <Modal.Body>
         <form onSubmit={handleSubmit((data) => onProductTicketSubmit({ ...data, document: uploadedUrls }))}>
           {customerOptions.length > 0 && (
-            <div>
               <div className="mb-3">
                 <label className="form-label fw-bold">Customer</label>
                 <SelectTag
@@ -72,26 +40,13 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
                 />
                 {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
               </div>
-              <div className="mb-3">
-                <label className="form-label fw-bold">Type</label>
-                <SelectTag
-                  name="type"
-                  control={control}
-                  options={productTicketTypeOptions}
-                  label="demo, avoid product if necessary"
-                  onChange={(selectedType) => {
-                    handleTypeChange(selectedType?.value);
-                  }}
-                />
-              </div>
-            </div>
           )}
           <div className="mb-3">
             <label className="form-label fw-bold">Product</label>
             <Controller
               name="customer_product_id"
               control={control}
-              rules={requiredProduct ? { required: 'Product is required.' } : undefined}
+              rules={{required: 'Product is required.' }}
               render={({ field }) => (
                 <select {...field} className="form-select">
                   <option value="">Select a Product</option>
