@@ -20,7 +20,9 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import CreateProductTicket from '../customers/components/modals/CreateProductTicket';
 import CreateSubscriptionTicketModal from '../customers/components/modals/CreateSubscriptionTicketModal';
 import CustomersService from '../../services/CustomersService';
-import ListDemoTicket from './ListDemoTicket';
+import ListAnonymousTicket from './ListAnonymousTicket';
+import AnonymousTicketService from '../../services/AnonymousTicketService';
+import CreateUpdateAnonymousTicket from './model/CreateUpdateAnonymousTicket';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -47,9 +49,17 @@ const Tickets = () => {
     const [productOptions, setProductOptions] = useState([]);
     const [plan, setPlan] = useState({});
     const [subscriptionId, setSubscriptionId] = useState(null);
+    const [showCreateAnonymousTicket, setShowCreateAnonymousTicket] = useState(false);
 
     const fetchTickets = useCallback(async () => {
-        const service = activeTab === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
+        let service = null;
+        if (activeTab === 'support') {
+            service = ProductTicketService;
+        } else if (activeTab === 'subscription') {
+            service = SubscriptionTicketService;
+        } else if (activeTab === 'anonymous') {
+            service = AnonymousTicketService;
+        }
         try {
             const response = await service.getAll({
                 page: currentPage,
@@ -67,7 +77,7 @@ const Tickets = () => {
             console.log(error)
             toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
         }
-        
+
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
     const handleClose = () => {
@@ -75,6 +85,7 @@ const Tickets = () => {
         setShowCreateProductTicket(false);
         setShowAssignModal(false);
         setShowSubscriptionTicket(false);
+        setShowCreateAnonymousTicket(false);
     };
     const handleAssign = async (id, type) => {
         setTicketId(id);
@@ -101,7 +112,14 @@ const Tickets = () => {
             data.assigned_to = assignedTo;
             delete data?.assignee;
 
-            const service = type === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
+            let service = null;
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else if (activeTab === 'anonymous') {
+                service = AnonymousTicketService;
+            }
             const response = await service.assign(ticketId, { data });
             if (response.status === 200) {
                 const responseData = response?.data?.data;
@@ -123,7 +141,15 @@ const Tickets = () => {
     }
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const service = type === 'support' || type === 'demo' ? ProductTicketService : SubscriptionTicketService;
+            let service = null;
+            if (type === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else if (activeTab === 'anonymous') {
+                service = AnonymousTicketService;
+            }
+            // const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
@@ -158,29 +184,29 @@ const Tickets = () => {
     };
 
     const commonFilterFields = [
-        { name: 'ticket_no', placeholder: 'Ticket No' , Dropdown : "yes"  },
-        { name: 'customer_id', placeholder: 'Customer Name' , Dropdown : "yes"  },
-        { name: 'title', placeholder: 'Title' , Dropdown : "yes"  },
-        { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
-        { name: 'priority', placeholder: 'Priority' , Dropdown : "yes"  },
-        { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes"  },
-        { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes"  },
-        { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes"  },
+        { name: 'ticket_no', placeholder: 'Ticket No', Dropdown: "yes" },
+        { name: 'customer_id', placeholder: 'Customer Name', Dropdown: "yes" },
+        { name: 'title', placeholder: 'Title', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'priority', placeholder: 'Priority', Dropdown: "yes" },
+        { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+        { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+        { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
     ];
-    
+
     // Product-specific filters
     const productTicketFilterFields = [
-        { name: 'customer_product_id', placeholder: 'Product Name' , Dropdown : "yes"  },
+        { name: 'customer_product_id', placeholder: 'Product Name', Dropdown: "yes" },
     ];
-    
+
     // Subscription-specific filters
     const subscriptionTicketFilterFields = [
         // { name: 'new_column', placeholder: 'Column Name', Dropdown: 'yes' },
     ];
 
     const filterFields = activeTab === 'support'
-    ? [...commonFilterFields, ...productTicketFilterFields]
-    : [...commonFilterFields, ...subscriptionTicketFilterFields];
+        ? [...commonFilterFields, ...productTicketFilterFields]
+        : [...commonFilterFields, ...subscriptionTicketFilterFields];
 
     const fetchCustomers = useCallback(async () => {
         try {
@@ -205,7 +231,7 @@ const Tickets = () => {
     const handleCreateTicket = async () => {
         console.log(activeTab);
         try {
-            if (activeTab === 'support' || activeTab === 'demo') {
+            if (activeTab === 'support') {
                 setShowCreateProductTicket(true);
                 return;
             }
@@ -214,6 +240,8 @@ const Tickets = () => {
                 if (customerId) {
                     await fetchCustomerPlans(customerId);
                 }
+            } if (activeTab === 'anonymous') {
+                setShowCreateAnonymousTicket(true);
             }
         } catch (error) {
             toast.error(error?.message || "An error occurred");
@@ -243,7 +271,7 @@ const Tickets = () => {
     }, []);
 
     useEffect(() => {
-        if (customerId && activeTab === 'support') {
+        if (customerId && (activeTab === 'support' || activeTab === 'anonymous')) {
             fetchCustomerProducts(customerId);
         }
         if (customerId && activeTab === 'subscription') {
@@ -253,7 +281,14 @@ const Tickets = () => {
 
     const onTicketSubmit = async (data) => {
         try {
-            const service = activeTab === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
+            let service = null;
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else if (activeTab === 'anonymous') {
+                service = AnonymousTicketService;
+            }            
             if (activeTab === 'subscription') {
                 delete data.customer_id;
                 delete data?.status;
@@ -264,10 +299,13 @@ const Tickets = () => {
                 toast.success(response?.data?.message);
                 handleClose();
                 reset();
-                if (activeTab === 'support' || activeTab === 'demo') {
+                if (activeTab === 'support') {
                     setRows(prevRows => [...prevRows, response?.data?.data]);
                 }
                 if (activeTab === 'subscription') {
+                    setRows(prevRows => [...prevRows, response?.data?.data]);
+                }
+                if (activeTab === 'anonymous') {
                     setRows(prevRows => [...prevRows, response?.data?.data]);
                 }
 
@@ -334,14 +372,14 @@ const Tickets = () => {
                                             </div>
                                             <div className="col-auto">
                                                 {/* Use the Filters component here */}
-                                                <Filters 
-                                                filterFields={filterFields} 
-                                                onApplyFilters={handleFilterSubmit}
-                                                getFilterService={
-                                                    activeTab === 'support'
-                                                      ? ProductTicketService.getProductTicketFilter
-                                                      : SubscriptionTicketService.getSubscriptionTicketFilter
-                                                  }
+                                                <Filters
+                                                    filterFields={filterFields}
+                                                    onApplyFilters={handleFilterSubmit}
+                                                    getFilterService={
+                                                        activeTab === 'support'
+                                                            ? ProductTicketService.getProductTicketFilter
+                                                            : SubscriptionTicketService.getSubscriptionTicketFilter
+                                                    }
                                                 />
                                             </div>
                                         </div>
@@ -368,10 +406,10 @@ const Tickets = () => {
                                                     </li>
                                                     <li className="nav-item">
                                                         <button
-                                                            className={`nav-link ${activeTab === 'demo' ? 'active text-primary' : ''}`}
-                                                            onClick={() => setActiveTab('demo')}
+                                                            className={`nav-link ${activeTab === 'anonymous' ? 'active text-primary' : ''}`}
+                                                            onClick={() => setActiveTab('anonymous')}
                                                         >
-                                                            Demo
+                                                            Anonymous Support
                                                         </button>
                                                     </li>
                                                 </ul>
@@ -400,8 +438,8 @@ const Tickets = () => {
                                                 rows={rows}
                                                 setRows={setRows}
                                             />}
-                                        {activeTab === 'demo' &&
-                                            <ListDemoTicket
+                                        {activeTab === 'anonymous' &&
+                                            <ListAnonymousTicket
                                                 statusClasses={statusClasses}
                                                 priorityClasses={priorityClasses}
                                                 handleAssign={handleAssign}
@@ -477,6 +515,21 @@ const Tickets = () => {
                     setCustomerId={setCustomerId}
                     customerOptions={customerOptions}
                     planData={plan}
+                />
+            )}
+            {showCreateAnonymousTicket && (
+                <CreateUpdateAnonymousTicket
+                    show={showCreateAnonymousTicket}
+                    handleClose={handleClose}
+                    onAnonymousTicketSubmit={onTicketSubmit}
+                    handleSubmit={handleSubmit}
+                    setCustomerId={setCustomerId}
+                    customerOptions={customerOptions}
+                    productOptions={productOptions}
+                    customerId={customerId}
+                    register={register}
+                    control={control}
+                    errors={errors}
                 />
             )}
         </>

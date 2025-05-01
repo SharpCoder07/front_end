@@ -30,7 +30,6 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
       }catch(error){
         console.log("Error in get permission", error)
         toast.error(error.response?.data?.message || error.message);
-        // throw new Error(error.response?.data?.message || error.message);
       }
     }
 
@@ -157,7 +156,7 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
                                         <tr key={`module_${module.id}`}>
                                             <td className="sticky-left">
                                                 <div className="form-group">
-                                                    <label className="mb-4 form-label">
+                                                    <label className="form-label">
                                                         {module.label || '-'}
                                                     </label>
                                                 </div>
