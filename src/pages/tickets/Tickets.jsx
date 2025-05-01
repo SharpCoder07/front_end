@@ -141,7 +141,15 @@ const Tickets = () => {
     }
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
+            let service = null;
+            if (type === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else if (activeTab === 'anonymous') {
+                service = AnonymousTicketService;
+            }
+            // const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
@@ -263,7 +271,7 @@ const Tickets = () => {
     }, []);
 
     useEffect(() => {
-        if (customerId && activeTab === 'support') {
+        if (customerId && (activeTab === 'support' || activeTab === 'anonymous')) {
             fetchCustomerProducts(customerId);
         }
         if (customerId && activeTab === 'subscription') {
@@ -295,6 +303,9 @@ const Tickets = () => {
                     setRows(prevRows => [...prevRows, response?.data?.data]);
                 }
                 if (activeTab === 'subscription') {
+                    setRows(prevRows => [...prevRows, response?.data?.data]);
+                }
+                if (activeTab === 'anonymous') {
                     setRows(prevRows => [...prevRows, response?.data?.data]);
                 }
 
@@ -497,7 +508,7 @@ const Tickets = () => {
                 <CreateSubscriptionTicketModal
                     show={showSubscriptionTicket}
                     handleClose={handleClose}
-                    onAnonymousTicketSubmit={onTicketSubmit}
+                    onTicketSubmit={onTicketSubmit}
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
@@ -510,12 +521,15 @@ const Tickets = () => {
                 <CreateUpdateAnonymousTicket
                     show={showCreateAnonymousTicket}
                     handleClose={handleClose}
-                    onTicketSubmit={onTicketSubmit}
+                    onAnonymousTicketSubmit={onTicketSubmit}
                     handleSubmit={handleSubmit}
                     setCustomerId={setCustomerId}
                     customerOptions={customerOptions}
                     productOptions={productOptions}
-
+                    customerId={customerId}
+                    register={register}
+                    control={control}
+                    errors={errors}
                 />
             )}
         </>

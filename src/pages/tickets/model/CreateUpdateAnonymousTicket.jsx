@@ -1,44 +1,32 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import UploadFile from '../../../components/UploadFile';
 import SelectTag from '../../../components/SelectTag';
 import { productTicketTypeOptions } from '../../../utils/OptionUtils';
 import { statusOptions, priorityOptions } from '../../../utils/OptionUtils';
-import { useForm } from 'react-hook-form';
 import ProductService from '../../../services/ProductService';
+import AsyncSelect from 'react-select/async';
 
-const CreateUpdateAnonymousTicket = ({ show, handleClose, customerOptions, productOptions = [], onAnonymousTicketSubmit, setCustomerId = {} }) => {
-    const { register, control, handleSubmit, formState: { errors } } = useForm();
+const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, errors, handleSubmit, customerOptions, onAnonymousTicketSubmit, setCustomerId = {} }) => {
     const [uploadedUrls, setUploadedUrls] = useState([]);
-    const [options, setOptions] = useState([]);
     const [requiredProduct, setRequiredProduct] = useState(true);
+    const [selectedProduct, setSelectedProduct] = useState(null);
 
-    useEffect(() => {
-        let productList = productOptions.map(product => ({
-            value: product.id,
-            label: product.name,
-        }), []);
-        setOptions(productList);
-    }, [productOptions]);
-    
     const fetchAllProductOptions = async () => {
         try {
             const response = await ProductService.list();
             if (response?.status === 200) {
-                const productList = response?.data?.map(product => ({
+                return response?.data?.data.map(product => ({
                     value: product.id,
                     label: product.name,
                 }));
-                setOptions(productList);
             }
         } catch (error) {
             console.error("Error fetching product options:", error);
-            
+
         }
     }
-
-
 
     const handleFileUpload = (urls) => {
         setUploadedUrls(urls);
@@ -82,6 +70,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, customerOptions, produ
                                 onChange={(selectedType) => {
                                     handleTypeChange(selectedType?.value);
                                 }}
+                                defaultValue={productTicketTypeOptions[0].value}
                             />
                         </div>
                     </div>
@@ -90,16 +79,19 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, customerOptions, produ
                         <Controller
                             name="product_id"
                             control={control}
-                            rules={requiredProduct ? { required: 'Product is required.' } : undefined}
+                            rules={{ required: requiredProduct ? 'Product is required.' : false }}
                             render={({ field }) => (
-                                <select {...field} className="form-select">
-                                    <option value="">Select a Product</option>
-                                    {options.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                <AsyncSelect
+                                    {...field}
+                                    cacheOptions
+                                    defaultOptions
+                                    loadOptions={fetchAllProductOptions}
+                                    onChange={(selectedOption) => {
+                                        setSelectedProduct(selectedOption);
+                                        field.onChange(selectedOption ? selectedOption.value : null);
+                                    }}
+                                    value={selectedProduct}
+                                    placeholder="Select a product" />
                             )}
                         />
                         {errors?.product_id && <small className="text-danger">{errors?.product_id?.message}</small>}
@@ -112,7 +104,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, customerOptions, produ
                                 control={control}
                                 options={priorityOptions}
                                 label="priority"
-                                defaultValue={priorityOptions[0]}
+                                defaultValue={priorityOptions[0].value}
                                 isRequired={true}
                             />
                             {errors?.priority && (
@@ -126,7 +118,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, customerOptions, produ
                                 control={control}
                                 options={statusOptions}
                                 label="status"
-                                defaultValue={statusOptions[0]}
+                                defaultValue={statusOptions[0].value}
                                 isRequired={true}
                             />
                             {errors?.status && (
