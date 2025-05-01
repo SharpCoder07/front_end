@@ -60,8 +60,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
 
             if (response.data?.success && Array.isArray(response.data.data)) {
                 const options = response.data.data.map((item) => {
-
-
+                    
                     if (item.company !== undefined) {
                         const useName = fieldName === 'customer_id';
                         return {

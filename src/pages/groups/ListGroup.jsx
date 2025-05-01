@@ -28,7 +28,7 @@ const ListGroup = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
-    const pageLimit = PageLimit || 20;
+    const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
@@ -40,13 +40,13 @@ const ListGroup = () => {
                 page: currentPage,
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
-                offset: offset || 0,
+                offset: offset,
                 filters: appliedFilters,
             });
             if (response.status === 200) {
                 setRows(response?.data?.data?.groups);
-                setTotalPages(response?.data?.totalPages);
-                setCurrentPage(response?.data?.currentPage);
+                setTotalPages(response?.data?.data?.totalPages);
+                setCurrentPage(response?.data?.data?.currentPage);
             }
         } catch (error) {
             setError(error.message);
@@ -108,12 +108,14 @@ const ListGroup = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name" },
-        { name: "label", placeholder: "Label" },
+        { name: "name", placeholder: "Name", Dropdown : "yes"  },
+        { name: "label", placeholder: "Label", Dropdown : "yes"  },
+        { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
+        console.log("Applied Filters:", filters);
     };
 
     return (
@@ -167,7 +169,7 @@ const ListGroup = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
+                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={GroupService.getGroupFilter} />
                                                 </div>
                                             </div>
                                         </div>
@@ -181,6 +183,8 @@ const ListGroup = () => {
                                                         <th scope="col">#</th>
                                                         <th scope="col">Name</th>
                                                         <th scope="col">Label</th>
+                                                        <th scope="col">Status</th>
+                                                        <th scope="col">Description</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
@@ -188,9 +192,11 @@ const ListGroup = () => {
                                                     {Array.isArray(rows) && rows.length > 0 ? (
                                                         rows.map((row, index) => (
                                                             <tr key={row.id}>
-                                                                <th scope="row">{index + 1}</th>
+                                                                <th scope="row">{offset + index + 1}</th>
                                                                 <td> <NavLink to={`/groups/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
+                                                                <td>{row?.status}</td>
+                                                                <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
 
                                                                 {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
