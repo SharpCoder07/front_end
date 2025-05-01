@@ -51,7 +51,6 @@ import CreatePlan from './pages/plans/CreatePlan';
 import EditPlan from './pages/plans/EditPlan';
 import VerifiedProfiling from './pages/profiling/VerifiedProfiling';
 import Tickets from './pages/tickets/Tickets';
-import CreateTicket from './pages/tickets/CreateTicket';
 import EditTicket from './pages/tickets/EditTicket';
 import ViewTicket from './pages/tickets/ViewTicket';
 import Departments from './pages/configurations/Department/Departments';
@@ -85,6 +84,7 @@ import CreditNotes from './pages/purchase/CreditNotes';
 import Payments from './pages/purchase/Payments';
 import Orders from './pages/purchase/Orders';
 import Vendors from './pages/purchase/Vendors'
+import ListFieldVisit from './pages/field-visit/ListFieldVisit';
 
 function App() {
 
@@ -174,7 +174,6 @@ function App() {
 
           {/* Tickets Routes */}
           <Route path='tickets' element={<Tickets />} />
-          <Route path='tickets/create' element={<CreateTicket />} />
           <Route path='tickets/:id/edit' element={<EditTicket />} />
           <Route path='tickets/:id/:service' element={<ViewTicket />} />
 
@@ -226,6 +225,9 @@ function App() {
 
 
 
+
+             {/* Field Visit Routes */}
+              <Route path='field-visits' element={<ListFieldVisit />} />
 
         </Route>
 

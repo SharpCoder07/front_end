@@ -246,7 +246,7 @@ const ListProduct = ({ products: initialProducts = [], company, customerId, setC
         />
       )}
 
-      <ToastContainer />
+      <ToastContainer containerId={'ticket-container'} />
     </>
   );
 };

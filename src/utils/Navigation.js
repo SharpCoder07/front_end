@@ -188,6 +188,12 @@ export const navigation =[
     },
 
     {
+      "label": "Field Visits",
+      "link": "/field-visits",
+      "icon": "MdLocationPin"
+    },
+
+    {
       "label": "Configurations",
       "icon": "GrDocumentConfig",
       "subItems": [

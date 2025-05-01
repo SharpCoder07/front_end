@@ -160,3 +160,8 @@ export const taskStatusOptions = [
     { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
     { value: 'testing', label: 'Testing' },
   ];
+
+  export const productTicketTypeOptions = [
+    { value: 'demo', label: 'Demo' },
+    { value: 'avoid_product', label: 'Avoid Product' },
+  ];

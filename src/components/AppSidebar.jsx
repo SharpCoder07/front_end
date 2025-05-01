@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import logo from "./logo.png";
 import { AiOutlineProfile, AiFillLock } from "react-icons/ai";
 import { LiaSellsy } from "react-icons/lia";
-import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,MdSupportAgent , MdGroupWork ,MdOutlinePendingActions, MdOutlineVerifiedUser,MdHistory, MdOutlineFeedback } from "react-icons/md";
+import { MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage , MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,MdSupportAgent , MdGroupWork ,MdOutlinePendingActions, MdOutlineVerifiedUser,MdHistory, MdOutlineFeedback, MdLocationPin } from "react-icons/md";
 import { IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { FaUsers, FaRegUser } from "react-icons/fa";
 import { navigation } from '../utils/Navigation';
@@ -16,6 +16,7 @@ import { FaLink } from "react-icons/fa6";
 import { PiNotebookLight } from "react-icons/pi";
 import { MdCardMembership, MdCabin } from "react-icons/md";
 import { CiBadgeDollar } from "react-icons/ci";
+
 
 
 const iconMap = {
@@ -53,7 +54,8 @@ const iconMap = {
   PiNotebookLight: PiNotebookLight,
   MdCardMembership: MdCardMembership,
   MdCabin: MdCabin,
-  CiBadgeDollar: CiBadgeDollar
+  CiBadgeDollar: CiBadgeDollar,
+  MdLocationPin: MdLocationPin,
 };
 
 export default function AppSidebar() {
