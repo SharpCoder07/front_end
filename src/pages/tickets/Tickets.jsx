@@ -175,7 +175,7 @@ const Tickets = () => {
     
     // Subscription-specific filters
     const subscriptionTicketFilterFields = [
-        { name: 'plan_id', placeholder: 'Plan Name', Dropdown: 'yes' },
+        // { name: 'new_column', placeholder: 'Column Name', Dropdown: 'yes' },
     ];
 
     const filterFields = activeTab === 'support'

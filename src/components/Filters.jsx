@@ -61,14 +61,16 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
             if (response.data?.success && Array.isArray(response.data.data)) {
                 const options = response.data.data.map((item) => {
 
+
                     if (item.company !== undefined) {
+                        const useName = fieldName === 'customer_id';
                         return {
-                            value: item.company,
+                            value: useName ? item.id : item.company,
                             label: item.company,
                         };
                     }
 
-                    else if (item.id !== undefined && item.name !== undefined) {
+                    if (item.id !== undefined && item.name !== undefined) {
                         const useName = fieldName === 'name';
                         return {
                             value: useName ? item.name : item.id,
