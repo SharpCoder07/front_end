@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 
-const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}}) => {
-    const today = new Date().toISOString().split('T')[0];
-    const [start_date, setStart_date] = useState(today);
+const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {} }) => {
 
     const statusOptions = [
         { value: 'active', label: 'Active' },
@@ -33,14 +31,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             reset();
         }
     }, [initialValues, setValue, reset]);
-
-    const handleDateChange = (e) => {
-        const { name, value } = e.target;
-        if (name === 'start_date') {
-            setStart_date(value);
-        }
-        setValue(name, value);
-    };
 
     return (
         <Modal show={show} onHide={handleClose}>
@@ -107,8 +97,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 {...register('start_date', {
                                     required: 'Start date is required.',
                                 })}
-                                min={!initialValues?.id ? today : undefined}
-                                onChange={handleDateChange}
                                 className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
                             />
                             {errors.start_date && <span className="text-danger mt-2">{errors.start_date.message}</span>}
@@ -119,11 +107,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 type="date"
                                 {...register("expiry_date", {
                                     required: "Expiry date is required.",
-                                    validate: (value) =>
-                                        value >= start_date || "Expiry date cannot be before start date.",
                                 })}
-                                min={start_date}
-                                onChange={handleDateChange}
                                 className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
                             />
                             {errors.expiry_date && <span className="text-danger mt-2">{errors.expiry_date.message}</span>}

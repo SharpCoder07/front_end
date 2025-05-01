@@ -20,6 +20,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import CreateProductTicket from '../customers/components/modals/CreateProductTicket';
 import CreateSubscriptionTicketModal from '../customers/components/modals/CreateSubscriptionTicketModal';
 import CustomersService from '../../services/CustomersService';
+import ListDemoTicket from './ListDemoTicket';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -48,7 +49,7 @@ const Tickets = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
 
     const fetchTickets = useCallback(async () => {
-        const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
+        const service = activeTab === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
         try {
             const response = await service.getAll({
                 page: currentPage,
@@ -100,7 +101,7 @@ const Tickets = () => {
             data.assigned_to = assignedTo;
             delete data?.assignee;
 
-            const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
+            const service = type === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.assign(ticketId, { data });
             if (response.status === 200) {
                 const responseData = response?.data?.data;
@@ -122,7 +123,7 @@ const Tickets = () => {
     }
     const onStatusPrioritySubmit = async (data) => {
         try {
-            const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
+            const service = type === 'support' || type === 'demo' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
@@ -204,7 +205,7 @@ const Tickets = () => {
     const handleCreateTicket = async () => {
         console.log(activeTab);
         try {
-            if (activeTab === 'support') {
+            if (activeTab === 'support' || activeTab === 'demo') {
                 setShowCreateProductTicket(true);
                 return;
             }
@@ -252,7 +253,7 @@ const Tickets = () => {
 
     const onTicketSubmit = async (data) => {
         try {
-            const service = activeTab === 'support' ? ProductTicketService : SubscriptionTicketService;
+            const service = activeTab === 'support' || activeTab === 'demo' ? ProductTicketService : SubscriptionTicketService;
             if (activeTab === 'subscription') {
                 delete data.customer_id;
                 delete data?.status;
@@ -263,7 +264,7 @@ const Tickets = () => {
                 toast.success(response?.data?.message);
                 handleClose();
                 reset();
-                if (activeTab === 'support') {
+                if (activeTab === 'support' || activeTab === 'demo') {
                     setRows(prevRows => [...prevRows, response?.data?.data]);
                 }
                 if (activeTab === 'subscription') {
@@ -365,6 +366,14 @@ const Tickets = () => {
                                                             Premium Support
                                                         </button>
                                                     </li>
+                                                    <li className="nav-item">
+                                                        <button
+                                                            className={`nav-link ${activeTab === 'demo' ? 'active text-primary' : ''}`}
+                                                            onClick={() => setActiveTab('demo')}
+                                                        >
+                                                            Demo
+                                                        </button>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
@@ -383,6 +392,16 @@ const Tickets = () => {
                                         }
                                         {activeTab === 'subscription' &&
                                             <ListSubscriptionPlanTicket
+                                                statusClasses={statusClasses}
+                                                priorityClasses={priorityClasses}
+                                                handleAssign={handleAssign}
+                                                handleColumnChange={handleColumnChange}
+                                                handleStatusPriority={handleStatusPriority}
+                                                rows={rows}
+                                                setRows={setRows}
+                                            />}
+                                        {activeTab === 'demo' &&
+                                            <ListDemoTicket
                                                 statusClasses={statusClasses}
                                                 priorityClasses={priorityClasses}
                                                 handleAssign={handleAssign}
@@ -441,6 +460,7 @@ const Tickets = () => {
                     handleSubmit={handleSubmit}
                     register={register}
                     control={control}
+                    errors={errors}
                     customerOptions={customerOptions}
                     onProductTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
