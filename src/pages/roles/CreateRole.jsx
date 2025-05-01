@@ -161,7 +161,7 @@ const CreateRole = () => {
                                                                     <tr key={`module_${module.id}`}>
                                                                         <td className="sticky-left">
                                                                             <div className="form-group">
-                                                                                <label className="mb-4 form-label">
+                                                                                <label className="form-label">
                                                                                     {module.label || '-'}
                                                                                 </label>
                                                                             </div>

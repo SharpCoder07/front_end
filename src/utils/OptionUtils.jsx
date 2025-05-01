@@ -163,5 +163,7 @@ export const taskStatusOptions = [
 
   export const productTicketTypeOptions = [
     { value: 'demo', label: 'Demo' },
-    { value: 'avoid_product', label: 'Avoid Product' },
+    { value: 'without_product', label: 'Without Product' },
+    { value: 'anonymous', label: 'Anonymous' },
+    { value: 'other', label: 'Other' },
   ];

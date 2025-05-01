@@ -1,17 +1,10 @@
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback } from 'react'
 import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 
-const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], setRows = [] }) => {
-    const [filteredRows, setFilteredRows] = React.useState(rows);
-    const filterRows = (rows) => {
-        setFilteredRows(rows.filter(row => row.type === 'demo'));
-    };
-    useEffect(() => {
-        filterRows(rows);
-    }, [rows]);
+const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], setRows = [] }) => {
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'demo');
     }, [handleColumnChange]);
@@ -29,7 +22,6 @@ const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumn
                         <th scope="col">#</th>
                         <th scope="col">Ticket No</th>
                         <th scope="col">Product Name</th>
-                        <th scope="col">Quantity</th>
                         <th scope="col">Customer Name</th>
                         <th scope="col">Title</th>
                         <th scope="col">Assign To</th>
@@ -41,13 +33,12 @@ const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumn
                     </tr>
                 </thead>
                 <tbody>
-                    {filteredRows.length > 0 ? (
-                        filteredRows.map((row, index) => (
+                    {rows.length > 0 ? (
+                        rows.map((row, index) => (
                             <tr key={row.id}>
                                 <th scope="row">{index + 1}</th>
                                 <td><Link to={`/tickets/${row.id}/basic`}>{row.ticket_no || 'N/A'}</Link></td>
-                                <td> {row?.customerProduct?.product?.name || 'N/A'} </td>
-                                <td>{row.customerProduct?.quantity || 'N/A'}</td>
+                                <td> {row?.product?.name || 'N/A'} </td>
                                 <td>{row.customer?.company || 'N/A'}</td>
                                 <td>{row.title || 'No Title'}</td>
                                 <td>{row.assignedTo?.name || 'Unassigned'}</td>
@@ -89,4 +80,4 @@ const ListDemoTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumn
     );
 };
 
-export default ListDemoTicket
+export default ListAnonymousTicket
