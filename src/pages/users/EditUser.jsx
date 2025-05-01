@@ -47,6 +47,10 @@ const EditUser = () => {
                         if (userData.department_id && userData.department.name) {
                             await fetchDesignationOptions(userData.department_id);
                         }
+                        reset({
+                            ...userData,
+                            roles: userData.roles.map(role => role.id),
+                        })
                     }
                 }
             } catch (error) {
@@ -59,6 +63,7 @@ const EditUser = () => {
 
     const onSubmit = async (data) => {
         try {
+            console.log('Form data:', data);
             await UsersService.update(userId, { data })
             toast.success('User updated successfully!');
             setTimeout(() => {
@@ -320,7 +325,7 @@ const EditUser = () => {
                                                                 isMulti={true}
                                                                 loadOptions={fetchRoleOptions}
                                                                 onChange={(selectedOption) => {
-                                                                    setSelectedRole(selectedOption.value);
+                                                                    setSelectedRole(selectedOption);
                                                                     field.onChange(selectedOption ? selectedOption.map(opt => opt.value) : []);
                                                                 }}
                                                                 value={selectedRole}

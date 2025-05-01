@@ -83,6 +83,30 @@ const PlanService = {
   //     throw new Error(error.message);
   //   }
   // },
+
+  getPlansFilter: async ({field, search, filters} = {}) => {
+    try {
+      let queryParams = [];
+
+      if (field !== undefined) queryParams.push(`field=${field}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/plans/dynamic/list${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting plans filters", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
 }
 
 export default PlanService

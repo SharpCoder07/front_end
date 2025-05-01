@@ -27,7 +27,7 @@ const ListCheckList = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
-    const pageLimit = PageLimit || 20;
+    const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
@@ -103,12 +103,15 @@ const ListCheckList = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name" },
-        { name: "label", placeholder: "Label" },
+        { name: "name", placeholder: "Name", Dropdown : "yes"  },
+        { name: "label", placeholder: "Label" , Dropdown : "yes" },
+        { name: 'group_id', placeholder: 'Group' , Dropdown : "yes" },
+        { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); // ✅ Now you can use it in API calls
+        console.log("Applied Filters:", filters); 
     };
     return (
         <>
@@ -161,7 +164,7 @@ const ListCheckList = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
+                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={CheckListService.getCheckListFilter} />
                                                 </div>
                                             </div>
                                         </div>
@@ -176,6 +179,8 @@ const ListCheckList = () => {
                                                         <th scope="col">Name</th>
                                                         <th scope="col">Label</th>
                                                         <th scope="col">Group</th>
+                                                        <th scope="col">Status</th>
+                                                        <th scope="col">Description</th>
                                                         <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
@@ -187,6 +192,8 @@ const ListCheckList = () => {
                                                                 <td> <NavLink to={`/checklists/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.group?.name}</td>
+                                                                <td>{row?.status}</td>
+                                                                <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
                                                                 {/* <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
                                                             </tr>

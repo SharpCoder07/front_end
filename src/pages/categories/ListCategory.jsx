@@ -15,7 +15,7 @@ const ListCategory = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
-    const pageLimit = PageLimit || 20;
+    const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
@@ -41,7 +41,7 @@ const ListCategory = () => {
                 page: currentPage,
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
-                offset: offset || 0,
+                offset: offset,
                 filters: appliedFilters,
             });
             setRows(response?.data?.data?.categories);
@@ -79,8 +79,8 @@ const ListCategory = () => {
     };
 
     const filterFields = [
-        { name: 'name', placeholder: 'Name' },
-        { name: 'status', placeholder: 'Status' },
+        { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
+        { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
 
     ];
 
@@ -136,7 +136,7 @@ const ListCategory = () => {
                                                 </div>
                                                 <div className="col-auto">
                                                     {/* Use the Filters component here */}
-                                                    <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CategoryService.getCategoryFilter} />
                                                 </div>
                                             </div>
                                         </div>
