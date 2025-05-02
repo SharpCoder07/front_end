@@ -78,6 +78,17 @@ const ListCategory = () => {
         setAppliedFilters(newFilters);
     };
 
+    const getStatusBadgeClass = (status) => {
+        switch (status) {
+          case 'active':
+            return 'badge bg-success'; 
+          case 'inactive':
+            return 'badge bg-danger'; 
+          default:
+            return 'badge bg-dark'; 
+        }
+      };
+
     const filterFields = [
         { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
         { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
@@ -150,6 +161,7 @@ const ListCategory = () => {
                                             basePath="categories"
                                             showLimitedOptions={true}
                                             offset={offset}
+                                            getStatusBadgeClass = {getStatusBadgeClass}
                                         />
                                         <ToastContainer />
                                         {/* Pagination Component */}

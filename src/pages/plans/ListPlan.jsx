@@ -203,7 +203,7 @@ const ListPlan = () => {
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.price || "Not Set"}</td>
                                                                 <td>{row?.duration ||"Not Set" }</td>
-                                                                <td>{row?.status ||"Not Set" }</td>
+                                                                <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status || "Not Set"}</span></td>
                                                                 <td>{row?.level ||"Not Set" }</td>
                                                                 <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>

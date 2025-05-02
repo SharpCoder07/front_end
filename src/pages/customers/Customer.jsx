@@ -9,7 +9,7 @@ import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
-import { DebounceDelay } from '../../utils/ConstantUtils'
+import { DebounceDelay } from '../../utils/ConstantUtils';
 
 const Customer = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -37,6 +37,7 @@ const Customer = () => {
     { Header: 'Address', accessor: 'address'},
     { Header: 'Industry Type', accessor: 'industry_type'},
     { Header: 'Employee Count', accessor: 'employee_count'},
+    { Header: 'Status', accessor: 'status'},
     { Header: 'Created By', accessor: 'createdBy'},
 
   ];
@@ -84,6 +85,17 @@ const Customer = () => {
 
   const handleFilterSubmit = (newFilters) => {
     setAppliedFilters(newFilters);
+  };
+
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'active':
+        return 'badge bg-success'; 
+      case 'inactive':
+        return 'badge bg-danger'; 
+      default:
+        return 'badge bg-dark'; 
+    }
   };
 
   const filterFields = [
@@ -159,6 +171,8 @@ const Customer = () => {
                       basePath="customers"
                       showLimitedOptions={false}
                       offset={offset}
+                      getStatusBadgeClass = {getStatusBadgeClass}
+
                     />
                     <ToastContainer />
 
