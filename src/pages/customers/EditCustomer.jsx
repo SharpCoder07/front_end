@@ -11,6 +11,7 @@ import Select from 'react-select'
 import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
 import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
+import { customerStatusOptions } from '../../utils/OptionUtils';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -360,6 +361,29 @@ const EditCustomer = () => {
                           className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
                         />
                         {errors.official_email && <span className="text-danger">Official email is required</span>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6 mb-3">
+                      {/* Status Dropdown */}
+                      <div className="form-group">
+                        <label className="form-label">Status</label>
+                        <Controller
+                          name="status"
+                          control={control}
+                          rules={{ required: "The status field is required" }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={customerStatusOptions}
+                              placeholder="Select status"
+                              isSearchable
+                              classNamePrefix="react-select"
+                              value={customerStatusOptions.find(option => option.value === field.value) || null}
+                              onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                            />
+                          )}
+                        />
+                        {errors.status && <div className="text-danger">{errors.status.message}</div>}
                       </div>
                     </div>
                   </div>

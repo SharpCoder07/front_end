@@ -167,3 +167,10 @@ export const taskStatusOptions = [
     { value: 'anonymous', label: 'Anonymous' },
     { value: 'other', label: 'Other' },
   ];
+
+  export const customerStatusOptions = [
+    { value: 'active', label: 'Active' },
+    { value: 'inactive', label: 'Inactive' },
+    { value: 'blacklisted', label: 'Blacklisted' }
+  ];
+  

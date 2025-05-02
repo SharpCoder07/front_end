@@ -73,6 +73,17 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
     setAppliedFilters(newFilters);
   };
 
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'active':
+        return 'badge bg-success'; 
+      case 'inactive':
+        return 'badge bg-danger'; 
+      default:
+        return 'badge bg-dark'; 
+    }
+  };
+
    const filterFields = [
     { name: 'company', placeholder: 'Company Name' },
     { name: 'name', placeholder: 'Name' },
@@ -142,6 +153,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
                       basePath="user"
                       showLimitedOptions={true}
                       offset={offset}
+                      getStatusBadgeClass = {getStatusBadgeClass}
                     />
                     <ToastContainer />
 

@@ -97,6 +97,18 @@ const EditCategory = () => {
                                                         placeholder="Enter description"
                                                     ></textarea>
                                                 </div>
+                                                <div className="col-12 col-md-12 mb-3">
+                                                <div className="form-group pb-4">
+                                                    <label className="mb-1 form-label">Status</label>
+                                                    <select {...register('status')}
+                                                        className="form-select">
+                                                        <option value="">Select</option>
+                                                        <option value="active">Active</option>
+                                                        <option value="inactive">Inactive</option>
+                                                    </select>
+                                                    {errors.status && <div className="text-danger">{errors.status.message}</div>}
+                                                </div>
+                                                </div>
                                                 <div className="text-end">
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
                                                     {loading ? 'Saving...' : 'Save'}
