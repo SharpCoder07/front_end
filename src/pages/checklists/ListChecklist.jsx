@@ -192,7 +192,7 @@ const ListCheckList = () => {
                                                                 <td> <NavLink to={`/checklists/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.group?.name}</td>
-                                                                <td>{row?.status}</td>
+                                                                <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span></td>
                                                                 <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
                                                                 {/* <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}

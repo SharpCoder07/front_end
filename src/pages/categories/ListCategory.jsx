@@ -49,7 +49,7 @@ const ListCategory = () => {
             setCurrentPage(response?.data?.data?.currentPage);
         } catch (error) {
             console.error("Error in fetching categories", error)
-            toast.error("Error in fetching categories")
+            toast.error(error?.response?.data?.message || error?.message || "Error in fetching categories"); 
             setError(error);
         } finally {
             setLoading(false);
@@ -77,6 +77,17 @@ const ListCategory = () => {
     const handleFilterSubmit = (newFilters) => {
         setAppliedFilters(newFilters);
     };
+
+    const getStatusBadgeClass = (status) => {
+        switch (status) {
+          case 'active':
+            return 'badge bg-success'; 
+          case 'inactive':
+            return 'badge bg-danger'; 
+          default:
+            return 'badge bg-dark'; 
+        }
+      };
 
     const filterFields = [
         { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
@@ -150,6 +161,7 @@ const ListCategory = () => {
                                             basePath="categories"
                                             showLimitedOptions={true}
                                             offset={offset}
+                                            getStatusBadgeClass = {getStatusBadgeClass}
                                         />
                                         <ToastContainer />
                                         {/* Pagination Component */}

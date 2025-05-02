@@ -138,6 +138,17 @@ const ListProduct = () => {
         }
     }
 
+    const getStatusBadgeClass = (status) => {
+        switch (status) {
+          case 'published':
+            return 'badge bg-success'; 
+          case 'drafted':
+            return 'badge bg-danger'; 
+          default:
+            return 'badge bg-dark'; 
+        }
+      };
+
     const filterFields = [
         { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
         { name: 'category_id', placeholder: 'Category', Dropdown : "yes" },
@@ -227,6 +238,8 @@ const ListProduct = () => {
                                             basePath="products"
                                             showLimitedOptions={true}
                                             offset={offset}
+                                            getStatusBadgeClass = {getStatusBadgeClass}
+
                                         />
                                         <ToastContainer />
 
