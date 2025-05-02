@@ -23,6 +23,8 @@ export const statusOptions = [
     { value: 'closed', label: 'Closed' },
     { value: 'reopened', label: 'Reopened' },
     { value: 'disputed', label: 'Disputed' },
+    { value: 'observation', label: 'Observation' },
+    { value: 'archive', label: 'Archived' },
 ];
 
 export const proposalStatusOptions = [
