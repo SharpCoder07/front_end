@@ -85,6 +85,7 @@ import Payments from './pages/purchase/Payments';
 import Orders from './pages/purchase/Orders';
 import Vendors from './pages/purchase/Vendors'
 import ListFieldVisit from './pages/field-visit/ListFieldVisit';
+import ListRenewal from './pages/renewals/ListRenewal';
 
 function App() {
 
@@ -223,11 +224,11 @@ function App() {
              <Route path='purchase-vendors' element={<Vendors />} />
 
 
-
-
-
-             {/* Field Visit Routes */}
+            {/* Field Visit Routes */}
               <Route path='field-visits' element={<ListFieldVisit />} />
+
+            {/* Renewal Routes */}
+            <Route path='renewals' element={<ListRenewal />} />
 
         </Route>
 

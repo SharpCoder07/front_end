@@ -192,6 +192,11 @@ export const navigation =[
       "link": "/field-visits",
       "icon": "MdLocationPin"
     },
+    {
+      "label": "Renewals",
+      "link": "/renewals",
+      "icon": "LuRefreshCw"
+    },
 
     {
       "label": "Configurations",
