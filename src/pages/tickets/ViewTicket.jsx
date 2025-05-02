@@ -410,7 +410,7 @@ const ViewTicket = () => {
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Customer:</label>
-                                                                {service === 'basic' ? (
+                                                                {service === 'basic' || service === 'anonymous' ? (
                                                                     <span>{ticket?.customer?.company || 'N/A'}</span>) : (
                                                                     <span>{ticket?.subscription?.customer?.company || 'N/A'}</span>
                                                                 )}
@@ -419,6 +419,7 @@ const ViewTicket = () => {
                                                                 <label className="form-label">Created At:</label>
                                                                 <span>{DateFormat(ticket.createdAt) || 'N/A'}</span>
                                                             </div>
+                                                             {service === 'basic' && (
                                                             <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
                                                                 <label className="form-label">Reference Ticket No (OEM):</label>
 
@@ -439,8 +440,7 @@ const ViewTicket = () => {
 
                                                                 <button type="submit" className='btn btn-primary btn-sm'>Save</button>
                                                             </form>
-
-
+                                                             )}
                                                         </div>
                                                     </div>
                                                 </div>
