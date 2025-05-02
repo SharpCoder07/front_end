@@ -49,7 +49,7 @@ const ListCategory = () => {
             setCurrentPage(response?.data?.data?.currentPage);
         } catch (error) {
             console.error("Error in fetching categories", error)
-            toast.error("Error in fetching categories")
+            toast.error(error?.response?.data?.message || error?.message || "Error in fetching categories"); 
             setError(error);
         } finally {
             setLoading(false);
