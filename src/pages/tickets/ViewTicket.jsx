@@ -283,7 +283,7 @@ const ViewTicket = () => {
 
         try {
             const requestData = {
-                type: "product_ticket",
+                type: service === 'basic' ? 'product_ticket' : service === 'subscription' ? 'subscription_ticket' : service === 'anonymous' ? 'anonymous_ticket' : "",
                 type_id: parseInt(id) || 0,
                 status: data?.status || '',
                 feedback_type: data?.feedback_type || "negative",
