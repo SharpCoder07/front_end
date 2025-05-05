@@ -207,7 +207,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="9" className="text-center">No products available</td>
+                        <td colSpan="9" className="text-center">No order available</td>
                       </tr>
                     )}
                   </tbody>
