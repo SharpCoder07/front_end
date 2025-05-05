@@ -5,6 +5,10 @@ import { TbHelpTriangle } from "react-icons/tb"
 import { DateFormat } from '../../../../utils/DateFormat'
 
 const ListActiveOrder = ({ products, loading, handleEdit, toggleView }) => {
+    const today = new Date().toISOString().split('T')[0];
+    const activeOrders = products.filter(product =>
+        product.expiry_date.split('T')[0] > today
+      );
     return (
         <table className="table table-sm table-hover table-nowrap card-table">
             <thead>
@@ -30,8 +34,8 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView }) => {
                             </div>
                         </td>
                     </tr>
-                ) : products.length > 0 ? (
-                    products.map((product) => (
+                ) : activeOrders.length > 0 ? (
+                    activeOrders.map((product) => (
                         <tr key={product.id}>
                             <td>{product.name}</td>
                             <td>{product.type}</td>
@@ -42,9 +46,9 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView }) => {
                             <td>{product.identification_code}</td>
                             <td>{product.in_stock ? 'Yes' : 'No'}</td>
                             <td>
-                                <span className={`badge ${product.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
-                                    {product.status.charAt(0).toUpperCase() + product.status.slice(1)}
-                                </span>
+                            <span className={`badge ${product.expiry_date > today ? 'bg-success' : 'bg-danger'}`}>
+                            {product.expiry_date > today ? 'Active' : 'Expired'}
+                            </span>
                             </td>
                             <td>
                                 <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>
