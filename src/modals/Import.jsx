@@ -14,14 +14,6 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
     setSelectedFile(event.target.files[0]);
   };
 
-  // const handleStatusChange = (event) => {
-  //   setStatus(event.target.value);
-  // };
-
-  // const handleSourceChange = (event) => {
-  //   setSource(event.target.value);
-  // };
-
   const handleFileUpload = async () => {
     if (!selectedFile) {
       toast.warning('Please select a file first.');
@@ -30,8 +22,6 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
     const formData = new FormData();
     formData.append('file', selectedFile);
     formData.append('fileName', selectedFile.name);
-    // formData.append('status', status);
-    // formData.append('source', source);
 
     try {
       const response = await service.uploadFile(formData);
@@ -40,10 +30,11 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
         refreshData();
         handleClose();
       } else {
-        toast.error(response.data.message || 'File upload failed!');
+        toast.error(response?.data?.message || 'File upload failed!');
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again. ' + error.message);
+      console.error('Error uploading file:', error);
+      toast.error('Error in uploading file  ' + error.message);
     }
   };
 

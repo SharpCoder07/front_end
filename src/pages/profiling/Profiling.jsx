@@ -151,11 +151,7 @@ const Profiling = ({ type }) => {
                 status: status ? status.value : null,
             },
         };
-
         const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
-
-        console.log(response)
-
         if (response.status === 200) {
           setRows(prevRows => prevRows.map(row => 
             row.id === selectedProfileId ? { ...row, status: data.status.value } : row

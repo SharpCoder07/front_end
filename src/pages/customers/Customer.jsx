@@ -112,7 +112,6 @@ const Customer = () => {
     { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
   ];
   const handleButtonClick = () => {
-    console.log('Create button clicked!');
     setShowImportModal(true); // Show the import modal
   }
   const handleCloseImportModal = () => {
