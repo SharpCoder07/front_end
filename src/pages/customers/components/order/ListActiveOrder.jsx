@@ -46,9 +46,21 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView }) => {
                             <td>{product.identification_code}</td>
                             <td>{product.in_stock ? 'Yes' : 'No'}</td>
                             <td>
-                            <span className={`badge ${product.expiry_date > today ? 'bg-success' : 'bg-danger'}`}>
-                            {product.expiry_date > today ? 'Active' : 'Expired'}
-                            </span>
+                            <span className={`badge ${
+                                product.status === 'inactive'
+                                    ? 'bg-dark'
+                                    : product.expiry_date.split('T')[0] > today
+                                    ? 'bg-success'
+                                    : 'bg-danger'
+                                }`}>
+                                {
+                                    product.status === 'inactive'
+                                    ? 'Inactive'
+                                    : product.expiry_date.split('T')[0] > today
+                                        ? 'Active'
+                                        : 'Expired'
+                                }
+                                </span>
                             </td>
                             <td>
                                 <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>

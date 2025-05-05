@@ -91,6 +91,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         toast.success(message);
         closeProductModal();
         reset();
+        setActiveTab('active');
       }
     } catch (error) {
       console.error(error);
