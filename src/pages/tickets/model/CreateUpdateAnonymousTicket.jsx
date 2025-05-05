@@ -13,6 +13,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
     const [requiredProduct, setRequiredProduct] = useState(true);
     const [selectedProduct, setSelectedProduct] = useState(null);
 
+
     const fetchAllProductOptions = async () => {
         try {
             const response = await ProductService.list();
@@ -34,9 +35,9 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
     const handleTypeChange = (type) => {
         if (type === 'demo') {
             fetchAllProductOptions();
-            setRequiredProduct(false);
-        } else {
             setRequiredProduct(true);
+        } else {
+            setRequiredProduct(false);
         }
     }
     return (
@@ -57,6 +58,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
                                 onChange={(selectedCustomer) => {
                                     setCustomerId(selectedCustomer?.value);
                                 }}
+                                isRequired={true}
                             />
                             {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
                         </div>
@@ -85,6 +87,8 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
                                     {...field}
                                     cacheOptions
                                     defaultOptions
+                                    isClearable={true}
+                                    isDisabled={!requiredProduct}
                                     loadOptions={fetchAllProductOptions}
                                     onChange={(selectedOption) => {
                                         setSelectedProduct(selectedOption);

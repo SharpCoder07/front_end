@@ -142,6 +142,23 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+  uploadFile : async (data) => {
+    try {
+      return await api.post(`${API_BASE_URL}/customers/import`, data, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          'Cache-Control': 'no-cache'
+        },
+      });
+    } catch (error) {
+      if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in importing customers.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
+    }
+  },
 
   getCustomersFilter: async ({field, search, filters} = {}) => {
     try {

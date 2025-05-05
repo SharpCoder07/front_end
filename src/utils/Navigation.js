@@ -129,13 +129,6 @@ export const navigation =[
           "link": "/categories",
           "icon": "MdCategory"
         },
-      ]
-    },
-    {
-      "label": "Support Plans",
-      "link": "/support",
-      "icon": "MdSupportAgent",
-      "subItems": [
         {
           "label": "Group",
           "link": "/groups",
@@ -153,6 +146,28 @@ export const navigation =[
         },
       ]
     },
+    // {
+    //   "label": "Support Plans",
+    //   "link": "/support",
+    //   "icon": "MdSupportAgent",
+    //   "subItems": [
+    //     {
+    //       "label": "Group",
+    //       "link": "/groups",
+    //       "icon": "MdGroupWork"
+    //     },
+    //     {
+    //       "label": "Checklist",
+    //       "link": "/checklists",
+    //       "icon": "VscChecklist"
+    //     },
+    //     {
+    //       "label": "Plans",
+    //       "link": "/plans",
+    //       "icon": "IoPaperPlaneOutline"
+    //     },
+    //   ]
+    // },
     {
       "label": "Feedback",
       "link": "/feedback",
@@ -191,6 +206,11 @@ export const navigation =[
       "label": "Field Visits",
       "link": "/field-visits",
       "icon": "MdLocationPin"
+    },
+    {
+      "label": "Renewals",
+      "link": "/renewals",
+      "icon": "LuRefreshCw"
     },
 
     {
