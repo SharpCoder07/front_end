@@ -74,8 +74,7 @@ export default function AppHeader() {
                                             <div className="col ms-n2">
                                                 {/* <--Content --> */}
                                                 <div className="small">
-                                                    <strong>Dianna Smiley</strong> shared your post with Ab Hadley, Adolfo Hess,
-                                                    and 3 others.
+                                                    <strong>Lorem Ipsum</strong>sit emet.
                                                 </div>
                                                 {/* <--Time --> */}
                                                 <small className="text-body-secondary">
@@ -96,7 +95,7 @@ export default function AppHeader() {
                         </button >
                         { isOpen && (
                             <div className="dropdown-menu dropdown-menu-end" ref={dropdownRef} data-bs-popper="static">
-                            {user?.name && <h6 className="dropdown-header">Welcome {user?.name.toUpperCase()}</h6>}
+                            {user?.name && (<h6 className="dropdown-header">Welcome {user?.name.toUpperCase()}</h6>)}
                                 <Link to="/" className="dropdown-item">Profile</Link>
                                 <Link to="/" className="dropdown-item">Settings</Link>
                                 <Link to="/account" className="dropdown-item">Account</Link>

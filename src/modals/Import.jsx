@@ -7,8 +7,6 @@ import { FaDownload } from "react-icons/fa";
 
 const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions = [] , service , sampleFileUrl,sampleFileName ,columns , instructions}) => {
   const [selectedFile, setSelectedFile] = useState(null);
-  // const [status, setStatus] = useState('');
-  // const [source, setSource] = useState('');
 
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);

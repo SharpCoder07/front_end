@@ -30,7 +30,7 @@ const CreateCategory = () => {
             }
         } catch (error) {
             console.error("Error in creating category", error);
-            toast.error(error?.message || "Error in creating category");
+            toast.error(error?.response?.data.message || error?.message || "Error in creating category");
         } finally {
             setLoading(false);
         }

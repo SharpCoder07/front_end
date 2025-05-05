@@ -65,7 +65,7 @@ const ViewCustomer = () => {
         const fetchCustomer = async () => {
             try {
                 const response = await CustomersService.get(id);
-                if (response.status) {
+                if (response.status === 200) {
                     const customerData = response.data.data;
                     setCustomer(customerData);
                     setTab('billing', customerData.billingaddresses, false, true)
