@@ -29,7 +29,7 @@ const SupportTicketForm = (props) => {
       <div className="mb-3">
         <label className="form-label fw-bold">Product</label>
         <Controller
-          name="product_id"
+          name="customer_product_id"
           control={control}
           rules={{ required: 'Product is required.' }}
           render={({ field }) => (

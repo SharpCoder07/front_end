@@ -1,7 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { BsPencil } from 'react-icons/bs';
-import { TbHelpTriangle } from "react-icons/tb";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import ProductService from '../../../../services/ProductService';
@@ -9,7 +6,8 @@ import CustomerService from '../../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
 import SupportTickets from './SupportTickets';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
-import { DateFormat } from '../../../../utils/DateFormat';
+import ListExpiredOrder from './ListExpiredOrder';
+import ListActiveOrder from './ListActiveOrder';
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -20,6 +18,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [editingProduct, setEditingProduct] = useState(null);
   const [view, setView] = useState('products');
   const [listType, setListType] = useState('list');
+  const [activeTab, setActiveTab] = useState('active');
 
   const fetchProductList = async () => {
     try {
@@ -151,79 +150,57 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
               </div>
             </div>
           </div>
-          <div className="card-body">
+          <div className="row align-items-center">
+            { view === 'products' && (
+              <div className="col">
+              <ul className="nav nav-tabs nav-tabs-sm nav-justified card-header-tabs">
+                <li className="nav-item">
+                  <button
+                    className={`nav-link ${activeTab === 'active' ? 'active text-primary' : ''}`}
+                    onClick={() => setActiveTab('active')}
+                  >
+                    Active Order
+                  </button>
+                </li>
+                <li className="nav-item">
+                  <button
+                    className={`nav-link ${activeTab === 'expired' ? 'active text-primary' : ''}`}
+                    onClick={() => setActiveTab('expired')}
+                  >
+                    Expired Order
+                  </button>
+                </li>
+              </ul>
+            </div>
+          )}
             <div className="table-responsive">
-              {view === 'products' ? (
-                <table className="table table-sm table-hover table-nowrap card-table">
-                  <thead>
-                    <tr>
-                      <th>Product Name</th>
-                      <th>Type</th>
-                      <th>Product Type</th>
-                      <th>Start Date</th>
-                      <th>Expiry Date</th>
-                      <th>Quantity</th>
-                      <th>ID Code</th>
-                      <th>In Stock</th>
-                      <th>status</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loading ? (
-                      <tr>
-                        <td colSpan="9" className="text-center">
-                          <div className="spinner-border text-primary" role="status">
-                            <span className="sr-only">Loading...</span>
-                          </div>
-                        </td>
-                      </tr>
-                    ) : products.length > 0 ? (
-                      products.map((product) => (
-                        <tr key={product.id}>
-                          <td>{product.name}</td>
-                          <td>{product.type}</td>
-                          <td>{product.product_type}</td>
-                          <td>{DateFormat(product.start_date)}</td>
-                          <td>{DateFormat(product.expiry_date)}</td>
-                          <td>{product.quantity}</td>
-                          <td>{product.identification_code}</td>
-                          <td>{product.in_stock ? 'Yes' : 'No'}</td>
-                          <td>
-                            <span className={`badge ${product.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
-                                {product.status.charAt(0).toUpperCase() + product.status.slice(1)}
-                            </span>
-                        </td>
-                          <td>
-                            <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>
-                            {' | '}
-                            <Link to="#" onClick={() => {
-                              toggleView('supports');
-                            }}>
-                              <TbHelpTriangle title="Product Ticket" />
-                            </Link>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan="9" className="text-center">No order available</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+              {activeTab === 'active' && view === 'products'? (
+                <ListActiveOrder
+                  products={products}
+                  loading={loading}
+                  handleEdit={handleEdit}
+                  toggleView={toggleView}
+                />
               ) : (
-                view === 'supports' && (
-                  <SupportTickets
-                    customerId={customerId}
-                    priorityOptions={priorityOptions}
-                    statusOptions={statusOptions}
-                    productOptions={productList}
-                    listType={listType}
-                    setListType={setListType}
-                    reset={reset}
+                activeTab === 'expired' && view === 'products' && (
+                  <ListExpiredOrder
+                  products={products}
+                  loading={loading}
+                  handleEdit={handleEdit}
+                  toggleView={toggleView}
                   />
                 )
+              )}
+              {view === 'supports' && (
+                <SupportTickets
+                  customerId={customerId}
+                  priorityOptions={priorityOptions}
+                  statusOptions={statusOptions}
+                  productOptions={productList}
+                  listType={listType}
+                  setListType={setListType}
+                  reset={reset}
+                />
               )}
             </div>
           </div>
