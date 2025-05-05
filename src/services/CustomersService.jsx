@@ -145,10 +145,12 @@ const CustomersService = {
   uploadFile : async (data) => {
     try {
       return await api.post(`${API_BASE_URL}/customers/import`, data, {
+        ...axiosConfig, 
         headers: {
+          ...axiosConfig.headers, 
           'Content-Type': 'multipart/form-data',
-          'Cache-Control': 'no-cache'
         },
+
       });
     } catch (error) {
       if (error.response.status === 422) {
