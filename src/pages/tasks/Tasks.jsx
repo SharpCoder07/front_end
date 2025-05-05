@@ -289,6 +289,7 @@ const Tasks = () => {
                       handleShowStatusModal={handleShowStatusModal}
                       getStatusBadgeClass={getStatusBadgeClass}
                       offset = {offset}
+                      showCheckboxes = {false}
                     />
                     <ToastContainer />
                     

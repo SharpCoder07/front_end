@@ -79,7 +79,7 @@ const AnonymousTicketService = {
     }
   },
 
-  getProductTicketFilter: async ({field, search, filters} = {}) => {
+  getAnonymousTicketFilter: async ({field, search, filters} = {}) => {
     try {
       let queryParams = [];
 

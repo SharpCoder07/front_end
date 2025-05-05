@@ -172,6 +172,7 @@ const Customer = () => {
                       showLimitedOptions={false}
                       offset={offset}
                       getStatusBadgeClass = {getStatusBadgeClass}
+                      showCheckboxes = {false}
 
                     />
                     <ToastContainer />

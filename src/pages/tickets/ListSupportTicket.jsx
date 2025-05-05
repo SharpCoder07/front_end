@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import {DateFormat} from '../../utils/DateFormat';
 
-const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {} }) => {
+const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets,onSelectTicket,onSelectAll }) => {
 
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'support');
@@ -15,11 +15,21 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
         handleAssign(id, 'support');
     }, [handleAssign]);
 
+    const allSelected = rows.length > 0 && rows.every(row => selectedTickets.includes(row.id));
+
     return (
         <>
             <table className="table table-sm table-nowrap">
                 <thead>
                     <tr>
+                        <th style={{ width: '1%' }}>
+                        <input
+                            type="checkbox"
+                            checked={allSelected}
+                            onChange={e => onSelectAll(e.target.checked)}
+                            aria-label="Select all"
+                        />
+                        </th>
                         <th scope="col">#</th>
                         <th scope="col">Ticket No</th>
                         <th scope="col">Product Name</th>
@@ -31,13 +41,21 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                         <th scope="col">Closed On</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
-                        <th scope="col">Action</th>
+                        <th scope="col">Assign</th>
                     </tr>
                 </thead>
                 <tbody>
                     {rows.length > 0 ? (
                         rows.map((row, index) => (
                             <tr key={row.id}>
+                                <td>
+                                    <input
+                                    type="checkbox"
+                                    checked={selectedTickets.includes(row.id)}
+                                    onChange={e => onSelectTicket(row.id, e.target.checked)}
+                                    aria-label={`Select ticket ${row.ticket_no}`}
+                                    />
+                                </td>
                                 <th scope="row">{index + 1}</th>
                                 <td><Link to={`/tickets/${row.id}/basic`}>{row.ticket_no || 'N/A'}</Link></td>
                                 <td> {row?.customerProduct?.product?.name || 'N/A'} </td>
