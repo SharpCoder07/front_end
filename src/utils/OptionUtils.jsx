@@ -3,6 +3,8 @@ export const statusClasses = {
     disputed: 'bg-warning',
     reopened: 'bg-primary',
     closed: 'bg-success',
+    archive: 'bg-danger',
+    observation: 'bg-secondary',
 };
 
 export const priorityClasses = {
@@ -23,6 +25,8 @@ export const statusOptions = [
     { value: 'closed', label: 'Closed' },
     { value: 'reopened', label: 'Reopened' },
     { value: 'disputed', label: 'Disputed' },
+    { value: 'observation', label: 'Observation' },
+    { value: 'archive', label: 'Archived' },
 ];
 
 export const proposalStatusOptions = [

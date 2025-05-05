@@ -82,7 +82,8 @@ const CreateProfiling = () => {
         }, 2000);
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
+      console.error('Error creating profiling data:', error);
     }
   };
 
