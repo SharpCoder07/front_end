@@ -14,8 +14,8 @@ import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/premium-support/Subscription';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
-import ListProduct from './components/product/ListProduct';
 import RecentActivity from '../../components/RecentActivity';
+import ListOrder from './components/order/ListOrder';
 
 const ViewCustomer = () => {
     const { id } = useParams();
@@ -29,7 +29,7 @@ const ViewCustomer = () => {
         contact: { isListVisible: true, isFormVisible: false, editData: {} },
         subscription: { isListVisible: true, isFormVisible: false, editDazta: {} },
         subscriptionTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
-        product: { isListVisible: true, isFormVisible: false, editDazta: {} }
+        order: { isListVisible: true, isFormVisible: false, editDazta: {} }
     });
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
@@ -73,7 +73,7 @@ const ViewCustomer = () => {
                     setTab('contact', customerData.employees, false, true)
                     setTab('subscription', customerData?.subscriptions, true, false)
                     setTab('subscriptionTicket', customerData.subscriptions.flatMap(sub => sub.subscriptionTickets), true, false)
-                    setTab('product', customerData?.products, false, true)
+                    setTab('order', customerData?.products, false, true)
                     setSubscriptionId(customerData?.subscriptions[0]?.id);
                     setPlanId(customerData?.subscriptions[0]?.plan?.id);
                 } else {
@@ -308,10 +308,10 @@ const ViewCustomer = () => {
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'product' ? 'active' : ''}`}
-                                    onClick={() => setActiveTab('product')}
+                                    className={`nav-link text-center ${activeTab === 'order' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('order')}
                                 >
-                                    Product
+                                    Order
                                 </button>
                             </li>
                             <li className="nav-item">
@@ -462,10 +462,10 @@ const ViewCustomer = () => {
         return null;
     };
 
-    const renderListProduct = (tab, products, onSubmit) => {
+    const renderListOrder = (tab, products, onSubmit) => {
         const tabCurrentState = tabState[tab];
         return tabCurrentState.isListVisible && customer[`products`]?.length ? (
-            <ListProduct
+            <ListOrder
                 company={customer.company}
                 customerId={customer.id}
                 planId={planId}
@@ -477,7 +477,7 @@ const ViewCustomer = () => {
             />
         ) : (
             tabCurrentState.isFormVisible && (
-                <ListProduct
+                <ListOrder
                     company={customer.company}
                     customerId={customer.id}
                     planId={planId}
@@ -512,7 +512,7 @@ const ViewCustomer = () => {
                                     {activeTab === 'contact' && (renderContact('contact', customer.employees, onContactSubmit))}
                                     {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
                                     {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
-                                    {activeTab === 'product' && (renderListProduct('product', customer.products))}
+                                    {activeTab === 'order' && (renderListOrder('order', customer.products))}
                                 </div>
                             </div>
                         </div>

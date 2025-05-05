@@ -11,7 +11,7 @@ import SupportTickets from './SupportTickets';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import { DateFormat } from '../../../../utils/DateFormat';
 
-const ListProduct = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
+const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
   const [showProductModal, setShowProductModal] = useState(false);
   const [products, setProducts] = useState(initialProducts || []);
@@ -251,4 +251,4 @@ const ListProduct = ({ products: initialProducts = [], company, customerId, setC
   );
 };
 
-export default ListProduct;
+export default ListOrder;
