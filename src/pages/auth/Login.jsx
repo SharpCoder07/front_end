@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
-import { useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 export default function Login(){
@@ -67,12 +67,18 @@ export default function Login(){
                                     {errors.email && <div className="text-danger">{errors.email.message}</div>}
                                 </div>
                                 <div className="form-group">
-                                    <label className="form-label">
-                                        Password
-                                    </label>
-                                    <a href="password-reset-cover.html" className="form-text small text-body-secondary">
-                                        Forgot password?
-                                    </a>
+                                    <div className="row">
+                                        <div className="col">
+                                            <label className="form-label">
+                                                Password
+                                            </label>
+                                        </div>
+                                        <div className="col-auto">
+                                            <NavLink to="/forget-password" className="form-text small text-body-secondary">
+                                                Forgot password?
+                                            </NavLink>
+                                        </div>
+                                    </div>
                                     <div className="input-group input-group-merge">
                                         <input type={!showPassword ? "text" : "password"} {...register('password', {required: "Password is required"})} className={`form-control ${errors.password ? 'is-invalid' : ''}`} placeholder="Enter your password" />
                                         <span className="input-group-text">

@@ -14,9 +14,9 @@ button.btn.btn-primary {
     margin-block: 10px;
 }
 
-label.form-label {
+/* label.form-label {
     font-weight: 600;
-}
+} */
 
 .btn-delete,
 .btn-edit {
@@ -51,9 +51,9 @@ button.btn.btn-primary {
 }
 
 /* profiling css */
-.form-group {
+/* .form-group {
     margin-bottom: 0px !important;
-}
+} */
 
 .custom-font-color{
 
