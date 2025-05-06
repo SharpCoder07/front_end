@@ -261,11 +261,17 @@ const CommonTable = ({
                               <span>
                                 {Array.isArray(row.users) && row.users.length > 0
                                   ? row.users.map((user) => user.name).join(', ')
+
                                   : 'N/A'}
                               </span>
                             );
                           case 'user.name':
                             return <span>{row.user?.name ?? 'N/A'}</span>;
+
+                                  : 'No assignees'}
+                              </span>
+                            );
+                    
                           case 'tags':
                             return <span>{renderTags(row[column.accessor])}</span>;
                           case 'status':
@@ -276,6 +282,7 @@ const CommonTable = ({
                             return <span>{row.category?.name ?? 'N/A'}</span>;
                           case 'product':
                             return <span>{row.product?.name ?? 'N/A'}</span>;
+
                           case 'in_stock':
                             return <span>{row.in_stock ? 'Available' : 'Out of Stock'}</span>;
                           case 'is_verified':
