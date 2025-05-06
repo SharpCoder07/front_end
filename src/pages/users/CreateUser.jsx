@@ -114,7 +114,7 @@ const CreateUser = () => {
         });
       }else{
         console.log('Error in creating user:',  [error]);
-        toast.error('An error occurred.');
+        toast.error(error?.response?.data?.message || 'An error occurred.');
       }
     }
   }

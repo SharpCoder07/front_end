@@ -10,6 +10,7 @@ import AsyncSelect from 'react-select/async';
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import SelectTag from "../../components/SelectTag";
+import { useNavigate } from "react-router-dom";
 
 
 const CreateProduct = () => {
@@ -19,6 +20,7 @@ const CreateProduct = () => {
             in_stock: true,
         },
     });
+    const navigate = useNavigate();
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
@@ -39,30 +41,30 @@ const CreateProduct = () => {
         { value: 'published', label: 'Published' }
     ]
 
-    const validateSku = useCallback(
-        async (sku) => {
-            if (!sku) {
-                setSkuAvailable(false);
-                return false;
-            }
-            setIsChecking(true);
-            try {
-                const response = await ProductService.getAll(sku);
-                if (response?.data?.success) {
-                    setValue('sku', response?.data?.data);
-                    setSkuAvailable(true);
-                } else {
+        const validateSku = useCallback(
+            async (sku) => {
+                if (!sku) {
                     setSkuAvailable(false);
+                    return false;
                 }
-            } catch (error) {
-                console.error("Error in checking SKU:", error);
-                setSkuAvailable(false);
-            } finally {
-                setIsChecking(false);
-            }
-        },
-        [setValue, setSkuAvailable, setIsChecking]
-    );
+                setIsChecking(true);
+                try {
+                    const response = await ProductService.getSku(sku);
+                    if (response?.data?.success) {
+                        setValue('sku', response?.data?.data);
+                        setSkuAvailable(true);
+                    } else {
+                        setSkuAvailable(false);
+                    }
+                } catch (error) {
+                    console.error("Error in checking SKU:", error);
+                    setSkuAvailable(false);
+                } finally {
+                    setIsChecking(false);
+                }
+            },
+            [setValue, setSkuAvailable, setIsChecking]
+        );
 
     useEffect(() => {
         if (name) {
@@ -70,7 +72,7 @@ const CreateProduct = () => {
             setValue("sku", slug);
             validateSku(slug);
         }
-    }, [name, setValue, validateSku]);
+    }, [name]);
 
     const categoryOptions = async () => {
         try {
@@ -106,6 +108,9 @@ const CreateProduct = () => {
                 setUploadedUrls([]);
                 setTags([]);
                 setSkuAvailable(false);
+                setTimeout(() => {
+                    navigate('products')
+                }, 2000)
             } else {
                 console.error("Error in creating product:", response);
                 toast.error(response?.data?.message);
@@ -147,7 +152,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" />
+                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" onBlur={e => validateSku(e.target.value)}/>
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                     {isChecking && <div className="text-info">Checking SKU...</div>}
                                                     {skuAvailable ? (

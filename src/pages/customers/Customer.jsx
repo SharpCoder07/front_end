@@ -10,6 +10,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
+import  Import  from '../../modals/Import';
 
 const Customer = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -20,6 +21,7 @@ const Customer = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+  const [showImportModal, setShowImportModal] = useState(false);
 
   const columns = [
     { Header: '', accessor: ''},
@@ -109,6 +111,17 @@ const Customer = () => {
     { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
     { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
   ];
+  const handleButtonClick = () => {
+    setShowImportModal(true); // Show the import modal
+  }
+  const handleCloseImportModal = () => {
+    setShowImportModal(false); // Close the import modal
+  };
+
+  const instructions =[  "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
+    "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
+    "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
+  ];
 
   return (
     <>
@@ -118,7 +131,7 @@ const Customer = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customers" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+              <PageHeader title="Customers" button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2"  button_label1="Import" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -182,6 +195,20 @@ const Customer = () => {
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
+                    />
+                    {/* Import Modal */}
+                    <Import
+                      show={showImportModal}
+                      handleClose={handleCloseImportModal}
+                      refreshData={fetchData}
+                      modalTitle="Import Customers"
+                      modalBody="Upload your file here. Make sure that your file is in the correct format."
+                      pageHeaderTitle="Import Data"
+                      service={CustomersService}
+                      columns={columns}
+                      instructions={instructions}
+                      sampleFileUrl="/assets/sample files/customer_sample_import_file.xlsx"
+                      sampleFileName="customer_sample_import_file.xlsx"
                     />
                   </div>
                 </div>

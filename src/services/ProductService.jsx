@@ -43,6 +43,15 @@ const ProductService = {
     }
   },
 
+  getSku: async (sku) => {
+    try {
+      return await api.get(`${BASE_URL}/products/sku/${sku}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting product sku.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
   getAll: async ({page, limit, search, offset, filters} = {}) => {
     try {
       let queryParams = [];

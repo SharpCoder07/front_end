@@ -153,7 +153,6 @@ const Profiling = ({ type }) => {
                 status: status ? status.value : null,
             },
         };
-
         const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
 
         if (response.status === 200) {

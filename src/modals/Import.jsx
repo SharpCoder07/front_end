@@ -5,21 +5,11 @@ import { ToastContainer, toast } from 'react-toastify';
 import { FaDownload } from "react-icons/fa";
 
 
-const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions , service , sampleFileUrl,sampleFileName ,columns , instructions}) => {
+const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions = [] , service , sampleFileUrl,sampleFileName ,columns , instructions}) => {
   const [selectedFile, setSelectedFile] = useState(null);
-  const [status, setStatus] = useState('');
-  const [source, setSource] = useState('');
 
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
-  };
-
-  const handleStatusChange = (event) => {
-    setStatus(event.target.value);
-  };
-
-  const handleSourceChange = (event) => {
-    setSource(event.target.value);
   };
 
   const handleFileUpload = async () => {
@@ -30,20 +20,19 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
     const formData = new FormData();
     formData.append('file', selectedFile);
     formData.append('fileName', selectedFile.name);
-    formData.append('status', status);
-    formData.append('source', source);
 
     try {
       const response = await service.uploadFile(formData);
       if (response.status === 201) {
-        toast.success('File uploaded successfully');
+        toast.success(response.data.message || 'File uploaded successfully!');
         refreshData();
         handleClose();
       } else {
-        toast.error('File upload failed.');
+        toast.error(response?.data?.message || 'File upload failed!');
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again. ' + error.message);
+      console.error('Error uploading file:', error);
+      toast.error('Error in uploading file  ' + error.message);
     }
   };
 
@@ -101,7 +90,7 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
               <Form.Control type="file" onChange={handleFileChange} />
             </Form.Group>
 
-            <Form.Group className="mb-4">
+            {/* <Form.Group className="mb-4">
               <Form.Label>Status</Form.Label>
               <Form.Control as="select" value={status} onChange={handleStatusChange}>
                 {statusOptions.map(option => (
@@ -115,7 +104,7 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
             <Form.Group className="mb-4">
               <Form.Label>Source</Form.Label>
               <Form.Control type="text" value={source} onChange={handleSourceChange} />
-            </Form.Group>
+            </Form.Group> */}
 
             <div className="modal-footer">
               <Button variant="danger" size="sm" onClick={handleClose} className="me-2">Cancel</Button> 

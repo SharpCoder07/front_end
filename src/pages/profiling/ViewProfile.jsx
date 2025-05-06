@@ -92,7 +92,7 @@ function ViewProfile() {
                     setError(response.data.message);
                 }
             } catch (error) {
-                setError('Something went wrong');
+                setError(error?.message || 'Something went wrong');
             } finally {
                 setLoading(false);
             }
@@ -110,7 +110,7 @@ function ViewProfile() {
 
                 setAssigneeList(formattedAssigneeList);
             } catch (err) {
-                toast.error('Failed to load assignees');
+                toast.error(err?.message || 'Failed to load assignees');
             }
         };
 
@@ -158,10 +158,10 @@ function ViewProfile() {
                 handleCloseCallLogModal();
                 toast.success('Call log saved successfully!');
             } else {
-                toast.error('Failed to save call log');
+                toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
-            toast.error('Something went wrong while saving the data');
+            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong while saving the data');
         }
     };
 
@@ -183,14 +183,15 @@ function ViewProfile() {
                 } else {
                     toast.error('Failed to update profile');
                 }
-
                 toast.success('Profile assigned to user successfully');
                 handleCloseAssignModal();
             } else {
-                toast.error('Failed to assign profile');
+                console.error('Error assigning profile:', response?.data?.message);
+                toast.error(response?.data?.message || 'Failed to assign profile');
             }
         } catch (error) {
-            toast.error('An error occurred. Please try again.');
+            console.error('Error assigning profile:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
         }
     };
 
@@ -202,7 +203,6 @@ function ViewProfile() {
                     status: status ? status.value : null,
                 },
             };
-
             const response = await ProfilingService.changeProfilingStatus(id, requestBody);
 
             console.log(response)
@@ -214,7 +214,8 @@ function ViewProfile() {
                 handleCloseStatusModal();
             }
             else {
-                toast.error(response.message || "An error occurred.");
+                console.error('Error updating status:', response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred.");
             }
 
         } catch (error) {

@@ -5,10 +5,12 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import { toast, ToastContainer } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 const CreateCategory = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
     const onSubmit = async (data) => {
         setLoading(true);
@@ -18,13 +20,17 @@ const CreateCategory = () => {
             if (response.status === 201) {
                 toast.success(response?.data?.message);
                 reset();
+                setTimeout(() => {
+                    navigate("/categories");
+                }
+                , 2000);
             } else {
                 console.error("Error in creating category", response);
                 toast.error(response?.data?.message);
             }
         } catch (error) {
             console.error("Error in creating category", error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data.message || error?.message || "Error in creating category");
         } finally {
             setLoading(false);
         }

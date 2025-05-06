@@ -76,7 +76,7 @@ const ProfilingService = {
       return await api.post(`${BASE_URL}/profiling/assign/${id}`, assignees , axiosConfig); 
     }catch(error){
       console.log("Error in assigning profiling.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -91,7 +91,7 @@ const ProfilingService = {
 
   uploadFile: async (formData) => {
     try {
-      return await api.post(`${BASE_URL}/profiling/upload`, formData, {
+      return await api.post(`${BASE_URL}/profiling/import`, formData, {
         ...axiosConfig, 
         headers: {
           ...axiosConfig.headers, 
@@ -99,7 +99,7 @@ const ProfilingService = {
         },
       });
     } catch (error) {
-      console.log("Error in uploading file.", [error]);
+      console.log("Error in importing file.", [error]);
       throw new Error(error.message);
     }
   },

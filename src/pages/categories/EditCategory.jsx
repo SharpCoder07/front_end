@@ -5,12 +5,13 @@ import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import { toast, ToastContainer } from "react-toastify";
-import {useParams } from "react-router-dom";
+import {useNavigate, useParams } from "react-router-dom";
 
 const EditCategory = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchCategory = async () => {
@@ -32,18 +33,20 @@ const EditCategory = () => {
 
     const onSubmit = async (data) => {
         setLoading(true);
-
         try {
             const response = await CategoryService.update(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
+                setTimeout(() => {
+                    navigate("/categories");
+                }, 2000);
             } else {
                 console.error("Error in updating category", response);
                 toast.error(response?.data?.message);
             }
         } catch (error) {
             console.error("Error in updating category", error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.message || "Error in updating category");
         } finally {
             setLoading(false);
         }
@@ -111,7 +114,7 @@ const EditCategory = () => {
                                                 </div>
                                                 <div className="text-end">
                                                 <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Saving...' : 'Save'}
+                                                    {loading ? 'Updating...' : 'Update'}
                                                 </button>
                                                 {loading && (
                                                     <div className="mt-3">
