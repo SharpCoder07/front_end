@@ -33,7 +33,7 @@ const Tickets = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
+    const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
     const [activeTab, setActiveTab] = useState('support');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -530,6 +530,7 @@ const Tickets = () => {
                     register={register}
                     control={control}
                     errors={errors}
+                    setValue={setValue}
                 />
             )}
         </>
