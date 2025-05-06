@@ -15,7 +15,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
         product.expiry_date.split('T')[0] < today
     );
     const sendEmail = async (id) => {
-        setEmailLoadingId(id); // start loading for that row
+        setEmailLoadingId(id);
         try {
             const response = await CustomersService.sendEmail(id);
             if (response.status === 200) {
@@ -25,7 +25,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
             }
         } catch (error) {
             console.error("Error in sending email", error);
-            toast.error('An error occurred while sending the email.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error in sending email');
         } finally {
             setEmailLoadingId(null); // stop loader
         }
