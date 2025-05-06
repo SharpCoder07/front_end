@@ -76,7 +76,7 @@ const CommonTable = ({
   const getCellValue = (row, accessor) => {
     const value = accessor.split('.').reduce((obj, key) => obj?.[key], row);
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-    if (value === null || value === undefined) return 'Not found';
+    if (value === null || value === undefined) return 'N/A';
     return value;
   };
 
@@ -226,56 +226,56 @@ const CommonTable = ({
                             return <span>{offset + index + 1}</span>;
                           case 'start_date':
                           case 'due_date':
-                            return <span>{DateFormat(row[column.accessor]) || 'Not found'}</span>;
+                            return <span>{DateFormat(row[column.accessor]) || 'N/A'}</span>;
                           case 'name':
                             return (
                               <NavLink to={`/${basePath}/${row.id}/edit`}>
-                                {row[column.accessor] ?? 'Not found'}
+                                {row[column.accessor] ?? 'N/A'}
                               </NavLink>
                             );
                           case 'role_name':
-                            return <span>{row.name ?? 'Name not found'}</span>;
+                            return <span>{row.name ?? 'N/A'}</span>;
                           case 'company':
                           case 'company.name':
                             return (
                               <NavLink to={`/${basePath}/${row.id}`}>
-                                <span>{row.company?.name || row.company || 'Not found'}</span>
+                                <span>{row.company?.name || row.company || 'N/A'}</span>
                               </NavLink>
                             );
                           case 'subject':
                             return !showLimitedOptions ? (
                               <NavLink to={`/${basePath}/${row.id}`}>
-                                {row[column.accessor] ?? 'Not found'}
+                                {row[column.accessor] ?? 'N/A'}
                               </NavLink>
                             ) : (
-                              <span>{row[column.accessor] ?? 'Not found'}</span>
+                              <span>{row[column.accessor] ?? 'N/A'}</span>
                             );
                           case 'createdBy':
-                            return <span>{row.createdBy?.name ?? 'No Created By'}</span>;
+                            return <span>{row.createdBy?.name ?? 'N/A'}</span>;
                           case 'assignedTo':
                             return renderAssign(row);
                           case 'assignedBy':
-                            return <span>{row.assignedBy?.name ?? 'No Assigned By'}</span>;
+                            return <span>{row.assignedBy?.name ?? 'N/A'}</span>;
                           case 'assignees':
                             return (
                               <span>
                                 {Array.isArray(row.users) && row.users.length > 0
                                   ? row.users.map((user) => user.name).join(', ')
-                                  : 'No assignees'}
+                                  : 'N/A'}
                               </span>
                             );
                           case 'user.name':
-                            return <span>{row.user?.name ?? 'No user'}</span>;
+                            return <span>{row.user?.name ?? 'N/A'}</span>;
                           case 'tags':
                             return <span>{renderTags(row[column.accessor])}</span>;
                           case 'status':
                             return renderStatus(row);
                           case 'department.name':
-                            return <span>{row.department?.name ?? 'No department'}</span>;
+                            return <span>{row.department?.name ?? 'N/A'}</span>;
                           case 'category.name':
-                            return <span>{row.category?.name ?? 'No Category'}</span>;
+                            return <span>{row.category?.name ?? 'N/A'}</span>;
                           case 'product':
-                            return <span>{row.product?.name ?? 'No Product'}</span>;
+                            return <span>{row.product?.name ?? 'N/A'}</span>;
                           case 'in_stock':
                             return <span>{row.in_stock ? 'Available' : 'Out of Stock'}</span>;
                           case 'is_verified':
