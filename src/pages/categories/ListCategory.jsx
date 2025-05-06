@@ -162,6 +162,7 @@ const ListCategory = () => {
                                             showLimitedOptions={true}
                                             offset={offset}
                                             getStatusBadgeClass = {getStatusBadgeClass}
+                                            showCheckboxes = {false}
                                         />
                                         <ToastContainer />
                                         {/* Pagination Component */}

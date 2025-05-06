@@ -65,7 +65,7 @@ const ListProduct = () => {
             setTotalPages(products?.data?.data?.meta?.totalPages);
             setCurrentPage(products?.data?.data?.meta?.currentPage);
         } else {
-            console.error('Error in fetching profillings data:', products);
+            console.error('Error in fetching products data:', products);
           }
         } catch (error) {
             console.error("Error in fetching products", error)
@@ -239,6 +239,7 @@ const ListProduct = () => {
                                             showLimitedOptions={true}
                                             offset={offset}
                                             getStatusBadgeClass = {getStatusBadgeClass}
+                                            showCheckboxes = {false}
 
                                         />
                                         <ToastContainer />

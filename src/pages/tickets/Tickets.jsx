@@ -204,9 +204,21 @@ const Tickets = () => {
         // { name: 'new_column', placeholder: 'Column Name', Dropdown: 'yes' },
     ];
 
-    const filterFields = activeTab === 'support'
-        ? [...commonFilterFields, ...productTicketFilterFields]
-        : [...commonFilterFields, ...subscriptionTicketFilterFields];
+    // Anonymous-specific filters
+    const anonymousTicketFilterFields = [
+        { name: 'product_id', placeholder: 'Product Name', Dropdown: 'yes' },
+    ];
+
+    // Determine filters based on active tab
+    let filterFields = [...commonFilterFields];
+
+    if (activeTab === 'support') {
+    filterFields = [...filterFields, ...productTicketFilterFields];
+    } else if (activeTab === 'subscription') {
+    filterFields = [...filterFields, ...subscriptionTicketFilterFields];
+    } else if (activeTab === 'anonymous') {
+    filterFields = [...filterFields, ...anonymousTicketFilterFields];
+    }
 
     const fetchCustomers = useCallback(async () => {
         try {
@@ -320,6 +332,29 @@ const Tickets = () => {
         fetchTickets();
     }, [appliedFilters, fetchTickets]);
 
+    const [selectedTickets, setSelectedTickets] = useState([]);
+
+    // Add handlers to select/unselect tickets
+    const onSelectTicket = (ticketId, checked) => {
+        setSelectedTickets(prevSelected => {
+            if (checked) {
+                return [...prevSelected, ticketId];
+            } else {
+                return prevSelected.filter(id => id !== ticketId);
+            }
+        });
+    };
+
+    const onSelectAllTickets = (checked) => {
+        if (checked) {
+            // Select all ticket ids on current rows
+            const allIds = rows.map(row => row.id);
+            setSelectedTickets(allIds);
+        } else {
+            setSelectedTickets([]);
+        }
+    };
+
     return (
         <>
             <AppSidebar />
@@ -375,11 +410,12 @@ const Tickets = () => {
                                                 <Filters
                                                     filterFields={filterFields}
                                                     onApplyFilters={handleFilterSubmit}
-                                                    getFilterService={
-                                                        activeTab === 'support'
-                                                            ? ProductTicketService.getProductTicketFilter
-                                                            : SubscriptionTicketService.getSubscriptionTicketFilter
-                                                    }
+                                                    getFilterService ={
+                                                    activeTab === 'support'
+                                                        ? ProductTicketService.getProductTicketFilter
+                                                        : activeTab === 'subscription'
+                                                            ? SubscriptionTicketService.getSubscriptionTicketFilter
+                                                            : AnonymousTicketService.getAnonymousTicketFilter}
                                                 />
                                             </div>
                                         </div>
@@ -417,7 +453,26 @@ const Tickets = () => {
                                         </div>
                                     </div>
                                     <div className="table-responsive">
-                                        {activeTab === 'support' &&
+                                        {activeTab === 'support' && (
+                                            <>
+                                                {Array.isArray(selectedTickets) &&
+                                                    selectedTickets.length >= 1 &&
+                                                    selectedTickets.length <= rows.length && (
+                                                        <div className="">
+                                                            <button
+                                                                className="btn btn-sm btn-danger"
+                                                                onClick={() => {
+                                                                    if (handleAssign) {
+                                                                        handleAssign(selectedTickets);
+                                                                    }
+                                                                }}
+                                                            >
+                                                                Assign Selected
+                                                            </button>
+                                                        </div>
+                                                    )}
+
+
                                             <ListSupportTicket
                                                 rows={rows}
                                                 setRows={setRows}
@@ -426,8 +481,12 @@ const Tickets = () => {
                                                 handleAssign={handleAssign}
                                                 handleColumnChange={handleColumnChange}
                                                 handleStatusPriority={handleStatusPriority}
+                                                selectedTickets={selectedTickets}
+                                                onSelectTicket={onSelectTicket}
+                                                onSelectAll={onSelectAllTickets}
                                             />
-                                        }
+                                            </>
+                                        )}
                                         {activeTab === 'subscription' &&
                                             <ListSubscriptionPlanTicket
                                                 statusClasses={statusClasses}
@@ -437,6 +496,9 @@ const Tickets = () => {
                                                 handleStatusPriority={handleStatusPriority}
                                                 rows={rows}
                                                 setRows={setRows}
+                                                selectedTickets={selectedTickets}
+                                                onSelectTicket={onSelectTicket}
+                                                onSelectAll={onSelectAllTickets}
                                             />}
                                         {activeTab === 'anonymous' &&
                                             <ListAnonymousTicket
@@ -447,6 +509,9 @@ const Tickets = () => {
                                                 handleStatusPriority={handleStatusPriority}
                                                 rows={rows}
                                                 setRows={setRows}
+                                                selectedTickets={selectedTickets}
+                                                onSelectTicket={onSelectTicket}
+                                                onSelectAll={onSelectAllTickets}
                                             />}
 
                                     </div>

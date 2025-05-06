@@ -154,6 +154,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
                       showLimitedOptions={true}
                       offset={offset}
                       getStatusBadgeClass = {getStatusBadgeClass}
+                      showCheckboxes = {false}
                     />
                     <ToastContainer />
 
