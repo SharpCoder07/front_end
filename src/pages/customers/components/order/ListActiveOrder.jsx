@@ -125,7 +125,7 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView }) => {
                     ))
                 ) : (
                     <tr>
-                        <td colSpan="9" className="text-center">No order available</td>
+                        <td colSpan="11" className="text-center">No order available</td>
                     </tr>
                 )}
             </tbody>

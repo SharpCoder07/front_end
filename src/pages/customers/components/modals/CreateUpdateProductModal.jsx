@@ -4,7 +4,7 @@ import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 
-const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {} }) => {
+const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList = [], control, register, setValue, reset, initialValues = {}, product = {}, flag }) => {
 
     const statusOptions = [
         { value: 'active', label: 'Active' },
@@ -18,22 +18,22 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     const productOptions = productList.map(product => ({ value: product.id, label: product.name }));
 
     useEffect(() => {
-        if (!initialValues) {
-            reset();
-            setValue('product_id', []);
-            setValue('product_type', '');
-            return;
-          }
-        if (initialValues?.id) {
-            setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
+        if (flag === 'renewal' && product?.value) {
+            setValue('product_type', 'renewal');
+            setValue('status', 'active');
+            setValue('product_id', product.value); // single value, not array
+        } else if (initialValues?.id) {
+            setValue('product_id', initialValues.product_id ?? []);
             setValue('quantity', initialValues.quantity || '');
             setValue('start_date', ConvertToInputDate(initialValues.start_date) || '');
             setValue('expiry_date', ConvertToInputDate(initialValues.expiry_date) || '');
             setValue('invoice_no', initialValues.invoice_no || '');
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
+        } else {
+            reset();
         }
-    }, [initialValues, setValue, reset]);
+    }, [flag, product, initialValues, setValue, reset]);
 
     return (
         <Modal show={show} onHide={handleClose}>

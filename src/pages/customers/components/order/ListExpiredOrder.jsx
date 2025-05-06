@@ -39,12 +39,8 @@ const ListExpiredOrder = ({ products, loading, handleEdit }) => {
 
     const renew = async (id, name) => {
         console.log(id, name);
-        setProduct(
-            {
-                value: id,
-                label: name
-            }
-        );
+        const productData = { value: id, label: name };
+        setProduct(productData);
         console.log('product', product);
         setShowRenewalModal(true);
     }
