@@ -266,12 +266,7 @@ const CommonTable = ({
                               </span>
                             );
                           case 'user.name':
-                            return <span>{row.user?.name ?? 'N/A'}</span>;
-
-                                  : 'No assignees'}
-                              </span>
-                            );
-                    
+                            return (<span>{row.user?.name ?? 'N/A'}</span>);
                           case 'tags':
                             return <span>{renderTags(row[column.accessor])}</span>;
                           case 'status':
