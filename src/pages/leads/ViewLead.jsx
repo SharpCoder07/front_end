@@ -56,8 +56,8 @@ function ViewLead() {
         { label: 'Department', key: 'department' },
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'Website', key: 'website' },
-        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
-        { label: 'Product', key: 'product', render: (product) => product?.name || 'No Product' },
+        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
+        { label: 'Product', key: 'product', render: (product) => product?.name || 'N/A' },
         {
             label: 'Status',
             key: 'status',
@@ -164,7 +164,7 @@ function ViewLead() {
                 data: {
                     type: type,
                     type_id: parseInt(id) || 0,
-                    status: data.status || 'Status not found',
+                    status: data.status || 'N/A',
                     feedback_type: data.feedback_type || "negative",
                     response: data.response || "not_interested",
                     remarks: data.remarks || "NA",

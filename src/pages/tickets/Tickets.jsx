@@ -86,6 +86,7 @@ const Tickets = () => {
         setShowAssignModal(false);
         setShowSubscriptionTicket(false);
         setShowCreateAnonymousTicket(false);
+        setSelectedTickets([]);
     };
     const handleAssign = async (id, type) => {
         setTicketId(id);
@@ -109,9 +110,11 @@ const Tickets = () => {
     const onAssignSubmit = async (data) => {
         try {
             const assignedTo = data.assignee[0]?.value;
-            data.assigned_to = assignedTo;
-            delete data?.assignee;
-
+            const assignments = selectedTickets.map(ticketId => ({
+                ticketId,
+                assigned_to: assignedTo,
+            }));
+    
             let service = null;
             if (activeTab === 'support') {
                 service = ProductTicketService;
@@ -120,20 +123,34 @@ const Tickets = () => {
             } else if (activeTab === 'anonymous') {
                 service = AnonymousTicketService;
             }
-            const response = await service.assign(ticketId, { data });
-            if (response.status === 200) {
-                const responseData = response?.data?.data;
-                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, assigned_to: responseData.assigned_to, assignedTo: { name: responseData.assignedTo?.name } } : row));
-                toast.success(response?.data?.message);
-                handleClose();
-                reset();
+    
+            let successCount = 0; 
+    
+            for (const assignment of assignments) {
+                const response = await service.assign(assignment.ticketId, { data: { assigned_to: assignment.assigned_to } });
+    
+                if (response.status === 200) {
+                    const responseData = response?.data?.data;
+                    setRows(prevRows => prevRows.map(row => row.id === assignment.ticketId ? { ...row, assigned_to: responseData.assigned_to, assignedTo: { name: responseData.assignedTo?.name } } : row));
+                    successCount++; 
+                }
             }
-
+            if (successCount > 0) {
+                toast.success(`${successCount} ticket(s) assigned successfully.`);
+            } else {
+                toast.error("No tickets were assigned.");
+            }
+    
+            handleClose();
+            reset();
+            fetchTickets();
+    
         } catch (error) {
             console.log('error', error);
             toast.error(error?.message || "An error occurred");
         }
     };
+    
     const handleStatusPriority = (id, type) => {
         setTicketId(id);
         setColumnType(type);
@@ -149,7 +166,6 @@ const Tickets = () => {
             } else if (activeTab === 'anonymous') {
                 service = AnonymousTicketService;
             }
-            // const service = type === 'support' ? ProductTicketService : SubscriptionTicketService;
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
@@ -209,7 +225,6 @@ const Tickets = () => {
         { name: 'product_id', placeholder: 'Product Name', Dropdown: 'yes' },
     ];
 
-    // Determine filters based on active tab
     let filterFields = [...commonFilterFields];
 
     if (activeTab === 'support') {
@@ -367,7 +382,18 @@ const Tickets = () => {
                                 title="Tickets"
                                 button_label1="Create"
                                 buttonAttributes1={{ onClick: handleCreateTicket }}
-                                className1="btn btn-sm btn-primary" />
+                                className1="btn btn-sm btn-primary" 
+                                extraButtons={Array.isArray(selectedTickets) &&
+                                    selectedTickets.length >= 1 &&
+                                    selectedTickets.length <= rows.length && (
+                                            <button
+                                                className="btn btn-sm btn-danger me-2"
+                                                onClick={() => handleAssign(selectedTickets)}
+                                            >
+                                                Assign Selected
+                                            </button>
+                                    )}
+                                />
                         </div>
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -406,7 +432,6 @@ const Tickets = () => {
                                                 </form>
                                             </div>
                                             <div className="col-auto">
-                                                {/* Use the Filters component here */}
                                                 <Filters
                                                     filterFields={filterFields}
                                                     onApplyFilters={handleFilterSubmit}
@@ -453,8 +478,7 @@ const Tickets = () => {
                                         </div>
                                     </div>
                                     <div className="table-responsive">
-                                        {activeTab === 'support' && (
-                                            <>
+                                        {activeTab === 'support' &&    
                                                 {Array.isArray(selectedTickets) &&
                                                     selectedTickets.length >= 1 &&
                                                     selectedTickets.length <= rows.length && (
@@ -472,7 +496,6 @@ const Tickets = () => {
                                                         </div>
                                                     )}
 
-
                                             <ListSupportTicket
                                                 rows={rows}
                                                 setRows={setRows}
@@ -484,9 +507,8 @@ const Tickets = () => {
                                                 selectedTickets={selectedTickets}
                                                 onSelectTicket={onSelectTicket}
                                                 onSelectAll={onSelectAllTickets}
-                                            />
-                                            </>
-                                        )}
+                                            />}
+                                            
                                         {activeTab === 'subscription' &&
                                             <ListSubscriptionPlanTicket
                                                 statusClasses={statusClasses}
@@ -545,8 +567,6 @@ const Tickets = () => {
                     type={columnType}
                 />
             )}
-
-            {/* Pagination Component */}
             <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
