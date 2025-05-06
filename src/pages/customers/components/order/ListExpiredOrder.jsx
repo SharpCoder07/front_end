@@ -10,7 +10,7 @@ import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
 
-const ListExpiredOrder = ({ products, loading, handleEdit }) => {
+const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
@@ -43,6 +43,10 @@ const ListExpiredOrder = ({ products, loading, handleEdit }) => {
         setProduct(productData);
         console.log('product', product);
         setShowRenewalModal(true);
+    }
+    const onSubmitRenewal = async (data) => {
+        onSubmit(data);
+        setShowRenewalModal(false);
     }
 
     return (
@@ -123,7 +127,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit }) => {
                 register={register}
                 handleSubmit={handleSubmit}
                 setValue={setValue}
-                onSubmit={renew}
+                onSubmit={onSubmitRenewal}
                 errors={errors}
                 control={control}
                 reset={reset}

@@ -4,7 +4,7 @@ import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 
-const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList = [], control, register, setValue, reset, initialValues = {}, product = {}, flag }) => {
+const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, flag, product = {} }) => {
 
     const statusOptions = [
         { value: 'active', label: 'Active' },
@@ -15,30 +15,43 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         { value: 'fresh', label: 'Fresh' },
         { value: 'renewal', label: 'Renewal' },
     ];
-    const productOptions = productList.map(product => ({ value: product.id, label: product.name }));
+    const productOptions = flag === 'renewal'
+        ? product ? [{ value: product.value, label: product.label }] : []
+        : productList.map(product => ({ value: product.id, label: product.name }));
 
+    // Normal create/edit mode
     useEffect(() => {
-        if (flag === 'renewal' && product?.value) {
-            setValue('product_type', 'renewal');
-            setValue('status', 'active');
-            setValue('product_id', product.value); // single value, not array
-        } else if (initialValues?.id) {
-            setValue('product_id', initialValues.product_id ?? []);
+        if (!initialValues) {
+            reset();
+            setValue('product_id', []);
+            setValue('product_type', '');
+            return;
+        }
+        if (initialValues?.id) {
+            setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
             setValue('quantity', initialValues.quantity || '');
             setValue('start_date', ConvertToInputDate(initialValues.start_date) || '');
             setValue('expiry_date', ConvertToInputDate(initialValues.expiry_date) || '');
             setValue('invoice_no', initialValues.invoice_no || '');
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
-        } else {
-            reset();
         }
-    }, [flag, product, initialValues, setValue, reset]);
+    }, [initialValues, reset, setValue]);
+
+    // Renewal mode only
+    useEffect(() => {
+        if (flag === 'renewal' && product?.value) {
+            setValue('product_id', [product.value]);
+            setValue('product_type', flag);
+            setValue('status', 'active');
+        }
+    }, [flag, product?.value, setValue]);
+
 
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
-                <Modal.Title>{initialValues?.id ? 'Update Product' : 'Add Product'}</Modal.Title>
+            <Modal.Title>{flag === 'renewal' ? 'Renewal Product' : initialValues?.id ? 'Update Product' : 'Add Product'}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 <form onSubmit={handleSubmit(data => onSubmit(data, initialValues?.id))}>
@@ -139,22 +152,33 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                         </div>
                         <div className="col-12 col-md-6">
                             <label className="fw-bold">Product Type</label>
-                            <Controller
-                                name="product_type"
-                                control={control}
-                                rules={{ required: "Product type is required" }}
-                                render={({ field }) => (
-                                    <Select
-                                        {...field}
-                                        options={productTypeOptions}
-                                        placeholder="Select product type"
-                                        isSearchable
-                                        classNamePrefix="react-select"
-                                        value={productTypeOptions.find(option => option.value === field.value) || null}
-                                        onChange={(selectedOption) => field.onChange(selectedOption?.value)}
-                                    />
-                                )}
-                            />
+                            {flag === 'renewal' ? (
+                                <input
+                                    type="text"
+                                    {...register('product_type', {
+                                        required: 'Product type is required.',
+                                    })}
+                                    readOnly
+                                    className={`form-control ${errors.product_type ? 'is-invalid' : ''}`}
+                                />
+                            ) : (
+                                <Controller
+                                    name="product_type"
+                                    control={control}
+                                    rules={{ required: "Product type is required" }}
+                                    render={({ field }) => (
+                                        <Select
+                                            {...field}
+                                            options={productTypeOptions}
+                                            placeholder="Select product type"
+                                            isSearchable
+                                            classNamePrefix="react-select"
+                                            value={productTypeOptions.find(option => option.value === field.value) || null}
+                                            onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                                        />
+                                    )}
+                                />
+                            )}
                             {errors.product_type && <span className="text-danger mt-2">{errors.product_type.message}</span>}
                         </div>
                     </div>

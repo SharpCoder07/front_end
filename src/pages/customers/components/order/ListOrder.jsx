@@ -189,6 +189,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                   loading={loading}
                   handleEdit={handleEdit}
                   toggleView={toggleView}
+                  onSubmit={onSubmit}
                   />
                 )
               )}
