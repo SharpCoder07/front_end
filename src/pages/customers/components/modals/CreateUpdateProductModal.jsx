@@ -18,7 +18,12 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     const productOptions = productList.map(product => ({ value: product.id, label: product.name }));
 
     useEffect(() => {
-        if (!initialValues) return;
+        if (!initialValues) {
+            reset();
+            setValue('product_id', []);
+            setValue('product_type', '');
+            return;
+          }
         if (initialValues?.id) {
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
             setValue('quantity', initialValues.quantity || '');
@@ -27,8 +32,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('invoice_no', initialValues.invoice_no || '');
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
-        } else {
-            reset();
         }
     }, [initialValues, setValue, reset]);
 

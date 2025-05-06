@@ -6,11 +6,16 @@ import { DateFormat } from '../../../../utils/DateFormat';
 import CustomersService from '../../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
 import { MdAutorenew } from "react-icons/md";
+import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
+import { useForm } from 'react-hook-form';
 
 
-const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
+const ListExpiredOrder = ({ products, loading, handleEdit }) => {
+    const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
     const today = new Date().toISOString().split('T')[0];
-    const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
+    const [emailLoadingId, setEmailLoadingId] = useState(null);
+    const [showRenewalModal, setShowRenewalModal] = useState(false);
+    const[product, setProduct] = useState({});
 
     const expiredOrders = products.filter(product =>
         product.expiry_date.split('T')[0] < today
@@ -32,8 +37,16 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
         }
     };
 
-    const renew = async (id) => {
-        console.log(id);
+    const renew = async (id, name) => {
+        console.log(id, name);
+        setProduct(
+            {
+                value: id,
+                label: name
+            }
+        );
+        console.log('product', product);
+        setShowRenewalModal(true);
     }
 
     return (
@@ -91,7 +104,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
                                         </Link>
                                     )}
                                     {' | '}
-                                    <Link to="#" onClick={() => renew(product.id)}>
+                                    <Link to="#" onClick={() => renew(product.product_id, product.name)}>
                                         <MdAutorenew title="Renew" />
                                     </Link>
                                 </td>
@@ -107,6 +120,22 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
                 </tbody>
             </table>
             <ToastContainer />
+            {showRenewalModal && (
+                <CreateUpdateProductModal 
+                show={showRenewalModal} 
+                handleClose={() => setShowRenewalModal(false)}
+                register={register}
+                handleSubmit={handleSubmit}
+                setValue={setValue}
+                onSubmit={renew}
+                errors={errors}
+                control={control}
+                reset={reset}
+                flag={'renewal'}
+                productList={products}
+                product={product}
+                />
+            )}
         </>
     )
 }
