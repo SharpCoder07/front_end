@@ -115,32 +115,34 @@ const Profiling = ({ type }) => {
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
-    const requestBody = {
-      data: {
-        assigned_to: assigneeIds,
-      },
-    };
-
+  
     try {
-      const profileId = selectedRows[0];
-      const response = await ProfilingService.profilingAssignToUser(profileId, requestBody);
-
-      if (response.status === 200) {
-        const profileResponse = await ProfilingService.getProfiling(profileId);
-        if (profileResponse.status) {
-          updateProfileInRows(profileResponse.data.data);
+      for (let profileId of selectedRows) {
+        const requestBody = {
+          data: {
+            assigned_to: assigneeIds,
+          },
+        };
+  
+        const response = await ProfilingService.profilingAssignToUser(profileId, requestBody);
+  
+        if (response.status === 200) {
+          const profileResponse = await ProfilingService.getProfiling(profileId);
+          if (profileResponse.status) {
+            updateProfileInRows(profileResponse.data.data);
+          }
         } else {
-          toast.error('Failed to update profile');
+          toast.error(`Failed to assign profile ID ${profileId}`);
         }
-        toast.success('Profile assigned to user successfully');
-        handleCloseAssignModal();
-      } else {
-        toast.error('Failed to assign profile');
       }
+  
+      toast.success('Profiles assigned to user(s) successfully');
+      handleCloseAssignModal();
     } catch (error) {
       toast.error('An error occurred. Please try again.');
     }
   };
+  
 
   const onSubmitStatus = async (data) => {
     if (!selectedProfileId) return; 
@@ -152,6 +154,7 @@ const Profiling = ({ type }) => {
             },
         };
         const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
+
         if (response.status === 200) {
           setRows(prevRows => prevRows.map(row => 
             row.id === selectedProfileId ? { ...row, status: data.status.value } : row
@@ -207,15 +210,40 @@ const getStatusBadgeClass = (status) => {
   };
 
 
-  const handleShowAssignModal = (profileId) => {
-    setSelectedRows([profileId]);
+  const handleShowAssignModal = (profileIds) => {
+    setSelectedRows(profileIds); 
     setShowAssignModal(true);
   }
+  
   const handleCloseAssignModal = () => {
     setShowAssignModal(false);
     setSelectedRows([]);
   };
 
+  const handleSelectAllChange = (e) => {
+    const isChecked = e.target.checked;
+    if (isChecked && rows.length > 0) {
+      setSelectedRows(rows.map(row => row.id));
+    } else {
+      setSelectedRows([]);
+      
+    }
+  };
+ 
+  const handleCheckboxChange = (rowId) => {
+    setSelectedRows(prevSelectedRows =>
+      prevSelectedRows.includes(rowId)
+        ? prevSelectedRows.filter(id => id !== rowId)
+        : [...prevSelectedRows, rowId]
+    );
+ 
+    if (!selectedRows.includes(rowId)) {
+      
+    } else if (selectedRows.length === 1) {
+      
+    }
+  };
+ 
   const updateProfileInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -254,8 +282,27 @@ const getStatusBadgeClass = (status) => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title={type ? "Verified" : "Profiling"} button_label="Create" button_label1="Import Data" link_to="create" buttonAttributes1={{ onClick: handleShowImportModal }}
-                className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" />
+                <PageHeader
+                title={type ? "Verified" : "Profiling"}
+                button_label="Create"
+                button_label1="Import Data"
+                link_to="create"
+                buttonAttributes1={{ onClick: handleShowImportModal }}
+                className="btn btn-sm btn-primary me-2"
+                className1="btn btn-sm btn-secondary"
+                extraButtons={
+                Array.isArray(selectedRows) &&
+                selectedRows.length >= 1 &&
+                selectedRows.length <= rows.length && (
+                  <button
+                    className="btn btn-sm btn-danger me-2"
+                    onClick={() => handleShowAssignModal?.(selectedRows)}
+                  >
+                    Assign Selected
+                  </button>
+                )}
+                />
+
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -303,6 +350,8 @@ const getStatusBadgeClass = (status) => {
                       loading={loading}
                       rows={rows}
                       columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      onCheckboxChange={handleCheckboxChange}
                       selectedRows={selectedRows}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}

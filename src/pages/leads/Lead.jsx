@@ -121,28 +121,30 @@ const Lead = () => {
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
+
+    try {
+      for (let leadId of selectedRows) {
     const requestBody = {
       data: {
         assigned_to: assigneeIds,
       },
     };
 
-    try {
-      const leadId = selectedRows[0];
       const response = await LeadsService.leadAssignToUser(leadId, requestBody);
 
       if (response.status === 200) {
         const leadResponse = await LeadsService.get(leadId);
         if (leadResponse.status) {
           updateLeadInRows(leadResponse.data.data);
-        } else {
-          toast.error('Failed to update lead');
         }
-        toast.success('lead assigned to user successfully');
-        handleCloseAssignModal();
+        
       } else {
-        toast.error('Failed to assign lead');
+        toast.error(`Failed to assign profile ID ${leadId}`);
       }
+    }
+
+    toast.success('lead assigned to user(s) successfully');
+     handleCloseAssignModal();
     } catch (error) {
       toast.error('An error occurred. Please try again.');
     }
@@ -187,8 +189,8 @@ const Lead = () => {
     setAppliedFilters(newFilters);
   };
 
-  const handleShowAssignModal = (leadId) => {
-    setSelectedRows([leadId]);
+  const handleShowAssignModal = (leadIds) => {
+    setSelectedRows(leadIds);
     setShowAssignModal(true);
   }
   const handleCloseAssignModal = () => {
@@ -204,6 +206,30 @@ const Lead = () => {
   const handleCloseStatusModal = () => {
     setShowStatusModal(false);
     setSelectedLeadId(null);
+  };
+
+  const handleSelectAllChange = (e) => {
+    const isChecked = e.target.checked;
+    if (isChecked && rows.length > 0) {
+      setSelectedRows(rows.map(row => row.id));
+    } else {
+      setSelectedRows([]);
+      
+    }
+  };
+ 
+  const handleCheckboxChange = (rowId) => {
+    setSelectedRows(prevSelectedRows =>
+      prevSelectedRows.includes(rowId)
+        ? prevSelectedRows.filter(id => id !== rowId)
+        : [...prevSelectedRows, rowId]
+    );
+ 
+    if (!selectedRows.includes(rowId)) {
+      
+    } else if (selectedRows.length === 1) {
+      
+    }
   };
 
   const getStatusBadgeClass = (status) => {
@@ -268,10 +294,25 @@ const Lead = () => {
       <div className="main-content">
         <AppHeader />
         <div className="container-fluid">
+        <div className="row justify-content-center">
+        <div className="col-12 ">
           <PageHeader title="Leads" button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
-            className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" />
-          <div className="row justify-content-center">
-            <div className="col-12 ">
+            className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" extraButtons={Array.isArray(selectedRows) &&
+              selectedRows.length >= 1 &&
+              selectedRows.length <= rows.length && (
+                      <button
+                          className="btn btn-sm btn-danger me-2"
+                          onClick={() => {
+                              if (handleShowAssignModal) {
+                                  handleShowAssignModal(selectedRows);
+                              }
+                          }}
+                      >
+                          Assign Selected
+                      </button>
+                  
+              )}/>
+    
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -319,6 +360,8 @@ const Lead = () => {
                       loading={loading}
                       rows={rows}
                       columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      onCheckboxChange={handleCheckboxChange}
                       selectedRows={selectedRows}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}

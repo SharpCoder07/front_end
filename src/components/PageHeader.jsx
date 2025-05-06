@@ -13,6 +13,7 @@ export default function PageHeader({
     className1,
     buttonAttributes = {},
     buttonAttributes1 = {},
+    extraButtons,
 
 }) {
     return (
@@ -26,6 +27,7 @@ export default function PageHeader({
                             </h2>
                         </div>
                         <div className="col-auto">
+                        {extraButtons}
                             {
                                 button_label !== undefined && button_label !== '' ?
                                     (

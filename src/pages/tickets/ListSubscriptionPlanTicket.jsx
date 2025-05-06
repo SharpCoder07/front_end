@@ -4,8 +4,7 @@ import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 
-const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}
-}) => {
+const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {},selectedTickets,onSelectTicket,onSelectAll }) => {
 
     const handleSubscriptionColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'subscription');
@@ -17,6 +16,14 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
 
     const renderRow = (row, index) => (
         <tr key={row.id || index}>
+            <td>
+            <input
+            type="checkbox"
+            checked={selectedTickets.includes(row.id)}
+            onChange={e => onSelectTicket(row.id, e.target.checked)}
+            aria-label={`Select ticket ${row.ticket_no}`}
+            />
+            </td>
             <th scope="row">{index + 1}</th>
             <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
             <td>{row?.subscription?.plan?.name || 'N/A'}</td>
@@ -49,11 +56,21 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
         </tr>
     );
 
+    const allSelected = rows.length > 0 && rows.every(row => selectedTickets.includes(row.id));
+
     return (
         <>
             <table className="table table-sm table-nowrap">
                 <thead>
                     <tr>
+                        <th style={{ width: '1%' }}>
+                        <input
+                            type="checkbox"
+                            checked={allSelected}
+                            onChange={e => onSelectAll(e.target.checked)}
+                            aria-label="Select all"
+                        />
+                        </th>
                         <th scope="col">#</th>
                         <th scope='col'>Ticket No</th>
                         <th scope="col">Plan Name</th>
@@ -64,7 +81,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                         <th scope="col">Closed On</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
-                        <th scope="col">Action</th>
+                        <th scope="col">Assign</th>
                     </tr>
                 </thead>
                 <tbody>

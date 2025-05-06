@@ -33,8 +33,8 @@ const EditTicketModal = ({ show, handleClose, handleSubmit, control, options, on
             </div>
           </div>
           <div className="modal-footer">
-            <Button variant="danger" onClick={handleClose}>Close</Button>
-            <Button type="submit" variant="primary">Save</Button>
+            <Button variant="danger" onClick={handleClose} size='sm'>Cancel</Button>
+            <Button type="submit" variant="primary" size='sm'>Save</Button>
           </div>
         </form>
       </Modal.Body>

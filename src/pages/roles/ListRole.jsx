@@ -187,6 +187,7 @@ const ListRole = () => {
                       basePath="role"
                       showLimitedOptions={true}
                       offset={0}
+                      showCheckboxes = {false}
                     />
                     <ToastContainer />
 
