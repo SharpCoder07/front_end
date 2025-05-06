@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
-// import { DateFormat } from '../../../../utils/DateFormat'
 import { MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../../../utils/DateFormat';
 import CustomersService from '../../../../services/CustomersService';
 import { toast, ToastContainer } from 'react-toastify';
+import { MdAutorenew } from "react-icons/md";
+
 
 const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
     const today = new Date().toISOString().split('T')[0];
@@ -17,7 +18,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
     const sendEmail = async (id) => {
         setEmailLoadingId(id);
         try {
-            const response = await CustomersService.sendEmail(id);
+            const response = await CustomersService.sendEmail({id, type: 'expired'});
             if (response.status === 200) {
                 toast.success(response?.data?.message);
             } else {
@@ -31,11 +32,16 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
         }
     };
 
+    const renew = async (id) => {
+        console.log(id);
+    }
+
     return (
         <>
             <table className="table table-sm table-hover table-nowrap card-table">
                 <thead>
                     <tr>
+                        <th>#</th>
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
@@ -60,6 +66,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
                     ) : expiredOrders.length > 0 ? (
                         expiredOrders.map((product) => (
                             <tr key={product.id}>
+                                <td>{product.id}</td>
                                 <td>{product.name}</td>
                                 <td>{product.type}</td>
                                 <td>{product.product_type}</td>
@@ -83,6 +90,10 @@ const ListExpiredOrder = ({ products, loading, handleEdit, toggleView }) => {
                                             <MdOutlineMail title="Send Email" />
                                         </Link>
                                     )}
+                                    {' | '}
+                                    <Link to="#" onClick={() => renew(product.id)}>
+                                        <MdAutorenew title="Renew" />
+                                    </Link>
                                 </td>
 
                             </tr>
