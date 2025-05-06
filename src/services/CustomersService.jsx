@@ -185,5 +185,14 @@ const CustomersService = {
     }
   },
 
+  sendEmail: async (id) => {
+    try {
+      return await api.get(`${API_BASE_URL}/customers/send-email/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in sending email.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
 }
 export default CustomersService;
