@@ -86,6 +86,7 @@ import Orders from './pages/purchase/Orders';
 import Vendors from './pages/purchase/Vendors'
 import ListFieldVisit from './pages/field-visit/ListFieldVisit';
 import ListRenewal from './pages/renewals/ListRenewal';
+import ForgetPassword from './pages/auth/ForgetPassword';
 
 function App() {
 
@@ -93,6 +94,7 @@ function App() {
     <AuthProvider>
       <Routes>
         <Route index path="/" name="Login" element={<Login />} />
+        <Route index path="/forget-password" name="Forget Password" element={<ForgetPassword />} />
         <Route path='feedbacks/create' name="Create Feedback" element={<CreateFeedback />} />
 
         <Route element={<PrivateRoute />}>
