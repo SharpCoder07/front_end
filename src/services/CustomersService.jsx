@@ -52,8 +52,8 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  
-  getAll: async ({page, limit, search, offset, filters} = {}) => {
+
+  getAll: async ({ page, limit, search, offset, filters } = {}) => {
     try {
       let queryParams = [];
 
@@ -142,12 +142,12 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  uploadFile : async (data) => {
+  uploadFile: async (data) => {
     try {
       return await api.post(`${API_BASE_URL}/customers/import`, data, {
-        ...axiosConfig, 
+        ...axiosConfig,
         headers: {
-          ...axiosConfig.headers, 
+          ...axiosConfig.headers,
           'Content-Type': 'multipart/form-data',
         },
 
@@ -162,7 +162,7 @@ const CustomersService = {
     }
   },
 
-  getCustomersFilter: async ({field, search, filters} = {}) => {
+  getCustomersFilter: async ({ field, search, filters } = {}) => {
     try {
       let queryParams = [];
 
@@ -181,6 +181,24 @@ const CustomersService = {
       return await api.get(url, axiosConfig);
     } catch (error) {
       console.log("Error in getting customers filters", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
+  sendEmail: async ({ id, type }) => {
+    try {
+      let queryParams = [];
+
+      if (type !== undefined && type !== null && type !== '') {
+        queryParams.push(`type=${encodeURIComponent(type)}`);
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join('&')}` : '';
+      const url = `${API_BASE_URL}/customers/send-email/${id}${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in sending email.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
