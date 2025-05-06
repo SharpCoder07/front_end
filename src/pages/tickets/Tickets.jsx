@@ -480,26 +480,6 @@ const Tickets = () => {
                                     <div className="table-responsive">
                                         {
                                             activeTab === 'support' &&    
-                                            <>
-                                                {
-                                                    Array.isArray(selectedTickets) &&
-                                                    selectedTickets.length >= 1 &&
-                                                    selectedTickets.length <= rows.length && (
-                                                        <div className="">
-                                                            <button
-                                                                className="btn btn-sm btn-danger"
-                                                                onClick={() => {
-                                                                    if (handleAssign) {
-                                                                        handleAssign(selectedTickets);
-                                                                    }
-                                                                }}
-                                                            >
-                                                                Assign Selected
-                                                            </button>
-                                                        </div>
-                                                    )
-                                                }
-                                        
                                                 <ListSupportTicket
                                                     rows={rows}
                                                     setRows={setRows}
@@ -512,7 +492,6 @@ const Tickets = () => {
                                                     onSelectTicket={onSelectTicket}
                                                     onSelectAll={onSelectAllTickets}
                                                 />
-                                            </>
                                         }
                                         {activeTab === 'subscription' &&
                                             <ListSubscriptionPlanTicket
