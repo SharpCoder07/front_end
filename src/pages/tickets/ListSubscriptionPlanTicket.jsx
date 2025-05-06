@@ -19,6 +19,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
             <td>
             <input
             type="checkbox"
+            className="form-check-input"
             checked={selectedTickets.includes(row.id)}
             onChange={e => onSelectTicket(row.id, e.target.checked)}
             aria-label={`Select ticket ${row.ticket_no}`}
@@ -66,6 +67,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                         <th style={{ width: '1%' }}>
                         <input
                             type="checkbox"
+                            className="form-check-input"
                             checked={allSelected}
                             onChange={e => onSelectAll(e.target.checked)}
                             aria-label="Select all"

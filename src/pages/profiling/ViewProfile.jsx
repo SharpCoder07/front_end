@@ -40,7 +40,7 @@ function ViewProfile() {
     const handleShowStatusModal = () => setShowStatusModal(true);
 
     const fields = [
-        { label: 'Product Name', key: 'product', render: (product) => product?.name || 'No Product' },
+        { label: 'Product Name', key: 'product', render: (product) => product?.name || 'N/A' },
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email' },
         { label: 'Phone No', key: 'phone' },
@@ -57,7 +57,7 @@ function ViewProfile() {
         { label: 'Industry Type', key: 'industry_type' },
         { label: 'Specify Other', key: 'specify_other' },
         { label: 'Employee Count', key: 'employee_count' },
-        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'No Assignee' },
+        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         {
             label: 'Status',
             key: 'status',
@@ -143,7 +143,7 @@ function ViewProfile() {
                 data: {
                     type: type || 'profiling',
                     type_id: parseInt(id) || 0,
-                    status: data.status || 'Status not found',
+                    status: data.status || 'N/A',
                     feedback_type: data.feedback_type || "negative",
                     response: data.response || "not_interested",
                     remarks: data.remarks || "NA",

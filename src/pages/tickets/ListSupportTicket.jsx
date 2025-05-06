@@ -24,10 +24,12 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                     <tr>
                         <th style={{ width: '1%' }}>
                         <input
+                            className="form-check-input"
                             type="checkbox"
                             checked={allSelected}
                             onChange={e => onSelectAll(e.target.checked)}
                             aria-label="Select all"
+                            disabled={rows.length === 0}
                         />
                         </th>
                         <th scope="col">#</th>
@@ -50,10 +52,12 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                             <tr key={row.id}>
                                 <td>
                                     <input
+                                    className="form-check-input"
                                     type="checkbox"
                                     checked={selectedTickets.includes(row.id)}
                                     onChange={e => onSelectTicket(row.id, e.target.checked)}
                                     aria-label={`Select ticket ${row.ticket_no}`}
+                                    disabled={rows.length === 0}
                                     />
                                 </td>
                                 <th scope="row">{index + 1}</th>

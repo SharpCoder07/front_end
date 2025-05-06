@@ -8,7 +8,7 @@ const InfoRow = ({ label, value, onEdit, isAttachment, render }) => (
         <label className="form-label custom-font-color">{label}:</label>
         &nbsp;
         <span className='d-flex'>
-            <label>{render ? render(value) : value || `${label} not found`}</label>
+            <label>{render ? render(value) : value || `N/A`}</label>
             {onEdit && (
                 <span>
                     <Button size="sm" className="btnC" onClick={onEdit}>
