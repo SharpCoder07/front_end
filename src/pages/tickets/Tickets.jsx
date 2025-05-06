@@ -478,37 +478,21 @@ const Tickets = () => {
                                         </div>
                                     </div>
                                     <div className="table-responsive">
-                                        {activeTab === 'support' &&    
-                                                {Array.isArray(selectedTickets) &&
-                                                    selectedTickets.length >= 1 &&
-                                                    selectedTickets.length <= rows.length && (
-                                                        <div className="">
-                                                            <button
-                                                                className="btn btn-sm btn-danger"
-                                                                onClick={() => {
-                                                                    if (handleAssign) {
-                                                                        handleAssign(selectedTickets);
-                                                                    }
-                                                                }}
-                                                            >
-                                                                Assign Selected
-                                                            </button>
-                                                        </div>
-                                                    )}
-
-                                            <ListSupportTicket
-                                                rows={rows}
-                                                setRows={setRows}
-                                                statusClasses={statusClasses}
-                                                priorityClasses={priorityClasses}
-                                                handleAssign={handleAssign}
-                                                handleColumnChange={handleColumnChange}
-                                                handleStatusPriority={handleStatusPriority}
-                                                selectedTickets={selectedTickets}
-                                                onSelectTicket={onSelectTicket}
-                                                onSelectAll={onSelectAllTickets}
-                                            />}
-                                            
+                                        {
+                                            activeTab === 'support' &&    
+                                                <ListSupportTicket
+                                                    rows={rows}
+                                                    setRows={setRows}
+                                                    statusClasses={statusClasses}
+                                                    priorityClasses={priorityClasses}
+                                                    handleAssign={handleAssign}
+                                                    handleColumnChange={handleColumnChange}
+                                                    handleStatusPriority={handleStatusPriority}
+                                                    selectedTickets={selectedTickets}
+                                                    onSelectTicket={onSelectTicket}
+                                                    onSelectAll={onSelectAllTickets}
+                                                />
+                                        }
                                         {activeTab === 'subscription' &&
                                             <ListSubscriptionPlanTicket
                                                 statusClasses={statusClasses}
