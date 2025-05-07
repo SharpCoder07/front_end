@@ -210,19 +210,12 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Name</label>
+                        <label className="form-label">Company</label>
                         <input
                           type="text"
-                          {...register('name', {
-                            required: "The name field is required.",
-                            minLength: {
-                              value: 2,
-                              message: "Name must be longer than or equal to 2 characters"
-                            }
-                          })}
-                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
+                          {...register('company')}
+                          className="form-control"
                         />
-                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -398,12 +391,19 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Company</label>
+                        <label className="form-label">Name</label>
                         <input
                           type="text"
-                          {...register('company')}
-                          className="form-control"
+                          {...register('name', {
+                            required: "The name field is required.",
+                            minLength: {
+                              value: 2,
+                              message: "Name must be longer than or equal to 2 characters"
+                            }
+                          })}
+                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                         />
+                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

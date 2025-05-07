@@ -186,24 +186,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
             </div>
 
             <div className="row">
-              <div className="col-12 col-md-6">
+              
+            <div className="col-md-6">
                 <Form.Group>
-                  <Form.Label>Name</Form.Label>
-                  <Form.Control
-                    type="text"
-                    {...register('name', {
-                      required: "The name field is required.",
-                      minLength: {
-                        value: 2,
-                        message: "Name must be longer than or equal to 2 characters"
-                      }
-                    })}
-                    className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
-                  />
-                  {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
+                  <Form.Label>Company</Form.Label>
+                  <Form.Control type="text" {...register('company')} />
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6">
                 <Form.Group>
                   <Form.Label>Email address</Form.Label>
@@ -251,9 +240,16 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
               <div className="col-md-6">
                 <Form.Group>
-                  <Form.Label>Company</Form.Label>
-                  <Form.Control type="text" {...register('company')} />
+                  <Form.Label>No. of employees</Form.Label>
+                  <SelectTag
+                    name="employee_count"
+                    control={control}
+                    label="Employee Count"
+                    options={empoyeeCountOptions}
+                    isRequired={true}
+                  />
                 </Form.Group>
+                {errors?.employee_count && <div className="invalid-feedback">{errors?.employee_count?.message}</div>}
               </div>
 
               <div className="col-md-6">
@@ -354,21 +350,25 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-md-4">
+              <div className="col-12 col-md-6">
                 <Form.Group>
-                  <Form.Label>No. of employees</Form.Label>
-                  <SelectTag
-                    name="employee_count"
-                    control={control}
-                    label="Employee Count"
-                    options={empoyeeCountOptions}
-                    isRequired={true}
+                  <Form.Label>Name</Form.Label>
+                  <Form.Control
+                    type="text"
+                    {...register('name', {
+                      required: "The name field is required.",
+                      minLength: {
+                        value: 2,
+                        message: "Name must be longer than or equal to 2 characters"
+                      }
+                    })}
+                    className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                   />
+                  {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                 </Form.Group>
-                {errors?.employee_count && <div className="invalid-feedback">{errors?.employee_count?.message}</div>}
               </div>
 
-              <div className="col-md-4">
+              <div className="col-md-6">
                 <Form.Group>
                   <Form.Label>Designation</Form.Label>
                   <Form.Control type="text" {...register('designation')} />
