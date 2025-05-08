@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from 'react-icons/fa';
-import { BsPencil } from 'react-icons/bs';
+import { BsPass, BsPencil } from 'react-icons/bs';
 import { DateFormat } from '../utils/DateFormat';
 
 const CommonTable = ({
@@ -20,6 +20,7 @@ const CommonTable = ({
   showActions = true,
   handleShowViewModal,
   handleShowStatusModal,
+  handleChangeInputValue,
   offset = 0,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
@@ -222,7 +223,18 @@ const CommonTable = ({
                                 <BsPencil />
                               </NavLink>
                             );
-                          case 'id':
+                          case 'change_input_value':
+                            return (
+                              <NavLink
+                                to="#"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleChangeInputValue?.(row.id);
+                                }}
+                              >
+                                <BsPass />
+                              </NavLink>
+                            );                          case 'id':
                             return <span>{offset + index + 1}</span>;
                           case 'start_date':
                           case 'due_date':
