@@ -243,13 +243,13 @@ const EditProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Name</label>
+                        <label className="form-label">Company</label>
                         <input
                           type="text"
-                          {...register('name', { required: 'The name field is required.', minLength: { value: 3, message: 'Name must be longer than or equal to 3 characters' } })}
-                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
+                          {...register('company', { required: 'The company field is required.' })}
+                          className={`form-control ${errors?.company ? 'is-invalid' : ''}`}
                         />
-                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
+                        {errors?.company && <div className="invalid-feedback">{errors?.company?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -420,13 +420,13 @@ const EditProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
-                        <label className="form-label">Company</label>
+                        <label className="form-label">Name</label>
                         <input
                           type="text"
-                          {...register('company', { required: 'The company field is required.' })}
-                          className={`form-control ${errors?.company ? 'is-invalid' : ''}`}
+                          {...register('name', { required: 'The name field is required.', minLength: { value: 3, message: 'Name must be longer than or equal to 3 characters' } })}
+                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                         />
-                        {errors?.company && <div className="invalid-feedback">{errors?.company?.message}</div>}
+                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
