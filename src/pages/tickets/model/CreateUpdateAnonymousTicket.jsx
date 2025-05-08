@@ -8,7 +8,7 @@ import { statusOptions, priorityOptions } from '../../../utils/OptionUtils';
 import ProductService from '../../../services/ProductService';
 import AsyncSelect from 'react-select/async';
 
-const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, errors, handleSubmit, customerOptions, onAnonymousTicketSubmit, setCustomerId = {} }) => {
+const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, errors, handleSubmit, customerOptions, onAnonymousTicketSubmit, setCustomerId = {}, setValue }) => {
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [requiredProduct, setRequiredProduct] = useState(true);
     const [selectedProduct, setSelectedProduct] = useState(null);
@@ -38,6 +38,8 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
             setRequiredProduct(true);
         } else {
             setRequiredProduct(false);
+            setSelectedProduct(null);
+            setValue('product_id', "");
         }
     }
     return (
@@ -88,8 +90,8 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
                                     cacheOptions
                                     defaultOptions
                                     isClearable={true}
-                                    isDisabled={!requiredProduct}
-                                    loadOptions={fetchAllProductOptions}
+                                    // isDisabled={!requiredProduct}
+                                    loadOptions={requiredProduct? fetchAllProductOptions: []}
                                     onChange={(selectedOption) => {
                                         setSelectedProduct(selectedOption);
                                         field.onChange(selectedOption ? selectedOption.value : null);
