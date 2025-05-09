@@ -10,6 +10,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
+import ChangeInputValue from '../../modals/ChangeInputValue';
 
   const ListUser = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -23,6 +24,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedRows, setSelectedRows] = useState([]);
+    const [showChangeInputValue, setShowChangeInputValue] = useState(false);
   
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -32,7 +34,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
-    { Header: 'Is Verified', accessor: 'is_verified', sample: 'Sample Data' },
+    { Header: 'Action', accessor: 'change_input_value', sample: 'Sample Data' },
   ];
 
   const fetchData = useCallback(async() => {
@@ -58,6 +60,11 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
   useEffect(() => { 
     fetchData();
   }, [appliedFilters,fetchData]);
+
+  const handleChangePassword = (userId) => {
+    console.log('Change password for user:', userId);
+    setShowChangeInputValue(true)
+  }
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -155,9 +162,21 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
                       offset={offset}
                       getStatusBadgeClass = {getStatusBadgeClass}
                       showCheckboxes = {false}
+                      handleChangeInputValue = {(value) => {
+                        handleChangePassword(value);
+                      }}
                     />
                     <ToastContainer />
-
+                  {/* Change Input Modal */}
+                    <ChangeInputValue
+                      show={showChangeInputValue}
+                      // handleClose={handleCloseAssignModal}
+                      // handleSubmit={handleSubmit}
+                      // control={control}
+                      // AssigneeList={AssigneeList}
+                      // onSubmit={onSubmit}
+                      // errors={errors}
+                    />
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}

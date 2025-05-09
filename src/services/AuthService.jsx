@@ -12,6 +12,25 @@ const AuthService = {
             const errorMessage = error.response?.data?.message || "An unknown error occurred during login";
             throw new Error(errorMessage);
         }
-    }
+    },
+    requestPasswordReset: async(data) => {
+        try{
+            return await axios.post(`${API_BASE_URL}/auth/request-password-reset`, data, { withCredentials: true });
+        }catch(error){
+            console.log("Error in request password reset.", [error]);
+            const errorMessage = error.response?.data?.message || "An unknown error occurred during password reset";
+            throw new Error(errorMessage);
+        }
+    },
+
+    resetPassword: async(data) => {
+        try{
+            return await axios.post(`${API_BASE_URL}/auth/reset-password`, data, { withCredentials: true });
+        }catch(error){
+            console.log("Error in reset password.", [error]);
+            const errorMessage = error.response?.data?.message || "An unknown error occurred during password reset";
+            throw new Error(errorMessage);
+        }
+    },
 }
 export default AuthService;

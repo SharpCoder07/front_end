@@ -1,32 +1,25 @@
 import React from "react";
 import { useForm } from "react-hook-form";
+import AuthService from "../../services/AuthService";
+import { toast, ToastContainer } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 export default function ForgetPassword() {
     const { register, handleSubmit, formState: { errors } } = useForm();
-    // const [error, setError] = useState('');
-    // const [alert, setAlert] = useState(false);
-    // const [showPassword, setShowPassword] = useState(true);
-    // const { auth, login } = useAuth();
-    // const navigate = useNavigate();
-    // const location = useLocation();
+    const navigate = useNavigate()
 
     const onSubmit = async (data) => {
         try {
-            console.log("Data submitted:", data);
-            // const response = await AuthService.forgetPassword({ data });
-            // if (response.status === 200) {
-            //     setAlert(true);
-            //     setError(response.message);
-            //     console.log(response.message);
-            // } else {
-            //     setAlert(true);
-            //     setError(response.message);
-            //     console.log(response.message);
-            // }
+            console.log("Form Data:", data);
+            const response = await AuthService.requestPasswordReset({data});
+            if (response.status === 200) {
+                toast.success("Password reset link sent to your email address. So please check your email.");
+            } else {
+                toast.error("Failed to send password reset link. Please try again.");
+            }
         } catch (error) {
-            // setAlert(true);
-            // setError(error.message);
             console.error("Error on forget password:", error);
+            toast.error(error?.response?.data?.message || error?.message || "An unknown error occurred during password reset");
         }
     };
     return (
@@ -45,6 +38,7 @@ export default function ForgetPassword() {
                     </form>
                 </div>
             </div>
+            <ToastContainer/>
         </div>
     );
 }
