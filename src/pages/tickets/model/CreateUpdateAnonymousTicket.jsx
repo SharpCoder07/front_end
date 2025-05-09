@@ -39,7 +39,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
         } else {
             setRequiredProduct(false);
             setSelectedProduct(null);
-            setValue('product_id', "");
+            setValue('product_id', null);
         }
     }
     return (

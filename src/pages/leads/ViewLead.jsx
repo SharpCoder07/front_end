@@ -16,6 +16,7 @@ import ChangeStatusModal from '../../modals/ChangeStatus';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/ViewCard';
 import { leadStatusOptions } from '../../utils/OptionUtils';
+import ConfirmModal from '../../modals/ConfirmModal';
 
 function ViewLead() {
     const { id } = useParams();
@@ -38,6 +39,7 @@ function ViewLead() {
     const [showStatusModal, setShowStatusModal] = useState(false);
     const handleCloseStatusModal = () => setShowStatusModal(false);
     const handleShowStatusModal = () => setShowStatusModal(true);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
 
     const fields = [
         { label: 'Name', key: 'name' },
@@ -296,6 +298,27 @@ function ViewLead() {
             setStatusData(null);
         }
     };
+    const handleShowConfirmModal = () => {
+        setShowConfirmModal(true);
+    };
+    const handleClose = () => {
+        setShowConfirmModal(false);
+    }
+    const handleConfirm = async (id) => {
+        const data = { status: 'won' };
+        try {
+            const response = await LeadsService.changeLeadStatus(id, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message || "Lead converted to customer successfully");
+                handleClose();
+            } else {
+                toast.error(response?.data?.message || "An error occurred.");
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred.");
+            console.error('Error:', error);
+        }
+    };
     return (
         <>
             <AppSidebar />
@@ -307,10 +330,13 @@ function ViewLead() {
                             title='Customer Lead'
                             button_label="Log a Call"
                             button_label1="Assign"
+                            button_label2="Convert to Customer"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
+                            buttonAttributes2={{ onClick: handleShowConfirmModal }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
+                            className2="btn btn-sm btn-success ms-2"
                         />
                         <div className="container card p-3">
                             <div>
@@ -366,6 +392,18 @@ function ViewLead() {
                     onSubmit={onSubmitStatus}
                     errors={errors}
                 />
+                {/* Confirm Modal */}
+                {showConfirmModal && (
+                    <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={handleClose}
+                        onConfirm={handleConfirm}
+                        id={id}
+                        heading="Convert Lead to Customer"
+                        content="Are you sure you want to convert this lead to customer?"
+                        type="lead"
+                    />
+                )}
                 <ToastContainer containerId={'main'} />
             </div>
         </>
