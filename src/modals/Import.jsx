@@ -32,7 +32,7 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
       }
     } catch (error) {
       console.error('Error uploading file:', error);
-      toast.error('Error in uploading file  ' + error.message);
+      toast.error(error?.response?.data?.message || error.message  || 'Error uploading file');
     }
   };
 
