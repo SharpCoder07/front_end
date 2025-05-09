@@ -84,6 +84,7 @@ const UsersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+
 };
 
 export default UsersService;
