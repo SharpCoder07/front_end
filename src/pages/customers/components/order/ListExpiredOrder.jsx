@@ -18,7 +18,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
     const[product, setProduct] = useState({});
 
     const expiredOrders = products.filter(product =>
-        product.expiry_date.split('T')[0] < today
+       product?.expiry_date && product.expiry_date.split('T')[0] < today
     );
     const sendEmail = async (id) => {
         setEmailLoadingId(id);
@@ -38,10 +38,8 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
     };
 
     const renew = async (id, name) => {
-        console.log(id, name);
         const productData = { value: id, label: name };
         setProduct(productData);
-        console.log('product', product);
         setShowRenewalModal(true);
     }
     const onSubmitRenewal = async (data) => {

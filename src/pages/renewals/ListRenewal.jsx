@@ -1,9 +1,201 @@
-import React from 'react'
-import ComingSoon from '../../components/ComingSoon'
+import React, { useEffect, useState, useCallback } from 'react'
+import AppSidebar from '../../components/AppSidebar'
+import AppHeader from '../../components/AppHeader'
+import PageHeader from '../../components/PageHeader'
+import Filters from '../../components/Filters'
+import ListActiveOrder from './ListActiveOrder'
+import ListExpiredOrder from './ListExpiredOrder'
+import CustomersService from '../../services/CustomersService'
+import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
+import UseDebounce from '../../hooks/UseDebounce'
+import { toast } from 'react-toastify'
 
 const ListRenewal = () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  // const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+  const [activeTab, setActiveTab] = useState('active');
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchAllProducts = useCallback(async () => {
+    setLoading(true)
+    try {
+      const response = await CustomersService.getAll({
+        products: true,
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        // filters: appliedFilters,
+      })
+      if (response.status === 200) {
+        setLoading(false);
+        setProducts(response?.data?.data?.customerProducts);
+        setTotalPages(response?.data?.data?.totalPages);
+      }
+    } catch (error) {
+      setLoading(false);
+      console.error("Error in fetching all customers products", error);
+    }
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset,])
+
+  useEffect(() => {
+    fetchAllProducts()
+  }, [fetchAllProducts])
+  const handleSearchChange = async e => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  }
+  const handleItemsPerPageChange = async (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
+  }
+  const handleFilterSubmit = async () => {
+    console.log('handleFilterSubmit');
+
+  }
+  const handleEdit = async () => {
+    console.log('handleEdit');
+
+  }
+  const sendEmail = async (id, type) => {
+    try {
+            const response = await CustomersService.sendEmail({id, type: type});
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+            } else {
+                toast.error(response?.data?.message || 'Failed to send email.');
+            }
+            return true
+        } catch (error) {
+            console.error("Error in sending email", error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error in sending email');
+        }
+  }
+  const filterFields = [
+    { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
+    { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
+    { name: 'type', placeholder: 'Type', Dropdown: "yes" },
+    { name: 'quantity', placeholder: 'Quantity', Dropdown: "no" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+    { name: 'start_date', placeholder: 'Start Date', Dropdown: "no" },
+    { name: 'expiry_date', placeholder: 'Expiry Date', Dropdown: "no" },
+    { name: 'invoice_no', placeholder: 'Invoice No', Dropdown: "no" },
+  ];
   return (
-    <ComingSoon />
+    <>
+      <AppSidebar />
+      <div className="main-content">
+        <AppHeader title='Renewal' />
+        <div className="container-fluid">
+          <div className="row justify-content-center">
+            <div className="col-12">
+              <PageHeader
+                title={"Renewal"}
+              />
+              <div className="tab-content">
+                <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
+                  <div className="card">
+                    <div className="card-header">
+                      <div className="row align-items-center">
+                        <div className="col">
+                          <form>
+                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                              <input
+                                className="form-control list-search"
+                                type="search"
+                                placeholder="Search"
+                                value={searchTerm}
+                                onChange={handleSearchChange}
+                              />
+                              <span className="input-group-text">
+                                <i className="fe fe-search" />
+                              </span>
+                            </div>
+                          </form>
+                        </div>
+                        <div className="col-auto me-n3">
+                          <form>
+                            <select
+                              className="form-select form-select-sm form-control-flush"
+                              value={itemsPerPage}
+                              onChange={handleItemsPerPageChange}
+                            >
+                              <option value="20">20 per page</option>
+                              <option value="40">40 per page</option>
+                              <option value="60">60 per page</option>
+                              <option value="100">100 per page</option>
+
+                            </select>
+                          </form>
+                        </div>
+                        <div className="col-auto">
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomersService.getTasksFilter} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="card-header">
+                      <div className="row align-items-center">
+                        <div className="col">
+                          <ul className="nav nav-tabs nav-tabs-sm nav-justified card-header-tabs">
+                            <li className="nav-item">
+                              <button
+                                className={`nav-link ${activeTab === 'active' ? 'active text-primary' : ''}`}
+                                onClick={() => setActiveTab('active')}
+                              >
+                                Active Orders
+                              </button>
+                            </li>
+                            <li className="nav-item">
+                              <button
+                                className={`nav-link ${activeTab === 'expired' ? 'active text-primary' : ''}`}
+                                onClick={() => setActiveTab('expired')}
+                              >
+                                Expired Orders
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="table-responsive">
+                      {activeTab === 'active' &&
+                        <ListActiveOrder
+                          products={products}
+                          sendEmail={sendEmail}
+                          handleEdit={handleEdit}
+                          loading={loading}
+                          totalPages={totalPages}
+                          setCurrentPage={setCurrentPage}
+                        />
+
+                      }
+                      {activeTab === 'expired' &&
+                        <ListExpiredOrder
+                          products={products}
+                          sendEmail={sendEmail}
+                          handleEdit={handleEdit}
+                          loading={loading}
+                          totalPages={totalPages}
+                          setCurrentPage={setCurrentPage}
+                        />
+
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
 
