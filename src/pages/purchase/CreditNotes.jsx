@@ -1,10 +1,9 @@
 import React from 'react'
+import ComingSoon from '../../components/ComingSoon';
 
 const CreditNotes = () => {
   return (
-    <div className='d-flex justify-content-center align-items-center text-center vh-100'>
-    <h1>Hi, welcome to the CreditNotes Module. We’re coming soon!</h1>
-    </div>
+    <ComingSoon />
   )
 }
 

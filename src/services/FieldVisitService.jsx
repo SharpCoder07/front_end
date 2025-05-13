@@ -1,0 +1,72 @@
+import api from '../api';
+const axiosConfig = {
+  headers: {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache'
+  },
+};
+
+const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
+
+const FieldVisitService = {
+  create: async (data) => {
+    try {
+      return await api.post(`${BASE_URL}/field-visits`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in creating feedback.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
+  update: async (id, data) => {
+    try {
+      return await api.put(`${BASE_URL}/field-visits/${id}`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in updating feedback.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+  delete: async (id) => {
+    try {
+      return await api.delete(`${BASE_URL}/field-visits/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in deleting feedback.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+  get: async (id) => {
+    try {
+      return await api.get(`${BASE_URL}/field-visits/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting feedback detail.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+  
+  getAll: async ({ page, limit, search, offset, filters } = {}) => {
+    try {
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/field-visits${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting field-visits", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+}
+
+export default FieldVisitService

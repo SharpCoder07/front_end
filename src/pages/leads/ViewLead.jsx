@@ -201,15 +201,15 @@ function ViewLead() {
                 if (assignResponse.status) {
                     setLead(assignResponse.data.data);
                 } else {
-                    toast.error('Failed to update profile');
+                    toast.error(response?.data?.message || 'Failed to assign lead');
                 }
-                toast.success('Profile assigned to user successfully');
+                toast.success(response.data.message || 'Lead assigned to user successfully');
                 handleCloseAssignModal();
             } else {
-                toast.error('Failed to assign profile');
+                toast.error(response?.data?.message || 'Failed to assign lead');
             }
         } catch (error) {
-            toast.error('An error occurred. Please try again.');
+            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
         }
     };
 
