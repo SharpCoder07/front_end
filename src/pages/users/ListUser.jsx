@@ -10,7 +10,10 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
-import ChangeInputValue from '../../modals/ChangeInputValue';
+import ResetPasswordModal from '../../modals/ResetPasswordModal';
+import { useForm } from 'react-hook-form';
+import AuthService from '../../services/AuthService';
+
 
   const ListUser = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -24,8 +27,10 @@ import ChangeInputValue from '../../modals/ChangeInputValue';
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedRows, setSelectedRows] = useState([]);
-    const [showChangeInputValue, setShowChangeInputValue] = useState(false);
-  
+    const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+    const [selectedUserId, setSelectedUserId] = useState(null);
+    const { formState: { errors }, handleSubmit, register } = useForm();
+    
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
@@ -34,7 +39,7 @@ import ChangeInputValue from '../../modals/ChangeInputValue';
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
-    { Header: 'Action', accessor: 'change_input_value', sample: 'Sample Data' },
+    { Header: 'Reset Password', accessor: 'change_password', sample: 'Sample Data' },
   ];
 
   const fetchData = useCallback(async() => {
@@ -61,10 +66,39 @@ import ChangeInputValue from '../../modals/ChangeInputValue';
     fetchData();
   }, [appliedFilters,fetchData]);
 
-  const handleChangePassword = (userId) => {
-    console.log('Change password for user:', userId);
-    setShowChangeInputValue(true)
+  const handleShowResetPasswordModal = (userId) => {
+    setSelectedUserId(userId);
+    setShowResetPasswordModal(true);
   }
+  
+  const handleCloseResetPasswordModal = () => {
+    setShowResetPasswordModal(false);
+  };
+
+  const onSubmitResetPassword = async (data) => {
+    if (!selectedUserId) return;
+
+    try {
+      const { newPassword } = data;
+      console.log('Password:', newPassword);
+      const requestBody = {
+        data: {
+          password: newPassword,
+        },
+      };
+
+      const response = await AuthService.resetPassword(selectedUserId, requestBody);
+
+      if (response.status === 200) {
+        toast.success("Password reset successfully");
+        handleCloseResetPasswordModal();
+      } else {
+        toast.error(response.message || "An error occurred while resetting the password.");
+      }
+    } catch (error) {
+      toast.error(error?.message || "An error occurred.");
+    }
+  };
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -162,20 +196,18 @@ import ChangeInputValue from '../../modals/ChangeInputValue';
                       offset={offset}
                       getStatusBadgeClass = {getStatusBadgeClass}
                       showCheckboxes = {false}
-                      handleChangeInputValue = {(value) => {
-                        handleChangePassword(value);
-                      }}
+                      handleShowResetPasswordModal = {handleShowResetPasswordModal}
                     />
                     <ToastContainer />
-                  {/* Change Input Modal */}
-                    <ChangeInputValue
-                      show={showChangeInputValue}
-                      // handleClose={handleCloseAssignModal}
-                      // handleSubmit={handleSubmit}
-                      // control={control}
-                      // AssigneeList={AssigneeList}
-                      // onSubmit={onSubmit}
-                      // errors={errors}
+
+                  {/* Change Password Modal */}
+                    <ResetPasswordModal
+                      handleSubmit={handleSubmit}
+                      onSubmit={onSubmitResetPassword}
+                      show = {showResetPasswordModal}
+                      handleClose = {handleCloseResetPasswordModal}
+                      register={register}
+                      errors={errors}
                     />
                     {/* Pagination Component */}
                     <Pagination

@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from 'react-icons/fa';
-import { BsPass, BsPencil } from 'react-icons/bs';
+import {BsPencil } from 'react-icons/bs';
+import { MdLockReset } from "react-icons/md";
 import { DateFormat } from '../utils/DateFormat';
 
 const CommonTable = ({
@@ -20,8 +21,8 @@ const CommonTable = ({
   showActions = true,
   handleShowViewModal,
   handleShowStatusModal,
-  handleChangeInputValue,
   offset = 0,
+  handleShowResetPasswordModal,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
   const renderTags = (tags) => {
@@ -223,16 +224,16 @@ const CommonTable = ({
                                 <BsPencil />
                               </NavLink>
                             );
-                          case 'change_input_value':
+                          case 'change_password':
                             return (
                               <NavLink
                                 to="#"
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  handleChangeInputValue?.(row.id);
+                                  handleShowResetPasswordModal?.(row.id);
                                 }}
                               >
-                                <BsPass />
+                               <MdLockReset style={{ marginLeft: '45px' }} size={25} />
                               </NavLink>
                             );                          case 'id':
                             return <span>{offset + index + 1}</span>;
