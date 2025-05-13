@@ -137,7 +137,7 @@ export default function AppHeader() {
                                                         <div className="col-auto">
                                                             <div className="avatar">
                                                                 <img
-                                                                    src={notification.avatar || "/assets/img/avatars/profiles/avatar-1.jpg"}
+                                                                    src={notification?.triggeredBy?.avatar || "/assets/img/avatars/profiles/avatar-1.jpg"}
                                                                     alt="..."
                                                                     className="avatar-img rounded"
                                                                 />
