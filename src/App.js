@@ -88,6 +88,7 @@ import ListFieldVisit from './pages/field-visit/ListFieldVisit';
 import ListRenewal from './pages/renewals/ListRenewal';
 import ForgetPassword from './pages/auth/ForgetPassword';
 import ResetPassword from './pages/auth/ResetPassword';
+import CreateFieldVisit from './pages/field-visit/CreateFieldVisit';
 
 function App() {
 
@@ -230,6 +231,7 @@ function App() {
 
             {/* Field Visit Routes */}
               <Route path='field-visits' element={<ListFieldVisit />} />
+              <Route path='field-visits/create' element={<CreateFieldVisit />} />
 
             {/* Renewal Routes */}
             <Route path='renewals' element={<ListRenewal />} />
