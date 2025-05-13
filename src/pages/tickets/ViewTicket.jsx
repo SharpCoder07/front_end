@@ -21,7 +21,7 @@ import CallLog from '../../modals/CallLog';
 
 import { useAuth } from '../../contexts/AuthContext';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
-import { DateFormat } from '../../utils/DateFormat';
+import { DateFormat , DateTimeFormat } from '../../utils/DateFormat';
 import AnonymousTicketService from '../../services/AnonymousTicketService';
 
 const ViewTicket = () => {
@@ -417,7 +417,7 @@ const ViewTicket = () => {
                                                             </div>
                                                             <div className="form-group d-flex justify-content-between mb-3">
                                                                 <label className="form-label">Created At:</label>
-                                                                <span>{DateFormat(ticket.createdAt) || 'N/A'}</span>
+                                                                <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
                                                             </div>
                                                              {service === 'basic' && (
                                                             <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
