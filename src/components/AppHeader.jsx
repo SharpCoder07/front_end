@@ -132,7 +132,7 @@ export default function AppHeader() {
                                         notifications.map((notification) => (
                                             <div className="list-group list-group-flush my-n3" key={notification.id}>
                                                 <div className="list-group-item">
-                                                    <div className="row align-items-center">
+                                                    <div className={`row align-items-center ${!notification.is_read ? 'bg-primary bg-opacity-25 rounded' : ''}`}>
                                                         {/* Avatar */}
                                                         <div className="col-auto">
                                                             <div className="avatar">
