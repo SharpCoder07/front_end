@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../utils/DateFormat';
 import { MdAutorenew } from "react-icons/md";
@@ -9,7 +8,7 @@ import CreateUpdateProductModal from '../customers/components/modals/CreateUpdat
 import { useForm } from 'react-hook-form';
 
 
-const ListExpiredOrder = ({ products, sendEmail, handleEdit, loading, currentPage, itemsPerPage, onSubmit }) => {
+const ListExpiredOrder = ({ products, sendEmail, loading, currentPage, itemsPerPage, onSubmit }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
@@ -92,8 +91,6 @@ const ListExpiredOrder = ({ products, sendEmail, handleEdit, loading, currentPag
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleEdit(expiredOrder.id)}><BsPencil title="Edit" /></Link>
-                                    {' | '}
                                     {emailLoadingId === expiredOrder.id ? (
                                         <span className="spinner-border spinner-border-sm text-primary" role="status" />
                                     ) : (

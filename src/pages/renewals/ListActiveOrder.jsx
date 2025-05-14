@@ -6,7 +6,7 @@ import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
 import Pagination from '../../components/Pagination';
 
-const ListActiveOrder = ({ products, loading, handleEdit, setCurrentPage, sendEmail, itemsPerPage, currentPage }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, itemsPerPage, currentPage }) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
 
     const today = new Date().toISOString().split('T')[0];
@@ -30,11 +30,14 @@ const ListActiveOrder = ({ products, loading, handleEdit, setCurrentPage, sendEm
 
     const sendRenewalEmail = async (id) => {
         setEmailLoadingId(id);
-        console.log('send email', id)
         const emailSent = await sendEmail(id, 'renewal')
         if (emailSent) {
             setEmailLoadingId(null)
         }
+    }
+
+    const handleEdit = async (order) => {
+        handleEditOrder(order)
     }
 
     return (

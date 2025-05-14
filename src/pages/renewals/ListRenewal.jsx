@@ -58,7 +58,7 @@ const ListRenewal = () => {
     console.log('handleFilterSubmit');
 
   }
-  const handleEdit = async () => {
+  const handleEditOrder = async () => {
     console.log('handleEdit');
 
   }
@@ -186,7 +186,7 @@ const ListRenewal = () => {
                         <ListActiveOrder
                           products={products}
                           sendEmail={sendEmail}
-                          handleEdit={handleEdit}
+                          handleEdit={handleEditOrder}
                           loading={loading}
                           itemsPerPage={itemsPerPage}
                           setCurrentPage={setCurrentPage}
@@ -197,7 +197,6 @@ const ListRenewal = () => {
                         <ListExpiredOrder
                           products={products}
                           sendEmail={sendEmail}
-                          handleEdit={handleEdit}
                           loading={loading}
                           itemsPerPage={itemsPerPage}
                           onSubmit={onSubmit}
