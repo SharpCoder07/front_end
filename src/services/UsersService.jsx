@@ -1,4 +1,5 @@
 import api from '../api';
+import ChangePassword from '../modals/ChangePassword';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
@@ -85,6 +86,15 @@ const UsersService = {
     }
   },
 
+  ChangePassword: async(data) => {
+      try{
+          return await api.post(`${BASE_URL}/user/change-password/`, data, { withCredentials: true });
+      }catch(error){
+          console.log("Error in reset password.", [error]);
+          const errorMessage = error.response?.data?.message || "An unknown error occurred during password reset";
+          throw new Error(errorMessage);
+      }
+  },
 };
 
 export default UsersService;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Button, Form, InputGroup } from 'react-bootstrap';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
-const ResetPasswordModal = ({ show, handleClose, handleSubmit, onSubmit, register, errors }) => {
+const ChangePassword = ({ show, handleClose, handleSubmit, onSubmit, register, errors }) => {
   const [showPassword, setShowPassword] = useState(false);
 
   const togglePasswordVisibility = () => {
@@ -21,17 +21,17 @@ const ResetPasswordModal = ({ show, handleClose, handleSubmit, onSubmit, registe
               <InputGroup>
                 <Form.Control
                   type={showPassword ? "text" : "password"}
-                  id="newPassword"
+                  id="password"
                   placeholder="Enter New Password"
-                  {...register("newPassword", { required: "Password is required" })}
+                  {...register("password", { required: "Password is required" })}
                 />
                 <Button variant="outline-secondary" onClick={togglePasswordVisibility}>
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </Button>
               </InputGroup>
-              {errors?.newPassword && (
+              {errors?.password && (
                 <p className="text-danger mt-2 mb-0">
-                  {errors.newPassword.message}
+                  {errors.password.message}
                 </p>
               )}
             </div>
@@ -46,4 +46,4 @@ const ResetPasswordModal = ({ show, handleClose, handleSubmit, onSubmit, registe
   );
 };
 
-export default ResetPasswordModal;
+export default ChangePassword;
