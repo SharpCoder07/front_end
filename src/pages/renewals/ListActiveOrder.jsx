@@ -4,21 +4,14 @@ import { DateFormat } from '../../utils/DateFormat';
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
-import Pagination from '../../components/Pagination';
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, itemsPerPage, currentPage }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail}) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
 
     const today = new Date().toISOString().split('T')[0];
     const activeOrders = products?.filter(product =>
         product?.expiry_date && product?.expiry_date.split('T')[0] > today
     );
-    const filteredRecords = activeOrders.length;
-    const perPage = Number(itemsPerPage) || 20;
-    const totalPages = Math.ceil(filteredRecords / perPage);
-    const safeCurrentPage = Math.min(currentPage, totalPages) || 1;
-    // const offset = (safeCurrentPage - 1) * perPage;
-
 
     const calculateDaysBetween = (start, end) => {
         const startDate = new Date(start);
@@ -127,11 +120,6 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, itemsP
                     )}
                 </tbody>
             </table>
-            <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                setCurrentPage={safeCurrentPage}
-            />
             <ToastContainer />
         </>
     )

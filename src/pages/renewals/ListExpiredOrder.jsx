@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom'
 import { MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../utils/DateFormat';
 import { MdAutorenew } from "react-icons/md";
-import Pagination from '../../components/Pagination';
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
 
-const ListExpiredOrder = ({ products, sendEmail, loading, currentPage, itemsPerPage, onSubmit }) => {
+const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
@@ -20,10 +19,6 @@ const ListExpiredOrder = ({ products, sendEmail, loading, currentPage, itemsPerP
     const expiredOrders = products.filter(product =>
         product?.expiry_date && product.expiry_date.split('T')[0] < today
     );
-    const filteredRecords = expiredOrders.length;
-    const perPage = Number(itemsPerPage) || 20;
-    const totalPages = Math.ceil(filteredRecords / perPage);
-    const safeCurrentPage = Math.min(currentPage, totalPages) || 1;
 
     const sendRenewalEmail = async (id) => {
         setEmailLoadingId(id)
@@ -113,11 +108,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, currentPage, itemsPerP
                     )}
                 </tbody>
             </table>
-            <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                setCurrentPage={safeCurrentPage}
-            />
+
             {showRenewalModal && (
                 <CreateUpdateProductModal
                 show={showRenewalModal}

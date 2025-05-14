@@ -9,6 +9,7 @@ import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
 import { toast, ToastContainer } from 'react-toastify'
+import  Pagination  from '../../components/Pagination'
 
 const ListRenewal = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -21,12 +22,14 @@ const ListRenewal = () => {
   const [activeTab, setActiveTab] = useState('active');
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [totalPages, setTotalPages] = useState(1);
+
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
     try {
       const response = await CustomersService.getAll({
-        products: true,
+        products: activeTab,
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
@@ -36,12 +39,14 @@ const ListRenewal = () => {
       if (response.status === 200) {
         setLoading(false);
         setProducts(response?.data?.data?.customerProducts);
+        setTotalPages(response?.data?.data?.totalPages);
+        setCurrentPage(response?.data?.data?.currentPage);
       }
     } catch (error) {
       setLoading(false);
       console.error("Error in fetching all customers products", error);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset,])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab])
 
   useEffect(() => {
     fetchAllProducts()
@@ -188,8 +193,6 @@ const ListRenewal = () => {
                           sendEmail={sendEmail}
                           handleEdit={handleEditOrder}
                           loading={loading}
-                          itemsPerPage={itemsPerPage}
-                          setCurrentPage={setCurrentPage}
                         />
 
                       }
@@ -198,13 +201,16 @@ const ListRenewal = () => {
                           products={products}
                           sendEmail={sendEmail}
                           loading={loading}
-                          itemsPerPage={itemsPerPage}
                           onSubmit={onSubmit}
-                          setCurrentPage={setCurrentPage}
                         />
 
                       }
                     </div>
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
                   </div>
                 </div>
               </div>

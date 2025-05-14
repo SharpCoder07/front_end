@@ -68,7 +68,7 @@ const ImportFile = ({ show, handleClose, onSubmitImport }) => {
                         <div className="d-flex justify-content-between align-items-center mb-3">
                             <input
                                 type="file"
-                                accept=".xlsx, .xls"
+                                accept=".xlsx,.xls,.csv"
                                 onChange={handleFileChange}
                             />
                             <div className="ms-auto">
