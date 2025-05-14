@@ -12,7 +12,6 @@ import { toast } from 'react-toastify'
 
 const ListRenewal = () => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
@@ -37,7 +36,6 @@ const ListRenewal = () => {
       if (response.status === 200) {
         setLoading(false);
         setProducts(response?.data?.data?.customerProducts);
-        setTotalPages(response?.data?.data?.totalPages);
       }
     } catch (error) {
       setLoading(false);
@@ -66,17 +64,30 @@ const ListRenewal = () => {
   }
   const sendEmail = async (id, type) => {
     try {
-            const response = await CustomersService.sendEmail({id, type: type});
-            if (response.status === 200) {
-                toast.success(response?.data?.message);
-            } else {
-                toast.error(response?.data?.message || 'Failed to send email.');
-            }
-            return true
-        } catch (error) {
-            console.error("Error in sending email", error);
-            toast.error(error?.response?.data?.message || error?.message || 'Error in sending email');
-        }
+      const response = await CustomersService.sendEmail({ id, type: type });
+      if (response.status === 200) {
+        toast.success(response?.data?.message);
+      } else {
+        toast.error(response?.data?.message || 'Failed to send email.');
+      }
+      return true
+    } catch (error) {
+      console.error("Error in sending email", error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error in sending email');
+    }
+  }
+
+  const onSubmit = async (data) => {
+    try {
+      const response = CustomersService.createProducts({ data });
+      if (response.status === 201) {
+        toast.success(response?.data?.message);
+        fetchAllProducts();
+      }
+      return true;
+    } catch (error) {
+      console.error("Error in updating product", error);
+    }
   }
   const filterFields = [
     { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
@@ -147,7 +158,10 @@ const ListRenewal = () => {
                             <li className="nav-item">
                               <button
                                 className={`nav-link ${activeTab === 'active' ? 'active text-primary' : ''}`}
-                                onClick={() => setActiveTab('active')}
+                                onClick={() => {
+                                  setActiveTab('active');
+                                  setCurrentPage(1); // Reset page on tab switch
+                                }}
                               >
                                 Active Orders
                               </button>
@@ -155,7 +169,10 @@ const ListRenewal = () => {
                             <li className="nav-item">
                               <button
                                 className={`nav-link ${activeTab === 'expired' ? 'active text-primary' : ''}`}
-                                onClick={() => setActiveTab('expired')}
+                                onClick={() => {
+                                  setActiveTab('expired');
+                                  setCurrentPage(1); // Reset page on tab switch
+                                }}
                               >
                                 Expired Orders
                               </button>
@@ -171,7 +188,7 @@ const ListRenewal = () => {
                           sendEmail={sendEmail}
                           handleEdit={handleEdit}
                           loading={loading}
-                          totalPages={totalPages}
+                          itemsPerPage={itemsPerPage}
                           setCurrentPage={setCurrentPage}
                         />
 
@@ -182,7 +199,8 @@ const ListRenewal = () => {
                           sendEmail={sendEmail}
                           handleEdit={handleEdit}
                           loading={loading}
-                          totalPages={totalPages}
+                          itemsPerPage={itemsPerPage}
+                          onSubmit={onSubmit}
                           setCurrentPage={setCurrentPage}
                         />
 
