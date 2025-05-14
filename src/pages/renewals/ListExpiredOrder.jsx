@@ -7,17 +7,26 @@ import { MdAutorenew } from "react-icons/md";
 // import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import Pagination from '../../components/Pagination';
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
+import { useForm } from 'react-hook-form';
 
-const ListExpiredOrder = ({ products, sendEmail, handleEdit, loading, currentPage, totalPages, setCurrentPage }) => {
+
+const ListExpiredOrder = ({ products, sendEmail, handleEdit, loading, currentPage, itemsPerPage, onSubmit }) => {
+    const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showRenewalModal, setShowRenewalModal] = useState(false);
     const[product, setProduct] = useState({});
+    const [customerId, setCustomerId] = useState('');
     
 
     const expiredOrders = products.filter(product =>
         product?.expiry_date && product.expiry_date.split('T')[0] < today
     );
+    const filteredRecords = expiredOrders.length;
+    const perPage = Number(itemsPerPage) || 20;
+    const totalPages = Math.ceil(filteredRecords / perPage);
+    const safeCurrentPage = Math.min(currentPage, totalPages) || 1;
+
     const sendRenewalEmail = async (id) => {
         setEmailLoadingId(id)
        const emailSent = await sendEmail(id, 'expired')
@@ -25,10 +34,18 @@ const ListExpiredOrder = ({ products, sendEmail, handleEdit, loading, currentPag
             setEmailLoadingId(null)
         }
     }
-    const renew = async(id, name) => {
+    const renew = async(id, name, customerId='') => {
         const productData = { value: id, label: name };
         setProduct(productData);
+        setCustomerId(customerId);
         setShowRenewalModal(true);
+    }
+    const onSubmitRenewal = async (data) => {
+        data.customer_id = customerId
+        const response = await onSubmit(data);
+        if (response) {
+            setShowRenewalModal(false);
+        }
     }
 
     return (
@@ -86,7 +103,7 @@ const ListExpiredOrder = ({ products, sendEmail, handleEdit, loading, currentPag
                                         </Link>
                                     )}
                                     {' | '}
-                                    <Link to="#" onClick={() => renew(expiredOrder.product_id, expiredOrder?.product?.name)}>
+                                    <Link to="#" onClick={() => renew(expiredOrder.product_id, expiredOrder?.product?.name, expiredOrder.customer_id)}>
                                         <MdAutorenew title="Renew" />
                                     </Link>
                                 </td>
@@ -103,10 +120,19 @@ const ListExpiredOrder = ({ products, sendEmail, handleEdit, loading, currentPag
             <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
-                setCurrentPage={setCurrentPage}
+                setCurrentPage={safeCurrentPage}
             />
             {showRenewalModal && (
                 <CreateUpdateProductModal
+                show={showRenewalModal}
+                handleClose={() => setShowRenewalModal(false)}
+                register={register}
+                handleSubmit={handleSubmit}
+                setValue={setValue}
+                onSubmit={onSubmitRenewal}
+                errors={errors}
+                control={control}
+                reset={reset}
                 flag={'renewal'}
                 productList={products}
                 product={product}
