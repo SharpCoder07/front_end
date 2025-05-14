@@ -63,8 +63,8 @@ const ListRenewal = () => {
     console.log('handleFilterSubmit');
 
   }
-  const handleEditOrder = async () => {
-    console.log('handleEdit');
+  const handleEditOrder = async (id) => {
+    console.log('handleEdit', id);
 
   }
   const sendEmail = async (id, type) => {
@@ -191,7 +191,7 @@ const ListRenewal = () => {
                         <ListActiveOrder
                           products={products}
                           sendEmail={sendEmail}
-                          handleEdit={handleEditOrder}
+                          handleEditOrder={handleEditOrder}
                           loading={loading}
                         />
 

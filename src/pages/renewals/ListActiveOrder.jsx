@@ -29,8 +29,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail}) => {
         }
     }
 
-    const handleEdit = async (order) => {
-        handleEditOrder(order)
+    const handleEdit = async (id) => {
+        handleEditOrder(id)
     }
 
     return (
