@@ -10,8 +10,13 @@ import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
 import { toast, ToastContainer } from 'react-toastify'
 import  Pagination  from '../../components/Pagination'
+import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
+import { useForm } from 'react-hook-form';
+import ProductService from '../../services/ProductService'
+
 
 const ListRenewal = () => {
+  const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
@@ -23,6 +28,9 @@ const ListRenewal = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalPages, setTotalPages] = useState(1);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [productList, setProductList] = useState([]);
+  const [customerProductData, setCustomerProductData] = useState({});
 
 
   const fetchAllProducts = useCallback(async () => {
@@ -64,8 +72,31 @@ const ListRenewal = () => {
 
   }
   const handleEditOrder = async (id) => {
+    fetCustomerProductById(id);
+    fetchProductList();
+    setShowEditModal(true);
     console.log('handleEdit', id);
 
+  }
+  const fetchProductList = async () => {
+    try {
+      const response = await ProductService.list();
+      if (response.status === 200) {
+        setProductList(response?.data?.data);
+      }
+    } catch (error) {
+      console.error("Error in fetching all customers products", error);
+    }
+  }
+  const fetCustomerProductById = async (id) => {
+    try {
+      const response = await CustomersService.getProducts(id);
+      if (response.status === 200) {
+        setCustomerProductData(response?.data?.data);
+      }
+    } catch (error) {
+      console.error("Error in fetching all customers products", error);
+    }
   }
   const sendEmail = async (id, type) => {
     try {
@@ -82,8 +113,15 @@ const ListRenewal = () => {
     }
   }
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data, id = '') => {
     try {
+      if (id) {
+        const response = await CustomersService.updateProducts(id, { data });
+        if (response.status === 200) {
+          toast.success(response?.data?.message);
+          setProducts(prev => prev.map(item => item.id === id ? response?.data?.data : item));
+        }
+      }
       const response = await CustomersService.createProducts({ data });
       if (response.status === 201) {
         toast.success(response?.data?.message);
@@ -219,6 +257,21 @@ const ListRenewal = () => {
         </div>
         <ToastContainer />
       </div>
+      {showEditModal && (
+        <CreateUpdateProductModal
+          show={showEditModal}
+          handleClose={() => setShowEditModal(false)}
+          register={register}
+          handleSubmit={handleSubmit}
+          setValue={setValue}
+          onSubmit={onSubmit}
+          errors={errors}
+          control={control}
+          reset={reset}
+          productList={productList}
+          initialValues={customerProductData}
+        />
+      )}
     </>
   )
 }
