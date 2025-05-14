@@ -8,7 +8,7 @@ import ListExpiredOrder from './ListExpiredOrder'
 import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
-import { toast } from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
 
 const ListRenewal = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -79,10 +79,10 @@ const ListRenewal = () => {
 
   const onSubmit = async (data) => {
     try {
-      const response = CustomersService.createProducts({ data });
+      const response = await CustomersService.createProducts({ data });
       if (response.status === 201) {
         toast.success(response?.data?.message);
-        fetchAllProducts();
+        setProducts(prev => [...prev, response?.data?.data]);
       }
       return true;
     } catch (error) {
@@ -212,6 +212,7 @@ const ListRenewal = () => {
             </div>
           </div>
         </div>
+        <ToastContainer />
       </div>
     </>
   )

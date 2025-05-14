@@ -4,7 +4,6 @@ import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../utils/DateFormat';
 import { MdAutorenew } from "react-icons/md";
-// import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import Pagination from '../../components/Pagination';
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
