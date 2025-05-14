@@ -25,7 +25,7 @@ const AuthService = {
 
     resetPassword: async(id,data) => {
         try{
-            return await axios.post(`${API_BASE_URL}/auth/reset-password/${id}`, data, { withCredentials: true });
+            return await axios.post(`${API_BASE_URL}/auth/reset-password`, data, { withCredentials: true });
         }catch(error){
             console.log("Error in reset password.", [error]);
             const errorMessage = error.response?.data?.message || "An unknown error occurred during password reset";

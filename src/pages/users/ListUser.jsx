@@ -10,7 +10,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
-import ResetPasswordModal from '../../modals/ResetPasswordModal';
+import ChangePassword from '../../modals/ChangePassword';
 import { useForm } from 'react-hook-form';
 import AuthService from '../../services/AuthService';
 
@@ -79,15 +79,15 @@ import AuthService from '../../services/AuthService';
     if (!selectedUserId) return;
 
     try {
-      const { newPassword } = data;
-      console.log('Password:', newPassword);
+      const { password } = data;
       const requestBody = {
         data: {
-          password: newPassword,
+          password: password,
+          userId: selectedUserId,
         },
       };
 
-      const response = await AuthService.resetPassword(selectedUserId, requestBody);
+      const response = await UsersService.ChangePassword(requestBody);
 
       if (response.status === 200) {
         toast.success("Password reset successfully");
@@ -201,7 +201,7 @@ import AuthService from '../../services/AuthService';
                     <ToastContainer />
 
                   {/* Change Password Modal */}
-                    <ResetPasswordModal
+                    <ChangePassword
                       handleSubmit={handleSubmit}
                       onSubmit={onSubmitResetPassword}
                       show = {showResetPasswordModal}

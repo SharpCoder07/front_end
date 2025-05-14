@@ -13,16 +13,13 @@ const ResetPassword = () => {
         const params = new URLSearchParams(routerLocation.search);
         const token = params.get("token");
         if (token) {
-        setValue("token", token);
+            setValue("token", token);
         }
     }, [routerLocation.search, setValue]);
 
     const onSubmit = async(data) => {
         try {
-            console.log("Form Data:", data);
             const response = await AuthService.resetPassword({data});
-            console.log("Response:", response);
-            console.log("Response data:", response.data);
             if (response.status === 200) {
                 toast.success("Password reset successfully. You can now log in with your new password.");
                 setTimeout(() => {
