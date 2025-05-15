@@ -27,11 +27,11 @@ const EditProduct = () => {
     const [isChecking, setIsChecking] = useState(false);
     const sku = watch("sku");
     const { id } = useParams();
-    const selectedProductType = watch("type") || "product";
+    const selectedProductType = watch("type") || "goods";
     const gstSearchUrl = "https://services.gst.gov.in/services/searchhsnsac";
 
     const productTypeOptions = [
-        { value: 'product', label: 'Product' },
+        { value: 'goods', label: 'Goods' },
         { value: 'service', label: 'Service' }
     ]
 
@@ -200,7 +200,7 @@ const EditProduct = () => {
                                                 </div>
                                             </div>
                                             <div className="col-12 col-md-6 mb-3">
-                                                {selectedProductType === 'product' && (
+                                                {selectedProductType === 'goods' && (
                                                     <div className="form-group">
                                                         <label htmlFor="identification_code">HSN Code</label>
                                                         <input

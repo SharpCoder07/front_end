@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext';
 import { BsThreeDotsVertical } from "react-icons/bs";
 import NotificationService from '../services/NotificationService';
+import { formatTimeAgo } from '../utils/DateFormat';
 
 
 export default function AppHeader() {
@@ -12,6 +13,8 @@ export default function AppHeader() {
     const [notifications, setNotifications] = useState([]);
     const [activeMenuId, setActiveMenuId] = useState(null);
     const hasUnread = notifications.some((n) => !n.is_read);
+    const capitalizeFirst = (str) => str?.charAt(0).toUpperCase() + str?.slice(1);
+
 
 
     useEffect(() => {
@@ -50,13 +53,6 @@ export default function AppHeader() {
         e.preventDefault();  // prevent default anchor behavior
         setActiveMenuId((prev) => (prev === id ? null : id));
     };
-    const formatTimeAgo = (dateStr) => {
-        const diff = Math.floor((new Date() - new Date(dateStr)) / 60000); // in minutes
-        if (diff < 60) return `${diff}m ago`;
-        if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
-        return `${Math.floor(diff / 1440)}d ago`;
-    };
-
 
     const handleMarkAsRead = async (id) => {
         try {
@@ -146,9 +142,9 @@ export default function AppHeader() {
 
                                                         {/* Title & Message */}
                                                         <div className="col ms-n2">
-                                                            <h4 className="mb-1">{notification.title}</h4>
-                                                            <p className="text-body-secondary mb-0">{notification.message}</p>
-                                                            <small className="text-muted">{formatTimeAgo(notification.createdAt)}</small>
+                                                            <h4 className="mb-1">{notification?.title}</h4>
+                                                            <p className="text-body-secondary mb-0">{capitalizeFirst(notification?.triggeredBy?.name) ?? 'Unkonwn'} {notification.message}</p>
+                                                            <small className="text-muted">{formatTimeAgo(notification?.createdAt)}</small>
                                                         </div>
 
                                                         {/* Dots Menu */}

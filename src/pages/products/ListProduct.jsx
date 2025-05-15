@@ -61,9 +61,9 @@ const ListProduct = () => {
                 filters: appliedFilters,
               });
             if (products.status === 200 && products.data.success) {
-            setRows(products?.data?.data?.data);
-            setTotalPages(products?.data?.data?.meta?.totalPages);
-            setCurrentPage(products?.data?.data?.meta?.currentPage);
+            setRows(products?.data?.data?.products);
+            setTotalPages(products?.data?.data?.totalPages);
+            setCurrentPage(products?.data?.data?.currentPage);
         } else {
             console.error('Error in fetching products data:', products);
           }
@@ -267,7 +267,7 @@ const ListProduct = () => {
                     onSubmitImport={onSubmitImport}
                 />
             )}
-            <ToastContainer />
+            <ToastContainer containerId={'main'} />
         </>
     )
 }
