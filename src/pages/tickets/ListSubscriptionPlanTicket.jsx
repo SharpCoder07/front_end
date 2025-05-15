@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 
-const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {},selectedTickets,onSelectTicket,onSelectAll }) => {
+const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {},selectedTickets,onSelectTicket,onSelectAll, offset }) => {
 
     const handleSubscriptionColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'subscription');
@@ -25,7 +25,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
             aria-label={`Select ticket ${row.ticket_no}`}
             />
             </td>
-            <th scope="row">{index + 1}</th>
+            <th scope="row">{offset + index + 1}</th>
             <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
             <td>{row?.subscription?.plan?.name || 'N/A'}</td>
             <td>{row?.subscription?.customer?.company || 'N/A'}</td>

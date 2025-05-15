@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 
-const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], selectedTickets,onSelectTicket,onSelectAll }) => {
+const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], selectedTickets,onSelectTicket,onSelectAll, offset }) => {
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'demo');
     }, [handleColumnChange]);
@@ -56,7 +56,7 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                                     aria-label={`Select ticket ${row.ticket_no}`}
                                     />
                                 </td>
-                                <th scope="row">{index + 1}</th>
+                                <th scope="row">{offset + index + 1}</th>
                                 <td><Link to={`/tickets/${row.id}/anonymous`}>{row.ticket_no || 'N/A'}</Link></td>
                                 <td> {row?.product?.name || 'N/A'} </td>
                                 <td>{row.customer?.company || 'N/A'}</td>

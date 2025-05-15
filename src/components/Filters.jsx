@@ -1,8 +1,10 @@
-import React, { useState, useCallback, useRef } from 'react';
+import{ useState, useCallback, useRef } from 'react';
 import AsyncSelect from 'react-select/async';
 import { Dropdown } from 'bootstrap';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
-const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
+const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilterService }) => {
     const [filters, setFilters] = useState({});
     const [selectedOptions, setSelectedOptions] = useState({});
     const [inputValues, setInputValues] = useState({});
@@ -36,11 +38,32 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
         }
     };
 
-    const handleFilterSubmit = useCallback((e) => {
-        e.preventDefault();
-        onApplyFilters(filters);
-        closeDropdown();
-    }, [filters, onApplyFilters]);
+    const handleFilterSubmit = useCallback(async (e) => {
+    e.preventDefault();
+
+    const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
+    const dateFilters = {};
+    const otherFilters = {};
+
+    for (const key in filters) {
+        if (dateFields.find(field => field.name === key)) {
+            dateFilters[key] = filters[key];  // ✅ collect date fields
+        } else {
+            otherFilters[key] = filters[key]; // ✅ other filters
+        }
+    }
+
+    try {
+
+        onApplyFilters({ ...dateFilters, ...otherFilters });
+
+    } catch (error) {
+        console.error("Error submitting filters:", error);
+    }
+
+    closeDropdown();
+}, [filters, filterFields, onApplyFilters, getDateFilterService]);
+
 
 
     const handleReset = () => {
@@ -51,9 +74,9 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
         closeDropdown();
     };
 
-    const loadOptions = useCallback(async (fieldName, inputValue, callback) => {
+    const loadOptions = useCallback(async (fieldName, inputValue, callback, service) => {
         try {
-            const response = await getFilterService({
+            const response = await service({
                 field: fieldName,
                 search: inputValue,
             });
@@ -105,7 +128,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
                     placeholder={field.placeholder}
                     value={selectedOptions[field.name] || null}
                     loadOptions={(inputValue, callback) =>
-                        loadOptions(field.name, inputValue, callback)
+                        loadOptions(field.name, inputValue, callback, getFilterService)
                     }
                     onInputChange={(newValue) => {
                         setInputValues((prev) => ({
@@ -126,6 +149,27 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService }) => {
                 />
             );
         }
+
+       if (matchedField?.DateDropdown === 'yes') {
+    return (
+        <div className="form-group mb-0">
+            <DatePicker
+                selected={filters[field.name] ? new Date(filters[field.name]) : null}
+                onChange={(date) => {
+                    setFilters((prev) => ({
+                        ...prev,
+                        [field.name]: date ? date.toISOString().split('T')[0] : '',
+                    }));
+                }}
+                placeholderText={field.placeholder || (field.name === 'start_date' ? 'Start Date' : 'End Date')}
+                className="form-control custom-datepicker"
+                dateFormat="yyyy-MM-dd"
+                style={{ width: '100%' }}
+            />
+        </div>
+    );
+}
+
 
         return (
             <input
