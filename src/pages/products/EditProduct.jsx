@@ -90,13 +90,14 @@ const EditProduct = () => {
                     const fetchedProduct = response?.data?.data;
                     const tags = formattedTags(fetchedProduct?.tags);
                     setTags(tags);
-                    const categoryOption = {
+                    const categoryId = fetchedProduct?.category_id;
+                    const categoryOption = categoryId ? {
                         value: fetchedProduct?.category?.id,
                         label: fetchedProduct?.category?.name
-                    };
+                    } : null;
                     reset(fetchedProduct);
                     setSelectedCategory(categoryOption);
-                    setValue("category_id", categoryOption.value);
+                    setValue("category_id", categoryOption ? categoryOption.value : null);
 
                 } else {
                     toast.error(response?.data?.message || 'Error fetching product');
@@ -342,7 +343,7 @@ const EditProduct = () => {
                                                                 setValue("category_id", selectedOption?.value || null);
                                                                 field.onChange(selectedOption ? selectedOption.value : null);
                                                             }}
-                                                            value={selectedCategory || null}
+                                                            value={selectedCategory ?? null}
                                                             placeholder="Select a category" />
                                                     )}
                                                 />

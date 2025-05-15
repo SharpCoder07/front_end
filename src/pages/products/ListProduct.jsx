@@ -29,16 +29,14 @@ const ListProduct = () => {
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Category', accessor: 'category.name', sample: 'Sample Data' },
         { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
-        { Header: 'ID Code', accessor: 'identification_code', sample: 'Sample Data' },
+        { Header: 'HSN/SAC', accessor: 'identification_code', sample: 'Sample Data' },
         { Header: 'SKU', accessor: 'sku', sample: 'Sample Data' },
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
         { Header: 'Qty', accessor: 'quantity', sample: 'Sample Data' },
         { Header: 'Display Price', accessor: 'display_price', sample: 'Sample Data' },
         { Header: 'Selling Price', accessor: 'selling_price', sample: 'Sample Data' },
         { Header: 'Weight', accessor: 'weight', sample: 'Sample Data' },
-        { Header: 'Tags', accessor: 'tags', sample: 'Sample Data' },
         { Header: 'In Stock', accessor: 'in_stock', sample: 'Sample Data' },
-        { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
         { Header: 'Action', accessor: 'action', sample: 'Sample Data' },
 
     ];
