@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from 'react-icons/fa';
-import {BsPencil } from 'react-icons/bs';
+import { BsPencil } from 'react-icons/bs';
 import { MdLockReset } from "react-icons/md";
 import { DateFormat } from '../utils/DateFormat';
 
@@ -85,7 +85,11 @@ const CommonTable = ({
   return (
     <div className="table-responsive">
       {loading ? (
-        <div className="text-center">Loading...</div>
+        <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+        </div>
       ) : (
         <table className="table table-hover table-sm table-nowrap card-table">
           <thead>
@@ -233,9 +237,9 @@ const CommonTable = ({
                                   handleShowResetPasswordModal?.(row.id);
                                 }}
                               >
-                               <MdLockReset style={{ marginLeft: '45px' }} size={25} />
+                                <MdLockReset style={{ marginLeft: '45px' }} size={25} />
                               </NavLink>
-                            );                          case 'id':
+                            ); case 'id':
                             return <span>{offset + index + 1}</span>;
                           case 'start_date':
                           case 'due_date':
