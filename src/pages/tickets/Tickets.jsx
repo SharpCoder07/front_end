@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
@@ -28,7 +28,7 @@ const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
-    const pageLimit = PageLimit || 20;
+    const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
@@ -65,13 +65,13 @@ const Tickets = () => {
                 page: currentPage,
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
-                offset: offset || 0,
+                offset: offset,
                 filters: appliedFilters,
             });
             if (response.status === 200) {
                 setRows(response?.data?.data?.tickets);
-                setTotalPages(response?.data?.totalPages);
-                setCurrentPage(response?.data?.currentPage);
+                setTotalPages(response?.data?.data?.totalPages);
+                setCurrentPage(response?.data?.data?.currentPage);
             }
         } catch (error) {
             console.log(error)
@@ -80,6 +80,10 @@ const Tickets = () => {
 
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
+    useEffect(() => {
+        fetchTickets();
+    }, [appliedFilters, fetchTickets]);
+    
     const handleClose = () => {
         setShowStatusPriorityModal(false);
         setShowCreateProductTicket(false);
@@ -208,6 +212,8 @@ const Tickets = () => {
         { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
         { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
         { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
     ];
 
     // Product-specific filters
@@ -343,10 +349,6 @@ const Tickets = () => {
         }
     };
 
-    useEffect(() => {
-        fetchTickets();
-    }, [appliedFilters, fetchTickets]);
-
     const [selectedTickets, setSelectedTickets] = useState([]);
 
     // Add handlers to select/unselect tickets
@@ -441,6 +443,12 @@ const Tickets = () => {
                                                         : activeTab === 'subscription'
                                                             ? SubscriptionTicketService.getSubscriptionTicketFilter
                                                             : AnonymousTicketService.getAnonymousTicketFilter}
+                                                    getDateFilterService={
+                                                    activeTab === 'support'
+                                                        ? ProductTicketService.getAll
+                                                        : activeTab === 'subscription'
+                                                            ? SubscriptionTicketService.getAll
+                                                            : AnonymousTicketService.getAll}       
                                                 />
                                             </div>
                                         </div>
@@ -479,7 +487,8 @@ const Tickets = () => {
                                     </div>
                                     <div className="table-responsive">
                                         {
-                                            activeTab === 'support' &&    
+                                            activeTab === 'support' &&  
+
                                                 <ListSupportTicket
                                                     rows={rows}
                                                     setRows={setRows}
@@ -491,7 +500,8 @@ const Tickets = () => {
                                                     selectedTickets={selectedTickets}
                                                     onSelectTicket={onSelectTicket}
                                                     onSelectAll={onSelectAllTickets}
-                                                />
+                                                    offset = {offset}
+                                                />       
                                         }
                                         {activeTab === 'subscription' &&
                                             <ListSubscriptionPlanTicket
@@ -505,6 +515,7 @@ const Tickets = () => {
                                                 selectedTickets={selectedTickets}
                                                 onSelectTicket={onSelectTicket}
                                                 onSelectAll={onSelectAllTickets}
+                                                offset = {offset}
                                             />}
                                         {activeTab === 'anonymous' &&
                                             <ListAnonymousTicket
@@ -518,9 +529,15 @@ const Tickets = () => {
                                                 selectedTickets={selectedTickets}
                                                 onSelectTicket={onSelectTicket}
                                                 onSelectAll={onSelectAllTickets}
+                                                offset = {offset}
                                             />}
 
                                     </div>
+                                            <Pagination
+                                            currentPage={currentPage}
+                                            totalPages={totalPages}
+                                            setCurrentPage={setCurrentPage}
+                                            />
                                 </div>
                             </div>
                         </div>
@@ -551,11 +568,7 @@ const Tickets = () => {
                     type={columnType}
                 />
             )}
-            <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                setCurrentPage={setCurrentPage}
-            />
+
             {showCreateProductTicket && (
                 <CreateProductTicket
                     show={showCreateProductTicket}

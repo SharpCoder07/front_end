@@ -151,6 +151,18 @@ span.badge{
     cursor: pointer !important;
 }
 
+.react-datepicker-wrapper,
+.react-datepicker__input-container input {
+    width: 100%;
+    border: 1px solid #B3B3B3;
+}
+
+.custom-datepicker::placeholder {
+    color: #6c757d; 
+    opacity: 1;
+}
+
+
 @media (max-width: 600px) {
     .custom-card-border {
       border-right: none; 
