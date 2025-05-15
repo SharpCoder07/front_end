@@ -39,7 +39,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Product Id</th>
+                        <th>Order Id</th>
                         <th>Customer Name</th>
                         <th>Product Name</th>
                         <th>Type</th>

@@ -29,16 +29,14 @@ const ListProduct = () => {
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Category', accessor: 'category.name', sample: 'Sample Data' },
         { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
-        { Header: 'ID Code', accessor: 'identification_code', sample: 'Sample Data' },
+        { Header: 'HSN/SAC', accessor: 'identification_code', sample: 'Sample Data' },
         { Header: 'SKU', accessor: 'sku', sample: 'Sample Data' },
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
         { Header: 'Qty', accessor: 'quantity', sample: 'Sample Data' },
         { Header: 'Display Price', accessor: 'display_price', sample: 'Sample Data' },
         { Header: 'Selling Price', accessor: 'selling_price', sample: 'Sample Data' },
         { Header: 'Weight', accessor: 'weight', sample: 'Sample Data' },
-        { Header: 'Tags', accessor: 'tags', sample: 'Sample Data' },
         { Header: 'In Stock', accessor: 'in_stock', sample: 'Sample Data' },
-        { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
         { Header: 'Action', accessor: 'action', sample: 'Sample Data' },
 
     ];
@@ -59,14 +57,14 @@ const ListProduct = () => {
                 search: debouncedSearchTerm,
                 offset: offset,
                 filters: appliedFilters,
-              });
+            });
             if (products.status === 200 && products.data.success) {
-            setRows(products?.data?.data?.products);
-            setTotalPages(products?.data?.data?.totalPages);
-            setCurrentPage(products?.data?.data?.currentPage);
-        } else {
-            console.error('Error in fetching products data:', products);
-          }
+                setRows(products?.data?.data?.products);
+                setTotalPages(products?.data?.data?.totalPages);
+                setCurrentPage(products?.data?.data?.currentPage);
+            } else {
+                console.error('Error in fetching products data:', products);
+            }
         } catch (error) {
             console.error("Error in fetching products", error)
             toast.error(error?.response?.data?.message || error?.message);
@@ -74,11 +72,11 @@ const ListProduct = () => {
         } finally {
             setLoading(false);
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
     useEffect(() => {
         fetchProducts()
-    }, [appliedFilters,fetchProducts])
+    }, [appliedFilters, fetchProducts])
 
     const handleEditClick = (products) => {
         setShowEditModal(true);
@@ -112,18 +110,19 @@ const ListProduct = () => {
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
         setCurrentPage(1);
-      };
-    
-      const handleItemsPerPageChange = (e) => {
+    };
+
+    const handleItemsPerPageChange = (e) => {
         setCurrentPage(1);
         setPageLimit(e.target.value);
-      };
-    
-      const handleFilterSubmit = (newFilters) => {
+    };
+
+    const handleFilterSubmit = (newFilters) => {
         setAppliedFilters(newFilters);
-      };
+    };
 
     const onSubmitImport = async (data) => {
+        setLoading(true);
         try {
             const response = await ProductService.import(data);
             if (response.status === 201) {
@@ -132,34 +131,37 @@ const ListProduct = () => {
             }
             setShowImportModal(false);
         } catch (error) {
+            setLoading(false);
             console.error("Error in updating product", error)
             setError(error);
             toast.error(error?.response?.data?.message || error?.message);
+        } finally {
+            setLoading(false);
         }
     }
 
     const getStatusBadgeClass = (status) => {
         switch (status) {
-          case 'published':
-            return 'badge bg-success'; 
-          case 'drafted':
-            return 'badge bg-danger'; 
-          default:
-            return 'badge bg-dark'; 
+            case 'published':
+                return 'badge bg-success';
+            case 'drafted':
+                return 'badge bg-danger';
+            default:
+                return 'badge bg-dark';
         }
-      };
+    };
 
     const filterFields = [
-        { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
-        { name: 'category_id', placeholder: 'Category', Dropdown : "yes" },
-        { name: 'type', placeholder: 'Type' , Dropdown : "yes"},
-        { name: 'identification_code', placeholder: 'ID Code', Dropdown : "yes" },
-        { name: 'sku', placeholder: 'SKU', Dropdown : "yes" },
-        { name: 'quantity', placeholder: 'Quantity', Dropdown : "yes" },
-        { name: 'display_price', placeholder: 'Display Price', Dropdown : "yes" },
-        { name: 'selling_price', placeholder: 'Selling Price', Dropdown : "yes" },
-        { name: 'weight', placeholder: 'Weight', Dropdown : "yes" },
-        { name: 'status', placeholder: 'Status', Dropdown : "yes" },
+        { name: 'name', placeholder: 'Name', Dropdown: "yes" },
+        { name: 'category_id', placeholder: 'Category', Dropdown: "yes" },
+        { name: 'type', placeholder: 'Type', Dropdown: "yes" },
+        { name: 'identification_code', placeholder: 'ID Code', Dropdown: "yes" },
+        { name: 'sku', placeholder: 'SKU', Dropdown: "yes" },
+        { name: 'quantity', placeholder: 'Quantity', Dropdown: "yes" },
+        { name: 'display_price', placeholder: 'Display Price', Dropdown: "yes" },
+        { name: 'selling_price', placeholder: 'Selling Price', Dropdown: "yes" },
+        { name: 'weight', placeholder: 'Weight', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
     ];
 
     return (
@@ -226,7 +228,6 @@ const ListProduct = () => {
                                                 </div>
                                             </div>
                                         </div>
-
                                         {/* Common Table component*/}
                                         <CommonTable
                                             loading={loading}
@@ -238,8 +239,8 @@ const ListProduct = () => {
                                             basePath="products"
                                             showLimitedOptions={true}
                                             offset={offset}
-                                            getStatusBadgeClass = {getStatusBadgeClass}
-                                            showCheckboxes = {false}
+                                            getStatusBadgeClass={getStatusBadgeClass}
+                                            showCheckboxes={false}
 
                                         />
                                         <ToastContainer />
