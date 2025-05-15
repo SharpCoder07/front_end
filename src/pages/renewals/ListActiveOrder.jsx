@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail}) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset}) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
 
     const today = new Date().toISOString().split('T')[0];
@@ -29,8 +29,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail}) => {
         }
     }
 
-    const handleEdit = async (id) => {
-        handleEditOrder(id)
+    const handleEdit = async (id, customerId) => {
+        handleEditOrder(id, customerId)
     }
 
     return (
@@ -39,6 +39,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail}) => {
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th>Product Id</th>
                         <th>Customer Name</th>
                         <th>Product Name</th>
                         <th>Type</th>
@@ -62,8 +63,9 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail}) => {
                             </td>
                         </tr>
                     ) : activeOrders.length > 0 ? (
-                        activeOrders.map((order) => (
+                        activeOrders.map((order, index) => (
                             <tr key={order.id}>
+                                <td>{offset + index + 1}</td>
                                 <td>{order.id}</td>
                                 <td>{order?.customer?.company ?? 'N/A'}</td>
                                 <td>{order?.product?.name}</td>
@@ -91,7 +93,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail}) => {
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleEdit(order.id)}>
+                                    <Link to="#" onClick={() => handleEdit(order.id, order?.customer_id)}>
                                         <BsPencil title="Edit" />
                                     </Link>
 

@@ -9,14 +9,14 @@ import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
 import { toast, ToastContainer } from 'react-toastify'
-import  Pagination  from '../../components/Pagination'
+import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
 import ProductService from '../../services/ProductService'
 
 
 const ListRenewal = () => {
-  const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
+  const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
@@ -31,6 +31,7 @@ const ListRenewal = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [productList, setProductList] = useState([]);
   const [customerProductData, setCustomerProductData] = useState({});
+  const [customerId, setCustomerId] = useState('');
 
 
   const fetchAllProducts = useCallback(async () => {
@@ -71,11 +72,11 @@ const ListRenewal = () => {
     console.log('handleFilterSubmit');
 
   }
-  const handleEditOrder = async (id) => {
+  const handleEditOrder = async (id, customerId) => {
     fetCustomerProductById(id);
     fetchProductList();
     setShowEditModal(true);
-    console.log('handleEdit', id);
+    setCustomerId(customerId);
 
   }
   const fetchProductList = async () => {
@@ -116,22 +117,34 @@ const ListRenewal = () => {
   const onSubmit = async (data, id = '') => {
     try {
       if (id) {
+        data.customer_id = customerId;
         const response = await CustomersService.updateProducts(id, { data });
+
         if (response.status === 200) {
-          toast.success(response?.data?.message);
-          setProducts(prev => prev.map(item => item.id === id ? response?.data?.data : item));
+          toast.success(response.data.message);
+          setProducts(prev =>
+            prev.map(item => item.id === id ? response.data.data : item)
+          );
+        }
+      } else {
+        const response = await CustomersService.createProducts({ data });
+
+        if (response.status === 201) {
+          toast.success(response.data.message);
+          setProducts(prev => [...prev, response.data.data]);
         }
       }
-      const response = await CustomersService.createProducts({ data });
-      if (response.status === 201) {
-        toast.success(response?.data?.message);
-        setProducts(prev => [...prev, response?.data?.data]);
-      }
+
       return true;
     } catch (error) {
       console.error("Error in updating product", error);
+      toast.error(
+        error?.response?.data?.message || error?.message || 'Error in updating product'
+      );
+      return false;
     }
-  }
+  };
+
   const filterFields = [
     { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
@@ -231,6 +244,8 @@ const ListRenewal = () => {
                           sendEmail={sendEmail}
                           handleEditOrder={handleEditOrder}
                           loading={loading}
+                          offset={offset}
+
                         />
 
                       }
@@ -240,6 +255,7 @@ const ListRenewal = () => {
                           sendEmail={sendEmail}
                           loading={loading}
                           onSubmit={onSubmit}
+                          offset={offset}
                         />
 
                       }
@@ -255,7 +271,7 @@ const ListRenewal = () => {
             </div>
           </div>
         </div>
-        <ToastContainer />
+        <ToastContainer containerId={"toast-container"} />
       </div>
       {showEditModal && (
         <CreateUpdateProductModal

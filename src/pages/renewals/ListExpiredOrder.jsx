@@ -7,7 +7,7 @@ import CreateUpdateProductModal from '../customers/components/modals/CreateUpdat
 import { useForm } from 'react-hook-form';
 
 
-const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit }) => {
+const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
@@ -47,6 +47,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit }) => {
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th>Product Id</th>
                         <th>Customer Name</th>
                         <th>Product Name</th>
                         <th>Type</th>
@@ -69,8 +70,9 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit }) => {
                             </td>
                         </tr>
                     ) : expiredOrders.length > 0 ? (
-                        expiredOrders.map((expiredOrder) => (
+                        expiredOrders.map((expiredOrder, index) => (
                             <tr key={expiredOrder.id}>
+                                <td>{offset + index + 1 }</td>
                                 <td>{expiredOrder.id}</td>
                                 <td>{expiredOrder?.customer?.company ?? 'N/A'}</td>
                                 <td>{expiredOrder?.product?.name}</td>
