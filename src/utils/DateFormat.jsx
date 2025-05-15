@@ -34,3 +34,10 @@ export const ConvertToInputDate = (dateString) => {
 
     return date.toISOString().split("T")[0];
 };
+
+    export const formatTimeAgo = (dateStr) => {
+        const diff = Math.floor((new Date() - new Date(dateStr)) / 60000); // in minutes
+        if (diff < 60) return `${diff}m ago`;
+        if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
+        return `${Math.floor(diff / 1440)}d ago`;
+    };

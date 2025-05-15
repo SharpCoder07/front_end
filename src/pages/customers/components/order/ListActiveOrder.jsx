@@ -9,8 +9,8 @@ import { toast, ToastContainer } from 'react-toastify';
 
 const ListActiveOrder = ({ products, loading, handleEdit, toggleView }) => {
     const today = new Date().toISOString().split('T')[0];
-    const activeOrders = products.filter(product =>
-        product.expiry_date.split('T')[0] > today
+    const activeOrders = products?.filter(product =>
+       product?.expiry_date && product?.expiry_date.split('T')[0] > today
     );
     const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
     const sendEmail = async (id) => {

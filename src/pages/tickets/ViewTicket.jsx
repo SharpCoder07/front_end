@@ -29,7 +29,7 @@ const ViewTicket = () => {
     const referenceForm = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
-    const type = service === 'basic' ? 'product_ticket' : service === 'subscription' ? 'subscription_ticket' : service === 'anonymous' ? 'anonymous_ticket' : '';
+    const type = service === 'basic' ? 'product_ticket' : service === 'premium' ? 'subscription_ticket' : service === 'anonymous' ? 'anonymous_ticket' : '';
     const [comments, setComments] = useState([]);
     const { user } = useAuth();
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
@@ -55,7 +55,7 @@ const ViewTicket = () => {
                 let selectedService = null;
                 if (service === 'basic') {
                     selectedService = ProductTicketService;
-                } else if (service === 'subscription') {
+                } else if (service === 'premium') {
                     selectedService = SubscriptionTicketService;
                 } else {
                     selectedService = AnonymousTicketService;
@@ -82,7 +82,8 @@ const ViewTicket = () => {
     useEffect(() => {
         const getByTicketId = async () => {
             try {
-                const ticketType = service === 'basic' ? 'product' : service === 'subscription' ? 'subscription' : service === 'anonymous' ? 'anonymous' : '';
+                console.log('service', service);
+                const ticketType = service === 'basic' ? 'product' : service === 'premium' ? 'premium' : service === 'anonymous' ? 'anonymous' : '';
                 const response = await ReplyService.getByTicketId(id, ticketType);
                 if (response.status === 200) {
                     setComments(response?.data?.data);
@@ -200,8 +201,7 @@ const ViewTicket = () => {
                 console.error('Error fetching data:', response);
             }
         } catch (error) {
-            console.error('Error:', error);
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+            console.error(error?.response?.data?.message || error?.message || "An error occurred");
         } finally {
             setLoading(false);
         }

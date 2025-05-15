@@ -117,7 +117,7 @@ const ListFieldVisit = () => {
                                                             rows.map((row, index) => (
                                                                 <tr key={row.id}>
                                                                     <th scope="row">{offset + index + 1}</th>
-                                                                    <td> <NavLink to={`/plans/${row.id}/edit`}>{row.name}</NavLink></td>
+                                                                    <td> <NavLink to={`/field-visits/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                     <td>{row?.label}</td>
                                                                     <td>{row?.price || "Not Set"}</td>
                                                                     <td>{row?.duration ||"Not Set" }</td>

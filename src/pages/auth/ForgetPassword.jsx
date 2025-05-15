@@ -10,7 +10,6 @@ export default function ForgetPassword() {
 
     const onSubmit = async (data) => {
         try {
-            console.log("Form Data:", data);
             const response = await AuthService.requestPasswordReset({data});
             if (response.status === 200) {
                 toast.success("Password reset link sent to your email address. So please check your email.");
