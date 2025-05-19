@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { FaEye } from 'react-icons/fa';
 import { BsPencil } from 'react-icons/bs';
 import { MdLockReset } from "react-icons/md";
-import { DateFormat } from '../utils/DateFormat';
+import { DateFormat, DateTimeFormat } from '../utils/DateFormat';
 
 const CommonTable = ({
   loading,
@@ -243,7 +243,10 @@ const CommonTable = ({
                             return <span>{offset + index + 1}</span>;
                           case 'start_date':
                           case 'due_date':
-                            return <span>{DateFormat(row[column.accessor]) || 'N/A'}</span>;
+                          case 'expiry_date':
+                          return <span>{DateFormat(row[column.accessor]) || 'N/A'}</span>;
+                          case 'createdAt':
+                          return <span>{DateTimeFormat(row[column.accessor]) || 'N/A'}</span>;
                           case 'name':
                             return (
                               <NavLink to={`/${basePath}/${row.id}/edit`}>
