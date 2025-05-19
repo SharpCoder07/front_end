@@ -20,7 +20,6 @@ import CreateProductTicket from '../modals/CreateProductTicket';
 import CustomersService from '../../../../services/CustomersService';
 
 export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
-    console.log('subscriptionId', subscriptionId);
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [showEditTicketModal, setShowEditTicketModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -41,7 +40,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
     const fetchCustomerPlans = useCallback(async () => {
         try {
-            if(!planId || typeof planId === 'undefined') return;
+            if (!planId || typeof planId === 'undefined') return;
             const response = await PlanService.get(planId);
             if (response.status === 200) {
                 setPlan(response?.data?.data);
@@ -282,12 +281,12 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         try {
             const response = await CustomersService.validProductList(customerId);
             if (response.status === 200) {
-                    console.log("✅ Setting valid product available: TRUE");
-                    setValidProductAvailable(true);
-              } else {
-                  console.log("❌ Setting valid product available: FALSE");
-                  setValidProductAvailable(false);
-                }
+                console.log("✅ Setting valid product available: TRUE");
+                setValidProductAvailable(true);
+            } else {
+                console.log("❌ Setting valid product available: FALSE");
+                setValidProductAvailable(false);
+            }
         } catch (error) {
             if (error?.response?.status === 404) {
                 console.log("❌ Setting valid product available: FALSE");
@@ -296,11 +295,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
             toast.error(error?.message || 'An error occurred.');
         }
     }, [customerId, setValidProductAvailable]);
-        useEffect(() => {
-            if (customerId) {
-                fetchValidProductList();
-            }
-        }, [customerId, fetchValidProductList]);
+    useEffect(() => {
+        if (customerId) {
+            fetchValidProductList();
+        }
+    }, [customerId, fetchValidProductList]);
 
     return (
         <>
@@ -388,7 +387,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                                 <td><Link to={`/tickets/${row?.id}/premium`}>{row?.ticket_no || 'N/A'}</Link></td>
                                                                 <td>{row?.subscription?.plan?.name || 'N/A'}</td>
                                                                 <td>{row?.title || 'No Title'}</td>
-                                                                <td>{row?.checkList?.name || 'N/A'}</td>
+                                                                <td>{row?.checklist?.name || 'N/A'}</td>
                                                                 <td>{row?.assignedTo?.name || 'Unassigned'}</td>
                                                                 <td>
                                                                     <span
@@ -444,7 +443,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     </div>
                 </div>
             </div>
-            <ToastContainer containerId={'ticketToast'}/>
+            <ToastContainer containerId={'ticketToast'} />
 
             {/* Modals */}
             {showEditTicketModal && (

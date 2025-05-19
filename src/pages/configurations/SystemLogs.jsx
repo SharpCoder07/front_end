@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -7,42 +7,58 @@ import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import SystemLogsService from '../../services/SystemLogsService';
 import ViewData from '../../modals/ViewData';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils';
+
 
 const SystemLogs = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('10');
-  const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
     type: '',
     actioned_by: '',
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const columns = [
     { Header: 'Log ID', accessor: 'id' },
     { Header: 'Actioned By', accessor: 'user.name' },
+    { Header: 'Activity', accessor: 'activity' },
     { Header: 'Action Time', accessor: 'createdAt' },
     { Header: 'Type', accessor: 'type' },
     { Header: 'Type ID', accessor: 'type_id' },
     { Header: 'IP Address', accessor: 'ip_address' },
-    { Header: 'Log data', accessor: 'data' }, 
+    { Header: 'Log data', accessor: 'data' },
   ];
-  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [rows, setRows] = useState([]);
   const [logId, setLogId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showViewModal, setShowViewModal] = useState(false);
   const handleShowViewModal = (id) => {
-    setLogId(id);  
+    setLogId(id);
     setShowViewModal(true);
   };
   const handleCloseViewModal = () => {
-      setShowViewModal(false);
+    setShowViewModal(false);
   };
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await SystemLogsService.getAllLogs();
+      const response = await SystemLogsService.getAllLogs({
+         currentPage: currentPage,
+          limit: itemsPerPage,
+          search: debouncedSearchTerm,
+          offset: offset,
+          filters: appliedFilters,
+      });
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.systemLogs);
+        setTotalPages(response.data.data.totalPages);
       } else {
         console.error('Error in fetching logs data:', response);
         toast.error('Error fetching logs data :', response);
@@ -52,38 +68,18 @@ const SystemLogs = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [appliedFilters, currentPage, debouncedSearchTerm, itemsPerPage, offset]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const matchesSearch = searchTerm === '' ||
-      row?.type?.toLowerCase().includes(searchTerm.toLowerCase()) 
-    //   ||
-    //   row?.actioned_by?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesType = !appliedFilters?.type || row?.type?.toLowerCase().includes(appliedFilters?.type?.toLowerCase());
-      const matchesActionedBy = !appliedFilters?.actioned_by || row?.actioned_by?.toLowerCase().includes(appliedFilters?.actioned_by?.toLowerCase());
-      
-      return matchesSearch && matchesType && matchesActionedBy;
-    });
-  }, [searchTerm, appliedFilters, rows]);
-
-  const paginatedRows = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
-    return filteredRows.slice(startIndex, endIndex);
-  }, [filteredRows, currentPage, itemsPerPage]);
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
   };
 
   const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
+    setPageLimit(e.target.value);
     setCurrentPage(1);
   };
 
@@ -100,7 +96,6 @@ const SystemLogs = () => {
     setAppliedFilters(filters);
   };
 
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
@@ -139,9 +134,10 @@ const SystemLogs = () => {
                               value={itemsPerPage}
                               onChange={handleItemsPerPageChange}
                             >
-                              <option value="5">5 per page</option>
-                              <option value="10">10 per page</option>
-                              <option value="All">All Records</option>
+                              <option value="20">20 per page</option>
+                              <option value="40">40 per page</option>
+                              <option value="60">60 per page</option>
+                              <option value="100">100 Records</option>
                             </select>
                           </form>
                         </div>
@@ -200,31 +196,31 @@ const SystemLogs = () => {
 
                     {/* Common Table component*/}
                     <CommonTable
-                    loading={loading}
-                    paginatedRows={paginatedRows}
-                    columns={columns}
-                    basePath="system-logs"
-                    showCheckboxes={false}
-                    showActions={false} 
-                    handleShowViewModal={(logId) => handleShowViewModal(logId)}
-                  />
-                  <ToastContainer />
+                      loading={loading}
+                      columns={columns}
+                      basePath="system-logs"
+                      showCheckboxes={false}
+                      showActions={false}
+                      rows={rows}
+                      handleShowViewModal={(logId) => handleShowViewModal(logId)}
+                    />
+                    <ToastContainer />
 
                     {/* Pagination Component */}
                     <Pagination
-                     currentPage={currentPage}
-                     totalPages={totalPages}
-                     setCurrentPage={setCurrentPage}
-                     />
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
 
-                     {/* {ViewData Component} */}
-                     <ViewData
+                    {/* {ViewData Component} */}
+                    <ViewData
                       show={showViewModal}
                       onCancel={handleCloseViewModal}
                       rows={rows}
                       showAllLogs={true}
                       logId={logId}
-                      />
+                    />
                   </div>
                 </div>
               </div>
