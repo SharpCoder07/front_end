@@ -244,9 +244,9 @@ const CommonTable = ({
                           case 'start_date':
                           case 'due_date':
                           case 'expiry_date':
-                          return <span>{DateFormat(row[column.accessor]) || 'N/A'}</span>;
+                            return <span>{DateFormat(row[column.accessor]) || 'N/A'}</span>;
                           case 'createdAt':
-                          return <span>{DateTimeFormat(row[column.accessor]) || 'N/A'}</span>;
+                            return <span>{DateTimeFormat(row[column.accessor]) || 'N/A'}</span>;
                           case 'name':
                             return (
                               <NavLink to={`/${basePath}/${row.id}/edit`}>
@@ -297,7 +297,8 @@ const CommonTable = ({
                             return <span>{row.category?.name ?? 'N/A'}</span>;
                           case 'product':
                             return <span>{row.product?.name ?? 'N/A'}</span>;
-
+                          case 'activity':
+                            return <span>{row.action ?? 'N/A'}</span>;
                           case 'in_stock':
                             return <span>{row.in_stock ? 'Available' : 'Out of Stock'}</span>;
                           case 'is_verified':

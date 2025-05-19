@@ -28,6 +28,7 @@ const SystemLogs = () => {
   const columns = [
     { Header: 'Log ID', accessor: 'id' },
     { Header: 'Actioned By', accessor: 'user.name' },
+    { Header: 'Activity', accessor: 'activity' },
     { Header: 'Action Time', accessor: 'createdAt' },
     { Header: 'Type', accessor: 'type' },
     { Header: 'Type ID', accessor: 'type_id' },
