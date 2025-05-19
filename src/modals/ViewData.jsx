@@ -20,7 +20,7 @@ const ViewData = ({ show, onCancel, systemLogs, currentLogIndex, rows, showAllLo
                 {logData ? (
                     <pre>{JSON.stringify(logData, null, 2)}</pre>
                 ) : (
-                    <p>{noRecordMessage}</p>
+                    <p className="text-center">{noRecordMessage}</p>
                 )}
             </Modal.Body>
             <Modal.Footer>
