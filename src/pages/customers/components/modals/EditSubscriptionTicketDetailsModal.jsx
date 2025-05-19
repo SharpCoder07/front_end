@@ -10,7 +10,7 @@ const EditSubscriptionTicketDetailsModal = ({ show, handleClose, handleUpdate, p
 
     const { formState: { errors }, control, handleSubmit, register, setValue, reset, watch } = useForm({
         defaultValues: {
-            checklist_id: ticket.checkList.id || "",
+            checklist_id: ticket.checklist.id || "",
             priority: ticket.priority || "",
             status: ticket.status || "",
             assigned_to: ticket.assigned_to|| "",
@@ -18,7 +18,6 @@ const EditSubscriptionTicketDetailsModal = ({ show, handleClose, handleUpdate, p
             description: ticket.description || ""
         }
     });
-
     useEffect(() => {
         if (usersList && usersList.length > 0) {
             setUsers(usersList);
@@ -32,7 +31,7 @@ const EditSubscriptionTicketDetailsModal = ({ show, handleClose, handleUpdate, p
         const result = users.find(user => user.value === ticket?.assignedTo?.id) || null;
         setSelectedUser(result);
         reset({
-            checklist_id: ticket?.checkList.id || "",
+            checklist_id: ticket?.checklist.id || "",
             priority: ticket?.priority || "",
             status: ticket?.status || "",
             assigned_to: ticket?.assignedTo?.id || "",
