@@ -17,7 +17,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
         try {
             const response = await ProductTicketService.getByCustomer(customerId);
             if (response.status === 200) {
-                setProductTickets(response?.data?.data);
+                setProductTickets(response?.data?.data?.tickets || []);
             }
         } catch (error) {
             toast.error(error?.message || 'An error occurred.');
