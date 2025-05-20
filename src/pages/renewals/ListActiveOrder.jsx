@@ -44,6 +44,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
+                        <th>Invoice No</th>
                         <th>Start Date</th>
                         <th>Expiry Date</th>
                         <th>Created On</th>
@@ -72,6 +73,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                 <td>{order?.product?.name}</td>
                                 <td>{order?.product?.type}</td>
                                 <td>{order?.product_type}</td>
+                                <td>{order?.invoice_no}</td>
                                 <td>{DateFormat(order?.start_date)}</td>
                                 <td>{DateFormat(order?.expiry_date)}</td>
                                 <td>{DateFormat(order?.createdAt)}</td>
