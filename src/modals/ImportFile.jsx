@@ -58,7 +58,7 @@ const ImportFile = ({ show, handleClose, onSubmitImport }) => {
                         <div className="card bg-light p-3 border-info lh-1">
                             <h3>Instructions for Importing a File:</h3>
                             <ul>
-                                <li>Ensure your file is in <strong>Excel format</strong> (.xlsx or .xls).</li>
+                                <li>Ensure your file is in <strong>Excel format</strong> (.xlsx, .xls, .csv).</li>
                                 <li>The first row should contain <strong>column headers</strong>.</li>
                                 <li>Ensure the file is <strong>UTF-8 encoded</strong> to prevent encoding issues.</li>
                                 <li>If a column contains dates, format them as <strong>YYYY-MM-DD</strong> (e.g., 2024-09-05).</li>

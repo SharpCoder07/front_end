@@ -24,7 +24,7 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
             id: customerId
             });
             if (response.status === 200) {
-                setProductTickets(response?.data?.data?.tickets);
+                setProductTickets(response?.data?.data?.tickets || []);
             }
         } catch (error) {
             toast.error(error?.message || 'An error occurred.');

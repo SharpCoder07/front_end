@@ -87,7 +87,7 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
             </div>
             <Form.Group className="mb-4 mt-5">
               <Form.Label>Choose Xlsx File</Form.Label>
-              <Form.Control type="file" onChange={handleFileChange} />
+              <Form.Control type="file" accept="..xlsx,.xls,.csv" onChange={handleFileChange} />
             </Form.Group>
 
             {/* <Form.Group className="mb-4">

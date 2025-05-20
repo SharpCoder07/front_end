@@ -90,13 +90,14 @@ const EditProduct = () => {
                     const fetchedProduct = response?.data?.data;
                     const tags = formattedTags(fetchedProduct?.tags);
                     setTags(tags);
-                    const categoryOption = {
+                    const categoryId = fetchedProduct?.category_id;
+                    const categoryOption = categoryId ? {
                         value: fetchedProduct?.category?.id,
                         label: fetchedProduct?.category?.name
-                    };
+                    } : null;
                     reset(fetchedProduct);
                     setSelectedCategory(categoryOption);
-                    setValue("category_id", categoryOption.value);
+                    setValue("category_id", categoryOption ? categoryOption.value : null);
 
                 } else {
                     toast.error(response?.data?.message || 'Error fetching product');
@@ -339,10 +340,10 @@ const EditProduct = () => {
                                                             loadOptions={categoryOptions}
                                                             onChange={(selectedOption) => {
                                                                 setSelectedCategory(selectedOption);
-                                                                setValue("category_id", selectedOption?.value);
+                                                                setValue("category_id", selectedOption?.value || null);
                                                                 field.onChange(selectedOption ? selectedOption.value : null);
                                                             }}
-                                                            value={selectedCategory || null}
+                                                            value={selectedCategory ?? null}
                                                             placeholder="Select a category" />
                                                     )}
                                                 />
@@ -363,7 +364,7 @@ const EditProduct = () => {
                                         <div className="col-12 col-md-12 mb-3">
                                             <div className="form-group">
                                                 <label htmlFor="display_price">Display Price</label>
-                                                <input type="number" {...register("display_price", { required: true })} className="form-control" min={0} placeholder="Enter display price" />
+                                                <input type="text" {...register("display_price", { required: true })} className="form-control" min={0} placeholder="Enter display price" />
                                                 {errors.display_price && <span className="text-danger">Display price is required</span>}
                                             </div>
                                         </div>
@@ -372,7 +373,7 @@ const EditProduct = () => {
                                         <div className="col-12 col-md-12 mb-3">
                                             <div className="form-group">
                                                 <label htmlFor="selling_price">Selling Price</label>
-                                                <input type="number" {...register("selling_price", { required: true })} className="form-control" min={0} placeholder="Enter selling price" />
+                                                <input type="text" {...register("selling_price", { required: true })} className="form-control" min={0} placeholder="Enter selling price" />
                                                 {errors.selling_price && <span className="text-danger">Selling price is required</span>}
                                             </div>
                                         </div>

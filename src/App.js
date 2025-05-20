@@ -78,7 +78,7 @@ import CreateCreditNote from './pages/sales/credit-note/CreateCreditNote';
 import ViewCompany from './pages/company/ViewCompany';
 import ViewUser from './pages/users/ViewUser';
 import Profile from './pages/profile/Profile';
-import Enable2FactorAuth from './pages/account/Enable2FactorAuth';
+import Enable2FactorAuth from './pages/profile/Enable2FactorAuth';
 import Invoices from './pages/purchase/Invoices';
 import CreditNotes from './pages/purchase/CreditNotes';
 import Payments from './pages/purchase/Payments';

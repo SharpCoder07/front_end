@@ -37,8 +37,8 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
             try {
                 const response = await ProductTicketService.getByCustomer(customerId);
                 if (response.status === 200) {
-                    setRows(response?.data?.data || []);
-                    setView(response?.data?.data?.length > 0 ? 'list' : 'form');
+                    setRows(response?.data?.data?.tickets || []);
+                    setView(response?.data?.data?.tickets.length > 0 ? 'list' : 'form');
                 }
             } catch (error) {
                 toast.error(error?.message || "An error occurred while fetching support tickets");

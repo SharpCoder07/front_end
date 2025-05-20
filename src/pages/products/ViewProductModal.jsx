@@ -13,9 +13,9 @@ const ViewProductModal = ({ data, show, handleClose }) => {
 
   const fields = [
     { label: "Name", value: data?.name },
-    { label: "Category", value: data?.category?.name },
+    { label: "Category", value: data?.category?.name || 'N/A' },
     { label: "Type", value: data?.type },
-    { label: "Identification Code", value: data?.identification_code },
+    { label: "HSN/SAC Code", value: data?.identification_code },
     { label: "SKU", value: data?.sku },
     { label: "Status", value: data?.status },
     { label: "Quantity", value: data?.quantity },
@@ -31,17 +31,21 @@ const ViewProductModal = ({ data, show, handleClose }) => {
   return (
     <Modal show={show} onHide={handleClose} size="lg" centered>
       <Modal.Header closeButton>
-        <Modal.Title>View Product</Modal.Title>
+        <Modal.Title>Product Details</Modal.Title>
       </Modal.Header>
 
       <Modal.Body>
-        <div className="row g-3">
-          {fields.map((field, index) => (
-            <div className="col-md-6" key={index}>
-              <label className="form-label">{field.label}</label>
-              <div className="form-control-plaintext">{field.value}</div>
-            </div>
-          ))}
+        <div className="container px-2">
+          <div className="row g-3">
+            {fields.map((field, index) => (
+              <div className="col-md-6" key={index}>
+                <div className="border rounded p-3 bg-white h-100 shadow-sm">
+                  <small className="text-muted">{field.label}</small>
+                  <div className="fw-semibold mt-1">{field.value || <em className="text-muted">N/A</em>}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </Modal.Body>
 
@@ -51,6 +55,7 @@ const ViewProductModal = ({ data, show, handleClose }) => {
         </Button>
       </Modal.Footer>
     </Modal>
+
   );
 };
 
