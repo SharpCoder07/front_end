@@ -23,7 +23,7 @@ const ListRenewal = () => {
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
-  // const [appliedFilters, setAppliedFilters] = useState({});
+  const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [activeTab, setActiveTab] = useState('active');
   const [products, setProducts] = useState([]);
@@ -44,7 +44,7 @@ const ListRenewal = () => {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        // filters: appliedFilters,
+        filters: appliedFilters,
       })
       if (response.status === 200) {
         setLoading(false);
@@ -56,7 +56,7 @@ const ListRenewal = () => {
       setLoading(false);
       console.error("Error in fetching all customers products", error);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab, appliedFilters])
 
   useEffect(() => {
     fetchAllProducts()
@@ -69,8 +69,9 @@ const ListRenewal = () => {
     setCurrentPage(1);
     setPageLimit(e.target.value);
   }
-  const handleFilterSubmit = async () => {
+  const handleFilterSubmit = async (filters) => {
     console.log('handleFilterSubmit');
+    setAppliedFilters(filters);
 
   }
   const handleEditOrder = async (id, customerId) => {
@@ -151,9 +152,9 @@ const ListRenewal = () => {
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
     { name: 'type', placeholder: 'Type', Dropdown: "yes" },
     { name: 'quantity', placeholder: 'Quantity', Dropdown: "no" },
-    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
-    { name: 'start_date', placeholder: 'Start Date', Dropdown: "no" },
-    { name: 'expiry_date', placeholder: 'Expiry Date', Dropdown: "no" },
+    { name: 'status', placeholder: 'Status', Dropdown: "no" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    { name: 'expiry_date', placeholder: 'Expiry Date', DateDropdown: "yes" },
     { name: 'invoice_no', placeholder: 'Invoice No', Dropdown: "no" },
   ];
   return (
@@ -204,7 +205,7 @@ const ListRenewal = () => {
                           </form>
                         </div>
                         <div className="col-auto">
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomersService.getTasksFilter} />
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomerProductService.getCustomerProductsFilter} />
                         </div>
                       </div>
                     </div>
