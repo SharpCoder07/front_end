@@ -150,7 +150,6 @@ const ListRenewal = () => {
   const filterFields = [
     { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
-    { name: 'type', placeholder: 'Type', Dropdown: "yes" },
     { name: 'quantity', placeholder: 'Quantity', Dropdown: "no" },
     { name: 'status', placeholder: 'Status', Dropdown: "no" },
     { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },

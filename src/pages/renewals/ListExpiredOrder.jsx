@@ -54,6 +54,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                         <th>Product Type</th>
                         <th>Start Date</th>
                         <th>Expiry Date</th>
+                        <th>Created On</th>
                         <th>Quantity</th>
                         <th>ID Code</th>
                         <th>status</th>
@@ -80,6 +81,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                                 <td>{expiredOrder.product_type}</td>
                                 <td>{DateFormat(expiredOrder.start_date)}</td>
                                 <td>{DateFormat(expiredOrder.expiry_date)}</td>
+                                <td>{DateFormat(expiredOrder?.createdAt)}</td>
                                 <td>{expiredOrder.quantity}</td>
                                 <td>{expiredOrder?.product?.identification_code}</td>
                                 <td>

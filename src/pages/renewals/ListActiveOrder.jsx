@@ -46,6 +46,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                         <th>Product Type</th>
                         <th>Start Date</th>
                         <th>Expiry Date</th>
+                        <th>Created On</th>
                         <th>Quantity</th>
                         <th>ID Code</th>
                         <th>Days to go</th>
@@ -73,6 +74,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                 <td>{order?.product_type}</td>
                                 <td>{DateFormat(order?.start_date)}</td>
                                 <td>{DateFormat(order?.expiry_date)}</td>
+                                <td>{DateFormat(order?.createdAt)}</td>
                                 <td>{order?.quantity}</td>
                                 <td>{order?.product?.identification_code}</td>
                                 <td>{calculateDaysBetween(order?.start_date, order?.expiry_date)} Days</td>
