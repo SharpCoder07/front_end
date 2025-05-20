@@ -2,14 +2,12 @@ import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
 
 export default function Login(){
     const {register, handleSubmit, formState: {errors}} = useForm();
     const [error, setError] = useState('');
     const [alert, setAlert] = useState(false);
     const [showPassword, setShowPassword] = useState(true);
-    const {auth, login} = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -18,7 +16,7 @@ export default function Login(){
 
             const response = await AuthService.login({data});
             if(response.status === 200 ){
-                login(response.data.data.token);
+                // login(response.data.data.token);
                 setTimeout(() => {
                     navigate(location.state?.from?.pathname || "/dashboard");
                 }, 1000)   
@@ -37,12 +35,12 @@ export default function Login(){
         setShowPassword(!showPassword);
     }
     useEffect(() => {
-        if (auth) {
-            const redirectTo = location.state?.from?.pathname || "/dashboard";
-            navigate(redirectTo, { replace: true });
-        }
+        // if (auth) {
+        //     const redirectTo = location.state?.from?.pathname || "/dashboard";
+        //     navigate(redirectTo, { replace: true });
+        // }
        document.getElementsByTagName('body')[0].className = 'd-flex align-items-center bg-auth border-top border-top-2 border-primary'; 
-    }, [auth, navigate, location]);
+    }, [ navigate, location]);
 
     return (
         <>

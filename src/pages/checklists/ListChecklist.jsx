@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
-import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import CheckListService from '../../services/CheckListService';
@@ -70,11 +69,11 @@ const ListCheckList = () => {
         setShowViewModal(true);
     };
 
-    const handleDeleteClick = (row) => {
-        setModuleType('checklist');
-        setCheckListId(row.id);
-        setShowConfirmModal(true);
-    };
+    // const handleDeleteClick = (row) => {
+    //     setModuleType('checklist');
+    //     setCheckListId(row.id);
+    //     setShowConfirmModal(true);
+    // };
 
     const handleDelete = async (id) => {
         if (!id) return;

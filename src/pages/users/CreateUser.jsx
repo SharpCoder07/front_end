@@ -95,7 +95,7 @@ const CreateUser = () => {
       });
     }
     fetchDepartmentOptions();
-  }, [user]);
+  }, [setValue, user]);
 
   const onSubmit = async(data) => {
     try{

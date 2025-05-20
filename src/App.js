@@ -28,7 +28,6 @@ import Tasks from './pages/tasks/Tasks';
 import CreateTask from './pages/tasks/CreateTask';
 import EditTask from './pages/tasks/EditTask';
 import ViewTask from './pages/tasks/ViewTask'
-import { AuthProvider } from './contexts/AuthContext';
 import PrivateRoute from './PriavateRoute';
 import CreateUser from './pages/users/CreateUser';
 import EditUser from './pages/users/EditUser';
@@ -93,7 +92,7 @@ import CreateFieldVisit from './pages/field-visit/CreateFieldVisit';
 function App() {
 
   return (
-    <AuthProvider>
+    // <AuthProvider>
       <Routes>
         <Route index path="/" name="Login" element={<Login />} />
         <Route index path="/forget-password" name="Forget Password" element={<ForgetPassword />} />
@@ -240,7 +239,7 @@ function App() {
 
         <Route path="*" element={<NoMatch />} />
       </Routes>
-    </AuthProvider> 
+    // </AuthProvider> 
   )
 }
 

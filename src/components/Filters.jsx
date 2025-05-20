@@ -62,7 +62,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilte
     }
 
     closeDropdown();
-}, [filters, filterFields, onApplyFilters, getDateFilterService]);
+}, [filters, filterFields, onApplyFilters,]);
 
 
 
@@ -116,7 +116,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilte
             console.error(`Error fetching ${fieldName} options:`, error);
             callback([]);
         }
-    }, [getFilterService]);
+    }, []);
 
     const renderField = (field) => {
         const matchedField = filterFields.find(f => f.name === field.name);
