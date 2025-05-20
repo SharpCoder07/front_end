@@ -13,6 +13,7 @@ import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
 import ProductService from '../../services/ProductService'
+import CustomerProductService from '../../services/CustomerProductService'
 
 
 const ListRenewal = () => {
@@ -37,7 +38,7 @@ const ListRenewal = () => {
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
     try {
-      const response = await CustomersService.getAll({
+      const response = await CustomerProductService.getAll({
         products: activeTab,
         page: currentPage,
         limit: itemsPerPage,
