@@ -9,7 +9,7 @@ import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { industryOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
@@ -19,7 +19,6 @@ const EditProfiling = () => {
   const [assigneeList, setAssigneeList] = useState({});
   const [productList, setProductList] = useState();
   const [isLoading, setIsLoading] = useState(true);
-  const [showOtherInput, setShowOtherInput] = useState(false);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -70,9 +69,6 @@ const EditProfiling = () => {
             : null,
 
         });
-        if (profiling.industry_type === "other") {
-          setShowOtherInput(true);
-        }
         setIsLoading(false);
       } else {
         toast.error('Profile data is empty or undefined');
@@ -170,7 +166,7 @@ const EditProfiling = () => {
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
-                    <div className="row mb-4">
+                    <div className="row">
                       <div className="col-md-4">
                         <label className="form-label">Status</label>
                         <select {...register('status')}
@@ -218,7 +214,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Product Name</label>
                         <Controller
                           name="product_id"
@@ -242,7 +238,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Company</label>
                         <input
                           type="text"
@@ -253,7 +249,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Email address</label>
                         <input
                           type="email"
@@ -264,7 +260,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Phone No</label>
                         <input
                           type="text"
@@ -289,7 +285,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Mobile No</label>
                         <input
                           type="text"
@@ -314,45 +310,18 @@ const EditProfiling = () => {
                         {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-6 mb-3">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Industry Type</label>
-                        <Controller
-                          name="industry_type"
-                          control={control}
-                          rules={{ required: "The industry field is required" }}
-                          render={({ field }) => (
-                            <Select
-                              {...field}
-                              options={industryOptions}
-                              placeholder="Select an industry"
-                              isSearchable
-                              classNamePrefix="react-select"
-                              value={industryOptions.find(option => option.value === field.value) || null}
-                              onChange={(selectedOption) => {
-                                field.onChange(selectedOption?.value);
-                                setShowOtherInput(selectedOption?.value === 'other');
-                                if (selectedOption?.value !== "other") {
-                                  setValue("specify_other", "");
-                                }
-                              }}
-                            />
-                          )}
-                        />
-                        {errors.industry_type && <span className="text-danger">The industry field is required</span>}
-                      </div>
-                      {showOtherInput && (
-                        <div className="form-group mt-2">
-                          <input
+                        <input
                             type="text"
-                            {...register('specify_other')}
+                            {...register('industry_type', { required: 'The industry type field is required.' })}
                             className="form-control"
-                            placeholder="Please specify the industry"
                           />
-                        </div>
-                      )}
+                        {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
+                      </div>
                     </div>
-                    <div className="col-12 col-md-6 mb-3">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">No. of employees</label>
                         <SelectTag
@@ -366,7 +335,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Address</label>
                         <textarea
                           {...register('address')}
@@ -376,7 +345,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Country</label>
                         <SelectTag
                           name="country"
@@ -393,7 +362,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">State</label>
                         <SelectTag
                           name="state"
@@ -408,7 +377,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">City</label>
                         <SelectTag
                           name="city"
@@ -419,7 +388,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Name</label>
                         <input
                           type="text"
@@ -430,7 +399,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Department</label>
                         <input
                           type="text"
@@ -440,7 +409,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Designation</label>
                         <input
                           type="text"
@@ -450,7 +419,7 @@ const EditProfiling = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
+                      <div className="form-group">
                         <label className="form-label">Zip Code</label>
                         <input
                           maxLength={6}
