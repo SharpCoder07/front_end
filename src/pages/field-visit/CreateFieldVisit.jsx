@@ -110,6 +110,20 @@ const CreateFieldVisit = () => {
                                                     )}
                                                 </div>
                                                 <div className="mb-3">
+                                                    <label className="form-label">Origin</label>
+                                                    <input type="text" className="form-control" {...register("origin")} />
+                                                    {errors.origin && (
+                                                        <p className="text-danger">{errors.origin?.message}</p>
+                                                    )}
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Destination</label>
+                                                    <input type="text" className="form-control" {...register("destination")} />
+                                                    {errors.destination && (
+                                                        <p className="text-danger">{errors.destination?.message}</p>
+                                                    )}
+                                                </div>
+                                                <div className="mb-3">
                                                     <label className="form-label">Purpose</label>
                                                     <textarea className="form-control" {...register("purpose")} />
                                                     {errors.purpose && (
