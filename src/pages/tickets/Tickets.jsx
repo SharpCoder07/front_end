@@ -93,6 +93,9 @@ const Tickets = () => {
         setSelectedTickets([]);
     };
     const handleAssign = async (id, type) => {
+        if (id && !Array.isArray(id)) {
+            setSelectedTickets([id]);
+        }
         setTicketId(id);
         setType(type);
         try {

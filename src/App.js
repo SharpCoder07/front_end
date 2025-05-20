@@ -77,7 +77,7 @@ import ListCreditNote from './pages/sales/credit-note/ListCreditNote';
 import CreateCreditNote from './pages/sales/credit-note/CreateCreditNote';
 import ViewCompany from './pages/company/ViewCompany';
 import ViewUser from './pages/users/ViewUser';
-import Account from './pages/account/Account';
+import Profile from './pages/profile/Profile';
 import Enable2FactorAuth from './pages/account/Enable2FactorAuth';
 import Invoices from './pages/purchase/Invoices';
 import CreditNotes from './pages/purchase/CreditNotes';
@@ -217,9 +217,9 @@ function App() {
              {/* Company Routes */}
              <Route path='company/:id/view' element={<ViewCompany />} />
 
-             {/* Account Routes */}
-             <Route path='account' element={<Account />} />
-             <Route path='account/authenticator' element={<Enable2FactorAuth />} />
+             {/* Profile Routes */}
+             <Route path='profile' element={<Profile />} />
+             <Route path='profile/authenticator' element={<Enable2FactorAuth />} />
 
              {/* Purchase Routes */}
              <Route path='purchase-invoices' element={<Invoices />} />
