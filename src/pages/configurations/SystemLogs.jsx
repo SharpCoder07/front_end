@@ -10,13 +10,10 @@ import ViewData from '../../modals/ViewData';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
+import Filters from '../../components/Filters';
 
 
 const SystemLogs = () => {
-  const [filters, setFilters] = useState({
-    type: '',
-    actioned_by: '',
-  });
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
@@ -83,18 +80,15 @@ const SystemLogs = () => {
     setCurrentPage(1);
   };
 
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters(prevFilters => ({
-      ...prevFilters,
-      [name]: value,
-    }));
-  };
-
-  const handleFilterSubmit = (e) => {
-    e.preventDefault();
+  const handleFilterSubmit = (filters) => {
     setAppliedFilters(filters);
   };
+
+  const filterFields = [
+        { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
+        { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
+
+    ];
 
 
   return (
@@ -142,54 +136,7 @@ const SystemLogs = () => {
                           </form>
                         </div>
                         <div className="col-auto">
-                          <div className="dropdown">
-                            <button
-                              className="btn btn-sm btn-white"
-                              type="button"
-                              data-bs-toggle="dropdown"
-                              data-bs-auto-close="inside"
-                              aria-haspopup="true"
-                              aria-expanded="false"
-                            >
-                              <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                            </button>
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
-                              <div className="card-header">
-                                <h4 className="card-header-title">Filters</h4>
-                              </div>
-                              <div className="card-body">
-                                <div className="list-group list-group-flush mt-n4 ">
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="type"
-                                          value={filters?.type || ''}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter Type"
-                                        />
-                                      </div>
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="actioned_by"
-                                          value={filters?.actioned_by || ''}
-                                          onChange={handleFilterChange}
-                                          placeholder="Actioned By"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="card-footer">
-                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
-                              </div>
-                            </form>
-                          </div>
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={SystemLogsService.getLogsFilter} />
                         </div>
                       </div>
                     </div>
