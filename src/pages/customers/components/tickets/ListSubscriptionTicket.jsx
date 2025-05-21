@@ -1,14 +1,12 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { BsFillTrashFill, BsPencil, BsBookmarksFill } from "react-icons/bs";
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
-
 import SubscriptionTicketService from '../../../../services/SubscriptionTicketService';
 import PlanService from '../../../../services/PlanService';
 import UsersService from '../../../../services/UsersService';
 import ProductTicketService from '../../../../services/ProductTicketService';
-
 import EditTicketModal from '../modals/EditTicketModal';
 import ConfirmModal from '../../../../modals/ConfirmModal';
 import CreateSubscriptionTicketModal from '../modals/CreateSubscriptionTicketModal';
@@ -18,6 +16,11 @@ import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '
 import ListProductTicket from './ListProductTicket';
 import CreateProductTicket from '../modals/CreateProductTicket';
 import CustomersService from '../../../../services/CustomersService';
+import Filters from '../../../../components/Filters';
+import { PageLimit } from '../../../../utils/ConstantUtils';
+import { DebounceDelay } from '../../../../utils/ConstantUtils'
+import UseDebounce from '../../../../hooks/UseDebounce';
+import { useParams} from 'react-router-dom';
 
 export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
@@ -37,7 +40,39 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const [productOptions, setProductOptions] = useState([]);
     const [ticket, setTicket] = useState({});
     const [validProductAvailable, setValidProductAvailable] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageLimit = PageLimit;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
+    const [appliedFilters, setAppliedFilters] = useState({});
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    
+    const fetchSubscriptions = useCallback(async () => {
+    try {
+        const response = await SubscriptionTicketService.getSubscriptionByCustomer({
+            page: currentPage,
+            limit: itemsPerPage,
+            search: debouncedSearchTerm,
+            offset: offset,
+            filters: appliedFilters,
+            customer_id: customerId
+        });
 
+        if (response.status === 200) {
+            const customerData = response.data.data.tickets;
+            console.log("dlkvndlsn",response.data.data)
+            const allTickets = customerData;
+            setTickets(allTickets);
+        } else {
+            toast.error(response?.data?.message);
+        }
+    } catch (error) {
+        console.error("Some error occurred", error);
+        toast.error(error?.message || "An error occurred while fetching customer data.");
+    }
+}, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, customerId]);
+     
     const fetchCustomerPlans = useCallback(async () => {
         try {
             if (!planId || typeof planId === 'undefined') return;
@@ -55,7 +90,8 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
     useEffect(() => {
         fetchCustomerPlans();
-    }, [fetchCustomerPlans]);
+        fetchSubscriptions();
+    }, [fetchCustomerPlans,fetchSubscriptions]);
 
     const handleEdit = async (ticket) => {
         setTicket(ticket);
@@ -301,13 +337,40 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         }
     }, [customerId, fetchValidProductList]);
 
+    const filterFields = [
+        { name: 'ticket_no', placeholder: 'Ticket No', Dropdown: "yes" },
+        { name: 'product', placeholder: 'Product Name', Dropdown: "yes" },
+        { name: 'title', placeholder: 'Title', Dropdown: "yes" },
+        { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'priority', placeholder: 'Priority', Dropdown: "yes" },
+        { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+        { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+        { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+    ];
+
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+        setCurrentPage(1);
+    };
+
+    const handleItemsPerPageChange = (e) => {
+        setCurrentPage(1);
+        setPageLimit(e.target.value);
+    };
+
+     const handleFilterSubmit = (newFilters) => {
+        setAppliedFilters(newFilters);
+    };
+
     return (
         <>
-            <div className="container-fluid">
                 <div className="card row">
                     <div className="card-header">
                         <div className="card-title">
-                            <div className="row align-items-end">
+                            <div className="row align-items-center">
                                 <div className="col">
                                     <h2 className="header-title">{company}</h2>
                                 </div>
@@ -345,6 +408,48 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                         </div>
                     </div>
 
+                    <div className="">
+                    <div className="row align-items-center">
+                        <div className="col">
+                            <form>
+                                <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                    <input
+                                        className="form-control list-search"
+                                        type="search"
+                                        placeholder="Search"
+                                        value={searchTerm}
+                                        onChange={handleSearchChange}
+                                    />
+                                    <span className="input-group-text">
+                                        <i className="fe fe-search" />
+                                    </span>
+                                </div>
+                            </form>
+                        </div>
+                        <div className="col-auto me-n3">
+                            <form>
+                                <select
+                                    className="form-select form-select-sm form-control-flush"
+                                    value={itemsPerPage}
+                                    onChange={handleItemsPerPageChange}
+                                >
+                                    <option value="20">20 per page</option>
+                                    <option value="40">40 per page</option>
+                                    <option value="60">60 per page</option>
+                                    <option value="100">100 per page</option>
+
+                                </select>
+                            </form>
+                        </div>
+                        <div className="col-auto">
+                            <Filters
+                                filterFields={filterFields}
+                                onApplyFilters={handleFilterSubmit}      
+                            />
+                        </div>
+                    </div>
+                    </div>
+
                     <div className="card-body">
                         <ul className='nav nav-tabs nav-tabs-sm nav-justified'>
                             <li className="nav-item">
@@ -356,7 +461,9 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                             <li className="nav-item">
                                 <button className={`nav-link ${activeTab === 'premium' ? 'active text-primary' : ''}`}
                                     style={{ padding: '0.3rem 0.6rem' }}
-                                    onClick={() => setActiveTab('premium')}
+                                    onClick={() =>{ setActiveTab('premium');
+                                         fetchSubscriptions();
+                                    }}
                                 >Premium Support</button>
                             </li>
                         </ul>
@@ -434,6 +541,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                                 handleClose={handleClose}
                                                 showEditModal={showEditModal}
                                                 setShowEditTicketModal={setShowEditTicketModal}
+                                                currentPage = {currentPage}
+                                                itemsPerPage = {itemsPerPage}
+                                                debouncedSearchTerm = {debouncedSearchTerm}
+                                                offset = {offset}
+                                                appliedFilters = {appliedFilters}
                                             />
                                         )}
                                     </div>
@@ -442,7 +554,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                         </div>
                     </div>
                 </div>
-            </div>
             <ToastContainer containerId={'ticketToast'} />
 
             {/* Modals */}

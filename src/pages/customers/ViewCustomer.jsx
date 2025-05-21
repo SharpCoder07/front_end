@@ -422,7 +422,7 @@ const ViewCustomer = () => {
             )
         )
     }
-    const renderSubscription = (tab, subscriptions, onSubmit) => {
+    const renderSubscription = (tab, subscriptions) => {
         const tabCurrentState = tabState[tab];
         if (tabCurrentState?.isListVisible && customer?.subscriptions) {
             return (

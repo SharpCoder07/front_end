@@ -18,13 +18,13 @@ const ProductTicketService = {
     }
   },
 
-  update: async (id, data, reference_ticket=null) => {
+  update: async (id, data, reference_ticket = null) => {
     try {
       const url = reference_ticket
-      ? `${BASE_URL}/product-tickets/${id}?reference_ticket=${true}`
-      : `${BASE_URL}/product-tickets/${id}`;
+        ? `${BASE_URL}/product-tickets/${id}?reference_ticket=${true}`
+        : `${BASE_URL}/product-tickets/${id}`;
 
-    return await api.put(url, data, axiosConfig);
+      return await api.put(url, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating support.", [error]);
       throw new Error(error.response?.data?.message || error.message);
@@ -47,7 +47,7 @@ const ProductTicketService = {
     }
   },
 
-  getAll: async ({page, limit, search, offset, filters} = {}) => {
+  getAll: async ({ page, limit, search, offset, filters } = {}) => {
     try {
       let queryParams = [];
 
@@ -90,16 +90,33 @@ const ProductTicketService = {
     }
   },
 
-  getByCustomer: async (id) => {
+  getByCustomer: async ({ page, limit, search, offset, filters, id } = {}) => {
+
     try {
-      return await api.get(`${BASE_URL}/product-tickets/${id}/by-customer`, axiosConfig);
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/product-tickets/${id}/by-customer/${queryString}`;
+
+      return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting support detail.", [error]);
+      console.log("Error in getting product tickets", [error])
       throw new Error(error.response?.data?.message || error.message);
     }
   },
 
-  getProductTicketFilter: async ({field, search, filters} = {}) => {
+  getProductTicketFilter: async ({ field, search, filters } = {}) => {
     try {
       let queryParams = [];
 

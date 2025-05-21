@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import{ useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext';
 import { BsThreeDotsVertical } from "react-icons/bs";
@@ -14,8 +14,6 @@ export default function AppHeader() {
     const [activeMenuId, setActiveMenuId] = useState(null);
     const hasUnread = notifications.some((n) => !n.is_read);
     const capitalizeFirst = (str) => str?.charAt(0).toUpperCase() + str?.slice(1);
-
-
 
     useEffect(() => {
         const getNotifications = async () => {
@@ -197,9 +195,8 @@ export default function AppHeader() {
                             {isOpen && (
                                 <div className="dropdown-menu dropdown-menu-end" ref={dropdownRef} data-bs-popper="static">
                                     {user?.name && (<h6 className="dropdown-header">Welcome {user?.name.toUpperCase()}</h6>)}
-                                    <Link to="/" className="dropdown-item">Profile</Link>
+                                    <Link to="/profile" className="dropdown-item">Profile</Link>
                                     <Link to="/" className="dropdown-item">Settings</Link>
-                                    <Link to="/account" className="dropdown-item">Account</Link>
                                     <hr className="dropdown-divider" />
                                     <Link to="/" onClick={logout} className="dropdown-item">Logout</Link>
                                 </div>
