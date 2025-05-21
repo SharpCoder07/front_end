@@ -230,6 +230,11 @@ export const navigation = [
         "icon": "MdOutlineLanguage"
       },
       {
+        "label": "All Configurations",
+        "link": "/configurations",
+        "icon": "IoSettingsOutline"
+      },
+      {
         "label": "Tax",
         "link": "/tax",
         "icon": "IoNewspaperOutline"

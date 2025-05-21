@@ -48,7 +48,7 @@ const ConfigurationService = {
     }
   },
 
-  getAllConfiguration: async (settingType = '', {page, limit, search, offset, filters} = {}) => {
+  getAllConfiguration: async ( {page, limit, search, offset, filters, settingType} = {}) => {
     try {
       let queryParams = [];
 
