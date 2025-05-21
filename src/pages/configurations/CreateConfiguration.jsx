@@ -5,10 +5,9 @@ import PageHeader from '../../components/PageHeader'
 import { useForm } from "react-hook-form";
 import ConfigurationService from '../../services/ConfigurationsServices'
 import { toast, ToastContainer } from 'react-toastify';
-import DynamicInputTag from '../../components/DynamicInputTag';
 
 const CreateConfiguration = () => {
-    const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset } = useForm();
 
     const [loading, setLoading] = useState(false);
     const onSubmit = async (data) => {
@@ -73,11 +72,11 @@ const CreateConfiguration = () => {
                                                         <label className="form-label">Type</label>
                                                         <input
                                                             type="text"
-                                                            className={`form-control ${errors.label ? "is-invalid" : ""}`}
+                                                            className={`form-control ${errors.type ? "is-invalid" : ""}`}
                                                             {...register("type", {
                                                                 maxLength: {
                                                                     value: 100,
-                                                                    message: "Plan label cannot exceed 100 characters",
+                                                                    message: "Type cannot exceed 100 characters",
                                                                 },
                                                             })}
                                                             placeholder="Enter type"
@@ -91,11 +90,20 @@ const CreateConfiguration = () => {
                                                     {/* Value */}
                                                     <div className="col-12 mb-2">
                                                         <label className="form-label">Value</label>
-                                                        <DynamicInputTag
-                                                            control={control}
-                                                            register={register}
-                                                            errors={errors}
+                                                        <input
+                                                            type="text"
+                                                            className={`form-control ${errors.value ? "is-invalid" : ""}`}
+                                                            {...register("value", {
+                                                                maxLength: {
+                                                                    value: 100,
+                                                                    message: "Value cannot exceed 100 characters",
+                                                                },
+                                                            })}
+                                                            placeholder="Enter Value"
                                                         />
+                                                        {errors.value && (
+                                                            <p className="text-danger">{errors.value.message}</p>
+                                                        )}
                                                     </div>
                                                 </div>
 
