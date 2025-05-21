@@ -60,7 +60,7 @@ const authSlice = createSlice({
                 state.loading = true;
             })
             .addCase(checkToken.fulfilled, (state, action) => {
-                state.loading = FontFaceSetLoadEvent;
+                state.loading = false;
                 state.user = action.payload.user;
                 state.auth = action.payload.auth;
                 state.error = null;

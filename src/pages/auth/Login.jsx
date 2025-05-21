@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { login } from "../../store/slices/AuthSlice";
 
 export default function Login(){
     const {register, handleSubmit, formState: {errors}} = useForm();
@@ -10,13 +12,15 @@ export default function Login(){
     const [showPassword, setShowPassword] = useState(true);
     const navigate = useNavigate();
     const location = useLocation();
+    const dispatch = useDispatch();
 
     const handleLogin = async (data) => {
         try{
-
             const response = await AuthService.login({data});
             if(response.status === 200 ){
-                // login(response.data.data.token);
+                const { token, user } = response.data.data;
+
+                dispatch(login({ token, user }));
                 setTimeout(() => {
                     navigate(location.state?.from?.pathname || "/dashboard");
                 }, 1000)   
