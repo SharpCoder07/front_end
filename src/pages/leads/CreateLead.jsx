@@ -135,7 +135,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         </Modal.Header>
         <Modal.Body>
           <Form onSubmit={handleSubmit(onSubmit)}>
-            <div className="row mb-4">
+            <div className="row">
               <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
@@ -187,13 +187,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
             <div className="row">
               
-            <div className="col-md-6">
+            <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Company</Form.Label>
                   <Form.Control type="text" {...register('company')} />
                 </Form.Group>
               </div>
-              <div className="col-12 col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Email address</Form.Label>
                   <Form.Control
@@ -210,7 +210,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
                 </Form.Group>
               </div>
-              <div className="col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Phone</Form.Label>
                   <Form.Control
@@ -238,7 +238,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>No. of employees</Form.Label>
                   <SelectTag
@@ -252,14 +252,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 {errors?.employee_count && <div className="invalid-feedback">{errors?.employee_count?.message}</div>}
               </div>
 
-              <div className="col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Address</Form.Label>
                   <Form.Control type="text" {...register('address')} />
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Country</Form.Label>
                   <SelectTag
@@ -276,7 +276,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>State</Form.Label>
                   <SelectTag
@@ -292,7 +292,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>City</Form.Label>
                   <SelectTag
@@ -304,7 +304,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Zip Code</Form.Label>
                   <Form.Control
@@ -328,7 +328,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>No. of users/Licence</Form.Label>
                   <Form.Control
@@ -350,7 +350,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Name</Form.Label>
                   <Form.Control
@@ -368,33 +368,33 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-md-6">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Designation</Form.Label>
                   <Form.Control type="text" {...register('designation')} />
                 </Form.Group>
               </div>
 
-              <div className="col-md-4">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Department</Form.Label>
                   <Form.Control type="text" {...register('department')} />
                 </Form.Group>
               </div>
 
-              <div className="col-md-4">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Website</Form.Label>
                   <Form.Control type="text" {...register('website')} />
                 </Form.Group>
               </div>
-              <div className="col-md-4">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Tags</Form.Label>
                   <Form.Control type="text" {...register('tags')} />
                 </Form.Group>
               </div>
-              <div className="col-md-4">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Product</Form.Label>
                   <Controller
