@@ -1,50 +1,47 @@
-import React, { useEffect } from 'react';
-import { useFieldArray } from 'react-hook-form';
+import React, { useState } from 'react';
 import { IoMdAdd } from "react-icons/io";
 import { LuMinus } from "react-icons/lu";
 
-const DynamicInputTag = ({ control, register, errors }) => {
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "values",
-  });
+const DynamicInputTag = ({ register, errors }) => {
+    const [inputs, setInputs] = useState([{ id: Date.now() }]);
 
-  useEffect(() => {
-    if (fields.length === 0) {
-      append({ value: '' });
-    }
-  }, [fields.length, append]);
+    const addInput = () => {
+        setInputs([...inputs, { id: Date.now() }]);
+    };
 
-  return (
-    <>
-      {fields.map((field, index) => (
-        <div key={field.id} className="input-group mb-3">
-          <input
-            type="text"
-            className={`form-control ${errors?.values?.[index]?.value ? "is-invalid" : ""}`}
-            {...register(`values.${index}.value`, {
-              required: `Input field ${index + 1} is required`,
-            })}
-            defaultValue={field.value}
-            placeholder={`Input ${index + 1}`}
-          />
-          <button
-            type="button"
-            className={`btn btn-sm ${index === 0 ? 'btn-outline-success' : 'btn-outline-danger'}`}
-            onClick={index === 0 ? () => append({ value: '' }) : () => remove(index)}
-            title={index === 0 ? "Add" : "Remove"}
-          >
-            {index === 0 ? <IoMdAdd size={18} /> : <LuMinus size={18} />}
-          </button>
-          {errors?.values?.[index]?.value && (
-            <div className="invalid-feedback d-block">
-              {errors.values[index].value.message}
-            </div>
-          )}
-        </div>
-      ))}
-    </>
-  );
+    const removeInput = (id) => {
+        if (inputs.length > 1) {
+            setInputs(inputs.filter(input => input.id !== id));
+        }
+    };
+
+    return (
+        <>
+            {inputs.map((input, index) => (
+                <div key={input.id} className="input-group mb-2">
+                    <input
+                        type="text"
+                        className={`form-control ${errors?.value?.[index]?.key ? "is-invalid" : ""}`}
+                        placeholder="Key"
+                        {...register(`value.${index}.key`, { required: 'Key is required' })}
+                    />
+                    <input
+                        type="text"
+                        className={`form-control ms-2 ${errors?.value?.[index]?.value ? "is-invalid" : ""}`}
+                        placeholder="Value"
+                        {...register(`value.${index}.value`, { required: 'Value is required' })}
+                    />
+                    <button
+                        type="button"
+                        className={`btn btn-sm d-flex align-items-center justify-content-center ms-2 ${index === 0 ? 'btn-outline-success' : 'btn-outline-danger'}`}
+                        onClick={index === 0 ? addInput : () => removeInput(input.id)}
+                    >
+                        {index === 0 ? <IoMdAdd size={18} /> : <LuMinus size={18} />}
+                    </button>
+                </div>
+            ))}
+        </>
+    );
 };
 
 export default DynamicInputTag;

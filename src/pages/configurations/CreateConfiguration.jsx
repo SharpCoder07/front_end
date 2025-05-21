@@ -8,7 +8,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import DynamicInputTag from '../../components/DynamicInputTag';
 
 const CreateConfiguration = () => {
-    const { register, handleSubmit, control, formState: { errors } } = useForm();
+    const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
 
     const [loading, setLoading] = useState(false);
     const onSubmit = async (data) => {
@@ -18,6 +18,7 @@ const CreateConfiguration = () => {
             if (response.status === 201) {
                 setLoading(false);
                 toast.success(response?.data?.message);
+                reset();
             } else {
                 setLoading(false);
                 toast.error(response?.data?.message);
