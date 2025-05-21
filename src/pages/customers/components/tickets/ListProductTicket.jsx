@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import ProductTicketService from '../../../../services/ProductTicketService'
 import { Link } from 'react-router-dom'
@@ -7,7 +7,7 @@ import { BsBookmarksFill } from "react-icons/bs";
 import Assign from '../../../../modals/Assign'
 import EditTicketModal from '../modals/EditTicketModal'
 
-const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets: initialTickets, handleColumnChange, showEditModal, setShowEditTicketModal }) => {
+const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets: initialTickets, handleColumnChange, showEditModal, setShowEditTicketModal , currentPage, itemsPerPage ,debouncedSearchTerm , offset , appliedFilters}) => {
     const [productTickets, setProductTickets] = useState(initialTickets || []);
     const [showAssignModal, setShowAssignModal] = useState(false);
     const [columnType, setColumnType] = useState(null);
@@ -15,14 +15,21 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
 
     const fetchProductTickets = useCallback(async () => {
         try {
-            const response = await ProductTicketService.getByCustomer(customerId);
+            const response = await ProductTicketService.getByCustomer({
+            page: currentPage,
+            limit: itemsPerPage,
+            search: debouncedSearchTerm,
+            offset: offset,
+            filters: appliedFilters,
+            id: customerId
+            });
             if (response.status === 200) {
                 setProductTickets(response?.data?.data?.tickets || []);
             }
         } catch (error) {
             toast.error(error?.message || 'An error occurred.');
         }
-    }, [customerId]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters,customerId]);
 
     useEffect(() => {
         if (customerId) {
@@ -33,9 +40,6 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
         }
 
     }, [fetchProductTickets, customerId, initialTickets]);
-
-
-
 
     const columnChange = (record, type) => {
         setTicketId(record.id);

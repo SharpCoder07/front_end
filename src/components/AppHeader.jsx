@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import{ useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsThreeDotsVertical } from "react-icons/bs";
 import NotificationService from '../services/NotificationService';
@@ -204,9 +204,8 @@ export default function AppHeader() {
                             {isOpen && (
                                 <div className="dropdown-menu dropdown-menu-end" ref={dropdownRef} data-bs-popper="static">
                                     {user?.name && (<h6 className="dropdown-header">Welcome {user?.name.toUpperCase()}</h6>)}
-                                    <Link to="/" className="dropdown-item">Profile</Link>
+                                    <Link to="/profile" className="dropdown-item">Profile</Link>
                                     <Link to="/" className="dropdown-item">Settings</Link>
-                                    <Link to="/account" className="dropdown-item">Account</Link>
                                     <hr className="dropdown-divider" />
                                     <Link to="/" onClick={handleLogout} className="dropdown-item">Logout</Link>
                                 </div>

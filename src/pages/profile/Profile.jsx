@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import{ useState } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
@@ -8,7 +8,7 @@ import General from './General'
 import Security from './Security'
 import Notifiactions from './Notifiactions'
 
-const Account = () => {
+const Profile = () => {
   const [activeTab, setActiveTab] = useState('general');
   return (
     <>
@@ -56,4 +56,4 @@ const Account = () => {
   )
 }
 
-export default Account
+export default Profile
