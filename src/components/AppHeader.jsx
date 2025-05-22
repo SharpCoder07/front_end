@@ -1,19 +1,21 @@
 import{ useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext';
 import { BsThreeDotsVertical } from "react-icons/bs";
 import NotificationService from '../services/NotificationService';
 import { formatTimeAgo } from '../utils/DateFormat';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from '../store/slices/AuthSlice';
 
 
 export default function AppHeader() {
     const dropdownRef = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
-    const { logout, user } = useAuth();
     const [notifications, setNotifications] = useState([]);
     const [activeMenuId, setActiveMenuId] = useState(null);
     const hasUnread = notifications.some((n) => !n.is_read);
     const capitalizeFirst = (str) => str?.charAt(0).toUpperCase() + str?.slice(1);
+    const { user } = useSelector((state) => state.auth);
+    const dispatch = useDispatch();
 
     useEffect(() => {
         const getNotifications = async () => {
@@ -41,6 +43,13 @@ export default function AppHeader() {
         }
         document.getElementsByTagName('body')[0].className = '';
     }, [isOpen]);
+
+    const handleLogout = () => {
+        dispatch(logout());
+        setIsOpen(false);
+        setNotifications([]);
+        setActiveMenuId(null);
+    }
 
     const toggleDropDown = () => {
         setIsOpen((prevState) => !prevState);
@@ -198,7 +207,7 @@ export default function AppHeader() {
                                     <Link to="/profile" className="dropdown-item">Profile</Link>
                                     <Link to="/" className="dropdown-item">Settings</Link>
                                     <hr className="dropdown-divider" />
-                                    <Link to="/" onClick={logout} className="dropdown-item">Logout</Link>
+                                    <Link to="/" onClick={handleLogout} className="dropdown-item">Logout</Link>
                                 </div>
                             )
                             }

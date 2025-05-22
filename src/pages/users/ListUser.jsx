@@ -12,8 +12,6 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import ChangePassword from '../../modals/ChangePassword';
 import { useForm } from 'react-hook-form';
-import AuthService from '../../services/AuthService';
-
 
   const ListUser = () => {
     const [currentPage, setCurrentPage] = useState(1);
