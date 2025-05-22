@@ -7,12 +7,13 @@ import ConfigurationService from '../../services/ConfigurationsServices'
 import { toast, ToastContainer } from 'react-toastify';
 import { FiInfo } from "react-icons/fi";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
+import { RenewalSettings } from '../../utils/ConstantUtils';
 
 const RenewalReminder = () => {
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
   const [loading, setLoading] = useState(false);
   const [id, setId] = useState('');
-  const settingName = 'Renewal Settings';
+  const settingName = RenewalSettings;
 
   const renderTooltip = (props) => (
     <Tooltip id="button-tooltip" {...props}>
@@ -27,6 +28,7 @@ const RenewalReminder = () => {
       if (response.status === 200 || response.status === 201) {
         setLoading(false);
         toast.success(response?.data?.message);
+        setId(response?.data?.data?.id);
         const value = Array.isArray(response?.data?.data?.value)
           ? response.data.data.value[0]
           : JSON.parse(response?.data?.data?.value)[0];
@@ -59,7 +61,7 @@ const RenewalReminder = () => {
     } catch (error) {
       toast.error(error?.message || "An error occurred");
     }
-  }, [reset]);
+  }, [reset, settingName]);
   useEffect(() => {
     fetchConfiguration();
   }, [fetchConfiguration]);
