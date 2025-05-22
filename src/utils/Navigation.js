@@ -250,6 +250,11 @@ export const navigation = [
         "icon": "IoSettingsOutline"
       },
       {
+        "label": "Renewal Settings",
+        "link": "/renewal-settings",
+        "icon": "GrConfigure"
+      },
+      {
         "label": "Module Settings",
         "link": "/module-settings",
         "icon": "VscFileSubmodule"
