@@ -29,9 +29,10 @@ const RenewalReminder = () => {
         setLoading(false);
         toast.success(response?.data?.message);
         setId(response?.data?.data?.id);
-        const value = Array.isArray(response?.data?.data?.value)
-          ? response.data.data.value[0]
-          : JSON.parse(response?.data?.data?.value)[0];
+        const responseData = response?.data?.data?.configuration[0];
+        const value = Array.isArray(responseData.value)
+          ? responseData.value[0]
+          : JSON.parse(responseData?.value)[0];
 
         reset({ value });
       } else {
@@ -99,7 +100,7 @@ const RenewalReminder = () => {
                                 },
                               })}
                               placeholder="Enter Name"
-                              value={"Renewal Settings"}
+                              value={RenewalSettings}
                               readOnly
                             />
                             {errors.name && (

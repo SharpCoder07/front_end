@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset}) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays}) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
 
     const today = new Date().toISOString().split('T')[0];
@@ -101,7 +101,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                         <BsPencil title="Edit" />
                                     </Link>
 
-                                    {calculateDaysBetween(order.start_date, order.expiry_date) < 30 && (
+                                    {calculateDaysBetween(order.start_date, order.expiry_date) < renewalDays && (
                                         <>
                                             {' | '}
                                             {emailLoadingId === order.id ? (
