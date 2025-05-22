@@ -349,6 +349,7 @@ const CreateFeedbackLink = () => {
                 register={productForm.register}
                 reset={productForm.reset}
                 productList={productList}
+                setValue={productForm.setValue}
                 initialValues={editingProduct}
             />
             <EmployeeFormModal
