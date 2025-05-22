@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from 'react-icons/fa';
 import { BsPencil } from 'react-icons/bs';
@@ -12,7 +11,6 @@ const CommonTable = ({
   onSelectAllChange,
   selectedRows,
   onCheckboxChange,
-  setSelectedRows,
   handleShowAssignModal,
   handleEditClick,
   basePath,

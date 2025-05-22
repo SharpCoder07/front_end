@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import DepartmentService from "../../../../services/DepartmentService";
 import DesignationService from "../../../../services/DesignationService";
@@ -129,7 +129,6 @@ const EmployeeForm = (props) => {
 
     return (
         <>
-            <div className="container-fluid">
                 <div className="card row p-4">
                     <div className="card-header">
                         <div className="card-title">
@@ -374,7 +373,6 @@ const EmployeeForm = (props) => {
                         </form>
                     </div>
                 </div>
-            </div>
             <ToastContainer />
         </>
     );

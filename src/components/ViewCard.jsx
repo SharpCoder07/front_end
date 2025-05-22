@@ -1,11 +1,10 @@
-import React from 'react';
 import { Button } from 'react-bootstrap';
 import { FaRegEdit } from "react-icons/fa";
 
 const InfoRow = ({ label, value, onEdit, isAttachment, render }) => (
     
-    <div className={`form-group d-flex justify-content-between col-sm-6 custom-card-border ${isAttachment ? 'flex-wrap' : ''}`}>
-        <label className="form-label custom-font-color">{label}:</label>
+    <div className={` d-flex justify-content-between col-sm-6 custom-card-border ${isAttachment ? 'flex-wrap' : ''}`}>
+        <label className="form-label custom-font-color"><strong>{label}:</strong></label>
         &nbsp;
         <span className='d-flex'>
             <label>{render ? render(value) : value || `N/A`}</label>
@@ -24,7 +23,7 @@ const InfoRow = ({ label, value, onEdit, isAttachment, render }) => (
 const ViewCard = ({ data, fields, handleShowStatusModal, handleShowPriorityModal }) => {
 
     return (
-        <div className="col-12 col-md-12 col-lg-8">
+        <div className="col-12 col-md-12 col-lg-12">
             <div className="container card p-4 d-flex">
                 <div className="row">
                     {fields?.map((field, index) => (

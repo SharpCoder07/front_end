@@ -1,4 +1,3 @@
-import React from 'react'
 import { NavLink } from 'react-router-dom'
 
 export default function PageHeader({
@@ -8,14 +7,19 @@ export default function PageHeader({
     button_label,
     button_label1,
     button_label2,
+    button_label3,
     link_to,
     link_to1,
+    link_to2,
+    link_to3,
     className,
     className1,
+    className2,
+    className3,
     buttonAttributes = {},
     buttonAttributes1 = {},
     buttonAttributes2 = {},
-    className2,
+    buttonAttributes3 = {},
     extraButtons,
 
 }) {
@@ -62,8 +66,17 @@ export default function PageHeader({
                             {
                                 button_label2 !== undefined && button_label2 !== '' ?
                                     (
-                                        <NavLink to={link_to1} className={className2}  {...buttonAttributes2}>
+                                        <NavLink to={link_to2} className={className2}  {...buttonAttributes2}>
                                             {button_label2}
+                                        </NavLink>
+                                    )
+                                    : ""
+                            }
+                            {
+                                button_label3 !== undefined && button_label3 !== '' ?
+                                    (
+                                        <NavLink to={link_to3} className={className3}  {...buttonAttributes3}>
+                                            {button_label3}
                                         </NavLink>
                                     )
                                     : ""

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -38,6 +38,9 @@ function ViewProfile() {
     const [showStatusModal, setShowStatusModal] = useState(false);
     const handleCloseStatusModal = () => setShowStatusModal(false);
     const handleShowStatusModal = () => setShowStatusModal(true);
+    const [showRecentActivity, setShowRecentActivity] = useState(false);
+    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleClosRecentActivity = () => setShowRecentActivity(false);
 
     const fields = [
         { label: 'Product Name', key: 'product', render: (product) => product?.name || 'N/A' },
@@ -73,7 +76,6 @@ function ViewProfile() {
                         status === 'pending' ? 'Pending' :
                             status === 'unverified' ? 'Unverified' :
                                 'converted';
-
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
         }
@@ -303,10 +305,13 @@ function ViewProfile() {
                             title='Customer Profiling'
                             button_label="Log a Call"
                             button_label1="Assign"
+                            button_label2="Recent Activity"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
+                            buttonAttributes2={{onClick: handleShowRecentActivity}}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
+                            className2="btn btn-sm btn-secondary ms-2"
                         />
                         <div className="container card p-3">
                             <div>
@@ -315,10 +320,15 @@ function ViewProfile() {
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <ViewCard data={profile} handleShowStatusModal={handleShowStatusModal} fields={fields} />
-                                <div className="col-12 col-md-12 col-lg-4">
-                                    <RecentActivity type={type} />
-                                </div>
+                                <ViewCard data={profile} 
+                                handleShowStatusModal={handleShowStatusModal} 
+                                fields={fields} />
+                                
+                                <RecentActivity 
+                                type={type}
+                                show={showRecentActivity}
+                                onHide={handleClosRecentActivity}
+                                /> 
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />
                         </div>
