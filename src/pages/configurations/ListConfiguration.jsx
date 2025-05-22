@@ -73,7 +73,7 @@ const ListConfiguration = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
-                            <PageHeader title="Configurations" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+                            <PageHeader title="Configurations" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">

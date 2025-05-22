@@ -48,7 +48,7 @@ const ConfigurationService = {
     }
   },
 
-  getAllConfiguration: async ( {page, limit, search, offset, filters, settingType} = {}) => {
+  getAllConfiguration: async ( {page, limit, search, offset, filters, settingType, name} = {}) => {
     try {
       let queryParams = [];
 
@@ -56,6 +56,7 @@ const ConfigurationService = {
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
       if (settingType !== undefined) queryParams.push(`settingType=${settingType}`);
+      if (name !== undefined) queryParams.push(`name=${name}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
 
       if (filters && typeof filters === 'object') {

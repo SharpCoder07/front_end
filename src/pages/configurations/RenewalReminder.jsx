@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
@@ -8,25 +8,30 @@ import { toast, ToastContainer } from 'react-toastify';
 import { FiInfo } from "react-icons/fi";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 
-
-
 const RenewalReminder = () => {
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
+  const [loading, setLoading] = useState(false);
+  const [id, setId] = useState('');
+  const settingName = 'Renewal Settings';
+
   const renderTooltip = (props) => (
     <Tooltip id="button-tooltip" {...props}>
       Enter the number of days in advance you want to send a reminder email before a subscription expires.
     </Tooltip>
   );
-
-  const [loading, setLoading] = useState(false);
   const onSubmit = async (data) => {
     try {
       setLoading(true);
-      const response = await ConfigurationService.createConfiguration({ data });
-      if (response.status === 201) {
+      data.value = [data.value];
+      const response = id ? await ConfigurationService.updateConfiguration(id, { data }) : await ConfigurationService.createConfiguration({ data });
+      if (response.status === 200 || response.status === 201) {
         setLoading(false);
         toast.success(response?.data?.message);
-        reset();
+        const value = Array.isArray(response?.data?.data?.value)
+          ? response.data.data.value[0]
+          : JSON.parse(response?.data?.data?.value)[0];
+
+        reset({ value });
       } else {
         setLoading(false);
         toast.error(response?.data?.message);
@@ -36,6 +41,28 @@ const RenewalReminder = () => {
       toast.error(error?.message || "An error occurred");
     }
   };
+
+  const fetchConfiguration = useCallback(async () => {
+    try {
+      const response = await ConfigurationService.getAllConfiguration({
+        name: settingName
+      });
+      if (response.status === 200) {
+        const responseData = response?.data?.data?.configuration[0];
+        setId(responseData?.id || "");
+        reset({
+          value: responseData?.value || "",
+        });
+      } else {
+        toast.error(response?.data?.message);
+      }
+    } catch (error) {
+      toast.error(error?.message || "An error occurred");
+    }
+  }, [reset]);
+  useEffect(() => {
+    fetchConfiguration();
+  }, [fetchConfiguration]);
   return (
     <>
       <AppSidebar />
@@ -45,12 +72,12 @@ const RenewalReminder = () => {
           <div className="row justify-content-center">
             <div className="col-12">
               <PageHeader
-                title="Renewal Reminder Settings"
+                title="Renewal Settings"
                 button_label1="Back"
                 link_to1="/configurations"
                 className1="btn btn-sm btn-primary"
               />
-              <div className="row mt-5">
+              <div className="row">
                 <div className="col-12 col-xl-12">
                   <div className="card">
                     <div className="card-body">
@@ -59,9 +86,8 @@ const RenewalReminder = () => {
 
                           {/* Name */}
                           <div className="col-12 col-md-6 mb-2">
-                            <label className="form-label">Name</label>
                             <input
-                              type="text"
+                              type="hidden"
                               className={`form-control ${errors.name ? "is-invalid" : ""}`}
                               {...register("name", {
                                 required: "Name is required",
@@ -71,7 +97,7 @@ const RenewalReminder = () => {
                                 },
                               })}
                               placeholder="Enter Name"
-                              value={"Renewal Reminder Settings"}
+                              value={"Renewal Settings"}
                               readOnly
                             />
                             {errors.name && (
@@ -80,9 +106,8 @@ const RenewalReminder = () => {
                           </div>
                           {/* Type */}
                           <div className="col-12 col-md-6 mb-2">
-                            <label className="form-label">Type</label>
                             <input
-                              type="text"
+                              type="hidden"
                               className={`form-control ${errors.type ? "is-invalid" : ""}`}
                               {...register("type", {
                                 maxLength: {
