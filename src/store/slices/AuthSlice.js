@@ -25,7 +25,7 @@ export const checkToken = createAsyncThunk(
                 }
             }else{
                 const userData = await getUser();
-                return { user: userData, auth: true };
+                return { user: userData?.data?.data, auth: true };
             }
         }else{
             console.error("No token found.");
@@ -63,7 +63,6 @@ const authSlice = createSlice({
                 state.loading = false;
                 state.user = action.payload.user;
                 state.auth = action.payload.auth;
-                state.error = null;
             })
             .addCase(checkToken.rejected, (state, action) => {
                 state.loading = false;

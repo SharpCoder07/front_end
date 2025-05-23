@@ -16,12 +16,17 @@ import Select from 'react-select'
 const EditUser = () => {
     const { register, handleSubmit, control, reset, formState: { errors }, setError } = useForm();
     const { id: userId } = useParams();
-
     const [selectedCompany, setSelectedCompany] = useState(null);
     const [selectedRole, setSelectedRole] = useState(null);
     const navigate = useNavigate();
     const [departmentOptions, setDepartmentOptions] = useState([]);
     const [designationOptions, setDesignationOptions] = useState([]);
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+        setUser(user);
+    }
+
     useEffect(() => {
         const fetchUser = async () => {
             try {
@@ -139,9 +144,9 @@ const EditUser = () => {
           console.error('Error fetching departments:', error);
           return [];
         }
-      }
+    }
     
-      const fetchDesignationOptions = async(departmentId) => {
+    const fetchDesignationOptions = async(departmentId) => {
         try{
           const response = await DesignationService.listAll(departmentId);
           if(response && Array.isArray(response.data.data)){
@@ -158,20 +163,23 @@ const EditUser = () => {
           console.error('Error fetching designations:', error);
           return [];
         }
-      }
-      useEffect(() => {
+    }
+    useEffect(() => {
         fetchDepartmentOptions();
-      },[]);
+    },[]);
+
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader
                                 title='User'
+                                user={user}
+                                module='user'
                                 button_label4=""
                                 link_to1=""
                                 button_disabled=""

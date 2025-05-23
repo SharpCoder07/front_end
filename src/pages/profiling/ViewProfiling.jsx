@@ -17,7 +17,7 @@ import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/ViewCard';
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 
-function ViewProfile() {
+function ViewProfiling() {
     const { id } = useParams();
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -42,6 +42,11 @@ function ViewProfile() {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
 
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     const fields = [
         { label: 'Product Name', key: 'product', render: (product) => product?.name || 'N/A' },
         { label: 'Name', key: 'name' },
@@ -58,7 +63,6 @@ function ViewProfile() {
         { label: 'Designation', key: 'designation' },
         { label: 'Source', key: 'source' },
         { label: 'Industry Type', key: 'industry_type' },
-        { label: 'Specify Other', key: 'specify_other' },
         { label: 'Employee Count', key: 'employee_count' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         {
@@ -298,11 +302,13 @@ function ViewProfile() {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
                             title='Customer Profiling'
+                            user={user}
+                            module='profiling'
                             button_label="Log a Call"
                             button_label1="Assign"
                             button_label2="Recent Activity"
@@ -378,4 +384,4 @@ function ViewProfile() {
     );
 }
 
-export default ViewProfile;
+export default ViewProfiling;

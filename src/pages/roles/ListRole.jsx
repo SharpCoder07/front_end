@@ -37,6 +37,7 @@ const ListRole = () => {
   const [loading, setLoading] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedRole, setSelectedRole] = useState({ name: "", label: "" });
+  const [user, setUser] = useState({});
   const navigate = useNavigate();
 
   const fetchRoles = useCallback( async () => {
@@ -65,6 +66,9 @@ const ListRole = () => {
     fetchRoles();
   }, [appliedFilters,fetchRoles]);
 
+  const handleUserData = (user) => {
+    setUser(user);
+  }
   const handleEditClick = (role) => {
     setShowEditModal(true);
     setSelectedRole(role)
@@ -114,7 +118,6 @@ const ListRole = () => {
     setAppliedFilters(newFilters);
   };
 
-
   const filterFields = [
     { name: 'name', placeholder: 'Name' },
     { name: 'label', placeholder: 'Label' },
@@ -124,11 +127,11 @@ const ListRole = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Role" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+              <PageHeader title="Role" module='role' user={user} button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
               {alert && (
                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                   <strong> {errors ?? ''}!</strong>
@@ -189,8 +192,6 @@ const ListRole = () => {
                       offset={0}
                       showCheckboxes = {false}
                     />
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}

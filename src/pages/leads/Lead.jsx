@@ -43,14 +43,9 @@ const Lead = () => {
     { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
-    { Header: 'Website', accessor: 'website', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
-    { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
-    { Header: 'No. of users/Licence', accessor: 'value', sample: 'Sample Data' },
-    { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
-    { Header: 'Tags', accessor: 'tags', sample: 'Sample Data' },
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
@@ -73,7 +68,11 @@ const Lead = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
-
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+        setUser(user);
+  }
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -292,25 +291,24 @@ const Lead = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
         <div className="row justify-content-center">
         <div className="col-12 ">
-          <PageHeader title="Leads" button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
+          <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
             className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" extraButtons={Array.isArray(selectedRows) &&
               selectedRows.length >= 1 &&
               selectedRows.length <= rows.length && (
-                      <button
-                          className="btn btn-sm btn-danger me-2"
-                          onClick={() => {
-                              if (handleShowAssignModal) {
-                                  handleShowAssignModal(selectedRows);
-                              }
-                          }}
-                      >
-                          Assign Selected
-                      </button>
-                  
+                <button
+                    className="btn btn-sm btn-danger me-2"
+                    onClick={() => {
+                        if (handleShowAssignModal) {
+                            handleShowAssignModal(selectedRows);
+                        }
+                    }}
+                >
+                    Assign Selected
+                </button>
               )}/>
     
               <div className="tab-content">

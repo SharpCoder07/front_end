@@ -6,7 +6,6 @@ import "./App.css"
 import Profiling from './pages/profiling/Profiling';
 import CreateProfiling from './pages/profiling/CreateProfiling';
 import EditProfiling from './pages/profiling/EditProfiling';
-import ViewProfile from './pages/profiling/ViewProfile';
 import Lead from './pages/leads/Lead';
 import CreateLead from './pages/leads/CreateLead';
 import ViewLead from './pages/leads/ViewLead';
@@ -87,6 +86,9 @@ import ListRenewal from './pages/renewals/ListRenewal';
 import ForgetPassword from './pages/auth/ForgetPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import CreateFieldVisit from './pages/field-visit/CreateFieldVisit';
+import ViewProfiling from './pages/profiling/ViewProfiling';
+import ListConfiguration from './pages/configurations/ListConfiguration';
+import RenewalReminder from './pages/configurations/RenewalReminder';
 
 function App() {
 
@@ -105,7 +107,7 @@ function App() {
           <Route path='/verified-data/create' element={<CreateProfiling />} />
           <Route path='profiling/create' element={<CreateProfiling />} />
           <Route path='profiling/:id/edit' element={<EditProfiling />} />
-          <Route path='profiling/:id' element={<ViewProfile />} />
+          <Route path='profiling/:id' element={<ViewProfiling />} />
 
           <Route path='leads' element={<Lead />} />
           <Route path='leads/create' element={<CreateLead />} />
@@ -233,6 +235,10 @@ function App() {
 
             {/* Renewal Routes */}
             <Route path='renewals' element={<ListRenewal />} />
+
+            {/* Configuration Routes */}
+            <Route path='configurations' element={<ListConfiguration />} />
+            <Route path='renewal-settings' element={<RenewalReminder />} />
 
         </Route>
 

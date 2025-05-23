@@ -34,8 +34,9 @@ const FeedbackSettings = () => {
     const fetchFeedbackSettings = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await ConfigurationService.getAllConfiguration(moduleType,
+            const response = await ConfigurationService.getAllConfiguration(
                 {
+                    settingType: moduleType,
                     page: currentPage,
                     limit: itemsPerPage,
                     search: debouncedSearchTerm,

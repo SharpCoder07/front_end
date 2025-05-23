@@ -1,7 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Profiling from './Profiling'
 
 const VerifiedProfiling = () => {
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     return (
         <>

@@ -21,13 +21,16 @@ const CreateUser = () => {
       status: 'active',
     },
   });
-  const {user} = useAuth();
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [selectedRole, setSelectedRole] = useState(null);
   const navigate = useNavigate();
   const [departmentOptions, setDepartmentOptions] = useState([]);
   const [designationOptions, setDesignationOptions] = useState([]);
-
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+      setUser(user);
+  }
   const fetchRoleOptions = async(inputValue) => {
     try{
       const roleList = await RolesService.listAll(inputValue);
@@ -143,14 +146,16 @@ const CreateUser = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
                 title='User'
-                 button_label1="Back"
-                 link_to1="/user" className1="btn btn-primary btn-sm"
+                user={user}
+                module='user'
+                button_label1="Back"
+                link_to1="/user" className1="btn btn-primary btn-sm"
               />
               
               <div className="container-fluid">

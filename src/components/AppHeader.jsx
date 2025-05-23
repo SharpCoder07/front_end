@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../store/slices/AuthSlice';
 
 
-export default function AppHeader() {
+export default function AppHeader({userData}) {
     const dropdownRef = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
     const [notifications, setNotifications] = useState([]);
@@ -16,7 +16,6 @@ export default function AppHeader() {
     const capitalizeFirst = (str) => str?.charAt(0).toUpperCase() + str?.slice(1);
     const { user } = useSelector((state) => state.auth);
     const dispatch = useDispatch();
-
     useEffect(() => {
         const getNotifications = async () => {
             if (!user?.id) return;
@@ -31,6 +30,9 @@ export default function AppHeader() {
         getNotifications();
     }, [user?.id]);
 
+    useEffect(() => {
+        userData(user);
+    }, [userData, user]);
 
     useEffect(() => {
         if (dropdownRef.current) {
@@ -65,7 +67,6 @@ export default function AppHeader() {
         try {
             const response = await NotificationService.markAsRead(id);
             if (response.status === 200) {
-                console.log("Marked as read:", id);
                 setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
                 setActiveMenuId(null);
             }
@@ -78,7 +79,6 @@ export default function AppHeader() {
         try {
             const response = await NotificationService.delete(id);
             if (response.status === 200) {
-                console.log("Deleted:", id);
                 setNotifications((prev) => prev.filter((n) => n.id !== id));
                 setActiveMenuId(null);
             }
@@ -87,7 +87,6 @@ export default function AppHeader() {
             throw new Error(error.response?.data?.message || error.message);
         }
     }
-
     return (
         <>
             <nav className="navbar navbar-expand-md navbar-light d-none d-md-flex" id="topbar">
