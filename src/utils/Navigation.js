@@ -251,6 +251,11 @@ export const navigation = [
         "icon": "MdOutlineLanguage"
       },
       {
+        "label": "All Configurations",
+        "link": "/configurations",
+        "icon": "IoSettingsOutline"
+      },
+      {
         "label": "Tax",
         "link": "/tax",
         "name": "configuration",
@@ -267,6 +272,11 @@ export const navigation = [
         "link": "/general-settings",
         "name": "configuration",
         "icon": "IoSettingsOutline"
+      },
+      {
+        "label": "Renewal Settings",
+        "link": "/renewal-settings",
+        "icon": "GrConfigure"
       },
       {
         "label": "Module Settings",

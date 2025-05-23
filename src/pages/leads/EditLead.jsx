@@ -227,7 +227,7 @@ const EditLead = () => {
                                             />
                                         </div>
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Name</label>
                                         <input
                                             type="text"
@@ -239,7 +239,7 @@ const EditLead = () => {
                                         />
                                         {errors?.name && <p className="text-danger">{errors?.name?.message}</p>}
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Email</label>
                                         <input
                                             type="email"
@@ -254,7 +254,7 @@ const EditLead = () => {
                                         />
                                         {errors?.email && <p className="text-danger">{errors?.email?.message}</p>}
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Phone</label>
                                         <input
                                             type="tel"
@@ -279,15 +279,15 @@ const EditLead = () => {
                                         />
                                         {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Company</label>
                                         <input type="text" className="form-control" {...register('company')} />
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Address</label>
                                         <input type="text" className="form-control" {...register('address')} />
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Country</label>
                                         <SelectTag
                                             name="country"
@@ -301,7 +301,7 @@ const EditLead = () => {
                                             }}
                                         />
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">State</label>
                                         <SelectTag
                                             name="state"
@@ -314,7 +314,7 @@ const EditLead = () => {
                                             }}
                                         />
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">City</label>
                                         <SelectTag
                                             name="city"
@@ -324,7 +324,7 @@ const EditLead = () => {
                                         />
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <div className="form-group pb-4">
+                                        <div className="form-group">
                                             <label className="form-label">Zip Code</label>
                                             <input
                                                 maxLength={6}
@@ -347,7 +347,7 @@ const EditLead = () => {
                                         </div>
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <div className="form-group pb-4">
+                                        <div className="form-group">
                                             <label className='form-label'>No. of users</label>
                                             <input
                                                 type="text"
@@ -372,7 +372,7 @@ const EditLead = () => {
                                             {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
                                         </div>
                                     </div>
-                                    <div className="col-md-4">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">No. of Employees</label>
                                         <SelectTag
                                             name="employee_count"
@@ -384,11 +384,11 @@ const EditLead = () => {
                                         {errors?.employee_count && <small className="text-danger">{errors?.employee_count?.message}</small>}
                                     </div>
                                     
-                                    <div className="col-md-4">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Designation</label>
                                         <input type="text" className="form-control" {...register('designation')} />
                                     </div>
-                                    <div className="col-md-4">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Department</label>
                                         <input type="text" className="form-control" {...register('department')} />
                                     </div>

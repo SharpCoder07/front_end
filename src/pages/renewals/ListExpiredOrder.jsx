@@ -52,10 +52,12 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
+                        <th>Invoice No</th>
                         <th>Start Date</th>
                         <th>Expiry Date</th>
+                        <th>Created On</th>
                         <th>Quantity</th>
-                        <th>ID Code</th>
+                        <th>HSN/SAC Code</th>
                         <th>status</th>
                         <th>Action</th>
                     </tr>
@@ -78,8 +80,10 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                                 <td>{expiredOrder?.product?.name}</td>
                                 <td>{expiredOrder?.product?.type}</td>
                                 <td>{expiredOrder.product_type}</td>
+                                <td>{expiredOrder?.invoice_no}</td>
                                 <td>{DateFormat(expiredOrder.start_date)}</td>
                                 <td>{DateFormat(expiredOrder.expiry_date)}</td>
+                                <td>{DateFormat(expiredOrder?.createdAt)}</td>
                                 <td>{expiredOrder.quantity}</td>
                                 <td>{expiredOrder?.product?.identification_code}</td>
                                 <td>

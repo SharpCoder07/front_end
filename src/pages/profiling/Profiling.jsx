@@ -43,13 +43,10 @@ const Profiling = ({ type }) => {
     { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
     { Header: 'Product Name', accessor: 'product', sample: 'Sample Data' },
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
-    { Header: 'Industry Type', accessor: 'industry_type', sample: 'Sample Data' },
-    { Header: 'Zipcode', accessor: 'zipcode', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
-    { Header: 'Country', accessor: 'country', sample: 'Sample Data' },
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },   
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' }, 
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' }   

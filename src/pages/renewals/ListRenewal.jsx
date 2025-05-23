@@ -14,6 +14,8 @@ import CreateUpdateProductModal from '../customers/components/modals/CreateUpdat
 import { useForm } from 'react-hook-form';
 import ProductService from '../../services/ProductService'
 import CustomerProductService from '../../services/CustomerProductService'
+import ConfigurationService from '../../services/ConfigurationsServices'
+import { RenewalSettings } from '../../utils/ConstantUtils'
 
 
 const ListRenewal = () => {
@@ -33,6 +35,7 @@ const ListRenewal = () => {
   const [productList, setProductList] = useState([]);
   const [customerProductData, setCustomerProductData] = useState({});
   const [customerId, setCustomerId] = useState('');
+  const [renewalDays, setRenewalDays] = useState(30);
 
 
   const fetchAllProducts = useCallback(async () => {
@@ -150,13 +153,35 @@ const ListRenewal = () => {
   const filterFields = [
     { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
-    { name: 'type', placeholder: 'Type', Dropdown: "yes" },
     { name: 'quantity', placeholder: 'Quantity', Dropdown: "no" },
     { name: 'status', placeholder: 'Status', Dropdown: "no" },
     { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
     { name: 'expiry_date', placeholder: 'Expiry Date', DateDropdown: "yes" },
     { name: 'invoice_no', placeholder: 'Invoice No', Dropdown: "no" },
   ];
+
+  const fetchConfiguration = useCallback(async () => {
+    try {
+      const response = await ConfigurationService.getAllConfiguration({
+        name: RenewalSettings
+      });
+      if (response.status === 200) {
+        const responseData = response?.data?.data?.configuration[0];
+
+        const value = Array.isArray(responseData.value)
+          ? responseData.value[0]
+          : JSON.parse(responseData?.value)[0];
+        setRenewalDays(value);
+      } else {
+        toast.error(response?.data?.message);
+      }
+    } catch (error) {
+      toast.error(error?.message || "An error occurred");
+    }
+  }, []);
+  useEffect(() => {
+    fetchConfiguration();
+  }, [fetchConfiguration]);
   return (
     <>
       <AppSidebar />
@@ -247,6 +272,7 @@ const ListRenewal = () => {
                           handleEditOrder={handleEditOrder}
                           loading={loading}
                           offset={offset}
+                          renewalDays={renewalDays}
 
                         />
 
