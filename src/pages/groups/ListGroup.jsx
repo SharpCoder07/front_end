@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
-import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import GroupService from '../../services/GroupService';
@@ -33,6 +32,10 @@ const ListGroup = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchGroups = useCallback(async () => {
         try {
@@ -122,11 +125,12 @@ const ListGroup = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader/>
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Groups" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+                            <PageHeader title="Groups" button_label="Create" link_to="create" className="btn btn-sm btn-primary"  user={user}
+                            module="groups" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>

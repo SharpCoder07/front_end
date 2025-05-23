@@ -24,7 +24,10 @@ const ViewFeedback = () => {
     const today = new Date().toISOString().split('T')[0];
     const callLogForm = useForm();
     const [callLogData, setCallLogData] = useState({});
-
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     const fetchFeedback = useCallback(async () => {
         try {
             const response = await FeedbackService.get(id);
@@ -152,7 +155,7 @@ const ViewFeedback = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title="Feedback" />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -164,6 +167,8 @@ const ViewFeedback = () => {
                                 button_label1="Log a Call"
                                 buttonAttributes1={{ onClick: openCallLogModal }}
                                 className1="btn btn-sm btn-info"
+                                user={user}
+                                module="feedback"
                             />
                         </div>
                         <div className="col-12 col-md-8 mb-4">

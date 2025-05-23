@@ -12,7 +12,6 @@ import TagsInput from "../../components/TagsInput";
 import SelectTag from "../../components/SelectTag";
 import { useNavigate } from "react-router-dom";
 
-
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset } = useForm({
@@ -40,6 +39,11 @@ const CreateProduct = () => {
         { value: 'drafted', label: 'Drafted' },
         { value: 'published', label: 'Published' }
     ]
+
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
         const validateSku = useCallback(
             async (sku) => {
@@ -127,9 +131,10 @@ const CreateProduct = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
-                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" />
+                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" user={user}
+                    module="product" />
                     <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
                         <div className="row mt-5">
                             <div className="col-12 col-xl-8">

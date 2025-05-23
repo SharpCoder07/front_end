@@ -37,6 +37,10 @@ function ViewTask() {
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ];
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
   const renderTags = (tags) => {
     try {
@@ -228,7 +232,7 @@ function ViewTask() {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row">
             <PageHeader
@@ -242,6 +246,8 @@ function ViewTask() {
               className="btn btn-sm btn-info me-2"
               className1="btn btn-primary btn-sm"
               className2="btn btn-sm btn-secondary ms-2"
+              user={user}
+              module="tasks"
             />
             <div className="container card p-5">
               <div>
