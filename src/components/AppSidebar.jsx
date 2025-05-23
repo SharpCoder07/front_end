@@ -44,6 +44,8 @@ import {
 } from "react-icons/lu";
 
 import { navigation } from '../utils/Navigation';
+import { GrConfigure } from "react-icons/gr";
+
 
 const iconMap = {
   MdDashboard, AiOutlineProfile, AiFillLock, MdOutlinePendingActions, MdOutlineVerifiedUser,
@@ -52,7 +54,7 @@ const iconMap = {
   VscFileSubmodule, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,
   MdSupportAgent, MdGroupWork, VscChecklist, IoPaperPlaneOutline, BsClipboard2,
   RiOrganizationChart, RiUserStarLine, MdHistory, MdOutlineFeedback, FaLink,
-  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw
+  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure
 };
 
 export default function AppSidebar() {

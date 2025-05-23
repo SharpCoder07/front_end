@@ -9,6 +9,8 @@ import { Controller, useForm } from 'react-hook-form'
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import CreateCustomer from './modal/CreateCustomer'
 import UploadFile from '../../components/UploadFile'
+import SelectTag from '../../components/SelectTag'
+import { fieldVisitOptions } from '../../utils/OptionUtils'
 
 const CreateFieldVisit = () => {
     const { register, handleSubmit, control, formState: { errors }, setValue } = useForm()
@@ -85,7 +87,7 @@ const CreateFieldVisit = () => {
                                                                 cacheOptions
                                                                 isClearable
                                                                 isSearchable
-                                                                loadOptions={(inputValue) => fetchCustomerOptions(inputValue)}                                                                onChange={(selectedOption) => {
+                                                                loadOptions={(inputValue) => fetchCustomerOptions(inputValue)} onChange={(selectedOption) => {
                                                                     field.onChange(selectedOption);
                                                                     setSelectedCustomer(selectedOption);
                                                                 }}
@@ -110,10 +112,37 @@ const CreateFieldVisit = () => {
                                                     )}
                                                 </div>
                                                 <div className="mb-3">
+                                                    <label className="form-label">Origin</label>
+                                                    <input type="text" className="form-control" {...register("origin")} />
+                                                    {errors.origin && (
+                                                        <p className="text-danger">{errors.origin?.message}</p>
+                                                    )}
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Destination</label>
+                                                    <input type="text" className="form-control" {...register("destination")} />
+                                                    {errors.destination && (
+                                                        <p className="text-danger">{errors.destination?.message}</p>
+                                                    )}
+                                                </div>
+                                                <div className="mb-3">
                                                     <label className="form-label">Purpose</label>
-                                                    <textarea className="form-control" {...register("purpose")} />
+                                                    <SelectTag
+                                                        name="purpose"
+                                                        label="purpose"
+                                                        isRequired={true}
+                                                        control={control}
+                                                        options={fieldVisitOptions}
+                                                    />
                                                     {errors.purpose && (
                                                         <p className="text-danger">{errors.purpose?.message}</p>
+                                                    )}
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Remark</label>
+                                                    <textarea className="form-control" {...register("remark")} />
+                                                    {errors.remark && (
+                                                        <p className="text-danger">{errors.remark?.message}</p>
                                                     )}
                                                 </div>
                                                 <div className="mb-3">

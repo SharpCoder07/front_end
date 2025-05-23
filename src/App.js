@@ -88,6 +88,8 @@ import ListRenewal from './pages/renewals/ListRenewal';
 import ForgetPassword from './pages/auth/ForgetPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import CreateFieldVisit from './pages/field-visit/CreateFieldVisit';
+import ListConfiguration from './pages/configurations/ListConfiguration';
+import RenewalReminder from './pages/configurations/RenewalReminder';
 
 function App() {
 
@@ -234,6 +236,10 @@ function App() {
 
             {/* Renewal Routes */}
             <Route path='renewals' element={<ListRenewal />} />
+
+            {/* Configuration Routes */}
+            <Route path='configurations' element={<ListConfiguration />} />
+            <Route path='renewal-settings' element={<RenewalReminder />} />
 
         </Route>
 

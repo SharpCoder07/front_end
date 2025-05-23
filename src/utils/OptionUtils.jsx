@@ -177,4 +177,10 @@ export const taskStatusOptions = [
     { value: 'inactive', label: 'Inactive' },
     { value: 'blacklisted', label: 'Blacklisted' }
   ];
+
+  export const fieldVisitOptions = [
+    { value: 'personal', label: 'Personal' },
+    { value: 'business', label: 'Business' },
+    { value: 'other', label: 'Other' },
+  ];
   
