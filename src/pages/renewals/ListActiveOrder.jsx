@@ -67,8 +67,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                         <th>Start Date</th>
                         <th>Expiry Date</th>
                         <th>Created On</th>
-                        <th>Quantity</th>
-                        <th>HSN/SAC Code</th>
+                        <th>Qty</th>
+                        <th>HSN/SAC</th>
                         <th>Days to go</th>
                         <th>status</th>
                         <th>Action</th>

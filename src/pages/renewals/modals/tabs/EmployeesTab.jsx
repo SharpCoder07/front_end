@@ -1,5 +1,3 @@
-import React from 'react';
-
 const EmployeesTab = ({ employees }) => {
   return (
     <>

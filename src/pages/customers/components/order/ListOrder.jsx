@@ -181,6 +181,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                   loading={loading}
                   handleEdit={handleEdit}
                   toggleView={toggleView}
+                  setProducts={setProducts}
                 />
               ) : (
                 activeTab === 'expired' && view === 'products' && (
