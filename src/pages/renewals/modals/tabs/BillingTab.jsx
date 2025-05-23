@@ -6,7 +6,7 @@ const BillingTab = ({ billingAddresses }) => {
       {billingAddresses?.length > 0 ? (
         <div className="row">
           {billingAddresses.map((address) => (
-            <div key={address.id} className="col-md-6 mb-3">
+            <div key={address.id} className="col-md-6 mb-1">
               <div className="card p-3">
                 <p>
                   <strong>Address:</strong> {address.address}<br />

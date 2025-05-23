@@ -41,7 +41,6 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
             const response = await CustomersService.get(id);
             if (response.status === 200) {
                 const customerDetails = response?.data?.data;
-                console.log(customerDetails);
                 setCustomer(customerDetails);
                 setShowCompanyDetilsModal(true);
             } else {
