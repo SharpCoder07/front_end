@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import CustomersService from "../../services/CustomersService";
@@ -16,6 +16,7 @@ import SubscriptionTicketService from '../../services/SubscriptionTicketService'
 import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
+import ViewCard from '../../components/ViewCard';
 
 const ViewCustomer = () => {
     const { id } = useParams();
@@ -61,6 +62,11 @@ const ViewCustomer = () => {
             ))
         }
     }
+    const [showRecentActivity, setShowRecentActivity] = useState(false);
+    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleClosRecentActivity = () => {setShowRecentActivity(false);
+                                            setActiveTab('Customer');
+                                           };
 
     useEffect(() => {
         const fetchCustomer = async () => {
@@ -192,7 +198,6 @@ const ViewCustomer = () => {
             toast.error(message);
             toggleView('shipping', 'card');
         }
-
     };
 
     const onContactSubmit = async (data) => {
@@ -206,7 +211,6 @@ const ViewCustomer = () => {
                 );
                 toast.success(updateContact.data.message);
                 toggleView('contact', 'card');
-
             } else {
                 const createContact = await EmployeeService.create({ data });
                 console.log("createContact", createContact)
@@ -217,7 +221,6 @@ const ViewCustomer = () => {
                 );
                 toast.success(createContact.data.message);
                 toggleView('contact', 'card');
-
             }
         } catch (error) {
             if (error.errors) {
@@ -263,34 +266,29 @@ const ViewCustomer = () => {
         }
     }
 
+     const fields = [
+        { label: 'Company Name', key: 'company'},
+        { label: 'GST Number', key: 'gst_no' },
+        { label: 'Phone', key: 'phone' },
+        { label: 'Official Email', key: 'official_email' },
+        { label: 'Website', key: 'website' },
+        { label: 'Industry Type', key: 'industry_type' },
+        { label: 'Specify Other', key: 'specify_other' },
+        { label: 'Currency', key: 'currency' },
+        { label: 'Address', key: 'Address' },
+        { label: 'City', key: 'city' },
+        { label: 'State', key: 'state' },
+        { label: 'Zipcode', key: 'zipcode' },
+        { label: 'Country', key: 'country' },
+        { label: 'Employee Count', key: 'employee_count' },
+        { label: 'Status', key: 'status' },        
+     ]
+
     const renderCustomer = (customer) => {
-        return <div>
-            <div className="row">
-                <div className="col-12 col-md-12 col-lg-8 mb-4">
-                    <div className="card p-4">
-                        <p className='d-flex justify-content-between'><strong>Company Name:</strong> {customer.company || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>GST Number:</strong> {customer.gst_no || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Phone:</strong> {customer.phone || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Official Email:</strong> {customer.official_email || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Website:</strong> {customer.website || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Industry Type:</strong> {customer.industry_type || 'N/A'}</p>
-                        {customer.industry_type === 'other' && <p className='d-flex justify-content-between'><strong>Specify Other:</strong> {customer.specify_other || 'N/A'}</p>}
-                        <p className='d-flex justify-content-between'><strong>Currency:</strong> {customer.currency || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Address:</strong> {customer.address || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>City:</strong> {customer.city || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>State:</strong> {customer.state || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Zipcode:</strong> {customer.zipcode || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Country:</strong> {customer.country || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Employee Count:</strong> {customer.employee_count || 'N/A'}</p>
-                        <p className='d-flex justify-content-between'><strong>Status:</strong> {customer.status || 'N/A'}</p>
-                    </div>
-                </div>
-                {/* Recent Activity Section */}
-                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                    <RecentActivity type={'customer'} />
-                </div>
-            </div>
-        </div>
+        return <>
+             <ViewCard data={customer} 
+                fields={fields} />
+              </>
     }
     const renderContentHeader = (activeTab) => {
         return <header className="header ">
@@ -361,16 +359,27 @@ const ViewCustomer = () => {
                                     Ticket
                                 </button>
                             </li>
+                            <li className="nav-item">
+                                <button
+                                    type='button'
+                                    className={`nav-link text-center ${activeTab === 'Recent Activity' ? 'active' : ''}`}
+                                      onClick={() => {
+                                        setActiveTab('Recent Activity');
+                                        handleShowRecentActivity();
+                                    }}
+                                >
+                                    Recent Activity
+                                </button>
+                            </li>
                         </ul>
                     </div>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                     {activeTab === 'Customer' && (
-                        <div>
-                            <NavLink className='float-end' to={`/customers/${id}/edit`}>
-                                <FaRegEdit size={20} />
-                            </NavLink>
-                        </div>
+                        <NavLink className={"float-end"} to={`/customers/${id}/edit`}>
+                            <FaRegEdit size={20} />
+                        </NavLink>
                     )}
-
+                    </div>  
                 </div>
             </div>
         </header>
@@ -515,6 +524,13 @@ const ViewCustomer = () => {
                                     {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
                                     {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
                                     {activeTab === 'order' && (renderListOrder('order', customer.products))}
+                                    {activeTab === 'Recent Activity' && (
+                                    <RecentActivity 
+                                        type={'customer'}
+                                        show={showRecentActivity}
+                                        onHide={handleClosRecentActivity}
+                                    />
+                                    )}
                                 </div>
                             </div>
                         </div>

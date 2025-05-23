@@ -1,4 +1,3 @@
-import React from 'react'
 import 'bootstrap/dist/js/bootstrap.bundle.min';
 import { Routes, Route } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
@@ -27,7 +26,7 @@ import Tasks from './pages/tasks/Tasks';
 import CreateTask from './pages/tasks/CreateTask';
 import EditTask from './pages/tasks/EditTask';
 import ViewTask from './pages/tasks/ViewTask'
-import PrivateRoute from './PriavateRoute';
+import PrivateRoute from './PrivateRoute';
 import CreateUser from './pages/users/CreateUser';
 import EditUser from './pages/users/EditUser';
 import CreateRole from './pages/roles/CreateRole';

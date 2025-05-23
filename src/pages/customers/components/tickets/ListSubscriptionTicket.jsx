@@ -20,7 +20,6 @@ import Filters from '../../../../components/Filters';
 import { PageLimit } from '../../../../utils/ConstantUtils';
 import { DebounceDelay } from '../../../../utils/ConstantUtils'
 import UseDebounce from '../../../../hooks/UseDebounce';
-import { useParams} from 'react-router-dom';
 
 export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, company, toggleView, planId, setCustomer, subscriptionId }) => {
     const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
@@ -47,32 +46,32 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    
-    const fetchSubscriptions = useCallback(async () => {
-    try {
-        const response = await SubscriptionTicketService.getSubscriptionByCustomer({
-            page: currentPage,
-            limit: itemsPerPage,
-            search: debouncedSearchTerm,
-            offset: offset,
-            filters: appliedFilters,
-            customer_id: customerId
-        });
 
-        if (response.status === 200) {
-            const customerData = response.data.data.tickets;
-            console.log("dlkvndlsn",response.data.data)
-            const allTickets = customerData;
-            setTickets(allTickets);
-        } else {
-            toast.error(response?.data?.message);
+    const fetchSubscriptions = useCallback(async () => {
+        try {
+            const response = await SubscriptionTicketService.getSubscriptionByCustomer({
+                page: currentPage,
+                limit: itemsPerPage,
+                search: debouncedSearchTerm,
+                offset: offset,
+                filters: appliedFilters,
+                customer_id: customerId
+            });
+
+            if (response.status === 200) {
+                const customerData = response.data.data.tickets;
+                console.log("dlkvndlsn", response.data.data)
+                const allTickets = customerData;
+                setTickets(allTickets);
+            } else {
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            console.error("Some error occurred", error);
+            toast.error(error?.message || "An error occurred while fetching customer data.");
         }
-    } catch (error) {
-        console.error("Some error occurred", error);
-        toast.error(error?.message || "An error occurred while fetching customer data.");
-    }
-}, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, customerId]);
-     
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, customerId]);
+
     const fetchCustomerPlans = useCallback(async () => {
         try {
             if (!planId || typeof planId === 'undefined') return;
@@ -91,7 +90,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
     useEffect(() => {
         fetchCustomerPlans();
         fetchSubscriptions();
-    }, [fetchCustomerPlans,fetchSubscriptions]);
+    }, [fetchCustomerPlans, fetchSubscriptions]);
 
     const handleEdit = async (ticket) => {
         setTicket(ticket);
@@ -347,8 +346,8 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
         { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
         { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     ];
 
     const handleSearchChange = (e) => {
@@ -361,54 +360,54 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
         setPageLimit(e.target.value);
     };
 
-     const handleFilterSubmit = (newFilters) => {
+    const handleFilterSubmit = (newFilters) => {
         setAppliedFilters(newFilters);
     };
 
     return (
         <>
-                <div className="card row">
-                    <div className="card-header">
-                        <div className="card-title">
-                            <div className="row align-items-center">
-                                <div className="col">
-                                    <h2 className="header-title">{company}</h2>
-                                </div>
-                                <div className="col-auto">
-                                    {activeTab === "premium" ? (
-                                        planId ? (
-                                            tickets?.length < plan?.no_of_tickets ? (
-                                                <button className="btn btn-primary btn-sm" onClick={handleCreate}>
-                                                    Create Ticket
-                                                </button>
-                                            ) : (
-                                                <button className="text-white btn btn-warning btn-sm">
-                                                    You have reached the ticket limit for your plan. Please upgrade your plan.
-                                                </button>
-                                            )
-                                        ) : (
-                                            <button className="text-white btn btn-danger btn-sm">
-                                                Please purchase a subscription to create tickets.
-                                            </button>
-                                        )
-                                    ) : (
-                                        validProductAvailable ? (
+            <div className="card row">
+                <div className="card-header">
+                    <div className="card-title">
+                        <div className="row align-items-center">
+                            <div className="col">
+                                <h2 className="header-title">{company}</h2>
+                            </div>
+                            <div className="col-auto">
+                                {activeTab === "premium" ? (
+                                    planId ? (
+                                        tickets?.length < plan?.no_of_tickets ? (
                                             <button className="btn btn-primary btn-sm" onClick={handleCreate}>
                                                 Create Ticket
                                             </button>
                                         ) : (
-                                            <button className="text-white btn btn-danger btn-sm">
-                                                Please purchase a product to create tickets.
+                                            <button className="text-white btn btn-warning btn-sm">
+                                                You have reached the ticket limit for your plan. Please upgrade your plan.
                                             </button>
                                         )
-                                    )}
+                                    ) : (
+                                        <button className="text-white btn btn-danger btn-sm">
+                                            Please purchase a subscription to create tickets.
+                                        </button>
+                                    )
+                                ) : (
+                                    validProductAvailable ? (
+                                        <button className="btn btn-primary btn-sm" onClick={handleCreate}>
+                                            Create Ticket
+                                        </button>
+                                    ) : (
+                                        <button className="text-white btn btn-danger btn-sm">
+                                            Please purchase a product to create tickets.
+                                        </button>
+                                    )
+                                )}
 
-                                </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div className="">
+                <div className="">
                     <div className="row align-items-center">
                         <div className="col">
                             <form>
@@ -444,116 +443,124 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                         <div className="col-auto">
                             <Filters
                                 filterFields={filterFields}
-                                onApplyFilters={handleFilterSubmit}      
+                                onApplyFilters={handleFilterSubmit}
+                                getFilterService={SubscriptionTicketService.getSubscriptionTicketFilter}
                             />
                         </div>
                     </div>
-                    </div>
+                </div>
 
-                    <div className="card-body">
-                        <ul className='nav nav-tabs nav-tabs-sm nav-justified'>
-                            <li className="nav-item">
-                                <button className={`nav-link ${activeTab === 'basic' ? 'active text-primary' : ''}`}
-                                    style={{ padding: '0.3rem 0.6rem' }}
-                                    onClick={() => setActiveTab('basic')}
-                                >Basic Support</button>
-                            </li>
-                            <li className="nav-item">
-                                <button className={`nav-link ${activeTab === 'premium' ? 'active text-primary' : ''}`}
-                                    style={{ padding: '0.3rem 0.6rem' }}
-                                    onClick={() =>{ setActiveTab('premium');
-                                         fetchSubscriptions();
-                                    }}
-                                >Premium Support</button>
-                            </li>
-                        </ul>
-                        <div className="list-group list-group-flush list-group-activity my-n3">
-                            <div className="list-group-item">
-                                <div className="row">
-                                    <div className="table-responsive">
-                                        {activeTab === 'premium' ? (
-                                            <table className="table table-sm table-hover table-nowrap card-table">
-                                                <thead>
-                                                    <tr>
-                                                        <th scope='row'>#</th>
-                                                        <th>Ticket No</th>
-                                                        <th>Plan Name</th>
-                                                        <th>Title</th>
-                                                        <th>Checklist</th>
-                                                        <th>Assign To</th>
-                                                        <th>Priority</th>
-                                                        <th>Status</th>
-                                                        <th>Action</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {tickets.length > 0 ? (
-                                                        tickets.map((row, index) => (
-                                                            <tr key={index}>
-                                                                <td> {index + 1} </td>
-                                                                <td><Link to={`/tickets/${row?.id}/premium`}>{row?.ticket_no || 'N/A'}</Link></td>
-                                                                <td>{row?.subscription?.plan?.name || 'N/A'}</td>
-                                                                <td>{row?.title || 'No Title'}</td>
-                                                                <td>{row?.checklist?.name || 'N/A'}</td>
-                                                                <td>{row?.assignedTo?.name || 'Unassigned'}</td>
-                                                                <td>
-                                                                    <span
-                                                                        className={`editable-field badge ${priorityClasses[row?.priority]}`}
-                                                                        onClick={() => handleColumnChange(row, 'priority')}
-                                                                    >
-                                                                        {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1) || 'N/A'}
-                                                                    </span>
-                                                                </td>
-                                                                <td>
-                                                                    <span
-                                                                        className={`editable-field badge ${statusClasses[row?.status]}`}
-                                                                        onClick={() => handleColumnChange(row, 'status')}
-                                                                    >
-                                                                        {row?.status?.charAt(0).toUpperCase() + row?.status.slice(1) || 'N/A'}
-                                                                    </span>
-                                                                </td>
-                                                                <td>
-                                                                    <Link to="#" onClick={() => handleEdit(row)}><BsPencil title='Edit' /></Link> |
-                                                                    <Link to="#" onClick={() => handleDelete(row?.id)}><BsFillTrashFill title='Delete' /></Link> |
-                                                                    <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title='Assign' /></Link>
-                                                                </td>
-                                                            </tr>
-                                                        ))
-                                                    ) : (
-                                                        <tr>
-                                                            <td colSpan="9" className="text-center">No tickets available</td>
+                <div className="card-body">
+                    <ul className='nav nav-tabs nav-tabs-sm nav-justified'>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'basic' ? 'active text-primary' : ''}`}
+                                style={{ padding: '0.3rem 0.6rem' }}
+                                onClick={() => setActiveTab('basic')}
+                            >Basic Support</button>
+                        </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'premium' ? 'active text-primary' : ''}`}
+                                style={{ padding: '0.3rem 0.6rem' }}
+                                onClick={() => {
+                                    setActiveTab('premium');
+                                    fetchSubscriptions();
+                                }}
+                            >Premium Support</button>
+                        </li>
+                    </ul>
+                    <div className="list-group list-group-flush list-group-activity my-n3">
+                        <div className="list-group-item">
+                            <div className="row">
+                                <div className="table-responsive">
+                                    {activeTab === 'premium' ? (
+                                        <table className="table table-sm table-hover table-nowrap card-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope='row'>#</th>
+                                                    <th>Ticket No</th>
+                                                    <th>Plan Name</th>
+                                                    <th>Title</th>
+                                                    <th>Checklist</th>
+                                                    <th>Customer Name</th>
+                                                    <th>Priority</th>
+                                                    <th>Status</th>
+                                                    <th>Assign To</th>
+                                                    <th>Assign By</th>
+                                                    <th>Created By</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {tickets.length > 0 ? (
+                                                    tickets.map((row, index) => (
+                                                        <tr key={index}>
+                                                            <td> {index + 1} </td>
+                                                            <td><Link to={`/tickets/${row?.id}/premium`}>{row?.ticket_no || 'N/A'}</Link></td>
+                                                            <td>{row?.subscription?.plan?.name || 'N/A'}</td>
+                                                            <td>{row?.title || 'No Title'}</td>
+                                                            <td>{row?.checklist?.name || 'N/A'}</td>
+                                                            <td>{row?.subscription?.customer?.company || 'N/A'}</td>
+                                                            <td>
+                                                                <span
+                                                                    className={`editable-field badge ${priorityClasses[row?.priority]}`}
+                                                                    onClick={() => handleColumnChange(row, 'priority')}
+                                                                >
+                                                                    {row?.priority?.charAt(0).toUpperCase() + row?.priority.slice(1) || 'N/A'}
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <span
+                                                                    className={`editable-field badge ${statusClasses[row?.status]}`}
+                                                                    onClick={() => handleColumnChange(row, 'status')}
+                                                                >
+                                                                    {row?.status?.charAt(0).toUpperCase() + row?.status.slice(1) || 'N/A'}
+                                                                </span>
+                                                            </td>
+                                                            <td>{row?.assignedTo?.name || 'Unassigned'}</td>
+                                                            <td>{row?.assignedBy?.name || 'N/A'}</td>
+                                                            <td>{row?.createdBy?.name || 'N/A'}</td>
+                                                            <td className='p-0'>
+                                                                <Link to="#" onClick={() => handleEdit(row)}><BsPencil title='Edit' /></Link> |
+                                                                <Link to="#" onClick={() => handleDelete(row?.id)}><BsFillTrashFill title='Delete' /></Link> |
+                                                                <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title='Assign' /></Link>
+                                                            </td>
                                                         </tr>
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        ) : (
-                                            <ListProductTicket
-                                                customerId={customerId}
-                                                handleSubmit={handleSubmit}
-                                                control={control}
-                                                errors={errors}
-                                                onSubmitAssign={onSubmitAssign}
-                                                onSubmit={onSubmit}
-                                                usersList={usersList}
-                                                tickets={productTickets}
-                                                reset={reset}
-                                                handleColumnChange={handleColumnChange}
-                                                handleClose={handleClose}
-                                                showEditModal={showEditModal}
-                                                setShowEditTicketModal={setShowEditTicketModal}
-                                                currentPage = {currentPage}
-                                                itemsPerPage = {itemsPerPage}
-                                                debouncedSearchTerm = {debouncedSearchTerm}
-                                                offset = {offset}
-                                                appliedFilters = {appliedFilters}
-                                            />
-                                        )}
-                                    </div>
+                                                    ))
+                                                ) : (
+                                                    <tr>
+                                                        <td colSpan="9" className="text-center">No tickets available</td>
+                                                    </tr>
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    ) : (
+                                        <ListProductTicket
+                                            customerId={customerId}
+                                            handleSubmit={handleSubmit}
+                                            control={control}
+                                            errors={errors}
+                                            onSubmitAssign={onSubmitAssign}
+                                            onSubmit={onSubmit}
+                                            usersList={usersList}
+                                            tickets={productTickets}
+                                            reset={reset}
+                                            handleColumnChange={handleColumnChange}
+                                            handleClose={handleClose}
+                                            showEditModal={showEditModal}
+                                            setShowEditTicketModal={setShowEditTicketModal}
+                                            currentPage={currentPage}
+                                            itemsPerPage={itemsPerPage}
+                                            debouncedSearchTerm={debouncedSearchTerm}
+                                            offset={offset}
+                                            appliedFilters={appliedFilters}
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
             <ToastContainer containerId={'ticketToast'} />
 
             {/* Modals */}

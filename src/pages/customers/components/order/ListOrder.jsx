@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import ProductService from '../../../../services/ProductService';
@@ -118,7 +118,6 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
 
   return (
     <>
-      <div className="container-fluid">
         <div className="card row">
           <div className="card-header">
             <div className="row align-items-center">
@@ -207,8 +206,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
             </div>
           </div>
         </div>
-      </div>
-
+        
       {showProductModal && (
         <CreateUpdateProductModal
           show={showProductModal}

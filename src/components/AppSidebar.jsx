@@ -44,13 +44,10 @@ import {
 } from "react-icons/lu";
 
 import { navigation } from '../utils/Navigation';
-<<<<<<< HEAD
 import { useSelector } from 'react-redux';
 import { hasModuleAccess } from '../utils/UserAccess';
-=======
 import { GrConfigure } from "react-icons/gr";
 
->>>>>>> 367e68b44824db38660162094973fdd27c8ce377
 
 const iconMap = {
   MdDashboard, AiOutlineProfile, AiFillLock, MdOutlinePendingActions, MdOutlineVerifiedUser,

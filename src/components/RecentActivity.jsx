@@ -1,19 +1,25 @@
-import React, { useEffect, useState } from 'react';
-import SystemLogsService from '../services/SystemLogsService'
-import { NavLink, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import SystemLogsService from '../services/SystemLogsService';
+import { useParams } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
-import ViewData from '../modals/ViewData';
 import { toast, ToastContainer } from 'react-toastify';
+import { Offcanvas } from 'react-bootstrap';
+import { LuHistory } from "react-icons/lu";
+import ViewData from '../modals/ViewData';
+// import 'react-toastify/dist/ReactToastify.css';
+// import 'bootstrap/dist/css/bootstrap.min.css';
 
-const RecentActivity = ({ type }) => {
-    const [systemLogs, setSystemLogs] = useState({ data: [] });
+const RecentActivity = ({ type, show, onHide }) => {
+    const [systemLogs, setSystemLogs] = useState([]);
     const { id } = useParams();
     const [showViewModal, setShowViewModal] = useState(false);
     const [currentLogIndex, setCurrentLogIndex] = useState(null);
+
     const handleShowViewModal = (index) => {
         setCurrentLogIndex(index);
         setShowViewModal(true);
     };
+
     const handleCloseViewModal = () => {
         setShowViewModal(false);
         setCurrentLogIndex(null);
@@ -32,53 +38,62 @@ const RecentActivity = ({ type }) => {
             }
         };
         fetchSystemLogs();
-    }, [type, id])
+    }, [type, id]);
 
     return (
         <>
-            <div className="card">
-                <div className="card-header">
-                    <h4 className="card-header-title">Recent Activity</h4>
-                </div>
-                <div className="card-body overflow-auto" style={{ height: '230px', maxHeight: '230px', scrollbarWidth: 'thin'}}>
-                    <div className="list-group list-group-flush list-group-activity my-n3">
-                        {systemLogs.length > 0 ? (
-                            systemLogs.map((log, index) => (
-                                <div key={log.id}>
-                                    <div className="list-group-item d-flex">
-                                        <div className="row">
-                                            <div className="col-auto">
-                                                <div className="avatar avatar-sm">
-                                                    <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
-                                                        <i className="fe fe-mail"></i>
+            <Offcanvas show={show} onHide={onHide} placement="end">
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title className='mb-0'><h4 className='mb-0'>Recent Activity</h4></Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body style={{ overflowY: 'auto', maxHeight: '80vh', scrollbarWidth: 'thin' }}>
+                    
+                       
+                            <div className="list-group list-group-flush list-group-activity my-n3">
+                                {systemLogs.length > 0 ? (
+                                    systemLogs.map((log, index) => (
+                                        <div key={log.id}>
+                                            <div className="list-group-item d-flex">
+                                                <div className="row">
+                                                    <div className="col-auto">
+                                                        <div className="avatar avatar-sm">
+                                                        <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
+                                                        <LuHistory style={{ fontSize: '20px'}}/>                          
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="col ms-n2">
+                                                        <p className="small text-gray-700 mb-0">This {log?.type} is {log?.action} by <b>{log?.user?.name}</b> at {log?.createdAt}</p>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div className="col ms-n2">
-                                                <p className="small text-gray-700 mb-0">This {log?.type} is {log?.action} by <b>{log?.user?.name}</b> at {log?.createdAt}</p>
+                                                <FaEye
+                                                    style={{ cursor: 'pointer', fontSize: '20px', color: '#007bff' }}
+                                                    onClick={() => handleShowViewModal(index)}
+                                                />
+
                                             </div>
                                         </div>
-                                        <NavLink to="#" onClick={(e) => {
-                                            handleShowViewModal(index);
-                                        }}><FaEye /></NavLink>
-                                    </div>
-                                </div>
-                            ))
-                        ) : (
-                            <p colSpan="8">No activity / logs available</p>
-                        )}
-                        <ViewData
-                            show={showViewModal}
-                            onCancel={handleCloseViewModal}
-                            systemLogs={systemLogs}
-                            currentLogIndex={currentLogIndex}
-                        />
-                    </div>
-                </div>
-            </div>
+                                    ))
+                                ) : (
+                                    <p>No activity / logs available</p>
+                                )}
+                            </div>
+                        
+                    
+                </Offcanvas.Body>
+            </Offcanvas>
+
+            {/* Keep ViewData modal for individual log detail */}
+            <ViewData
+                show={showViewModal}
+                onCancel={handleCloseViewModal}
+                systemLogs={systemLogs}
+                currentLogIndex={currentLogIndex}
+            />
+
             <ToastContainer />
         </>
-    )
-}
+    );
+};
 
-export default RecentActivity
+export default RecentActivity;
