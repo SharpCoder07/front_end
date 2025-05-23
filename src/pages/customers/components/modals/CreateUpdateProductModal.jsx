@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 
 const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, flag, product = {} }) => {
-
+    const initialized = useRef(false);
     const statusOptions = [
         { value: 'active', label: 'Active' },
         { value: 'inactive', label: 'Inactive' },
@@ -15,7 +15,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         { value: 'fresh', label: 'Fresh' },
         { value: 'renewal', label: 'Renewal' },
     ];
-    const productOptions = flag === 'renewal'
+    const productOptions = flag === 'renewal' || flag === 'addon'
         ? product ? [{ value: product.value, label: product.label }] : []
         : productList.map(product => ({ value: product.id, label: product.name }));
 
@@ -39,19 +39,26 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     }, [initialValues, reset, setValue]);
 
     // Renewal mode only
-    useEffect(() => {
-        if (flag === 'renewal' && product?.value) {
-            setValue('product_id', [product.value]);
-            setValue('product_type', flag);
-            setValue('status', 'active');
-        }
-    }, [flag, product?.value, setValue]);
 
+useEffect(() => {
+    if (!initialized.current && (flag === 'renewal' || flag === 'addon') && product?.value) {
+        setValue('product_id', [product.value]);
+        setValue('product_type', flag);
+        setValue('status', 'active');
+        initialized.current = true;
+    }
+}, [flag, product?.value, setValue]);
+
+
+    const modalTitle =
+        flag === 'renewal' ? 'Renewal Product' :
+        flag === 'addon' ? 'Add-on Product' :
+        initialValues?.id ? 'Update Product' : 'Add Product';
 
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
-            <Modal.Title>{flag === 'renewal' ? 'Renewal Product' : initialValues?.id ? 'Update Product' : 'Add Product'}</Modal.Title>
+                <Modal.Title>  {modalTitle} </Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 <form onSubmit={handleSubmit(data => onSubmit(data, initialValues?.id))}>
@@ -158,6 +165,16 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                     {...register('product_type', {
                                         required: 'Product type is required.',
                                     })}
+                                    readOnly
+                                    className={`form-control ${errors.product_type ? 'is-invalid' : ''}`}
+                                />
+                            ) : flag === 'addon' ? (
+                                <input
+                                    type="text"
+                                    {...register('product_type', {
+                                        required: 'Product type is required.',
+                                    })}
+                                    placeholder="Enter addon product type"
                                     readOnly
                                     className={`form-control ${errors.product_type ? 'is-invalid' : ''}`}
                                 />

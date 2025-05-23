@@ -9,15 +9,23 @@ import CustomersService from '../../../../services/CustomersService';
 import CustomerProductService from '../../../../services/CustomerProductService';
 import { toast, ToastContainer } from 'react-toastify';
 import ConfirmModal from '../../../../modals/ConfirmModal';
+import { MdOutlineAddBox } from "react-icons/md";
+import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
+import { useForm } from 'react-hook-form';
 
-const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProducts }) => {
+
+const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProducts, onSubmit }) => {
+    const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
+
     const today = new Date().toISOString().split('T')[0];
     const activeOrders = products?.filter(product =>
         product?.expiry_date && product?.expiry_date.split('T')[0] > today
     );
-    const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
+    const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showRenewalModal, setShowRenewalModal] = useState(false);
     const [id, setId] = useState(null);
+    const [product, setProduct] = useState({});
     const sendEmail = async (id) => {
         setEmailLoadingId(id);
         try {
@@ -64,6 +72,17 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
     const handleConfirmModal = (id) => {
         setId(id);
         setShowConfirmModal(true);
+    }
+    const addOn = async (id, name) => {
+        const productData = { value: id, label: name };
+        setProduct(productData);
+        setShowRenewalModal(true);
+    }
+    const onSubmitRenewal = async (data) => {
+        const response = await onSubmit(data);
+        if (response) {
+            setShowRenewalModal(false);
+        }
     }
 
     return (
@@ -125,35 +144,39 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                                         }
                                     </span>
                                 </td>
-                                <td>
-                                    <Link to="#" onClick={() => handleEdit(product.id)}>
+                                <td className="text-nowrap"> {/* Added text-nowrap class directly */}
+                                    {/* Edit Link */}
+                                    <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
                                         <BsPencil title="Edit" />
                                     </Link>
 
-                                    {' | '}
-                                    <Link to="#" onClick={() => handleConfirmModal(product.id)} className='text-danger'>
+                                    {/* Delete Link */}
+                                    <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
                                         <TbTrash title="Delete" />
                                     </Link>
-                                    {' | '}
-                                    <Link to="#" onClick={() => toggleView('supports')}>
+
+                                    {/* Support Link */}
+                                    <Link to="#" onClick={() => toggleView('supports')} className="me-2">
                                         <TbHelpTriangle title="Product Ticket" />
                                     </Link>
 
-                                    {calculateDaysBetween(product.start_date, product.expiry_date) < 30 && (
-                                        <>
-                                            {' | '}
-                                            {emailLoadingId === product.id ? (
-                                                <div className="spinner-border spinner-border-sm text-danger ms-2" role="status">
-                                                    <span className="visually-hidden">Sending...</span>
-                                                </div>
-                                            ) : (
-                                                <Link to="#" className="text-primary ms-2" onClick={() => sendEmail(product.id)}>
-                                                    <MdOutlineMail title="Send Email" />
-                                                </Link>
-                                            )}
-                                        </>
-                                    )}
+                                    {/* Renew Link */}
+                                    <Link to="#" onClick={() => addOn(product.product_id, product.name)} className="me-2">
+                                        <MdOutlineAddBox title="Add On" />
+                                    </Link>
 
+                                    {/* Conditional Email Link */}
+                                    {calculateDaysBetween(product.start_date, product.expiry_date) < 30 && (
+                                        emailLoadingId === product.id ? (
+                                            <div className="spinner-border spinner-border-sm text-danger d-inline-block" role="status">
+                                                <span className="visually-hidden">Sending...</span>
+                                            </div>
+                                        ) : (
+                                            <Link to="#" className="text-primary" onClick={() => sendEmail(product.id)}>
+                                                <MdOutlineMail title="Send Email" />
+                                            </Link>
+                                        )
+                                    )}
                                 </td>
                             </tr>
                         ))
@@ -164,7 +187,6 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                     )}
                 </tbody>
             </table>
-            <ToastContainer />
             {showConfirmModal && (
                 <ConfirmModal
                     show={showConfirmModal}
@@ -177,6 +199,23 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                 />
             )
             }
+            {showRenewalModal && (
+                <CreateUpdateProductModal
+                    show={showRenewalModal}
+                    handleClose={() => setShowRenewalModal(false)}
+                    register={register}
+                    product={product}
+                    errors={errors}
+                    handleSubmit={handleSubmit}
+                    setValue={setValue}
+                    onSubmit={onSubmitRenewal}
+                    control={control}
+                    flag={'addon'}
+                    productList={products}
+                    reset={reset}
+                />
+            )}
+            <ToastContainer />
         </>
     )
 }
