@@ -35,7 +35,7 @@ const ProductsTab = ({ products }) => {
           </table>
         </div>
       ) : (
-        <p className="text-muted">No products found</p>
+        <p className="text-muted className='text-center'">No products found</p>
       )}
     </>
   );

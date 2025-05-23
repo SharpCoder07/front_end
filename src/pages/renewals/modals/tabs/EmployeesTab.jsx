@@ -29,7 +29,7 @@ const EmployeesTab = ({ employees }) => {
           </table>
         </div>
       ) : (
-        <p>No employees found</p>
+        <p className='text-center'>No employees found</p>
       )}
     </>
   );
