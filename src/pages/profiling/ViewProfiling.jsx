@@ -41,9 +41,7 @@ function ViewProfiling() {
     const [showRecentActivity, setShowRecentActivity] = useState(false);
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
-
     const [user, setUser] = useState({});
-    
     const handleUserData = (user) => {
         setUser(user);
     }

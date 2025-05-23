@@ -50,7 +50,11 @@ const Tickets = () => {
     const [plan, setPlan] = useState({});
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [showCreateAnonymousTicket, setShowCreateAnonymousTicket] = useState(false);
-
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+        setUser(user);
+    }   
     const fetchTickets = useCallback(async () => {
         let service = null;
         if (activeTab === 'support') {
@@ -379,12 +383,14 @@ const Tickets = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='Tickets' />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader
                                 title="Tickets"
+                                user={user}
+                                module='ticket'
                                 button_label1="Create"
                                 buttonAttributes1={{ onClick: handleCreateTicket }}
                                 className1="btn btn-sm btn-primary" 

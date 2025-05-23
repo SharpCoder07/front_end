@@ -48,6 +48,10 @@ const ListProduct = () => {
     const [showEditModal, setShowEditModal] = useState(false);
     const [alert, setAlert] = useState(false);
     const [showImportModal, setShowImportModal] = useState(false);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchProducts = useCallback(async () => {
         try {
@@ -168,7 +172,7 @@ const ListProduct = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='Product' />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
@@ -180,6 +184,8 @@ const ListProduct = () => {
                                 button_label1="Import"
                                 buttonAttributes1={{ onClick: handleButtonClick }}
                                 className1="btn btn-sm btn-secondary"
+                                user={user}
+                                module="product"
                             />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
