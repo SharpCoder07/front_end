@@ -253,7 +253,7 @@ const EditProfiling = () => {
                         <label className="form-label">Email address</label>
                         <input
                           type="email"
-                          {...register('email', { required: 'The email field is required.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' } })}
+                          {...register('email', { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' } })}
                           className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
                         />
                         {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
