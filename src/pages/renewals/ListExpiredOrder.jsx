@@ -57,7 +57,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                         <th>Expiry Date</th>
                         <th>Created On</th>
                         <th>Quantity</th>
-                        <th>ID Code</th>
+                        <th>HSN/SAC Code</th>
                         <th>status</th>
                         <th>Action</th>
                     </tr>

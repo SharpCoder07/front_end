@@ -1,13 +1,16 @@
 import React, { useState } from 'react'
-import { ToastContainer } from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
 import { DateFormat } from '../../utils/DateFormat';
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
+import CustomersService from '../../services/CustomersService';
+import ViewCustomer from './modals/ViewCustomer';
 
 const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays}) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
-
+    const[showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
+    const [customer, setCustomer] = useState({});
     const today = new Date().toISOString().split('T')[0];
     const activeOrders = products?.filter(product =>
         product?.expiry_date && product?.expiry_date.split('T')[0] > today
@@ -29,8 +32,25 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
         }
     }
 
-    const handleEdit = async (id, customerId) => {
-        handleEditOrder(id, customerId)
+    const handleEdit = async (customerId) => {
+        handleEditOrder(customerId)
+    }
+
+    const showCompanyDetils = async (id) => {
+       try {
+            const response = await CustomersService.get(id);
+            if (response.status === 200) {
+                const customerDetails = response?.data?.data;
+                console.log(customerDetails);
+                setCustomer(customerDetails);
+                setShowCompanyDetilsModal(true);
+            } else {
+                console.error("Failed to fetch company details");
+            }
+       } catch (error) {
+        console.error("Error fetching company details:", error);
+        toast.error(error.response?.data?.message|| error.message || "Failed to fetch company details");
+       }
     }
 
     return (
@@ -49,7 +69,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                         <th>Expiry Date</th>
                         <th>Created On</th>
                         <th>Quantity</th>
-                        <th>ID Code</th>
+                        <th>HSN/SAC Code</th>
                         <th>Days to go</th>
                         <th>status</th>
                         <th>Action</th>
@@ -69,7 +89,11 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                             <tr key={order.id}>
                                 <td>{offset + index + 1}</td>
                                 <td>{order.id}</td>
-                                <td>{order?.customer?.company ?? 'N/A'}</td>
+                                <td> 
+                                    <Link to="#" onClick={() => showCompanyDetils(order?.customer_id)}>
+                                        {order?.customer?.company ?? 'N/A'}
+                                    </Link>
+                                </td>
                                 <td>{order?.product?.name}</td>
                                 <td>{order?.product?.type}</td>
                                 <td>{order?.product_type}</td>
@@ -127,6 +151,14 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                 </tbody>
             </table>
             <ToastContainer />
+
+            { showCompanyDetilsModal && (
+            <ViewCustomer
+                show={showCompanyDetilsModal}
+                handleClose={() => setShowCompanyDetilsModal(false)}
+                customer={customer}
+            /> 
+            )}
         </>
     )
 }
