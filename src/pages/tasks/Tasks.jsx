@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -29,6 +29,10 @@ const Tasks = () => {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
   
   const columns = [
     { Header: '', accessor: '' },
@@ -230,11 +234,12 @@ const Tasks = () => {
     <div>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className='row justify-content-center'>
             <div className="col-12">
-              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary"  user={user}
+                module="tasks" />
               <TaskCounts taskCounts={taskCounts} />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

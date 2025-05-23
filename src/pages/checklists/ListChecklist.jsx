@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
@@ -31,6 +31,10 @@ const ListCheckList = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchCheckLists = useCallback(async () => {
         try {
@@ -116,11 +120,12 @@ const ListCheckList = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="CheckLists" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+                            <PageHeader title="CheckLists" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+                            module="checklists" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>

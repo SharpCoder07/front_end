@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
@@ -9,7 +9,10 @@ import { toast, ToastContainer } from "react-toastify";
 const CreateGroup = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
-
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     const onSubmit = async (data) => {
         setLoading(true);
 
@@ -34,8 +37,8 @@ const CreateGroup = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader/>
-                <div className="container-fluid">
+            <AppHeader userData={handleUserData}/>
+                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
@@ -43,7 +46,8 @@ const CreateGroup = () => {
                                 button_label1="Back"
                                 link_to1="/groups"
                                 className1= "btn btn-sm btn-primary"
-
+                                 user={user}
+                                 module="groups"
                                 
                             />
                             <div className="row mt-5">

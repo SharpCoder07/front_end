@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
@@ -14,6 +14,10 @@ const EditPlan = () => {
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const { id } = useParams();
     useEffect(() => {
@@ -125,7 +129,7 @@ const EditPlan = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader/>
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -134,6 +138,8 @@ const EditPlan = () => {
                                 button_label1="Back"
                                 link_to1="/plans"
                                 className1="btn btn-sm btn-primary"
+                                user={user}
+                                module="plans"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">

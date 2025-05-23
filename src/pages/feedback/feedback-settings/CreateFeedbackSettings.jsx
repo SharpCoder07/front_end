@@ -1,4 +1,4 @@
-import React from 'react'
+import { useState } from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
@@ -8,6 +8,10 @@ import ConfigurationService from '../../../services/ConfigurationsServices';
 
 const CreateFeedbackSettings = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const onSubmit = async(data) => {
         try {
@@ -30,12 +34,13 @@ const CreateFeedbackSettings = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader title="Feedback Settings" button_label1="Back"
-                            link_to1="/feedback-settings" className1="btn btn-primary btn-sm me-2"/>
+                            link_to1="/feedback-settings" className1="btn btn-primary btn-sm me-2"  user={user}
+                            module="feedback"/>
                             <div className="tab-content">
                                 <div
                                     className="tab-pane fade show active"

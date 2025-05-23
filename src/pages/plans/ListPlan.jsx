@@ -33,6 +33,10 @@ const ListPlan = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchPlans = useCallback(async () => {
         try {
@@ -125,11 +129,12 @@ const ListPlan = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='Plans' />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Plans" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+                            <PageHeader title="Plans" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+                            module="plans"/>
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
