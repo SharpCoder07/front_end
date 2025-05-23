@@ -34,7 +34,6 @@ const Localization = () => {
 
     const onSubmit = async (data) => {
         const requestBody = RequestHandler(data, "Localization", "configurations", null, true, user);
-        console.log("Request Body:", requestBody);
 
         try {
             const response = await configurationService.createConfiguration(requestBody);

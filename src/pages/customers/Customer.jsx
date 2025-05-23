@@ -46,7 +46,11 @@ const Customer = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+        setUser(user);
+  }
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -127,11 +131,11 @@ const Customer = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customers" button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2"  button_label1="Import" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary" />
+              <PageHeader title="Customers" user={user} module='customer' button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2"  button_label1="Import" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">

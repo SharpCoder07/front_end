@@ -1,5 +1,4 @@
 import api from '../api';
-import ChangePassword from '../modals/ChangePassword';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',

@@ -1,8 +1,11 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
+import { hasModulePermission } from '../utils/UserAccess'
 
 export default function PageHeader({
     title,
+    user,
+    module,
     href,
     download,
     button_label,
@@ -32,8 +35,7 @@ export default function PageHeader({
                         <div className="col-auto">
                         {extraButtons}
                             {
-                                button_label !== undefined && button_label !== '' ?
-                                    (
+                                (button_label !== undefined && button_label !== '' ?
                                         href ?
                                             (
                                                 <a href={href} className={className} download={download}>
@@ -42,22 +44,34 @@ export default function PageHeader({
                                             )
                                             :
                                             (
-                                                <NavLink to={link_to} className={className} {...buttonAttributes}>
-                                                    {button_label}
-                                                </NavLink>
+                                                (button_label === 'Create' || button_label === 'Import Data') ?
+                                                    hasModulePermission(user, module, 'write') && 
+                                                        <NavLink to={link_to} className={className} {...buttonAttributes}>
+                                                            {button_label}
+                                                        </NavLink>
+                                                    :
+                                                    <NavLink to={link_to} className={className} {...buttonAttributes}>
+                                                        {button_label}
+                                                    </NavLink>                                    
                                             )
-                                    )
                                     : ""
+                                )
                             }
-
                             {
-                                button_label1 !== undefined && button_label1 !== '' ?
+                                ( button_label1 !== undefined && button_label1 !== '' ?
                                     (
-                                        <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
-                                            {button_label1}
-                                        </NavLink>
+                                        (button_label1 === 'Create' || button_label1 === 'Import Data') ?
+                                            hasModulePermission(user, module, 'import') &&
+                                                <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
+                                                    {button_label1}
+                                                </NavLink>
+                                            :
+                                            <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
+                                                {button_label1}
+                                            </NavLink>
                                     )
                                     : ""
+                                )
                             }
                             {
                                 button_label2 !== undefined && button_label2 !== '' ?

@@ -21,7 +21,11 @@ const CreateCustomer = () => {
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
-
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+        setUser(user);
+  }
   const onSubmit = async (data) => {
 
     try {
@@ -86,12 +90,14 @@ const CreateCustomer = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
                 title='Customer'
+                user={user}
+                module='customer'
                 button_label1="Back"
                 link_to1="/customers" className1="btn btn-primary btn-sm"
               />

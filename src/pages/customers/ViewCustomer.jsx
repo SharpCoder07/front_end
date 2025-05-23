@@ -33,6 +33,7 @@ const ViewCustomer = () => {
     });
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
+    const [user, setUser] = useState({});
 
     const toggleView = (tab, view, editData = {}) => {
         setTabState((prevState) => ({
@@ -91,7 +92,9 @@ const ViewCustomer = () => {
             fetchCustomer();
         }
     }, [id]);
-
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     const onDelete = async (id, type) => {
         if (!id) return;
         try {
@@ -259,7 +262,6 @@ const ViewCustomer = () => {
             }
         }
     }
-
 
     const renderCustomer = (customer) => {
         return <div>
@@ -498,7 +500,7 @@ const ViewCustomer = () => {
             <ToastContainer />
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 {/* <div className="container-fluid"> */}
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">

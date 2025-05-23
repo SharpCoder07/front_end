@@ -24,7 +24,11 @@ const EditProfiling = () => {
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
-
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+        setUser(user);
+  }
   const fetchData = useCallback(async () => {
     try {
       const profileResponse = await ProfilingService.getProfiling(id);
@@ -85,8 +89,6 @@ const EditProfiling = () => {
     }
   }, [id, reset]);
 
-
-
   const onSubmit = async (data) => {
     const requestBody = {
       data: {
@@ -102,8 +104,8 @@ const EditProfiling = () => {
         toast.success('Profiling data updated successfully');
       }
     } catch (error) {
-      console.error('Something went wrong', error);
-      toast.error('Something went wrong while updating the data');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
+      console.error('Error creating profiling data:', error);
     }
   };
 
@@ -111,7 +113,6 @@ const EditProfiling = () => {
   const handleInputChange = (e, maxLength) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
   };
-
 
   const fetchCountries = useCallback(async () => {
     const countries = Country.getAllCountries().map((country) => ({
@@ -161,11 +162,11 @@ const EditProfiling = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Profiling" button_label1="Back"
+              <PageHeader title="Edit Profiling" user={user} module='profiling' button_label1="Back"
                 link_to1="/profiling" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>

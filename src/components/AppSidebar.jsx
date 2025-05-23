@@ -44,6 +44,8 @@ import {
 } from "react-icons/lu";
 
 import { navigation } from '../utils/Navigation';
+import { useSelector } from 'react-redux';
+import { hasModuleAccess } from '../utils/UserAccess';
 
 const iconMap = {
   MdDashboard, AiOutlineProfile, AiFillLock, MdOutlinePendingActions, MdOutlineVerifiedUser,
@@ -59,7 +61,7 @@ export default function AppSidebar() {
   const location = useLocation();
   const [navItems, setNavItems] = useState([]);
   const [collapsed, setCollapsed] = useState({});
-
+  const { user } = useSelector((state) => state.auth)
   useEffect(() => {
     const fetchNavItems = async () => {
       try {
@@ -95,39 +97,47 @@ export default function AppSidebar() {
             <li className="nav-item" key={id}>
               {hasSubItems ? (
                 <>
+                  {(hasModuleAccess(user, item.name) || item.isDefault) && (
+                    <>
+                    <NavLink
+                      className={`nav-link ${isActive(item) ? 'active' : ''}`}
+                      to="#"
+                      role="button"
+                      data-bs-toggle="collapse"
+                      aria-expanded={collapsed[id] || isActive(item) ? "true" : "false"}
+                      aria-controls={id}
+                      onClick={() =>
+                        setCollapsed(prev => ({
+                          ...prev,
+                          [id]: !prev[id],
+                        }))
+                      }
+                    >
+                      {iconMap[item.icon] && React.createElement(iconMap[item.icon], {
+                        style: { fontSize: '20px', marginRight: '10px' }
+                      })}
+                      {item.label}
+                    </NavLink>
+                    <div className={`collapse ${collapsed[id] || isActive(item) ? 'show' : ''}`} id={id}>
+                      {renderMenuItems(item.subItems, parentKey + item.label)}
+                    </div>
+                    </>
+                  )}
+                </>
+              ) : (
+                (hasModuleAccess(user, item.name) || item.isDefault) && (
+                <>
                   <NavLink
-                    className={`nav-link ${isActive(item) ? 'active' : ''}`}
-                    to="#"
-                    role="button"
-                    data-bs-toggle="collapse"
-                    aria-expanded={collapsed[id] || isActive(item) ? "true" : "false"}
-                    aria-controls={id}
-                    onClick={() =>
-                      setCollapsed(prev => ({
-                        ...prev,
-                        [id]: !prev[id],
-                      }))
-                    }
+                    className={`nav-link ${location.pathname === item.link ? 'active' : ''}`}
+                    to={item.link}
                   >
                     {iconMap[item.icon] && React.createElement(iconMap[item.icon], {
                       style: { fontSize: '20px', marginRight: '10px' }
                     })}
                     {item.label}
                   </NavLink>
-                  <div className={`collapse ${collapsed[id] || isActive(item) ? 'show' : ''}`} id={id}>
-                    {renderMenuItems(item.subItems, parentKey + item.label)}
-                  </div>
                 </>
-              ) : (
-                <NavLink
-                  className={`nav-link ${location.pathname === item.link ? 'active' : ''}`}
-                  to={item.link}
-                >
-                  {iconMap[item.icon] && React.createElement(iconMap[item.icon], {
-                    style: { fontSize: '20px', marginRight: '10px' }
-                  })}
-                  {item.label}
-                </NavLink>
+                )
               )}
             </li>
           );

@@ -40,7 +40,11 @@ function ViewLead() {
     const handleCloseStatusModal = () => setShowStatusModal(false);
     const handleShowStatusModal = () => setShowStatusModal(true);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
-
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+            setUser(user);
+    }
     const fields = [
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email' },
@@ -160,7 +164,6 @@ function ViewLead() {
     if (error) return <p>Error: {error}</p>;
 
     const onSubmit = async (data) => {
-
         try {
             const requestBody = {
                 data: {
@@ -323,11 +326,13 @@ function ViewLead() {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
                             title='Customer Lead'
+                            user={user}
+                            module='lead'
                             button_label="Log a Call"
                             button_label1="Assign"
                             button_label2="Convert to Customer"

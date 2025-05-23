@@ -1,183 +1,193 @@
 export const navigation = [
   {
     "label": "Dashboard",
+    "name": "dashboard",
     "link": "/dashboard",
-    "icon": "MdDashboard"
+    "icon": "MdDashboard",
+    "isDefault": true
   },
   {
     "label": "Profiling",
     "link": "/profiling",
+    "name": "profiling",
     "icon": "AiOutlineProfile",
     "subItems": [
       {
         "label": "Raw Data",
         "link": "/profiling",
+        "name": "profiling",
         "icon": "MdOutlinePendingActions"
       },
       {
         "label": "Verified",
         "link": "/verified-data",
+        "name": "profiling",
         "icon": "MdOutlineVerifiedUser"
       },
-    ]
+    ],
+    "isDefault": false
   },
   {
     "label": "Leads",
     "link": "/leads",
-    "icon": "MdOutlineLeaderboard"
+    "name": "lead",
+    "icon": "MdOutlineLeaderboard",
+    "isDefault": false,
   },
   {
     "label": "Customers",
     "link": "/customers",
-    "icon": "FaUsers"
+    "name": "customer",
+    "icon": "FaUsers",
+    "isDefault": false,
   },
   {
     "label": "Sales",
     "link": "/sales",
+    "name": "sale",
     "icon": "LiaSellsy",
     "subItems": [
       {
         "label": "Proposals",
         "link": "/proposals",
+        "name": "proposal",
         "icon": "PiNotebookLight"
       },
       {
         "label": "Invoices",
         "link": "/invoices",
+        "name": "invoice",
         "icon": "PiNotebookLight"
       },
       {
         "label": "Credit Notes",
         "link": "/credit-notes",
+        "name": "sale-credit-note",
         "icon": "PiNotebookLight"
       },
       {
         "label": "Payments",
         "link": "/payments",
+        "name": "sale-payment",
         "icon": "PiNotebookLight"
       },
-    ]
+    ],
+    "isDefault": false
   },
   {
     "label": "Purchase",
     "link": "/purchase",
+    "name": "purchase",
     "icon": "CiBadgeDollar",
     "subItems": [
       {
         "label": "Vendors",
         "link": "/purchase-vendors",
+        "name": "purchase-vendor",
         "icon": "MdCardMembership"
       },
       {
         "label": "Orders",
         "link": "/purchase-orders",
+        "name": "purchase-order",
         "icon": "MdCardMembership"
       },
       {
         "label": "Invoices",
         "link": "/purchase-invoices",
+        "name": "purchase-invoice",
         "icon": "MdCardMembership"
       },
       {
         "label": "Credit Notes",
         "link": "/purchase-credit-notes",
+        "name": "purchase-credit-note",
         "icon": "MdCardMembership"
       },
       {
         "label": "Payments",
         "link": "/purchase-payments",
+        "name": "purchase-payment",
         "icon": "MdCardMembership"
       },
-    ]
+    ],
+    "isDefault": false
   },
 
   {
     "label": "Users",
     "link": "/users",
+    "name": "user",
     "icon": "FaUsers",
     "subItems": [
-      // {
-      //   "label": "Permission",
-      //   "link": "/permission",
-      //   "icon": "AiFillLock"
-      // },
       {
         "label": "Role",
         "link": "/role",
+        "name": "role",
         "icon": "RiShieldUserFill"
       },
       {
         "label": "User",
         "link": "/user",
+        "name": "user",
         "icon": "FaRegUser"
       },
-    ]
+    ],
+    "isDefault": false
   },
 
   {
     "label": "Items",
     "link": "/items",
+    "name": "product",
     "icon": "MdOutlineShoppingBag",
     "subItems": [
       {
         "label": "Products",
         "link": "/products",
+        "name": "product",
         "icon": "MdOutlineInventory"
       },
       {
         "label": "Categories",
         "link": "/categories",
+        "name": "product-category",
         "icon": "MdCategory"
       },
-      {
-        "label": "Support Plans",
-        "link": "/support",
-        "icon": "MdSupportAgent",
-        "subItems": [
-          {
-            "label": "Group",
-            "link": "/groups",
-            "icon": "MdGroupWork"
-          },
-          {
-            "label": "Checklist",
-            "link": "/checklists",
-            "icon": "VscChecklist"
-          },
-          {
-            "label": "Plans",
-            "link": "/plans",
-            "icon": "IoPaperPlaneOutline"
-          },
-        ]
-      },
-    ]
+    ],
+    "isDefault": false
   },
-  // {
-  //   "label": "Support Plans",
-  //   "link": "/support",
-  //   "icon": "MdSupportAgent",
-  //   "subItems": [
-  //     {
-  //       "label": "Group",
-  //       "link": "/groups",
-  //       "icon": "MdGroupWork"
-  //     },
-  //     {
-  //       "label": "Checklist",
-  //       "link": "/checklists",
-  //       "icon": "VscChecklist"
-  //     },
-  //     {
-  //       "label": "Plans",
-  //       "link": "/plans",
-  //       "icon": "IoPaperPlaneOutline"
-  //     },
-  //   ]
-  // },
+  {
+    "label": "Support Plans",
+    "link": "/support",
+    "name": "support",
+    "icon": "MdSupportAgent",
+    "subItems": [
+      {
+        "label": "Group",
+        "link": "/groups",
+        "name": "support-group",
+        "icon": "MdGroupWork"
+      },
+      {
+        "label": "Checklist",
+        "link": "/checklists",
+        "name": "support-checklist",
+        "icon": "VscChecklist"
+      },
+      {
+        "label": "Plans",
+        "link": "/plans",
+        "name": "support-plan",
+        "icon": "IoPaperPlaneOutline"
+      },
+    ],
+    "isDefault": false
+  },
   {
     "label": "Feedback",
     "link": "/feedback",
+    "name": "feedback",
     "icon": "MdOutlineFeedback",
     "subItems": [
       {
@@ -195,75 +205,94 @@ export const navigation = [
         "link": "/feedback-settings",
         "icon": "IoSettingsOutline"
       },
-    ]
+    ],
+    "isDefault": false
   },
 
   {
     "label": "Tasks",
     "link": "/tasks",
-    "icon": "MdTaskAlt"
+    "name": "task",
+    "icon": "MdTaskAlt",
+    "isDefault": false
   },
   {
     "label": "Tickets",
     "link": "/tickets",
-    "icon": "BsClipboard2"
+    "name": "ticket",
+    "icon": "BsClipboard2",
+    "isDefault": false
   },
 
   {
     "label": "Field Visits",
     "link": "/field-visits",
-    "icon": "MdLocationPin"
+    "name": "field-visit",
+    "icon": "MdLocationPin",
+    "isDefault": false
   },
   {
     "label": "Renewals",
     "link": "/renewals",
-    "icon": "LuRefreshCw"
+    "name": "renewal",
+    "icon": "LuRefreshCw",
+    "isDefault": false
   },
 
   {
     "label": "Configurations",
     "icon": "GrDocumentConfig",
+    "name": "configuration",
     "subItems": [
       {
         "label": "Localization",
         "link": "/localization",
+        "name": "configuration",
         "icon": "MdOutlineLanguage"
       },
       {
         "label": "Tax",
         "link": "/tax",
+        "name": "configuration",
         "icon": "IoNewspaperOutline"
       },
       {
         "label": "Currency",
         "link": "/currency",
+        "name": "configuration",
         "icon": "GrCurrency"
       },
       {
         "label": "General Settings",
         "link": "/general-settings",
+        "name": "configuration",
         "icon": "IoSettingsOutline"
       },
       {
         "label": "Module Settings",
         "link": "/module-settings",
+        "name": "configuration",
         "icon": "VscFileSubmodule"
       },
       {
         "label": "Departments",
         "link": "/departments",
+        "name": "configuration",
         "icon": "RiOrganizationChart"
       },
       {
         "label": "Designations",
         "link": "/designations",
+        "name": "configuration",
         "icon": "RiUserStarLine"
       },
       {
         "label": "System Logs",
         "link": "/system-logs",
+        "name": "configuration",
         "icon": "MdHistory"
       }
-    ]
+    ],
+    "isDefault": false
   }
 ]

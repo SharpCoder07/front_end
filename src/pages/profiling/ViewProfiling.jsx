@@ -17,7 +17,7 @@ import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/ViewCard';
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 
-function ViewProfile() {
+function ViewProfiling() {
     const { id } = useParams();
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -38,7 +38,11 @@ function ViewProfile() {
     const [showStatusModal, setShowStatusModal] = useState(false);
     const handleCloseStatusModal = () => setShowStatusModal(false);
     const handleShowStatusModal = () => setShowStatusModal(true);
-
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     const fields = [
         { label: 'Product Name', key: 'product', render: (product) => product?.name || 'N/A' },
         { label: 'Name', key: 'name' },
@@ -296,11 +300,13 @@ function ViewProfile() {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
                             title='Customer Profiling'
+                            user={user}
+                            module='profiling'
                             button_label="Log a Call"
                             button_label1="Assign"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
@@ -368,4 +374,4 @@ function ViewProfile() {
     );
 }
 
-export default ViewProfile;
+export default ViewProfiling;

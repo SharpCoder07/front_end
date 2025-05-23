@@ -21,7 +21,11 @@ const EditCustomer = () => {
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
-
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+        setUser(user);
+  }
   const fetchCountries = useCallback(async () => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
@@ -112,11 +116,11 @@ const EditCustomer = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Customer" button_label1="Back"
+              <PageHeader title="Edit Customer" user={user} module='customer' button_label1="Back"
                 link_to1="/customers" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>

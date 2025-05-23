@@ -1,11 +1,17 @@
 import Sidebar from '../components/AppSidebar'
-import Header from '../components/AppHeader'
+import AppHeader from '../components/AppHeader'
+import { useState } from 'react';
 export default function Dashboard() {
-    return (
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+        setUser(user);
+  }    
+  return (
         <>
             <Sidebar />
             <div className="main-content">
-                <Header />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row mt-3">
                         <div className="col-12 col-lg-6 col-xl">
