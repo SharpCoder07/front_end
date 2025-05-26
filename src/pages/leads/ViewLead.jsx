@@ -50,7 +50,7 @@ function ViewLead() {
             setUser(user);
     }
     const fields = [
-        { label: 'Name', key: 'name' },
+        { label: 'Contact Person Name', key: 'name' },
         { label: 'Email', key: 'email' },
         { label: 'Phone', key: 'phone' },
         { label: 'Company', key: 'company' },
