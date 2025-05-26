@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { FaEye } from 'react-icons/fa';
 import { BsPencil } from 'react-icons/bs';
 import { MdLockReset } from "react-icons/md";
 import { DateFormat, DateTimeFormat } from '../utils/DateFormat';
+import { maskEmail, maskPhone } from '../utils/MaskUtils';
 
 const CommonTable = ({
   loading,
@@ -25,6 +26,8 @@ const CommonTable = ({
   handleShowResetPasswordModal,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
+  const [maskedState, setMaskedState] = useState({});
+
   const renderTags = (tags) => {
     try {
       const parsedTags = JSON.parse(tags);
@@ -81,6 +84,16 @@ const CommonTable = ({
     if (value === null || value === undefined) return 'N/A';
     return value;
   };
+  const toggleMask = (rowId, field) => {
+    setMaskedState(prev => ({
+      ...prev,
+      [rowId]: {
+        ...(prev[rowId] || {}),
+        [field]: !((prev[rowId]?.[field]) ?? true),
+      }
+    }));
+  };
+
 
   return (
     <div className="table-responsive">
@@ -299,6 +312,48 @@ const CommonTable = ({
                             return <span>{row.product?.name ?? 'N/A'}</span>;
                           case 'activity':
                             return <span>{row.action ?? 'N/A'}</span>;
+                          case 'email':
+                          case 'official_email': {
+                            const accessor = column.accessor;
+                            const value = row[accessor] ?? row.official_email ?? row.email ?? 'N/A';
+                            const isMasked = maskedState[row.id]?.[accessor] ?? true;
+                            const displayVal = isMasked ? maskEmail(value) : value;
+
+                            return (
+                              <span>
+                                {displayVal}{' '}
+                                {value !== 'N/A' && (
+                                  <button
+                                    className="btn btn-sm btn-link p-0"
+                                    onClick={() => toggleMask(row.id, accessor)}
+                                  >
+                                    {isMasked ? '👁' : '🙈'}
+                                  </button>
+                                )}
+                              </span>
+                            );
+                          }
+                          case 'mobile_no':
+                          case 'phone': {
+                            const accessor = column.accessor;
+                            const value = row[accessor] ?? 'N/A';
+                            const isMasked = maskedState[row.id]?.[accessor] ?? true;
+                            const displayVal = isMasked ? maskPhone(value) : value;
+
+                            return (
+                              <span>
+                                {displayVal}{' '}
+                                {value !== 'N/A' && (
+                                  <button
+                                    className="btn btn-sm btn-link p-0"
+                                    onClick={() => toggleMask(row.id, accessor)}
+                                  >
+                                    {isMasked ? '👁' : '🙈'}
+                                  </button>
+                                )}
+                              </span>
+                            );
+                          }
                           case 'in_stock':
                             return <span>{row.in_stock ? 'Available' : 'Out of Stock'}</span>;
                           case 'is_verified':

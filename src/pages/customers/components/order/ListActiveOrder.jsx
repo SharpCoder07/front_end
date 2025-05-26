@@ -7,7 +7,7 @@ import { DateFormat } from '../../../../utils/DateFormat'
 import { MdOutlineMail } from "react-icons/md";
 import CustomersService from '../../../../services/CustomersService';
 import CustomerProductService from '../../../../services/CustomerProductService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import ConfirmModal from '../../../../modals/ConfirmModal';
 import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
@@ -215,7 +215,6 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                     reset={reset}
                 />
             )}
-            <ToastContainer />
         </>
     )
 }
