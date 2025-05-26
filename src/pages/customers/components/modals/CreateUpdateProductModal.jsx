@@ -1,11 +1,13 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
+import { CategoryNameArray } from '../../../../utils/ConstantUtils';
 
 const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, flag, product = {} }) => {
     const initialized = useRef(false);
+    const [categoryHasSubscription, setCategoryHasSubscription] = useState(false);
     const statusOptions = [
         { value: 'active', label: 'Active' },
         { value: 'inactive', label: 'Inactive' },
@@ -17,7 +19,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     ];
     const productOptions = flag === 'renewal' || flag === 'addon'
         ? product ? [{ value: product.value, label: product.label }] : []
-        : productList.map(product => ({ value: product.id, label: product.name }));
+        : productList.map(product => ({ value: product.id, label: product.name, category: product.category }));
 
     // Normal create/edit mode
     useEffect(() => {
@@ -40,15 +42,19 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
 
     // Renewal mode only
 
-useEffect(() => {
-    if (!initialized.current && (flag === 'renewal' || flag === 'addon') && product?.value) {
-        setValue('product_id', [product.value]);
-        setValue('product_type', flag);
-        setValue('status', 'active');
-        initialized.current = true;
-    }
-}, [flag, product?.value, setValue]);
+    useEffect(() => {
+        if (!initialized.current && (flag === 'renewal' || flag === 'addon') && product?.value) {
+            setValue('product_id', [product.value]);
+            setValue('product_type', flag);
+            setValue('status', 'active');
+            initialized.current = true;
+        }
+    }, [flag, product?.value, setValue]);
 
+    const handleProductChange = (selectedOptions) => {
+        const selectedCategoryName = selectedOptions?.[0]?.category?.name;
+        setCategoryHasSubscription(CategoryNameArray.includes(selectedCategoryName));
+    };
 
     const modalTitle =
         flag === 'renewal' ? 'Renewal Product' :
@@ -75,9 +81,10 @@ useEffect(() => {
                                         options={productOptions}
                                         placeholder="Select products"
                                         isMulti
-                                        onChange={(selectedOptions) =>
-                                            field.onChange(selectedOptions ? selectedOptions.map(option => option.value) : [])
-                                        }
+                                        onChange={(selectedOptions) => {
+                                            field.onChange(selectedOptions ? selectedOptions.map(option => option.value) : []);
+                                            handleProductChange(selectedOptions);
+                                        }}
                                         value={productOptions.filter(option => field.value?.includes(option.value))}
                                     />
                                 )}
@@ -112,30 +119,31 @@ useEffect(() => {
                             {errors.invoice_no && <span className="text-danger mt-2">{errors.invoice_no.message}</span>}
                         </div>
                     </div>
-                    <div className="row mt-3">
-                        <div className="col-12 col-md-6">
-                            <label className="fw-bold">Start Date</label>
-                            <input
-                                type="date"
-                                {...register('start_date', {
-                                    required: 'Start date is required.',
-                                })}
-                                className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
-                            />
-                            {errors.start_date && <span className="text-danger mt-2">{errors.start_date.message}</span>}
-                        </div>
-                        <div className="col-12 col-md-6">
-                            <label className="fw-bold">Expiry Date</label>
-                            <input
-                                type="date"
-                                {...register("expiry_date", {
-                                    required: "Expiry date is required.",
-                                })}
-                                className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
-                            />
-                            {errors.expiry_date && <span className="text-danger mt-2">{errors.expiry_date.message}</span>}
-                        </div>
-                    </div>
+                    {categoryHasSubscription && (
+                        <div className="row mt-3">
+                            <div className="col-12 col-md-6">
+                                <label className="fw-bold">Start Date</label>
+                                <input
+                                    type="date"
+                                    {...register('start_date', {
+                                        required: categoryHasSubscription ? 'Start date is required.' : false,
+                                    })}
+                                    className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                                />
+                                {errors.start_date && <span className="text-danger mt-2">{errors.start_date.message}</span>}
+                            </div>
+                            <div className="col-12 col-md-6">
+                                <label className="fw-bold">Expiry Date</label>
+                                <input
+                                    type="date"
+                                    {...register("expiry_date", {
+                                        required: categoryHasSubscription ? "Expiry date is required." : false,
+                                    })}
+                                    className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
+                                />
+                                {errors.expiry_date && <span className="text-danger mt-2">{errors.expiry_date.message}</span>}
+                            </div>
+                        </div>)}
                     <div className="row mt-3">
                         <div className="col-12 col-md-6">
                             <label className="fw-bold">Status</label>
