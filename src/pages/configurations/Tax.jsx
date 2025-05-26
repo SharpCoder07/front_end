@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Tax = () => {
   return (
     <div className='d-flex justify-content-center align-items-center text-center vh-100'>

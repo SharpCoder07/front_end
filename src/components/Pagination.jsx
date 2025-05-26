@@ -1,5 +1,3 @@
-import React from 'react';
-
 const Pagination = ({ currentPage, totalPages, setCurrentPage }) => {
   const getPageNumbers = () => {
     const delta = 2; // number of pages before and after current

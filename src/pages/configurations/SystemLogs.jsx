@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -12,7 +12,6 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
 
-
 const SystemLogs = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -22,6 +21,10 @@ const SystemLogs = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
   const columns = [
     { Header: 'Log ID', accessor: 'id' },
     { Header: 'Actioned By', accessor: 'user.name' },
@@ -95,11 +98,12 @@ const SystemLogs = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="System Logs" />
+              <PageHeader title="System Logs"   user={user}
+                module="configuration"/>
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -150,6 +154,7 @@ const SystemLogs = () => {
                       showActions={false}
                       rows={rows}
                       handleShowViewModal={(logId) => handleShowViewModal(logId)}
+                      offset={offset}
                     />
                     <ToastContainer />
 

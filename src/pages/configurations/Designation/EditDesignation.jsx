@@ -1,4 +1,4 @@
-import React, { useState, useEffect} from 'react';
+import { useState, useEffect} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import AppSidebar from '../../../components/AppSidebar';
@@ -15,6 +15,10 @@ const EditDesignation = () => {
     const [loading, setLoading] = useState(false);
     const [departmentList, setDepartmentList] = useState([]);
     const navigate = useNavigate();
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     useEffect(() => {
 
@@ -87,12 +91,13 @@ const EditDesignation = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Edit Designation' button_label1="Back"
-                                link_to1="/designations" className1="btn btn-primary btn-sm" />
+                                link_to1="/designations" className1="btn btn-primary btn-sm"  user={user}
+                                module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">

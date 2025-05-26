@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -12,7 +12,6 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
-import { useAuth } from '../../contexts/AuthContext';
 
 const EditTask = () => {
   const { id } = useParams();
@@ -21,7 +20,6 @@ const EditTask = () => {
   const [typeOptions, setTypeOptions] = useState([]);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
-  const { user } = useAuth();
   const startDate = watch('start_date')
   const options = useMemo(() => [
     { value: 'low', label: 'Low' },
@@ -29,6 +27,10 @@ const EditTask = () => {
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ], []);
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
   const fetchData = useCallback(async () => {
     try {
@@ -132,12 +134,13 @@ const EditTask = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Edit Task" button_label1="Back"
-                link_to1="/tasks" className1="btn btn-primary btn-sm" />
+                link_to1="/tasks" className1="btn btn-primary btn-sm" user={user}
+                module="tasks" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
