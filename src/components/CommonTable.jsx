@@ -4,30 +4,18 @@ import { FaEye } from 'react-icons/fa';
 import { BsPencil } from 'react-icons/bs';
 import { MdLockReset } from "react-icons/md";
 import { DateFormat, DateTimeFormat } from '../utils/DateFormat';
+import MaskedField from './MaskedField';
 import { maskEmail, maskPhone } from '../utils/MaskUtils';
 
-const CommonTable = ({
-  loading,
-  rows,
-  columns,
-  onSelectAllChange,
-  selectedRows,
-  onCheckboxChange,
-  setSelectedRows,
-  handleShowAssignModal,
-  handleEditClick,
-  basePath,
-  showLimitedOptions,
-  showCheckboxes = true,
-  showActions = true,
-  handleShowViewModal,
-  handleShowStatusModal,
-  offset = 0,
-  handleShowResetPasswordModal,
+const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, onCheckboxChange, setSelectedRows, handleShowAssignModal, handleEditClick, basePath, showLimitedOptions, showCheckboxes = true, showActions = true, handleShowViewModal, handleShowStatusModal, offset = 0, handleShowResetPasswordModal,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
-  const [maskedState, setMaskedState] = useState({});
-
+  const [unmaskedField, setUnmaskedField] = useState({ rowId: null, field: null });
+  const toggleMask = (rowId, field) => {
+    setUnmaskedField((prev) =>
+      prev.rowId === rowId && prev.field === field ? { rowId: null, field: null } : { rowId, field }
+    );
+  };
   const renderTags = (tags) => {
     try {
       const parsedTags = JSON.parse(tags);
@@ -84,16 +72,6 @@ const CommonTable = ({
     if (value === null || value === undefined) return 'N/A';
     return value;
   };
-  const toggleMask = (rowId, field) => {
-    setMaskedState(prev => ({
-      ...prev,
-      [rowId]: {
-        ...(prev[rowId] || {}),
-        [field]: !((prev[rowId]?.[field]) ?? true),
-      }
-    }));
-  };
-
 
   return (
     <div className="table-responsive">
@@ -312,50 +290,40 @@ const CommonTable = ({
                             return <span>{row.product?.name ?? 'N/A'}</span>;
                           case 'activity':
                             return <span>{row.action ?? 'N/A'}</span>;
+                          case 'in_stock':
+                            return <span>{row.in_stock ? 'Available' : 'Out of Stock'}</span>;
                           case 'email':
                           case 'official_email': {
                             const accessor = column.accessor;
-                            const value = row[accessor] ?? row.official_email ?? row.email ?? 'N/A';
-                            const isMasked = maskedState[row.id]?.[accessor] ?? true;
-                            const displayVal = isMasked ? maskEmail(value) : value;
+                            const value = row[accessor] || row.official_email || row.email || 'N/A';
+                            const isUnmasked =
+                              unmaskedField.rowId === row.id && unmaskedField.field === accessor;
 
                             return (
-                              <span>
-                                {displayVal}{' '}
-                                {value !== 'N/A' && (
-                                  <button
-                                    className="btn btn-sm btn-link p-0"
-                                    onClick={() => toggleMask(row.id, accessor)}
-                                  >
-                                    {isMasked ? '👁' : '🙈'}
-                                  </button>
-                                )}
-                              </span>
+                              <MaskedField
+                                value={value}
+                                isUnmasked={isUnmasked}
+                                maskFn={maskEmail}
+                                onToggle={() => toggleMask(row.id, accessor)}
+                              />
                             );
                           }
                           case 'mobile_no':
                           case 'phone': {
                             const accessor = column.accessor;
-                            const value = row[accessor] ?? 'N/A';
-                            const isMasked = maskedState[row.id]?.[accessor] ?? true;
-                            const displayVal = isMasked ? maskPhone(value) : value;
+                            const value = row[accessor] || 'N/A';
+                            const isUnmasked =
+                              unmaskedField.rowId === row.id && unmaskedField.field === accessor;
 
                             return (
-                              <span>
-                                {displayVal}{' '}
-                                {value !== 'N/A' && (
-                                  <button
-                                    className="btn btn-sm btn-link p-0"
-                                    onClick={() => toggleMask(row.id, accessor)}
-                                  >
-                                    {isMasked ? '👁' : '🙈'}
-                                  </button>
-                                )}
-                              </span>
+                              <MaskedField
+                                value={value}
+                                isUnmasked={isUnmasked}
+                                maskFn={maskPhone}
+                                onToggle={() => toggleMask(row.id, accessor)}
+                              />
                             );
                           }
-                          case 'in_stock':
-                            return <span>{row.in_stock ? 'Available' : 'Out of Stock'}</span>;
                           case 'is_verified':
                             return <span>{row.is_verified ? 'Yes' : 'No'}</span>;
                           default:
