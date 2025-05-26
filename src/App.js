@@ -48,7 +48,6 @@ import CreatePlan from './pages/plans/CreatePlan';
 import EditPlan from './pages/plans/EditPlan';
 import VerifiedProfiling from './pages/profiling/VerifiedProfiling';
 import Tickets from './pages/tickets/Tickets';
-import EditTicket from './pages/tickets/EditTicket';
 import ViewTicket from './pages/tickets/ViewTicket';
 import Departments from './pages/configurations/Department/Departments';
 import CreateDepartment from './pages/configurations/Department/CreateDepartment';
@@ -180,7 +179,6 @@ function App() {
 
           {/* Tickets Routes */}
           <Route path='tickets' element={<Tickets />} />
-          <Route path='tickets/:id/edit' element={<EditTicket />} />
           <Route path='tickets/:id/:service' element={<ViewTicket />} />
 
            {/* Feedback Routes */}
