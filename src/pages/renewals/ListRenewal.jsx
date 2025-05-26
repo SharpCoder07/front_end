@@ -170,16 +170,19 @@ const ListRenewal = () => {
         name: RenewalSettings
       });
       if (response.status === 200) {
-        const responseData = response?.data?.data?.configuration[0];
-
-        const value = Array.isArray(responseData.value)
+        if (response?.data?.data?.configuration > 0) {
+          const responseData = response?.data?.data?.configuration[0];
+        const value = Array.isArray(responseData?.value)
           ? responseData.value[0]
           : JSON.parse(responseData?.value)[0];
         setRenewalDays(value);
+         }
       } else {
         toast.error(response?.data?.message);
       }
     } catch (error) {
+      console.error(error);
+
       toast.error(error?.message || "An error occurred");
     }
   }, []);
