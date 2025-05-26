@@ -227,7 +227,6 @@ const CreateProfiling = () => {
                         <input
                           type="email"
                           {...register('email', {
-                            required: "The email field is required.",
                             pattern: {
                               value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                               message: "Email must be a valid email address"

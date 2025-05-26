@@ -57,6 +57,15 @@ getAll: async ({ page, limit, search, offset, filters, products } = {}) => {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+  delete: async (id) => {
+    try {
+      const url = `${BASE_URL}/customer-orders/${id}`;
+      return await api.delete(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in deleting customer orders", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
   };
 
 export default CustomerProductService;

@@ -4,7 +4,7 @@ import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../../../utils/DateFormat';
 import CustomersService from '../../../../services/CustomersService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { MdAutorenew } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
@@ -117,7 +117,6 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
 
                 </tbody>
             </table>
-            <ToastContainer />
             {showRenewalModal && (
                 <CreateUpdateProductModal 
                 show={showRenewalModal} 

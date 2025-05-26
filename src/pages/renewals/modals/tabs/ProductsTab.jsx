@@ -1,12 +1,10 @@
-import React from 'react';
-
 const ProductsTab = ({ products }) => {
   return (
     <>
       {products?.length > 0 ? (
-        <div className="table-responsive">
-          <table className="table">
-            <thead>
+        <div className="table-responsive" style={{ maxHeight: "400px", overflowY: "auto" }}>
+          <table className="table table-striped mb-0">
+            <thead className="bg-light position-sticky top-0">
               <tr>
                 <th>Product</th>
                 <th>Type</th>
@@ -24,14 +22,18 @@ const ProductsTab = ({ products }) => {
                   <td>{product.quantity}</td>
                   <td>{new Date(product.start_date).toLocaleDateString()}</td>
                   <td>{new Date(product.expiry_date).toLocaleDateString()}</td>
-                  <td>{product.status}</td>
+                  <td>
+                    <span className={`badge bg-${product.status === 'active' ? 'success' : 'secondary'}`}>
+                      {product.status}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : (
-        <p>No products found</p>
+        <p className="text-muted className='text-center'">No products found</p>
       )}
     </>
   );

@@ -1,12 +1,10 @@
-import React from 'react';
-
 const EmployeesTab = ({ employees }) => {
   return (
     <>
       {employees?.length > 0 ? (
-        <div className="table-responsive">
-          <table className="table">
-            <thead>
+        <div className="table-responsive" style={{ maxHeight: "400px", overflowY: "auto" }}>
+          <table className="table table-striped mb-0">
+            <thead className="bg-light position-sticky top-0">
               <tr>
                 <th>Name</th>
                 <th>Email</th>
@@ -29,7 +27,7 @@ const EmployeesTab = ({ employees }) => {
           </table>
         </div>
       ) : (
-        <p>No employees found</p>
+        <p className='text-center'>No employees found</p>
       )}
     </>
   );

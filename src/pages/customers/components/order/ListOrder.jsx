@@ -92,6 +92,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         closeProductModal();
         reset();
         setActiveTab('active');
+        return true;
       }
     } catch (error) {
       console.error(error);
@@ -180,6 +181,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                   loading={loading}
                   handleEdit={handleEdit}
                   toggleView={toggleView}
+                  setProducts={setProducts}
+                  onSubmit={onSubmit}
                 />
               ) : (
                 activeTab === 'expired' && view === 'products' && (
@@ -223,7 +226,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         />
       )}
 
-      <ToastContainer containerId={'ticket-container'} />
+      <ToastContainer  />
     </>
   );
 };
