@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
@@ -57,11 +57,16 @@ const CreateFieldVisit = () => {
     const handleFileUpload = (urls) => {
         console.log("Uploaded URLs:", urls)
     }
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
+
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -70,6 +75,8 @@ const CreateFieldVisit = () => {
                                 button_label1="Back"
                                 link_to1="/field-visits"
                                 className1="btn btn-sm btn-primary"
+                                 user={user}
+                                 module="field-visits"
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">

@@ -1,4 +1,3 @@
-import React from "react";
 import { Modal, Button } from "react-bootstrap";
 
 const ConfirmModal = ({ show, onCancel, onConfirm, id, heading, content, type }) => {

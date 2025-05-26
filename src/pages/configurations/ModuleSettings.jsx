@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -10,6 +10,10 @@ const ModuleSettings = () => {
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(false);
   const [modules, setModules] = useState([]);
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
   useEffect(() => {
     const fetchModules = async () => {
@@ -70,11 +74,12 @@ const ModuleSettings = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Module Settings" />
+              <PageHeader title="Module Settings" user={user}
+                module="configuration" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit}>
                   {modules.map((module) => (

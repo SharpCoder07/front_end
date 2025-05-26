@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { IoSettingsOutline } from 'react-icons/io5'
 import { GrCheckmark, GrClose } from 'react-icons/gr'
 import ProductService from '../services/ProductService'

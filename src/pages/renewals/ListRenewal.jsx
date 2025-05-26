@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
@@ -16,7 +16,6 @@ import ProductService from '../../services/ProductService'
 import CustomerProductService from '../../services/CustomerProductService'
 import ConfigurationService from '../../services/ConfigurationsServices'
 import { RenewalSettings } from '../../utils/ConstantUtils'
-
 
 const ListRenewal = () => {
   const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
@@ -84,6 +83,11 @@ const ListRenewal = () => {
     setCustomerId(customerId);
 
   }
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
+    
   const fetchProductList = async () => {
     try {
       const response = await ProductService.list();
@@ -186,12 +190,14 @@ const ListRenewal = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader title='Renewal' />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12">
               <PageHeader
                 title={"Renewal"}
+                user={user}
+                module="renewal"
               />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

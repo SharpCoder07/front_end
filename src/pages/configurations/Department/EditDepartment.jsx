@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import AppSidebar from '../../../components/AppSidebar';
@@ -11,6 +11,10 @@ const EditDepartment = () => {
     const { id } = useParams();
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchData = useCallback(async () => {
         try {
@@ -52,12 +56,13 @@ const EditDepartment = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Edit Department' button_label1="Back"
-                             link_to1="/departments" className1="btn btn-primary btn-sm" />
+                             link_to1="/departments" className1="btn btn-primary btn-sm" user={user}
+                             module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">

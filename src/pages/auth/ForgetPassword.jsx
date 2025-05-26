@@ -1,4 +1,3 @@
-import React from "react";
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
 import { toast, ToastContainer } from "react-toastify";

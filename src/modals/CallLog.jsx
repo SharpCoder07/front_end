@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 
 const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, selectedStatus, handleCallLog, reset , today}) => {

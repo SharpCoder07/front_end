@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import AppSidebar from '../../components/AppSidebar';
@@ -7,13 +7,15 @@ import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
 import { toast } from 'react-toastify';
-import { useAuth } from '../../contexts/AuthContext';
 
 const currency_API_URL = 'http://worldtimeapi.org/api/timezone';
 const Currency = () => {
     const [currencies, setCurrencies] = useState([]);
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const { user } = useAuth();
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     useEffect(() => {
         const fetchCurrencies = async () => {
@@ -59,11 +61,12 @@ const Currency = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Currency' />
+                            <PageHeader title='Currency' user={user}
+                            module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">

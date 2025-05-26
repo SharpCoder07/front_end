@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
-import { useAuth } from '../../contexts/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
 
 const GeneralSettings = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [image, setImage] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
-    const { user } = useAuth();
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
@@ -54,11 +56,12 @@ const GeneralSettings = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title="General Settings" />
+                            <PageHeader title="General Settings" user={user}
+                             module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">

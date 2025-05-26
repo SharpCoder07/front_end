@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
@@ -14,7 +14,10 @@ const RenewalReminder = () => {
   const [loading, setLoading] = useState(false);
   const [id, setId] = useState('');
   const settingName = RenewalSettings;
-
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
   const renderTooltip = (props) => (
     <Tooltip id="button-tooltip" {...props}>
       Enter the number of days in advance you want to send a reminder email before a subscription expires.
@@ -69,7 +72,7 @@ const RenewalReminder = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12">
@@ -78,6 +81,8 @@ const RenewalReminder = () => {
                 button_label1="Back"
                 link_to1="/configurations"
                 className1="btn btn-sm btn-primary"
+                user={user}
+                module="configuration"
               />
               <div className="row">
                 <div className="col-12 col-xl-12">

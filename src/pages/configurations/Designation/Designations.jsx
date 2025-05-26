@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
@@ -16,6 +16,10 @@ const Designations = () => {
     const [selectedRows, setSelectedRows] = useState([]);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [rows, setRows] = useState([]);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     const columns = [
         { Header: '', accessor: '' },
         { Header: 'Name', accessor: 'name' },
@@ -119,12 +123,13 @@ const Designations = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
               <PageHeader title="Designations" button_label="Create" link_to="create" 
-                className="btn btn-sm btn-primary me-2" />
+                className="btn btn-sm btn-primary me-2" user={user}
+                module="configuration" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
