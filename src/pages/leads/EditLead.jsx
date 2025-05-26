@@ -23,7 +23,11 @@ const EditLead = () => {
     const [stateList, setStateList] = useState([]);
     const [cityList, setCityList] = useState([]);
     const [selectedCountry, setSelectedCountry] = useState(null);
-
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+            setUser(user);
+    }
     const fetchData = useCallback(async () => {
         try {
             const leadResponse = await LeadsService.get(id);
@@ -32,7 +36,6 @@ const EditLead = () => {
             const assignees = assigneeResponse.data.data;
 
             if (leadData) {
-
                 let assignedToData = {};
                 if (leadData.assignedTo) {
                     assignedToData = {
@@ -158,11 +161,11 @@ const EditLead = () => {
             <ToastContainer />
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title="Edit Lead" button_label1="Back"
+                            <PageHeader title="Edit Lead" user={user} module='lead' button_label1="Back"
                                 link_to1="/leads" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>

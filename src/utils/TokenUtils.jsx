@@ -1,5 +1,6 @@
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
+import AuthService from "../services/AuthService";
 const BASE_URL = process.env.REACT_APP_API_URL;
 
 // Utility function to check if the token is expired
@@ -35,7 +36,7 @@ export const getUser = async() => {
     if (token) {
         const user = jwtDecode(token);
         if (!user || !user.id) throw new Error("Invalid token payload");
-        return user
+        return await AuthService.getUser(user.id);
     }else{
       return null;
     }

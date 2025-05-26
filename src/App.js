@@ -1,4 +1,3 @@
-import React from 'react'
 import 'bootstrap/dist/js/bootstrap.bundle.min';
 import { Routes, Route } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
@@ -7,7 +6,6 @@ import "./App.css"
 import Profiling from './pages/profiling/Profiling';
 import CreateProfiling from './pages/profiling/CreateProfiling';
 import EditProfiling from './pages/profiling/EditProfiling';
-import ViewProfile from './pages/profiling/ViewProfile';
 import Lead from './pages/leads/Lead';
 import CreateLead from './pages/leads/CreateLead';
 import ViewLead from './pages/leads/ViewLead';
@@ -28,8 +26,7 @@ import Tasks from './pages/tasks/Tasks';
 import CreateTask from './pages/tasks/CreateTask';
 import EditTask from './pages/tasks/EditTask';
 import ViewTask from './pages/tasks/ViewTask'
-import { AuthProvider } from './contexts/AuthContext';
-import PrivateRoute from './PriavateRoute';
+import PrivateRoute from './PrivateRoute';
 import CreateUser from './pages/users/CreateUser';
 import EditUser from './pages/users/EditUser';
 import CreateRole from './pages/roles/CreateRole';
@@ -51,7 +48,6 @@ import CreatePlan from './pages/plans/CreatePlan';
 import EditPlan from './pages/plans/EditPlan';
 import VerifiedProfiling from './pages/profiling/VerifiedProfiling';
 import Tickets from './pages/tickets/Tickets';
-import EditTicket from './pages/tickets/EditTicket';
 import ViewTicket from './pages/tickets/ViewTicket';
 import Departments from './pages/configurations/Department/Departments';
 import CreateDepartment from './pages/configurations/Department/CreateDepartment';
@@ -77,8 +73,8 @@ import ListCreditNote from './pages/sales/credit-note/ListCreditNote';
 import CreateCreditNote from './pages/sales/credit-note/CreateCreditNote';
 import ViewCompany from './pages/company/ViewCompany';
 import ViewUser from './pages/users/ViewUser';
-import Account from './pages/account/Account';
-import Enable2FactorAuth from './pages/account/Enable2FactorAuth';
+import Profile from './pages/profile/Profile';
+import Enable2FactorAuth from './pages/profile/Enable2FactorAuth';
 import Invoices from './pages/purchase/Invoices';
 import CreditNotes from './pages/purchase/CreditNotes';
 import Payments from './pages/purchase/Payments';
@@ -89,13 +85,14 @@ import ListRenewal from './pages/renewals/ListRenewal';
 import ForgetPassword from './pages/auth/ForgetPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import CreateFieldVisit from './pages/field-visit/CreateFieldVisit';
+import ViewProfiling from './pages/profiling/ViewProfiling';
 import ListConfiguration from './pages/configurations/ListConfiguration';
 import RenewalReminder from './pages/configurations/RenewalReminder';
 
 function App() {
 
   return (
-    <AuthProvider>
+    // <AuthProvider>
       <Routes>
         <Route index path="/" name="Login" element={<Login />} />
         <Route index path="/forget-password" name="Forget Password" element={<ForgetPassword />} />
@@ -109,7 +106,7 @@ function App() {
           <Route path='/verified-data/create' element={<CreateProfiling />} />
           <Route path='profiling/create' element={<CreateProfiling />} />
           <Route path='profiling/:id/edit' element={<EditProfiling />} />
-          <Route path='profiling/:id' element={<ViewProfile />} />
+          <Route path='profiling/:id' element={<ViewProfiling />} />
 
           <Route path='leads' element={<Lead />} />
           <Route path='leads/create' element={<CreateLead />} />
@@ -182,7 +179,6 @@ function App() {
 
           {/* Tickets Routes */}
           <Route path='tickets' element={<Tickets />} />
-          <Route path='tickets/:id/edit' element={<EditTicket />} />
           <Route path='tickets/:id/:service' element={<ViewTicket />} />
 
            {/* Feedback Routes */}
@@ -219,9 +215,9 @@ function App() {
              {/* Company Routes */}
              <Route path='company/:id/view' element={<ViewCompany />} />
 
-             {/* Account Routes */}
-             <Route path='account' element={<Account />} />
-             <Route path='account/authenticator' element={<Enable2FactorAuth />} />
+             {/* Profile Routes */}
+             <Route path='profile' element={<Profile />} />
+             <Route path='profile/authenticator' element={<Enable2FactorAuth />} />
 
              {/* Purchase Routes */}
              <Route path='purchase-invoices' element={<Invoices />} />
@@ -246,7 +242,7 @@ function App() {
 
         <Route path="*" element={<NoMatch />} />
       </Routes>
-    </AuthProvider> 
+    // </AuthProvider> 
   )
 }
 

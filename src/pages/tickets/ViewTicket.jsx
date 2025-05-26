@@ -1,25 +1,20 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
-
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
 import RecentActivity from '../../components/RecentActivity';
 import LogsTable from '../../components/LogsTable';
-
 import ProductTicketService from '../../services/ProductTicketService';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import ReplyService from '../../services/ReplyService';
 import UsersService from '../../services/UsersService';
 import CallLogService from '../../services/CallLogService';
-
 import Assign from '../../modals/Assign';
 import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import CallLog from '../../modals/CallLog';
-
-import { useAuth } from '../../contexts/AuthContext';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
 import { DateFormat , DateTimeFormat } from '../../utils/DateFormat';
 import AnonymousTicketService from '../../services/AnonymousTicketService';
@@ -31,7 +26,6 @@ const ViewTicket = () => {
     const [ticket, setTicket] = useState([]);
     const type = service === 'basic' ? 'product_ticket' : service === 'premium' ? 'subscription_ticket' : service === 'anonymous' ? 'anonymous_ticket' : '';
     const [comments, setComments] = useState([]);
-    const { user } = useAuth();
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [ticketId, setTicketId] = useState(null);
     const [columnType, setColumnType] = useState(null);
@@ -47,7 +41,10 @@ const ViewTicket = () => {
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const [loading, setLoading] = useState(true);
-
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     useEffect(() => {
         const fetchTicket = async () => {
@@ -328,7 +325,7 @@ const ViewTicket = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title="Tickets" />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -340,6 +337,8 @@ const ViewTicket = () => {
                                 button_label1="Log a Call"
                                 buttonAttributes1={{ onClick: handleButtonClick }}
                                 className1="btn btn-sm btn-info"
+                                user={user}
+                                module="tickets"
                             />
                         </div>
                         <div className="tab-content">

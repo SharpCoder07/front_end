@@ -32,7 +32,8 @@ export const AuthProvider = ({children}) => {
                         logout();
                     }
                 }catch(error){
-
+                    console.error("Error in refresh token.", error);
+                    logout();
                 }
             }else{
                 const userData = await getUser();

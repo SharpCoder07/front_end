@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
@@ -21,6 +21,10 @@ const ListConfiguration = () => {
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [rows, setRows] = useState([]);
     const [totalPages, setTotalPages] = useState(1);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const handleSearchChange = async e => {
         setSearchTerm(e.target.value);
@@ -69,11 +73,12 @@ const ListConfiguration = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title="Configuration" />
+                <AppHeader userData={handleUserData} title="Configuration"/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
-                            <PageHeader title="Configurations" />
+                            <PageHeader title="Configurations" user={user}
+                            module="configuration"/>
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">

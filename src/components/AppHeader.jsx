@@ -1,22 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react'
+import{ useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext';
 import { BsThreeDotsVertical } from "react-icons/bs";
 import NotificationService from '../services/NotificationService';
 import { formatTimeAgo } from '../utils/DateFormat';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from '../store/slices/AuthSlice';
 
 
-export default function AppHeader() {
+export default function AppHeader({userData}) {
     const dropdownRef = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
-    const { logout, user } = useAuth();
     const [notifications, setNotifications] = useState([]);
     const [activeMenuId, setActiveMenuId] = useState(null);
     const hasUnread = notifications.some((n) => !n.is_read);
     const capitalizeFirst = (str) => str?.charAt(0).toUpperCase() + str?.slice(1);
-
-
-
+    const { user } = useSelector((state) => state.auth);
+    const dispatch = useDispatch();
     useEffect(() => {
         const getNotifications = async () => {
             if (!user?.id) return;
@@ -31,6 +30,9 @@ export default function AppHeader() {
         getNotifications();
     }, [user?.id]);
 
+    useEffect(() => {
+        userData(user);
+    }, [userData, user]);
 
     useEffect(() => {
         if (dropdownRef.current) {
@@ -43,6 +45,13 @@ export default function AppHeader() {
         }
         document.getElementsByTagName('body')[0].className = '';
     }, [isOpen]);
+
+    const handleLogout = () => {
+        dispatch(logout());
+        setIsOpen(false);
+        setNotifications([]);
+        setActiveMenuId(null);
+    }
 
     const toggleDropDown = () => {
         setIsOpen((prevState) => !prevState);
@@ -58,7 +67,6 @@ export default function AppHeader() {
         try {
             const response = await NotificationService.markAsRead(id);
             if (response.status === 200) {
-                console.log("Marked as read:", id);
                 setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
                 setActiveMenuId(null);
             }
@@ -71,7 +79,6 @@ export default function AppHeader() {
         try {
             const response = await NotificationService.delete(id);
             if (response.status === 200) {
-                console.log("Deleted:", id);
                 setNotifications((prev) => prev.filter((n) => n.id !== id));
                 setActiveMenuId(null);
             }
@@ -80,7 +87,6 @@ export default function AppHeader() {
             throw new Error(error.response?.data?.message || error.message);
         }
     }
-
     return (
         <>
             <nav className="navbar navbar-expand-md navbar-light d-none d-md-flex" id="topbar">
@@ -197,11 +203,10 @@ export default function AppHeader() {
                             {isOpen && (
                                 <div className="dropdown-menu dropdown-menu-end" ref={dropdownRef} data-bs-popper="static">
                                     {user?.name && (<h6 className="dropdown-header">Welcome {user?.name.toUpperCase()}</h6>)}
-                                    <Link to="/" className="dropdown-item">Profile</Link>
+                                    <Link to="/profile" className="dropdown-item">Profile</Link>
                                     <Link to="/" className="dropdown-item">Settings</Link>
-                                    <Link to="/account" className="dropdown-item">Account</Link>
                                     <hr className="dropdown-divider" />
-                                    <Link to="/" onClick={logout} className="dropdown-item">Logout</Link>
+                                    <Link to="/" onClick={handleLogout} className="dropdown-item">Logout</Link>
                                 </div>
                             )
                             }

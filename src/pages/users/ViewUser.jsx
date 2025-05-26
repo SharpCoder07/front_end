@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
 import UsersService from '../../services/UsersService';
 import AppSidebar from '../../components/AppSidebar';
@@ -8,7 +8,11 @@ import { toast } from 'react-toastify';
 
 const ViewUser = () => {
     const { id } = useParams();
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -33,10 +37,12 @@ const ViewUser = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <PageHeader
                         title="User Details"
+                        user={user}
+                        module='user'
                         button_label1="Back"
                         link_to1="/user"
                         className1="btn btn-primary btn-sm"

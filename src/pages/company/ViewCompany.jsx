@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import { toast, ToastContainer } from 'react-toastify';
 import CompanyService from '../../services/CompanyService';

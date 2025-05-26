@@ -34,6 +34,10 @@ const ListCategory = () => {
     const [alert, setAlert] = useState(false);
     const [error, setError] = useState('');
     const [selectedRows, setSelectedRows] = useState([]);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchCategories = useCallback(async () => {
         try {
@@ -99,11 +103,12 @@ const ListCategory = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='Categories' />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+                            <PageHeader title="Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+                            module="categories" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>

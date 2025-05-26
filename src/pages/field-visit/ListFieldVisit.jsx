@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import AppHeader from '../../components/AppHeader'
 import AppSidebar from '../../components/AppSidebar'
@@ -40,15 +40,20 @@ const ListFieldVisit = () => {
         // Handle edit click logic here
         console.log('Edit clicked for row:', row)
     }
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
   return (
      <>
                 <AppSidebar />
                 <div className="main-content">
-                    <AppHeader title='Field Visits' />
+               <AppHeader userData={handleUserData}/>
                     <div className="container-fluid">
                         <div className="row justify-content-center">
                             <div className="col-12 ">
-                                <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+                                <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary"  user={user}
+                                module="field-visits" />
                                 {alert && (
                                     <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                         <strong> {error}!</strong>

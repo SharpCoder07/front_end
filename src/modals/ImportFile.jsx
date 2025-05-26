@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Modal, Button, Table } from "react-bootstrap";
 import * as XLSX from "xlsx";
 import { FaDownload } from "react-icons/fa";

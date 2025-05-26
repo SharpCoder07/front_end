@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm, } from 'react-hook-form';
 import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
@@ -11,6 +11,10 @@ const CreateDepartment = () => {
     const navigate = useNavigate();
     const { register, handleSubmit, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const onSubmit = async (data) => {
         setLoading(true);
@@ -33,12 +37,13 @@ const CreateDepartment = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Create Department' button_label1="Back"
-                             link_to1="/departments" className1="btn btn-primary btn-sm"  />
+                             link_to1="/departments" className1="btn btn-primary btn-sm" user={user}
+                             module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">

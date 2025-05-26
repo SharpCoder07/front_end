@@ -17,6 +17,7 @@ const CreateRole = () => {
     const [modules, setModules] = useState([]);
     const [permissions, setPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState([]);
+    const [user, setUser] = useState({});
 
     useEffect(() => {
         async function getModules() {
@@ -80,11 +81,14 @@ const CreateRole = () => {
             setError(error.message)
         }
     }
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     return (
         <>
         <AppSidebar />
         <div className="main-content">
-            <AppHeader/>
+            <AppHeader userData={handleUserData}/>
             <div className="container-fluid">
                 <div className="row justify-content-center">
                     <div className="col-12 ">

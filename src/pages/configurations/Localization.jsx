@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import AppSidebar from '../../components/AppSidebar';
@@ -6,15 +6,16 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
-import { useAuth } from '../../contexts/AuthContext';
 import { ToastContainer, toast } from 'react-toastify';
 
 const TIMEZONE_API_URL = 'https://timeapi.io/api/timezone/availabletimezones';
 const Localization = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const [timezones, setTimezones] = useState([]);
-    const { user } = useAuth();
-
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     useEffect(() => {
         const fetchTimezones = async () => {
             try {
@@ -34,7 +35,6 @@ const Localization = () => {
 
     const onSubmit = async (data) => {
         const requestBody = RequestHandler(data, "Localization", "configurations", null, true, user);
-        console.log("Request Body:", requestBody);
 
         try {
             const response = await configurationService.createConfiguration(requestBody);
@@ -56,16 +56,18 @@ const Localization = () => {
             }
         }
     };
+    
 
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Localization' />
+                            <PageHeader title='Localization' user={user}
+                            module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">

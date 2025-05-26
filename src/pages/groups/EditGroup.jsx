@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
@@ -11,6 +11,10 @@ const EditGroup = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     useEffect(() => {
         const fetchGroup = async () => {
@@ -54,7 +58,7 @@ const EditGroup = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader/>
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -63,6 +67,8 @@ const EditGroup = () => {
                                 button_label1="Back"
                                 link_to1="/groups"
                                 className1='btn btn-sm btn-primary'
+                                user={user}
+                                module="groups"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">

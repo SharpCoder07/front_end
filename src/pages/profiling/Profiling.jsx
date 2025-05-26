@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -16,6 +16,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
+import { useSelector } from 'react-redux';
 
 const Profiling = ({ type }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -65,6 +66,7 @@ const Profiling = ({ type }) => {
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
+  const [user, setUser] = useState({});
 
   const fetchData = useCallback(async () => {
     try {
@@ -140,34 +142,36 @@ const Profiling = ({ type }) => {
     }
   };
   
-
+  const handleUserData = (user) => {
+    setUser(user);
+  }
   const onSubmitStatus = async (data) => {
-    if (!selectedProfileId) return; 
-    try {
-        const { status } = data;
-        const requestBody = {
-            data: {
-                status: status ? status.value : null,
-            },
-        };
-        const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
+      if (!selectedProfileId) return; 
+      try {
+          const { status } = data;
+          const requestBody = {
+              data: {
+                  status: status ? status.value : null,
+              },
+          };
+          const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
 
-        if (response.status === 200) {
-          setRows(prevRows => prevRows.map(row => 
-            row.id === selectedProfileId ? { ...row, status: data.status.value } : row
-          ));            
-          toast.success("Profile status updated successfully");
-          handleCloseStatusModal();
-        }
-        else {
-            toast.error(response.message || "An error occurred.");
-        }
+          if (response.status === 200) {
+            setRows(prevRows => prevRows.map(row => 
+              row.id === selectedProfileId ? { ...row, status: data.status.value } : row
+            ));            
+            toast.success("Profile status updated successfully");
+            handleCloseStatusModal();
+          }
+          else {
+              toast.error(response.message || "An error occurred.");
+          }
 
-    } catch (error) {
-        toast.error(error?.message || "An error occurred.");
+      } catch (error) {
+          toast.error(error?.message || "An error occurred.");
 
-    }
-};
+      }
+  };
 
 const handleShowStatusModal = (profileId) => {
   setSelectedProfileId(profileId); 
@@ -275,12 +279,14 @@ const getStatusBadgeClass = (status) => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
                 <PageHeader
                 title={type ? "Verified" : "Profiling"}
+                user={user}
+                module="profiling"
                 button_label="Create"
                 button_label1="Import Data"
                 link_to="create"

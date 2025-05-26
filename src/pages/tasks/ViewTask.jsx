@@ -37,6 +37,10 @@ function ViewTask() {
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ];
+  const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
   const renderTags = (tags) => {
     try {
@@ -110,7 +114,10 @@ function ViewTask() {
     const handleShowStatusModal = () => setShowStatusModal(true);
     const handleClosePriorityModal = () => setShowPriorityModal(false);
     const handleShowPriorityModal = () => setShowPriorityModal(true);
-
+    const [showRecentActivity, setShowRecentActivity] = useState(false);
+    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleClosRecentActivity = () => setShowRecentActivity(false);
+    const type = "task";
   useEffect(() => {
     const fetchTask = async () => {
       try {
@@ -225,17 +232,22 @@ function ViewTask() {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row">
             <PageHeader
               title="Task"
               button_label="Assign"
               button_label1="Back"
+              button_label2="Recent Activity"
               link_to1="/tasks"
               buttonAttributes={{ onClick: handleShowAssignModal }}
+              buttonAttributes2={{onClick: handleShowRecentActivity}}
               className="btn btn-sm btn-info me-2"
               className1="btn btn-primary btn-sm"
+              className2="btn btn-sm btn-secondary ms-2"
+              user={user}
+              module="tasks"
             />
             <div className="container card p-5">
               <div>
@@ -244,10 +256,17 @@ function ViewTask() {
                 </NavLink>
               </div>
               <div className="row">
-              <ViewCard data={task} handleShowStatusModal = {handleShowStatusModal} handleShowPriorityModal={handleShowPriorityModal} fields={fields}/>
-                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                <RecentActivity type ={"task"}/>
-                </div>
+              <ViewCard data={task} 
+              handleShowStatusModal = {handleShowStatusModal} 
+              handleShowPriorityModal={handleShowPriorityModal} 
+              fields={fields}/>
+
+              <RecentActivity 
+                type={type}
+                show={showRecentActivity}
+                onHide={handleClosRecentActivity}
+                /> 
+                
               </div>
             </div>
           </div>

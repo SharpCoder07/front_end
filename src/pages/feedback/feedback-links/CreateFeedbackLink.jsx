@@ -30,6 +30,10 @@ const CreateFeedbackLink = () => {
     const [selectedCustomer, setSelectedCustomer] = useState({});
     const [submitType, setSubmitType] = useState('create');
     const [isLoading, setIsLoading] = useState(false);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchCustomerList = async () => {
         try {
@@ -180,11 +184,12 @@ const CreateFeedbackLink = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+           <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
-                            <PageHeader title="Create Feedback Link" button_label1="Back" link_to1="/feedback-links" className1="btn btn-primary btn-sm me-2" />
+                            <PageHeader title="Create Feedback Link" button_label1="Back" link_to1="/feedback-links" className1="btn btn-primary btn-sm me-2" user={user}
+                            module="feedback" />
                             <div className="tab-content">
                                 <div
                                     className="tab-pane fade show active"

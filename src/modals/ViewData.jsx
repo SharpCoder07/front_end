@@ -1,4 +1,3 @@
-import React from "react";
 import { Modal, Button } from "react-bootstrap";
 
 const ViewData = ({ show, onCancel, systemLogs, currentLogIndex, rows, showAllLogs, logId }) => {

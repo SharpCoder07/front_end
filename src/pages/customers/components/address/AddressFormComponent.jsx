@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Country, State, City } from "country-state-city";
 import Select from "react-select";
@@ -78,7 +78,6 @@ const AddressFormComponent = (props) => {
 
     return (
         <>
-            <div className="container-fluid">
                 <div className="card row p-4">
                     <div className="card-header">
                         <h2 className="header-title">{props.company}</h2>
@@ -156,7 +155,6 @@ const AddressFormComponent = (props) => {
                         </form>
                     </div>
                 </div>
-            </div>
             <ToastContainer />
         </>
     );

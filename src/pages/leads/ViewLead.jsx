@@ -40,7 +40,15 @@ function ViewLead() {
     const handleCloseStatusModal = () => setShowStatusModal(false);
     const handleShowStatusModal = () => setShowStatusModal(true);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showRecentActivity, setShowRecentActivity] = useState(false);
+    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleClosRecentActivity = () => setShowRecentActivity(false);
 
+    const [user, setUser] = useState({});
+    
+    const handleUserData = (user) => {
+            setUser(user);
+    }
     const fields = [
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email' },
@@ -160,7 +168,6 @@ function ViewLead() {
     if (error) return <p>Error: {error}</p>;
 
     const onSubmit = async (data) => {
-
         try {
             const requestBody = {
                 data: {
@@ -323,20 +330,25 @@ function ViewLead() {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
                             title='Customer Lead'
+                            user={user}
+                            module='lead'
                             button_label="Log a Call"
                             button_label1="Assign"
                             button_label2="Convert to Customer"
+                            button_label3="Recent Activity"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowConfirmModal }}
+                            buttonAttributes3={{onClick: handleShowRecentActivity}}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2="btn btn-sm btn-success ms-2"
+                            className3="btn btn-sm btn-secondary ms-2"
                         />
                         <div className="container card p-3">
                             <div>
@@ -345,10 +357,15 @@ function ViewLead() {
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <ViewCard data={lead} handleShowStatusModal={handleShowStatusModal} fields={fields} />
-                                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                    <RecentActivity type={type} />
-                                </div>
+                                <ViewCard data={lead} 
+                                handleShowStatusModal={handleShowStatusModal} 
+                                fields={fields} />
+
+                                <RecentActivity 
+                                type={type}
+                                show={showRecentActivity}
+                                onHide={handleClosRecentActivity}
+                                /> 
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />
                         </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useCallback } from 'react'
+import { useEffect, useState,useCallback } from 'react'
 import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
@@ -22,6 +22,10 @@ const ListFeedbackLinks = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     const fetchFeedbacks = useCallback(async () => {
         setLoading(true);
@@ -85,11 +89,12 @@ const ListFeedbackLinks = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader title='Feedbacks' />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedbacks" className="btn btn-primary btn-sm" button_label="Add New" link_to="create" />
+                            <PageHeader title="Feedbacks" className="btn btn-primary btn-sm" button_label="Add New" link_to="create" user={user}
+                            module="feedback" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="feedbackListPane" role="tabpanel" aria-labelledby="feedbackListTab">
                                     <div className="card">

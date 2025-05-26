@@ -20,6 +20,10 @@ const EditProduct = () => {
             in_stock: true,
         },
     });
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
@@ -163,9 +167,10 @@ const EditProduct = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
-                    <PageHeader title='Edit Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" />
+                    <PageHeader title='Edit Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" user={user}
+                    module="product" />
                     <div className="row mt-5">
                         <div className="col-12 col-xl-8">
                             <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">

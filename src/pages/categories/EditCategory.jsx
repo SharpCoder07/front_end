@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
@@ -12,6 +12,10 @@ const EditCategory = () => {
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
     const navigate = useNavigate();
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
 
     useEffect(() => {
         const fetchCategory = async () => {
@@ -56,7 +60,7 @@ const EditCategory = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader/>
+            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -65,6 +69,8 @@ const EditCategory = () => {
                                 button_label1="Back"
                                 link_to1="/categories"
                                 className1="btn btn-sm btn-primary"
+                                user={user}
+                                module="categories"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">

@@ -1,12 +1,9 @@
-import React from "react";
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
 import { toast, ToastContainer } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 
 export default function ForgetPassword() {
     const { register, handleSubmit, formState: { errors } } = useForm();
-    const navigate = useNavigate()
 
     const onSubmit = async (data) => {
         try {
