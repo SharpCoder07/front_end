@@ -1,15 +1,19 @@
-import React, { useState } from 'react'
-import { toast, ToastContainer } from 'react-toastify'
+import { useState } from 'react'
+import { toast} from 'react-toastify'
 import { DateFormat } from '../../utils/DateFormat';
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
 import CustomersService from '../../services/CustomersService';
 import ViewCustomer from './modals/ViewCustomer';
+import ConfirmModal from '../../modals/ConfirmModal';
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays}) => {
-    const [emailLoadingId, setEmailLoadingId] = useState(null); // ⬅ Track loading by product ID
-    const[showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
+
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays }) => {
+    const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
+    const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
+    const [showConfirmModal, setShowConfirmModal] = useState(false); // Show the confirm modal
+    const [selectedOrderId, setSelectedOrderId] = useState(null); // Store the selected order id for confirmation
     const [customer, setCustomer] = useState({});
     const today = new Date().toISOString().split('T')[0];
     const activeOrders = products?.filter(product =>
@@ -28,7 +32,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
         setEmailLoadingId(id);
         const emailSent = await sendEmail(id, 'renewal')
         if (emailSent) {
-            setEmailLoadingId(null)
+            setEmailLoadingId(null);
         }
     }
 
@@ -37,7 +41,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
     }
 
     const showCompanyDetils = async (id) => {
-       try {
+        try {
             const response = await CustomersService.get(id);
             if (response.status === 200) {
                 const customerDetails = response?.data?.data;
@@ -46,10 +50,26 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
             } else {
                 console.error("Failed to fetch company details");
             }
-       } catch (error) {
-        console.error("Error fetching company details:", error);
-        toast.error(error.response?.data?.message|| error.message || "Failed to fetch company details");
-       }
+        } catch (error) {
+            console.error("Error fetching company details:", error);
+            toast.error(error.response?.data?.message || error.message || "Failed to fetch company details");
+        }
+    }
+
+    const handleSendEmailConfirmation = (orderId) => {
+        setSelectedOrderId(orderId);
+        setShowConfirmModal(true); // Show the confirmation modal
+    }
+
+    const handleConfirmAction = async () => {
+        if (selectedOrderId) {
+            await sendRenewalEmail(selectedOrderId); // Send email after confirmation
+        }
+        setShowConfirmModal(false); // Close the modal
+    }
+
+    const handleClose = () => {
+        setShowConfirmModal(false); // Close the modal without doing anything
     }
 
     return (
@@ -88,7 +108,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                             <tr key={order.id}>
                                 <td>{offset + index + 1}</td>
                                 <td>{order.id}</td>
-                                <td> 
+                                <td>
                                     <Link to="#" onClick={() => showCompanyDetils(order?.customer_id)}>
                                         {order?.customer?.company ?? 'N/A'}
                                     </Link>
@@ -132,13 +152,12 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                                     <span className="visually-hidden">Sending...</span>
                                                 </div>
                                             ) : (
-                                                <Link to="#" className="text-primary ms-2" onClick={() => sendRenewalEmail(order.id)}>
+                                                <Link to="#" className="text-primary ms-2" onClick={() => handleSendEmailConfirmation(order.id)}>
                                                     <MdOutlineMail title="Send Email" />
                                                 </Link>
                                             )}
                                         </>
                                     )}
-
                                 </td>
                             </tr>
                         ))
@@ -149,17 +168,26 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                     )}
                 </tbody>
             </table>
-            <ToastContainer />
 
-            { showCompanyDetilsModal && (
-            <ViewCustomer
-                show={showCompanyDetilsModal}
-                handleClose={() => setShowCompanyDetilsModal(false)}
-                customer={customer}
-            /> 
+            {/* Confirmation Modal */}
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={handleClose}
+                    onConfirm={handleConfirmAction}
+                    heading={'Send Renewal Email'}
+                    content={'Are you sure you want to send the renewal email for this order?'}
+                />
+            )}
+            {showCompanyDetilsModal && (
+                <ViewCustomer
+                    show={showCompanyDetilsModal}
+                    handleClose={() => setShowCompanyDetilsModal(false)}
+                    customer={customer}
+                />
             )}
         </>
     )
 }
 
-export default ListActiveOrder
+export default ListActiveOrder;
