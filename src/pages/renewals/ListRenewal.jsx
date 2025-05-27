@@ -8,7 +8,7 @@ import ListExpiredOrder from './ListExpiredOrder'
 import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast} from 'react-toastify'
 import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
@@ -308,7 +308,6 @@ const ListRenewal = () => {
             </div>
           </div>
         </div>
-        <ToastContainer containerId={"toast-container"} />
       </div>
       {showEditModal && (
         <CreateUpdateProductModal

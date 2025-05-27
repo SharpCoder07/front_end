@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { TbHelpTriangle } from "react-icons/tb"
@@ -23,6 +23,7 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
     );
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [modalType, setModalType] = useState('delete');
     const [showRenewalModal, setShowRenewalModal] = useState(false);
     const [id, setId] = useState(null);
     const [product, setProduct] = useState({});
@@ -71,8 +72,27 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
     };
     const handleConfirmModal = (id) => {
         setId(id);
+        setModalType('delete');
         setShowConfirmModal(true);
     }
+
+    const handleEmailConfirmModal = (id) => {
+        setId(id);
+        setModalType('email');
+        setShowConfirmModal(true);
+    };
+
+    const handleConfirmAction = async (id) => {
+        if (!id) return;
+        if (modalType === 'delete') {
+            await handleDelete(id);
+        } else if (modalType === 'email') {
+            await sendEmail(id);
+            handleClose();
+        }
+    };
+
+
     const addOn = async (id, name) => {
         const productData = { value: id, label: name };
         setProduct(productData);
@@ -172,7 +192,12 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                                                 <span className="visually-hidden">Sending...</span>
                                             </div>
                                         ) : (
-                                            <Link to="#" className="text-primary" onClick={() => sendEmail(product.id)}>
+                                            <Link
+                                                to="#"
+                                                className="text-primary"
+                                                onClick={() => handleEmailConfirmModal(product.id)}
+                                                disabled={emailLoadingId !== null} // Optional: disables others while one is loading
+                                            >
                                                 <MdOutlineMail title="Send Email" />
                                             </Link>
                                         )
@@ -191,14 +216,18 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                 <ConfirmModal
                     show={showConfirmModal}
                     onCancel={handleClose}
-                    onConfirm={handleDelete}
+                    onConfirm={handleConfirmAction}
                     id={id}
-                    heading="Delete Order"
-                    content="Are you sure you want to delete this order?"
-                    type="delete"
+                    heading={modalType === 'delete' ? 'Delete Order' : 'Send Renewal Email'}
+                    content={
+                        modalType === 'delete'
+                            ? 'Are you sure you want to delete this order?'
+                            : 'Are you sure you want to send the renewal email for this product?'
+                    }
+                    type={modalType === 'delete' ? 'delete' : 'info'}
                 />
-            )
-            }
+            )}
+
             {showRenewalModal && (
                 <CreateUpdateProductModal
                     show={showRenewalModal}
