@@ -53,14 +53,14 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th>Order ID</th>
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
                         <th>Start Date</th>
                         <th>Expiry Date</th>
-                        <th>Quantity</th>
+                        <th>Qty</th>
                         <th>ID Code</th>
-                        <th>In Stock</th>
                         <th>status</th>
                         <th>Action</th>
                     </tr>
@@ -75,8 +75,9 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
                             </td>
                         </tr>
                     ) : expiredOrders.length > 0 ? (
-                        expiredOrders.map((product) => (
+                        expiredOrders.map((product, index) => (
                             <tr key={product.id}>
+                                <td>{index + 1}</td>
                                 <td>{product.id}</td>
                                 <td>{product.name}</td>
                                 <td>{product.type}</td>
@@ -85,7 +86,6 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
                                 <td>{DateFormat(product.expiry_date)}</td>
                                 <td>{product.quantity}</td>
                                 <td>{product.identification_code}</td>
-                                <td>{product.in_stock ? 'Yes' : 'No'}</td>
                                 <td>
                                     <span className={`badge ${product.expiry_date < today ? 'bg-danger' : 'bg-success'}`}>
                                         {product.expiry_date < today ? 'Expired' : 'Active'} { }

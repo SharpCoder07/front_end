@@ -1,5 +1,5 @@
 export const DateFormat = (date) => {
-    if (!date) return 'N/A';
+    if (!date) return '--';
     const d = new Date(date);
 
     const year = d.getFullYear();
