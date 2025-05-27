@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast} from 'react-toastify'
 import { DateFormat } from '../../utils/DateFormat';
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
@@ -179,9 +179,6 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                     content={'Are you sure you want to send the renewal email for this order?'}
                 />
             )}
-
-            <ToastContainer />
-
             {showCompanyDetilsModal && (
                 <ViewCustomer
                     show={showCompanyDetilsModal}

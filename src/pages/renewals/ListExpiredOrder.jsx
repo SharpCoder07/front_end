@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { ToastContainer } from 'react-toastify'
 import { Link } from 'react-router-dom'
 import { MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../utils/DateFormat';
@@ -144,8 +143,6 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                     content={'Are you sure you want to send the renewal email for this order?'}
                 />
             )}
-
-            <ToastContainer />
 
             {showRenewalModal && (
                 <CreateUpdateProductModal

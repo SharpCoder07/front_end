@@ -8,7 +8,7 @@ import ListExpiredOrder from './ListExpiredOrder'
 import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
-import { toast} from 'react-toastify'
+import { toast, ToastContainer} from 'react-toastify'
 import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
@@ -35,7 +35,6 @@ const ListRenewal = () => {
   const [customerProductData, setCustomerProductData] = useState({});
   const [customerId, setCustomerId] = useState('');
   const [renewalDays, setRenewalDays] = useState(30);
-
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -324,6 +323,8 @@ const ListRenewal = () => {
           initialValues={customerProductData}
         />
       )}
+
+    <ToastContainer  />
     </>
   )
 }

@@ -13,7 +13,6 @@ import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
-
 const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProducts, onSubmit }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
 
@@ -222,7 +221,7 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                     content={
                         modalType === 'delete'
                             ? 'Are you sure you want to delete this order?'
-                            : 'Are you sure you want to send the renewal email for this product?'
+                            : 'Are you sure you want to send the renewal email for this order?'
                     }
                     type={modalType === 'delete' ? 'delete' : 'info'}
                 />
