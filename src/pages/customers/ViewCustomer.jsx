@@ -64,9 +64,10 @@ const ViewCustomer = () => {
     }
     const [showRecentActivity, setShowRecentActivity] = useState(false);
     const handleShowRecentActivity = () => setShowRecentActivity(true);
-    const handleClosRecentActivity = () => {setShowRecentActivity(false);
-                                            setActiveTab('Customer');
-                                           };
+    const handleClosRecentActivity = () => {
+        setShowRecentActivity(false);
+        setActiveTab('Customer');
+    };
 
     useEffect(() => {
         const fetchCustomer = async () => {
@@ -224,17 +225,13 @@ const ViewCustomer = () => {
             }
         } catch (error) {
             if (error.errors) {
+                console.log("Error in creating contact", error);
                 error.errors.forEach((fieldError) => {
-                    console.log(fieldError.message.isNotEmpty)
-                    setError(fieldError.field, {
-                        type: 'manual',
-                        message: fieldError.message.isNotEmpty
-                    })
+                    toast.error(`${fieldError.message.isNotEmpty}`);
                 });
             } else {
-                console.log("Error in contact data", error);
-                const message = error.response?.data?.data?.message || 'Error saving contact!';
-                toast.error(message);
+                console.log('Error in creating contact:', [error]);
+                toast.error(error?.response?.data?.message || 'An error occurred.');
             }
         }
     };
@@ -266,8 +263,8 @@ const ViewCustomer = () => {
         }
     }
 
-     const fields = [
-        { label: 'Company Name', key: 'company'},
+    const fields = [
+        { label: 'Company Name', key: 'company' },
         { label: 'GST Number', key: 'gst_no' },
         { label: 'Phone', key: 'phone' },
         { label: 'Official Email', key: 'official_email' },
@@ -281,14 +278,14 @@ const ViewCustomer = () => {
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
         { label: 'Employee Count', key: 'employee_count' },
-        { label: 'Status', key: 'status' },        
-     ]
+        { label: 'Status', key: 'status' },
+    ]
 
     const renderCustomer = (customer) => {
         return <>
-             <ViewCard data={customer} 
+            <ViewCard data={customer}
                 fields={fields} />
-              </>
+        </>
     }
     const renderContentHeader = (activeTab) => {
         return <header className="header ">
@@ -363,7 +360,7 @@ const ViewCustomer = () => {
                                 <button
                                     type='button'
                                     className={`nav-link text-center ${activeTab === 'Recent Activity' ? 'active' : ''}`}
-                                      onClick={() => {
+                                    onClick={() => {
                                         setActiveTab('Recent Activity');
                                         handleShowRecentActivity();
                                     }}
@@ -374,12 +371,12 @@ const ViewCustomer = () => {
                         </ul>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                    {activeTab === 'Customer' && (
-                        <NavLink className={"float-end"} to={`/customers/${id}/edit`}>
-                            <FaRegEdit size={20} />
-                        </NavLink>
-                    )}
-                    </div>  
+                        {activeTab === 'Customer' && (
+                            <NavLink className={"float-end"} to={`/customers/${id}/edit`}>
+                                <FaRegEdit size={20} />
+                            </NavLink>
+                        )}
+                    </div>
                 </div>
             </div>
         </header>
@@ -509,7 +506,7 @@ const ViewCustomer = () => {
             <ToastContainer />
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 {/* <div className="container-fluid"> */}
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
@@ -525,11 +522,11 @@ const ViewCustomer = () => {
                                     {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
                                     {activeTab === 'order' && (renderListOrder('order', customer.products))}
                                     {activeTab === 'Recent Activity' && (
-                                    <RecentActivity 
-                                        type={'customer'}
-                                        show={showRecentActivity}
-                                        onHide={handleClosRecentActivity}
-                                    />
+                                        <RecentActivity
+                                            type={'customer'}
+                                            show={showRecentActivity}
+                                            onHide={handleClosRecentActivity}
+                                        />
                                     )}
                                 </div>
                             </div>
