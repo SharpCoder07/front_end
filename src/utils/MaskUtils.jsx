@@ -2,15 +2,14 @@
 
 export const maskEmail = (email) => {
   if (!email) return '';
-  const [name, domain] = email.split("@");
+
+  const [name, domain] = email.split('@');
   if (!name || !domain) return email;
 
-  const maskedName = name.length > 2
-    ? name[0] + "*".repeat(name.length - 2) + name.slice(-1)
-    : name[0] + "*";
-
-  return `${maskedName}@${domain}`;
+  const maskedEmail = `${name[0]}******@${domain}`;
+  return maskedEmail;
 };
+
 
 export const maskPhone = (phone) => {
   if (!phone) return '';

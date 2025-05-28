@@ -163,7 +163,6 @@ const CreateProfiling = () => {
                         <input
                           type="text"
                           {...register('source', {
-                            required: 'The source field is required.',
                             minLength: {
                               value: 2,
                               message: "Source name must be longer than or equal to 2 characters"
@@ -270,7 +269,6 @@ const CreateProfiling = () => {
                           type="tel"
                           maxLength={10}
                           {...register('mobile_no', {
-                            required: "The mobile number field is required.",
                             minLength: {
                               value: 10,
                               message: "The mobile number must be 10 digits number"
@@ -373,7 +371,6 @@ const CreateProfiling = () => {
                         <input
                           type="text"
                           {...register('name', {
-                            required: "The name field is required.",
                             minLength: {
                               value: 2,
                               message: "Name must be longer than or equal to 2 characters"
@@ -411,7 +408,6 @@ const CreateProfiling = () => {
                           maxLength={6}
                           type="tel"
                           {...register('zipcode', {
-                            required: "The zipcode field is required.",
                             minLength: {
                               value: 6,
                               message: "Zipcode must be longer than or equal to 6 numbers"

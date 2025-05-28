@@ -13,13 +13,23 @@ import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
-const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProducts, onSubmit }) => {
+const ListSubscriptionOrder = ({ products, loading, handleEdit, toggleView, setProducts, onSubmit }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
 
     const today = new Date().toISOString().split('T')[0];
-    const activeOrders = products?.filter(product =>
-        product?.expiry_date && product?.expiry_date.split('T')[0] > today
-    );
+    const activeSubscriptionProducts = products?.filter(p => {
+        const categoryName = p?.product?.category?.name;
+        const expiryDate = p?.expiry_date?.split('T')[0];
+
+        return (
+            categoryName &&
+            categoryName.toLowerCase().includes("subscription") &&
+            expiryDate &&
+            expiryDate > today
+        );
+    });
+
+
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [modalType, setModalType] = useState('delete');
@@ -118,7 +128,6 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                         <th>Expiry Date</th>
                         <th>Qty</th>
                         <th>HSN/SAC</th>
-                        <th>In Stock</th>
                         <th>Days to go</th>
                         <th>status</th>
                         <th>Action</th>
@@ -133,8 +142,8 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                                 </div>
                             </td>
                         </tr>
-                    ) : activeOrders.length > 0 ? (
-                        activeOrders.map((product, index) => (
+                    ) : activeSubscriptionProducts.length > 0 ? (
+                        activeSubscriptionProducts.map((product, index) => (
                             <tr key={product.id}>
                                 <td>{index + 1}</td>
                                 <td>{product.id}</td>
@@ -145,19 +154,18 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
                                 <td>{DateFormat(product.expiry_date)}</td>
                                 <td>{product.quantity}</td>
                                 <td>{product.identification_code}</td>
-                                <td>{product.in_stock ? 'Yes' : 'No'}</td>
                                 <td>{calculateDaysBetween(product.start_date, product.expiry_date)} Days</td>
                                 <td>
                                     <span className={`badge ${product.status === 'inactive'
                                         ? 'bg-dark'
-                                        : product.expiry_date.split('T')[0] > today
+                                        : product.expiry_date && product.expiry_date.split('T')[0] > today
                                             ? 'bg-success'
                                             : 'bg-danger'
                                         }`}>
                                         {
                                             product.status === 'inactive'
                                                 ? 'Inactive'
-                                                : product.expiry_date.split('T')[0] > today
+                                                : product.expiry_date && product.expiry_date.split('T')[0] > today
                                                     ? 'Active'
                                                     : 'Expired'
                                         }
@@ -247,4 +255,4 @@ const ListActiveOrder = ({ products, loading, handleEdit, toggleView, setProduct
     )
 }
 
-export default ListActiveOrder
+export default ListSubscriptionOrder

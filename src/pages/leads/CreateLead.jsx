@@ -352,7 +352,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
               <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
-                  <Form.Label>Name</Form.Label>
+                  <Form.Label>Contact Person Name</Form.Label>
                   <Form.Control
                     type="text"
                     {...register('name', {
