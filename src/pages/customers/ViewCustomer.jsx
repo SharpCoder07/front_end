@@ -356,6 +356,7 @@ const ViewCustomer = () => {
                                     Ticket
                                 </button>
                             </li>
+                             {hasAccess && (
                             <li className="nav-item">
                                 <button
                                     type='button'
@@ -368,6 +369,7 @@ const ViewCustomer = () => {
                                     Recent Activity
                                 </button>
                             </li>
+                             )}
                         </ul>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -501,6 +503,9 @@ const ViewCustomer = () => {
     }
     if (loadingCustomer) return <p>Loading customer...</p>;
     if (error) return <p>Error: {error}</p>;
+
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
     return (
         <>
             <ToastContainer />

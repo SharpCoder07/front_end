@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -326,6 +326,9 @@ function ViewLead() {
             console.error('Error:', error);
         }
     };
+
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
     return (
         <>
             <AppSidebar />
@@ -340,7 +343,7 @@ function ViewLead() {
                             button_label="Log a Call"
                             button_label1="Assign"
                             button_label2="Convert to Customer"
-                            button_label3="Recent Activity"
+                            button_label3={hasAccess ? "Recent Activity" : null}
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowConfirmModal }}
@@ -348,7 +351,7 @@ function ViewLead() {
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2="btn btn-sm btn-success ms-2"
-                            className3="btn btn-sm btn-secondary ms-2"
+                            className3={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                         />
                         <div className="container card p-3">
                             <div>
