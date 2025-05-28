@@ -38,6 +38,7 @@ const authSlice = createSlice({
     name: 'auth',
     initialState:{
         auth: !!localStorage.getItem('_token'),
+        token: localStorage.getItem('_token') || null,
         user: null,
         loading: false,
         error: null,
@@ -45,12 +46,14 @@ const authSlice = createSlice({
     reducers: {
         login: (state, action) => {
             localStorage.setItem('_token', action.payload.token);
+            state.token = action.payload.token;
             state.user = action.payload.user;
             state.auth = true;
         },
         logout: (state) => {
             localStorage.removeItem('_token');
             state.user = null;
+            state.token = null;
             state.auth = false;
         }   
     },
@@ -63,6 +66,7 @@ const authSlice = createSlice({
                 state.loading = false;
                 state.user = action.payload.user;
                 state.auth = action.payload.auth;
+                state.token = localStorage.getItem('_token');
             })
             .addCase(checkToken.rejected, (state, action) => {
                 state.loading = false;

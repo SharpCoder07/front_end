@@ -24,7 +24,7 @@ const ViewCard = ({ data, fields, handleShowStatusModal, handleShowPriorityModal
 
     return (
         <div className="col-12 col-md-12 col-lg-12">
-            <div className="container card p-4 d-flex">
+            <div className="card p-4 d-flex">
                 <div className="row">
                     {fields?.map((field, index) => (
                         <InfoRow
