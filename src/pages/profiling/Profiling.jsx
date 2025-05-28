@@ -16,7 +16,6 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
-import { useSelector } from 'react-redux';
 
 const Profiling = ({ type }) => {
   const [currentPage, setCurrentPage] = useState(1);

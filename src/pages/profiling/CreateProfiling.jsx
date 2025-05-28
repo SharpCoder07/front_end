@@ -15,7 +15,7 @@ import SelectTag from '../../components/SelectTag';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors }, setValue } = useForm({
+  const { register, handleSubmit, control, formState: { errors }, setValue, reset } = useForm({
     defaultValues: {
       source: 'Profliling',
     }
@@ -79,6 +79,7 @@ const CreateProfiling = () => {
     try {
       const response = await ProfilingService.createProfiling(requestBody);
       if (response.status === 201) {
+        reset();
         toast.success('Profiling data created successfully');
         setTimeout(() => {
           navigate('/profiling');
