@@ -228,7 +228,7 @@ const EditLead = () => {
                                         </div>
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Name</label>
+                                        <label className="form-label">Contact Person Name</label>
                                         <input
                                             type="text"
                                             className="form-control"

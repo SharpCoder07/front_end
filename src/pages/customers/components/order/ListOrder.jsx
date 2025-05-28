@@ -7,7 +7,8 @@ import { toast, ToastContainer } from 'react-toastify';
 import SupportTickets from './SupportTickets';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import ListExpiredOrder from './ListExpiredOrder';
-import ListActiveOrder from './ListActiveOrder';
+import ListSubscriptionOrder from './ListSubscriptionOrder';
+import AllOrders from './AllOrders';
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -18,7 +19,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [editingProduct, setEditingProduct] = useState(null);
   const [view, setView] = useState('products');
   const [listType, setListType] = useState('list');
-  const [activeTab, setActiveTab] = useState('active');
+  const [activeTab, setActiveTab] = useState('all');
 
   const fetchProductList = async () => {
     try {
@@ -91,7 +92,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         toast.success(message);
         closeProductModal();
         reset();
-        setActiveTab('active');
+        setActiveTab('all');
         return true;
       }
     } catch (error) {
@@ -119,48 +120,56 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
 
   return (
     <>
-        <div className="card row">
-          <div className="card-header">
-            <div className="row align-items-center">
-              <div className="col">
-                <h2 className="header-title">{company}</h2>
-              </div>
-              <div className="col-auto">
+      <div className="card row">
+        <div className="card-header">
+          <div className="row align-items-center">
+            <div className="col">
+              <h2 className="header-title">{company}</h2>
+            </div>
+            <div className="col-auto">
+              <button
+                className="btn btn-primary btn-sm text-white me-2"
+                onClick={() => {
+                  if (view === 'products') {
+                    openProductCreateModal();
+                  } else if (view === 'supports') {
+                    openSupportTicketForm();
+                  } else {
+                    toggleView('products');
+                  }
+                }}
+              >
+                Add More
+              </button>
+              {view !== 'products' && (
                 <button
-                  className="btn btn-primary btn-sm text-white me-2"
-                  onClick={() => {
-                    if (view === 'products') {
-                      openProductCreateModal();
-                    } else if (view === 'supports') {
-                      openSupportTicketForm();
-                    } else {
-                      toggleView('products');
-                    }
-                  }}
+                  className="btn btn-primary btn-sm text-white"
+                  onClick={() => toggleView('products')}
                 >
-                  Add More
+                  Back
                 </button>
-                {view !== 'products' && (
-                  <button
-                    className="btn btn-primary btn-sm text-white"
-                    onClick={() => toggleView('products')}
-                  >
-                    Back
-                  </button>
-                )}
-              </div>
+              )}
             </div>
           </div>
-          <div className="row align-items-center">
-            { view === 'products' && (
-              <div className="col">
+        </div>
+        <div className="row align-items-center">
+          {view === 'products' && (
+            <div className="col">
               <ul className="nav nav-tabs nav-tabs-sm nav-justified card-header-tabs">
+                <li className="nav-item">
+                  <button
+                    className={`nav-link ${activeTab === 'all' ? 'active text-primary' : ''}`}
+                    onClick={() => setActiveTab('all')}
+                  >
+                    All
+                  </button>
+                </li>
                 <li className="nav-item">
                   <button
                     className={`nav-link ${activeTab === 'active' ? 'active text-primary' : ''}`}
                     onClick={() => setActiveTab('active')}
                   >
-                    Active Order
+                    Subscription
                   </button>
                 </li>
                 <li className="nav-item">
@@ -168,48 +177,55 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                     className={`nav-link ${activeTab === 'expired' ? 'active text-primary' : ''}`}
                     onClick={() => setActiveTab('expired')}
                   >
-                    Expired Order
+                    Expired
                   </button>
                 </li>
+
               </ul>
             </div>
           )}
-            <div className="table-responsive">
-              {activeTab === 'active' && view === 'products'? (
-                <ListActiveOrder
-                  products={products}
-                  loading={loading}
-                  handleEdit={handleEdit}
-                  toggleView={toggleView}
-                  setProducts={setProducts}
-                  onSubmit={onSubmit}
-                />
-              ) : (
-                activeTab === 'expired' && view === 'products' && (
-                  <ListExpiredOrder
-                  products={products}
-                  loading={loading}
-                  handleEdit={handleEdit}
-                  toggleView={toggleView}
-                  onSubmit={onSubmit}
-                  />
-                )
-              )}
-              {view === 'supports' && (
-                <SupportTickets
-                  customerId={customerId}
-                  priorityOptions={priorityOptions}
-                  statusOptions={statusOptions}
-                  productOptions={productList}
-                  listType={listType}
-                  setListType={setListType}
-                  reset={reset}
-                />
-              )}
-            </div>
+          <div className="table-responsive">
+            {activeTab === 'active' && view === 'products' ? (
+              <ListSubscriptionOrder
+                products={products}
+                loading={loading}
+                handleEdit={handleEdit}
+                toggleView={toggleView}
+                setProducts={setProducts}
+                onSubmit={onSubmit}
+              />
+            ) : activeTab === 'expired' && view === 'products' ? (
+              <ListExpiredOrder
+                products={products}
+                loading={loading}
+                handleEdit={handleEdit}
+                toggleView={toggleView}
+                onSubmit={onSubmit}
+              />
+            ) : activeTab === 'all' && view === 'products' ? (
+              <AllOrders
+                products={products}
+                loading={loading}
+                handleEdit={handleEdit}
+                toggleView={toggleView}
+                setProducts={setProducts}
+                onSubmit={onSubmit}
+              />
+            ) : view === 'supports' ? (
+              <SupportTickets
+                customerId={customerId}
+                priorityOptions={priorityOptions}
+                statusOptions={statusOptions}
+                productOptions={productList}
+                listType={listType}
+                setListType={setListType}
+                reset={reset}
+              />
+            ) : null}
           </div>
         </div>
-        
+      </div>
+
       {showProductModal && (
         <CreateUpdateProductModal
           show={showProductModal}
@@ -226,7 +242,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         />
       )}
 
-      <ToastContainer  />
+      <ToastContainer />
     </>
   );
 };
