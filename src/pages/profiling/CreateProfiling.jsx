@@ -215,9 +215,20 @@ const CreateProfiling = () => {
                         <label className="form-label">Company</label>
                         <input
                           type="text"
-                          {...register('company')}
-                          className="form-control"
+                          {...register('company', {
+                            required: "The company field is required",
+                            minLength: {
+                              value: 2,
+                              message: "Company name must be longer than or equal to 2 characters"
+                            },
+                            maxLength: {
+                              value: 100,
+                              message: "Company name must be shorter than or equal to 100 characters"
+                            }
+                          })}
+                          className={`form-control ${errors?.company ? 'is-invalid' : ''}`}
                         />
+                        {errors?.company && <div className="invalid-feedback">{errors?.company?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
