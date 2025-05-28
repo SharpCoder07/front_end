@@ -47,6 +47,7 @@ const Profiling = ({ type }) => {
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
+    { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },   
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' }, 
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' }   
