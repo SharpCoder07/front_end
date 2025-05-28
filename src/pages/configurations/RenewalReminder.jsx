@@ -24,8 +24,11 @@ const RenewalReminder = () => {
     </Tooltip>
   );
   const onSubmit = async (data) => {
+    console.log('data', data);
     try {
       setLoading(true);
+      data.name = RenewalSettings;
+      data.type = "Email Reminder";
       data.value = [data.value];
       const response = id ? await ConfigurationService.updateConfiguration(id, { data }) : await ConfigurationService.createConfiguration({ data });
       if (response.status === 200 || response.status === 201) {
@@ -92,7 +95,7 @@ const RenewalReminder = () => {
                         <div className="row">
 
                           {/* Name */}
-                          <div className="col-12 col-md-6 mb-2">
+                          {/* <div className="col-12 col-md-6 mb-2">
                             <input
                               type="hidden"
                               className={`form-control ${errors.name ? "is-invalid" : ""}`}
@@ -110,9 +113,9 @@ const RenewalReminder = () => {
                             {errors.name && (
                               <p className="text-danger">{errors.name.message}</p>
                             )}
-                          </div>
+                          </div> */}
                           {/* Type */}
-                          <div className="col-12 col-md-6 mb-2">
+                          {/* <div className="col-12 col-md-6 mb-2">
                             <input
                               type="hidden"
                               className={`form-control ${errors.type ? "is-invalid" : ""}`}
@@ -130,7 +133,7 @@ const RenewalReminder = () => {
                             {errors.type && (
                               <p className="text-danger">{errors.type.message}</p>
                             )}
-                          </div>
+                          </div> */}
                         </div>
                         <div className="row">
                           {/* Value */}

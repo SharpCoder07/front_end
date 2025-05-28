@@ -8,7 +8,7 @@ import ListExpiredOrder from './ListExpiredOrder'
 import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast, ToastContainer} from 'react-toastify'
 import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
@@ -35,7 +35,6 @@ const ListRenewal = () => {
   const [customerProductData, setCustomerProductData] = useState({});
   const [customerId, setCustomerId] = useState('');
   const [renewalDays, setRenewalDays] = useState(30);
-
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -170,16 +169,19 @@ const ListRenewal = () => {
         name: RenewalSettings
       });
       if (response.status === 200) {
-        const responseData = response?.data?.data?.configuration[0];
-
-        const value = Array.isArray(responseData.value)
+        if (response?.data?.data?.configuration > 0) {
+          const responseData = response?.data?.data?.configuration[0];
+        const value = Array.isArray(responseData?.value)
           ? responseData.value[0]
           : JSON.parse(responseData?.value)[0];
         setRenewalDays(value);
+         }
       } else {
         toast.error(response?.data?.message);
       }
     } catch (error) {
+      console.error(error);
+
       toast.error(error?.message || "An error occurred");
     }
   }, []);
@@ -305,7 +307,6 @@ const ListRenewal = () => {
             </div>
           </div>
         </div>
-        <ToastContainer containerId={"toast-container"} />
       </div>
       {showEditModal && (
         <CreateUpdateProductModal
@@ -322,6 +323,8 @@ const ListRenewal = () => {
           initialValues={customerProductData}
         />
       )}
+
+    <ToastContainer  />
     </>
   )
 }
