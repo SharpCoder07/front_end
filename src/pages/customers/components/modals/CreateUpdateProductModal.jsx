@@ -4,6 +4,7 @@ import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 import { CategoryNameArray } from '../../../../utils/ConstantUtils';
+import SelectTag from '../../../../components/SelectTag';
 
 const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, flag, product = {} }) => {
     const initialized = useRef(false);
@@ -13,9 +14,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         { value: 'inactive', label: 'Inactive' },
     ];
     const productTypeOptions = [
-        { value: 'addon', label: 'Add On' },
         { value: 'fresh', label: 'Fresh' },
-        { value: 'renewal', label: 'Renewal' },
     ];
     const productOptions = flag === 'renewal' || flag === 'addon'
         ? product ? [{ value: product.value, label: product.label }] : []
@@ -57,9 +56,9 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     };
 
     const modalTitle =
-        flag === 'renewal' ? 'Renewal Product' :
-        flag === 'addon' ? 'Add-on Product' :
-        initialValues?.id ? 'Update Product' : 'Add Product';
+        flag === 'renewal' ? 'Renewal Order' :
+        flag === 'addon' ? 'Add-on Order' :
+        initialValues?.id ? 'Update Order' : 'Add Order';
 
     return (
         <Modal show={show} onHide={handleClose}>
@@ -107,13 +106,13 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             {errors.quantity && <span className="text-danger mt-2">{errors.quantity.message}</span>}
                         </div>
                         <div className="col-12 col-md-6">
-                            <label className="fw-bold">Invoice No</label>
+                            <label className="fw-bold">PO Number</label>
                             <input
                                 type="text"
                                 {...register('invoice_no', {
-                                    required: 'Invoice number is required.',
+                                    required: 'PO Number is required.',
                                 })}
-                                placeholder='Enter invoice no'
+                                placeholder='EnterPO Number'
                                 className={`form-control ${errors.invoice_no ? 'is-invalid' : ''}`}
                             />
                             {errors.invoice_no && <span className="text-danger mt-2">{errors.invoice_no.message}</span>}
@@ -147,22 +146,11 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                     <div className="row mt-3">
                         <div className="col-12 col-md-6">
                             <label className="fw-bold">Status</label>
-                            <Controller
-                                name="status"
-                                control={control}
-                                rules={{ required: "Status is required" }}
-                                render={({ field }) => (
-                                    <Select
-                                        {...field}
-                                        options={statusOptions}
-                                        placeholder="Select status"
-                                        isSearchable
-                                        classNamePrefix="react-select"
-                                        value={statusOptions.find(option => option.value === field.value) || null}
-                                        onChange={(selectedOption) => field.onChange(selectedOption?.value)}
-                                    />
-                                )}
-                            />
+                            <SelectTag
+                             name="status"
+                             control={control}
+                             options={statusOptions}
+                             />
                             {errors.status && <span className="text-danger mt-2">{errors.status.message}</span>}
                         </div>
                         <div className="col-12 col-md-6">
