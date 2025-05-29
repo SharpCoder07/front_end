@@ -4,18 +4,18 @@ import { DateFormat } from '../../../../utils/DateFormat';
 const AllOrders = ({ loading, products }) => {
   const today = new Date().toISOString().split('T')[0];
   const allOrders = products?.filter(p => {
-      if (!p.start_date && !p.expiry_date) return true;
+    if (!p.start_date && !p.expiry_date) return true;
 
-  if (p.start_date && p.expiry_date) {
-    const now = new Date();
-    const start = new Date(p.start_date);
-    const end = new Date(p.expiry_date);
-    return now >= start && now <= end;
-  }
+    if (p.start_date && p.expiry_date) {
+      const now = new Date();
+      const start = new Date(p.start_date);
+      const end = new Date(p.expiry_date);
+      return now >= start && now <= end;
+    }
 
-  // Exclude otherwise
-  return false;
-});
+    // Exclude otherwise
+    return false;
+  });
 
   const calculateDaysBetween = (start, end) => {
     const startDate = new Date(start);
@@ -39,56 +39,65 @@ const AllOrders = ({ loading, products }) => {
             <th>Qty</th>
             <th>HSN/SAC</th>
             <th>Days to go</th>
-            <th>status</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan="9" className="text-center">
+              <td colSpan="11" className="text-center">
                 <div className="spinner-border text-primary" role="status">
                   <span className="sr-only">Loading...</span>
                 </div>
               </td>
             </tr>
-          ) : allOrders.length > 0 ? (
-            allOrders.map((product, index) => (
-              <tr key={product.id}>
-                <td>{index + 1}</td>
-                <td>{product.id}</td>
-                <td>{product.name}</td>
-                <td>{product.type}</td>
-                <td>{product.product_type}</td>
-                <td>{DateFormat(product.start_date)}</td>
-                <td>{DateFormat(product.expiry_date)}</td>
-                <td>{product.quantity}</td>
-                <td>{product.identification_code}</td>
-                <td>{calculateDaysBetween(product?.start_date, product?.expiry_date)} Days</td>
-                <td>
-                  <span className={`badge ${product.status === 'inactive'
-                    ? 'bg-dark'
-                    : product?.expiry_date && product?.expiry_date.split('T')[0] > today
-                      ? 'bg-success'
-                      : 'bg-danger'
-                    }`}>
-                    {
-                      product.status === 'inactive'
-                        ? 'Inactive'
-                        : product?.expiry_date && product.expiry_date.split('T')[0] > today
-                          ? 'Active'
-                          : 'Expired'
-                    }
-                  </span>
-                </td>
-              </tr>
-            ))
-          ) : (
+          ) : allOrders.length === 0 ? (
             <tr>
               <td colSpan="11" className="text-center">No order available</td>
             </tr>
+          ) : (
+            allOrders.map((product, index) => { const {  id,  name,  type,  product_type,  start_date,  expiry_date,  quantity,  identification_code,  status } = product;
+              const hasDates = start_date && expiry_date;
+              const isActive = hasDates && expiry_date.split('T')[0] > today;
+              const badgeClass = status === 'inactive'
+                ? 'bg-dark'
+                : isActive
+                  ? 'bg-success'
+                  : 'bg-danger';
+              const badgeText = status === 'inactive'
+                ? 'Inactive'
+                : isActive
+                  ? 'Active'
+                  : 'Expired';
+
+              return (
+                <tr key={id}>
+                  <td>{index + 1}</td>
+                  <td>{id}</td>
+                  <td>{name}</td>
+                  <td>{type}</td>
+                  <td>{product_type}</td>
+                  <td>{DateFormat(start_date)}</td>
+                  <td>{DateFormat(expiry_date)}</td>
+                  <td>{quantity}</td>
+                  <td>{identification_code}</td>
+                  <td>
+                    {hasDates ? `${calculateDaysBetween(start_date, expiry_date)} Days` : '--'}
+                  </td>
+                  <td>
+                    {hasDates ? (
+                      <span className={`badge ${badgeClass}`}>{badgeText}</span>
+                    ) : (
+                      '--'
+                    )}
+                  </td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
+
     </>
   )
 }
