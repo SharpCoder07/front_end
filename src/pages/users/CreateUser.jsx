@@ -9,7 +9,6 @@ import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import Select from 'react-select'
 import { useNavigate } from 'react-router-dom/dist';
-import { useAuth } from '../../contexts/AuthContext';
 import RolesService from '../../services/RolesService';
 import DepartmentService from '../../services/DepartmentService';
 import DesignationService from '../../services/DesignationService';

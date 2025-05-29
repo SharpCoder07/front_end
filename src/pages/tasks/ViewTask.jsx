@@ -228,6 +228,8 @@ function ViewTask() {
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
 
+   const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
   return (
     <>
       <AppSidebar />
@@ -239,13 +241,13 @@ function ViewTask() {
               title="Task"
               button_label="Assign"
               button_label1="Back"
-              button_label2="Recent Activity"
+              button_label2={hasAccess ? "Recent Activity" : null}
               link_to1="/tasks"
               buttonAttributes={{ onClick: handleShowAssignModal }}
               buttonAttributes2={{onClick: handleShowRecentActivity}}
               className="btn btn-sm btn-info me-2"
               className1="btn btn-primary btn-sm"
-              className2="btn btn-sm btn-secondary ms-2"
+              className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
               user={user}
               module="tasks"
             />

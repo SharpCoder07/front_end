@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { login } from "../../store/slices/AuthSlice";
 
 export default function Login(){
@@ -13,6 +13,16 @@ export default function Login(){
     const navigate = useNavigate();
     const location = useLocation();
     const dispatch = useDispatch();
+    const token = useSelector((state) => state.auth.token);
+
+    useEffect(() => {
+            console.log("Token found:", token);
+        if (token) {
+            console.log("Token found:", token);
+            const redirectTo = location.state?.from?.pathname || "/dashboard";
+            navigate(redirectTo, { replace: true });
+        }
+    }, [token, navigate, location]);
 
     const handleLogin = async (data) => {
         try{

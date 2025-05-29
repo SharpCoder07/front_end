@@ -6,8 +6,6 @@ import { toast, ToastContainer } from 'react-toastify';
 import { Offcanvas } from 'react-bootstrap';
 import { LuHistory } from "react-icons/lu";
 import ViewData from '../modals/ViewData';
-// import 'react-toastify/dist/ReactToastify.css';
-// import 'bootstrap/dist/css/bootstrap.min.css';
 
 const RecentActivity = ({ type, show, onHide }) => {
     const [systemLogs, setSystemLogs] = useState([]);
