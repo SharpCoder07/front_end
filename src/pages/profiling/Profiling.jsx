@@ -16,7 +16,6 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
-import { useSelector } from 'react-redux';
 
 const Profiling = ({ type }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -47,6 +46,7 @@ const Profiling = ({ type }) => {
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
+    { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },   
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' }, 
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' }   

@@ -22,7 +22,7 @@ const SelectTag = ({ name, control, options, label, onChange, defaultValue, isRe
               onChange(selectedOption); // Call external onChange if provided
             }
           }}
-          placeholder={`Select ${label}`}
+        placeholder={label ? `Select ${label}` : 'Select'}
         />
       )}
     />

@@ -17,11 +17,12 @@ import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTic
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
 import ViewCard from '../../components/ViewCard';
+import { ListTestingTicket } from './components/tickets/testingTickets/ListTestingTicket';
 
 const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
-    const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], subscriptionTickets: [], products: [] });
+    const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], subscriptionTickets: [], products: [] ,testingTickets: [] });
     const [loadingCustomer, setLoadingCustomer] = useState(true);
     const [error, setError] = useState(null);
     const [tabState, setTabState] = useState({
@@ -30,7 +31,8 @@ const ViewCustomer = () => {
         contact: { isListVisible: true, isFormVisible: false, editData: {} },
         subscription: { isListVisible: true, isFormVisible: false, editDazta: {} },
         subscriptionTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
-        order: { isListVisible: true, isFormVisible: false, editDazta: {} }
+        order: { isListVisible: true, isFormVisible: false, editDazta: {} },
+        testingTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
     });
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
@@ -84,6 +86,7 @@ const ViewCustomer = () => {
                     setTab('order', customerData?.products, false, true)
                     setSubscriptionId(customerData?.subscriptions[0]?.id);
                     setPlanId(customerData?.subscriptions[0]?.plan?.id);
+                    setTab('testingTicket', customerData.subscriptions.flatMap(sub => sub.testingTickets), true, false)
                 } else {
                     setError(response?.data?.message);
                 }
@@ -356,6 +359,7 @@ const ViewCustomer = () => {
                                     Ticket
                                 </button>
                             </li>
+                             {hasAccess && (
                             <li className="nav-item">
                                 <button
                                     type='button'
@@ -366,6 +370,16 @@ const ViewCustomer = () => {
                                     }}
                                 >
                                     Recent Activity
+                                </button>
+                            </li>
+                             )}
+                              <li className="nav-item">
+                                <button
+                                    type='button'
+                                    className={`nav-link text-center ${activeTab === 'testingTicket' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('testingTicket')}
+                                >
+                                    Testing Ticket
                                 </button>
                             </li>
                         </ul>
@@ -470,6 +484,26 @@ const ViewCustomer = () => {
         return null;
     };
 
+     const renderTestingTicket = (tab, testingTickets) => {
+        const tabCurrentState = tabState[tab];
+        if (tabCurrentState.isListVisible && customer?.subscriptions) {
+            return (
+                <ListTestingTicket
+                    company={customer.company}
+                    planId={planId}
+                    customerId={customer.id}
+                    tickets={testingTickets}
+                    subscriptionId={subscriptionId}
+                    type={tab}
+                    toggleView={toggleView}
+                    onDelete={onDelete}
+                    setCustomer={setCustomer}
+                />
+            );
+        }
+        return null;
+    };
+
     const renderListOrder = (tab, products, onSubmit) => {
         const tabCurrentState = tabState[tab];
         return tabCurrentState.isListVisible && customer[`products`]?.length ? (
@@ -501,13 +535,15 @@ const ViewCustomer = () => {
     }
     if (loadingCustomer) return <p>Loading customer...</p>;
     if (error) return <p>Error: {error}</p>;
+
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
     return (
         <>
             <ToastContainer />
             <AppSidebar />
             <div className="main-content">
                 <AppHeader userData={handleUserData} />
-                {/* <div className="container-fluid"> */}
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
                         <div className="container-fluid">
@@ -528,12 +564,13 @@ const ViewCustomer = () => {
                                             onHide={handleClosRecentActivity}
                                         />
                                     )}
+                                    {activeTab === 'testingTicket' && (renderTestingTicket('testingTicket', customer.subscriptions?.flatMap(sub => sub.testingTickets), onTicketSubmit))}
+                                    {activeTab === 'order' && (renderListOrder('order', customer.products))}
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                {/* </div> */}
             </div>
         </>
     );

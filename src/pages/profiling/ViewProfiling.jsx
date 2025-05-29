@@ -296,6 +296,9 @@ function ViewProfiling() {
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
 
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
+
     return (
         <>
             <AppSidebar />
@@ -309,13 +312,13 @@ function ViewProfiling() {
                             module='profiling'
                             button_label="Log a Call"
                             button_label1="Assign"
-                            button_label2="Recent Activity"
+                            button_label2={hasAccess ? "Recent Activity" : null}
+                            className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{onClick: handleShowRecentActivity}}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
-                            className2="btn btn-sm btn-secondary ms-2"
                         />
                         <div className="container card p-3">
                             <div>
