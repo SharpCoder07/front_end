@@ -335,7 +335,6 @@ function ViewProfiling() {
                                 type={type}
                                 show={showRecentActivity}
                                 onHide={handleClosRecentActivity}
-                                user = {user}
                                 /> 
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />

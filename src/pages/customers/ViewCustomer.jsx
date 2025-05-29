@@ -512,7 +512,7 @@ const ViewCustomer = () => {
             <AppSidebar />
             <div className="main-content">
                 <AppHeader userData={handleUserData} />
-                {/* <div className="container-fluid"> */}
+                <div className="">
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
                         <div className="container-fluid">
@@ -538,7 +538,7 @@ const ViewCustomer = () => {
                         </div>
                     </div>
                 </div>
-                {/* </div> */}
+                </div>
             </div>
         </>
     );
