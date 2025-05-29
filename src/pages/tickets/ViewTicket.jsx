@@ -331,9 +331,7 @@ const ViewTicket = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="View Ticket"
-                                button_label="Back"
                                 link_to="/tickets"
-                                className="btn btn-sm btn-primary me-2"
                                 button_label1="Log a Call"
                                 buttonAttributes1={{ onClick: handleButtonClick }}
                                 className1="btn btn-sm btn-info"
@@ -378,7 +376,7 @@ const ViewTicket = () => {
                                     </div>
                                     <div className="card-body">
                                         <div className="row">
-                                            <div className="col-12 col-md-12 col-lg-8 mb-4">
+                                            <div className="col-12 col-md-12 col-lg-12 mb-4">
                                                 <div className="card p-4">
                                                     <div className="row">
                                                         <div className="col-12">

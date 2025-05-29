@@ -60,7 +60,6 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
 
             if (response.status === 200) {
                 const customerData = response.data.data.tickets;
-                console.log("dlkvndlsn", response.data.data)
                 const allTickets = customerData;
                 setTickets(allTickets);
             } else {
@@ -407,7 +406,7 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     </div>
                 </div>
 
-                <div className="">
+                <div className="card-header">
                     <div className="row align-items-center">
                         <div className="col">
                             <form>
