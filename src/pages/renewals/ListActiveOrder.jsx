@@ -7,14 +7,16 @@ import { MdOutlineMail } from "react-icons/md";
 import CustomersService from '../../services/CustomersService';
 import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
+import { TbTrash } from "react-icons/tb";
 
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete }) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false); // Show the confirm modal
     const [selectedOrderId, setSelectedOrderId] = useState(null); // Store the selected order id for confirmation
     const [customer, setCustomer] = useState({});
+    const [flag, setFlag] = useState("");
     const today = new Date().toISOString().split('T')[0];
     const activeOrders = products?.filter(product =>
         product?.expiry_date && product?.expiry_date.split('T')[0] > today
@@ -57,6 +59,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
     }
 
     const handleSendEmailConfirmation = (orderId) => {
+        setFlag("sendEmail");
         setSelectedOrderId(orderId);
         setShowConfirmModal(true); // Show the confirmation modal
     }
@@ -70,6 +73,17 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
 
     const handleClose = () => {
         setShowConfirmModal(false); // Close the modal without doing anything
+    }
+    const handleDelete = (id, customerId) => {
+        setFlag("delete");
+        setSelectedOrderId(id);
+        setShowConfirmModal(true);
+    }
+    const onCustomerProductDelete = async () => {
+       const response = await onDelete(selectedOrderId)
+        if (response) {
+            setShowConfirmModal(false);
+        }
     }
 
     return (
@@ -140,8 +154,12 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleEdit(order.id, order?.customer_id)}>
+                                    <Link to="#" onClick={() => handleEdit(order.id, order?.customer_id)} className="text-primary ms-2">
                                         <BsPencil title="Edit" />
+                                    </Link>
+
+                                    <Link to="#" onClick={() => handleDelete(order.id, order?.customer_id)} className="text-danger ms-2">
+                                        <TbTrash title="Delete" />
                                     </Link>
 
                                     {calculateDaysBetween(order.start_date, order.expiry_date) < renewalDays && (
@@ -174,9 +192,11 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                 <ConfirmModal
                     show={showConfirmModal}
                     onCancel={handleClose}
-                    onConfirm={handleConfirmAction}
-                    heading={'Send Renewal Email'}
-                    content={'Are you sure you want to send the renewal email for this order?'}
+                    onConfirm={flag === "sendEmail" ? handleConfirmAction : onCustomerProductDelete}
+                    heading={flag === "sendEmail" ? 'Send Email' : 'Delete'}
+                    content={flag === "sendEmail"
+                        ? 'Are you sure you want to send the renewal email?'
+                        : 'Are you sure you want to delete this order?'}
                 />
             )}
             {showCompanyDetilsModal && (

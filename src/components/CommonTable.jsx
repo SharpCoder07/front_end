@@ -73,6 +73,19 @@ const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, 
     return value;
   };
 
+  const renderCallLogs = (callLogs) => {
+    const latestCallLog = callLogs?.[0];
+    const rescheduledAt = latestCallLog?.rescheduled_at;
+
+    if (!rescheduledAt) return <span>--</span>;
+
+    return (
+      <span className="badge bg-danger">
+        {DateTimeFormat(rescheduledAt)}
+      </span>
+    );
+  }
+
   return (
     <div className="table-responsive">
       {loading ? (
@@ -265,6 +278,8 @@ const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, 
                             return <span>{row.createdBy?.name ?? 'N/A'}</span>;
                           case 'assignedTo':
                             return renderAssign(row);
+                          case 'callLogs':
+                            return renderCallLogs(row.callLogs);
                           case 'assignedBy':
                             return <span>{row.assignedBy?.name ?? 'N/A'}</span>;
                           case 'assignees':

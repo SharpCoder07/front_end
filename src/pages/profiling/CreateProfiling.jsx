@@ -15,7 +15,7 @@ import SelectTag from '../../components/SelectTag';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors }, setValue } = useForm({
+  const { register, handleSubmit, control, formState: { errors }, setValue, reset } = useForm({
     defaultValues: {
       source: 'Profliling',
     }
@@ -79,6 +79,7 @@ const CreateProfiling = () => {
     try {
       const response = await ProfilingService.createProfiling(requestBody);
       if (response.status === 201) {
+        reset();
         toast.success('Profiling data created successfully');
         setTimeout(() => {
           navigate('/profiling');
@@ -215,9 +216,20 @@ const CreateProfiling = () => {
                         <label className="form-label">Company</label>
                         <input
                           type="text"
-                          {...register('company')}
-                          className="form-control"
+                          {...register('company', {
+                            required: "The company field is required",
+                            minLength: {
+                              value: 2,
+                              message: "Company name must be longer than or equal to 2 characters"
+                            },
+                            maxLength: {
+                              value: 100,
+                              message: "Company name must be shorter than or equal to 100 characters"
+                            }
+                          })}
+                          className={`form-control ${errors?.company ? 'is-invalid' : ''}`}
                         />
+                        {errors?.company && <div className="invalid-feedback">{errors?.company?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
