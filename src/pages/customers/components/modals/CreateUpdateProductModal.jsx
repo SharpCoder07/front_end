@@ -36,6 +36,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('invoice_no', initialValues.invoice_no || '');
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
+            setCategoryHasSubscription(CategoryNameArray.includes(initialValues?.product?.category?.name));
         }
     }, [initialValues, reset, setValue]);
 
