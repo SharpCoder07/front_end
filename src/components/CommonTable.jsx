@@ -6,8 +6,26 @@ import { MdLockReset } from "react-icons/md";
 import { DateFormat, DateTimeFormat } from '../utils/DateFormat';
 import MaskedField from './MaskedField';
 import { maskEmail, maskPhone } from '../utils/MaskUtils';
+import { TbTrash } from "react-icons/tb";
 
-const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, onCheckboxChange, setSelectedRows, handleShowAssignModal, handleEditClick, basePath, showLimitedOptions, showCheckboxes = true, showActions = true, handleShowViewModal, handleShowStatusModal, offset = 0, handleShowResetPasswordModal,
+
+const CommonTable = ({ loading,
+  rows,
+  columns,
+  onSelectAllChange,
+  selectedRows,
+  onCheckboxChange,
+  handleShowAssignModal,
+  handleEditClick,
+  basePath,
+  showLimitedOptions,
+  showCheckboxes = true,
+  showActions = true,
+  handleShowViewModal,
+  handleShowStatusModal,
+  offset = 0,
+  handleShowResetPasswordModal,
+  handleDelete,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
   const [unmaskedField, setUnmaskedField] = useState({ rowId: null, field: null });
@@ -208,16 +226,17 @@ const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, 
                                 <FaEye />
                               </NavLink>
                             );
-                          case 'action':
+                          case 'delete':
                             return (
                               <NavLink
                                 to="#"
+                                className="text-danger"
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  handleEditClick?.(row);
+                                  handleDelete?.(row);
                                 }}
                               >
-                                <FaEye />
+                                <TbTrash />
                               </NavLink>
                             );
                           case 'action1':
