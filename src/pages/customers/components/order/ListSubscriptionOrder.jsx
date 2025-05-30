@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
-import { TbHelpTriangle } from "react-icons/tb"
 import { TbTrash } from "react-icons/tb";
 import { DateFormat } from '../../../../utils/DateFormat'
 import { MdOutlineMail } from "react-icons/md";
@@ -102,8 +101,8 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, toggleView, setP
     };
 
 
-    const addOn = async (id, name) => {
-        const productData = { value: id, label: name };
+    const addOn = async (product) => {
+        const productData = { value: product.id, label: product.name };
         setProduct(productData);
         setShowRenewalModal(true);
     }
@@ -182,13 +181,8 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, toggleView, setP
                                         <TbTrash title="Delete" />
                                     </Link>
 
-                                    {/* Support Link */}
-                                    <Link to="#" onClick={() => toggleView('supports')} className="me-2">
-                                        <TbHelpTriangle title="Product Ticket" />
-                                    </Link>
-
                                     {/* Renew Link */}
-                                    <Link to="#" onClick={() => addOn(product.product_id, product.name)} className="me-2">
+                                    <Link to="#" onClick={() => addOn(product)} className="me-2">
                                         <MdOutlineAddBox title="Add On" />
                                     </Link>
 

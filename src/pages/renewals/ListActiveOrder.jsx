@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { toast} from 'react-toastify'
+import { toast } from 'react-toastify'
 import { DateFormat } from '../../utils/DateFormat';
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
@@ -10,7 +10,7 @@ import ConfirmModal from '../../modals/ConfirmModal';
 import { TbTrash } from "react-icons/tb";
 
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin }) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false); // Show the confirm modal
@@ -80,7 +80,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
         setShowConfirmModal(true);
     }
     const onCustomerProductDelete = async () => {
-       const response = await onDelete(selectedOrderId)
+        const response = await onDelete(selectedOrderId)
         if (response) {
             setShowConfirmModal(false);
         }
@@ -157,10 +157,11 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                     <Link to="#" onClick={() => handleEdit(order.id, order?.customer_id)} className="text-primary ms-2">
                                         <BsPencil title="Edit" />
                                     </Link>
-
-                                    <Link to="#" onClick={() => handleDelete(order.id, order?.customer_id)} className="text-danger ms-2">
-                                        <TbTrash title="Delete" />
-                                    </Link>
+                                    {superAdmin && (
+                                        <Link to="#" onClick={() => handleDelete(order.id, order?.customer_id)} className="text-danger ms-2">
+                                            <TbTrash title="Delete" />
+                                        </Link>
+                                    )}
 
                                     {calculateDaysBetween(order.start_date, order.expiry_date) < renewalDays && (
                                         <>

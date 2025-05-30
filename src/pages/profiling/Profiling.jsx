@@ -1,4 +1,4 @@
-import { useState, useEffect,useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -16,12 +16,13 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
+import ConfirmModal from '../../modals/ConfirmModal';
 
 const Profiling = ({ type }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const pageLimit = PageLimit ;
+  const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
   const [appliedFilters, setAppliedFilters] = useState({});
@@ -29,7 +30,8 @@ const Profiling = ({ type }) => {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedProfileId, setSelectedProfileId] = useState(null);
-    
+
+
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
@@ -47,10 +49,11 @@ const Profiling = ({ type }) => {
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
     { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
-    { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },   
-    { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' }, 
-    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' }   
-  
+    { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
+    { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
+    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+    { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] }
+
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -67,6 +70,8 @@ const Profiling = ({ type }) => {
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
   const [user, setUser] = useState({});
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -77,7 +82,7 @@ const Profiling = ({ type }) => {
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters,
-        type : type
+        type: type
       });
       if (response.status === 200 && response.data.success) {
         setRows(response?.data?.data?.data);
@@ -93,7 +98,7 @@ const Profiling = ({ type }) => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters,type]);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type]);
 
   const fetchAssignees = async () => {
     try {
@@ -110,11 +115,11 @@ const Profiling = ({ type }) => {
 
   useEffect(() => {
     fetchData();
-  }, [appliedFilters,fetchData]);
+  }, [appliedFilters, fetchData]);
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
-  
+
     try {
       for (let profileId of selectedRows) {
         const requestBody = {
@@ -122,79 +127,81 @@ const Profiling = ({ type }) => {
             assigned_to: assigneeIds,
           },
         };
-  
+
         const response = await ProfilingService.profilingAssignToUser(profileId, requestBody);
-  
+
         if (response.status === 200) {
           const profileResponse = await ProfilingService.getProfiling(profileId);
           if (profileResponse.status) {
+          toast.success(profileResponse?.data?.message || "Profiles assigned successfully");
             updateProfileInRows(profileResponse.data.data);
           }
         } else {
           toast.error(`Failed to assign profile ID ${profileId}`);
         }
       }
-  
-      toast.success('Profiles assigned to user(s) successfully');
+
       handleCloseAssignModal();
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || "An error occurred while assigning profiles.");
+      console.error('Error assigning profiles:', error);
     }
   };
-  
+
   const handleUserData = (user) => {
     setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
   }
   const onSubmitStatus = async (data) => {
-      if (!selectedProfileId) return; 
-      try {
-          const { status } = data;
-          const requestBody = {
-              data: {
-                  status: status ? status.value : null,
-              },
-          };
-          const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
+    if (!selectedProfileId) return;
+    try {
+      const { status } = data;
+      const requestBody = {
+        data: {
+          status: status ? status.value : null,
+        },
+      };
+      const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
 
-          if (response.status === 200) {
-            setRows(prevRows => prevRows.map(row => 
-              row.id === selectedProfileId ? { ...row, status: data.status.value } : row
-            ));            
-            toast.success("Profile status updated successfully");
-            handleCloseStatusModal();
-          }
-          else {
-              toast.error(response.message || "An error occurred.");
-          }
-
-      } catch (error) {
-          toast.error(error?.message || "An error occurred.");
-
+      if (response.status === 200) {
+        setRows(prevRows => prevRows.map(row =>
+          row.id === selectedProfileId ? { ...row, status: data.status.value } : row
+        ));
+        toast.success("Profile status updated successfully");
+        handleCloseStatusModal();
       }
+      else {
+        toast.error(response.message || "An error occurred.");
+      }
+
+    } catch (error) {
+      toast.error(error?.message || "An error occurred.");
+
+    }
   };
 
-const handleShowStatusModal = (profileId) => {
-  setSelectedProfileId(profileId); 
-  setShowStatusModal(true);
-};
+  const handleShowStatusModal = (profileId) => {
+    setSelectedProfileId(profileId);
+    setShowStatusModal(true);
+  };
 
-const handleCloseStatusModal = () => {
-  setShowStatusModal(false);
-  setSelectedProfileId(null); 
-};
+  const handleCloseStatusModal = () => {
+    setShowStatusModal(false);
+    setSelectedProfileId(null);
+  };
 
-const getStatusBadgeClass = (status) => {
-  switch (status) {
-    case 'verified':
-      return 'badge bg-success'; 
-    case 'unverified':
-      return 'badge bg-danger'; 
-    case 'pending':
-      return 'badge bg-warning';
-    default:
-      return 'badge bg-secondary'; 
-  }
-};
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'verified':
+        return 'badge bg-success';
+      case 'unverified':
+        return 'badge bg-danger';
+      case 'pending':
+        return 'badge bg-warning';
+      default:
+        return 'badge bg-secondary';
+    }
+  };
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -212,10 +219,10 @@ const getStatusBadgeClass = (status) => {
 
 
   const handleShowAssignModal = (profileIds) => {
-    setSelectedRows(profileIds); 
+    setSelectedRows(profileIds);
     setShowAssignModal(true);
   }
-  
+
   const handleCloseAssignModal = () => {
     setShowAssignModal(false);
     setSelectedRows([]);
@@ -227,24 +234,24 @@ const getStatusBadgeClass = (status) => {
       setSelectedRows(rows.map(row => row.id));
     } else {
       setSelectedRows([]);
-      
+
     }
   };
- 
+
   const handleCheckboxChange = (rowId) => {
     setSelectedRows(prevSelectedRows =>
       prevSelectedRows.includes(rowId)
         ? prevSelectedRows.filter(id => id !== rowId)
         : [...prevSelectedRows, rowId]
     );
- 
+
     if (!selectedRows.includes(rowId)) {
-      
+
     } else if (selectedRows.length === 1) {
-      
+
     }
   };
- 
+
   const updateProfileInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -256,34 +263,53 @@ const getStatusBadgeClass = (status) => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company', Dropdown : "yes" },
-    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
-    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
-    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
-    { name: 'mobile_no', placeholder: 'Mobile No' , Dropdown : "yes" },
-    { name: 'department', placeholder: 'Department' , Dropdown : "no" },
-    { name: 'designation', placeholder: 'Designation' , Dropdown : "no" },
-    { name: 'product_id', placeholder: 'Product Name' , Dropdown : "yes" },
-    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
-    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
-    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
-    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
-    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
-    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
-    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
-    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
+    { name: 'company', placeholder: 'Company', Dropdown: "yes" },
+    { name: 'name', placeholder: 'Name', Dropdown: "yes" },
+    { name: 'email', placeholder: 'Email', Dropdown: "yes" },
+    { name: 'phone', placeholder: 'Phone No', Dropdown: "yes" },
+    { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
+    { name: 'department', placeholder: 'Department', Dropdown: "no" },
+    { name: 'designation', placeholder: 'Designation', Dropdown: "no" },
+    { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
+    { name: 'source', placeholder: 'Source', Dropdown: "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+    { name: 'city', placeholder: 'City', Dropdown: "yes" },
+    { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
 
   ];
+
+  const handleDelete = async (id) => {
+    setSelectedProfileId(id);
+    setShowConfirmModal(true);
+  }
+  const onDelete = async (id) => {
+    try {
+      const response = await ProfilingService.deleteProfiling(id);
+      if (response.status === 200) {
+        toast.success(response?.data?.message || "Profile deleted successfully");
+        refreshData();
+        return true;
+      } else {
+        toast.error(response?.data?.message || "An error occurred.");
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "An error occurred.");
+    }
+  }
 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-                <PageHeader
+              <PageHeader
                 title={type ? "Verified" : "Profiling"}
                 user={user}
                 module="profiling"
@@ -294,17 +320,17 @@ const getStatusBadgeClass = (status) => {
                 className="btn btn-sm btn-primary me-2"
                 className1="btn btn-sm btn-secondary"
                 extraButtons={
-                Array.isArray(selectedRows) &&
-                selectedRows.length >= 1 &&
-                selectedRows.length <= rows.length && (
-                  <button
-                    className="btn btn-sm btn-danger me-2"
-                    onClick={() => handleShowAssignModal?.(selectedRows)}
-                  >
-                    Assign Selected
-                  </button>
-                )}
-                />
+                  Array.isArray(selectedRows) &&
+                  selectedRows.length >= 1 &&
+                  selectedRows.length <= rows.length && (
+                    <button
+                      className="btn btn-sm btn-danger me-2"
+                      onClick={() => handleShowAssignModal?.(selectedRows)}
+                    >
+                      Assign Selected
+                    </button>
+                  )}
+              />
 
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -360,9 +386,11 @@ const getStatusBadgeClass = (status) => {
                       setSelectedRows={setSelectedRows}
                       basePath="profiling"
                       showLimitedOptions={false}
-                      handleShowStatusModal = {handleShowStatusModal}
-                      getStatusBadgeClass = {getStatusBadgeClass}
-                      offset = {offset}
+                      handleShowStatusModal={handleShowStatusModal}
+                      getStatusBadgeClass={getStatusBadgeClass}
+                      offset={offset}
+                      handleDelete={handleDelete}
+                      superAdmin={superAdmin}
                     />
                     <ToastContainer />
 
@@ -371,7 +399,7 @@ const getStatusBadgeClass = (status) => {
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
-                    /> 
+                    />
 
                     {/* Assign Modal */}
                     <Assign
@@ -386,13 +414,13 @@ const getStatusBadgeClass = (status) => {
 
                     {/* Change Status Modal */}
                     <ChangeStatusModal
-                        show={showStatusModal}
-                        handleClose={handleCloseStatusModal}
-                        handleSubmit={handleStatusSubmit}
-                        control={statusControl}
-                        status={profilingStatusOptions}
-                        onSubmit={onSubmitStatus}
-                        errors={errors}
+                      show={showStatusModal}
+                      handleClose={handleCloseStatusModal}
+                      handleSubmit={handleStatusSubmit}
+                      control={statusControl}
+                      status={profilingStatusOptions}
+                      onSubmit={onSubmitStatus}
+                      errors={errors}
                     />
 
                     {/* Import Modal */}
@@ -409,6 +437,24 @@ const getStatusBadgeClass = (status) => {
                       sampleFileUrl="/assets/sample files/sample_profiling_import_file.xlsx"
                       sampleFileName="sample_profiling_import_file.xlsx"
                     />
+
+                    {/* Confirmation Modal */}
+                    {showConfirmModal && (
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => setShowConfirmModal(false)}
+                        onConfirm={async () => {
+                          const success = await onDelete(selectedProfileId);
+                          if (success) {
+                            setShowConfirmModal(false);
+                            setSelectedProfileId(null);
+                          }
+                        }}
+                        heading="Delete Profile"
+                        content="Are you sure you want to delete this profile?"
+                        type="profiling"
+                      />
+                    )}
                   </div>
                 </div>
               </div>

@@ -6,8 +6,27 @@ import { MdLockReset } from "react-icons/md";
 import { DateFormat, DateTimeFormat } from '../utils/DateFormat';
 import MaskedField from './MaskedField';
 import { maskEmail, maskPhone } from '../utils/MaskUtils';
+import { TbTrash } from "react-icons/tb";
 
-const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, onCheckboxChange, setSelectedRows, handleShowAssignModal, handleEditClick, basePath, showLimitedOptions, showCheckboxes = true, showActions = true, handleShowViewModal, handleShowStatusModal, offset = 0, handleShowResetPasswordModal,
+
+const CommonTable = ({ loading,
+  rows,
+  columns,
+  onSelectAllChange,
+  selectedRows,
+  onCheckboxChange,
+  handleShowAssignModal,
+  handleEditClick,
+  basePath,
+  showLimitedOptions,
+  showCheckboxes = true,
+  showActions = true,
+  handleView,
+  handleShowStatusModal,
+  offset = 0,
+  handleShowResetPasswordModal,
+  handleDelete,
+  superAdmin = false,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
   const [unmaskedField, setUnmaskedField] = useState({ rowId: null, field: null });
@@ -117,7 +136,12 @@ const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, 
               )}
               {showActions && <th scope="col" />}
               {columns
-                .filter((col) => col.accessor !== '')
+                .filter((col) => {
+                  if (col.accessor === 'action') {
+                  return col.buttons?.includes('delete') && superAdmin;
+                  }
+                  return col.accessor !== ''; // Keep other columns as before
+                })
                 .map((column) => (
                   <th key={column.accessor} scope="col">
                     {column.Header}
@@ -202,7 +226,7 @@ const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, 
                                 to="#"
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  handleShowViewModal(row.id);
+                                  handleView(row.id);
                                 }}
                               >
                                 <FaEye />
@@ -210,15 +234,27 @@ const CommonTable = ({ loading, rows, columns, onSelectAllChange, selectedRows, 
                             );
                           case 'action':
                             return (
-                              <NavLink
-                                to="#"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleEditClick?.(row);
-                                }}
-                              >
-                                <FaEye />
-                              </NavLink>
+                              <div style={{ display: 'flex', gap: '10px' }}>
+                                {column.buttons?.includes('view') && (
+                                  <NavLink to="#" onClick={(e) => { e.preventDefault(); handleView(row); }}>
+                                    <FaEye />
+                                  </NavLink>
+                                )}
+                                {column.buttons?.includes('edit') && (
+                                  <NavLink to="#" onClick={(e) => { e.preventDefault(); handleEditClick(row); }}>
+                                    <BsPencil />
+                                  </NavLink>
+                                )}
+
+                                {superAdmin && column.buttons?.includes('delete') && (
+                                  column.buttons?.includes('delete') && (
+                                    <NavLink to="#" className="text-danger" onClick={(e) => { e.preventDefault(); handleDelete(row); }}>
+                                      <TbTrash />
+                                    </NavLink>
+                                  )
+                                )}
+
+                              </div>
                             );
                           case 'action1':
                             return (

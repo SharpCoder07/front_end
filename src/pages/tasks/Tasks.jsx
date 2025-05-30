@@ -16,6 +16,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import { taskStatusOptions } from '../../utils/OptionUtils';
+import ConfirmModal from '../../modals/ConfirmModal';
 
 const Tasks = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,8 +31,12 @@ const Tasks = () => {
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [user, setUser] = useState({});
+  const [superAdmin, setSuperAdmin] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  console.log("User Data:", user);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
   
   const columns = [
@@ -47,6 +52,7 @@ const Tasks = () => {
     { Header: 'Type', accessor: 'type' },
     { Header: 'Tags', accessor: 'tags' },
     { Header: 'Created By', accessor: 'createdBy' },
+    { Header: 'Action', accessor: 'action', buttons: [ 'delete'] },
 
   ];
   const [selectedRows, setSelectedRows] = useState([]);
@@ -220,6 +226,28 @@ const Tasks = () => {
     );
   };
 
+  const handleDelete = async (taskId) => {
+    setSelectedTaskId(taskId);
+    setShowConfirmModal(true);
+  }
+  const onDelete = async ({id}) => {
+    try {
+      if (!id) return;
+      const response = await TasksService.deleteTask(id);
+      if (response.status === 200) {
+        toast.success(response.data.message || 'Task deleted successfully');
+        setShowConfirmModal(false);
+        setSelectedRows([]);
+        fetchData();
+      } else {
+        toast.error(response.data.message || 'Failed to delete task');
+        console.error('Failed to delete task:', response);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+      console.error('Error deleting task:', error);
+    }
+  };
   const filterFields = [
     { name: 'subject', placeholder: 'Subject', Dropdown : "yes" },
     { name: 'priority', placeholder: 'Priority', Dropdown : "yes" },
@@ -295,6 +323,8 @@ const Tasks = () => {
                       getStatusBadgeClass={getStatusBadgeClass}
                       offset = {offset}
                       showCheckboxes = {false}
+                      superAdmin={superAdmin}
+                      handleDelete={handleDelete}
                     />
                     <ToastContainer />
                     
@@ -326,6 +356,18 @@ const Tasks = () => {
                       onSubmit={onSubmitStatus}
                       errors={errors}
                     />
+
+                    {/* Confirmation Modal for Delete */}
+                    {showConfirmModal && (
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => setShowConfirmModal(false)}
+                        onConfirm={onDelete}
+                        id={selectedTaskId}
+                        title="Delete Task"
+                        content="Are you sure you want to delete this task?"
+                      />
+                    )}
                   </div>
                 </div>
               </div>

@@ -314,7 +314,7 @@ function ViewLead() {
         setShowConfirmModal(false);
     }
     const handleConfirm = async (id) => {
-        const data = { status: 'won' };
+        const data = { status: 'quotation-shared' };
         try {
             const response = await LeadsService.changeLeadStatus(id, { data });
             if (response.status === 200) {

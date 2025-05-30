@@ -35,7 +35,7 @@ const LeadsService = {
     }
   },
 
-  delete: async (id) => {
+  delete: async ({id}) => {
     try {
       return await api.delete(`${BASE_URL}/lead/${id}`, axiosConfig);
     } catch (error) {
