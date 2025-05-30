@@ -234,7 +234,7 @@ export const navigation = [
   {
     "label": "Renewals",
     "link": "/renewals",
-    "name": "customer_product",
+    "name": "renewal",
     "icon": "LuRefreshCw",
     "isDefault": false
   },
