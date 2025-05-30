@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Profiling from './Profiling'
 
 const VerifiedProfiling = () => {
@@ -10,7 +10,7 @@ const VerifiedProfiling = () => {
 
     return (
         <>
-         <Profiling type="verified"/>
+         <Profiling type="verified" removeCreateButton={true}/>
         </>
     )
 }

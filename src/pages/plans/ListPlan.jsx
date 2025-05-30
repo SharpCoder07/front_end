@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect , useCallback} from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
@@ -113,13 +113,15 @@ const ListPlan = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name", Dropdown: "yes" },
-        { name: "label", placeholder: "Label", Dropdown: "yes" },
-        { name: "price", placeholder: "Price", Dropdown: "yes" },
-        { name: "duration", placeholder: "Duration", Dropdown: "yes" },
-        { name: "no_of_tickets", placeholder: "No of Tickets", Dropdown: "yes" },
-        { name: "level", placeholder: "Level", Dropdown: "yes" },
-        { name: 'status', placeholder: 'status', Dropdown: "yes" },
+        { name: "name", placeholder: "Name" , Dropdown : "yes" },
+        { name: "label", placeholder: "Label" , Dropdown : "yes" },
+        { name: "price", placeholder: "Price" , Dropdown : "yes" },
+        { name: "duration", placeholder: "Duration" , Dropdown : "yes" },
+        { name: "no_of_tickets", placeholder: "No of Tickets" , Dropdown : "yes" },
+        { name: "level", placeholder: "Level" , Dropdown : "yes" },
+        { name: 'status', placeholder: 'status' , Dropdown : "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
 
     ];
     const handleApplyFilters = (filters) => {

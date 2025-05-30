@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
@@ -18,6 +18,7 @@ const EditProfiling = () => {
   const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({});
   const [assigneeList, setAssigneeList] = useState({});
   const [productList, setProductList] = useState();
+  const [companyList, setCompanyList] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
@@ -37,6 +38,7 @@ const EditProfiling = () => {
       const profiling = profileResponse.data.data;
       const assignees = assigneeResponse.data.data;
       const products = productResponse.data.data;
+      const companies = productResponse.data.data;
       if (profiling) {
         const formattedAssignees = assignees.map((assignee) => ({
           value: assignee.id,
@@ -47,8 +49,14 @@ const EditProfiling = () => {
           value: product.id,
           label: product.name,
         }));
+
+        const formattedCompanies = companies.map((company) => ({
+          value: company.id,
+          label: company.company,
+        }));
         setAssigneeList(formattedAssignees);
         setProductList(formattedProducts);
+        setCompanyList(formattedCompanies);
         if (profiling.country && profiling.state) {
           setSelectedCountry(profiling.country);
 
@@ -71,6 +79,9 @@ const EditProfiling = () => {
           product_id: profiling.product
             ? formattedProducts.find((a) => a.value === profiling.product.id) || null
             : null,
+          company: profiling.company
+          ? formattedCompanies.find((a) => a.value === profiling.company.id) || null
+          : null,
 
         });
         setIsLoading(false);
@@ -240,13 +251,26 @@ const EditProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Company</label>
-                        <input
-                          type="text"
-                          {...register('company', { required: 'The company field is required.' })}
-                          className={`form-control ${errors?.company ? 'is-invalid' : ''}`}
+                        <label className="form-label">Company Name</label>
+                        <Controller
+                          name="company"
+                          control={control}
+                          defaultValue=""
+                          render={({ field }) => {
+                            return (
+                              <Select
+                                {...field}
+                                value={field.value || null}
+                                onChange={field.onChange}
+                                options={companyList}
+                                closeMenuOnSelect={true}
+                                isClearable={true}
+                              />
+                            )
+                          }
+                          }
                         />
-                        {errors?.company && <div className="invalid-feedback">{errors?.company?.message}</div>}
+                        {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -337,7 +361,7 @@ const EditProfiling = () => {
                         <label className="form-label">Industry Type</label>
                         <input
                             type="text"
-                            {...register('industry_type', { required: 'The industry type field is required.' })}
+                            {...register('industry_type')}
                             className="form-control"
                           />
                         {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
@@ -350,7 +374,6 @@ const EditProfiling = () => {
                           name="employee_count"
                           control={control}
                           label="employee count"
-                          isRequired={true}
                           options={empoyeeCountOptions}
                         />
                         {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
@@ -414,7 +437,7 @@ const EditProfiling = () => {
                         <label className="form-label">Name</label>
                         <input
                           type="text"
-                          {...register('name', { required: 'The name field is required.', minLength: { value: 3, message: 'Name must be longer than or equal to 3 characters' } })}
+                          {...register('name')}
                           className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                         />
                         {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}

@@ -18,7 +18,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 
-const Profiling = ({ type }) => {
+const Profiling = ({ type, removeCreateButton }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
@@ -263,22 +263,24 @@ const Profiling = ({ type }) => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company', Dropdown: "yes" },
-    { name: 'name', placeholder: 'Name', Dropdown: "yes" },
-    { name: 'email', placeholder: 'Email', Dropdown: "yes" },
-    { name: 'phone', placeholder: 'Phone No', Dropdown: "yes" },
-    { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
-    { name: 'department', placeholder: 'Department', Dropdown: "no" },
-    { name: 'designation', placeholder: 'Designation', Dropdown: "no" },
-    { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
-    { name: 'source', placeholder: 'Source', Dropdown: "yes" },
-    { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
-    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
-    { name: 'city', placeholder: 'City', Dropdown: "yes" },
-    { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
-    { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
-    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
-    { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
+    { name: 'company', placeholder: 'Company', Dropdown : "yes" },
+    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
+    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
+    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
+    { name: 'mobile_no', placeholder: 'Mobile No' , Dropdown : "yes" },
+    { name: 'department', placeholder: 'Department' , Dropdown : "no" },
+    { name: 'designation', placeholder: 'Designation' , Dropdown : "no" },
+    { name: 'product_id', placeholder: 'Product Name' , Dropdown : "yes" },
+    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
+    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
+    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
 
   ];
 
@@ -309,15 +311,15 @@ const Profiling = ({ type }) => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader
-                title={type ? "Verified" : "Profiling"}
+                <PageHeader
+                title={type ? "verified" : "Profiling"}
                 user={user}
                 module="profiling"
-                button_label="Create"
-                button_label1="Import Data"
+                button_label={type === "verified" ? null : "Create"}
+                button_label1="Import"
                 link_to="create"
                 buttonAttributes1={{ onClick: handleShowImportModal }}
-                className="btn btn-sm btn-primary me-2"
+                className={type === "verified" ? "" : "btn btn-sm btn-primary me-2"}
                 className1="btn btn-sm btn-secondary"
                 extraButtons={
                   Array.isArray(selectedRows) &&

@@ -274,22 +274,23 @@ const Lead = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company', Dropdown: "yes" },
-    { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
-    { name: 'name', placeholder: 'Name', Dropdown: "yes" },
-    { name: 'email', placeholder: 'Email', Dropdown: "yes" },
-    { name: 'phone', placeholder: 'Phone no', Dropdown: "yes" },
-    { name: 'designation', placeholder: 'Designation', Dropdown: "yes" },
-    { name: 'department', placeholder: 'Department', Dropdown: "yes" },
-    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
-    { name: 'source', placeholder: 'Source', Dropdown: "yes" },
-    { name: 'website', placeholder: 'Website', Dropdown: "yes" },
-    { name: 'city', placeholder: 'City', Dropdown: "yes" },
-    { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
-    { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
-    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
-    { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
-
+    { name: 'company', placeholder: 'Company' , Dropdown : "yes" },
+    { name: 'product_id', placeholder: 'Product' , Dropdown : "yes" },
+    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
+    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
+    { name: 'phone', placeholder: 'Phone no' , Dropdown : "yes" },
+    { name: 'designation', placeholder: 'Designation' , Dropdown : "yes" },
+    { name: 'department', placeholder: 'Department' , Dropdown : "yes" },
+    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
+    { name: 'website', placeholder: 'Website' , Dropdown : "yes" },
+    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
+    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
   ];
 
   const handleDelete = async (id) => {
@@ -317,15 +318,15 @@ const Lead = () => {
       <div className="main-content">
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
-          <div className="row justify-content-center">
-            <div className="col-12 ">
-              <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
-                className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" extraButtons={Array.isArray(selectedRows) &&
-                  selectedRows.length >= 1 &&
-                  selectedRows.length <= rows.length && (
-                    <button
-                      className="btn btn-sm btn-danger me-2"
-                      onClick={() => {
+        <div className="row justify-content-center">
+        <div className="col-12 ">
+          <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
+            className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" extraButtons={Array.isArray(selectedRows) &&
+              selectedRows.length >= 1 &&
+              selectedRows.length <= rows.length && (
+                <button
+                    className="btn btn-sm btn-danger me-2"
+                    onClick={() => {
                         if (handleShowAssignModal) {
                           handleShowAssignModal(selectedRows);
                         }

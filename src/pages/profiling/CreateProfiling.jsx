@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -12,6 +12,7 @@ import ProductService from '../../services/ProductService';
 import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
+import CustomersService from '../../services/CustomersService';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -23,15 +24,21 @@ const CreateProfiling = () => {
   });
   const [assigneeList, setAssigneeList] = useState();
   const [productList, setProductList] = useState();
+  const [companyList, setCompanyList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
+  const [companySearch, setCompanySearch] = useState('');
+  const [showCompanyInput, setShowCompanyInput] = useState(false);
+  const inputRef = useRef(null);
+  const [isExistingCompany, setIsExistingCompany] = useState(false);
 
   const handleUserData = (user) => {
     setUser(user);
   }
+
   const fetchCountries = () => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
@@ -41,38 +48,66 @@ const CreateProfiling = () => {
   };
 
   useEffect(() => {
-    const fetchAssignees = async () => {
+    const fetchData = async () => {
       try {
-        const response = await UsersService.list();
-        const assignees = response.data.data;
-        const formattedAssigneeList = assignees.map((assignee) => ({
-          value: assignee.id,
-          label: assignee.name + '-' + assignee.email,
-        }));
-        setAssigneeList(formattedAssigneeList);
-      } catch (err) {
-        toast.error('Failed to load assignees');
-      }
-    };
+        const [usersRes, productsRes, customersRes] = await Promise.all([
+          UsersService.list(),
+          ProductService.list(),
+          CustomersService.listAll()
+        ]);
 
-    const fetchProducts = async () => {
-      try {
-        const response = await ProductService.list();
-        const products = response.data.data;
-        const formattedProductList = products.map((product) => ({
+        setAssigneeList(usersRes.data.data.map(assignee => ({
+          value: assignee.id,
+          label: `${assignee.name} - ${assignee.email}`,
+        })));
+
+        setProductList(productsRes.data.data.map(product => ({
           value: product.id,
           label: product.name,
-        }));
-        setProductList(formattedProductList);
+        })));
+
+        setCompanyList(customersRes.data.data.map(company => ({
+          value: company.id,
+          label: company.company,
+        })));
+
+        setCountryList(Country.getAllCountries().map(country => ({
+          value: country.isoCode,
+          label: country.name,
+        })));
+
       } catch (err) {
-        toast.error('Failed to load products');
+        toast.error('Failed to load data');
       }
     };
 
-    fetchAssignees();
-    fetchProducts();
-    fetchCountries();
+    fetchData();
   }, []);
+
+
+  useEffect(() => {
+    const filtered = companyList.filter(company =>
+      company.label.toLowerCase().includes(companySearch.toLowerCase())
+    );
+
+    const isEmpty = companySearch.trim().length === 0;
+
+    if (isEmpty || filtered.length > 0) {
+      setShowCompanyInput(false);
+      setValue('company', null);
+    } else {
+      setShowCompanyInput(true);
+      setValue('company', companySearch);
+    }
+  }, [companySearch, companyList, setValue]);
+
+
+  useEffect(() => {
+    if (showCompanyInput && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [showCompanyInput]);
+
 
   const onSubmit = async (data) => {
 
@@ -103,7 +138,6 @@ const CreateProfiling = () => {
   const handleInputChange = (e, maxLength) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
   };
-  // Function to fetch country list
 
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
@@ -216,24 +250,62 @@ const CreateProfiling = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company</label>
-                        <input
-                          type="text"
-                          {...register('company', {
-                            required: "The company field is required",
-                            minLength: {
-                              value: 2,
-                              message: "Company name must be longer than or equal to 2 characters"
-                            },
-                            maxLength: {
-                              value: 100,
-                              message: "Company name must be shorter than or equal to 100 characters"
-                            }
-                          })}
-                          className={`form-control ${errors?.company ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.company && <div className="invalid-feedback">{errors?.company?.message}</div>}
+                        {showCompanyInput ? (
+                          <input
+                            type="text"
+                            {...register('company', {
+                              required: "Company name is required"
+                            })}
+                            className={`form-control ${errors.company ? 'is-invalid' : ''}`}
+                            placeholder="Enter new company"
+                            ref={(e) => {
+                              register('company').ref(e);
+                              inputRef.current = e;
+                            }}
+                            value={companySearch}
+                            onChange={(e) => setCompanySearch(e.target.value)}
+                          />
+                        ) : (
+                          <Controller
+                            name="company"
+                            control={control}
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={companyList}
+                                isClearable
+                                placeholder="Search company"
+                                onInputChange={(inputValue, { action }) => {
+                                  if (action === 'input-change') {
+                                    setCompanySearch(inputValue);
+                                    field.onChange(null);
+                                  }
+                                }}
+                                onChange={(selectedOption) => {
+                                  const companyExists = companyList.some(company => company.label.toLowerCase() === selectedOption?.label.toLowerCase());
+
+                                  if (companyExists) {
+                                    toast.error('This company already exists. You cannot create a profiling with the same company again.');
+
+                                    // Switch to input field to allow entering a new company name
+                                    setShowCompanyInput(true);
+                                    setIsExistingCompany(true); // Mark that we're now using the input field
+                                    setCompanySearch(selectedOption.label); // Set the search value to the selected company's name
+                                    field.onChange(null); // Clear selection in the dropdown
+                                  } else {
+                                    setShowCompanyInput(false);
+                                    setIsExistingCompany(false); // Reset the flag when user selects a new company
+                                  }
+                                }}
+                              />
+                            )}
+                          />
+                        )}
+                        {errors.company && <div className="text-danger">{errors.company.message}</div>}
                       </div>
                     </div>
+
+
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company Type</label>
@@ -328,7 +400,7 @@ const CreateProfiling = () => {
                         <label className="form-label">Industry Type</label>
                         <input
                           type="text"
-                          {...register('industry_type', { required: "The industry field is required" })}
+                          {...register('industry_type')}
                           className="form-control"
                         />
                         {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
@@ -341,7 +413,6 @@ const CreateProfiling = () => {
                           name="employee_count"
                           control={control}
                           label="employee count"
-                          isRequired={true}
                           options={empoyeeCountOptions}
                         />
                         {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
