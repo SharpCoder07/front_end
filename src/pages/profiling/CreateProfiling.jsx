@@ -35,10 +35,17 @@ const CreateProfiling = () => {
   const inputRef = useRef(null);
   const [isExistingCompany, setIsExistingCompany] = useState(false);
 
-
   const handleUserData = (user) => {
     setUser(user);
   }
+
+  const fetchCountries = () => {
+    const countries = Country.getAllCountries().map((country) => ({
+      value: country.isoCode,
+      label: country.name,
+    }));
+    setCountryList(countries);
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -116,7 +123,7 @@ const CreateProfiling = () => {
       const response = await ProfilingService.createProfiling(requestBody);
       if (response.status === 201) {
         reset();
-        toast.success('Profiling data created successfully');
+        toast.success(response?.data?.message || 'Profiling data created successfully');
         setTimeout(() => {
           navigate('/profiling');
         }, 2000);
@@ -299,6 +306,27 @@ const CreateProfiling = () => {
                     </div>
 
 
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Company Type</label>
+                        <input
+                          type="text"
+                          {...register('company_type', {
+                            minLength: {
+                              value: 2,
+                              message: "Company type must be longer than or equal to 2 characters"
+                            },
+                            maxLength: {
+                              value: 20,
+                              message: "Company type must be shorter than or equal to 20 characters"
+                            }
+                          })}
+                          placeholder='e.g. Private Limited, Public, LLP etc.'
+                          className={`form-control ${errors?.company_type ? 'is-invalid' : ''}`}
+                        />
+                        {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
+                      </div>
+                    </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Email address</label>

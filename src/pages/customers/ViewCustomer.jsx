@@ -265,6 +265,7 @@ const ViewCustomer = () => {
 
     const fields = [
         { label: 'Company Name', key: 'company' },
+        { label: 'Company Type', key: 'company_type' },
         { label: 'GST Number', key: 'gst_no' },
         { label: 'Phone', key: 'phone' },
         { label: 'Official Email', key: 'official_email' },

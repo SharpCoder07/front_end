@@ -108,7 +108,7 @@ const EditProfiling = () => {
     try {
       const response = await ProfilingService.updateProfiling(id, requestBody);
       if (response.status === 200) {
-        toast.success('Profiling data updated successfully');
+        toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
@@ -271,6 +271,27 @@ const EditProfiling = () => {
                           }
                         />
                         {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Company Type</label>
+                        <input
+                          type="text"
+                          {...register('company_type', {
+                            minLength: {
+                              value: 2,
+                              message: "Company type must be longer than or equal to 2 characters"
+                            },
+                            maxLength: {
+                              value: 20,
+                              message: "Company type must be shorter than or equal to 20 characters"
+                            }
+                          })}
+                          placeholder='Pvt Ltd, Public, LLP, etc.'
+                          className={`form-control ${errors?.company_type ? 'is-invalid' : ''}`}
+                        />
+                        {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
