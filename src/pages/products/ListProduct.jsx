@@ -165,6 +165,8 @@ const ListProduct = () => {
         { name: 'selling_price', placeholder: 'Selling Price', Dropdown: "yes" },
         { name: 'weight', placeholder: 'Weight', Dropdown: "yes" },
         { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
     ];
 
     const handleDelete = async (product) => {

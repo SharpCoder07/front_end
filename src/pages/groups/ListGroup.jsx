@@ -114,10 +114,11 @@ const ListGroup = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name", Dropdown: "yes" },
-        { name: "label", placeholder: "Label", Dropdown: "yes" },
-        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
-
+        { name: "name", placeholder: "Name", Dropdown : "yes"  },
+        { name: "label", placeholder: "Label", Dropdown : "yes"  },
+        { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);

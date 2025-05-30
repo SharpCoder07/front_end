@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import { useState, useEffect,useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -115,6 +115,8 @@ const Customer = () => {
     { name: 'city', placeholder: 'City' , Dropdown : "yes" },
     { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
     { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
   ];
   const handleButtonClick = () => {
     setShowImportModal(true); // Show the import modal
