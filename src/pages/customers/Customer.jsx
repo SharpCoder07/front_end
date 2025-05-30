@@ -31,6 +31,7 @@ const Customer = () => {
     { Header: '', accessor: ''},
     { Header: '#', accessor: 'id'},
     { Header: 'Company', accessor: 'company'},
+    { Header: 'Company Type', accessor: 'company_type'},
     { Header: 'Phone No', accessor: 'phone'},
     { Header: 'Official Email', accessor: 'official_email'},
     { Header: 'Currency', accessor: 'currency'},

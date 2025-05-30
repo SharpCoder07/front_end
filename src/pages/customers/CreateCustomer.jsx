@@ -22,9 +22,9 @@ const CreateCustomer = () => {
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
-  
+
   const handleUserData = (user) => {
-        setUser(user);
+    setUser(user);
   }
   const onSubmit = async (data) => {
 
@@ -90,7 +90,7 @@ const CreateCustomer = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
@@ -105,7 +105,7 @@ const CreateCustomer = () => {
                 <div className="card row p-4">
                   <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                     <div className="row">
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Company Name</label>
                           <input
@@ -119,7 +119,26 @@ const CreateCustomer = () => {
                           {errors.company && <div className="text-danger">{errors.company.message}</div>}
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <label className="form-label">Company Type</label>
+                          <input type="text"
+                            className={`form-control ${errors.company ? 'is-invalid' : ''}`}
+                            {...register('company_type', {
+                              minLength: {
+                                value: 2,
+                                message: "Company type must be longer than or equal to 2 characters"
+                              },
+                              maxLength: {
+                                value: 20,
+                                message: "Company type must be shorter than or equal to 20 characters"
+                              }
+                            }
+                            )} />
+                          {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="mb-1 form-label">GST Number</label>
                           <input
@@ -139,8 +158,8 @@ const CreateCustomer = () => {
                           {errors.gst_no && <div className="text-danger">{errors.gst_no.message}</div>}
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
-                        <div className="form-group pb-4">
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
                           <label className="mb-1 form-label">Phone no</label>
                           <input
                             type="tel"
@@ -167,7 +186,7 @@ const CreateCustomer = () => {
 
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="mb-1 form-label">Website</label>
                           <input
@@ -177,7 +196,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Industry Type</label>
                           <Controller
@@ -212,7 +231,7 @@ const CreateCustomer = () => {
                           </div>
                         )}
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Currency</label>
                           <Controller
@@ -225,6 +244,7 @@ const CreateCustomer = () => {
                                 options={currencyOptions}
                                 placeholder="Select a currency"
                                 isSearchable
+                                defaultValue={currencyOptions[0].value}
                                 classNamePrefix="react-select"
                                 value={currencyOptions.find(option => option.value === field.value) || null}
                                 onChange={(selectedOption) => field.onChange(selectedOption?.value)}
@@ -234,21 +254,21 @@ const CreateCustomer = () => {
                           {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Employee Count</label>
                           <SelectTag
-                          name="employee_count"
-                          control={control}
-                          label="employee count"
-                          isRequired={true}
-                          options={empoyeeCountOptions}
-                        />
+                            name="employee_count"
+                            control={control}
+                            label="employee count"
+                            isRequired={true}
+                            options={empoyeeCountOptions}
+                          />
                           {errors.employee_count && <div className="text-danger">{errors.employee_count.message}</div>}
                         </div>
                       </div>
 
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Address</label>
                           <input
@@ -258,7 +278,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Zip Code</label>
                           <input
@@ -270,7 +290,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Country</label>
                           <SelectTag
@@ -286,7 +306,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">State</label>
                           <SelectTag
@@ -301,7 +321,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">City</label>
                           <SelectTag
@@ -312,7 +332,7 @@ const CreateCustomer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="mb-1 form-label">Qty</label>
                           <input
@@ -330,7 +350,7 @@ const CreateCustomer = () => {
 
                         </div>
                       </div>
-                      <div className="col-12 col-md-6 mb-3">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="mb-1 form-label">Official Email</label>
                           <input

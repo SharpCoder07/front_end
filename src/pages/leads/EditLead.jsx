@@ -24,9 +24,9 @@ const EditLead = () => {
     const [cityList, setCityList] = useState([]);
     const [selectedCountry, setSelectedCountry] = useState(null);
     const [user, setUser] = useState({});
-    
+
     const handleUserData = (user) => {
-            setUser(user);
+        setUser(user);
     }
     const fetchData = useCallback(async () => {
         try {
@@ -161,7 +161,7 @@ const EditLead = () => {
             <ToastContainer />
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
@@ -284,6 +284,20 @@ const EditLead = () => {
                                         <input type="text" className="form-control" {...register('company')} />
                                     </div>
                                     <div className="col-12 col-md-6">
+                                        <label className="form-label">Company Type</label>
+                                        <input type="text" className="form-control" {...register('company_type', {
+                                            minLength: {
+                                                value: 2,
+                                                message: "Company type must be longer than or equal to 2 characters"
+                                            },
+                                            maxLength: {
+                                                value: 20,
+                                                message: "Company type must be shorter than or equal to 20 characters"
+                                            }
+                                        }
+                                        )} />
+                                    </div>
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Address</label>
                                         <input type="text" className="form-control" {...register('address')} />
                                     </div>
@@ -360,7 +374,7 @@ const EditLead = () => {
                                                     pattern: {
                                                         value: /^[0-9]+$/,
                                                         message: "Only numeric values are allowed"
-                                                      }
+                                                    }
                                                 })}
                                                 onKeyDown={(e) => {
                                                     if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Delete") {
@@ -383,7 +397,7 @@ const EditLead = () => {
                                         />
                                         {errors?.employee_count && <small className="text-danger">{errors?.employee_count?.message}</small>}
                                     </div>
-                                    
+
                                     <div className="col-12 col-md-6">
                                         <label className="form-label">Designation</label>
                                         <input type="text" className="form-control" {...register('designation')} />

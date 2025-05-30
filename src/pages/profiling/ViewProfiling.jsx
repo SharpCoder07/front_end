@@ -57,6 +57,7 @@ function ViewProfiling() {
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
         { label: 'Company', key: 'company' },
+        { label: 'Company Type', key: 'company_type' },
         { label: 'Department', key: 'department' },
         { label: 'Designation', key: 'designation' },
         { label: 'Source', key: 'source' },

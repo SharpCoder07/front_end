@@ -54,6 +54,7 @@ function ViewLead() {
         { label: 'Email', key: 'email' },
         { label: 'Phone', key: 'phone' },
         { label: 'Company', key: 'company' },
+        { label: 'Company Type', key: 'company_type' },
         { label: 'Address', key: 'address' },
         { label: 'City', key: 'city' },
         { label: 'State', key: 'state' },

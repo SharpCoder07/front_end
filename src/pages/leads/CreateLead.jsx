@@ -193,6 +193,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   <Form.Control type="text" {...register('company')} />
                 </Form.Group>
               </div>
+               <div className="col-12 col-md-6 mt-2">
+                <Form.Group>
+                  <Form.Label>Company Type</Form.Label>
+                  <Form.Control type="text" {...register('company_type')} />
+                </Form.Group>
+              </div>
               <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Email address</Form.Label>
