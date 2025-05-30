@@ -136,7 +136,12 @@ const CommonTable = ({ loading,
               )}
               {showActions && <th scope="col" />}
               {columns
-                .filter((col) => col.accessor !== '')
+                .filter((col) => {
+                  if (col.accessor === 'action') {
+                  return col.buttons?.includes('delete') && superAdmin;
+                  }
+                  return col.accessor !== ''; // Keep other columns as before
+                })
                 .map((column) => (
                   <th key={column.accessor} scope="col">
                     {column.Header}
