@@ -92,7 +92,7 @@ const CreateRole = () => {
             <div className="container-fluid">
                 <div className="row justify-content-center">
                     <div className="col-12 ">
-                        <PageHeader title="Role" button_label="Back" link_to="/role" className="btn btn-sm btn-primary" />
+                        <PageHeader title="Role" module='role' user={user} button_label="Back" link_to="/role" className="btn btn-sm btn-primary" />
                         {alert && (
                             <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                 <strong> {error}!</strong>
@@ -103,24 +103,22 @@ const CreateRole = () => {
                             <div className="card row p-4">
                                 <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
-                                        <div className="col-12 col-md-12 mb-4">
+                                        <div className="col-12 col-md-12 pb-3">
                                             <div className="form-group">
-                                            <label className="form-label">Name</label>
                                             <input
                                                 type="text"
                                                 {...register('name', {
                                                 required: 'The name field is required.',
                                                 validate: value => typeof value === 'string' || 'Name must be a string'
                                                 })}
-                                                className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                                                className={`form-control ${errors.name ? 'is-invalid' : ''}`} placeholder="Name"
                                             />
                                             {errors.name && <div className="text-danger">{errors.name.message}</div>}
                                             </div>
                                         </div>
                                         <div className="col-12 col-md-12">
-                                            <div className="form-group pb-4">
-                                            <label className="mb-1 form-label">Label</label>
-                                            <input type="text" {...register('label' )} className={`form-control ${errors.label ? 'is-invalid' : ''}`}/>
+                                            <div className="form-group">
+                                            <input type="text" {...register('label' )} className={`form-control ${errors.label ? 'is-invalid' : ''}`} placeholder="Label"/>
                                             {errors.label && <div className="invalid-feedback">{errors.label.message}</div>}
                                             </div>
                                         </div>

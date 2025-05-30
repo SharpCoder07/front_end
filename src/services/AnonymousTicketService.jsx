@@ -101,6 +101,14 @@ const AnonymousTicketService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+  delete: async (id) => {
+    try {
+      return await api.delete(`${BASE_URL}/anonymous-tickets/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in deleting ticket.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
 }
 
 export default AnonymousTicketService

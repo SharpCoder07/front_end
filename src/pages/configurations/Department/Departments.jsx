@@ -16,15 +16,18 @@ const Departments = () => {
     const [selectedRows, setSelectedRows] = useState([]);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [rows, setRows] = useState([]);
+    const [superAdmin, setSuperAdmin] = useState(false);
     const columns = [
         { Header: '', accessor: '' },
         { Header: 'Name', accessor: 'name' },
         { Header: 'Description', accessor: 'description' },
         { Header: 'Status', accessor: 'status' },
+        { Header: 'Action', accessor: 'action', buttons:['delete'] },
       ];
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
       const fetchData = useCallback(async () => {
@@ -102,19 +105,24 @@ const Departments = () => {
     
       const handleDelete = async (ids) => {
         try {
-    
+          let response;
           for (const id of ids) {
-            await DepartmentService.delete(id);
+            response = await DepartmentService.delete(id);
           }
           setRows(prevRows => prevRows?.filter(row => !ids?.includes(row?.id)));
           setShowConfirmModal(false);
           setSelectedRows([]);
-          toast.success('Departments deleted successfully!');
+          toast.success(response?.data?.message || 'Departments deleted successfully.');
         } catch (error) {
           console.error('Error deleting records:', error);
-          toast.error('Failed to delete departments. Please try again later.');
+          toast.error(error?.response?.data?.message || error?.message || 'Failed to delete departments. Please try again later.');
         }
       };
+
+      const handleDeleteClick = (department) => {
+        setSelectedRows([department?.id]);
+        setShowConfirmModal(true);
+      }
    
   const totalPages = Math.ceil(filteredRows?.length / (itemsPerPage === 'All' ? filteredRows?.length : parseInt(itemsPerPage, 10)));
 
@@ -178,6 +186,8 @@ const Departments = () => {
                     setShowConfirmModal ={setShowConfirmModal}
                     basePath="departments"
                     showLimitedOptions={true}
+                    handleDelete={handleDeleteClick}
+                    superAdmin={superAdmin}
                   />
                   <ToastContainer />
 

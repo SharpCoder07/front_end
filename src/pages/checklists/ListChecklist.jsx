@@ -13,6 +13,8 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
+import { TbTrash } from "react-icons/tb";
+
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -32,8 +34,10 @@ const ListCheckList = () => {
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [user, setUser] = useState({});
+    const [superAdmin, setSuperAdmin] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchCheckLists = useCallback(async () => {
@@ -73,11 +77,11 @@ const ListCheckList = () => {
         setShowViewModal(true);
     };
 
-    // const handleDeleteClick = (row) => {
-    //     setModuleType('checklist');
-    //     setCheckListId(row.id);
-    //     setShowConfirmModal(true);
-    // };
+    const handleDeleteClick = (row) => {
+        setModuleType('checklist');
+        setCheckListId(row.id);
+        setShowConfirmModal(true);
+    };
 
     const handleDelete = async (id) => {
         if (!id) return;
@@ -198,8 +202,11 @@ const ListCheckList = () => {
                                                                 <td>{row?.group?.name}</td>
                                                                 <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span></td>
                                                                 <td>{row?.description}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
-                                                                {/* <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link>
+                                                                 {superAdmin && (
+                                                                        <Link to='' className="ms-2 text-danger" onClick={() => handleDeleteClick(row)}><TbTrash /></Link>
+                                                                    )}
+                                                                </td>
                                                             </tr>
                                                         ))
                                                     ) : (

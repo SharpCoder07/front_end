@@ -49,7 +49,7 @@ const EditUser = () => {
                                 }))
                             );
                         }
-                        if (userData.department_id && userData.department.name) {
+                        if (userData.department_id && userData.department?.name) {
                             await fetchDesignationOptions(userData.department_id);
                         }
                         reset({

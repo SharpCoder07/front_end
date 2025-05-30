@@ -219,7 +219,7 @@ export const navigation = [
   {
     "label": "Tickets",
     "link": "/tickets",
-    "name": "ticket",
+    "name": "product_ticket",
     "icon": "BsClipboard2",
     "isDefault": false
   },
