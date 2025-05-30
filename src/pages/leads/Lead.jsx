@@ -48,6 +48,7 @@ const Lead = () => {
     { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+    { Header: 'Created By', accessor: 'createdBy' , sample: 'Sample Data' },
 
   ];
   const instructions = [

@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { hasModulePermission } from '../utils/UserAccess'
 
 export default function PageHeader({
@@ -26,6 +26,9 @@ export default function PageHeader({
     extraButtons,
 
 }) {
+    const location = useLocation();
+    const showButton = location.pathname !== '/verified-data';
+
     return (
         <>
             <div className="header">
@@ -39,61 +42,61 @@ export default function PageHeader({
                         <div className="col-auto">
                         {extraButtons}
                             {
-                                (button_label !== undefined && button_label !== '' ?
-                                        href ?
-                                            (
-                                                <a href={href} className={className} download={download}>
-                                                    {button_label}
-                                                </a>
-                                            )
-                                            :
-                                            (
-                                                (button_label === 'Create' || button_label === 'Import Data') ?
-                                                    hasModulePermission(user, module, 'write') && 
+                                showButton && (
+                                    <>
+                                        {button_label !== undefined && button_label !== '' ?
+                                            href ?
+                                                (
+                                                    <a href={href} className={className} download={download}>
+                                                        {button_label}
+                                                    </a>
+                                                )
+                                                :
+                                                (
+                                                    (button_label === 'Create' || button_label === 'Import Data') ?
+                                                        hasModulePermission(user, module, 'write') &&
+                                                            <NavLink to={link_to} className={className} {...buttonAttributes}>
+                                                                {button_label}
+                                                            </NavLink>
+                                                        :
                                                         <NavLink to={link_to} className={className} {...buttonAttributes}>
                                                             {button_label}
                                                         </NavLink>
+                                                )
+                                            : ""
+                                        }
+                                        {button_label1 !== undefined && button_label1 !== '' ?
+                                            (
+                                                (button_label1 === 'Create' || button_label1 === 'Import Data') ?
+                                                    hasModulePermission(user, module, 'import') &&
+                                                        <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
+                                                            {button_label1}
+                                                        </NavLink>
                                                     :
-                                                    <NavLink to={link_to} className={className} {...buttonAttributes}>
-                                                        {button_label}
-                                                    </NavLink>                                    
+                                                    <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
+                                                        {button_label1}
+                                                    </NavLink>
                                             )
-                                    : ""
-                                )
-                            }
-                            {
-                                ( button_label1 !== undefined && button_label1 !== '' ?
-                                    (
-                                        (button_label1 === 'Create' || button_label1 === 'Import Data') ?
-                                            hasModulePermission(user, module, 'import') &&
-                                                <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
-                                                    {button_label1}
+                                            : ""
+                                        }
+                                        {button_label2 !== undefined && button_label2 !== '' ?
+                                            (
+                                                <NavLink to={link_to2} className={className2}  {...buttonAttributes2}>
+                                                    {button_label2}
                                                 </NavLink>
-                                            :
-                                            <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
-                                                {button_label1}
-                                            </NavLink>
-                                    )
-                                    : ""
+                                            )
+                                            : ""
+                                        }
+                                        {button_label3 !== undefined && button_label3 !== '' ?
+                                            (
+                                                <NavLink to={link_to3} className={className3}  {...buttonAttributes3}>
+                                                    {button_label3}
+                                                </NavLink>
+                                            )
+                                            : ""
+                                        }
+                                    </>
                                 )
-                            }
-                            {
-                                button_label2 !== undefined && button_label2 !== '' ?
-                                    (
-                                        <NavLink to={link_to2} className={className2}  {...buttonAttributes2}>
-                                            {button_label2}
-                                        </NavLink>
-                                    )
-                                    : ""
-                            }
-                            {
-                                button_label3 !== undefined && button_label3 !== '' ?
-                                    (
-                                        <NavLink to={link_to3} className={className3}  {...buttonAttributes3}>
-                                            {button_label3}
-                                        </NavLink>
-                                    )
-                                    : ""
                             }
                         </div>
                     </div>

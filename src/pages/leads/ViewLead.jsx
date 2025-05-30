@@ -67,6 +67,8 @@ function ViewLead() {
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
+        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
+        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
         { label: 'Product', key: 'product', render: (product) => product?.name || 'N/A' },
         {
             label: 'Status',
