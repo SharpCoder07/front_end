@@ -244,7 +244,6 @@ const CreateCustomer = () => {
                                 options={currencyOptions}
                                 placeholder="Select a currency"
                                 isSearchable
-                                defaultValue={currencyOptions[0].value}
                                 classNamePrefix="react-select"
                                 value={currencyOptions.find(option => option.value === field.value) || null}
                                 onChange={(selectedOption) => field.onChange(selectedOption?.value)}
