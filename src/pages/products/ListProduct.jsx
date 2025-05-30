@@ -12,6 +12,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
+import ConfirmModal from "../../modals/ConfirmModal"
 
 const ListProduct = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -35,9 +36,8 @@ const ListProduct = () => {
         { Header: 'Qty', accessor: 'quantity', sample: 'Sample Data' },
         { Header: 'Display Price', accessor: 'display_price', sample: 'Sample Data' },
         { Header: 'Selling Price', accessor: 'selling_price', sample: 'Sample Data' },
-        { Header: 'Weight', accessor: 'weight', sample: 'Sample Data' },
         { Header: 'In Stock', accessor: 'in_stock', sample: 'Sample Data' },
-        { Header: 'Action', accessor: 'action', sample: 'Sample Data' },
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['view', 'delete'],},
 
     ];
     const [selectedRows, setSelectedRows] = useState([]);
@@ -49,6 +49,7 @@ const ListProduct = () => {
     const [alert, setAlert] = useState(false);
     const [showImportModal, setShowImportModal] = useState(false);
     const [user, setUser] = useState({});
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -168,6 +169,29 @@ const ListProduct = () => {
         { name: 'status', placeholder: 'Status', Dropdown: "yes" },
     ];
 
+    const handleDelete = async (product) => {
+        setShowConfirmModal(true);
+        setSelectedProduct(product);
+    }
+    const onDelete = async (id) => {
+        setLoading(true);
+        try {
+            const response = await ProductService.delete(id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            }
+            setShowConfirmModal(false);
+        } catch (error) {
+            setLoading(false);
+            console.error("Error in deleting product", error)
+            setError(error);
+            toast.error(error?.response?.data?.message || error?.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
     return (
         <>
             <AppSidebar />
@@ -247,7 +271,11 @@ const ListProduct = () => {
                                             offset={offset}
                                             getStatusBadgeClass={getStatusBadgeClass}
                                             showCheckboxes={false}
-
+                                            handleDelete={handleDelete}
+                                            handleView={handleViewClick => {
+                                                setSelectedProduct(handleViewClick);
+                                                setShowEditModal(true);
+                                            }}
                                         />
                                         <ToastContainer />
 
@@ -272,6 +300,17 @@ const ListProduct = () => {
                     handleClose={() => setShowImportModal(false)}
                     handleImport={handleImport}
                     onSubmitImport={onSubmitImport}
+                />
+            )}
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={() => setShowConfirmModal(false)}
+                    onConfirm={onDelete}
+                    title="Delete Product"
+                    id={selectedProduct.id}
+                    content={`Are you sure you want to delete the product "${selectedProduct.name}"?`}
+                    type={'product'}
                 />
             )}
             <ToastContainer containerId={'main'} />

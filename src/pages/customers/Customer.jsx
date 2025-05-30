@@ -11,6 +11,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import  Import  from '../../modals/Import';
+import ConfirmModal from '../../modals/ConfirmModal';
 
 const Customer = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -22,6 +23,8 @@ const Customer = () => {
   const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [customerId, setCustomerId] = useState(null);
 
   const columns = [
     { Header: '', accessor: ''},
@@ -36,6 +39,7 @@ const Customer = () => {
     { Header: 'Address', accessor: 'address'},
     { Header: 'Status', accessor: 'status'},
     { Header: 'Created By', accessor: 'createdBy'},
+    { Header: 'Action', accessor: 'action', buttons: ['delete']},
 
   ];
   const [selectedRows, setSelectedRows] = useState([]);
@@ -122,6 +126,27 @@ const Customer = () => {
     "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
 
+  const handleDelete = async (id) => {
+    setCustomerId(id);
+    setShowConfirmModal(true);
+  }
+
+  const onDelete = async (id) => {
+    try {
+      const response = await CustomersService.delete(id);
+      if (response.status === 200) {
+        toast.success(response?.data?.message || 'Customer deleted successfully');
+        fetchData(); // Refresh the data after deletion
+      }
+      return true;
+    } catch (error) {
+      console.error('Error deleting customer:', error);
+      toast.error(error?.response?.data?.message || error?.message);
+    } finally {
+      setShowConfirmModal(false);
+    }
+  }
+
   return (
     <>
       <AppSidebar />
@@ -185,6 +210,7 @@ const Customer = () => {
                       offset={offset}
                       getStatusBadgeClass = {getStatusBadgeClass}
                       showCheckboxes = {false}
+                      handleDelete={handleDelete}
 
                     />
                     <ToastContainer />
@@ -209,6 +235,20 @@ const Customer = () => {
                       sampleFileUrl="/assets/sample files/customer_sample_import_file.xlsx"
                       sampleFileName="customer_sample_import_file.xlsx"
                     />
+
+                    {/* Confirmation Modal for Delete */}
+                    { showConfirmModal && (
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => setShowConfirmModal(false)}
+                        onConfirm={onDelete}
+                        id={customerId}
+                        heading="Delete Customer"
+                        content="Are you sure you want to delete this customer?"
+                        type="customer"
+                      />
+                    )}
+
                   </div>
                 </div>
               </div>

@@ -52,7 +52,7 @@ const Profiling = ({ type }) => {
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
-    { Header: 'Action', accessor: 'delete', sample: 'Sample Data' }
+    { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] }
 
   ];
   const instructions = [

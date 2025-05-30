@@ -35,7 +35,7 @@ const CustomersService = {
     }
   },
 
-  delete: async (id) => {
+  delete: async ({id}) => {
     try {
       return await api.delete(`${API_BASE_URL}/customers/${id}`, axiosConfig);
     } catch (error) {

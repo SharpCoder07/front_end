@@ -21,7 +21,7 @@ const CommonTable = ({ loading,
   showLimitedOptions,
   showCheckboxes = true,
   showActions = true,
-  handleShowViewModal,
+  handleView,
   handleShowStatusModal,
   offset = 0,
   handleShowResetPasswordModal,
@@ -220,24 +220,31 @@ const CommonTable = ({ loading,
                                 to="#"
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  handleShowViewModal(row.id);
+                                  handleView(row.id);
                                 }}
                               >
                                 <FaEye />
                               </NavLink>
                             );
-                          case 'delete':
+                          case 'action':
                             return (
-                              <NavLink
-                                to="#"
-                                className="text-danger"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleDelete?.(row);
-                                }}
-                              >
-                                <TbTrash />
-                              </NavLink>
+                              <div style={{ display: 'flex', gap: '10px' }}>
+                                {column.buttons?.includes('view') && (
+                                  <NavLink to="#" onClick={(e) => { e.preventDefault(); handleView(row.id); }}>
+                                    <FaEye />
+                                  </NavLink>
+                                )}
+                                {column.buttons?.includes('edit') && (
+                                  <NavLink to="#" onClick={(e) => { e.preventDefault(); handleEditClick(row); }}>
+                                    <BsPencil />
+                                  </NavLink>
+                                )}
+                                {column.buttons?.includes('delete') && (
+                                  <NavLink to="#" className="text-danger" onClick={(e) => { e.preventDefault(); handleDelete(row); }}>
+                                    <TbTrash />
+                                  </NavLink>
+                                )}
+                              </div>
                             );
                           case 'action1':
                             return (
