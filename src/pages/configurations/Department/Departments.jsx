@@ -16,6 +16,7 @@ const Departments = () => {
     const [selectedRows, setSelectedRows] = useState([]);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [rows, setRows] = useState([]);
+    const [superAdmin, setSuperAdmin] = useState(false);
     const columns = [
         { Header: '', accessor: '' },
         { Header: 'Name', accessor: 'name' },
@@ -26,6 +27,7 @@ const Departments = () => {
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
       const fetchData = useCallback(async () => {
@@ -185,6 +187,7 @@ const Departments = () => {
                     basePath="departments"
                     showLimitedOptions={true}
                     handleDelete={handleDeleteClick}
+                    superAdmin={superAdmin}
                   />
                   <ToastContainer />
 

@@ -17,8 +17,10 @@ const Designations = () => {
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [rows, setRows] = useState([]);
     const [user, setUser] = useState({});
+    const [superAdmin, setSuperAdmin] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
     const columns = [
         { Header: '', accessor: '' },
@@ -186,6 +188,7 @@ const Designations = () => {
                     basePath="designations"
                     showLimitedOptions={true}
                     handleDelete={handleDeleteClick}
+                    superAdmin={superAdmin}
                   />
                   <ToastContainer />
 
