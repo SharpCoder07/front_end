@@ -17,7 +17,7 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 
-const Profiling = ({ type }) => {
+const Profiling = ({ type, removeCreateButton }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
@@ -283,14 +283,14 @@ const getStatusBadgeClass = (status) => {
           <div className="row justify-content-center">
             <div className="col-12 ">
                 <PageHeader
-                title={type ? "Verified" : "Profiling"}
+                title={type ? "verified" : "Profiling"}
                 user={user}
                 module="profiling"
-                button_label="Create"
-                button_label1="Import Data"
+                button_label={type === "verified" ? null : "Create"}
+                button_label1="Import"
                 link_to="create"
                 buttonAttributes1={{ onClick: handleShowImportModal }}
-                className="btn btn-sm btn-primary me-2"
+                className={type === "verified" ? "" : "btn btn-sm btn-primary me-2"}
                 className1="btn btn-sm btn-secondary"
                 extraButtons={
                 Array.isArray(selectedRows) &&
