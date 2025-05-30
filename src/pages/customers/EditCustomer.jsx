@@ -192,7 +192,6 @@ const EditCustomer = () => {
                         <label className="form-label">Industry Type</label>
                         <Controller
                           name="industry_type"
-                          {...register('industry_type')}
                           control={control}
                           rules={{ required: "The industry field is required" }}
                           render={({ field }) => (

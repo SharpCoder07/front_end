@@ -17,6 +17,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { leadStatusOptions } from '../../utils/OptionUtils';
+import ConfirmModal from '../../modals/ConfirmModal';
 
 const Lead = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,6 +31,7 @@ const Lead = () => {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedLeadId, setSelectedLeadId] = useState(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -45,11 +47,13 @@ const Lead = () => {
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
     { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
-    { Header: 'State', accessor: 'state', sample: 'Sample Data' },
+    { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
-
+    { Header: 'Created By', accessor: 'createdBy' , sample: 'Sample Data' },
+    { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] },
   ];
+
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
     "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
@@ -68,9 +72,11 @@ const Lead = () => {
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
   const [user, setUser] = useState({});
-  
+  const [superAdmin, setSuperAdmin] = useState(false);
+
   const handleUserData = (user) => {
-        setUser(user);
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
   }
   const fetchData = useCallback(async () => {
     try {
@@ -122,27 +128,27 @@ const Lead = () => {
 
     try {
       for (let leadId of selectedRows) {
-    const requestBody = {
-      data: {
-        assigned_to: assigneeIds,
-      },
-    };
+        const requestBody = {
+          data: {
+            assigned_to: assigneeIds,
+          },
+        };
 
-      const response = await LeadsService.leadAssignToUser(leadId, requestBody);
+        const response = await LeadsService.leadAssignToUser(leadId, requestBody);
 
-      if (response.status === 200) {
-        const leadResponse = await LeadsService.get(leadId);
-        if (leadResponse.status) {
-          updateLeadInRows(leadResponse.data.data);
+        if (response.status === 200) {
+          const leadResponse = await LeadsService.get(leadId);
+          if (leadResponse.status) {
+            updateLeadInRows(leadResponse.data.data);
+          }
+
+        } else {
+          toast.error(`Failed to assign profile ID ${leadId}`);
         }
-        
-      } else {
-        toast.error(`Failed to assign profile ID ${leadId}`);
       }
-    }
 
-    toast.success('lead assigned to user(s) successfully');
-     handleCloseAssignModal();
+      toast.success('lead assigned to user(s) successfully');
+      handleCloseAssignModal();
     } catch (error) {
       toast.error('An error occurred. Please try again.');
     }
@@ -212,21 +218,21 @@ const Lead = () => {
       setSelectedRows(rows.map(row => row.id));
     } else {
       setSelectedRows([]);
-      
+
     }
   };
- 
+
   const handleCheckboxChange = (rowId) => {
     setSelectedRows(prevSelectedRows =>
       prevSelectedRows.includes(rowId)
         ? prevSelectedRows.filter(id => id !== rowId)
         : [...prevSelectedRows, rowId]
     );
- 
+
     if (!selectedRows.includes(rowId)) {
-      
+
     } else if (selectedRows.length === 1) {
-      
+
     }
   };
 
@@ -249,9 +255,9 @@ const Lead = () => {
       case 'no-action':
         return 'badge bg-primary';
       case 'on-hold':
-          return 'badge bg-primary'; 
+        return 'badge bg-primary';
       case 'price-awaited':
-        return 'badge bg-primary';  
+        return 'badge bg-primary';
       default:
         return 'badge bg-dark';
     }
@@ -286,12 +292,31 @@ const Lead = () => {
     { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
     { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
   ];
- 
+
+  const handleDelete = async (id) => {
+    setShowConfirmModal(true);
+    setSelectedLeadId(id);
+  }
+  const onDelete = async (id) => {
+    try {
+      const response = await LeadsService.delete(id);
+      if (response.status === 200) {
+        toast.success(response?.data?.message);
+        refreshData();
+        return true;
+      } else {
+        toast.error(response?.data?.message || 'Failed to delete lead.');
+      }
+    } catch (error) {
+      console.error("Error in deleting lead", error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error in deleting lead');
+    }
+  };
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
         <div className="row justify-content-center">
         <div className="col-12 ">
@@ -303,14 +328,14 @@ const Lead = () => {
                     className="btn btn-sm btn-danger me-2"
                     onClick={() => {
                         if (handleShowAssignModal) {
-                            handleShowAssignModal(selectedRows);
+                          handleShowAssignModal(selectedRows);
                         }
-                    }}
-                >
-                    Assign Selected
-                </button>
-              )}/>
-    
+                      }}
+                    >
+                      Assign Selected
+                    </button>
+                  )} />
+
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -367,7 +392,9 @@ const Lead = () => {
                       showLimitedOptions={false}
                       handleShowStatusModal={handleShowStatusModal}
                       getStatusBadgeClass={getStatusBadgeClass}
-                      offset = {offset}
+                      offset={offset}
+                      handleDelete={handleDelete}
+                      superAdmin={superAdmin}
                     />
                     <ToastContainer containerId={'toast-container'} />
 
@@ -422,6 +449,21 @@ const Lead = () => {
                       refreshData={refreshData}
                     />
 
+                    {/* Confirmation Modal */}
+                    {showConfirmModal && (
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => setShowConfirmModal(false)}
+                        onConfirm={async () => {
+                          const success = await onDelete(selectedLeadId);
+                          if (success) {
+                            setShowConfirmModal(false);
+                            setSelectedLeadId(null);
+                          }
+                        }}
+                        content="Are you sure you want to delete this lead?"
+                      />
+                    )}
                   </div>
                 </div>
               </div>

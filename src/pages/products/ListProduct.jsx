@@ -12,6 +12,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
+import ConfirmModal from "../../modals/ConfirmModal"
 
 const ListProduct = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -22,6 +23,8 @@ const ListProduct = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [superAdmin, setSuperAdmin] = useState(false);
+
 
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
@@ -35,9 +38,8 @@ const ListProduct = () => {
         { Header: 'Qty', accessor: 'quantity', sample: 'Sample Data' },
         { Header: 'Display Price', accessor: 'display_price', sample: 'Sample Data' },
         { Header: 'Selling Price', accessor: 'selling_price', sample: 'Sample Data' },
-        { Header: 'Weight', accessor: 'weight', sample: 'Sample Data' },
         { Header: 'In Stock', accessor: 'in_stock', sample: 'Sample Data' },
-        { Header: 'Action', accessor: 'action', sample: 'Sample Data' },
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['view', 'delete'], },
 
     ];
     const [selectedRows, setSelectedRows] = useState([]);
@@ -45,12 +47,14 @@ const ListProduct = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState({});
-    const [showEditModal, setShowEditModal] = useState(false);
     const [alert, setAlert] = useState(false);
     const [showImportModal, setShowImportModal] = useState(false);
     const [user, setUser] = useState({});
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showViewModal, setShowViewModal] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchProducts = useCallback(async () => {
@@ -82,13 +86,8 @@ const ListProduct = () => {
         fetchProducts()
     }, [appliedFilters, fetchProducts])
 
-    const handleEditClick = (products) => {
-        setShowEditModal(true);
-        setSelectedProduct(products)
-    }
-
     const handleClose = () => {
-        setShowEditModal(false);
+        setShowViewModal(false);
     }
     const handleSave = async (data) => {
         try {
@@ -97,7 +96,7 @@ const ListProduct = () => {
                 toast.success(response?.data?.message);
                 fetchProducts();
             }
-            setShowEditModal(false);
+            setShowViewModal(false);
         } catch (error) {
             console.error("Error in updating product", error)
             toast.error(error?.response?.data?.message || error?.message);
@@ -170,11 +169,49 @@ const ListProduct = () => {
         { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
     ];
 
+    const handleDelete = async (product) => {
+        setShowConfirmModal(true);
+        setSelectedProduct(product);
+    }
+    const onDelete = async (id) => {
+        setLoading(true);
+        try {
+            const response = await ProductService.delete(id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchProducts();
+            }
+            setShowConfirmModal(false);
+        } catch (error) {
+            setLoading(false);
+            console.error("Error in updating product", error)
+            setError(error);
+            toast.error(error?.response?.data?.message || error?.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const handleViewClick = async(product) => {
+        try {
+            if (!product.id) return;
+            const response = await ProductService.get(product.id);
+            if (response.status === 200) {
+                setSelectedProduct(response?.data?.data);
+                setShowViewModal(true);
+            }
+        } catch (error) {
+            console.error("Error in fetching product detail", error)
+            setError(error);
+            toast.error(error?.response?.data?.message || error?.message);
+        }
+    }
+
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-           <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
@@ -243,13 +280,14 @@ const ListProduct = () => {
                                             columns={columns}
                                             selectedRows={selectedRows}
                                             setSelectedRows={setSelectedRows}
-                                            handleEditClick={handleEditClick}
                                             basePath="products"
                                             showLimitedOptions={true}
                                             offset={offset}
                                             getStatusBadgeClass={getStatusBadgeClass}
                                             showCheckboxes={false}
-
+                                            handleDelete={handleDelete}
+                                            handleView={handleViewClick}
+                                            superAdmin={superAdmin}
                                         />
                                         <ToastContainer />
 
@@ -266,7 +304,13 @@ const ListProduct = () => {
                     </div>
                 </div>
             </div>
-            <ViewProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
+            {showViewModal && (
+                <ViewProductModal
+                    data={selectedProduct}
+                    show={showViewModal}
+                    handleClose={handleClose}
+                    handleSave={handleSave} />
+            )}
 
             {showImportModal && (
                 <ImportFile
@@ -274,6 +318,17 @@ const ListProduct = () => {
                     handleClose={() => setShowImportModal(false)}
                     handleImport={handleImport}
                     onSubmitImport={onSubmitImport}
+                />
+            )}
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={() => setShowConfirmModal(false)}
+                    onConfirm={onDelete}
+                    title="Delete Product"
+                    id={selectedProduct.id}
+                    content={`Are you sure you want to delete the product "${selectedProduct.name}"?`}
+                    type={'product'}
                 />
             )}
             <ToastContainer containerId={'main'} />

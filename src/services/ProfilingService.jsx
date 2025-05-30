@@ -27,7 +27,7 @@ const ProfilingService = {
     }
   },
   
-  deleteProfiling: async (id) => {
+  deleteProfiling: async ({id}) => {
     try{
       return await api.delete(`${BASE_URL}/profiling/${id}`, axiosConfig);
     }catch(error){

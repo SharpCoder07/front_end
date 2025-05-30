@@ -340,7 +340,7 @@ const EditProfiling = () => {
                         <label className="form-label">Industry Type</label>
                         <input
                             type="text"
-                            {...register('industry_type', { required: 'The industry type field is required.' })}
+                            {...register('industry_type')}
                             className="form-control"
                           />
                         {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
@@ -353,7 +353,6 @@ const EditProfiling = () => {
                           name="employee_count"
                           control={control}
                           label="employee count"
-                          isRequired={true}
                           options={empoyeeCountOptions}
                         />
                         {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
@@ -417,7 +416,7 @@ const EditProfiling = () => {
                         <label className="form-label">Name</label>
                         <input
                           type="text"
-                          {...register('name', { required: 'The name field is required.', minLength: { value: 3, message: 'Name must be longer than or equal to 3 characters' } })}
+                          {...register('name')}
                           className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                         />
                         {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}

@@ -35,6 +35,7 @@ const ListRenewal = () => {
   const [customerProductData, setCustomerProductData] = useState({});
   const [customerId, setCustomerId] = useState('');
   const [renewalDays, setRenewalDays] = useState(30);
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -85,6 +86,7 @@ const ListRenewal = () => {
   const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
     
   const fetchProductList = async () => {
@@ -188,6 +190,22 @@ const ListRenewal = () => {
   useEffect(() => {
     fetchConfiguration();
   }, [fetchConfiguration]);
+
+  const onDelete = async (id) => {
+    try {
+      const response = await CustomerProductService.delete(id);
+      if (response.status === 200) {
+        toast.success(response.data.message);
+        setProducts(prev => prev.filter(item => item.id !== id));
+        return true;
+      } else {
+        toast.error(response.data.message || 'Failed to delete product.');
+      }
+    } catch (error) {
+      console.error("Error in deleting product", error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error in deleting product');
+    }
+    }
   return (
     <>
       <AppSidebar />
@@ -281,7 +299,8 @@ const ListRenewal = () => {
                           loading={loading}
                           offset={offset}
                           renewalDays={renewalDays}
-
+                          onDelete={onDelete}
+                          superAdmin={superAdmin}
                         />
 
                       }
@@ -292,6 +311,7 @@ const ListRenewal = () => {
                           loading={loading}
                           onSubmit={onSubmit}
                           offset={offset}
+                          superAdmin={superAdmin}
                         />
 
                       }

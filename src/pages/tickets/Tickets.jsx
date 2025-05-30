@@ -23,6 +23,7 @@ import CustomersService from '../../services/CustomersService';
 import ListAnonymousTicket from './ListAnonymousTicket';
 import AnonymousTicketService from '../../services/AnonymousTicketService';
 import CreateUpdateAnonymousTicket from './model/CreateUpdateAnonymousTicket';
+import ConfirmModal from '../../modals/ConfirmModal';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -51,9 +52,13 @@ const Tickets = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [showCreateAnonymousTicket, setShowCreateAnonymousTicket] = useState(false);
     const [user, setUser] = useState({});
+    const [showConfrimModal, setShowConfirmModal] = useState(false);
+    const [tickedId, setTickedId] = useState(null);
+    const [superAdmin, setSuperAdmin] = useState(false);
     
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }   
     const fetchTickets = useCallback(async () => {
         let service = null;
@@ -379,6 +384,36 @@ const Tickets = () => {
         }
     };
 
+    const handleDeleteClick = async (id) => {
+        setTickedId(id);
+        setShowConfirmModal(true);
+        console.log('handleDeleteClick', id);
+    }
+    const onDelete = async (id) => {
+        try {
+            console.log('activeTab', activeTab);
+            console.log('id', id);
+        if (!id) return;
+            let service = null;
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else if (activeTab === 'anonymous') {
+                service = AnonymousTicketService;
+            }
+            const response = await service.delete(id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setRows(prevRows => prevRows.filter(row => row.id !== id));
+                setSelectedTickets(prevSelected => prevSelected.filter(ticketId => ticketId !== id));
+            }
+        } catch (error) {
+            console.log('error', error);
+            toast.error(error?.message || "An error occurred");
+        }
+    }
+
     return (
         <>
             <AppSidebar />
@@ -510,6 +545,8 @@ const Tickets = () => {
                                                     onSelectTicket={onSelectTicket}
                                                     onSelectAll={onSelectAllTickets}
                                                     offset = {offset}
+                                                    superAdmin={superAdmin}
+                                                    handleDeleteClick={handleDeleteClick}
                                                 />       
                                         }
                                         {activeTab === 'subscription' &&
@@ -525,6 +562,8 @@ const Tickets = () => {
                                                 onSelectTicket={onSelectTicket}
                                                 onSelectAll={onSelectAllTickets}
                                                 offset = {offset}
+                                                superAdmin={superAdmin}
+                                                handleDeleteClick={handleDeleteClick}
                                             />}
                                         {activeTab === 'anonymous' &&
                                             <ListAnonymousTicket
@@ -539,14 +578,30 @@ const Tickets = () => {
                                                 onSelectTicket={onSelectTicket}
                                                 onSelectAll={onSelectAllTickets}
                                                 offset = {offset}
+                                                superAdmin={superAdmin}
+                                                handleDeleteClick={handleDeleteClick}
                                             />}
 
                                     </div>
-                                            <Pagination
-                                            currentPage={currentPage}
-                                            totalPages={totalPages}
-                                            setCurrentPage={setCurrentPage}
-                                            />
+                                    <Pagination
+                                    currentPage={currentPage}
+                                    totalPages={totalPages}
+                                    setCurrentPage={setCurrentPage}
+                                    />
+
+                                    {showConfrimModal && (
+                                        <ConfirmModal
+                                            show={showConfrimModal}
+                                            onCancel={() => setShowConfirmModal(false)}
+                                            onConfirm={() => {
+                                                onDelete(tickedId);
+                                                setShowConfirmModal(false);
+                                            }}
+                                            heading="Delete Ticket"
+                                            content="Are you sure you want to delete this ticket?"
+                                            type="ticket"
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </div>
