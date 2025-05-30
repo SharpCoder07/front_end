@@ -26,6 +26,7 @@ const Designations = () => {
         { Header: 'Description', accessor: 'description' },
         { Header: 'Department', accessor: 'department.name' },
         { Header: 'Status', accessor: 'status' },
+        { Header: 'Action', accessor: 'action', buttons: ['delete'] },
       ];
 
       const fetchData = useCallback(async () => {
@@ -103,19 +104,24 @@ const Designations = () => {
     
       const handleDelete = async (ids) => {
         try {
-    
+          let response;
           for (const id of ids) {
-            await DesignationService.delete(id);
+           response =  await DesignationService.delete(id);
           }
           setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
           setShowConfirmModal(false);
           setSelectedRows([]);
-          toast.success('Designations deleted successfully!');
+          toast.success(response?.data?.message || 'Designations deleted successfully.');
         } catch (error) {
           console.error('Error deleting records:', error);
           toast.error(error?.response?.data?.message || error?.message || 'Failed to delete designations. Please try again later.');
         }
       };
+
+      const handleDeleteClick = (designation) => {
+        setShowConfirmModal(true);
+        setSelectedRows([designation.id])
+      }
    
   const totalPages = Math.ceil(filteredRows?.length / (itemsPerPage === 'All' ? filteredRows?.length : parseInt(itemsPerPage, 10)));
 
@@ -179,6 +185,7 @@ const Designations = () => {
                     setShowConfirmModal ={setShowConfirmModal}
                     basePath="designations"
                     showLimitedOptions={true}
+                    handleDelete={handleDeleteClick}
                   />
                   <ToastContainer />
 
