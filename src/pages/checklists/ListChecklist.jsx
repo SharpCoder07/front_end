@@ -110,6 +110,8 @@ const ListCheckList = () => {
         { name: "label", placeholder: "Label" , Dropdown : "yes" },
         { name: 'group_id', placeholder: 'Group' , Dropdown : "yes" },
         { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
 
     ];
     const handleApplyFilters = (filters) => {

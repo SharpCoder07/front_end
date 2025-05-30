@@ -283,7 +283,8 @@ const Lead = () => {
     { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
     { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
     { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
-
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
   ];
  
   return (

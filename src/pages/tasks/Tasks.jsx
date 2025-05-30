@@ -225,9 +225,9 @@ const Tasks = () => {
     { name: 'priority', placeholder: 'Priority', Dropdown : "yes" },
     { name: 'type', placeholder: 'Type', Dropdown : "yes" },
     { name: 'status', placeholder: 'Status', Dropdown : "yes" },
-    { name: 'start_date', placeholder: 'Start Date', Dropdown : "no" },
-    { name: 'due_date', placeholder: 'Due Date', Dropdown : "no" },
     { name: 'created_by', placeholder: 'Created By', Dropdown : "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
   ];
 
   return (
