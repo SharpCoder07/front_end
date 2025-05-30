@@ -30,8 +30,10 @@ const Tasks = () => {
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [user, setUser] = useState({});
+  const [superAdmin, setSuperAdmin] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
   
   const columns = [
@@ -47,6 +49,7 @@ const Tasks = () => {
     { Header: 'Type', accessor: 'type' },
     { Header: 'Tags', accessor: 'tags' },
     { Header: 'Created By', accessor: 'createdBy' },
+    { Header: 'Action', accessor: 'action', buttons: [ 'delete'] },
 
   ];
   const [selectedRows, setSelectedRows] = useState([]);
@@ -295,6 +298,7 @@ const Tasks = () => {
                       getStatusBadgeClass={getStatusBadgeClass}
                       offset = {offset}
                       showCheckboxes = {false}
+                      superAdmin={superAdmin}
                     />
                     <ToastContainer />
                     

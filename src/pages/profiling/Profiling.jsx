@@ -71,6 +71,7 @@ const Profiling = ({ type }) => {
   const handleShowImportModal = () => setShowImportModal(true);
   const [user, setUser] = useState({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -132,6 +133,7 @@ const Profiling = ({ type }) => {
         if (response.status === 200) {
           const profileResponse = await ProfilingService.getProfiling(profileId);
           if (profileResponse.status) {
+          toast.success(profileResponse?.data?.message || "Profiles assigned successfully");
             updateProfileInRows(profileResponse.data.data);
           }
         } else {
@@ -139,15 +141,16 @@ const Profiling = ({ type }) => {
         }
       }
 
-      toast.success('Profiles assigned to user(s) successfully');
       handleCloseAssignModal();
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || "An error occurred while assigning profiles.");
+      console.error('Error assigning profiles:', error);
     }
   };
 
   const handleUserData = (user) => {
     setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
   }
   const onSubmitStatus = async (data) => {
     if (!selectedProfileId) return;
@@ -387,6 +390,7 @@ const Profiling = ({ type }) => {
                       getStatusBadgeClass={getStatusBadgeClass}
                       offset={offset}
                       handleDelete={handleDelete}
+                      superAdmin={superAdmin}
                     />
                     <ToastContainer />
 

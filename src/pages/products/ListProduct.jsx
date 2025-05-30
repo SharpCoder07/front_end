@@ -23,6 +23,7 @@ const ListProduct = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [superAdmin, setSuperAdmin] = useState(false);
 
 
     const columns = [
@@ -53,6 +54,7 @@ const ListProduct = () => {
     const [showViewModal, setShowViewModal] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchProducts = useCallback(async () => {
@@ -283,6 +285,7 @@ const ListProduct = () => {
                                             showCheckboxes={false}
                                             handleDelete={handleDelete}
                                             handleView={handleViewClick}
+                                            superAdmin={superAdmin}
                                         />
                                         <ToastContainer />
 

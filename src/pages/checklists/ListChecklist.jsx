@@ -34,8 +34,10 @@ const ListCheckList = () => {
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [user, setUser] = useState({});
+    const [superAdmin, setSuperAdmin] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchCheckLists = useCallback(async () => {
@@ -201,7 +203,10 @@ const ListCheckList = () => {
                                                                 <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span></td>
                                                                 <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link>
-                                                                <Link to='' className='ms-2 text-danger' onClick={() => handleDeleteClick(row)}><TbTrash /></Link></td>
+                                                                 {superAdmin && (
+                                                                        <Link to='' className="ms-2 text-danger" onClick={() => handleDeleteClick(row)}><TbTrash /></Link>
+                                                                    )}
+                                                                </td>
                                                             </tr>
                                                         ))
                                                     ) : (

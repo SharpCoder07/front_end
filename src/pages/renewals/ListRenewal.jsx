@@ -35,6 +35,7 @@ const ListRenewal = () => {
   const [customerProductData, setCustomerProductData] = useState({});
   const [customerId, setCustomerId] = useState('');
   const [renewalDays, setRenewalDays] = useState(30);
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -85,6 +86,7 @@ const ListRenewal = () => {
   const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
     
   const fetchProductList = async () => {
@@ -298,6 +300,7 @@ const ListRenewal = () => {
                           offset={offset}
                           renewalDays={renewalDays}
                           onDelete={onDelete}
+                          superAdmin={superAdmin}
                         />
 
                       }
@@ -308,6 +311,7 @@ const ListRenewal = () => {
                           loading={loading}
                           onSubmit={onSubmit}
                           offset={offset}
+                          superAdmin={superAdmin}
                         />
 
                       }

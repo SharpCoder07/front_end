@@ -21,6 +21,7 @@ const ListCategory = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [superAdmin , setSuperAdmin] = useState(false);
 
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
@@ -41,6 +42,7 @@ const ListCategory = () => {
     const [customerId, setCustomerId] = useState('');
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchCategories = useCallback(async () => {
@@ -201,6 +203,7 @@ const ListCategory = () => {
                                             getStatusBadgeClass = {getStatusBadgeClass}
                                             showCheckboxes = {false}
                                             handleDelete={handleDelete}
+                                            superAdmin={superAdmin}
                                         />
                                         <ToastContainer />
                                         {/* Pagination Component */}

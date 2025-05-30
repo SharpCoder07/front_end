@@ -26,6 +26,7 @@ const CommonTable = ({ loading,
   offset = 0,
   handleShowResetPasswordModal,
   handleDelete,
+  superAdmin = false,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
   const [unmaskedField, setUnmaskedField] = useState({ rowId: null, field: null });
@@ -239,11 +240,15 @@ const CommonTable = ({ loading,
                                     <BsPencil />
                                   </NavLink>
                                 )}
-                                {column.buttons?.includes('delete') && (
-                                  <NavLink to="#" className="text-danger" onClick={(e) => { e.preventDefault(); handleDelete(row); }}>
-                                    <TbTrash />
-                                  </NavLink>
+
+                                {superAdmin && column.buttons?.includes('delete') && (
+                                  column.buttons?.includes('delete') && (
+                                    <NavLink to="#" className="text-danger" onClick={(e) => { e.preventDefault(); handleDelete(row); }}>
+                                      <TbTrash />
+                                    </NavLink>
+                                  )
                                 )}
+
                               </div>
                             );
                           case 'action1':

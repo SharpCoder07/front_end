@@ -54,9 +54,11 @@ const Tickets = () => {
     const [user, setUser] = useState({});
     const [showConfrimModal, setShowConfirmModal] = useState(false);
     const [tickedId, setTickedId] = useState(null);
+    const [superAdmin, setSuperAdmin] = useState(false);
     
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }   
     const fetchTickets = useCallback(async () => {
         let service = null;
@@ -543,6 +545,7 @@ const Tickets = () => {
                                                     onSelectTicket={onSelectTicket}
                                                     onSelectAll={onSelectAllTickets}
                                                     offset = {offset}
+                                                    superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
                                                 />       
                                         }
@@ -559,6 +562,7 @@ const Tickets = () => {
                                                 onSelectTicket={onSelectTicket}
                                                 onSelectAll={onSelectAllTickets}
                                                 offset = {offset}
+                                                superAdmin={superAdmin}
                                                 handleDeleteClick={handleDeleteClick}
                                             />}
                                         {activeTab === 'anonymous' &&
@@ -574,6 +578,7 @@ const Tickets = () => {
                                                 onSelectTicket={onSelectTicket}
                                                 onSelectAll={onSelectAllTickets}
                                                 offset = {offset}
+                                                superAdmin={superAdmin}
                                                 handleDeleteClick={handleDeleteClick}
                                             />}
 

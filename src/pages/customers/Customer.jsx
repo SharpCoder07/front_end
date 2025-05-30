@@ -25,6 +25,7 @@ const Customer = () => {
   const [showImportModal, setShowImportModal] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [customerId, setCustomerId] = useState(null);
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const columns = [
     { Header: '', accessor: ''},
@@ -49,6 +50,7 @@ const Customer = () => {
   
   const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
   }
   const fetchData = useCallback(async () => {
     try {
@@ -211,6 +213,7 @@ const Customer = () => {
                       getStatusBadgeClass = {getStatusBadgeClass}
                       showCheckboxes = {false}
                       handleDelete={handleDelete}
+                      superAdmin={superAdmin}
 
                     />
                     <ToastContainer />

@@ -71,9 +71,11 @@ const Lead = () => {
   const handleCloseCreateModal = () => setShowCreateModal(false);
   const handleShowCreateModal = () => setShowCreateModal(true);
   const [user, setUser] = useState({});
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const handleUserData = (user) => {
     setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
   }
   const fetchData = useCallback(async () => {
     try {
@@ -390,6 +392,7 @@ const Lead = () => {
                       getStatusBadgeClass={getStatusBadgeClass}
                       offset={offset}
                       handleDelete={handleDelete}
+                      superAdmin={superAdmin}
                     />
                     <ToastContainer containerId={'toast-container'} />
 
