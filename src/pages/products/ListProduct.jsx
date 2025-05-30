@@ -24,6 +24,7 @@ const ListProduct = () => {
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
 
+
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
@@ -37,7 +38,7 @@ const ListProduct = () => {
         { Header: 'Display Price', accessor: 'display_price', sample: 'Sample Data' },
         { Header: 'Selling Price', accessor: 'selling_price', sample: 'Sample Data' },
         { Header: 'In Stock', accessor: 'in_stock', sample: 'Sample Data' },
-        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['view', 'delete'],},
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['view', 'delete'], },
 
     ];
     const [selectedRows, setSelectedRows] = useState([]);
@@ -45,11 +46,11 @@ const ListProduct = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState({});
-    const [showEditModal, setShowEditModal] = useState(false);
     const [alert, setAlert] = useState(false);
     const [showImportModal, setShowImportModal] = useState(false);
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showViewModal, setShowViewModal] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -83,13 +84,8 @@ const ListProduct = () => {
         fetchProducts()
     }, [appliedFilters, fetchProducts])
 
-    const handleEditClick = (products) => {
-        setShowEditModal(true);
-        setSelectedProduct(products)
-    }
-
     const handleClose = () => {
-        setShowEditModal(false);
+        setShowViewModal(false);
     }
     const handleSave = async (data) => {
         try {
@@ -98,7 +94,7 @@ const ListProduct = () => {
                 toast.success(response?.data?.message);
                 fetchProducts();
             }
-            setShowEditModal(false);
+            setShowViewModal(false);
         } catch (error) {
             console.error("Error in updating product", error)
             toast.error(error?.response?.data?.message || error?.message);
@@ -184,7 +180,7 @@ const ListProduct = () => {
             setShowConfirmModal(false);
         } catch (error) {
             setLoading(false);
-            console.error("Error in deleting product", error)
+            console.error("Error in updating product", error)
             setError(error);
             toast.error(error?.response?.data?.message || error?.message);
         } finally {
@@ -192,11 +188,26 @@ const ListProduct = () => {
         }
     }
 
+    const handleViewClick = async(product) => {
+        try {
+            if (!product.id) return;
+            const response = await ProductService.get(product.id);
+            if (response.status === 200) {
+                setSelectedProduct(response?.data?.data);
+                setShowViewModal(true);
+            }
+        } catch (error) {
+            console.error("Error in fetching product detail", error)
+            setError(error);
+            toast.error(error?.response?.data?.message || error?.message);
+        }
+    }
+
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-           <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
@@ -265,17 +276,13 @@ const ListProduct = () => {
                                             columns={columns}
                                             selectedRows={selectedRows}
                                             setSelectedRows={setSelectedRows}
-                                            handleEditClick={handleEditClick}
                                             basePath="products"
                                             showLimitedOptions={true}
                                             offset={offset}
                                             getStatusBadgeClass={getStatusBadgeClass}
                                             showCheckboxes={false}
                                             handleDelete={handleDelete}
-                                            handleView={handleViewClick => {
-                                                setSelectedProduct(handleViewClick);
-                                                setShowEditModal(true);
-                                            }}
+                                            handleView={handleViewClick}
                                         />
                                         <ToastContainer />
 
@@ -292,7 +299,13 @@ const ListProduct = () => {
                     </div>
                 </div>
             </div>
-            <ViewProductModal data={selectedProduct} show={showEditModal} handleClose={handleClose} handleSave={handleSave} />
+            {showViewModal && (
+                <ViewProductModal
+                    data={selectedProduct}
+                    show={showViewModal}
+                    handleClose={handleClose}
+                    handleSave={handleSave} />
+            )}
 
             {showImportModal && (
                 <ImportFile

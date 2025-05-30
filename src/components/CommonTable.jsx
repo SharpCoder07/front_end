@@ -230,7 +230,7 @@ const CommonTable = ({ loading,
                             return (
                               <div style={{ display: 'flex', gap: '10px' }}>
                                 {column.buttons?.includes('view') && (
-                                  <NavLink to="#" onClick={(e) => { e.preventDefault(); handleView(row.id); }}>
+                                  <NavLink to="#" onClick={(e) => { e.preventDefault(); handleView(row); }}>
                                     <FaEye />
                                   </NavLink>
                                 )}
