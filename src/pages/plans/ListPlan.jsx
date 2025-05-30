@@ -2,7 +2,6 @@ import React, { useState, useEffect , useCallback} from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
-import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import PlanService from '../../services/PlanService';
@@ -14,6 +13,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
+import { TbTrash } from "react-icons/tb";
 
 const ListPlan = () => {
     const [rows, setRows] = useState([]);
@@ -211,8 +211,8 @@ const ListPlan = () => {
                                                                 <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status || "Not Set"}</span></td>
                                                                 <td>{row?.level ||"Not Set" }</td>
                                                                 <td>{row?.description}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
-                                                                {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link>
+                                                                <Link to='' className='text-danger ms-2' onClick={() => handleDeleteClick(row)}><TbTrash /></Link> </td>
                                                             </tr>
                                                         ))
                                                     ) : (
