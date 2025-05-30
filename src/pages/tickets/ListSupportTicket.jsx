@@ -3,8 +3,9 @@ import { ToastContainer } from "react-toastify";
 import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import {DateFormat} from '../../utils/DateFormat';
+import { TbTrash } from 'react-icons/tb';
 
-const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets,onSelectTicket,onSelectAll,offset }) => {
+const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets,onSelectTicket,onSelectAll,offset, handleDeleteClick }) => {
 
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'support');
@@ -43,7 +44,7 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                         <th scope="col">Closed On</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
-                        <th scope="col">Assign</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -88,6 +89,9 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                                 <td>
                                     <Link to="#" onClick={() => handleSupportAssign(row.id)}>
                                         <BsPencil title="Assign" />
+                                    </Link>
+                                    <Link to="#" className='ms-2 text-danger' onClick={() => handleDeleteClick(row.id)}>
+                                        <TbTrash title="Delete" />
                                     </Link>
                                 </td>
                             </tr>

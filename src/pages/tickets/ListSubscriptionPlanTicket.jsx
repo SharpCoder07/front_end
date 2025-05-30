@@ -3,8 +3,9 @@ import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
+import { TbTrash } from 'react-icons/tb';
 
-const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {},selectedTickets,onSelectTicket,onSelectAll, offset }) => {
+const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets, onSelectTicket, onSelectAll, offset, handleDeleteClick }) => {
 
     const handleSubscriptionColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'subscription');
@@ -17,13 +18,13 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
     const renderRow = (row, index) => (
         <tr key={row.id || index}>
             <td>
-            <input
-            type="checkbox"
-            className="form-check-input"
-            checked={selectedTickets.includes(row.id)}
-            onChange={e => onSelectTicket(row.id, e.target.checked)}
-            aria-label={`Select ticket ${row.ticket_no}`}
-            />
+                <input
+                    type="checkbox"
+                    className="form-check-input"
+                    checked={selectedTickets.includes(row.id)}
+                    onChange={e => onSelectTicket(row.id, e.target.checked)}
+                    aria-label={`Select ticket ${row.ticket_no}`}
+                />
             </td>
             <th scope="row">{offset + index + 1}</th>
             <td><Link to={`/tickets/${row.id}/premium`}>{row.ticket_no || 'N/A'}</Link></td>
@@ -53,6 +54,9 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                 <Link to="#" onClick={() => handleSubscriptionAssign(row.id)}>
                     <BsPencil title="Assign" />
                 </Link>
+                <Link to="#" className='ms-2 text-danger' onClick={() => handleDeleteClick(row.id)}>
+                    <TbTrash title="Delete" />
+                </Link>
             </td>
         </tr>
     );
@@ -65,13 +69,13 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                 <thead>
                     <tr>
                         <th style={{ width: '1%' }}>
-                        <input
-                            type="checkbox"
-                            className="form-check-input"
-                            checked={allSelected}
-                            onChange={e => onSelectAll(e.target.checked)}
-                            aria-label="Select all"
-                        />
+                            <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={allSelected}
+                                onChange={e => onSelectAll(e.target.checked)}
+                                aria-label="Select all"
+                            />
                         </th>
                         <th scope="col">#</th>
                         <th scope='col'>Ticket No</th>
@@ -83,7 +87,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                         <th scope="col">Closed On</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
-                        <th scope="col">Assign</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
