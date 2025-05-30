@@ -9,6 +9,7 @@ import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils';
+import ConfirmModal from "../../modals/ConfirmModal";
 
 const ListCategory = () => {
 
@@ -20,13 +21,15 @@ const ListCategory = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [superAdmin , setSuperAdmin] = useState(false);
 
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
-        { Header: 'Status', accessor: 'status', sample: 'Sample Data' }
+        { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: [ 'delete'] }
 
     ];
     const [rows, setRows] = useState([]);
@@ -35,8 +38,11 @@ const ListCategory = () => {
     const [error, setError] = useState('');
     const [selectedRows, setSelectedRows] = useState([]);
     const [user, setUser] = useState({});
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [customerId, setCustomerId] = useState('');
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchCategories = useCallback(async () => {
@@ -98,6 +104,34 @@ const ListCategory = () => {
         { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
 
     ];
+    const handleDelete = (category) => {
+        console.log("Delete ID:", category.id);
+        setCustomerId(category.id);
+        setShowConfirmModal(true);
+    }
+    const onDelete = async () => {
+        try {
+            setLoading(true);
+            const response = await CategoryService.delete(customerId);
+            if (response?.status === 200) {
+                toast.success(response?.data?.message || "Category deleted successfully");
+                setAlert(false);
+                setError('');
+                setShowConfirmModal(false);
+                fetchCategories();
+            } else {
+                setAlert(true);
+                setError(response?.data?.message || "Error in deleting category");
+            }
+        } catch (error) {
+            console.error("Error in deleting category", error);
+            toast.error(error?.response?.data?.message || error?.message || "Error in deleting category");
+            setAlert(true);
+            setError(error);
+        } finally {
+            setLoading(false);
+        }
+    }
 
     return (
         <>
@@ -168,6 +202,8 @@ const ListCategory = () => {
                                             offset={offset}
                                             getStatusBadgeClass = {getStatusBadgeClass}
                                             showCheckboxes = {false}
+                                            handleDelete={handleDelete}
+                                            superAdmin={superAdmin}
                                         />
                                         <ToastContainer />
                                         {/* Pagination Component */}
@@ -176,6 +212,19 @@ const ListCategory = () => {
                                             totalPages={totalPages}
                                             setCurrentPage={setCurrentPage}
                                         />
+
+                                        {/* Confirmation Modal */}
+                                        {showConfirmModal && (
+                                            <ConfirmModal
+                                                heading="Delete Category"
+                                                content="Are you sure you want to delete this category?"
+                                                onConfirm={onDelete}
+                                                onCancel={() => setShowConfirmModal(false)}
+                                                id={customerId}
+                                                show={showConfirmModal}
+                                                type={"category"}
+                                            />
+                                        )}
                                     </div>
                                 </div>
                             </div>

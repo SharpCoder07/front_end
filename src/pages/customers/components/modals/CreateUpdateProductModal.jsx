@@ -29,6 +29,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             return;
         }
         if (initialValues?.id) {
+            reset();
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
             setValue('quantity', initialValues.quantity || '');
             setValue('start_date', ConvertToInputDate(initialValues.start_date) || '');

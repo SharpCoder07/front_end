@@ -3,8 +3,9 @@ import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
+import { TbTrash } from 'react-icons/tb';
 
-const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], selectedTickets,onSelectTicket,onSelectAll, offset }) => {
+const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], selectedTickets, onSelectTicket, onSelectAll, offset, handleDeleteClick, superAdmin }) => {
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'demo');
     }, [handleColumnChange]);
@@ -21,14 +22,14 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
             <table className="table table-sm table-nowrap">
                 <thead>
                     <tr>
-                       <th style={{ width: '1%' }}>
-                        <input
-                            type="checkbox"
-                            className="form-check-input"
-                            checked={allSelected}
-                            onChange={e => onSelectAll(e.target.checked)}
-                            aria-label="Select all"
-                        />
+                        <th style={{ width: '1%' }}>
+                            <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={allSelected}
+                                onChange={e => onSelectAll(e.target.checked)}
+                                aria-label="Select all"
+                            />
                         </th>
                         <th scope="col">#</th>
                         <th scope="col">Ticket No</th>
@@ -40,7 +41,7 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                         <th scope="col">Closed On</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>
-                        <th scope="col">Assign</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -49,11 +50,11 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                             <tr key={row.id}>
                                 <td>
                                     <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    checked={selectedTickets.includes(row.id)}
-                                    onChange={e => onSelectTicket(row.id, e.target.checked)}
-                                    aria-label={`Select ticket ${row.ticket_no}`}
+                                        type="checkbox"
+                                        className="form-check-input"
+                                        checked={selectedTickets.includes(row.id)}
+                                        onChange={e => onSelectTicket(row.id, e.target.checked)}
+                                        aria-label={`Select ticket ${row.ticket_no}`}
                                     />
                                 </td>
                                 <th scope="row">{offset + index + 1}</th>
@@ -84,6 +85,12 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                                     <Link to="#" onClick={() => handleSupportAssign(row.id)}>
                                         <BsPencil title="Assign" />
                                     </Link>
+                                    {superAdmin && (
+                                        <Link to="#" className='ms-2 text-danger' onClick={() => handleDeleteClick(row.id)}>
+                                            <TbTrash title="Delete" />
+                                        </Link>
+                                    )}
+
                                 </td>
                             </tr>
                         ))

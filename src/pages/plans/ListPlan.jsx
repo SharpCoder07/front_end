@@ -1,8 +1,7 @@
-import React, { useState, useEffect , useCallback} from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
-import { BsFillTrashFill } from "react-icons/bs";
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import PlanService from '../../services/PlanService';
@@ -14,6 +13,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
+import { TbTrash } from "react-icons/tb";
 
 const ListPlan = () => {
     const [rows, setRows] = useState([]);
@@ -34,8 +34,10 @@ const ListPlan = () => {
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [user, setUser] = useState({});
+    const [superAdmin, setSuperAdmin] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchPlans = useCallback(async () => {
@@ -60,7 +62,7 @@ const ListPlan = () => {
         } finally {
             setLoading(false);
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
     const handleCancel = () => {
         setShowConfirmModal(false);
@@ -111,30 +113,30 @@ const ListPlan = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name" , Dropdown : "yes" },
-        { name: "label", placeholder: "Label" , Dropdown : "yes" },
-        { name: "price", placeholder: "Price" , Dropdown : "yes" },
-        { name: "duration", placeholder: "Duration" , Dropdown : "yes" },
-        { name: "no_of_tickets", placeholder: "No of Tickets" , Dropdown : "yes" },
-        { name: "level", placeholder: "Level" , Dropdown : "yes" },
-        { name: 'status', placeholder: 'status' , Dropdown : "yes" },
+        { name: "name", placeholder: "Name", Dropdown: "yes" },
+        { name: "label", placeholder: "Label", Dropdown: "yes" },
+        { name: "price", placeholder: "Price", Dropdown: "yes" },
+        { name: "duration", placeholder: "Duration", Dropdown: "yes" },
+        { name: "no_of_tickets", placeholder: "No of Tickets", Dropdown: "yes" },
+        { name: "level", placeholder: "Level", Dropdown: "yes" },
+        { name: 'status', placeholder: 'status', Dropdown: "yes" },
 
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); 
+        console.log("Applied Filters:", filters);
     };
 
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader title="Plans" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                            module="plans"/>
+                                module="plans" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -144,7 +146,7 @@ const ListPlan = () => {
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
-                                    <div className="card-header">
+                                        <div className="card-header">
                                             <div className="row align-items-center">
                                                 <div className="col">
                                                     <form>
@@ -177,7 +179,7 @@ const ListPlan = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={PlanService.getPlansFilter} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={PlanService.getPlansFilter} />
                                                 </div>
                                             </div>
                                         </div>
@@ -207,12 +209,15 @@ const ListPlan = () => {
                                                                 <td> <NavLink to={`/plans/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.price || "Not Set"}</td>
-                                                                <td>{row?.duration ||"Not Set" }</td>
+                                                                <td>{row?.duration || "Not Set"}</td>
                                                                 <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status || "Not Set"}</span></td>
-                                                                <td>{row?.level ||"Not Set" }</td>
+                                                                <td>{row?.level || "Not Set"}</td>
                                                                 <td>{row?.description}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
-                                                                {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link>
+                                                                    {superAdmin && (
+                                                                        <Link to='' className='text-danger ms-2' onClick={() => handleDeleteClick(row)}><TbTrash /></Link>
+                                                                    )}
+                                                                </td>
                                                             </tr>
                                                         ))
                                                     ) : (
@@ -234,7 +239,7 @@ const ListPlan = () => {
             <ViewPlanModal data={selectedPlan} show={showViewModal} handleClose={handleClose} />
             {showConfirmModal && (
                 <ConfirmModal show={showConfirmModal} onCancel={handleCancel} onConfirm={handleDelete} id={planId} type={moduleType} heading='Delete Plan'
-                content='Are you sure you want to delete this plan?' />
+                    content='Are you sure you want to delete this plan?' />
             )
             }
             <ToastContainer />

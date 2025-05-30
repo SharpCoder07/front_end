@@ -13,6 +13,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
+import { TbTrash } from "react-icons/tb";
 
 const ListGroup = () => {
     const [rows, setRows] = useState([]);
@@ -33,8 +34,10 @@ const ListGroup = () => {
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [user, setUser] = useState({});
+    const [superAdmin, setSuperAdmin] = useState(false);
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchGroups = useCallback(async () => {
@@ -58,7 +61,7 @@ const ListGroup = () => {
         } finally {
             setLoading(false);
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
     const handleCancel = () => {
         setShowConfirmModal(false);
@@ -84,24 +87,24 @@ const ListGroup = () => {
     }
     const handleDelete = async (id) => {
         if (!id) return;
-         try {
-             const response = await GroupService.delete(id);
-             if (response.status === 200) {
-                 toast.success(response?.data?.message);
-                 fetchGroups();
-                 setShowConfirmModal(false);
-             } else {
-                 console.error("Error in deleting group", response);
-                 toast.error(response?.data?.message);
-             }
-         } catch (error) {
-             setError(error);
-             toast.error(error.message);
-             console.log("Error in deleting group", error);
-         }
-     };
+        try {
+            const response = await GroupService.delete(id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                fetchGroups();
+                setShowConfirmModal(false);
+            } else {
+                console.error("Error in deleting group", response);
+                toast.error(response?.data?.message);
+            }
+        } catch (error) {
+            setError(error);
+            toast.error(error.message);
+            console.log("Error in deleting group", error);
+        }
+    };
 
-     const handleSearchChange = (e) => {
+    const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
         setCurrentPage(1);
     };
@@ -111,9 +114,9 @@ const ListGroup = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name", Dropdown : "yes"  },
-        { name: "label", placeholder: "Label", Dropdown : "yes"  },
-        { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+        { name: "name", placeholder: "Name", Dropdown: "yes" },
+        { name: "label", placeholder: "Label", Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
 
     ];
     const handleApplyFilters = (filters) => {
@@ -125,12 +128,12 @@ const ListGroup = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Groups" button_label="Create" link_to="create" className="btn btn-sm btn-primary"  user={user}
-                            module="groups" />
+                            <PageHeader title="Groups" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+                                module="groups" />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -140,7 +143,7 @@ const ListGroup = () => {
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
-                                    <div className="card-header">
+                                        <div className="card-header">
                                             <div className="row align-items-center">
                                                 <div className="col">
                                                     <form>
@@ -173,7 +176,7 @@ const ListGroup = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={GroupService.getGroupFilter} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={GroupService.getGroupFilter} />
                                                 </div>
                                             </div>
                                         </div>
@@ -201,9 +204,11 @@ const ListGroup = () => {
                                                                 <td>{row?.label}</td>
                                                                 <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span></td>
                                                                 <td>{row?.description}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
-
-                                                                {/* | <Link to='' onClick={() => handleDeleteClick(row)}><BsFillTrashFill /></Link> */}
+                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link>
+                                                                    {superAdmin && (
+                                                                        <Link to='' className="ms-2 text-danger" onClick={() => handleDeleteClick(row)}><TbTrash /></Link>
+                                                                    )}
+                                                                </td>
                                                             </tr>
                                                         ))
                                                     ) : (
@@ -222,19 +227,19 @@ const ListGroup = () => {
                     </div>
                 </div>
             </div>
-            <ViewGroupModal data={selectedGroup} show={showViewModal} handleClose={handleClose }/>
-            { showConfirmModal &&(
-                        <ConfirmModal
-                        show={showConfirmModal}
-                        onCancel={handleCancel}
-                        onConfirm={handleDelete}
-                        id={groupId}
-                        type={moduleType}
-                        heading="Delete Group"
-                        content={"Are you sure you want to delete this group?"}
-                        />
-                    )
-                }
+            <ViewGroupModal data={selectedGroup} show={showViewModal} handleClose={handleClose} />
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={handleCancel}
+                    onConfirm={handleDelete}
+                    id={groupId}
+                    type={moduleType}
+                    heading="Delete Group"
+                    content={"Are you sure you want to delete this group?"}
+                />
+            )
+            }
             <ToastContainer />
         </>
     )
