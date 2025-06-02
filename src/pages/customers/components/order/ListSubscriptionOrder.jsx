@@ -172,14 +172,17 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                                 </td>
                                 <td className="text-nowrap"> {/* Added text-nowrap class directly */}
                                     {/* Edit Link */}
-                                    <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
-                                        <BsPencil title="Edit" />
-                                    </Link>
 
-                                    { superAdmin && (
-                                    <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
-                                        <TbTrash title="Delete" />
-                                    </Link>
+
+                                    {superAdmin && (
+                                        <>
+                                            <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
+                                                <BsPencil title="Edit" />
+                                            </Link>
+                                            <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
+                                                <TbTrash title="Delete" />
+                                            </Link>
+                                        </>
                                     )}
 
                                     {/* Renew Link */}

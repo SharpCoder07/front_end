@@ -234,6 +234,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 toggleView={toggleView}
                 onSubmit={onSubmit}
                 superAdmin={superAdmin}
+                handleDeleteClick={handleDeleteClick}
               />
             ) : activeTab === 'all' && view === 'products' ? (
               <AllOrders
