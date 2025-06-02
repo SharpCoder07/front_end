@@ -242,7 +242,7 @@ function ViewProfiling() {
                             <input
                                 type="date"
                                 id="rescheduleDate"
-                                {...register('date', { required: 'Date is required' })}
+                                {...register('date')}
                                 onChange={(e) => setCallLogData({ ...callLogData, date: e.target.value })}
                                 className={`form-control mb-2 ${errors.date ? 'is-invalid' : ''}`}
                                 min={today}
@@ -264,7 +264,7 @@ function ViewProfiling() {
                             <div className="form-group mt-3">
                                 <select
                                     className="form-select"
-                                    {...register('feedback_type', { required: 'Feedback type is required' })}
+                                    {...register('feedback_type')}
                                     onChange={(e) => setCallLogData({ ...callLogData, feedback_type: e.target.value })}
                                 >
                                     <option value="">Select Feedback Type</option>

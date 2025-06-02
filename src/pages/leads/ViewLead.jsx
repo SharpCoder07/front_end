@@ -259,7 +259,7 @@ function ViewLead() {
                                 type="date"
                                 className="form-control mb-2"
                                 id="rescheduleDate"
-                                {...register('date', { required: 'Date is required' })}
+                                {...register('date')}
                                 onChange={(e) => setCallLogData({ ...callLogData, date: e.target.value })}
                             />
                             {errors.date && <p className="text-danger">{errors.date.message}</p>}
@@ -279,7 +279,7 @@ function ViewLead() {
                             <div className="form-group mt-3">
                                 <select
                                     className="form-select"
-                                    {...register('feedback_type', { required: 'Feedback type is required' })}
+                                    {...register('feedback_type')}
                                     onChange={(e) => setCallLogData({ ...callLogData, feedback_type: e.target.value })}
                                 >
                                     <option value="">Select Feedback Type</option>
