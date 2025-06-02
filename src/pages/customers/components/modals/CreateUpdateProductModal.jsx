@@ -37,6 +37,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('invoice_no', initialValues.invoice_no || '');
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
+            setValue('description', initialValues.description || '');
             setCategoryHasSubscription(CategoryNameArray.includes(initialValues?.product?.category?.name));
         }
     }, [initialValues, reset, setValue]);
@@ -195,6 +196,19 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 />
                             )}
                             {errors.product_type && <span className="text-danger mt-2">{errors.product_type.message}</span>}
+                        </div>
+                    </div>
+                    <div className="row mt-3">
+                        <div className="col-12">
+                            <label className="fw-bold">Description</label>
+                            <textarea
+                                {...register('description', {
+                                    maxLength: { value: 255, message: 'The description must be less than 255 characters.' }
+                                })}
+                                placeholder="Enter description"
+                                className={`form-control ${errors.description ? 'is-invalid' : ''}`}
+                            />
+                            {errors.description && <span className="text-danger mt-2">{errors.description.message}</span>}
                         </div>
                     </div>
                     <input type="hidden" name="id" value={initialValues?.id || ''} />

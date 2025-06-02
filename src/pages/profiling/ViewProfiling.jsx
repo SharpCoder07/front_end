@@ -46,7 +46,6 @@ function ViewProfiling() {
         setUser(user);
     }
     const fields = [
-        { label: 'Product Name', key: 'product', render: (product) => product?.name || 'N/A' },
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email' },
         { label: 'Phone No', key: 'phone' },

@@ -87,6 +87,7 @@ function ViewLead() {
                     'price-awaited': 'bg-primary',
                     'quotation-shared': 'bg-info',
                     'won': 'bg-success',
+                    'open': 'bg-primary',
                 }[status] || 'bg-secondary';
 
                 const statusText = {
@@ -101,6 +102,7 @@ function ViewLead() {
                     'price-awaited': 'Price Awaited',
                     'quotation-shared': 'Quotation Shared',
                     'won': 'Won',
+                    'open': 'Open',
                 }[status] || 'Unverified';
 
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;

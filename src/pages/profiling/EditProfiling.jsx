@@ -1,62 +1,47 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
-import Select from 'react-select';
-import ProductService from '../../services/ProductService';
-import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
 const EditProfiling = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({});
+  const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({
+    defaultValues: {
+      source: "Profiling"
+    }
+  });
   const [assigneeList, setAssigneeList] = useState({});
-  const [productList, setProductList] = useState();
-  const [companyList, setCompanyList] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
-  
   const handleUserData = (user) => {
-        setUser(user);
+    setUser(user);
   }
   const fetchData = useCallback(async () => {
     try {
       const profileResponse = await ProfilingService.getProfiling(id);
       const assigneeResponse = await UsersService.list();
-      const productResponse = await ProductService.list();
 
       const profiling = profileResponse.data.data;
       const assignees = assigneeResponse.data.data;
-      const products = productResponse.data.data;
-      const companies = productResponse.data.data;
       if (profiling) {
         const formattedAssignees = assignees.map((assignee) => ({
           value: assignee.id,
           label: assignee.name + '-' + assignee.email,
         }));
 
-        const formattedProducts = products.map((product) => ({
-          value: product.id,
-          label: product.name,
-        }));
-
-        const formattedCompanies = companies.map((company) => ({
-          value: company.id,
-          label: company.company,
-        }));
         setAssigneeList(formattedAssignees);
-        setProductList(formattedProducts);
-        setCompanyList(formattedCompanies);
         if (profiling.country && profiling.state) {
           setSelectedCountry(profiling.country);
 
@@ -71,19 +56,7 @@ const EditProfiling = () => {
           }));
           setCityList(cities);
         }
-        reset({
-          ...profiling,
-          assigned_to: profiling.assignedTo
-            ? formattedAssignees.find((a) => a.value === profiling.assignedTo.id) || null
-            : null,
-          product_id: profiling.product
-            ? formattedProducts.find((a) => a.value === profiling.product.id) || null
-            : null,
-          company: profiling.company
-          ? formattedCompanies.find((a) => a.value === profiling.company.id) || null
-          : null,
-
-        });
+        reset(profiling);
         setIsLoading(false);
       } else {
         toast.error('Profile data is empty or undefined');
@@ -96,30 +69,6 @@ const EditProfiling = () => {
     }
   }, [id, reset]);
 
-  const onSubmit = async (data) => {
-    const requestBody = {
-      data: {
-        ...data,
-        assigned_to: data.assigned_to?.value || null,
-        product_id: data.product_id?.value || null,
-      }
-    };
-
-    try {
-      const response = await ProfilingService.updateProfiling(id, requestBody);
-      if (response.status === 200) {
-        toast.success(response?.data?.message || 'Profiling data updated successfully');
-      }
-    } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
-      console.error('Error creating profiling data:', error);
-    }
-  };
-
-  // Function to only allow numbers
-  const handleInputChange = (e, maxLength) => {
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
-  };
 
   const fetchCountries = useCallback(async () => {
     const countries = Country.getAllCountries().map((country) => ({
@@ -156,20 +105,39 @@ const EditProfiling = () => {
       setValue("city", null);
     }
   };
+
   useEffect(() => {
     fetchData();
     fetchCountries();
   }, [fetchData, fetchCountries]);
 
+  // Function to only allow numbers
+  const handleInputChange = (e, maxLength) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
+  };
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await ProfilingService.updateProfiling(id, { data });
+      if (response.status === 200) {
+        toast.success(response?.data?.message || 'Profiling data updated successfully');
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
+      console.error('Error creating profiling data:', error);
+    }
+  };
+
+
   if (isLoading) {
-    return <p>Loading...</p>; // Prevent rendering before data is loaded
+    return <p>Loading...</p>;
   }
 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
@@ -199,97 +167,42 @@ const EditProfiling = () => {
                             required: 'The source field is required.'
                           })}
                           className={`form-control ${errors?.source ? 'is-invalid' : ''} `}
+                          readOnly
                         />
                         {errors?.source && <p className="invalid-feedback">{errors?.source?.message}</p>}
                       </div>
                       <div className="col-md-4">
                         <div className="form-group">
                           <label className="form-label">Assigned To</label>
-                          <Controller
+                          <SelectTag
                             name="assigned_to"
                             control={control}
-                            render={({ field }) => {
-                              return (
-                                <Select
-                                  {...field}
-                                  value={assigneeList.find(assignee => assignee.value === field.value?.value) || null}
-                                  onChange={field.onChange}
-                                  options={assigneeList}
-                                  closeMenuOnSelect={true}
-                                  isClearable={true}
-                                />
-                              )
-                            }
-                            }
+                            options={assigneeList}
+                            label={'assignee'}
                           />
                         </div>
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Product Name</label>
-                        <Controller
-                          name="product_id"
-                          control={control}
-                          defaultValue=""
-                          render={({ field }) => {
-                            return (
-                              <Select
-                                {...field}
-                                value={field.value || null}
-                                onChange={field.onChange}
-                                options={productList}
-                                closeMenuOnSelect={true}
-                                isClearable={true}
-                              />
-                            )
-                          }
-                          }
+                        <label className="form-label">Company</label>
+                        <input
+                          type="text"
+                          {...register('company', { required: 'Company name is required' })}
+                          className={`form-control ${errors.company ? 'is-invalid' : ''}`}
+                          placeholder="Enter new company"
                         />
-                        {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Company Name</label>
-                        <Controller
-                          name="company"
-                          control={control}
-                          defaultValue=""
-                          render={({ field }) => {
-                            return (
-                              <Select
-                                {...field}
-                                value={field.value || null}
-                                onChange={field.onChange}
-                                options={companyList}
-                                closeMenuOnSelect={true}
-                                isClearable={true}
-                              />
-                            )
-                          }
-                          }
-                        />
-                        {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
+                        {errors.company && <div className="text-danger">{errors.company.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company Type</label>
-                        <input
-                          type="text"
-                          {...register('company_type', {
-                            minLength: {
-                              value: 2,
-                              message: "Company type must be longer than or equal to 2 characters"
-                            },
-                            maxLength: {
-                              value: 20,
-                              message: "Company type must be shorter than or equal to 20 characters"
-                            }
-                          })}
-                          placeholder='Pvt Ltd, Public, LLP, etc.'
-                          className={`form-control ${errors?.company_type ? 'is-invalid' : ''}`}
+                        <SelectTag
+                          name="company_type"
+                          control={control}
+                          label="company type"
+                          options={companyTypeOptions}
                         />
                         {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
                       </div>
@@ -360,10 +273,10 @@ const EditProfiling = () => {
                       <div className="form-group">
                         <label className="form-label">Industry Type</label>
                         <input
-                            type="text"
-                            {...register('industry_type')}
-                            className="form-control"
-                          />
+                          type="text"
+                          {...register('industry_type')}
+                          className="form-control"
+                        />
                         {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
                       </div>
                     </div>
