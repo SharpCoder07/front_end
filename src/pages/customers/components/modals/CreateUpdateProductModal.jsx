@@ -37,6 +37,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('invoice_no', initialValues.invoice_no || '');
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
+            setValue('description', initialValues.description || '');
             setCategoryHasSubscription(CategoryNameArray.includes(initialValues?.product?.category?.name));
         }
     }, [initialValues, reset, setValue]);
@@ -202,7 +203,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             <label className="fw-bold">Description</label>
                             <textarea
                                 {...register('description', {
-                                    maxLength: { value: 255, message: 'Description must be at most 255 characters' }
+                                    maxLength: { value: 255, message: 'The description must be less than 255 characters.' }
                                 })}
                                 placeholder="Enter description"
                                 className={`form-control ${errors.description ? 'is-invalid' : ''}`}
