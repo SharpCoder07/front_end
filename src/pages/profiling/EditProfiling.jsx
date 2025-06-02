@@ -9,7 +9,7 @@ import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
@@ -276,20 +276,11 @@ const EditProfiling = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company Type</label>
-                        <input
-                          type="text"
-                          {...register('company_type', {
-                            minLength: {
-                              value: 2,
-                              message: "Company type must be longer than or equal to 2 characters"
-                            },
-                            maxLength: {
-                              value: 20,
-                              message: "Company type must be shorter than or equal to 20 characters"
-                            }
-                          })}
-                          placeholder='Pvt Ltd, Public, LLP, etc.'
-                          className={`form-control ${errors?.company_type ? 'is-invalid' : ''}`}
+                        <SelectTag
+                          name="company_type"
+                          control={control}
+                          label="company type"
+                          options={companyTypeOptions}
                         />
                         {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
                       </div>

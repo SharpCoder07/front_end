@@ -10,7 +10,7 @@ import LeadsService from '../../services/LeadsService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
@@ -285,17 +285,13 @@ const EditLead = () => {
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <label className="form-label">Company Type</label>
-                                        <input type="text" className="form-control" {...register('company_type', {
-                                            minLength: {
-                                                value: 2,
-                                                message: "Company type must be longer than or equal to 2 characters"
-                                            },
-                                            maxLength: {
-                                                value: 20,
-                                                message: "Company type must be shorter than or equal to 20 characters"
-                                            }
-                                        }
-                                        )} />
+                                        <SelectTag
+                                            name="company_type"
+                                            control={control}
+                                            label="Company Type"
+                                            options={companyTypeOptions}
+                                            isRequired={true}
+                                        />
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <label className="form-label">Address</label>

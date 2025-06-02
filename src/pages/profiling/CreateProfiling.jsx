@@ -8,8 +8,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
-import ProductService from '../../services/ProductService';
-import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import CustomersService from '../../services/CustomersService';
@@ -18,12 +17,11 @@ const CreateProfiling = () => {
   const navigate = useNavigate();
   const { register, handleSubmit, control, formState: { errors }, setValue, reset } = useForm({
     defaultValues: {
-      source: 'Profliling',
+      source: 'Profiling',
     }
 
   });
   const [assigneeList, setAssigneeList] = useState();
-  const [productList, setProductList] = useState();
   const [companyList, setCompanyList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
@@ -33,37 +31,22 @@ const CreateProfiling = () => {
   const [companySearch, setCompanySearch] = useState('');
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
-  const [isExistingCompany, setIsExistingCompany] = useState(false);
 
   const handleUserData = (user) => {
     setUser(user);
   }
 
-  const fetchCountries = () => {
-    const countries = Country.getAllCountries().map((country) => ({
-      value: country.isoCode,
-      label: country.name,
-    }));
-    setCountryList(countries);
-  };
-
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [usersRes, productsRes, customersRes] = await Promise.all([
+        const [usersRes, customersRes] = await Promise.all([
           UsersService.list(),
-          ProductService.list(),
           CustomersService.listAll()
         ]);
 
         setAssigneeList(usersRes.data.data.map(assignee => ({
           value: assignee.id,
           label: `${assignee.name} - ${assignee.email}`,
-        })));
-
-        setProductList(productsRes.data.data.map(product => ({
-          value: product.id,
-          label: product.name,
         })));
 
         setCompanyList(customersRes.data.data.map(company => ({
@@ -231,24 +214,6 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Product</label>
-                        <Controller
-                          name="product_id"
-                          control={control}
-                          render={({ field }) => (
-                            <Select
-                              {...field}
-                              options={productList}
-                              closeMenuOnSelect={true}
-                              isClearable={true}
-                            />
-                          )}
-                        />
-                        {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
                         <label className="form-label">Company</label>
                         {showCompanyInput ? (
                           <input
@@ -289,12 +254,10 @@ const CreateProfiling = () => {
 
                                     // Switch to input field to allow entering a new company name
                                     setShowCompanyInput(true);
-                                    setIsExistingCompany(true); // Mark that we're now using the input field
                                     setCompanySearch(selectedOption.label); // Set the search value to the selected company's name
                                     field.onChange(null); // Clear selection in the dropdown
                                   } else {
                                     setShowCompanyInput(false);
-                                    setIsExistingCompany(false); // Reset the flag when user selects a new company
                                   }
                                 }}
                               />
@@ -309,20 +272,11 @@ const CreateProfiling = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company Type</label>
-                        <input
-                          type="text"
-                          {...register('company_type', {
-                            minLength: {
-                              value: 2,
-                              message: "Company type must be longer than or equal to 2 characters"
-                            },
-                            maxLength: {
-                              value: 20,
-                              message: "Company type must be shorter than or equal to 20 characters"
-                            }
-                          })}
-                          placeholder='e.g. Private Limited, Public, LLP etc.'
-                          className={`form-control ${errors?.company_type ? 'is-invalid' : ''}`}
+                        <SelectTag
+                          name="company_type"
+                          control={control}
+                          label="company type"
+                          options={companyTypeOptions}
                         />
                         {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
                       </div>

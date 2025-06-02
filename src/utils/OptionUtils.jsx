@@ -163,24 +163,31 @@ export const taskStatusOptions = [
     { value: 'on_hold', label: 'On Hold' },
     { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
     { value: 'testing', label: 'Testing' },
-  ];
+];
 
-  export const productTicketTypeOptions = [
+export const productTicketTypeOptions = [
     { value: 'demo', label: 'Demo' },
     { value: 'without_product', label: 'Without Product' },
     { value: 'anonymous', label: 'Anonymous' },
     { value: 'other', label: 'Other' },
-  ];
+];
 
-  export const customerStatusOptions = [
+export const customerStatusOptions = [
     { value: 'active', label: 'Active' },
     { value: 'inactive', label: 'Inactive' },
     { value: 'blacklisted', label: 'Blacklisted' }
-  ];
+];
 
-  export const fieldVisitOptions = [
+export const fieldVisitOptions = [
     { value: 'personal', label: 'Personal' },
     { value: 'business', label: 'Business' },
     { value: 'other', label: 'Other' },
-  ];
-  
+];
+
+export const companyTypeOptions = [
+    { value: 'llp', label: 'LLP' },
+    { value: 'limited', label: 'Limited' },
+    { value: 'private-limited', label: 'Private Limited' },
+    { value: 'sole-proprietorship', label: 'Sole Proprietorship' },
+    { value: 'other', label: 'Other' },
+]

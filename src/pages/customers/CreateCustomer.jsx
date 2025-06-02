@@ -8,7 +8,7 @@ import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
 import Select from 'react-select'
-import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
@@ -122,19 +122,13 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Company Type</label>
-                          <input type="text"
-                            className={`form-control ${errors.company ? 'is-invalid' : ''}`}
-                            {...register('company_type', {
-                              minLength: {
-                                value: 2,
-                                message: "Company type must be longer than or equal to 2 characters"
-                              },
-                              maxLength: {
-                                value: 20,
-                                message: "Company type must be shorter than or equal to 20 characters"
-                              }
-                            }
-                            )} />
+                          <SelectTag
+                            name="company_type"
+                            control={control}
+                            label="company type"
+                            isRequired={true}
+                            options={companyTypeOptions}
+                          />
                           {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
                         </div>
                       </div>

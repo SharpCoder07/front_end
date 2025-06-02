@@ -8,7 +8,7 @@ import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import 'react-toastify/dist/ReactToastify.css';
 import Select from 'react-select'
-import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
@@ -141,14 +141,13 @@ const EditCustomer = () => {
 
                     <div className="col-md-6">
                       <label className="form-label">Company Type</label>
-                      <input
-                        type="text"
-                        {...register('company_type', {
-                          required: 'The company type field is required.',
-                          validate: value => typeof value === 'string' || 'Company type must be a string.'
-                        })}
-                        className={`form-control ${errors.company_type ? 'is-invalid' : ''}`}
-                      />
+                      <SelectTag
+                            name="company_type"
+                            control={control}
+                            label="company type"
+                            isRequired={true}
+                            options={companyTypeOptions}
+                          />
                       {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
                     </div>
 
