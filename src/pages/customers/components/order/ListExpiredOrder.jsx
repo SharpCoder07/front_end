@@ -8,17 +8,18 @@ import { toast } from 'react-toastify';
 import ConfirmModal from '../../../../modals/ConfirmModal';
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
+import { TbTrash } from 'react-icons/tb';
 
-const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
+const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDeleteClick, superAdmin }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showRenewalModal, setShowRenewalModal] = useState(false);
     const [product, setProduct] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [selectedOrderId, setSelectedOrderId] = useState(null); 
+    const [selectedOrderId, setSelectedOrderId] = useState(null);
 
-    const expiredOrders = products.filter(product => 
+    const expiredOrders = products.filter(product =>
         product?.expiry_date && product.expiry_date.split('T')[0] < today
     );
 
@@ -59,11 +60,15 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
         if (selectedOrderId) {
             await sendEmail(selectedOrderId);  // Send email with the selected order ID
         }
-        setShowConfirmModal(false); 
+        setShowConfirmModal(false);
     };
 
     const handleClose = () => {
-        setShowConfirmModal(false); 
+        setShowConfirmModal(false);
+    };
+
+    const handleDelete = (id) => {
+        handleDeleteClick(id);
     };
 
     return (
@@ -111,17 +116,20 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" /></Link>
-                                    {' | '}
+                                    {superAdmin && (
+                                        <>
+                                            <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" className="me-2 text-primary" /></Link>
+                                            <Link to="#" onClick={() => handleDelete(product.id)}><TbTrash title="Delete" className="me-2 text-danger" /></Link>
+                                        </>
+                                    )}
                                     {emailLoadingId === product.id ? (
                                         <span className="spinner-border spinner-border-sm text-primary" role="status" />
                                     ) : (
-                                        <Link to="#" onClick={() => handleSendEmailConfirmation(product.id)}>
+                                        <Link to="#" onClick={() => handleSendEmailConfirmation(product.id)} className='text-primary me-2'>
                                             <MdOutlineMail title="Send Email" />
                                         </Link>
                                     )}
-                                    {' | '}
-                                    <Link to="#" onClick={() => renew(product.product_id, product.name)}>
+                                    <Link to="#" onClick={() => renew(product.product_id, product.name)} className='text-primary me-2'>
                                         <MdAutorenew title="Renew" />
                                     </Link>
                                 </td>
@@ -140,7 +148,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit }) => {
                     show={showConfirmModal}
                     onCancel={handleClose}
                     onConfirm={handleConfirmAction}
-                    id={selectedOrderId} 
+                    id={selectedOrderId}
                     heading="Send Renewal Email"
                     content="Are you sure you want to send the renewal email for this order?"
                 />

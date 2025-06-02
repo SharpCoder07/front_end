@@ -31,7 +31,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
         setAssigneeList(formattedAssigneeList);
       } catch (err) {
-        toast.error('Failed to load assignees');
+        toast.error(err?.response?.data?.message || err?.message || 'Failed to load assignees');
       }
     };
 
@@ -65,11 +65,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     };
 
     try {
-      await LeadsService.create(requestBody);
-      toast.success('Lead created successfully!');
-      reset();
-      refreshData();
-      handleClose();
+      const response = await LeadsService.create(requestBody);
+      if (response.status === 201) {
+        toast.success(response?.data?.message || 'Lead created successfully');
+        reset();
+        refreshData();
+        handleClose();
+      }
+
     } catch (error) {
       if (error.errors) {
         error.errors.forEach((fieldError) => {
@@ -80,7 +83,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         });
       } else {
         console.log('Error in creating new lead:', [error]);
-        toast.error('An error occurred while creating the lead.');
+        toast.error(error?.response?.data?.message || 'An error occurred.');
       }
     }
   };
@@ -186,24 +189,24 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
             </div>
 
             <div className="row">
-              
-            <div className="col-12 col-md-6 mt-2">
+
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Company</Form.Label>
                   <Form.Control type="text" {...register('company')} />
                 </Form.Group>
               </div>
-               <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Company Type</Form.Label>
-                    <SelectTag
-                      name="company_type"
-                      control={control}
-                      label="Company Type"
-                      options={companyTypeOptions}
-                      isRequired={true}
-                    />
-                {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
+                  <SelectTag
+                    name="company_type"
+                    control={control}
+                    label="Company Type"
+                    options={companyTypeOptions}
+                    isRequired={true}
+                  />
+                  {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mt-2">

@@ -12,7 +12,7 @@ import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
-const ListSubscriptionOrder = ({ products, loading, handleEdit, toggleView, setProducts, onSubmit }) => {
+const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
 
     const today = new Date().toISOString().split('T')[0];
@@ -172,14 +172,18 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, toggleView, setP
                                 </td>
                                 <td className="text-nowrap"> {/* Added text-nowrap class directly */}
                                     {/* Edit Link */}
-                                    <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
-                                        <BsPencil title="Edit" />
-                                    </Link>
 
-                                    {/* Delete Link */}
-                                    <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
-                                        <TbTrash title="Delete" />
-                                    </Link>
+
+                                    {superAdmin && (
+                                        <>
+                                            <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
+                                                <BsPencil title="Edit" />
+                                            </Link>
+                                            <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
+                                                <TbTrash title="Delete" />
+                                            </Link>
+                                        </>
+                                    )}
 
                                     {/* Renew Link */}
                                     <Link to="#" onClick={() => addOn(product)} className="me-2">

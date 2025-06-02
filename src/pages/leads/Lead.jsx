@@ -258,6 +258,8 @@ const Lead = () => {
         return 'badge bg-primary';
       case 'price-awaited':
         return 'badge bg-primary';
+      case 'open':
+        return 'badge bg-primary';
       default:
         return 'badge bg-dark';
     }

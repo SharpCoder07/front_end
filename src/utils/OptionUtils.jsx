@@ -118,7 +118,8 @@ export const leadStatusOptions = [
     { value: 'on-hold', label: 'On Hold' },
     { value: 'price-awaited', label: 'Price Awaited' },
     { value: 'quotation-shared', label: 'Quotation Shared' },
-    { value: 'won', label: 'Won' }
+    { value: 'won', label: 'Won' },
+    { value: 'open', label: 'Open' }
 ];
 
 
