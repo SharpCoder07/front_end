@@ -197,6 +197,19 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             {errors.product_type && <span className="text-danger mt-2">{errors.product_type.message}</span>}
                         </div>
                     </div>
+                    <div className="row mt-3">
+                        <div className="col-12">
+                            <label className="fw-bold">Description</label>
+                            <textarea
+                                {...register('description', {
+                                    maxLength: { value: 255, message: 'Description must be at most 255 characters' }
+                                })}
+                                placeholder="Enter description"
+                                className={`form-control ${errors.description ? 'is-invalid' : ''}`}
+                            />
+                            {errors.description && <span className="text-danger mt-2">{errors.description.message}</span>}
+                        </div>
+                    </div>
                     <input type="hidden" name="id" value={initialValues?.id || ''} />
 
                     <div className="modal-footer">
