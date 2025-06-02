@@ -12,7 +12,7 @@ import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
-const ListSubscriptionOrder = ({ products, loading, handleEdit, toggleView, setProducts, onSubmit }) => {
+const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
 
     const today = new Date().toISOString().split('T')[0];

@@ -9,6 +9,10 @@ import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import ListExpiredOrder from './ListExpiredOrder';
 import ListSubscriptionOrder from './ListSubscriptionOrder';
 import AllOrders from './AllOrders';
+import { useSelector } from 'react-redux';
+import ConfirmModal from '../../../../modals/ConfirmModal';
+import CustomerProductService from '../../../../services/CustomerProductService';
+
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -20,6 +24,10 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [view, setView] = useState('products');
   const [listType, setListType] = useState('list');
   const [activeTab, setActiveTab] = useState('all');
+  const { user } = useSelector((state) => state.auth);
+  const superAdmin = user?.is_super_admin || false;
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [customerProductId, setCustomerProductId] = useState(null);
 
   const fetchProductList = async () => {
     try {
@@ -118,6 +126,28 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
     setListType('form');
   };
 
+  const handleDeleteClick = (id) => {
+    setCustomerProductId(id);
+    setShowConfirmModal(true);
+  }
+
+  const onDelete = async (id) => {
+    try {
+      const response = await CustomerProductService.delete(id);
+      if (response.status === 200) {
+        toast.success(response?.data?.message);
+        setProducts(prev => prev.filter(item => item.id !== id));
+        setShowConfirmModal(false);
+        return true;
+      } else {
+        toast.error(response?.data?.message || 'Failed to delete product.');
+      }
+    } catch (error) {
+      console.error("Error in deleting product", error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error in deleting product');
+    }
+  };
+
   return (
     <>
       <div className="card row">
@@ -193,6 +223,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 toggleView={toggleView}
                 setProducts={setProducts}
                 onSubmit={onSubmit}
+                superAdmin={superAdmin}
+
               />
             ) : activeTab === 'expired' && view === 'products' ? (
               <ListExpiredOrder
@@ -201,6 +233,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 handleEdit={handleEdit}
                 toggleView={toggleView}
                 onSubmit={onSubmit}
+                superAdmin={superAdmin}
               />
             ) : activeTab === 'all' && view === 'products' ? (
               <AllOrders
@@ -210,6 +243,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 toggleView={toggleView}
                 setProducts={setProducts}
                 onSubmit={onSubmit}
+                handleDeleteClick={handleDeleteClick}
+                superAdmin={superAdmin}
               />
             ) : view === 'supports' ? (
               <SupportTickets
@@ -239,6 +274,17 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           reset={reset}
           productList={productList}
           initialValues={editingProduct}
+        />
+      )}
+
+      {showConfirmModal && (
+        <ConfirmModal
+          show={showConfirmModal}
+          onCancel={() => setShowConfirmModal(false)}
+          onConfirm={onDelete}
+          id={customerProductId}
+          heading="Delete Order"
+          content="Are you sure you want to delete this order?"
         />
       )}
 
