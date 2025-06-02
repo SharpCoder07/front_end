@@ -74,7 +74,7 @@ const EditLead = () => {
             }
         } catch (error) {
             console.error('Error fetching data', error);
-            toast.error('Error fetching data');
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch lead data');
         }
     }, [id, reset]);
 
@@ -90,10 +90,12 @@ const EditLead = () => {
             }
         };
         try {
-            await LeadsService.update(id, requestBody);
-            toast.success('Lead updated successfully!');
+            const response = await LeadsService.update(id, requestBody);
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Lead updated successfully');
+            }
         } catch (error) {
-            toast.error('Failed to update lead: ' + (error.message || 'Unknown error'));
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to update lead');
         }
     };
 
