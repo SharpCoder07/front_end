@@ -11,7 +11,6 @@ import Select from 'react-select';
 import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
-import CustomersService from '../../services/CustomersService';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -39,9 +38,9 @@ const CreateProfiling = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [usersRes, customersRes] = await Promise.all([
+        const [usersRes, companyRes] = await Promise.all([
           UsersService.list(),
-          CustomersService.listAll()
+          ProfilingService.getCompanies()
         ]);
 
         setAssigneeList(usersRes.data.data.map(assignee => ({
@@ -49,8 +48,8 @@ const CreateProfiling = () => {
           label: `${assignee.name} - ${assignee.email}`,
         })));
 
-        setCompanyList(customersRes.data.data.map(company => ({
-          value: company.id,
+        setCompanyList(companyRes.data.data.map(company => ({
+          value: company.company,
           label: company.company,
         })));
 

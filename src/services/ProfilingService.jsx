@@ -127,6 +127,15 @@ const ProfilingService = {
     }
   },
 
+  getCompanies: async (data) => {
+    try{
+      return await api.get(`${BASE_URL}/profiling/list/company`, data, axiosConfig);
+    }catch(error){
+      console.log("Error in getting companies.", [error]);
+      throw error;
+    }
+  },
+
 };
 
 export default ProfilingService;
