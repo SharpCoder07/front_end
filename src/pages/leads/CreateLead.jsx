@@ -6,7 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 import ProductService from '../../services/ProductService';
-import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 
@@ -196,7 +196,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Company Type</Form.Label>
-                  <Form.Control type="text" {...register('company_type')} />
+                    <SelectTag
+                      name="company_type"
+                      control={control}
+                      label="Company Type"
+                      options={companyTypeOptions}
+                      isRequired={true}
+                    />
+                {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mt-2">
