@@ -8,16 +8,15 @@ import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
-import ProductService from '../../services/ProductService';
 import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
+import CustomersService from '../../services/CustomersService';
 
 const EditProfiling = () => {
   const { id } = useParams();
   const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({});
   const [assigneeList, setAssigneeList] = useState({});
-  const [productList, setProductList] = useState();
   const [companyList, setCompanyList] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [countryList, setCountryList] = useState([]);
@@ -33,21 +32,15 @@ const EditProfiling = () => {
     try {
       const profileResponse = await ProfilingService.getProfiling(id);
       const assigneeResponse = await UsersService.list();
-      const productResponse = await ProductService.list();
+      const companyResponse = await CustomersService.listAll();
 
       const profiling = profileResponse.data.data;
       const assignees = assigneeResponse.data.data;
-      const products = productResponse.data.data;
-      const companies = productResponse.data.data;
+      const companies = companyResponse.data.data;
       if (profiling) {
         const formattedAssignees = assignees.map((assignee) => ({
           value: assignee.id,
           label: assignee.name + '-' + assignee.email,
-        }));
-
-        const formattedProducts = products.map((product) => ({
-          value: product.id,
-          label: product.name,
         }));
 
         const formattedCompanies = companies.map((company) => ({
@@ -55,7 +48,6 @@ const EditProfiling = () => {
           label: company.company,
         }));
         setAssigneeList(formattedAssignees);
-        setProductList(formattedProducts);
         setCompanyList(formattedCompanies);
         if (profiling.country && profiling.state) {
           setSelectedCountry(profiling.country);
@@ -75,9 +67,6 @@ const EditProfiling = () => {
           ...profiling,
           assigned_to: profiling.assignedTo
             ? formattedAssignees.find((a) => a.value === profiling.assignedTo.id) || null
-            : null,
-          product_id: profiling.product
-            ? formattedProducts.find((a) => a.value === profiling.product.id) || null
             : null,
           company: profiling.company
           ? formattedCompanies.find((a) => a.value === profiling.company.id) || null
@@ -205,48 +194,12 @@ const EditProfiling = () => {
                       <div className="col-md-4">
                         <div className="form-group">
                           <label className="form-label">Assigned To</label>
-                          <Controller
+                          <SelectTag
                             name="assigned_to"
                             control={control}
-                            render={({ field }) => {
-                              return (
-                                <Select
-                                  {...field}
-                                  value={assigneeList.find(assignee => assignee.value === field.value?.value) || null}
-                                  onChange={field.onChange}
-                                  options={assigneeList}
-                                  closeMenuOnSelect={true}
-                                  isClearable={true}
-                                />
-                              )
-                            }
-                            }
+                            options={assigneeList}
                           />
                         </div>
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Product Name</label>
-                        <Controller
-                          name="product_id"
-                          control={control}
-                          defaultValue=""
-                          render={({ field }) => {
-                            return (
-                              <Select
-                                {...field}
-                                value={field.value || null}
-                                onChange={field.onChange}
-                                options={productList}
-                                closeMenuOnSelect={true}
-                                isClearable={true}
-                              />
-                            )
-                          }
-                          }
-                        />
-                        {errors?.product_id && <div className="invalid-feedback">{errors?.product_id?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

@@ -234,6 +234,9 @@ const CreateProfiling = () => {
                           <Controller
                             name="company"
                             control={control}
+                            rules={{
+                              required: "Company name is required"
+                            }}
                             render={({ field }) => (
                               <Select
                                 {...field}
