@@ -143,7 +143,7 @@ const CommonTable = ({ loading,
                   return col.accessor !== ''; // Keep other columns as before
                 })
                 .map((column) => (
-                  <th key={column.accessor} scope="col">
+                  <th key={column.accessor} scope="col" className={`sticky-top ${column.freeze ? 'sticky-left' : ''}`}>
                     {column.Header}
                   </th>
                 ))}
@@ -217,7 +217,7 @@ const CommonTable = ({ loading,
                 {columns
                   .filter((col) => col.accessor !== '')
                   .map((column) => (
-                    <td key={column.accessor}>
+                    <td key={column.accessor} className={column.freeze ? 'sticky-left' : ''}>
                       {(() => {
                         switch (column.accessor) {
                           case 'data':

@@ -115,7 +115,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 {...register('invoice_no', {
                                     required: 'PO Number is required.',
                                 })}
-                                placeholder='EnterPO Number'
+                                placeholder='Enter PO Number'
                                 className={`form-control ${errors.invoice_no ? 'is-invalid' : ''}`}
                             />
                             {errors.invoice_no && <span className="text-danger mt-2">{errors.invoice_no.message}</span>}
