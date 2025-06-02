@@ -153,7 +153,7 @@ const SystemLogs = () => {
                       showCheckboxes={false}
                       showActions={false}
                       rows={rows}
-                      handleShowViewModal={(logId) => handleShowViewModal(logId)}
+                      handleView={(logId) => handleShowViewModal(logId)}
                       offset={offset}
                     />
                     <ToastContainer />
