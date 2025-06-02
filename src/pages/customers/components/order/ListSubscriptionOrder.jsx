@@ -12,7 +12,7 @@ import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
-const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit }) => {
+const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
 
     const today = new Date().toISOString().split('T')[0];
@@ -176,10 +176,11 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                                         <BsPencil title="Edit" />
                                     </Link>
 
-                                    {/* Delete Link */}
+                                    { superAdmin && (
                                     <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
                                         <TbTrash title="Delete" />
                                     </Link>
+                                    )}
 
                                     {/* Renew Link */}
                                     <Link to="#" onClick={() => addOn(product)} className="me-2">

@@ -44,7 +44,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>HSN/SAC</th>
             <th>Days to go</th>
             <th>Status</th>
-            <th>Action</th>
+           {superAdmin && <th>Actions</th>}
           </tr>
         </thead>
         <tbody>
@@ -98,11 +98,15 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                     )}
                   </td>
                   <td>
-                    <Link to="#" onClick={() => handleEdit(id)} className="me-2">
-                      <BsPencil title="Edit" />
-                    </Link>
                     {superAdmin && (
-                      <Link to='' className='text-danger ms-2' onClick={() => handleDeleteClick(id)}><TbTrash /></Link>
+                      <>
+                        <Link to="#" onClick={() => handleEdit(id)} className="me-2">
+                          <BsPencil title="Edit" />
+                        </Link>
+                        <Link to='' className='text-danger ms-2' onClick={() => handleDeleteClick(id)}>
+                          <TbTrash title='Delete' />
+                        </Link>
+                      </>
                     )}
                   </td>
                 </tr>
