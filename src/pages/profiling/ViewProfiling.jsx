@@ -21,7 +21,6 @@ function ViewProfiling() {
     const { id } = useParams();
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState('');
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
@@ -91,10 +90,10 @@ function ViewProfiling() {
                 if (response.status) {
                     setProfile(response.data.data);
                 } else {
-                    setError(response.data.message);
+                    toast.error(response.data.message);
                 }
             } catch (error) {
-                setError(error?.message || 'Something went wrong');
+                toast.error(error?.message || 'Something went wrong');
             } finally {
                 setLoading(false);
             }
@@ -232,7 +231,6 @@ function ViewProfiling() {
     };
 
     if (loading) return <p>Loading...</p>;
-    if (error) return <p>Error: {error}</p>;
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
