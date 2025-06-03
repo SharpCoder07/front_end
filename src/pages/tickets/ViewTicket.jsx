@@ -16,8 +16,9 @@ import Assign from '../../modals/Assign';
 import EditTicketModal from '../customers/components/modals/EditTicketModal';
 import CallLog from '../../modals/CallLog';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
-import { DateFormat , DateTimeFormat } from '../../utils/DateFormat';
+import { DateFormat, DateTimeFormat } from '../../utils/DateFormat';
 import AnonymousTicketService from '../../services/AnonymousTicketService';
+import ViewCard from '../../components/ViewCard';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -39,6 +40,9 @@ const ViewTicket = () => {
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [showRecentActivity, setShowRecentActivity] = useState(false);
+    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -259,12 +263,13 @@ const ViewTicket = () => {
         }
     };
 
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-           <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -272,11 +277,22 @@ const ViewTicket = () => {
                                 title="View Ticket"
                                 link_to="/tickets"
                                 button_label1="Log a Call"
+                                button_label2={hasAccess ? "Recent Activity" : null}
+                                className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                                 buttonAttributes1={{ onClick: handleButtonClick }}
+                                buttonAttributes2={{onClick: handleShowRecentActivity}}
+
                                 className1="btn btn-sm btn-info"
                                 user={user}
                                 module="tickets"
                             />
+                                <div className="row">
+                                <RecentActivity 
+                                type={type}
+                                show={showRecentActivity}
+                                onHide={handleClosRecentActivity}
+                                /> 
+                                </div>
                         </div>
                         <div className="tab-content">
                             <div
@@ -285,14 +301,15 @@ const ViewTicket = () => {
                                 role="tabpanel"
                                 aria-labelledby="contactsListTab"
                             >
+                                
                                 <div className="card">
                                     <div className="card-header">
                                         <div className="row align-items-center">
                                             <div className="col d-flex justify-content-between align-items-center">
-                                                <h3>{ticket?.title || 'No Title Available'} - ({ticket?.ticket_no || 'No Ticket Number Available'})</h3>
+                                                <h3 className='mb-0'>{ticket?.title || 'No Title Available'} - ({ticket?.ticket_no || 'No Ticket Number Available'})</h3>
                                                 <div className="d-flex">
                                                     <div className="me-4">
-                                                        <strong>Status:</strong>
+                                                        <strong>Status: </strong>
                                                         <span
                                                             className={`editable-field badge ${statusClasses[ticket.status] || ''}`}
                                                             onClick={() => handleColumnChange(ticket, 'status')}
@@ -301,7 +318,7 @@ const ViewTicket = () => {
                                                         </span>
                                                     </div>
                                                     <div>
-                                                        <strong>Priority:</strong>
+                                                        <strong>Priority: </strong>
                                                         <span
                                                             className={`editable-field badge ${priorityClasses[ticket.priority] || ''}`}
                                                             onClick={() => handleColumnChange(ticket, 'priority')}
@@ -313,6 +330,7 @@ const ViewTicket = () => {
                                             </div>
                                         </div>
                                     </div>
+                                    <div className="col-12 col-sm-12 col-md-8">
                                     <div className="card-body">
                                         <div className="row">
                                             <div className="col-12 col-md-12 col-lg-12 mb-4">
@@ -355,28 +373,28 @@ const ViewTicket = () => {
                                                                 <label className="form-label">Created At:</label>
                                                                 <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
                                                             </div>
-                                                             {service === 'basic' && (
-                                                            <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
-                                                                <label className="form-label">Reference Ticket No (OEM):</label>
+                                                            {service === 'basic' && (
+                                                                <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
+                                                                    <label className="form-label">Reference Ticket No (OEM):</label>
 
-                                                                <div className="relative-container mb-2">
-                                                                    <input
-                                                                        type='text'
-                                                                        className='form-control'
-                                                                        {...referenceForm.register('reference_ticket', { required: "Reference ticket is required" })}
-                                                                        placeholder='Reference Ticket No (OEM)'
-                                                                    />
+                                                                    <div className="relative-container mb-2">
+                                                                        <input
+                                                                            type='text'
+                                                                            className='form-control'
+                                                                            {...referenceForm.register('reference_ticket', { required: "Reference ticket is required" })}
+                                                                            placeholder='Reference Ticket No (OEM)'
+                                                                        />
 
-                                                                    {referenceForm.formState.errors.reference_ticket && (
-                                                                        <small className="text-danger error-text">
-                                                                            {referenceForm.formState.errors.reference_ticket.message}
-                                                                        </small>
-                                                                    )}
-                                                                </div>
+                                                                        {referenceForm.formState.errors.reference_ticket && (
+                                                                            <small className="text-danger error-text">
+                                                                                {referenceForm.formState.errors.reference_ticket.message}
+                                                                            </small>
+                                                                        )}
+                                                                    </div>
 
-                                                                <button type="submit" className='btn btn-primary btn-sm'>Save</button>
-                                                            </form>
-                                                             )}
+                                                                    <button type="submit" className='btn btn-primary btn-sm'>Save</button>
+                                                                </form>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -476,13 +494,14 @@ const ViewTicket = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="col-12 col-md-12 col-lg-4 mb-4">
+                                            {/* <div className="col-12 col-md-12 col-lg-4 mb-4">
                                                 <RecentActivity type={type} />
-                                            </div>
-                                            <LogsTable allCallLogs={allCallLogs} />
+                                            </div> */}
                                         </div>
                                     </div>
+                                    </div>
                                 </div>
+                                <LogsTable allCallLogs={allCallLogs} />
                             </div>
                         </div>
                     </div>
