@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
 import UsersService from '../../services/UsersService';
@@ -21,6 +21,10 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [showTextField, setShowTextField] = useState(false);
+  const companyTextInputRef = useRef(null);
+  const [typedValue, setTypedValue] = useState('');
+
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -133,22 +137,32 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   };
 
   const fetchCustomerOptions = async (inputValue) => {
+    const wordCount = inputValue.length;
     try {
       const response = await CustomersService.listAll(inputValue);
       const customers = response?.data?.data;
-      const formattedCustomerOptions = customers.map((customer) => ({
+
+      const formattedOptions = customers.map(customer => ({
         value: customer.id,
         label: customer.company,
       }));
-      return formattedCustomerOptions;
+
+      if (formattedOptions.length === 0 && wordCount > 2) {
+        setShowTextField(true);
+        setTypedValue(inputValue);
+        setValue('company', inputValue);
+        return [];
+      } else {
+        setShowTextField(false);
+        return formattedOptions;
+      }
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to load customers');
+      return [];
     }
   };
 
   const handleCompanyChange = async (selectedOption) => {
-    console.log('selectedOption', selectedOption);
-    console.log('selectedCustomer', selectedCustomer);
     if (!selectedOption.value) {
       reset();
       return;
@@ -205,6 +219,16 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
+ useEffect(() => {
+  if (showTextField && typedValue.trim() === '') {
+    setShowTextField(false);
+    setSelectedCustomer(null);
+    setValue('company', '');
+  }
+}, [typedValue, showTextField, setValue]);
+
+
+
   return (
     <>
       <ToastContainer />
@@ -218,7 +242,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
-                  <Form.Control as="select" {...register('status', { required: "The status must be open, converted, closed or closed." })}>
+                  <Form.Control
+                    as="select"
+                    {...register('status', {
+                      required: "The status field is required"
+                    })}
+                    isInvalid={!!errors?.status}
+                    className={errors?.status ? "is-invalid" : ""}
+                  >
                     <option value="">Select Status</option>
                     {leadStatusOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -226,13 +257,22 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                       </option>
                     ))}
                   </Form.Control>
-                  {errors?.status && <div className="invalid-feedback">{errors?.status?.message}</div>}
+                  {errors?.status && (
+                    <Form.Control.Feedback type="invalid">
+                      {errors.status.message}
+                    </Form.Control.Feedback>
+                  )}
                 </Form.Group>
               </div>
               <div className="col-md-4">
                 <Form.Group>
                   <Form.Label>Source</Form.Label>
-                  <Form.Control as="select" {...register('source', { required: "The status field is required." })}>
+                  <Form.Control
+                    as="select"
+                    {...register('source', { required: "The source field is required." })}
+                    isInvalid={!!errors?.source}
+                    className={errors?.source ? "is-invalid" : ""}
+                  >
                     <option value="">Select Source</option>
                     {leadSourceOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -265,37 +305,53 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
             </div>
 
             <div className="row">
+              {showTextField ? (
+                <div className="col-12 col-md-6 mt-2">
+                  <Form.Group>
+                    <Form.Label>Company</Form.Label>
+                    <Form.Control
+                      ref={companyTextInputRef}
+                      type="text"
+                      {...register('company')}
+                      value={typedValue}
+                      onChange={(e) => {
+                        setTypedValue(e.target.value);
+                        setValue('company', e.target.value);
+                      }}
+                      placeholder="Enter company name"
+                    />
+                  </Form.Group>
+                </div>
+              ) : (
+                <div className="col-12 col-md-6 mt-2">
+                  <Form.Group>
+                    <Form.Label>Company</Form.Label>
+                    <Controller
+                      name="company"
+                      control={control}
+                      defaultValue=""
+                      render={({ field }) => (
+                        <AsyncSelect
+                          {...field}
+                          closeMenuOnSelect={true}
+                          isClearable={true}
+                          loadOptions={fetchCustomerOptions}
+                          onChange={(selectedOption) => {
+                            field.onChange(selectedOption ? selectedOption.value : null);
+                            setSelectedCustomer(selectedOption);
+                            handleCompanyChange(selectedOption || {});
+                          }}
+                          onInputChange={(val) => {
+                            setTypedValue(val);
+                          }}
+                          value={selectedCustomer || null}
+                        />
+                      )}
+                    />
+                  </Form.Group>
+                </div>
+              )}
 
-              <div className="col-12 col-md-6 mt-2">
-                <Form.Group>
-                  <Form.Label>Company</Form.Label>
-                  <Form.Control type="text" {...register('company')} />
-                </Form.Group>
-              </div>
-              <div className="col-12 col-md-6 mt-2">
-                <Form.Group>
-                  <Form.Label>Company</Form.Label>
-                  <Controller
-                    name="company"
-                    control={control}
-                    defaultValue=""
-                    render={({ field }) => (
-                      <AsyncSelect
-                        {...field}
-                        closeMenuOnSelect={true}
-                        isClearable={true}
-                        loadOptions={fetchCustomerOptions}
-                        onChange={(selectedOption) => {
-                          field.onChange(selectedOption ? selectedOption.value : null);
-                          setSelectedCustomer(selectedOption);
-                          handleCompanyChange(selectedOption || {});
-                        }}
-                        value={selectedCustomer || null}
-                      />
-                    )}
-                  />
-                </Form.Group>
-              </div>
               <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Company Type</Form.Label>
@@ -515,18 +571,27 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   <Form.Label>Product</Form.Label>
                   <Controller
                     name="product_id"
-                    rules={{ required: true }}
+                    rules={{ required: "The product field is required" }}
                     control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        options={ProductList}
-                        getOptionLabel={(option) => option.name}
-                        getOptionValue={(option) => option.id}
-                        value={ProductList.find(option => option.id === field.value) || null}
-                        onChange={(option) => field.onChange(option?.id || '')}
-                        isClearable={true}
-                      />
+                    render={({ field, fieldState: { error } }) => (
+                      <>
+                        <Select
+                          {...field}
+                          options={ProductList}
+                          getOptionLabel={(option) => option.name}
+                          getOptionValue={(option) => option.id}
+                          value={ProductList.find(option => option.id === field.value) || null}
+                          onChange={(option) => field.onChange(option?.id || '')}
+                          isClearable={true}
+                          className={error ? "is-invalid" : ""}
+                          classNamePrefix="select"
+                        />
+                        {error && (
+                          <div className="invalid-feedback d-block">
+                            {error.message}
+                          </div>
+                        )}
+                      </>
                     )}
                   />
                 </Form.Group>
