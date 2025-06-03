@@ -33,7 +33,7 @@ const Customer = () => {
     { Header: 'Company', accessor: 'company', freeze: true},
     { Header: 'Company Type', accessor: 'company_type'},
     { Header: 'Phone No', accessor: 'phone'},
-    { Header: 'Official Email', accessor: 'official_email', freeze: true},
+    { Header: 'Official Email', accessor: 'official_email'},
     { Header: 'Currency', accessor: 'currency'},
     { Header: 'City', accessor: 'city'},
     { Header: 'State', accessor: 'state'},
