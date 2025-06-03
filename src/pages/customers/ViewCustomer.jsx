@@ -17,8 +17,13 @@ import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTic
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
 import ViewCard from '../../components/ViewCard';
+import PageHeader from '../../components/PageHeader';
+import CallLog from '../../modals/CallLog';
+import { useForm } from 'react-hook-form';
+import CallLogService from '../../services/CallLogService';
 
 const ViewCustomer = () => {
+    const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
     const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], subscriptionTickets: [], products: [] });
@@ -35,6 +40,7 @@ const ViewCustomer = () => {
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
+    const [showCallLogModal, setShowCallLogModal] = useState(false);
 
     const toggleView = (tab, view, editData = {}) => {
         setTabState((prevState) => ({
@@ -63,7 +69,10 @@ const ViewCustomer = () => {
         }
     }
     const [showRecentActivity, setShowRecentActivity] = useState(false);
-    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleShowRecentActivity = () => {
+        setShowRecentActivity(true);
+        setActiveTab('Recent Activity');
+    };
     const handleClosRecentActivity = () => {
         setShowRecentActivity(false);
         setActiveTab('Customer');
@@ -263,6 +272,23 @@ const ViewCustomer = () => {
         }
     }
 
+    const onCallLogSubmit = async (data) => {
+        try {
+            const response = await CallLogService.createLog({ data });
+            setCustomer(prevCustomer => ({
+                ...prevCustomer,
+                call_logs: [...prevCustomer.call_logs, response.data.data]
+            })
+            );
+            toast.success(response.data.message);
+            toggleView('calllog', 'card');
+        } catch (error) {
+            console.log("Error in call log data", error);
+            const message = error.response?.data?.data?.message || 'Error saving call log!';
+            toast.error(message);
+        }
+    }
+
     const fields = [
         { label: 'Company Name', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
@@ -289,7 +315,7 @@ const ViewCustomer = () => {
         </>
     }
     const renderContentHeader = (activeTab) => {
-        return <header className="header ">
+        return <header className="header">
             <div className="header-body">
                 <div className="row align-items-end">
                     <div className="col-auto">
@@ -357,20 +383,6 @@ const ViewCustomer = () => {
                                     Ticket
                                 </button>
                             </li>
-                             {hasAccess && (
-                            <li className="nav-item">
-                                <button
-                                    type='button'
-                                    className={`nav-link text-center ${activeTab === 'Recent Activity' ? 'active' : ''}`}
-                                    onClick={() => {
-                                        setActiveTab('Recent Activity');
-                                        handleShowRecentActivity();
-                                    }}
-                                >
-                                    Recent Activity
-                                </button>
-                            </li>
-                             )}
                         </ul>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -507,6 +519,15 @@ const ViewCustomer = () => {
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
+    const handleLogACall = () => {
+        setShowCallLogModal(true);
+        console.log('handleLogACall');
+    };
+
+    const handleCloseCallLogModal = () => {
+        setShowCallLogModal(false);
+    }
+
     return (
         <>
             <ToastContainer />
@@ -516,7 +537,15 @@ const ViewCustomer = () => {
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
                         <div className="container-fluid">
-                            <div className=" row">
+                            <PageHeader
+                                button_label="Log a Call"
+                                button_label1="Recent Activity"
+                                buttonAttributes1={hasAccess ? { onClick: handleShowRecentActivity } : undefined}
+                                buttonAttributes={{ onClick: handleLogACall }}
+                                className="btn btn-sm btn-primary me-2"
+                                className1="btn btn-sm btn-secondary me-2"
+                            />
+                            <div className=" row" style={{ marginTop: "-33px" }}>
                                 {renderContentHeader(activeTab)}
                                 <div className="tab-content">
                                     {activeTab === 'Customer' && (renderCustomer(customer))}
@@ -539,6 +568,17 @@ const ViewCustomer = () => {
                     </div>
                 </div>
             </div>
+            {showCallLogModal &&
+                <CallLog
+                    show={showCallLogModal}
+                    handleClose={handleCloseCallLogModal}
+                    handleSubmit={handleSubmit}
+                    onSubmit={onCallLogSubmit}
+                    register={register}
+                    errors={errors}
+                    reset={reset}
+                />
+            }
         </>
     );
 }
