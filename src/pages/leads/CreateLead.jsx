@@ -9,6 +9,8 @@ import ProductService from '../../services/ProductService';
 import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
+import CustomersService from '../../services/CustomersService';
+import AsyncSelect from 'react-select/async';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors }, setError, setValue } = useForm();
@@ -18,6 +20,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -129,6 +132,79 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
+  const fetchCustomerOptions = async (inputValue) => {
+    try {
+      const response = await CustomersService.listAll(inputValue);
+      const customers = response?.data?.data;
+      const formattedCustomerOptions = customers.map((customer) => ({
+        value: customer.id,
+        label: customer.company,
+      }));
+      return formattedCustomerOptions;
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to load customers');
+    }
+  };
+
+  const handleCompanyChange = async (selectedOption) => {
+    console.log('selectedOption', selectedOption);
+    console.log('selectedCustomer', selectedCustomer);
+    if (!selectedOption.value) {
+      reset();
+      return;
+    };
+    try {
+      const response = await CustomersService.get(selectedOption.value);
+      if (response.status === 200 && response.data.success) {
+        const customer = response?.data?.data;
+
+        // Set basic company information
+        setValue("company", customer.company);
+        setValue("company_type", customer.company_type);
+        setValue("email", customer.official_email);
+        setValue("phone", customer.phone);
+        setValue("address", customer.address);
+        setValue("employee_count", customer.employee_count);
+        setValue("website", customer.website);
+        setValue("zipcode", customer.zipcode);
+
+        if (customer?.country) {
+          setValue("country", customer.country);
+          setSelectedCountry(customer.country);
+          const states = State.getStatesOfCountry(customer.country).map((state) => ({
+            value: state.isoCode,
+            label: state.name,
+          }));
+          setStateList(states);
+
+          if (customer?.state) {
+            setValue("state", customer.state);
+            const cities = City.getCitiesOfState(customer.country, customer.state).map((city) => ({
+              value: city.name,
+              label: city.name,
+            }));
+            setCityList(cities);
+            if (customer?.city) {
+              setValue("city", customer.city);
+            }
+          }
+        }
+
+        if (customer?.employees?.length > 0) {
+          const contactPerson = customer.employees.find(employee => employee.is_contact_person);
+          if (contactPerson) {
+            setValue('name', `${contactPerson.first_name} ${contactPerson.last_name}`.trim());
+            if (contactPerson.designation?.name) {
+              setValue('designation', contactPerson.designation.name);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching customer details:', error);
+    }
+  };
+
   return (
     <>
       <ToastContainer />
@@ -194,6 +270,30 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 <Form.Group>
                   <Form.Label>Company</Form.Label>
                   <Form.Control type="text" {...register('company')} />
+                </Form.Group>
+              </div>
+              <div className="col-12 col-md-6 mt-2">
+                <Form.Group>
+                  <Form.Label>Company</Form.Label>
+                  <Controller
+                    name="company"
+                    control={control}
+                    defaultValue=""
+                    render={({ field }) => (
+                      <AsyncSelect
+                        {...field}
+                        closeMenuOnSelect={true}
+                        isClearable={true}
+                        loadOptions={fetchCustomerOptions}
+                        onChange={(selectedOption) => {
+                          field.onChange(selectedOption ? selectedOption.value : null);
+                          setSelectedCustomer(selectedOption);
+                          handleCompanyChange(selectedOption || {});
+                        }}
+                        value={selectedCustomer || null}
+                      />
+                    )}
+                  />
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mt-2">
