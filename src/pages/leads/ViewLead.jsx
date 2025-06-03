@@ -24,11 +24,9 @@ function ViewLead() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState('');
-    const [statusData, setStatusData] = useState('');
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
-    const [callLogData, setCallLogData] = useState({});
     const [AssigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
     const handleCloseAssignModal = () => setShowAssignModal(false);
@@ -250,65 +248,6 @@ function ViewLead() {
     const handleCallLog = (e) => {
         const value = e.target.value;
         setSelectedStatus(value);
-        setCallLogData(prevState => ({ ...prevState, status: value }));
-        if (value === 'connected' || value === 'disconnected') {
-            setStatusData(
-                <div>
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                        <div className="form-group">
-                            <label htmlFor="rescheduleDate" className="form-label">Reschedule Date & Time</label>
-                            <input
-                                type="date"
-                                className="form-control mb-2"
-                                id="rescheduleDate"
-                                {...register('date')}
-                                onChange={(e) => setCallLogData({ ...callLogData, date: e.target.value })}
-                            />
-                            {errors.date && <p className="text-danger">{errors.date.message}</p>}
-                        </div>
-                        <div className="form-group mt-3">
-                            <textarea
-                                className="form-control"
-                                id="callRemark"
-                                rows="2"
-                                placeholder="Call Remark"
-                                {...register('remarks', { required: 'Remark is required' })}
-                                onChange={(e) => setCallLogData({ ...callLogData, remarks: e.target.value })}
-                            ></textarea>
-                            {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
-                        </div>
-                        {value === 'connected' && (
-                            <div className="form-group mt-3">
-                                <select
-                                    className="form-select"
-                                    {...register('feedback_type')}
-                                    onChange={(e) => setCallLogData({ ...callLogData, feedback_type: e.target.value })}
-                                >
-                                    <option value="">Select Feedback Type</option>
-                                    <option value="positive">Positive</option>
-                                    <option value="negative">Negative</option>
-                                </select>
-                                {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
-                            </div>
-                        )}
-                        <div className="form-group mt-3">
-                            <select
-                                className="form-select"
-                                {...register('response', { required: 'response type is required' })}
-                                onChange={(e) => setCallLogData({ ...callLogData, response: e.target.value })}
-                            >
-                                <option value="">Select Response Type</option>
-                                <option value="interested">Interested</option>
-                                <option value="not_interested">Not Interested</option>
-                            </select>
-                            {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
-                        </div>
-                    </form>
-                </div>
-            );
-        } else {
-            setStatusData(null);
-        }
     };
     const handleShowConfirmModal = () => {
         setShowConfirmModal(true);
@@ -391,7 +330,6 @@ function ViewLead() {
                     errors={errors}
                     selectedStatus={selectedStatus}
                     handleCallLog={handleCallLog}
-                    statusData={statusData}
                     reset={reset}
                     today={today}
                 />
