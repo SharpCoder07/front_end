@@ -127,6 +127,23 @@ const ProfilingService = {
     }
   },
 
+    getCompanies: async ({field, search} = {}) => {
+    try {
+      let queryParams = [];
+
+      if (field !== undefined) queryParams.push(`field=${field}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/profiling/list/company${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting companies list", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
 };
 
 export default ProfilingService;

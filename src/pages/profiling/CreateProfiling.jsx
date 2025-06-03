@@ -11,7 +11,6 @@ import Select from 'react-select';
 import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
-import CustomersService from '../../services/CustomersService';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -41,7 +40,7 @@ const CreateProfiling = () => {
       try {
         const [usersRes, customersRes] = await Promise.all([
           UsersService.list(),
-          CustomersService.listAll()
+          ProfilingService.getCompanies()
         ]);
 
         setAssigneeList(usersRes.data.data.map(assignee => ({
@@ -50,7 +49,7 @@ const CreateProfiling = () => {
         })));
 
         setCompanyList(customersRes.data.data.map(company => ({
-          value: company.id,
+          value: company.company,
           label: company.company,
         })));
 
@@ -69,20 +68,27 @@ const CreateProfiling = () => {
 
 
   useEffect(() => {
-    const filtered = companyList.filter(company =>
-      company.label.toLowerCase().includes(companySearch.toLowerCase())
-    );
+    if (companySearch.length >= 2) {
+      const filtered = companyList.filter(company =>
+        company.label.toLowerCase().includes(companySearch.toLowerCase())
+      );
 
-    const isEmpty = companySearch.trim().length === 0;
+      const isEmpty = companySearch.trim().length === 0;
 
-    if (isEmpty || filtered.length > 0) {
+      if (isEmpty || filtered.length > 0) {
+        setShowCompanyInput(false);
+        setValue('company', null);
+      } else {
+        setShowCompanyInput(true);
+        setValue('company', companySearch);
+      }
+    } else {
+      // Reset if less than 2 characters
       setShowCompanyInput(false);
       setValue('company', null);
-    } else {
-      setShowCompanyInput(true);
-      setValue('company', companySearch);
     }
   }, [companySearch, companyList, setValue]);
+
 
 
   useEffect(() => {
@@ -240,9 +246,10 @@ const CreateProfiling = () => {
                             render={({ field }) => (
                               <Select
                                 {...field}
-                                options={companyList}
+                                options={companySearch.length >= 2 ? companyList : []}
                                 isClearable
                                 placeholder="Search company"
+                                noOptionsMessage={() => companySearch.length >= 2 ? "No companies found" : "Type atleast 2 letters to search..."}
                                 onInputChange={(inputValue, { action }) => {
                                   if (action === 'input-change') {
                                     setCompanySearch(inputValue);
