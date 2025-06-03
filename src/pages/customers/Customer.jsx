@@ -38,7 +38,6 @@ const Customer = () => {
     { Header: 'City', accessor: 'city'},
     { Header: 'State', accessor: 'state'},
     { Header: 'Country', accessor: 'country'},
-    { Header: 'Address', accessor: 'address'},
     { Header: 'Status', accessor: 'status'},
     { Header: 'Created By', accessor: 'createdBy'},
     { Header: 'Action', accessor: 'action', buttons: ['delete']},

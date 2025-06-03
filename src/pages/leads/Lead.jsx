@@ -45,7 +45,6 @@ const Lead = () => {
     { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
-    { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
