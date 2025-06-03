@@ -192,3 +192,9 @@ export const companyTypeOptions = [
     { value: 'sole-proprietorship', label: 'Sole Proprietorship' },
     { value: 'other', label: 'Other' },
 ]
+
+export const genderOptions = [
+    { value: 'male', label: 'Male' },
+    { value: 'female', label: 'Female' },
+    { value: 'other', label: 'Other' },
+]

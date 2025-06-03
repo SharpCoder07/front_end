@@ -8,9 +8,12 @@ import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
 import Select from 'react-select'
-import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
+import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions, genderOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
+import DesignationService from '../../services/DesignationService';
+import AsyncSelect from 'react-select/async';
+
 
 
 const CreateCustomer = () => {
@@ -22,6 +25,8 @@ const CreateCustomer = () => {
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
+  const [showContactForm, setShowContactForm] = useState(false);
+  const [selectedDesignation, setSelectedDesignation] = useState(null);
 
   const handleUserData = (user) => {
     setUser(user);
@@ -85,6 +90,20 @@ const CreateCustomer = () => {
   useEffect(() => {
     fetchCountries();
   }, []);
+
+  const fetchDesignationOptions = async () => {
+    try {
+      const response = await DesignationService.listAll();
+      if (response.status === 200) {
+        return response?.data?.data.map((item) => ({
+          value: item.id,
+          label: item.name
+        }));
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  };
 
   return (
     <>
@@ -361,6 +380,137 @@ const CreateCustomer = () => {
 
                         </div>
                       </div>
+
+                      {/* Add Contact Person Section */}
+                      <div className="col-12">
+                        <button
+                          type="button"
+                          className="btn btn-primary mb-3 btn-sm"
+                          onClick={() => setShowContactForm(prev => !prev)}                        >
+                          Add Contact Person
+                        </button>
+                      </div>
+
+                      {showContactForm && (
+                        <fieldset className="mb-4 border p-3 rounded">
+                          <legend className="visually-hidden">Contact Person Details</legend>
+                          <div className="row">
+                            <div className="col-md-6">
+                              <div className="form-group">
+                                <label className="form-label">First Name</label>
+                                <input
+                                  type="text"
+                                  {...register('contact_person.first_name', { required: 'First name is required' })}
+                                  className={`form-control ${errors.contact_person?.first_name ? 'is-invalid' : ''}`}
+                                />
+                                {errors.contact_person?.first_name && <div className="text-danger">{errors.contact_person.first_name.message}</div>}
+                              </div>
+                            </div>
+
+                            <div className="col-md-6">
+                              <div className="form-group">
+                                <label className="form-label">Last Name</label>
+                                <input
+                                  type="text"
+                                  {...register('contact_person.last_name', { required: 'Last name is required' })}
+                                  className={`form-control ${errors.contact_person?.last_name ? 'is-invalid' : ''}`}
+                                />
+                                {errors.contact_person?.last_name && <div className="text-danger">{errors.contact_person.last_name.message}</div>}
+                              </div>
+                            </div>
+
+                            <div className="col-md-6">
+                              <div className="form-group">
+                                <label className="form-label">Phone</label>
+                                <input
+                                  type="tel"
+                                  maxLength={10}
+                                  {...register('contact_person.phone', {
+                                    required: "Phone number is required",
+                                    pattern: {
+                                      value: /^[0-9]+$/,
+                                      message: "Phone number must contain only digits"
+                                    }
+                                  })}
+                                  onInput={handleInputChange}
+                                  className={`form-control ${errors.contact_person?.phone ? 'is-invalid' : ''}`}
+                                />
+                                {errors.contact_person?.phone && <div className="text-danger">{errors.contact_person.phone.message}</div>}
+                              </div>
+                            </div>
+
+                            <div className="col-md-6">
+                              <div className="form-group">
+                                <label className="form-label">Email</label>
+                                <input
+                                  type="email"
+                                  {...register('contact_person.email', {
+                                    required: "Email is required",
+                                    pattern: {
+                                      value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                      message: "Invalid email format"
+                                    }
+                                  })}
+                                  className={`form-control ${errors.contact_person?.email ? 'is-invalid' : ''}`}
+                                />
+                                {errors.contact_person?.email && <div className="text-danger">{errors.contact_person.email.message}</div>}
+                              </div>
+                            </div>
+
+                            <div className="col-md-6">
+                              <div className="form-group">
+                                <label className="form-label">Gender</label>
+                                <Controller
+                                  name="contact_person.gender"
+                                  control={control}
+                                  rules={{ required: "Gender is required" }}
+                                  render={({ field }) => (
+                                    <Select
+                                      {...field}
+                                      options={genderOptions}
+                                      placeholder="Select gender"
+                                      classNamePrefix="react-select"
+                                      value={field.value ? { label: field.value, value: field.value } : null}
+                                      onChange={(val) => field.onChange(val.value)}
+                                    />
+                                  )}
+                                />
+                                {errors.contact_person?.gender && <div className="text-danger">{errors.contact_person.gender.message}</div>}
+                              </div>
+                            </div>
+
+                            <div className="col-md-6">
+                              <div className="form-group">
+                                <label className="form-label">Designation</label>
+                                <Controller
+                                  name="contact_person.designation_id"
+                                  control={control}
+                                  rules={{ required: "Designation is required" }}
+                                  render={({ field }) => (
+                                    <AsyncSelect
+                                      {...field}
+                                      loadOptions={fetchDesignationOptions}
+                                      placeholder="Select designation"
+                                      classNamePrefix="react-select"
+                                      onChange={(selectedOption) => {
+                                        setSelectedDesignation(selectedOption);
+                                        field.onChange(selectedOption ? selectedOption.value : null);
+                                      }}
+                                      value={selectedDesignation}
+
+                                    />
+                                  )}
+                                />
+                                {errors.contact_person?.designation && <div className="text-danger">{errors.contact_person.designation.message}</div>}
+                              </div>
+                            </div>
+                            <input type="hidden"
+                            {...register('contact_person.is_contact_person')}
+                            defaultValue={1} />
+                          </div>
+                        </fieldset>
+                      )}
+
                     </div>
                     <div className="text-end">
                       <button type="submit" className="btn btn-primary">

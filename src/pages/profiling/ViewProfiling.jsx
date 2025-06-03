@@ -187,7 +187,7 @@ function ViewProfiling() {
                 } else {
                     toast.error('Failed to update profile');
                 }
-                toast.success('Profile assigned to user successfully');
+                toast.success(response?.data?.message || 'Profile assigned successfully!');
                 handleCloseAssignModal();
             } else {
                 console.error('Error assigning profile:', response?.data?.message);
