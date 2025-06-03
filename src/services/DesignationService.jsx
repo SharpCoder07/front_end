@@ -13,11 +13,11 @@ const DesignationService = {
   create: async (data) => {
     try {
       const designation = await api.post(`${BASE_URL}/designation`, data, axiosConfig);
-      return designation; 
+      return designation;
     } catch (error) {
-      if(error.response.status === 422){
+      if (error.response.status === 422) {
         throw error.response.data;
-      }else{
+      } else {
         console.log("Error in creating designation.", [error]);
         throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
       }
@@ -60,11 +60,13 @@ const DesignationService = {
     }
   },
 
-  listAll: async ({departmentId = '', search = ''}) => {
+  listAll: async ({ departmentId, search = '' } = {}) => {
     try {
-      const url = `${BASE_URL}/designation/list/${departmentId}${search ? `?search=${search}` : ''}`;
-      return await api.get(url, axiosConfig);
+      let url = `${BASE_URL}/designation/list`;
+      if (departmentId) url += `/${departmentId}`;
+      if (search) url += `?search=${search}`;
 
+      return await api.get(url, axiosConfig);
     } catch (error) {
       console.log("Error in getting designations.", [error]);
       throw new Error(error?.response?.data?.message || error?.message || "An error occurred");

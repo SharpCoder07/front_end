@@ -30,10 +30,10 @@ const Customer = () => {
   const columns = [
     { Header: '', accessor: ''},
     { Header: '#', accessor: 'id'},
-    { Header: 'Company', accessor: 'company'},
+    { Header: 'Company', accessor: 'company', freeze: true},
     { Header: 'Company Type', accessor: 'company_type'},
     { Header: 'Phone No', accessor: 'phone'},
-    { Header: 'Official Email', accessor: 'official_email'},
+    { Header: 'Official Email', accessor: 'official_email', freeze: true},
     { Header: 'Currency', accessor: 'currency'},
     { Header: 'City', accessor: 'city'},
     { Header: 'State', accessor: 'state'},

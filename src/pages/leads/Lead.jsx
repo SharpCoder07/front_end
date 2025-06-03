@@ -36,9 +36,9 @@ const Lead = () => {
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
-    { Header: 'Company', accessor: 'company', sample: 'Sample Data' },
+    { Header: 'Company', accessor: 'company', sample: 'Sample Data', freeze: true },
     { Header: 'Product', accessor: 'product', sample: 'Sample Data' },
-    { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+    { Header: 'Name', accessor: 'name', sample: 'Sample Data', freeze: true },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
     { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
