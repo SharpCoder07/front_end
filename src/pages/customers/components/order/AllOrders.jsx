@@ -5,7 +5,7 @@ import { BsPencil } from 'react-icons/bs'
 
 
 
-const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin }) => {
+const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView }) => {
   const today = new Date().toISOString().split('T')[0];
   const allOrders = products?.filter(p => {
     if (!p.start_date && !p.expiry_date) return true;
@@ -80,7 +80,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                 <tr key={id}>
                   <td>{index + 1}</td>
                   <td>{id}</td>
-                  <td>{name}</td>
+                  <td><Link to="" onClick={() => handleView(id)}>{name}</Link></td>
                   <td>{type}</td>
                   <td>{product_type}</td>
                   <td>{DateFormat(start_date)}</td>
