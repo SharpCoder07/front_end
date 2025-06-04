@@ -40,13 +40,6 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
 
   return (
     <>
-      {loading ? (
-        <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      ): null}
       <Modal show={show} onHide={handleClose} size="xl">
         <Modal.Header closeButton>
           <Modal.Title>{modalTitle}</Modal.Title>
@@ -76,6 +69,13 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
                 />
               </div>
               <div className="table-responsive">
+              {loading ? (
+                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+              ): null}
                 <Table bordered responsive>
                   <thead>
                     <tr>
