@@ -22,7 +22,6 @@ function ViewLead() {
     const { id } = useParams();
     const [lead, setLead] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [selectedStatus, setSelectedStatus] = useState('');
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
@@ -120,10 +119,10 @@ function ViewLead() {
                 if (response?.status) {
                     setLead(response?.data?.data);
                 } else {
-                    setError(response?.data?.message);
+                    toast.error(response?.data?.message);
                 }
             } catch (error) {
-                setError('Something went wrong');
+                toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
             } finally {
                 setLoading(false);
             }
@@ -168,7 +167,6 @@ function ViewLead() {
     }, [id]);
 
     if (loading) return <p>Loading...</p>;
-    if (error) return <p>Error: {error}</p>;
 
     const onSubmit = async (data) => {
         try {
@@ -193,7 +191,7 @@ function ViewLead() {
                 toast.error('Failed to save call log');
             }
         } catch (error) {
-            toast.error('Something went wrong while saving the data');
+            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
         }
     };
 

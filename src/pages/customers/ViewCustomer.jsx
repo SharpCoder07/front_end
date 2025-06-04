@@ -18,6 +18,7 @@ import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
 import ViewCard from '../../components/ViewCard';
 import PageHeader from '../../components/PageHeader';
+import LogsTable from '../../components/LogsTable'
 import CallLog from '../../modals/CallLog';
 import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
@@ -28,7 +29,6 @@ const ViewCustomer = () => {
     const [activeTab, setActiveTab] = useState('Customer');
     const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], subscriptionTickets: [], products: [] });
     const [loadingCustomer, setLoadingCustomer] = useState(true);
-    const [error, setError] = useState(null);
     const [tabState, setTabState] = useState({
         billing: { isListVisible: true, isFormVisible: false, editData: {} },
         shipping: { isListVisible: true, isFormVisible: false, editData: {} },
@@ -40,7 +40,13 @@ const ViewCustomer = () => {
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
+    const [selectedStatus, setSelectedStatus] = useState('');
     const [showCallLogModal, setShowCallLogModal] = useState(false);
+    const handleCloseCallLogModal = () => setShowCallLogModal(false);
+    const handleShowCallLogModal = () => { setShowCallLogModal(true); }
+    const today = new Date().toISOString().split('T')[0];
+    const [allCallLogs, setAllCallLogs] = useState([]);
+    const type = "customer";
 
     const toggleView = (tab, view, editData = {}) => {
         setTabState((prevState) => ({
@@ -94,18 +100,33 @@ const ViewCustomer = () => {
                     setSubscriptionId(customerData?.subscriptions[0]?.id);
                     setPlanId(customerData?.subscriptions[0]?.plan?.id);
                 } else {
-                    setError(response?.data?.message);
+                    toast.error(response?.data?.message);
                 }
             } catch (error) {
                 console.log("Some error occured", error);
-                setError('Something went wrong');
+                toast.error('Something went wrong');
             } finally {
                 setLoadingCustomer(false);
             }
         };
 
+        const fetchCallLogs = async () => {
+        try {
+            const response = await CallLogService.getLogByType(type, id);
+            if (response.status === 200 && response.data.success) {
+                setAllCallLogs(response.data.data || []);
+            } else {
+                console.error('Error fetching data:', response);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        };
+
+
         if (id) {
             fetchCustomer();
+            fetchCallLogs();
         }
     }, [id]);
     const handleUserData = (user) => {
@@ -259,7 +280,7 @@ const ViewCustomer = () => {
             if (error.errors) {
                 error.errors.forEach((fieldError) => {
                     console.log(fieldError.message.isNotEmpty)
-                    setError(fieldError.field, {
+                    toast.error(fieldError.field, {
                         type: 'manual',
                         message: fieldError.message.isNotEmpty
                     })
@@ -273,21 +294,33 @@ const ViewCustomer = () => {
     }
 
     const onCallLogSubmit = async (data) => {
+
         try {
-            const response = await CallLogService.createLog({ data });
-            setCustomer(prevCustomer => ({
-                ...prevCustomer,
-                call_logs: [...prevCustomer.call_logs, response.data.data]
-            })
-            );
-            toast.success(response.data.message);
-            toggleView('calllog', 'card');
+            const requestBody = {
+                data: {
+                    type: type || 'customer',
+                    type_id: parseInt(id) || 0,
+                    status: data.status || 'N/A',
+                    feedback_type: data.feedback_type || "negative",
+                    response: data.response || "not_interested",
+                    remarks: data.remarks || "NA",
+                    rescheduled_at: data.date || null,
+                }
+            };
+
+            const response = await CallLogService.createLog(requestBody);
+
+            if (response.status === 201) {
+                setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
+                handleCloseCallLogModal();
+                toast.success('Call log saved successfully!');
+            } else {
+                toast.error(response?.data?.message || 'Failed to save call log');
+            }
         } catch (error) {
-            console.log("Error in call log data", error);
-            const message = error.response?.data?.data?.message || 'Error saving call log!';
-            toast.error(message);
+            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong while saving the data');
         }
-    }
+    };
 
     const fields = [
         { label: 'Company Name', key: 'company' },
@@ -514,19 +547,15 @@ const ViewCustomer = () => {
             )
         )
     }
-    if (loadingCustomer) return <p>Loading customer...</p>;
-    if (error) return <p>Error: {error}</p>;
+
+    const handleCallLog = (e) => {
+        const value = e.target.value;
+        setSelectedStatus(value);
+    };
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
-    const handleLogACall = () => {
-        setShowCallLogModal(true);
-        console.log('handleLogACall');
-    };
-
-    const handleCloseCallLogModal = () => {
-        setShowCallLogModal(false);
-    }
+    if (loadingCustomer) return <p>Loading customer...</p>;
 
     return (
         <>
@@ -539,11 +568,12 @@ const ViewCustomer = () => {
                         <div className="container-fluid">
                             <PageHeader
                                 button_label="Log a Call"
-                                button_label1="Recent Activity"
+                                button_label1={hasAccess ? "Recent Activity" : null}
                                 buttonAttributes1={hasAccess ? { onClick: handleShowRecentActivity } : undefined}
-                                buttonAttributes={{ onClick: handleLogACall }}
+                                buttonAttributes={{ onClick: handleShowCallLogModal }}
                                 className="btn btn-sm btn-primary me-2"
-                                className1="btn btn-sm btn-secondary me-2"
+                                className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+
                             />
                             <div className=" row" style={{ marginTop: "-33px" }}>
                                 {renderContentHeader(activeTab)}
@@ -566,6 +596,7 @@ const ViewCustomer = () => {
                             </div>
                         </div>
                     </div>
+                    <LogsTable allCallLogs={allCallLogs} />
                 </div>
             </div>
             {showCallLogModal &&
@@ -576,7 +607,10 @@ const ViewCustomer = () => {
                     onSubmit={onCallLogSubmit}
                     register={register}
                     errors={errors}
+                    selectedStatus={selectedStatus}
+                    handleCallLog={handleCallLog}
                     reset={reset}
+                    today={today}
                 />
             }
         </>
