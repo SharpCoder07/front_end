@@ -4,7 +4,7 @@ import { Controller } from 'react-hook-form';
 import { priorityOptions } from '../../../../utils/OptionUtils';
 import SelectTag from '../../../../components/SelectTag';
 
-const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, control, onTicketSubmit, errors, planData, customerOptions = [], setCustomerId = {} }) => {
+const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, control, onTicketSubmit, errors, planData, customerOptions = [], setCustomerId = {}, isSubmitting }) => {
   return (
     <Modal show={show} onHide={handleClose} className='modal-lg'>
       <Modal.Header closeButton>
@@ -130,8 +130,8 @@ const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, contro
             <Button variant="danger" size='sm' onClick={handleClose}>
               Cancel
             </Button>
-            <Button type="submit" size='sm' variant="primary">
-              Create
+            <Button type="submit" size='sm' variant="primary" disabled={isSubmitting}>
+              {isSubmitting ? 'Creating...' : 'Create'}
             </Button>
           </div>
         </form>

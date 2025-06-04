@@ -19,7 +19,7 @@ import AsyncSelect from 'react-select/async';
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors }, setValue } = useForm();
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue } = useForm();
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -505,16 +505,16 @@ const CreateCustomer = () => {
                               </div>
                             </div>
                             <input type="hidden"
-                            {...register('contact_person.is_contact_person')}
-                            defaultValue={1} />
+                              {...register('contact_person.is_contact_person')}
+                              defaultValue={1} />
                           </div>
                         </fieldset>
                       )}
 
                     </div>
                     <div className="text-end">
-                      <button type="submit" className="btn btn-primary">
-                        Create
+                      <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
+                        {isSubmitting ? 'Creating...' : 'Create'}
                       </button>
                     </div>
                   </form>

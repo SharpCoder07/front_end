@@ -13,7 +13,7 @@ import CustomersService from '../../services/CustomersService';
 import AsyncSelect from 'react-select/async';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
-  const { register, handleSubmit, reset, control, formState: { errors }, setError, setValue } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [ProductList, setProductList] = useState([]);
   const [countryList, setCountryList] = useState([]);
@@ -219,13 +219,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
- useEffect(() => {
-  if (showTextField && typedValue.trim() === '') {
-    setShowTextField(false);
-    setSelectedCustomer(null);
-    setValue('company', '');
-  }
-}, [typedValue, showTextField, setValue]);
+  useEffect(() => {
+    if (showTextField && typedValue.trim() === '') {
+      setShowTextField(false);
+      setSelectedCustomer(null);
+      setValue('company', '');
+    }
+  }, [typedValue, showTextField, setValue]);
 
 
 
@@ -601,7 +601,9 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         </Modal.Body>
         <Modal.Footer>
           <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(onSubmit)}>Create</Button>
+          <Button variant="primary" size="sm" disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
+            {isSubmitting ? 'Creating...' : 'Create'}
+          </Button>
         </Modal.Footer>
       </Modal>
     </>

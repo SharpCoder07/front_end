@@ -14,7 +14,7 @@ import SelectTag from '../../components/SelectTag';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors }, setValue, reset } = useForm({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm({
     defaultValues: {
       source: 'Profiling',
     }
@@ -31,7 +31,6 @@ const CreateProfiling = () => {
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const isSubmitting = useRef(false);
 
 
   const handleUserData = (user) => {
@@ -102,8 +101,6 @@ const CreateProfiling = () => {
 
 
   const onSubmit = async (data) => {
-    if (isSubmitting.current) return;
-    isSubmitting.current = true;
     setLoading(true);
 
     const requestBody = {
@@ -119,6 +116,9 @@ const CreateProfiling = () => {
       if (response?.status === 201) {
         toast.success(response.data?.message || 'Profiling data created successfully');
         reset();
+        setValue('company', '');
+
+         setLoading(false);
         setTimeout(() => navigate('/profiling'), 1500);
       } else {
         throw new Error('Unexpected response');
@@ -128,7 +128,6 @@ const CreateProfiling = () => {
       console.error('Create profiling error:', error);
     } finally {
       setLoading(false);
-      isSubmitting.current = false;
     }
   };
 
@@ -507,8 +506,8 @@ const CreateProfiling = () => {
                   <div className="text-end">
                     <button
                       type="submit"
-                      className="btn btn-primary"
-                      disabled={loading}
+                      className="btn btn-primary btn-sm"
+                      disabled={isSubmitting || loading}
                     >
                       {loading ? (
                         <>
