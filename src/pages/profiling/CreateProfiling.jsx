@@ -30,6 +30,9 @@ const CreateProfiling = () => {
   const [companySearch, setCompanySearch] = useState('');
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
+  const [loading, setLoading] = useState(false);
+  const isSubmitting = useRef(false);
+
 
   const handleUserData = (user) => {
     setUser(user);
@@ -99,29 +102,36 @@ const CreateProfiling = () => {
 
 
   const onSubmit = async (data) => {
+    if (isSubmitting.current) return;
+    isSubmitting.current = true;
+    setLoading(true);
 
     const requestBody = {
       data: {
         ...data,
         assigned_to: data?.assigned_to?.value || null,
         product_id: data?.product_id?.value || null,
-      }
+      },
     };
 
     try {
       const response = await ProfilingService.createProfiling(requestBody);
-      if (response.status === 201) {
+      if (response?.status === 201) {
+        toast.success(response.data?.message || 'Profiling data created successfully');
         reset();
-        toast.success(response?.data?.message || 'Profiling data created successfully');
-        setTimeout(() => {
-          navigate('/profiling');
-        }, 2000);
+        setTimeout(() => navigate('/profiling'), 1500);
+      } else {
+        throw new Error('Unexpected response');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
-      console.error('Error creating profiling data:', error);
+      toast.error(error?.response?.data?.message || error.message || 'Something went wrong');
+      console.error('Create profiling error:', error);
+    } finally {
+      setLoading(false);
+      isSubmitting.current = false;
     }
   };
+
 
   // Function to only allow numbers
   const handleInputChange = (e, maxLength) => {
@@ -437,7 +447,7 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Name</label>
+                        <label className="form-label">Contact Person Name</label>
                         <input
                           type="text"
                           {...register('name', {
@@ -495,8 +505,17 @@ const CreateProfiling = () => {
                     </div>
                   </div>
                   <div className="text-end">
-                    <button type="submit" className="btn btn-primary">
-                      Create
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={loading}
+                    >
+                      {loading ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                          Creating...
+                        </>
+                      ) : 'Create'}
                     </button>
                   </div>
                 </form>
