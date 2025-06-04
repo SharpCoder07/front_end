@@ -44,7 +44,6 @@ const Profiling = ({ type, removeCreateButton }) => {
     { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
-    { Header: 'Address', accessor: 'address', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'State', accessor: 'state', sample: 'Sample Data' },
     { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },

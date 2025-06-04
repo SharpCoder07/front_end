@@ -12,6 +12,7 @@ import AllOrders from './AllOrders';
 import { useSelector } from 'react-redux';
 import ConfirmModal from '../../../../modals/ConfirmModal';
 import CustomerProductService from '../../../../services/CustomerProductService';
+import ViewCustomerOrder from '../modals/ViewCustomerOrder';
 
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
@@ -28,6 +29,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const superAdmin = user?.is_super_admin || false;
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [customerProductId, setCustomerProductId] = useState(null);
+  const [showCustomerViewModal, setCustomerViewModal] = useState(false);
 
   const fetchProductList = async () => {
     try {
@@ -44,11 +46,15 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   useEffect(() => {
     fetchProductList();
   }, []);
-  const handleEdit = async (id) => {
+  const handleEdit = async (id, view = '') => {
     try {
       const response = await CustomerService.getProducts(id);
       if (response.status === 200) {
         setEditingProduct(response.data?.data);
+        if (view === 'view') {
+          setCustomerViewModal(true)
+          return;
+        }
         setShowProductModal(true);
       }
     } catch (error) {
@@ -148,6 +154,11 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
     }
   };
 
+  const handleView = async (id) => {
+    handleEdit(id, 'view');
+  }
+console.log('show', showCustomerViewModal);
+
   return (
     <>
       <div className="card row">
@@ -224,6 +235,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 setProducts={setProducts}
                 onSubmit={onSubmit}
                 superAdmin={superAdmin}
+                handleView={handleView}
 
               />
             ) : activeTab === 'expired' && view === 'products' ? (
@@ -235,6 +247,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 onSubmit={onSubmit}
                 superAdmin={superAdmin}
                 handleDeleteClick={handleDeleteClick}
+                 handleView={handleView}
               />
             ) : activeTab === 'all' && view === 'products' ? (
               <AllOrders
@@ -246,6 +259,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 onSubmit={onSubmit}
                 handleDeleteClick={handleDeleteClick}
                 superAdmin={superAdmin}
+                handleView={handleView}
               />
             ) : view === 'supports' ? (
               <SupportTickets
@@ -286,6 +300,14 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           id={customerProductId}
           heading="Delete Order"
           content="Are you sure you want to delete this order?"
+        />
+      )}
+
+      {showCustomerViewModal && (
+        <ViewCustomerOrder
+          show={showCustomerViewModal}
+          handleClose={() => setCustomerViewModal(false)}
+          order={editingProduct}
         />
       )}
 
