@@ -124,6 +124,7 @@ const CreateProfiling = () => {
         ...data,
         assigned_to: data?.assigned_to?.value || null,
         product_id: data?.product_id?.value || null,
+        country: data.country.value || null
       },
     };
 

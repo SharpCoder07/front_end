@@ -68,6 +68,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       data: {
         ...data,
         assigned_to: data.assigned_to.value || null,
+        country: data.country.value || null
       }
     };
 
@@ -120,10 +121,10 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       }));
       setStateList(states);
     }
-  },[setValue]);
+  }, [setValue]);
   useEffect(() => {
     fetchCountries();
-  },[fetchCountries])
+  }, [fetchCountries])
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -459,13 +460,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                         {...field}
                         options={countryList}
                         placeholder="Select country"
-                        value={field.value}
-                        onChange={(selectedCountry) => {
-                          field.onChange(selectedCountry);
-                          handleCountryChange(selectedCountry);
-                          setValue("state", null);
-                          setValue("city", null);
-                        }}
+                        onChange={(seletedOption) => {
+                            field.onChange(seletedOption ? seletedOption.value : null);
+                            selectedCountry(seletedOption);
+                            handleCountryChange(seletedOption || {});
+                            setValue("state", null);
+                            setValue("city", null);
+                          }}
+                        value={selectedCountry || null}
                       />
                     )}
                   />
