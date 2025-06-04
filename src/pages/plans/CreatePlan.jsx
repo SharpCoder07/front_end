@@ -9,7 +9,7 @@ import { toast, ToastContainer } from "react-toastify";
 import GroupChecklist from "../../components/GroupChecklist";
 
 const CreatePlan = () => {
-    const { register, handleSubmit, reset, formState: { errors }, control } = useForm({
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control } = useForm({
         defaultValues: {
             checklists: [],
             is_billing_cycle: false
@@ -81,7 +81,7 @@ const CreatePlan = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader/>
+                <AppHeader />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -249,16 +249,16 @@ const CreatePlan = () => {
                                                     )}
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Saving...' : 'Save'}
-                                                </button>
-                                                {loading && (
-                                                    <div className="mt-3">
-                                                        <div className="spinner-border text-primary" role="status">
-                                                            <span className="sr-only">Loading...</span>
+                                                    <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Creating...' : 'Create'}
+                                                    </button>
+                                                    {loading && (
+                                                        <div className="mt-3">
+                                                            <div className="spinner-border text-primary" role="status">
+                                                                <span className="sr-only">Loading...</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                )}
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>

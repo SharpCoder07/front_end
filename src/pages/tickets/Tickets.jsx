@@ -34,7 +34,7 @@ const Tickets = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
+    const { formState: { errors, isSubmitting }, control, handleSubmit, reset, register, setValue } = useForm();
     const [activeTab, setActiveTab] = useState('support');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -547,6 +547,7 @@ const Tickets = () => {
                                                     offset = {offset}
                                                     superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
+                                                    isSubmitting={isSubmitting}
                                                 />       
                                         }
                                         {activeTab === 'subscription' &&
@@ -648,6 +649,7 @@ const Tickets = () => {
                     customerOptions={customerOptions}
                     onProductTicketSubmit={onTicketSubmit}
                     productOptions={productOptions}
+                    isSubmitting={isSubmitting}
                 />
             )}
             {showSubscriptionTicket && (
@@ -661,6 +663,7 @@ const Tickets = () => {
                     setCustomerId={setCustomerId}
                     customerOptions={customerOptions}
                     planData={plan}
+                    isSubmitting={isSubmitting}
                 />
             )}
             {showCreateAnonymousTicket && (
@@ -677,6 +680,7 @@ const Tickets = () => {
                     control={control}
                     errors={errors}
                     setValue={setValue}
+                    isSubmitting={isSubmitting}
                 />
             )}
         </>
