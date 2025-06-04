@@ -148,6 +148,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 control={control}
                                 options={statusOptions}
                                 label={'status'}
+                                defaultValue={statusOptions[0]?.value}
                             />
                             {errors.status && <span className="text-danger mt-2">{errors.status.message}</span>}
                         </div>
