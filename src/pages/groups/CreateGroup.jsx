@@ -7,7 +7,7 @@ import GroupService from "../../services/GroupService";
 import { toast, ToastContainer } from "react-toastify";
 
 const CreateGroup = () => {
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
@@ -108,8 +108,8 @@ const CreateGroup = () => {
                                                     ></textarea>
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Creating...' : 'Create'}
+                                                <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                    {isSubmitting ? 'Creating...' : 'Create'}
                                                 </button>
                                                 {loading && (
                                                     <div className="mt-3">

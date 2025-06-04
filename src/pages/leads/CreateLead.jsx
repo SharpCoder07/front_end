@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
 import UsersService from '../../services/UsersService';
@@ -13,7 +13,7 @@ import CustomersService from '../../services/CustomersService';
 import AsyncSelect from 'react-select/async';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
-  const { register, handleSubmit, reset, control, formState: { errors }, setError, setValue } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [ProductList, setProductList] = useState([]);
   const [countryList, setCountryList] = useState([]);
@@ -44,7 +44,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
     fetchAssignees();
     fetchProducts();
-    fetchCountries();
+
   }, []);
 
   const fetchProducts = async () => {
@@ -100,13 +100,30 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
   };
 
-  const fetchCountries = () => {
+  const fetchCountries = useCallback(() => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
       label: country.name,
     }));
     setCountryList(countries);
-  };
+
+    const india = countries.find(c => c.label.toLowerCase() === 'india');
+    if (india) {
+      setTimeout(() => {
+        setValue('country', india);
+        setSelectedCountry(india);
+      }, 0);
+
+      const states = State.getStatesOfCountry(india.value).map(state => ({
+        value: state.isoCode,
+        label: state.name
+      }));
+      setStateList(states);
+    }
+  },[setValue]);
+  useEffect(() => {
+    fetchCountries();
+  },[fetchCountries])
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -219,13 +236,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
- useEffect(() => {
-  if (showTextField && typedValue.trim() === '') {
-    setShowTextField(false);
-    setSelectedCustomer(null);
-    setValue('company', '');
-  }
-}, [typedValue, showTextField, setValue]);
+  useEffect(() => {
+    if (showTextField && typedValue.trim() === '') {
+      setShowTextField(false);
+      setSelectedCustomer(null);
+      setValue('company', '');
+    }
+  }, [typedValue, showTextField, setValue]);
 
 
 
@@ -434,16 +451,23 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Country</Form.Label>
-                  <SelectTag
+                  <Controller
                     name="country"
                     control={control}
-                    label="country"
-                    options={countryList}
-                    onChange={(selectedCountry) => {
-                      handleCountryChange(selectedCountry);
-                      setValue("state", null);
-                      setValue("city", null);
-                    }}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        options={countryList}
+                        placeholder="Select country"
+                        value={field.value}
+                        onChange={(selectedCountry) => {
+                          field.onChange(selectedCountry);
+                          handleCountryChange(selectedCountry);
+                          setValue("state", null);
+                          setValue("city", null);
+                        }}
+                      />
+                    )}
                   />
                 </Form.Group>
               </div>
@@ -601,7 +625,9 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         </Modal.Body>
         <Modal.Footer>
           <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(onSubmit)}>Create</Button>
+          <Button variant="primary" size="sm" disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
+            {isSubmitting ? 'Creating...' : 'Create'}
+          </Button>
         </Modal.Footer>
       </Modal>
     </>

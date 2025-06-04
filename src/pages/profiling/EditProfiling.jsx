@@ -249,7 +249,6 @@ const EditProfiling = () => {
                         <input
                           type="text"
                           {...register('mobile_no', {
-                            required: 'The mobile number field is required.',
                             minLength: {
                               value: 10,
                               message: "The mobile number must be 10 digits long"
@@ -383,7 +382,6 @@ const EditProfiling = () => {
                           maxLength={6}
                           type="text"
                           {...register('zipcode', {
-                            required: "The zipcode field is required.",
                             minLength: {
                               value: 6,
                               message: "Zipcode must be longer than or equal to 6 numbers"

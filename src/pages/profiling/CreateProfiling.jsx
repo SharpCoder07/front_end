@@ -14,22 +14,26 @@ import SelectTag from '../../components/SelectTag';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors }, setValue, reset } = useForm({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm({
     defaultValues: {
       source: 'Profiling',
+      status: 'pending'
     }
 
   });
+
   const [assigneeList, setAssigneeList] = useState();
   const [companyList, setCompanyList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
-  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [selectedCountry, setSelectedCountry] = useState("IN");
   const [user, setUser] = useState({});
   const [companySearch, setCompanySearch] = useState('');
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
+  const [loading, setLoading] = useState(false);
+
 
   const handleUserData = (user) => {
     setUser(user);
@@ -53,10 +57,24 @@ const CreateProfiling = () => {
           label: company.company,
         })));
 
-        setCountryList(Country.getAllCountries().map(country => ({
+        const countries = Country.getAllCountries().map(country => ({
           value: country.isoCode,
           label: country.name,
-        })));
+        }));
+        setCountryList(countries);
+        const india = countries.find(c => c.label.toLowerCase() === 'india');
+        if (india) {
+          setTimeout(() => {
+            setValue('country', india);
+            setSelectedCountry(india);
+          }, 0);
+
+          const states = State.getStatesOfCountry(india.value).map(state => ({
+            value: state.isoCode,
+            label: state.name
+          }));
+          setStateList(states);
+        }
 
       } catch (err) {
         toast.error('Failed to load data');
@@ -64,7 +82,7 @@ const CreateProfiling = () => {
     };
 
     fetchData();
-  }, []);
+  }, [setValue]);
 
 
   useEffect(() => {
@@ -99,29 +117,36 @@ const CreateProfiling = () => {
 
 
   const onSubmit = async (data) => {
+    setLoading(true);
 
     const requestBody = {
       data: {
         ...data,
         assigned_to: data?.assigned_to?.value || null,
         product_id: data?.product_id?.value || null,
-      }
+      },
     };
 
     try {
       const response = await ProfilingService.createProfiling(requestBody);
-      if (response.status === 201) {
+      if (response?.status === 201) {
+        toast.success(response.data?.message || 'Profiling data created successfully');
         reset();
-        toast.success(response?.data?.message || 'Profiling data created successfully');
-        setTimeout(() => {
-          navigate('/profiling');
-        }, 2000);
+        setValue('company', '');
+
+        setLoading(false);
+        setTimeout(() => navigate('/profiling'), 1500);
+      } else {
+        throw new Error('Unexpected response');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
-      console.error('Error creating profiling data:', error);
+      toast.error(error?.response?.data?.message || error.message || 'Something went wrong');
+      console.error('Create profiling error:', error);
+    } finally {
+      setLoading(false);
     }
   };
+
 
   // Function to only allow numbers
   const handleInputChange = (e, maxLength) => {
@@ -395,17 +420,25 @@ const CreateProfiling = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Country</label>
-                        <SelectTag
+                        <Controller
                           name="country"
                           control={control}
-                          label="country"
-                          options={countryList}
-                          onChange={(selectedCountry) => {
-                            handleCountryChange(selectedCountry);
-                            setValue("state", null);
-                            setValue("city", null);
-                          }}
+                          render={({ field }) => (
+                            <Select
+                              {...field}
+                              options={countryList}
+                              placeholder="Select country"
+                              value={field.value}
+                              onChange={(selectedCountry) => {
+                                field.onChange(selectedCountry);
+                                handleCountryChange(selectedCountry);
+                                setValue("state", null);
+                                setValue("city", null);
+                              }}
+                            />
+                          )}
                         />
+
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -437,7 +470,7 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Name</label>
+                        <label className="form-label">Contact Person Name</label>
                         <input
                           type="text"
                           {...register('name', {
@@ -495,8 +528,17 @@ const CreateProfiling = () => {
                     </div>
                   </div>
                   <div className="text-end">
-                    <button type="submit" className="btn btn-primary">
-                      Create
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-sm"
+                      disabled={isSubmitting || loading}
+                    >
+                      {loading ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                          Creating...
+                        </>
+                      ) : 'Create'}
                     </button>
                   </div>
                 </form>

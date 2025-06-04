@@ -14,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
-    const { register, handleSubmit, control, setValue, watch, formState: { errors }, reset } = useForm({
+    const { register, handleSubmit, control, setValue, watch, formState: { errors, isSubmitting }, reset } = useForm({
         defaultValues: {
             in_stock: true,
         },
@@ -45,30 +45,30 @@ const CreateProduct = () => {
         setUser(user);
     }
 
-        const validateSku = useCallback(
-            async (sku) => {
-                if (!sku) {
+    const validateSku = useCallback(
+        async (sku) => {
+            if (!sku) {
+                setSkuAvailable(false);
+                return false;
+            }
+            setIsChecking(true);
+            try {
+                const response = await ProductService.getSku(sku);
+                if (response?.data?.success) {
+                    setValue('sku', response?.data?.data);
+                    setSkuAvailable(true);
+                } else {
                     setSkuAvailable(false);
-                    return false;
                 }
-                setIsChecking(true);
-                try {
-                    const response = await ProductService.getSku(sku);
-                    if (response?.data?.success) {
-                        setValue('sku', response?.data?.data);
-                        setSkuAvailable(true);
-                    } else {
-                        setSkuAvailable(false);
-                    }
-                } catch (error) {
-                    console.error("Error in checking SKU:", error);
-                    setSkuAvailable(false);
-                } finally {
-                    setIsChecking(false);
-                }
-            },
-            [setValue, setSkuAvailable, setIsChecking]
-        );
+            } catch (error) {
+                console.error("Error in checking SKU:", error);
+                setSkuAvailable(false);
+            } finally {
+                setIsChecking(false);
+            }
+        },
+        [setValue, setSkuAvailable, setIsChecking]
+    );
 
     useEffect(() => {
         if (name) {
@@ -131,10 +131,10 @@ const CreateProduct = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <PageHeader title='Create Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" user={user}
-                    module="product" />
+                        module="product" />
                     <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
                         <div className="row mt-5">
                             <div className="col-12 col-xl-8">
@@ -157,7 +157,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" onBlur={e => validateSku(e.target.value)}/>
+                                                    <input type="text" {...register("sku", { required: true })} className="form-control" placeholder="Enter product SKU" onBlur={e => validateSku(e.target.value)} />
                                                     {errors.sku && <span className="text-danger">SKU is required</span>}
                                                     {isChecking && <div className="text-info">Checking SKU...</div>}
                                                     {skuAvailable ? (
@@ -238,8 +238,8 @@ const CreateProduct = () => {
                                             </div>
                                         </div>
                                         <div className="text-end">
-                                            <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                {loading ? 'Creating...' : 'Create'}
+                                            <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
+                                                {isSubmitting ? 'Creating...' : 'Create'}
                                             </button>
                                             {loading && (
                                                 <div className="mt-3">
