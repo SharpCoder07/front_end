@@ -88,6 +88,7 @@ import CreateFieldVisit from './pages/field-visit/CreateFieldVisit';
 import ViewProfiling from './pages/profiling/ViewProfiling';
 import ListConfiguration from './pages/configurations/ListConfiguration';
 import RenewalReminder from './pages/configurations/RenewalReminder';
+import UpdateFieldVisit from './pages/field-visit/UpdateFieldVisit';
 
 function App() {
 
@@ -230,6 +231,8 @@ function App() {
             {/* Field Visit Routes */}
               <Route path='field-visits' element={<ListFieldVisit />} />
               <Route path='field-visits/create' element={<CreateFieldVisit />} />
+              <Route path='field-visits/:id/edit' element={<UpdateFieldVisit />} />
+              <Route path='field-visits/:id/view' element={<ViewProfiling />} />
 
             {/* Renewal Routes */}
             <Route path='renewals' element={<ListRenewal />} />

@@ -179,6 +179,7 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
                     <Select
                       {...field}
                       options={currencyOptions}
+                      defaultValue={currencyOptions[0]?.value}
                       placeholder="Select a currency"
                       isSearchable
                       classNamePrefix="react-select"
@@ -274,7 +275,6 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
                 <input
                   type="text"
                   {...register('quantity', {
-                    required: "Quantity is required",
                     pattern: {
                       value: /^[0-9]+$/,
                       message: "Quantity must contain only digits"
@@ -282,7 +282,7 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
                   })}
                   className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
                 />
-                {errors.quantity && <span className="text-danger">Quantity is required</span>}
+                {errors.quantity && <span className="text-danger">{errors.quantity.message}</span>}
 
               </div>
             </div>
