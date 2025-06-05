@@ -1,32 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Modal, Button, Form } from 'react-bootstrap';
 import { useForm, Controller } from 'react-hook-form';
-import {toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import DepartmentService from "../../../../services/DepartmentService";
 import EmployeeService from '../../../../services/EmployeeService';
 
-const EmployeeFormModal = ({ show, handleClose ,customer,refreshEmployeeList}) => {
+const EmployeeFormModal = ({ show, handleClose, customer, refreshEmployeeList }) => {
     const { register, handleSubmit, control, reset, formState: { errors } } = useForm();
     const [departments, setDepartments] = useState([]);
     const [designations, setDesignations] = useState([]);
+
     const onSubmit = async (data) => {
         const requestBody = {
             data: {
                 ...data,
-                customer_id : customer.value,
+                customer_id: customer.value,
                 is_contact_person: data.is_contact_person ? 1 : 0,
             },
         };
 
         try {
-            await EmployeeService.create(requestBody);
-            toast.success('Employee created successfully!');
+            const response = await EmployeeService.create(requestBody);
+            toast.success(response?.data?.message || 'Employee created successfully!');
             reset();
             refreshEmployeeList();
             handleClose();
         } catch (error) {
-            console.log('Error in creating new employee:', [error]);
-            toast.error('An error occurred while creating the employee.');
+            toast.error(error?.response?.data?.message || error?.message || 'An error occurred while creating the employee.');
+            console.error('Error in creating new employee', error);
         }
     };
 
@@ -37,11 +38,12 @@ const EmployeeFormModal = ({ show, handleClose ,customer,refreshEmployeeList}) =
                 if (response.status === 200 && response.data.success) {
                     setDepartments(response.data.data || []);
                 } else {
-                    console.error('Error fetching data:', response);
+                    toast.error(response?.data?.message || "Error fetching departments");
                 }
             } catch (error) {
-                console.error('Error:', error);
-            } 
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching departments');
+                console.error('Error fetching departments', error);
+            }
         };
 
         fetchDepartments();
@@ -58,7 +60,7 @@ const EmployeeFormModal = ({ show, handleClose ,customer,refreshEmployeeList}) =
         <>
             <Modal show={show} onHide={handleClose} centered>
                 <Modal.Header closeButton>
-                <Modal.Title>{customer && customer.label ? customer.label : "Employee Form"}</Modal.Title>
+                    <Modal.Title>{customer && customer.label ? customer.label : "Employee Form"}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form onSubmit={handleSubmit(onSubmit)}>

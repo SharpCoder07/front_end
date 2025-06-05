@@ -18,7 +18,6 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
     const [product, setProduct] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null);
-
     const expiredOrders = products.filter(product =>
         product?.expiry_date && product.expiry_date.split('T')[0] < today
     );
@@ -33,8 +32,8 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                 toast.error(response?.data?.message || 'Failed to send email.');
             }
         } catch (error) {
-            console.error("Error in sending email", error);
             toast.error(error?.response?.data?.message || error?.message || 'Error in sending email');
+            console.error("Error in sending email", error);
         } finally {
             setEmailLoadingId(null);
         }

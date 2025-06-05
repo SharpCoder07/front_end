@@ -18,8 +18,6 @@ import { TbTrash } from "react-icons/tb";
 const ListCheckList = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [alert, setAlert] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [checkListId, setCheckListId] = useState(null);
     const [moduleType, setModuleType] = useState(null);
@@ -58,8 +56,9 @@ const ListCheckList = () => {
                 setCurrentPage(response?.data?.data?.currentPage);
             }
         } catch (error) {
-            setError(error.message);
-            setAlert(true);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching checklists');
+            console.error('Error fetching checklists', error);
+
         } finally {
             setLoading(false);
         }
@@ -88,15 +87,15 @@ const ListCheckList = () => {
         try {
             const response = await CheckListService.delete(id);
             if (response.status === 200) {
-                toast.success(response?.data?.message);
+                toast.success(response?.data?.message || "Checklist deleted successfully");
                 fetchCheckLists();
                 setShowConfirmModal(false);
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred deleting checklist");
             }
         } catch (error) {
-            setError(error);
-            toast.error(error.message);
+            toast.error(error?.response?.data?.message || error?.message || 'Error deleting checklist');
+            console.error('Error deleting checklist', error);
         }
     };
 
@@ -110,34 +109,28 @@ const ListCheckList = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name", Dropdown : "yes"  },
-        { name: "label", placeholder: "Label" , Dropdown : "yes" },
-        { name: 'group_id', placeholder: 'Group' , Dropdown : "yes" },
-        { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+        { name: "name", placeholder: "Name", Dropdown: "yes" },
+        { name: "label", placeholder: "Label", Dropdown: "yes" },
+        { name: 'group_id', placeholder: 'Group', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
 
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); 
+        console.log("Applied Filters:", filters);
     };
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader title="CheckLists" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                            module="checklists" />
-                            {alert && (
-                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong> {error}!</strong>
-                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            )}
+                                module="checklists" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
@@ -174,7 +167,7 @@ const ListCheckList = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={CheckListService.getCheckListFilter} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={CheckListService.getCheckListFilter} />
                                                 </div>
                                             </div>
                                         </div>
@@ -198,14 +191,14 @@ const ListCheckList = () => {
                                                     {Array.isArray(rows) && rows.length > 0 ? (
                                                         rows.map((row, index) => (
                                                             <tr key={`checklist-` + row.id}>
-                                                                <th scope="row">{index+ offset + 1}</th>
+                                                                <th scope="row">{index + offset + 1}</th>
                                                                 <td> <NavLink to={`/checklists/${row.id}/edit`}>{row.name}</NavLink></td>
                                                                 <td>{row?.label}</td>
                                                                 <td>{row?.group?.name}</td>
                                                                 <td><span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span></td>
                                                                 <td>{row?.description}</td>
                                                                 <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link>
-                                                                 {superAdmin && (
+                                                                    {superAdmin && (
                                                                         <Link to='' className="ms-2 text-danger" onClick={() => handleDeleteClick(row)}><TbTrash /></Link>
                                                                     )}
                                                                 </td>

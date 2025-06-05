@@ -9,7 +9,6 @@ import { toast } from 'react-toastify';
 const ViewUser = () => {
     const { id } = useParams();
     const [user, setUser] = useState({});
-    
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -22,8 +21,8 @@ const ViewUser = () => {
                     setUser(response?.data?.data);
                 }
             } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || 'Failed to load user data.');
                 console.error('Error fetching user:', error);
-                toast.error('Failed to load user data.');
             }
         };
         fetchUser();
@@ -37,7 +36,7 @@ const ViewUser = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <PageHeader
                         title="User Details"
@@ -60,7 +59,6 @@ const ViewUser = () => {
                                 <p><strong>Email:</strong> {user.email}</p>
                                 <p><strong>Phone:</strong> {user.phone}</p>
                                 <p><strong>Department:</strong> {user.department?.name || 'N/A'}</p>
-
                             </div>
                             <div className="col-md-6">
                                 <p><strong>Company:</strong> {user.company?.name || 'N/A'}</p>
@@ -70,7 +68,6 @@ const ViewUser = () => {
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </>

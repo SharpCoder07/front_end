@@ -59,12 +59,12 @@ const EditProfiling = () => {
         reset(profiling);
         setIsLoading(false);
       } else {
-        toast.error('Profile data is empty or undefined');
+        toast.error(profileResponse?.data?.message ||'Profile data is empty or undefined');
         setIsLoading(false);
       }
     } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error fetching data');
       console.error('Error fetching data', error);
-      toast.error('Error fetching data');
       setIsLoading(false);
     }
   }, [id, reset]);
@@ -123,8 +123,8 @@ const EditProfiling = () => {
         toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to create profiling data');
-      console.error('Error creating profiling data:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to update profiling data');
+      console.error('Error updating profiling data:', error);
     }
   };
 

@@ -26,6 +26,14 @@ const Customer = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [customerId, setCustomerId] = useState(null);
   const [superAdmin, setSuperAdmin] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState({});
+  const handleUserData = (user) => {
+        setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
+  }
 
   const columns = [
     { Header: '', accessor: ''},
@@ -43,15 +51,7 @@ const Customer = () => {
     { Header: 'Action', accessor: 'action', buttons: ['delete']},
 
   ];
-  const [selectedRows, setSelectedRows] = useState([]);
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState({});
   
-  const handleUserData = (user) => {
-        setUser(user);
-        setSuperAdmin(user?.is_super_admin || false);
-  }
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -68,8 +68,8 @@ const Customer = () => {
         setCurrentPage(response?.data?.data?.currentPage);
       }
     } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customer data:');
       console.error('Error fetching data:', error);
-      toast.error(error?.response?.data?.message || error?.message);
     } finally {
       setLoading(false);
     }
@@ -78,7 +78,6 @@ const Customer = () => {
   useEffect(() => {
     fetchData();
   }, [appliedFilters, fetchData]);
-
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -118,17 +117,18 @@ const Customer = () => {
     { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
     { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
   ];
-  const handleButtonClick = () => {
-    setShowImportModal(true); // Show the import modal
-  }
-  const handleCloseImportModal = () => {
-    setShowImportModal(false); // Close the import modal
-  };
 
-  const instructions =[  "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
+   const instructions =[  "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
     "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
     "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
+
+  const handleButtonClick = () => {
+    setShowImportModal(true);
+  }
+  const handleCloseImportModal = () => {
+    setShowImportModal(false);
+  };
 
   const handleDelete = async (id) => {
     setCustomerId(id);
@@ -140,12 +140,12 @@ const Customer = () => {
       const response = await CustomersService.delete(id);
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Customer deleted successfully');
-        fetchData(); // Refresh the data after deletion
+        fetchData();
       }
       return true;
     } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error while deleting customer:');
       console.error('Error deleting customer:', error);
-      toast.error(error?.response?.data?.message || error?.message);
     } finally {
       setShowConfirmModal(false);
     }

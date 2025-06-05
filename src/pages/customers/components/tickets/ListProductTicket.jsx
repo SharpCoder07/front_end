@@ -27,7 +27,8 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                 setProductTickets(response?.data?.data?.tickets || []);
             }
         } catch (error) {
-            toast.error(error?.message || 'An error occurred.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching product tickets');
+            console.error('Error fetching product tickets', error);
         }
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters,customerId]);
 

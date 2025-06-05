@@ -27,7 +27,6 @@ const EmployeeForm = (props) => {
             props.onSubmit(data);
             reset();
         } catch (error) {
-            console.error("Error in add contact person", error);
             if (error?.response?.status === 422) {
                 const errorData = error?.response?.data?.errors;
                 if (errorData) {
@@ -39,7 +38,8 @@ const EmployeeForm = (props) => {
                     });
                 }
             }
-            console.log("Error in add contact person", error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error adding contact person');
+            console.error('Error in add contact person', error);
         }
     };
 
@@ -59,7 +59,8 @@ const EmployeeForm = (props) => {
             }
 
         } catch (error) {
-            console.error("Error in get departments", error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
+            console.error('Error in fetching designations', error);
         }
     };
 
@@ -78,8 +79,8 @@ const EmployeeForm = (props) => {
                 return newDesignation;
             }
         } catch (error) {
-            console.warn("Error in create new designation", error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating new designation');
+           console.error('Error in creating new designation', error);
         }
     };
 
@@ -108,7 +109,8 @@ const EmployeeForm = (props) => {
                     // setSelectedDesignations(selectedDepartment?.designations || []);
                 }
             } catch (error) {
-                console.error("Error in get departments", error);
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching departments');
+                console.error('Error in fetching departments', error);
             }
         };
 

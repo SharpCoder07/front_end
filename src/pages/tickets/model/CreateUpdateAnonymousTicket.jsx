@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import UploadFile from '../../../components/UploadFile';
@@ -7,12 +7,12 @@ import { productTicketTypeOptions } from '../../../utils/OptionUtils';
 import { statusOptions, priorityOptions } from '../../../utils/OptionUtils';
 import ProductService from '../../../services/ProductService';
 import AsyncSelect from 'react-select/async';
+import { toast } from 'react-toastify';
 
 const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, errors, handleSubmit, customerOptions, onAnonymousTicketSubmit, setCustomerId = {}, setValue }) => {
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [requiredProduct, setRequiredProduct] = useState(true);
     const [selectedProduct, setSelectedProduct] = useState(null);
-
 
     const fetchAllProductOptions = async () => {
         try {
@@ -24,7 +24,8 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
                 }));
             }
         } catch (error) {
-            console.error("Error fetching product options:", error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error fetching product options:');
+            console.error('Error fetching product options:', error);
 
         }
     }
@@ -42,6 +43,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
             setValue('product_id', null);
         }
     }
+
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
@@ -91,7 +93,7 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
                                     defaultOptions
                                     isClearable={true}
                                     // isDisabled={!requiredProduct}
-                                    loadOptions={requiredProduct? fetchAllProductOptions: []}
+                                    loadOptions={requiredProduct ? fetchAllProductOptions : []}
                                     onChange={(selectedOption) => {
                                         setSelectedProduct(selectedOption);
                                         field.onChange(selectedOption ? selectedOption.value : null);

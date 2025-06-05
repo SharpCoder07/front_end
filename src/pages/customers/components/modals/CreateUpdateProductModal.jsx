@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -60,8 +60,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
 
     const modalTitle =
         flag === 'renewal' ? 'Renewal Order' :
-        flag === 'addon' ? 'Add-on Order' :
-        initialValues?.id ? 'Update Order' : 'Add Order';
+            flag === 'addon' ? 'Add-on Order' :
+                initialValues?.id ? 'Update Order' : 'Add Order';
 
     return (
         <Modal show={show} onHide={handleClose}>
@@ -150,10 +150,10 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                         <div className="col-12 col-md-6">
                             <label className="fw-bold">Status</label>
                             <SelectTag
-                             name="status"
-                             control={control}
-                             options={statusOptions}
-                             />
+                                name="status"
+                                control={control}
+                                options={statusOptions}
+                            />
                             {errors.status && <span className="text-danger mt-2">{errors.status.message}</span>}
                         </div>
                         <div className="col-12 col-md-6">

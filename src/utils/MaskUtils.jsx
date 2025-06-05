@@ -1,5 +1,3 @@
-// src/utils/maskUtils.js
-
 export const maskEmail = (email) => {
   if (!email) return '';
 
@@ -9,7 +7,6 @@ export const maskEmail = (email) => {
   const maskedEmail = `${name[0]}******@${domain}`;
   return maskedEmail;
 };
-
 
 export const maskPhone = (phone) => {
   if (!phone) return '';

@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import ConfirmModal from "../../../../modals/ConfirmModal";
 import { FaRegEdit } from "react-icons/fa";
 import { FaTrashAlt } from "react-icons/fa";
 
 const AddressCardComponent = ({ company, addresses, type, toggleView, onDelete }) => {
     const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [addressId, setAddressId] = React.useState(null);
-    const [addressType, setAddressType] = React.useState(null);
+    const [addressId, setAddressId] = useState(null);
+    const [addressType, setAddressType] = useState(null);
 
     const handleAddMore = () => {
         toggleView(type, 'form')

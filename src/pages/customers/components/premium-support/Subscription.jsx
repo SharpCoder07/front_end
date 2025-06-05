@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import PlanService from "../../../../services/PlanService";
 import SubscriptionService from "../../../../services/SubscriptionService";
 import { toast } from "react-toastify";
@@ -31,11 +31,11 @@ const Subscription = (props) => {
                 });
                 setValidities(initialValidities);
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred fetching plans data");
             }
         } catch (error) {
-            console.error("Error in fetching plans", error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching plans');
+            console.error('Error in fetching plans', error);
         } finally {
             setShowConfirmModal(false);
             setTempPlanId(null);
@@ -97,11 +97,11 @@ const Subscription = (props) => {
                 });
             }
              else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred while creating subscription");
             }
         } catch (error) {
-            console.error("Error in creating subscription:", error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating subscription');
+            console.error('Error in creating subscription', error);
         } finally {
             setLoading(false);
         }
@@ -139,7 +139,8 @@ const Subscription = (props) => {
                 setSubscriptionLogs(response?.data?.data);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching subscription logs');
+            console.error('Error fetching subscription logs', error);
         }
     }
     const handleClose = () => {

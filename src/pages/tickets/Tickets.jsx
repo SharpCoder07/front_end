@@ -83,8 +83,8 @@ const Tickets = () => {
                 setCurrentPage(response?.data?.data?.currentPage);
             }
         } catch (error) {
-            console.log(error)
             toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
+            console.error('Error in creating customer', error);
         }
 
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
@@ -119,7 +119,8 @@ const Tickets = () => {
                 setShowAssignModal(true);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+           toast.error(error?.response?.data?.message || error?.message || 'Error while fetching users');
+            console.error('Error fetching users', error);
         }
     };
 
@@ -162,8 +163,8 @@ const Tickets = () => {
             fetchTickets();
     
         } catch (error) {
-            console.log('error', error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while assigning ticket');
+            console.error('Error assigning ticket', error);
         }
     };
     
@@ -190,7 +191,8 @@ const Tickets = () => {
                 reset();
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while changing status or priority');
+            console.error('Error changing status or priority', error);
         }
     };
     const handleColumnChange = (record, type, tab) => {
@@ -265,7 +267,8 @@ const Tickets = () => {
                 setCustomerOptions(formattedCustomers);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customers');
+            console.error('Error fetching customers', error);
         }
     }, []);
 
@@ -289,7 +292,8 @@ const Tickets = () => {
                 setShowCreateAnonymousTicket(true);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating ticket');
+            console.error('Error creating ticket', error);
         }
     };
     const fetchCustomerProducts = useCallback(async (customerId) => {
@@ -299,7 +303,8 @@ const Tickets = () => {
                 setProductOptions(response?.data?.data);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customer products');
+            console.error('Error fetching customer products', error);
         }
     }, []);
 
@@ -311,7 +316,8 @@ const Tickets = () => {
                 setSubscriptionId(response?.data?.data?.subscription_id);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customer plans');
+            console.error('Error fetching customer plans', error);
         }
     }, []);
 
@@ -339,6 +345,7 @@ const Tickets = () => {
                 delete data?.status;
                 data.subscription_id = subscriptionId;
             }
+
             const response = await service.create({ data });
             if (response.status === 201) {
                 toast.success(response?.data?.message);
@@ -356,8 +363,8 @@ const Tickets = () => {
 
             }
         } catch (error) {
-            console.log('error', error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating ticket');
+            console.error('Error creating ticket', error);
         }
     };
 
@@ -409,8 +416,8 @@ const Tickets = () => {
                 setSelectedTickets(prevSelected => prevSelected.filter(ticketId => ticketId !== id));
             }
         } catch (error) {
-            console.log('error', error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while deleting ticket');
+            console.error('Error deleting ticket', error);
         }
     }
 
