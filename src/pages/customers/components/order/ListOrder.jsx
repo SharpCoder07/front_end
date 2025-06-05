@@ -157,7 +157,6 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const handleView = async (id) => {
     handleEdit(id, 'view');
   }
-console.log('show', showCustomerViewModal);
 
   return (
     <>
