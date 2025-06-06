@@ -198,3 +198,14 @@ export const genderOptions = [
     { value: 'female', label: 'Female' },
     { value: 'other', label: 'Other' },
 ]
+
+export const statusOptionsForSelect = [
+    { value: 'active', label: 'Active', is_default: true },
+    { value: 'inactive', label: 'Inactive', is_default: false },
+    { value: 'archived', label: 'Archived', is_default: false },
+];
+
+export const categoryTypeOptions = [
+    { value: 'regular', label: 'Regular', is_default: true },
+    { value: 'subscription', label: 'Subscription', is_default: false },
+];

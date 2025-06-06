@@ -28,6 +28,7 @@ const ListCategory = () => {
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
+        { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
         { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: [ 'delete'] }
 
@@ -102,12 +103,12 @@ const ListCategory = () => {
     const filterFields = [
         { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
         { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
+        { name: 'type', placeholder: 'Type' , Dropdown : "yes"  },
         { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
         { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
 
     ];
     const handleDelete = (category) => {
-        console.log("Delete ID:", category.id);
         setCustomerId(category.id);
         setShowConfirmModal(true);
     }

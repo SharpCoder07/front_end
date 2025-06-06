@@ -151,25 +151,24 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilte
         }
 
        if (matchedField?.DateDropdown === 'yes') {
-    return (
-        <div className="form-group mb-0">
-            <DatePicker
-                selected={filters[field.name] ? new Date(filters[field.name]) : null}
-                onChange={(date) => {
-                    setFilters((prev) => ({
-                        ...prev,
-                        [field.name]: date ? date.toISOString().split('T')[0] : '',
-                    }));
-                }}
-                placeholderText={field.placeholder || (field.name === 'start_date' ? 'Start Date' : 'End Date')}
-                className="form-control custom-datepicker"
-                dateFormat="yyyy-MM-dd"
-                style={{ width: '100%' }}
-            />
-        </div>
-    );
-}
-
+            return (
+                <div className="form-group mb-0">
+                    <DatePicker
+                        selected={filters[field.name] ? new Date(filters[field.name]) : null}
+                        onChange={(date) => {
+                            setFilters((prev) => ({
+                                ...prev,
+                                [field.name]: date ? date.toISOString().split('T')[0] : '',
+                            }));
+                        }}
+                        placeholderText={field.placeholder || (field.name === 'start_date' ? 'Start Date' : 'End Date')}
+                        className="form-control custom-datepicker"
+                        dateFormat="yyyy-MM-dd"
+                        style={{ width: '100%' }}
+                    />
+                </div>
+            );
+        }
 
         return (
             <input

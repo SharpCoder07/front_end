@@ -6,9 +6,16 @@ import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import SelectTag from "../../components/SelectTag";
+import { categoryTypeOptions, statusOptionsForSelect } from "../../utils/OptionUtils";
 
 const CreateCategory = () => {
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
+        defaultValues: {
+            type: categoryTypeOptions.find(option => option.is_default)?.value || "",
+            status: statusOptionsForSelect.find(option => option.is_default)?.value || ""
+        }
+    });
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const [user, setUser] = useState({});
@@ -53,7 +60,7 @@ const CreateCategory = () => {
                                 link_to1="/categories"
                                 className1="btn btn-sm btn-primary" 
                                 user={user}
-                                module="categories"
+                                module="category"
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -97,17 +104,46 @@ const CreateCategory = () => {
                                                         <p className="text-danger">{errors.description?.message}</p>
                                                     )}
                                                 </div>
+                                                <div className="mb-3">
+                                                    <label className="mb-1 form-label">Type</label>
+                                                    <SelectTag
+                                                        name="type"
+                                                        control={control}
+                                                        options={categoryTypeOptions}
+                                                        label="Type"
+                                                        onChange={(selectedOption) => {
+                                                                console.log("Selected Type:", selectedOption);
+                                                            }
+                                                        }
+                                                        isRequired={true}
+                                                    />
+                                                    {errors.type && <div className="text-danger">{errors.type.message}</div>}
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="mb-1 form-label">Status</label>
+                                                    <SelectTag 
+                                                        name="status"
+                                                        control={control}
+                                                        options={statusOptionsForSelect}
+                                                        label="Status"
+                                                        onChange={(selectedOption) => {
+                                                                console.log("Selected Status:", selectedOption);
+                                                            }
+                                                        }
+                                                    />
+                                                    {errors.status && <div className="text-danger">{errors.status.message}</div>}
+                                                </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Creating...' : 'Create'}
-                                                </button>
-                                                {loading && (
-                                                    <div className="mt-3">
-                                                        <div className="spinner-border text-primary" role="status">
-                                                            <span className="sr-only">Loading...</span>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                        {loading ? 'Creating...' : 'Create'}
+                                                    </button>
+                                                    {loading && (
+                                                        <div className="mt-3">
+                                                            <div className="spinner-border text-primary" role="status">
+                                                                <span className="sr-only">Loading...</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                )}
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>

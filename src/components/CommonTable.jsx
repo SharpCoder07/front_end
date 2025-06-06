@@ -95,7 +95,6 @@ const CommonTable = ({ loading,
   const renderCallLogs = (callLogs) => {
     const latestCallLog = callLogs?.[0];
     const rescheduledAt = latestCallLog?.rescheduled_at;
-
     if (!rescheduledAt) return <span>--</span>;
 
     return (

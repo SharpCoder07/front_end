@@ -13,6 +13,9 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import ConfirmModal from "../../modals/ConfirmModal"
+import ChangeCategory from "../../modals/ChangeCategory"
+import { useForm } from "react-hook-form"
+import CategoryService from "../../services/CategoryService"
 
 const ListProduct = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -24,8 +27,9 @@ const ListProduct = () => {
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [superAdmin, setSuperAdmin] = useState(false);
-
-
+    const [showCategoryModal, setShowCategoryModal] = useState(false);
+    const { formState: { errors }, control, handleSubmit } = useForm();
+    const [categoryList, setCategoryList] = useState([]);
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
@@ -67,6 +71,7 @@ const ListProduct = () => {
                 filters: appliedFilters,
             });
             if (products.status === 200 && products.data.success) {
+                await fetchCategoryList();
                 setRows(products?.data?.data?.products);
                 setTotalPages(products?.data?.data?.totalPages);
                 setCurrentPage(products?.data?.data?.currentPage);
@@ -191,7 +196,40 @@ const ListProduct = () => {
             setLoading(false);
         }
     }
+    // const updateProductInRows = (updatedProduct) => {
+    //     setRows(prevRows =>
+    //         prevRows.map(row => (row.id === updatedProduct.id ? updatedProduct : row))
+    //     );
+    // };
+    const onSubmit = async (data) => {
+        console.log("data", data);
+        // const categoryIds = data.category_id.map((category_id) => category_id.value);
 
+        // try {
+        //     for (let product_id of selectedRows) {
+        //         const requestBody = {
+        //             data: {
+        //                 category_id: categoryIds,
+        //             },
+        //         };
+        //         const response = await ProductService.changeCategory(product_id, requestBody);
+
+        //         if (response.status === 200) {
+        //             const leadResponse = await ProductService.get(product_id);
+        //             if (leadResponse.status) {
+        //                 updateProductInRows(leadResponse.data.data);
+        //             }
+        //         } else {
+        //             toast.error(`Failed to change category of product`);
+        //         }
+        //     }
+
+        //     toast.success('lead assigned to user(s) successfully');
+        //     handleCloseCategoryModal();
+        // } catch (error) {
+        //     toast.error('An error occurred. Please try again.');
+        // }
+    };
     const handleViewClick = async(product) => {
         try {
             if (!product.id) return;
@@ -206,6 +244,51 @@ const ListProduct = () => {
             toast.error(error?.response?.data?.message || error?.message);
         }
     }
+
+    const fetchCategoryList = async () => {
+        try {
+        const response = await CategoryService.listAll();
+        const formattedList = response.data.data.map(category => ({
+            value: category.id,
+            label: category.name + ' - ' + category.email,
+        }));
+        setCategoryList(formattedList);
+        } catch (err) {
+            console.error('Failed to load category list:', err);
+            toast.error(err?.response?.data?.message || err?.message || 'Failed to load category list');
+        }
+    };
+
+    const handleCheckboxChange = (rowId) => {
+        setSelectedRows(prevSelectedRows =>
+        prevSelectedRows.includes(rowId)
+            ? prevSelectedRows.filter(id => id !== rowId)
+            : [...prevSelectedRows, rowId]
+        );
+
+        if (!selectedRows.includes(rowId)) {
+
+        } else if (selectedRows.length === 1) {
+
+        }
+    };
+    const handleSelectAllChange = (e) => {
+        const isChecked = e.target.checked;
+        if (isChecked && rows.length > 0) {
+        setSelectedRows(rows.map(row => row.id));
+        } else {
+        setSelectedRows([]);
+
+        }
+    };
+  const handleShowCateogoryModal = (leadIds) => {
+    setSelectedRows(leadIds);
+    setShowCategoryModal(true);
+  }
+  const handleCloseCategoryModal = () => {
+    setShowCategoryModal(false);
+    setSelectedRows([]);
+  };
 
     return (
         <>
@@ -225,6 +308,20 @@ const ListProduct = () => {
                                 className1="btn btn-sm btn-secondary"
                                 user={user}
                                 module="product"
+                                extraButtons={Array.isArray(selectedRows) &&
+                                selectedRows.length >= 1 &&
+                                selectedRows.length <= rows.length && (
+                                    <button
+                                        className="btn btn-sm btn-danger me-2"
+                                        onClick={() => {
+                                            if (handleShowCateogoryModal) {
+                                                handleShowCateogoryModal(selectedRows);
+                                            }
+                                        }}
+                                        >
+                                         Change Category
+                                        </button>
+                                    )} 
                             />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
@@ -278,13 +375,15 @@ const ListProduct = () => {
                                             loading={loading}
                                             rows={rows}
                                             columns={columns}
+                                            onSelectAllChange={handleSelectAllChange}
                                             selectedRows={selectedRows}
                                             setSelectedRows={setSelectedRows}
+                                            onCheckboxChange={handleCheckboxChange}
                                             basePath="products"
                                             showLimitedOptions={true}
                                             offset={offset}
                                             getStatusBadgeClass={getStatusBadgeClass}
-                                            showCheckboxes={false}
+                                            showCheckboxes={true}
                                             handleDelete={handleDelete}
                                             handleView={handleViewClick}
                                             superAdmin={superAdmin}
@@ -296,6 +395,15 @@ const ListProduct = () => {
                                             currentPage={currentPage}
                                             totalPages={totalPages}
                                             setCurrentPage={setCurrentPage}
+                                        />
+                                        <ChangeCategory 
+                                            show={showCategoryModal}
+                                            handleClose={handleCloseCategoryModal}
+                                            handleSubmit={handleSubmit}
+                                            control={control}
+                                            CategoryList={categoryList}
+                                            onSubmit={onSubmit}
+                                            errors={errors}
                                         />
                                     </div>
                                 </div>

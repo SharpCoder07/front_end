@@ -7,7 +7,7 @@ const SelectTag = ({ name, control, options, label, onChange, defaultValue, isRe
       name={name}
       rules={isRequired ? { required: `The ${label} field is required.` } : {}}
       control={control}
-      defaultValue={defaultValue || null} // Set defaultValue from props
+      defaultValue={defaultValue ? defaultValue.value : null} // Set defaultValue from props
       render={({ field }) => (
         <Select
           {...field}
