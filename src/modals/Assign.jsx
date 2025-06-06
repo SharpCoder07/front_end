@@ -2,7 +2,7 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 
-const Assign = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubmit, errors }) => {
+const Assign = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubmit, errors, isMulti=true }) => {
   return (
     <Modal show={show} onHide={handleClose}>
       <Modal.Header closeButton>
@@ -20,7 +20,7 @@ const Assign = ({ show, handleClose, handleSubmit, control, AssigneeList, onSubm
                 render={({ field }) => (
                   <Select
                     {...field}
-                    isMulti
+                    isMulti={isMulti}
                     options={AssigneeList}
                   />
                 )}
