@@ -1,9 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
-// import { NavLink, Link } from 'react-router-dom'
 import AppHeader from '../../components/AppHeader'
 import AppSidebar from '../../components/AppSidebar'
 import PageHeader from '../../components/PageHeader'
-// import { FaEye } from 'react-icons/fa'
 import { ToastContainer, toast } from 'react-toastify'
 import FieldVisitService from '../../services/FieldVisitService'
 import Filters from '../../components/Filters'
@@ -22,7 +20,6 @@ import { fieldVisitStatusOptions } from '../../utils/OptionUtils'
 const ListFieldVisit = () => {
     const { handleSubmit, formState: { errors }, control } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
-
     const [loading, setLoading] = useState(false)
     const [rows, setRows] = useState([])
     const [error, setError] = useState('')
@@ -43,6 +40,7 @@ const ListFieldVisit = () => {
     const [showStatusModal, setShowStatusModal] = useState(false);
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [fieldVisitIds, setFieldVisitIds] = useState([]);
 
 
 
@@ -111,6 +109,7 @@ const ListFieldVisit = () => {
     }
 
     const handleShowAssignModal = async (fieldVisitIds) => {
+        setFieldVisitIds(fieldVisitIds);
         try {
             const response = await UsersService.list();
             if (response.status === 200) {
@@ -162,7 +161,7 @@ const ListFieldVisit = () => {
     const onStatusSubmit = async (data) => {
         try {
             data.status = data?.status?.value;
-            const response = await FieldVisitService.changeStatus(selectedFieldVisitId, {data});
+            const response = await FieldVisitService.changeStatus(selectedFieldVisitId, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message || 'Status updated successfully.');
                 fetchAllFieldVisits();
@@ -174,17 +173,21 @@ const ListFieldVisit = () => {
         }
     }
     const onAssigneeSubmit = async (data) => {
-       try {
-        const response = await FieldVisitService.assign(selectedRows, data);
-        if (response.status === 200) {
-            toast.success(response?.data?.message || 'Assignees updated successfully.');
-            fetchAllFieldVisits();
-            setShowAssignModal(false);
+        try {
+            const assigneeId = data?.assignee?.value;
+            data.field_visit_ids = fieldVisitIds;
+            delete data.assignee;
+            const response = await FieldVisitService.assign(assigneeId, {data});
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Assignees updated successfully.');
+                fetchAllFieldVisits();
+                setShowAssignModal(false);
+                setSelectedRows([]);
+            }
+        } catch (error) {
+            console.error('Error updating assignees:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to update assignees. Please try again later.');
         }
-       } catch (error) {
-        console.error('Error updating assignees:', error);
-        toast.error(error?.response?.data?.message || error?.message || 'Failed to update assignees. Please try again later.');
-       }
     }
 
     const getStatusBadgeClass = (status) => {
@@ -242,7 +245,21 @@ const ListFieldVisit = () => {
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                                module="field-visits" />
+                                module="field-visits"
+                                extraButtons={Array.isArray(selectedRows) &&
+                                    selectedRows.length >= 1 &&
+                                    selectedRows.length <= rows.length && (
+                                        <button
+                                            className="btn btn-sm btn-danger me-2"
+                                            onClick={() => {
+                                                if (handleShowAssignModal) {
+                                                    handleShowAssignModal(selectedRows);
+                                                }
+                                            }}
+                                        >
+                                            Assign Selected
+                                        </button>
+                                    )} />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -334,6 +351,7 @@ const ListFieldVisit = () => {
                     AssigneeList={assigneeList}
                     onSubmit={onAssigneeSubmit}
                     errors={errors}
+                    isMulti={false}
                 />
             )}
 
