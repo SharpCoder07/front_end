@@ -208,8 +208,3 @@ th.sticky-top {
 th.sticky-left {
   z-index: 3; /* Ensure it’s above normal cells */
 }
-/* Custom styling to make react-select appear invalid like Bootstrap */
-.is-invalid .react-select__control {
-  border-color: #dc3545;
-  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
-}
