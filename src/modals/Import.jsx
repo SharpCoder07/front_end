@@ -7,6 +7,7 @@ import { FaDownload } from "react-icons/fa";
 
 const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, statusOptions = [] , service , sampleFileUrl,sampleFileName ,columns , instructions}) => {
   const [selectedFile, setSelectedFile] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
@@ -20,11 +21,12 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
     const formData = new FormData();
     formData.append('file', selectedFile);
     formData.append('fileName', selectedFile.name);
-
+    setLoading(true);
     try {
       const response = await service.uploadFile(formData);
       if (response.status === 201) {
         toast.success(response.data.message || 'File uploaded successfully!');
+        setLoading(false);
         refreshData();
         handleClose();
       } else {
@@ -67,6 +69,13 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
                 />
               </div>
               <div className="table-responsive">
+              {loading ? (
+                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+              ): null}
                 <Table bordered responsive>
                   <thead>
                     <tr>

@@ -313,7 +313,7 @@ const Profiling = ({ type, removeCreateButton }) => {
                 user={user}
                 module="profiling"
                 button_label={type === "verified" ? null : "Create"}
-                button_label1="Import"
+                button_label1="Import Data"
                 link_to="create"
                 buttonAttributes1={{ onClick: handleShowImportModal }}
                 className={type === "verified" ? "" : "btn btn-sm btn-primary me-2"}
