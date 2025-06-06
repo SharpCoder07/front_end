@@ -227,7 +227,7 @@ export const navigation = [
   {
     "label": "Field Visits",
     "link": "/field-visits",
-    "name": "field-visit",
+    "name": "field_visit",
     "icon": "MdLocationPin",
     "isDefault": false
   },
