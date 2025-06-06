@@ -24,10 +24,11 @@ const EditCheckList = () => {
             if (response.status === 200) {
                 setGroups(response?.data?.data);
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred fetching groups");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching groups');
+            console.error('Error fetching groups', error);
         } finally {
             setLoading(false);
         }
@@ -40,10 +41,11 @@ const EditCheckList = () => {
                 if (response.status === 200) {
                     reset(response?.data?.data);
                 } else {
-                    toast.error(response?.data?.message);
+                    toast.error(response?.data?.message || "An error occurred fetching checklists");
                 }
             } catch (error) {
-                toast.error(error?.message || "An error occurred");
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching checklists');
+                console.error('Error fetching checklists', error);
             }
         };
 
@@ -60,10 +62,11 @@ const EditCheckList = () => {
                 reset(response?.data?.data);
                 toast.success(response?.data?.message);
             } else {
-                toast.error(response?.data?.message);
+               toast.error(response?.data?.message || "An error occurred updating checklists");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while updating checklists');
+            console.error('Error updating checklists', error);
         } finally {
             setLoading(false);
         }

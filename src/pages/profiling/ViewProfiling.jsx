@@ -93,7 +93,8 @@ function ViewProfiling() {
                     toast.error(response.data.message);
                 }
             } catch (error) {
-                toast.error(error?.message || 'Something went wrong');
+                toast.error(error?.response?.data?.message || error?.message || 'Error fetching profile data');
+                console.error('Error fetching profile data', error);
             } finally {
                 setLoading(false);
             }
@@ -110,8 +111,9 @@ function ViewProfiling() {
                 }));
 
                 setAssigneeList(formattedAssigneeList);
-            } catch (err) {
-                toast.error(err?.message || 'Failed to load assignees');
+            } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+                console.error('Error in load assignees', error);
             }
         };
 
@@ -122,10 +124,11 @@ function ViewProfiling() {
                 if (response.status === 200 && response.data.success) {
                     setAllCallLogs(response.data.data || []);
                 } else {
-                    console.error('Error fetching data:', response);
+                    toast.error(response?.data?.message || "An error occurred fetching call logs");
                 }
             } catch (error) {
-                console.error('Error:', error);
+               toast.error(error?.response?.data?.message || error?.message || 'Error fetching call logs');
+               console.error('Error fetching call logs', error);
             } finally {
                 setLoading(false);
             }
@@ -157,12 +160,13 @@ function ViewProfiling() {
             if (response.status === 201) {
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
-                toast.success('Call log saved successfully!');
+                toast.success(response?.data?.message ||'Call log saved successfully!');
             } else {
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Something went wrong while saving the data');
+            console.error('Error saving call log data', error);
         }
     };
 
@@ -182,17 +186,16 @@ function ViewProfiling() {
                 if (assignResponse.status) {
                     setProfile(assignResponse.data.data);
                 } else {
-                    toast.error('Failed to update profile');
+                    toast.error(response?.data?.message || 'Failed to assign profile');
                 }
                 toast.success(response?.data?.message || 'Profile assigned successfully!');
                 handleCloseAssignModal();
             } else {
-                console.error('Error assigning profile:', response?.data?.message);
                 toast.error(response?.data?.message || 'Failed to assign profile');
             }
         } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error assigning profile');
             console.error('Error assigning profile:', error);
-            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
         }
     };
 
@@ -215,12 +218,12 @@ function ViewProfiling() {
                 handleCloseStatusModal();
             }
             else {
-                console.error('Error updating status:', response?.data?.message);
-                toast.error(response?.data?.message || "An error occurred.");
+                toast.error(response?.data?.message || "Error in updating status");
             }
 
         } catch (error) {
-            toast.error(error?.message || "An error occurred.");
+            toast.error(error?.response?.data?.message || error?.message || 'Error updating status');
+            console.error('Error updating status', error);
 
         }
     };

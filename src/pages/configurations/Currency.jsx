@@ -26,6 +26,7 @@ const Currency = () => {
                     name: currency,
                 })) ?? []);
             } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching currencies');
                 console.error('Failed to fetch currencies:', error);
             }
         };
@@ -39,20 +40,20 @@ const Currency = () => {
         try {
             const response = await configurationService.createConfiguration(requestBody);
 
-            if (response?.data?.status) { 
+            if (response?.data?.status) {
                 toast.success(response?.data?.data?.message);
                 reset();
             }
         } catch (error) {
-            if (error?.response) { 
+            if (error?.response) {
                 const validationErrors = error?.response?.data?.data?.errors ?? [];
                 validationErrors.forEach(err => {
-                    console.error(`${err?.field}: ${err?.message}`); 
+                    console.error(`${err?.field}: ${err?.message}`);
                     toast.error(`${err?.field}: ${err?.message}`);
                 });
             } else {
-                console.error('Failed to submit data:', error);
-                toast.error('Something went wrong.');
+                toast.error(error?.response?.data?.message || error?.message || 'Error creating currency configuration');
+                console.error('Failed to submit currency configuration', error);
             }
         }
     };
@@ -61,12 +62,12 @@ const Currency = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Currency' user={user}
-                            module="configuration" />
+                                module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">

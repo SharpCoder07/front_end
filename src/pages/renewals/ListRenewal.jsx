@@ -56,7 +56,8 @@ const ListRenewal = () => {
       }
     } catch (error) {
       setLoading(false);
-      console.error("Error in fetching all customers products", error);
+       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
+       console.error('Error in fetching all customers products', error);
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab, appliedFilters])
 
@@ -96,6 +97,7 @@ const ListRenewal = () => {
         setProductList(response?.data?.data);
       }
     } catch (error) {
+       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
       console.error("Error in fetching all customers products", error);
     }
   }
@@ -106,7 +108,8 @@ const ListRenewal = () => {
         setCustomerProductData(response?.data?.data);
       }
     } catch (error) {
-      console.error("Error in fetching all customers products", error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
+      console.error('Error in fetching all customers products', error);
     }
   }
   const sendEmail = async (id, type) => {
@@ -119,8 +122,8 @@ const ListRenewal = () => {
       }
       return true
     } catch (error) {
-      console.error("Error in sending email", error);
       toast.error(error?.response?.data?.message || error?.message || 'Error in sending email');
+      console.error("Error in sending email", error);
     }
   }
 
@@ -131,7 +134,7 @@ const ListRenewal = () => {
         const response = await CustomersService.updateProducts(id, { data });
 
         if (response.status === 200) {
-          toast.success(response.data.message);
+          toast.success(response.data.message || "Product updated Successfully");
           setProducts(prev =>
             prev.map(item => item.id === id ? response.data.data : item)
           );
@@ -140,17 +143,17 @@ const ListRenewal = () => {
         const response = await CustomersService.createProducts({ data });
 
         if (response.status === 201) {
-          toast.success(response.data.message);
+          toast.success(response.data.message || "Product created Successfully");
           setProducts(prev => [...prev, response.data.data]);
         }
       }
 
       return true;
     } catch (error) {
-      console.error("Error in updating product", error);
       toast.error(
         error?.response?.data?.message || error?.message || 'Error in updating product'
       );
+      console.error("Error in updating product", error);
       return false;
     }
   };
@@ -179,12 +182,11 @@ const ListRenewal = () => {
         setRenewalDays(value);
          }
       } else {
-        toast.error(response?.data?.message);
+        toast.error(response?.data?.message || "An error occurred while fetching configurations");
       }
     } catch (error) {
-      console.error(error);
-
-      toast.error(error?.message || "An error occurred");
+        toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
+        console.error('Error in getting configurations.', error);
     }
   }, []);
   useEffect(() => {
@@ -202,8 +204,8 @@ const ListRenewal = () => {
         toast.error(response.data.message || 'Failed to delete product.');
       }
     } catch (error) {
-      console.error("Error in deleting product", error);
       toast.error(error?.response?.data?.message || error?.message || 'Error in deleting product');
+      console.error("Error in deleting product", error);
     }
     }
   return (

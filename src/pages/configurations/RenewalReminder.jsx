@@ -46,7 +46,8 @@ const RenewalReminder = () => {
       }
     } catch (error) {
       setLoading(false);
-      toast.error(error?.message || "An error occurred");
+       toast.error(error?.response?.data?.message || error?.message || 'Error while updating or creating renewal remainder configuration');
+       console.error('Error updating or creating renewal remainder configuration', error);
     }
   };
 
@@ -62,10 +63,11 @@ const RenewalReminder = () => {
           value: responseData?.value || "",
         });
       } else {
-        toast.error(response?.data?.message);
+        toast.error(response?.data?.message || "An error occurred while getting configurations");
       }
     } catch (error) {
-      toast.error(error?.message || "An error occurred");
+      toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
+      console.error('Error in getting configurations.', error);
     }
   }, [reset, settingName]);
   useEffect(() => {

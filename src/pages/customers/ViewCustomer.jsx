@@ -40,6 +40,9 @@ const ViewCustomer = () => {
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
+     const handleUserData = (user) => {
+        setUser(user);
+    }
     const [selectedStatus, setSelectedStatus] = useState('');
     const [showCallLogModal, setShowCallLogModal] = useState(false);
     const handleCloseCallLogModal = () => setShowCallLogModal(false);
@@ -103,35 +106,33 @@ const ViewCustomer = () => {
                     toast.error(response?.data?.message);
                 }
             } catch (error) {
-                console.log("Some error occured", error);
-                toast.error('Something went wrong');
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customer data');
+                console.error('Error fetching customer data', error);
             } finally {
                 setLoadingCustomer(false);
             }
         };
 
         const fetchCallLogs = async () => {
-        try {
-            const response = await CallLogService.getLogByType(type, id);
-            if (response.status === 200 && response.data.success) {
-                setAllCallLogs(response.data.data || []);
-            } else {
-                console.error('Error fetching data:', response);
+            try {
+                const response = await CallLogService.getLogByType(type, id);
+                if (response.status === 200 && response.data.success) {
+                    setAllCallLogs(response.data.data || []);
+                } else {
+                    toast.error(response?.data?.message || "An error occurred while fetching call logs");
+                }
+            } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || 'Error fetching call logs data');
+                console.error('Error fetching call logs data', error);
             }
-        } catch (error) {
-            console.error('Error:', error);
-        }
         };
-
 
         if (id) {
             fetchCustomer();
             fetchCallLogs();
         }
     }, [id]);
-    const handleUserData = (user) => {
-        setUser(user);
-    }
+   
     const onDelete = async (id, type) => {
         if (!id) return;
         try {
@@ -143,7 +144,7 @@ const ViewCustomer = () => {
                     ...prevCustomer,
                     billingaddresses: updatedData
                 }));
-                toast.success("Address deleted successfully!");
+                toast.success(response?.data?.message ||"Address deleted successfully!");
                 setTab('billing', updatedData, false, true)
             } else if (type === 'shipping') {
                 await BillingShippingService.deleteShippingAddress(id);
@@ -153,7 +154,7 @@ const ViewCustomer = () => {
                     shippingaddresses: updatedData
                 })
                 );
-                toast.success("Address deleted successfully!");
+                toast.success(response?.data?.message ||"Address deleted successfully!");
                 setTab('shipping', updatedData, false, true)
             } else if (type === 'contact') {
                 await EmployeeService.delete(id);
@@ -163,15 +164,14 @@ const ViewCustomer = () => {
                     employees: updatedData
                 })
                 );
-                toast.success("Contact deleted successfully!");
+                toast.success(response?.data?.message ||"Contact deleted successfully!");
                 setTab('contact', updatedData, false, true)
             } else {
-                console.log("Some error");
-                toast.error("Some error!");
+                 toast.error(response?.data?.message || "An error occurred deleting data");
             }
-        } catch (err) {
-            console.log("Error in deleting", err);
-            toast.error(`Failed to deleting: ${err.message}`);
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error while deleting data');
+            console.error('Error in deleting data', error);
         }
     };
 
@@ -185,7 +185,7 @@ const ViewCustomer = () => {
                 })
                 );
                 toggleView('billing', 'card');
-                toast.success(updateBillingAddress.data.message);
+                toast.success(updateBillingAddress.data.message || "Billing address updated successfully");
             } else {
                 const createBillingAddress = await BillingShippingService.createBillingAddress({ data });
                 setCustomer(prevCustomer => ({
@@ -194,11 +194,11 @@ const ViewCustomer = () => {
                 })
                 );
                 toggleView('billing', 'card');
-                toast.success(createBillingAddress.data.message);
+                toast.success(createBillingAddress.data.message || "Billing address created successfully");
             }
         } catch (error) {
-            const message = error.response?.data?.data?.message || 'Error saving billing address!';
-            toast.error(message);
+            toast.error(error?.response?.data?.message || error?.message || 'Error saving billing address!');
+            console.error('Error saving billing address!', error);
             toggleView('billing', 'card');
         }
     };
@@ -213,7 +213,7 @@ const ViewCustomer = () => {
                 })
                 );
                 toggleView('shipping', 'card');
-                toast.success(updateShippingAddress.data.message);
+                toast.success(updateShippingAddress.data.message || "Shipping address updated successfully");
             } else {
                 const createShippingAddress = await BillingShippingService.createShippingAddress({ data });
                 setCustomer(prevCustomer => ({
@@ -222,11 +222,11 @@ const ViewCustomer = () => {
                 })
                 );
                 toggleView('shipping', 'card');
-                toast.success(createShippingAddress.data.message);
+                toast.success(createShippingAddress.data.message|| "Shipping address created successfully");
             }
         } catch (error) {
-            const message = error.response?.data?.data?.message || 'Error saving shipping address!';
-            toast.error(message);
+            toast.error(error?.response?.data?.message || error?.message || 'Error saving shipping address!');
+            console.error('Error saving shipping address!', error);
             toggleView('shipping', 'card');
         }
     };
@@ -240,7 +240,7 @@ const ViewCustomer = () => {
                     employees: prevCustomer.employees.map(employee => employee.id === data.id ? updateContact.data.data : employee)
                 })
                 );
-                toast.success(updateContact.data.message);
+                toast.success(updateContact.data.message || "Contact updated successfully");
                 toggleView('contact', 'card');
             } else {
                 const createContact = await EmployeeService.create({ data });
@@ -250,7 +250,7 @@ const ViewCustomer = () => {
                     employees: [...prevCustomer.employees, createContact.data.data]
                 })
                 );
-                toast.success(createContact.data.message);
+                toast.success(createContact.data.message || "Contact created successfully");
                 toggleView('contact', 'card');
             }
         } catch (error) {
@@ -260,8 +260,8 @@ const ViewCustomer = () => {
                     toast.error(`${fieldError.message.isNotEmpty}`);
                 });
             } else {
-                console.log('Error in creating contact:', [error]);
-                toast.error(error?.response?.data?.message || 'An error occurred.');
+                toast.error(error?.response?.data?.message || error?.message || 'Error in creating contact:');
+                console.error('Error in creating contact:', error);
             }
         }
     };
@@ -313,12 +313,13 @@ const ViewCustomer = () => {
             if (response.status === 201) {
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
-                toast.success('Call log saved successfully!');
+                toast.success(response?.data?.message ||'Call log saved successfully!');
             } else {
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong while saving the data');
+            toast.error(error?.response?.data?.message || error?.message || 'An error occured while saving the call log data');
+            console.error('Error occured saving call log data', error);
         }
     };
 

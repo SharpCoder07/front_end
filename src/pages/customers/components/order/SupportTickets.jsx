@@ -1,4 +1,3 @@
-import React from 'react'
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import ProductTicketService from '../../../../services/ProductTicketService';
@@ -11,19 +10,21 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
     const [view, setView] = useState('list');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
+
     const onTicketSubmit = async(data) => {
         try {
             data.customer_id = customerId;
             const response = await ProductTicketService.create({data});
             if (response.status === 201) {
-                toast.success(response?.data?.data?.message);
+                toast.success(response?.data?.data?.message|| "An error occurred creating support ticket");
                 setView('list');
                 setListType('list');
                 setRows(prevRows => [...prevRows, response?.data?.data]);
                 reset();
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error creating support ticket');
+            console.error('Error creating support ticket', error);
         }
     };
 
@@ -41,7 +42,8 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
                     setView(response?.data?.data?.tickets.length > 0 ? 'list' : 'form');
                 }
             } catch (error) {
-                toast.error(error?.message || "An error occurred while fetching support tickets");
+                toast.error(error?.response?.data?.message || error?.message || 'An error occurred while fetching support tickets');
+                console.error('Error fetching support tickets', error);
             } finally {
                 setLoading(false);
             }
@@ -55,7 +57,7 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
             const response = await ProductTicketService.assign(id, { data });
             if (response.status === 200) {
                 const responseData = response?.data?.data;
-                toast.success(response?.data?.message);
+                toast.success(response?.data?.message || "Ticket assigned successfully");
                 setRows(prevRows =>
                     prevRows.map(row => {
                         if (row.id === id) {
@@ -74,7 +76,8 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
 
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while assigning tickets');
+            console.error('Error assigning tickets', error);
         }
     };
 
@@ -89,8 +92,8 @@ const SupportTickets = ({ customerId, priorityOptions, statusOptions, productOpt
                 closeAllModals();
             }
         } catch (error) {
-            console.log("Error in changing support status or priority.", [error]);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error in changing support status or priority.');
+            console.error('Error in changing support status or priority.', error);
         }
     };
     

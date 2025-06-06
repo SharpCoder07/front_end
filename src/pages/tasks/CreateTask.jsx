@@ -45,8 +45,9 @@ const CreateTask = () => {
         }));
 
         setAssigneeList(formattedAssigneeList);
-      } catch (err) {
-        toast.error('Failed to load assignees');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+      console.error('Error loading assignees', error);
       }
     };
 
@@ -60,8 +61,9 @@ const CreateTask = () => {
         }));
 
         setTypeOptions(formattedType);
-      } catch (err) {
-        toast.error(err?.response?.data?.message || err?.message || 'Failed to load types');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load types');
+        console.error('Error loading types', error);
       }
     };
 
@@ -92,10 +94,11 @@ const CreateTask = () => {
           navigate('/tasks');
         }, 2000);
       } else {
-        toast.error('Failed to create task. Please try again.');
+        toast.error(response?.data?.message || "An error occurred creating task");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to create task.');
+      console.error('Error creating task', error);
     } finally {
       setLoading(false);
     }

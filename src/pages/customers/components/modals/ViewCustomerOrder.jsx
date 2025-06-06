@@ -1,4 +1,3 @@
-import React from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { FaBarcode, FaCalendarAlt, FaBoxes, FaClipboard, FaFileInvoice, FaIndustry } from 'react-icons/fa';
 

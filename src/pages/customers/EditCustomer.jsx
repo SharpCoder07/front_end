@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
@@ -22,10 +22,10 @@ const EditCustomer = () => {
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
-
   const handleUserData = (user) => {
     setUser(user);
   }
+
   const fetchCountries = useCallback(async () => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
@@ -86,8 +86,8 @@ const EditCustomer = () => {
           setShowOtherInput(true);
         }
       } catch (error) {
-        console.error('Error fetching customer data', error);
-        toast.error('Failed to load customer data');
+        toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer data');
+        console.error('Failed to load customer data', error);
       }
     };
 
@@ -99,11 +99,11 @@ const EditCustomer = () => {
     try {
       const response = await CustomersService.update(id, { data });
       if (response.status === 200) {
-        toast.success('Customer data updated successfully');
+        toast.success(response?.data?.message ||'Customer data updated successfully');
       }
     } catch (error) {
-      console.log(error)
-      toast.error('Something went wrong');
+      toast.error(error?.response?.data?.message || error?.message || 'Error while updating customer data');
+      console.error('Error updating customer data', error);
     }
   };
 

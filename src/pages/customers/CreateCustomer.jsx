@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
@@ -14,8 +14,6 @@ import SelectTag from '../../components/SelectTag';
 import DesignationService from '../../services/DesignationService';
 import AsyncSelect from 'react-select/async';
 
-
-
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
   const navigate = useNavigate();
@@ -27,10 +25,10 @@ const CreateCustomer = () => {
   const [user, setUser] = useState({});
   const [showContactForm, setShowContactForm] = useState(false);
   const [selectedDesignation, setSelectedDesignation] = useState(null);
-
   const handleUserData = (user) => {
     setUser(user);
   }
+
   const onSubmit = async (data) => {
 
     try {
@@ -43,8 +41,8 @@ const CreateCustomer = () => {
         }, 1000);
       }
     } catch (error) {
-      console.log(error)
       toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
+      console.error('Error creating customer', error);
     }
   };
 

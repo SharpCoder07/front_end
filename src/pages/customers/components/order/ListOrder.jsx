@@ -14,7 +14,6 @@ import ConfirmModal from '../../../../modals/ConfirmModal';
 import CustomerProductService from '../../../../services/CustomerProductService';
 import ViewCustomerOrder from '../modals/ViewCustomerOrder';
 
-
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
   const [showProductModal, setShowProductModal] = useState(false);
@@ -38,14 +37,15 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         setProductList(response.data?.data || []);
       }
     } catch (error) {
-      console.error(error);
-      toast.error(error?.message || 'Failed to fetch product list.');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+      console.error('Failed to fetch product list.', error);
     }
   };
 
   useEffect(() => {
     fetchProductList();
   }, []);
+
   const handleEdit = async (id, view = '') => {
     try {
       const response = await CustomerService.getProducts(id);
@@ -58,8 +58,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         setShowProductModal(true);
       }
     } catch (error) {
-      console.error(error);
-      toast.error(error?.message || 'Failed to fetch product details.');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product details');
+      console.error('Failed to fetch product details.', error);
     }
   };
 
@@ -110,8 +110,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         return true;
       }
     } catch (error) {
-      console.error(error);
-      toast.error(error?.message || 'Failed to process the request.');
+      toast.error(error?.response?.data?.message || error?.message || 'Error while updating or creating product');
+      console.error('Error creating or updating product', error);
     } finally {
       setLoading(false);
     }
@@ -149,15 +149,14 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         toast.error(response?.data?.message || 'Failed to delete product.');
       }
     } catch (error) {
-      console.error("Error in deleting product", error);
       toast.error(error?.response?.data?.message || error?.message || 'Error in deleting product');
+      console.error("Error in deleting product", error);
     }
   };
 
   const handleView = async (id) => {
     handleEdit(id, 'view');
   }
-console.log('show', showCustomerViewModal);
 
   return (
     <>
@@ -247,7 +246,7 @@ console.log('show', showCustomerViewModal);
                 onSubmit={onSubmit}
                 superAdmin={superAdmin}
                 handleDeleteClick={handleDeleteClick}
-                 handleView={handleView}
+                handleView={handleView}
               />
             ) : activeTab === 'all' && view === 'products' ? (
               <AllOrders

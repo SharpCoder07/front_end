@@ -26,10 +26,10 @@ const CreateUser = () => {
   const [departmentOptions, setDepartmentOptions] = useState([]);
   const [designationOptions, setDesignationOptions] = useState([]);
   const [user, setUser] = useState({});
-  
   const handleUserData = (user) => {
       setUser(user);
   }
+  
   const fetchRoleOptions = async(inputValue) => {
     try{
       const roleList = await RolesService.listAll(inputValue);

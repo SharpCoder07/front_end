@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
@@ -94,11 +94,11 @@ const Lead = () => {
         setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
-        console.error('Error in fetching leads data:', response);
+        toast.error(response?.data?.message || "Error in fetching leads data:");
       }
     } catch (error) {
-      console.error('Error fetching data:', error);
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to load data');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to load lead data');
+      console.error('Error fetching lead data:', error);
     } finally {
       setLoading(false);
     }
@@ -116,9 +116,9 @@ const Lead = () => {
         label: assignee.name + ' - ' + assignee.email,
       }));
       setAssigneeList(formattedAssigneeList);
-    } catch (err) {
-      console.error('Failed to load assignees');
-      toast.error(err?.response?.data?.message || err?.message || 'Failed to load assignees');
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+      console.error('Failed to load assignees', error);
     }
   };
 
@@ -140,16 +140,16 @@ const Lead = () => {
           if (leadResponse.status) {
             updateLeadInRows(leadResponse.data.data);
           }
+           toast.success(response?.data?.message ||'lead assigned to user(s) successfully');
 
         } else {
-          toast.error(`Failed to assign profile ID ${leadId}`);
+          toast.error(response?.data?.message || `Failed to assign leads ID ${leadId}`);
         }
       }
-
-      toast.success('lead assigned to user(s) successfully');
       handleCloseAssignModal();
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+       toast.error(error?.response?.data?.message || error?.message || 'Error in assigning lead');
+       console.error('Error in assigning lead', error);
     }
   };
 
@@ -167,14 +167,15 @@ const Lead = () => {
         setRows(prevRows => prevRows.map(row =>
           row.id === selectedLeadId ? { ...row, status: data.status.value } : row
         ));
-        toast.success("Lead status updated successfully");
+        toast.success(response?.data?.message ||"Lead status updated successfully");
         handleCloseStatusModal();
       }
       else {
-        toast.error(response.message || "An error occurred.");
+        toast.error(response?.data?.message || "An error occurred while updating lead status");
       }
     } catch (error) {
-      toast.error(error?.message || "An error occurred.");
+      toast.error(error?.response?.data?.message || error?.message || 'Error updating lead status');
+      console.error('Error in updating lead status', error);
     }
   };
 
@@ -309,10 +310,11 @@ const Lead = () => {
         toast.error(response?.data?.message || 'Failed to delete lead.');
       }
     } catch (error) {
-      console.error("Error in deleting lead", error);
       toast.error(error?.response?.data?.message || error?.message || 'Error in deleting lead');
+      console.error("Error in deleting lead", error);
     }
   };
+
   return (
     <>
       <AppSidebar />
@@ -321,7 +323,7 @@ const Lead = () => {
         <div className="container-fluid">
         <div className="row justify-content-center">
         <div className="col-12 ">
-          <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
+          <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
             className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" extraButtons={Array.isArray(selectedRows) &&
               selectedRows.length >= 1 &&
               selectedRows.length <= rows.length && (

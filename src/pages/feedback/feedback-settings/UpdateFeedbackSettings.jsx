@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Modal } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 

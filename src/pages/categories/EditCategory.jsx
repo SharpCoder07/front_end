@@ -26,12 +26,12 @@ const EditCategory = () => {
                 if (response.status === 200) {
                     reset(response?.data?.data);
                 } else {
+                    toast.error(response?.data?.message || "Error in fetching category");
                     console.error("Error in fetching category", response);
-                    toast.error(response?.data?.message);
                 }
             } catch (error) {
-                console.error("Error in fetching category", error);
-                toast.error(error?.message || "An error occurred");
+                toast.error(error?.response?.data?.message || error?.message || 'Error in fetching category');
+                console.error('Error in fetching category', error);
             }
         };
         fetchCategory();
@@ -47,12 +47,12 @@ const EditCategory = () => {
                     navigate("/categories");
                 }, 2000);
             } else {
+                toast.error(response?.data?.message || "An error occurred in updating category");
                 console.error("Error in updating category", response);
-                toast.error(response?.data?.message);
             }
         } catch (error) {
-            console.error("Error in updating category", error);
-            toast.error(error?.message || "Error in updating category");
+            toast.error(error?.response?.data?.message || error?.message || 'Error in updating category');
+            console.error('Error in updating category', error);
         } finally {
             setLoading(false);
         }
@@ -62,7 +62,7 @@ const EditCategory = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -142,16 +142,16 @@ const EditCategory = () => {
                                                     {errors.status && <div className="text-danger">{errors.status.message}</div>}
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Updating...' : 'Update'}
-                                                </button>
-                                                {loading && (
-                                                    <div className="mt-3">
-                                                        <div className="spinner-border text-primary" role="status">
-                                                            <span className="sr-only">Loading...</span>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                        {loading ? 'Updating...' : 'Update'}
+                                                    </button>
+                                                    {loading && (
+                                                        <div className="mt-3">
+                                                            <div className="spinner-border text-primary" role="status">
+                                                                <span className="sr-only">Loading...</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                )}
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>

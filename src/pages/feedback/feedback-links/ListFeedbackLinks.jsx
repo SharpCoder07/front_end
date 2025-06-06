@@ -45,7 +45,8 @@ const ListFeedbackLinks = () => {
             }
         } catch (error) {
             setLoading(false);
-            console.error(error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedback links');
+            console.error('Error fetching feedback links', error);
         } finally {
             setLoading(false);
         }

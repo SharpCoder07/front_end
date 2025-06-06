@@ -6,7 +6,7 @@ const ChangeCategory = ({ show, handleClose, handleSubmit, control, categoryList
   return (
     <Modal show={show} onHide={handleClose}>
       <Modal.Header closeButton>
-        <Modal.Title>Assign</Modal.Title>
+        <Modal.Title>Select Category</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)}>

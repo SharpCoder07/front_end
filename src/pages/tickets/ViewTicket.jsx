@@ -18,7 +18,6 @@ import CallLog from '../../modals/CallLog';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
 import { DateFormat, DateTimeFormat } from '../../utils/DateFormat';
 import AnonymousTicketService from '../../services/AnonymousTicketService';
-import ViewCard from '../../components/ViewCard';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -68,7 +67,7 @@ const ViewTicket = () => {
                     console.error('Unexpected response:', response);
                 }
             } catch (error) {
-                toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+                toast.error(error?.response?.data?.message || error?.message || "Error fetching ticket:");
                 console.error('Error fetching ticket:', error.message);
             }
         };
@@ -90,7 +89,7 @@ const ViewTicket = () => {
                     console.error('Unexpected response:', response);
                 }
             } catch (error) {
-                toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+                toast.error(error?.response?.data?.message || error?.message || "Error while fetching replies:");
                 console.error('Error fetching replies:', error.message);
             }
         };
@@ -115,7 +114,8 @@ const ViewTicket = () => {
                 reset();
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "Error while creating reply.");
+            console.error('Error in creating reply.', error);
         }
     };
     const handleColumnChange = (record, type) => {
@@ -139,7 +139,8 @@ const ViewTicket = () => {
                 setShowAssignModal(true);
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "An error occurred while fetching users");
+            console.error('Error fetching users', error);
         }
     };
 
@@ -157,7 +158,8 @@ const ViewTicket = () => {
                 reset();
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "Error while changing status or priority");
+            console.error('Error in changing status or priority', error);
         }
     };
 
@@ -180,7 +182,8 @@ const ViewTicket = () => {
                 reset();
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || "Error while assigning ticket");
+            console.error('Error in assigning ticket', error);
         }
     };
 
@@ -197,10 +200,11 @@ const ViewTicket = () => {
             if (response.status === 200) {
                 setAllCallLogs(response?.data?.data || []);
             } else {
-                console.error('Error fetching data:', response);
+                toast.error(response?.data?.message || "An error occurred fetching call logs");
             }
         } catch (error) {
-            console.error(error?.response?.data?.message || error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call logs');
+            console.error('Error in fetching call logs', error);
         } finally {
             setLoading(false);
         }
@@ -239,10 +243,11 @@ const ViewTicket = () => {
                 setShowCallLogModal(false);
                 reset();
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred creating call log");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating call log');
+            console.error('Error in creating call log', error);
         }
     };
 
@@ -256,10 +261,11 @@ const ViewTicket = () => {
                 toast.success(response?.data?.message);
                 reset();
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred updating ticket");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while updating ticket');
+            console.error('Error in updating ticket', error);
         }
     };
 
@@ -280,19 +286,19 @@ const ViewTicket = () => {
                                 button_label2={hasAccess ? "Recent Activity" : null}
                                 className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                                 buttonAttributes1={{ onClick: handleButtonClick }}
-                                buttonAttributes2={{onClick: handleShowRecentActivity}}
+                                buttonAttributes2={{ onClick: handleShowRecentActivity }}
 
                                 className1="btn btn-sm btn-info"
                                 user={user}
                                 module="tickets"
                             />
-                                <div className="row">
-                                <RecentActivity 
-                                type={type}
-                                show={showRecentActivity}
-                                onHide={handleClosRecentActivity}
-                                /> 
-                                </div>
+                            <div className="row">
+                                <RecentActivity
+                                    type={type}
+                                    show={showRecentActivity}
+                                    onHide={handleClosRecentActivity}
+                                />
+                            </div>
                         </div>
                         <div className="tab-content">
                             <div
@@ -301,7 +307,7 @@ const ViewTicket = () => {
                                 role="tabpanel"
                                 aria-labelledby="contactsListTab"
                             >
-                                
+
                                 <div className="card">
                                     <div className="card-header">
                                         <div className="row align-items-center">
@@ -331,174 +337,174 @@ const ViewTicket = () => {
                                         </div>
                                     </div>
                                     <div className="col-12 col-sm-12 col-md-8">
-                                    <div className="card-body">
-                                        <div className="row">
-                                            <div className="col-12 col-md-12 col-lg-12 mb-4">
-                                                <div className="card p-4">
-                                                    <div className="row">
-                                                        <div className="col-12">
-                                                            <div className="form-group d-flex justify-content-between mb-3">
-                                                                {service === 'basic' ? (
-                                                                    <>
-                                                                        <label className="form-label">Product Name:</label>
-                                                                        <span>{ticket.customerProduct?.product?.name || 'N/A'}</span>
-                                                                    </>
-                                                                ) : service === 'premium' ? (
-                                                                    <>
-                                                                        <label className="form-label">Plan Name:</label>
-                                                                        <span>{ticket.subscription?.plan?.name || 'N/A'}</span>
-                                                                    </>
-                                                                ) : null}
-                                                            </div>
-                                                            <div className="form-group d-flex justify-content-between mb-3" >
-                                                                <label className="form-label">Assigned To:</label>
-                                                                <span className='text-capitalize badge bg-info editable-field' onClick={() => handleAssign(ticket.id)}>{ticket.assignedTo?.name || 'Assign Now'}</span>
-                                                            </div>
-                                                            <div className="form-group d-flex justify-content-between mb-3">
-                                                                <label className="form-label">Description:</label>
-                                                                <span>{ticket.description || 'N/A'}</span>
-                                                            </div>
-                                                            <div className="form-group d-flex justify-content-between mb-3">
-                                                                <label className="form-label">Created By:</label>
-                                                                <span>{ticket.createdBy?.name || 'N/A'}</span>
-                                                            </div>
-                                                            <div className="form-group d-flex justify-content-between mb-3">
-                                                                <label className="form-label">Customer:</label>
-                                                                {service === 'basic' || service === 'anonymous' ? (
-                                                                    <span>{ticket?.customer?.company || 'N/A'}</span>) : (
-                                                                    <span>{ticket?.subscription?.customer?.company || 'N/A'}</span>
-                                                                )}
-                                                            </div>
-                                                            <div className="form-group d-flex justify-content-between mb-3">
-                                                                <label className="form-label">Created At:</label>
-                                                                <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
-                                                            </div>
-                                                            {service === 'basic' && (
-                                                                <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
-                                                                    <label className="form-label">Reference Ticket No (OEM):</label>
-
-                                                                    <div className="relative-container mb-2">
-                                                                        <input
-                                                                            type='text'
-                                                                            className='form-control'
-                                                                            {...referenceForm.register('reference_ticket', { required: "Reference ticket is required" })}
-                                                                            placeholder='Reference Ticket No (OEM)'
-                                                                        />
-
-                                                                        {referenceForm.formState.errors.reference_ticket && (
-                                                                            <small className="text-danger error-text">
-                                                                                {referenceForm.formState.errors.reference_ticket.message}
-                                                                            </small>
-                                                                        )}
-                                                                    </div>
-
-                                                                    <button type="submit" className='btn btn-primary btn-sm'>Save</button>
-                                                                </form>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                {service === 'premium' && (
+                                        <div className="card-body">
+                                            <div className="row">
+                                                <div className="col-12 col-md-12 col-lg-12 mb-4">
                                                     <div className="card p-4">
                                                         <div className="row">
                                                             <div className="col-12">
-                                                                <h3 className='text-primary'>Subscription Details</h3>
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    {service === 'basic' ? (
+                                                                        <>
+                                                                            <label className="form-label">Product Name:</label>
+                                                                            <span>{ticket.customerProduct?.product?.name || 'N/A'}</span>
+                                                                        </>
+                                                                    ) : service === 'premium' ? (
+                                                                        <>
+                                                                            <label className="form-label">Plan Name:</label>
+                                                                            <span>{ticket.subscription?.plan?.name || 'N/A'}</span>
+                                                                        </>
+                                                                    ) : null}
+                                                                </div>
+                                                                <div className="form-group d-flex justify-content-between mb-3" >
+                                                                    <label className="form-label">Assigned To:</label>
+                                                                    <span className='text-capitalize badge bg-info editable-field' onClick={() => handleAssign(ticket.id)}>{ticket.assignedTo?.name || 'Assign Now'}</span>
+                                                                </div>
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    <label className="form-label">Description:</label>
+                                                                    <span>{ticket.description || 'N/A'}</span>
+                                                                </div>
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    <label className="form-label">Created By:</label>
+                                                                    <span>{ticket.createdBy?.name || 'N/A'}</span>
+                                                                </div>
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    <label className="form-label">Customer:</label>
+                                                                    {service === 'basic' || service === 'anonymous' ? (
+                                                                        <span>{ticket?.customer?.company || 'N/A'}</span>) : (
+                                                                        <span>{ticket?.subscription?.customer?.company || 'N/A'}</span>
+                                                                    )}
+                                                                </div>
+                                                                <div className="form-group d-flex justify-content-between mb-3">
+                                                                    <label className="form-label">Created At:</label>
+                                                                    <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
+                                                                </div>
+                                                                {service === 'basic' && (
+                                                                    <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
+                                                                        <label className="form-label">Reference Ticket No (OEM):</label>
 
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    <label className="form-label">Start Date:</label>
-                                                                    <span>{DateFormat(ticket.subscription?.start_date) || 'N/A'}</span>
-                                                                </div>
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    <label className="form-label">End Date</label>
-                                                                    <span>{DateFormat(ticket.subscription?.end_date) || 'N/A'}</span>
-                                                                </div>
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    <label className="form-label">Status</label>
-                                                                    <span className={`badge mb-auto ${ticket?.subscription?.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
-                                                                        {ticket?.subscription?.status}
-                                                                    </span>
+                                                                        <div className="relative-container mb-2">
+                                                                            <input
+                                                                                type='text'
+                                                                                className='form-control'
+                                                                                {...referenceForm.register('reference_ticket', { required: "Reference ticket is required" })}
+                                                                                placeholder='Reference Ticket No (OEM)'
+                                                                            />
 
-                                                                </div>
+                                                                            {referenceForm.formState.errors.reference_ticket && (
+                                                                                <small className="text-danger error-text">
+                                                                                    {referenceForm.formState.errors.reference_ticket.message}
+                                                                                </small>
+                                                                            )}
+                                                                        </div>
+
+                                                                        <button type="submit" className='btn btn-primary btn-sm'>Save</button>
+                                                                    </form>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </div>
-                                                )}
-                                                <div className="card mt-4">
+                                                    {service === 'premium' && (
+                                                        <div className="card p-4">
+                                                            <div className="row">
+                                                                <div className="col-12">
+                                                                    <h3 className='text-primary'>Subscription Details</h3>
 
-                                                    <div className="card-body">
-                                                        <div className="mt-4">
-                                                            {comments?.length ? (
-                                                                comments.map(({ replier, reply, createdAt }, index) => {
-                                                                    const { name } = replier || {};
-                                                                    const guard = user?.gaurd || 'user';
-                                                                    const companyName = user?.company_name || 'N/A';
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        <label className="form-label">Start Date:</label>
+                                                                        <span>{DateFormat(ticket.subscription?.start_date) || 'N/A'}</span>
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        <label className="form-label">End Date</label>
+                                                                        <span>{DateFormat(ticket.subscription?.end_date) || 'N/A'}</span>
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        <label className="form-label">Status</label>
+                                                                        <span className={`badge mb-auto ${ticket?.subscription?.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
+                                                                            {ticket?.subscription?.status}
+                                                                        </span>
 
-                                                                    return (
-                                                                        <div
-                                                                            key={index}
-                                                                            className="mb-3 p-2 border-bottom"
-                                                                            style={{
-                                                                                boxShadow: '0 2px 4px rgba(203, 204, 223, 0.1)',
-                                                                                borderRadius: '8px',
-                                                                            }}
-                                                                        >
-                                                                            <div className="d-flex justify-content-between align-items-center">
-                                                                                <div>
-                                                                                    <strong className="me-1 text-primary">{name}</strong>
-                                                                                    <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
-                                                                                </div>
-                                                                                <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
-                                                                            </div>
-                                                                            <p className="mt-2 mb-0 small">{reply}</p>
-                                                                        </div>
-                                                                    );
-                                                                })
-                                                            ) : (
-                                                                <p>No replies yet.</p>
-                                                            )}
-                                                        </div>
-                                                        <div className="form-group position-relative">
-                                                            <form onSubmit={handleSubmit(onSubmit)}>
-                                                                <textarea
-                                                                    {...register('reply', { required: true, maxLength: 255 })}
-                                                                    className="form-control"
-                                                                    name='reply'
-                                                                    data-autosize
-                                                                    rows="1"
-                                                                    placeholder="Add a reply"
-                                                                    style={{ paddingRight: '60px', paddingBottom: '30px' }}
-                                                                ></textarea>
-                                                                {errors.reply && (
-                                                                    <small className="text-danger">Reply is required</small>
-                                                                )}
-
-                                                                {/* Icons Positioned Inside the Textarea */}
-                                                                <div className="position-absolute d-flex justify-content-end" style={{ bottom: '10px', right: '10px' }}>
-                                                                    {/* Paperclip Icon */}
-                                                                    <button
-                                                                        type="button"
-                                                                        className="btn btn-light btn-sm me-2"
-                                                                        title="Attach File"
-                                                                        onClick={() => console.log('File button clicked')}
-                                                                    >
-                                                                        <i className="fe fe-paperclip"></i>
-                                                                    </button>
-
-                                                                    {/* Reply Button */}
-                                                                    <button type="submit" className="btn btn-primary btn-sm" title="Submit Reply">
-                                                                        Reply
-                                                                    </button>
+                                                                    </div>
                                                                 </div>
-                                                            </form>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    <div className="card mt-4">
+
+                                                        <div className="card-body">
+                                                            <div className="mt-4">
+                                                                {comments?.length ? (
+                                                                    comments.map(({ replier, reply, createdAt }, index) => {
+                                                                        const { name } = replier || {};
+                                                                        const guard = user?.gaurd || 'user';
+                                                                        const companyName = user?.company_name || 'N/A';
+
+                                                                        return (
+                                                                            <div
+                                                                                key={index}
+                                                                                className="mb-3 p-2 border-bottom"
+                                                                                style={{
+                                                                                    boxShadow: '0 2px 4px rgba(203, 204, 223, 0.1)',
+                                                                                    borderRadius: '8px',
+                                                                                }}
+                                                                            >
+                                                                                <div className="d-flex justify-content-between align-items-center">
+                                                                                    <div>
+                                                                                        <strong className="me-1 text-primary">{name}</strong>
+                                                                                        <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
+                                                                                    </div>
+                                                                                    <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
+                                                                                </div>
+                                                                                <p className="mt-2 mb-0 small">{reply}</p>
+                                                                            </div>
+                                                                        );
+                                                                    })
+                                                                ) : (
+                                                                    <p>No replies yet.</p>
+                                                                )}
+                                                            </div>
+                                                            <div className="form-group position-relative">
+                                                                <form onSubmit={handleSubmit(onSubmit)}>
+                                                                    <textarea
+                                                                        {...register('reply', { required: true, maxLength: 255 })}
+                                                                        className="form-control"
+                                                                        name='reply'
+                                                                        data-autosize
+                                                                        rows="1"
+                                                                        placeholder="Add a reply"
+                                                                        style={{ paddingRight: '60px', paddingBottom: '30px' }}
+                                                                    ></textarea>
+                                                                    {errors.reply && (
+                                                                        <small className="text-danger">Reply is required</small>
+                                                                    )}
+
+                                                                    {/* Icons Positioned Inside the Textarea */}
+                                                                    <div className="position-absolute d-flex justify-content-end" style={{ bottom: '10px', right: '10px' }}>
+                                                                        {/* Paperclip Icon */}
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn btn-light btn-sm me-2"
+                                                                            title="Attach File"
+                                                                            onClick={() => console.log('File button clicked')}
+                                                                        >
+                                                                            <i className="fe fe-paperclip"></i>
+                                                                        </button>
+
+                                                                        {/* Reply Button */}
+                                                                        <button type="submit" className="btn btn-primary btn-sm" title="Submit Reply">
+                                                                            Reply
+                                                                        </button>
+                                                                    </div>
+                                                                </form>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            {/* <div className="col-12 col-md-12 col-lg-4 mb-4">
+                                                {/* <div className="col-12 col-md-12 col-lg-4 mb-4">
                                                 <RecentActivity type={type} />
                                             </div> */}
+                                            </div>
                                         </div>
-                                    </div>
                                     </div>
                                 </div>
                                 <LogsTable allCallLogs={allCallLogs} />

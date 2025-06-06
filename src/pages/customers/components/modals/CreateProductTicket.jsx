@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import UploadFile from '../../../../components/UploadFile';
@@ -27,26 +27,26 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
       <Modal.Body>
         <form onSubmit={handleSubmit((data) => onProductTicketSubmit({ ...data, document: uploadedUrls }))}>
           {customerOptions.length > 0 && (
-              <div className="mb-3">
-                <label className="form-label fw-bold">Customer</label>
-                <SelectTag
-                  name="customer_id"
-                  control={control}
-                  options={customerOptions}
-                  label="customer"
-                  onChange={(selectedCustomer) => {
-                    setCustomerId(selectedCustomer?.value);
-                  }}
-                />
-                {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
-              </div>
+            <div className="mb-3">
+              <label className="form-label fw-bold">Customer</label>
+              <SelectTag
+                name="customer_id"
+                control={control}
+                options={customerOptions}
+                label="customer"
+                onChange={(selectedCustomer) => {
+                  setCustomerId(selectedCustomer?.value);
+                }}
+              />
+              {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
+            </div>
           )}
           <div className="mb-3">
             <label className="form-label fw-bold">Product</label>
             <Controller
               name="customer_product_id"
               control={control}
-              rules={{required: 'Product is required.' }}
+              rules={{ required: 'Product is required.' }}
               render={({ field }) => (
                 <select {...field} className="form-select">
                   <option value="">Select a Product</option>

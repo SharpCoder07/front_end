@@ -22,9 +22,9 @@ const SystemLogs = () => {
   const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-    }
+  const handleUserData = (user) => {
+    setUser(user);
+  }
   const columns = [
     { Header: 'Log ID', accessor: 'id' },
     { Header: 'Actioned By', accessor: 'user.name' },
@@ -50,21 +50,21 @@ const SystemLogs = () => {
     try {
       setLoading(true);
       const response = await SystemLogsService.getAllLogs({
-         currentPage: currentPage,
-          limit: itemsPerPage,
-          search: debouncedSearchTerm,
-          offset: offset,
-          filters: appliedFilters,
+        currentPage: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        filters: appliedFilters,
       });
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.systemLogs);
         setTotalPages(response.data.data.totalPages);
       } else {
-        console.error('Error in fetching logs data:', response);
-        toast.error('Error fetching logs data :', response);
+        toast.error(response?.data?.message || "Error in fetching logs data:");
       }
     } catch (error) {
-      toast.error(`Error: ${error.message}`);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call logs');
+      console.error('Error fetching call logs', error);
     } finally {
       setLoading(false);
     }
@@ -88,22 +88,21 @@ const SystemLogs = () => {
   };
 
   const filterFields = [
-        { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
-        { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
-
-    ];
+    { name: 'name', placeholder: 'Name', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+  ];
 
 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="System Logs"   user={user}
-                module="configuration"/>
+              <PageHeader title="System Logs" user={user}
+                module="configuration" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">

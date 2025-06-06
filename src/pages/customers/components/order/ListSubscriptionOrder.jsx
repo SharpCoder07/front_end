@@ -28,7 +28,6 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
         );
     });
 
-
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [modalType, setModalType] = useState('delete');
@@ -48,14 +47,14 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
             console.error("Error in sending email", error);
             toast.error(error?.response?.data?.message || error?.message || 'Error in sending email');
         } finally {
-            setEmailLoadingId(null); // stop loader
+            setEmailLoadingId(null);
         }
     };
     const calculateDaysBetween = (start, end) => {
         const startDate = new Date(start);
         const endDate = new Date(end);
         const diffTime = endDate.getTime() - startDate.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); // Convert ms to days
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         return diffDays;
     };
     const handleClose = () => {

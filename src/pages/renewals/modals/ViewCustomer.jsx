@@ -1,4 +1,3 @@
-import React from 'react';
 import { Modal, Tab, Tabs } from 'react-bootstrap';
 import BasicInfoTab from './tabs/BasicInfoTab';
 import  BillingTab  from './tabs/BillingTab';

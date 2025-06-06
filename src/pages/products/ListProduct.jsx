@@ -303,7 +303,7 @@ const ListProduct = () => {
                                 button_label="Create"
                                 link_to="/products/create"
                                 className="btn btn-sm btn-primary me-2"
-                                button_label1="Import"
+                                button_label1="Import Data"
                                 buttonAttributes1={{ onClick: handleButtonClick }}
                                 className1="btn btn-sm btn-secondary"
                                 user={user}

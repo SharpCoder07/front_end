@@ -12,7 +12,6 @@ const ViewCompany = () => {
     const [companyData, setCompanyData] = useState({});
     const type = "company";
 
-
     const fetchCompanyDetails = useCallback(async () => {
         try {
             const response = await CompanyService.get(id);
@@ -20,7 +19,8 @@ const ViewCompany = () => {
                 setCompanyData(response?.data?.data);
             }
         } catch (error) {
-            toast.error(error.message || 'An error occurred');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching companies');
+            console.error('Error fetching companies', error);
         }
     }, [id]);
 

@@ -1,14 +1,15 @@
-import React, {useState } from "react";
+import {useState } from "react";
 import { Link } from "react-router-dom";
 import ConfirmModal from "../../../../modals/ConfirmModal";
 import { FaRegEdit } from "react-icons/fa";
 import { FaTrashAlt } from "react-icons/fa";
+import { toast} from "react-toastify";
 
 const EmployeeList = (props) => {
   const [searchValue, setSearchValue] = useState('');
-    const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [contactId, setContactId] = React.useState(null);
-    const [contactType, setContactType] = React.useState(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [contactId, setContactId] = useState(null);
+  const [contactType, setContactType] = useState(null);
   const handleSearchValue = (e) => {
     setSearchValue(e.target.value);
   };
@@ -19,7 +20,8 @@ const EmployeeList = (props) => {
         setContactId(id)
         setContactType(props.type)
     } catch (error) {
-      console.error('Error delete record:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while deleting record');
+      console.error('Error deleting record:', error);
     }
   };
   const handleEdit = (record) => {

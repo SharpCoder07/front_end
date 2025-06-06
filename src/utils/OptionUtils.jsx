@@ -39,10 +39,10 @@ export const proposalStatusOptions = [
 ]
 
 export const currencyOptions = [
+    { value: 'inr', label: 'INR' },
     { value: 'usd', label: 'USD' },
     { value: 'eur', label: 'EUR' },
     { value: 'gbp', label: 'GBP' },
-    { value: 'inr', label: 'INR' },
     { value: 'aed', label: 'AED' },
 ];
 
@@ -209,3 +209,10 @@ export const categoryTypeOptions = [
     { value: 'regular', label: 'Regular', is_default: true },
     { value: 'subscription', label: 'Subscription', is_default: false },
 ];
+export const fieldVisitStatusOptions = [
+    { value: 'in-progress', label: 'In Progress' },
+    { value: 'cancelled', label: 'Cancelled' },
+    { value: 'not-available', label: 'Not Available' },
+    { value: 'meeting-done', label: 'Meeting Done' },
+    { value: 'lead-generated', label: 'Lead Generated' },
+]

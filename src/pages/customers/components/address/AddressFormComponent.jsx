@@ -12,7 +12,6 @@ const AddressFormComponent = (props) => {
     const [countries, setCountries] = useState([]);
     const [states, setStates] = useState([]);
     const [cities, setCities] = useState([]);
-
     const selectedCountry = watch("country");
     const selectedState = watch("state");
 

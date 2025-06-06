@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
@@ -13,7 +13,7 @@ const EditSubscriptionTicketDetailsModal = ({ show, handleClose, handleUpdate, p
             checklist_id: ticket.checklist.id || "",
             priority: ticket.priority || "",
             status: ticket.status || "",
-            assigned_to: ticket.assigned_to|| "",
+            assigned_to: ticket.assigned_to || "",
             title: ticket.title || "",
             description: ticket.description || ""
         }
@@ -63,13 +63,13 @@ const EditSubscriptionTicketDetailsModal = ({ show, handleClose, handleUpdate, p
                                                     {...register('checklist_id', { required: true })}
                                                     checked={String(watch("checklist_id")) === String(checklist.id)}
                                                     onChange={() => {
-                                                        console.log("🔍 watch(checklist_id):", watch("checklist_id")); 
-                                                        console.log("🔍 checklist.id:", checklist.id); 
+                                                        console.log("🔍 watch(checklist_id):", watch("checklist_id"));
+                                                        console.log("🔍 checklist.id:", checklist.id);
                                                         console.log("✅ Equality check:", watch("checklist_id") === checklist.id);
 
-                                                            setValue("checklist_id", checklist.id)
-                                                        }
-                                                    } 
+                                                        setValue("checklist_id", checklist.id)
+                                                    }
+                                                    }
                                                 />
                                                 <label
                                                     htmlFor={`checklist-${checklist.id}`}

@@ -28,19 +28,18 @@ const CreateCategory = () => {
         try {
             const response = await CategoryService.create({ data });
             if (response.status === 201) {
-                toast.success(response?.data?.message);
+                toast.success(response?.data?.message || "Category created successfully");
                 reset();
                 setTimeout(() => {
                     navigate("/categories");
                 }
-                , 2000);
+                    , 2000);
             } else {
-                console.error("Error in creating category", response);
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "Error in creating category");
             }
         } catch (error) {
-            console.error("Error in creating category", error);
             toast.error(error?.response?.data.message || error?.message || "Error in creating category");
+            console.error("Error in creating category", error);
         } finally {
             setLoading(false);
         }
@@ -50,7 +49,7 @@ const CreateCategory = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -58,7 +57,7 @@ const CreateCategory = () => {
                                 title="Create Category"
                                 button_label1="Back"
                                 link_to1="/categories"
-                                className1="btn btn-sm btn-primary" 
+                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="category"
                             />

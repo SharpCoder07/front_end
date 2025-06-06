@@ -76,8 +76,9 @@ const CreateProfiling = () => {
           setStateList(states);
         }
 
-      } catch (err) {
-        toast.error('Failed to load data');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load profiling data');
+        console.error('Error in loading profiling data:', error);
       }
     };
 
@@ -106,7 +107,6 @@ const CreateProfiling = () => {
       setValue('company', null);
     }
   }, [companySearch, companyList, setValue]);
-
 
 
   useEffect(() => {

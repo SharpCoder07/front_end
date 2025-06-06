@@ -31,7 +31,6 @@ const Profiling = ({ type, removeCreateButton }) => {
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedProfileId, setSelectedProfileId] = useState(null);
 
-
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
@@ -51,7 +50,6 @@ const Profiling = ({ type, removeCreateButton }) => {
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
     { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] }
-
   ];
   const instructions = [
     "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -88,11 +86,11 @@ const Profiling = ({ type, removeCreateButton }) => {
         setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
-        console.error('Error in fetching profillings data:', response);
+        toast.error(response?.data?.message ||'Error in fetching profilings data:');
       }
     } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error fetching profilings data');
       console.error('Error in fetching profillings data:', error);
-      toast.error(error?.response?.data?.message || error?.message);
     } finally {
       setLoading(false);
     }
@@ -106,8 +104,9 @@ const Profiling = ({ type, removeCreateButton }) => {
         label: assignee.name + ' - ' + assignee.email,
       }));
       setAssigneeList(formattedAssigneeList);
-    } catch (err) {
-      console.error('Failed to load assignees');
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+      console.error('Failed to load assignees',error);
     }
   };
 
@@ -135,13 +134,13 @@ const Profiling = ({ type, removeCreateButton }) => {
             updateProfileInRows(profileResponse.data.data);
           }
         } else {
-          toast.error(`Failed to assign profile ID ${profileId}`);
+          toast.error(response?.data?.message || `Failed to assign profile ID ${profileId}`);
         }
       }
 
       handleCloseAssignModal();
     } catch (error) {
-      toast.error(error?.response?.data?.message || "An error occurred while assigning profiles.");
+      toast.error(error?.response?.data?.message || error?.message || "An error occurred while assigning profiles.");
       console.error('Error assigning profiles:', error);
     }
   };
@@ -165,15 +164,16 @@ const Profiling = ({ type, removeCreateButton }) => {
         setRows(prevRows => prevRows.map(row =>
           row.id === selectedProfileId ? { ...row, status: data.status.value } : row
         ));
-        toast.success("Profile status updated successfully");
+        toast.success(response?.data?.message || "Profile status updated successfully");
         handleCloseStatusModal();
       }
       else {
-        toast.error(response.message || "An error occurred.");
+        toast.error(response?.data?.message || "Error updating profile status");
       }
 
     } catch (error) {
-      toast.error(error?.message || "An error occurred.");
+      toast.error(error?.response?.data?.message || error?.message || 'Error in updating profile status');
+      console.error('Error updating profile status', error);
 
     }
   };
@@ -293,10 +293,11 @@ const Profiling = ({ type, removeCreateButton }) => {
         refreshData();
         return true;
       } else {
-        toast.error(response?.data?.message || "An error occurred.");
+        toast.error(response?.data?.message || "An error occurred deleting profile data");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || "An error occurred.");
+      toast.error(error?.response?.data?.message || error?.message || 'Error deleting profile data');
+      console.error('Error deleting profile data', error);
     }
   }
 
@@ -312,7 +313,7 @@ const Profiling = ({ type, removeCreateButton }) => {
                 title={type ? "verified" : "Profiling"}
                 user={user}
                 module="profiling"
-                button_label={type === "verified" ? null : "Create"}
+                button_label={type === "verified" || removeCreateButton ? null : "Create"}
                 button_label1="Import Data"
                 link_to="create"
                 buttonAttributes1={{ onClick: handleShowImportModal }}

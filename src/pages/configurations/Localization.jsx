@@ -26,7 +26,8 @@ const Localization = () => {
                     name: timezone,
                 })));
             } catch (error) {
-                console.error('Failed to fetch timezones:', error);
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching timezones');
+                console.error('Failed to fetch timezones', error);
             }
         };
 
@@ -51,8 +52,8 @@ const Localization = () => {
                     toast.error(`${err?.field}: ${err?.message}`);
                 });
             } else {
-                console.error('Failed to submit data:', error);
-                toast.error('Something went wrong.');
+               toast.error(error?.response?.data?.message || error?.message || 'Error creating localization configuration');
+               console.error('Failed to submit localization configuration', error);
             }
         }
     };
