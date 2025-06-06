@@ -72,7 +72,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                 <form onSubmit={handleSubmit(data => onSubmit(data, initialValues?.id))}>
                     <div className="row mt-3">
                         <div className="col">
-                            <label className="fw-bold">Product</label>
                             <Controller
                                 name="product_id"
                                 control={control}
@@ -96,7 +95,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                     </div>
                     <div className="row mt-3">
                         <div className="col-12 col-md-6">
-                            <label className="fw-bold">Quantity</label>
                             <input
                                 type="number"
                                 {...register('quantity', {
@@ -109,7 +107,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             {errors.quantity && <span className="text-danger mt-2">{errors.quantity.message}</span>}
                         </div>
                         <div className="col-12 col-md-6">
-                            <label className="fw-bold">PO Number</label>
                             <input
                                 type="text"
                                 {...register('invoice_no', {
@@ -124,7 +121,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                     {categoryHasSubscription && (
                         <div className="row mt-3">
                             <div className="col-12 col-md-6">
-                                <label className="fw-bold">Start Date</label>
                                 <input
                                     type="date"
                                     {...register('start_date', {
@@ -135,7 +131,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 {errors.start_date && <span className="text-danger mt-2">{errors.start_date.message}</span>}
                             </div>
                             <div className="col-12 col-md-6">
-                                <label className="fw-bold">Expiry Date</label>
                                 <input
                                     type="date"
                                     {...register("expiry_date", {
@@ -148,16 +143,16 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                         </div>)}
                     <div className="row mt-3">
                         <div className="col-12 col-md-6">
-                            <label className="fw-bold">Status</label>
                             <SelectTag
                                 name="status"
                                 control={control}
                                 options={statusOptions}
+                                label={'status'}
+                                defaultValue={statusOptions[0]?.value}
                             />
                             {errors.status && <span className="text-danger mt-2">{errors.status.message}</span>}
                         </div>
                         <div className="col-12 col-md-6">
-                            <label className="fw-bold">Product Type</label>
                             {flag === 'renewal' ? (
                                 <input
                                     type="text"
@@ -199,8 +194,32 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                         </div>
                     </div>
                     <div className="row mt-3">
+                        <div className="col-12 col-md-6">
+                            <input
+                                type="text"
+                                {...register('domain_tenant', {
+                                    required: 'Domain/Tenant is required.',
+                                    min: { value: 1, message: 'Domain/Tenant must be at least 1' }
+                                })}
+                                className={`form-control ${errors.domain_tenant ? 'is-invalid' : ''}`}
+                                placeholder="Enter domain tenant"
+                            />
+                            {errors.domain_tenant && <span className="text-danger mt-2">{errors.domain_tenant.message}</span>}
+                        </div>
+                        <div className="col-12 col-md-6">
+                            <input
+                                type="text"
+                                {...register('vendor', {
+                                    required: 'Vendor is required.',
+                                })}
+                                placeholder='Enter vendor'
+                                className={`form-control ${errors.vendor ? 'is-invalid' : ''}`}
+                            />
+                            {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
+                        </div>
+                    </div>
+                    <div className="row mt-3">
                         <div className="col-12">
-                            <label className="fw-bold">Description</label>
                             <textarea
                                 {...register('description', {
                                     maxLength: { value: 255, message: 'The description must be less than 255 characters.' }

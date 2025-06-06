@@ -46,8 +46,8 @@ const GeneralSettings = () => {
             });
             
             if (!validationErrors.length) {
-                console.error('Failed to submit data:', error);
-                toast.error('Failed to submit data');
+                toast.error(error?.response?.data?.message || error?.message || 'Error creating general setting configuration');
+                console.error('Failed to submit general setting configuration', error);
             }
         }
     };

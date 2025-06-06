@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -18,7 +18,6 @@ function ViewTask() {
   const { id } = useParams();
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const { formState: { errors }, control, handleSubmit } = useForm();
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
@@ -38,21 +37,21 @@ function ViewTask() {
     { value: 'urgent', label: 'Urgent' }
   ];
   const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-    }
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
   const renderTags = (tags) => {
     try {
-        const parsedTags = JSON.parse(tags);
-        if (Array.isArray(parsedTags)) {
-            return parsedTags.join(', ');
-        }
+      const parsedTags = JSON.parse(tags);
+      if (Array.isArray(parsedTags)) {
+        return parsedTags.join(', ');
+      }
     } catch (error) {
-        return tags;
+      return tags;
     }
     return tags;
-};
+  };
 
   const fields = [
     { label: 'Subject', key: 'subject' },
@@ -64,60 +63,63 @@ function ViewTask() {
       label: 'Priority',
       key: 'priority',
       render: (priority) => {
-      const badgeClass =
-      priority === 'low' ? 'bg-primary' :
-      priority === 'medium' ? 'bg-warning' :
-      priority === 'high' ? 'bg-success' :
-      'bg-danger';
-      const statusText =
-      priority === 'low' ? 'Low' :
-      priority === 'medium' ? 'Medium' :
-      priority === 'high' ? 'High' :
-      'Urgent';
-      
-      return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+        const badgeClass =
+          priority === 'low' ? 'bg-primary' :
+            priority === 'medium' ? 'bg-warning' :
+              priority === 'high' ? 'bg-success' :
+                'bg-danger';
+        const statusText =
+          priority === 'low' ? 'Low' :
+            priority === 'medium' ? 'Medium' :
+              priority === 'high' ? 'High' :
+                'Urgent';
+
+        return <span className={`badge ${badgeClass}`}>{statusText}</span>;
       }
-      },
+    },
     {
       label: 'Status',
       key: 'status',
       render: (status) => {
-      const badgeClass =
-      status === 'not_started' ? 'bg-primary' :
-      status === 'in_progress' ? 'bg-warning' :
-      status === 'completed' ? 'bg-success' :
-      status === 'on_hold' ? 'bg-danger' :
-      status === 'testing' ? 'bg-secondary' :
-      'bg-info';
-      const statusText =
-      status === 'not_started' ? 'Not Started' :
-      status === 'in_progress' ? 'In Progress' :
-      status === 'completed' ? 'Completed' :
-      status === 'on_hold' ? 'On Hold' :
-      status === 'testing' ? 'Testing' :
-      'Awaiting Feedback';
-      
-      return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+        const badgeClass =
+          status === 'not_started' ? 'bg-primary' :
+            status === 'in_progress' ? 'bg-warning' :
+              status === 'completed' ? 'bg-success' :
+                status === 'on_hold' ? 'bg-danger' :
+                  status === 'testing' ? 'bg-secondary' :
+                    'bg-info';
+        const statusText =
+          status === 'not_started' ? 'Not Started' :
+            status === 'in_progress' ? 'In Progress' :
+              status === 'completed' ? 'Completed' :
+                status === 'on_hold' ? 'On Hold' :
+                  status === 'testing' ? 'Testing' :
+                    'Awaiting Feedback';
+
+        return <span className={`badge ${badgeClass}`}>{statusText}</span>;
       }
-      },
-    { label: 'Assignees', key: 'users', render: (users) => users && users.length > 0 
-      ? users.map(user => user.name).join(', ') 
-      : 'No Assignees' },
+    },
+    {
+      label: 'Assignees', key: 'users', render: (users) => users && users.length > 0
+        ? users.map(user => user.name).join(', ')
+        : 'No Assignees'
+    },
     { label: 'Description', key: 'description' },
-];
-    const [showAssignModal, setShowAssignModal] = useState(false);
-    const [showStatusModal, setShowStatusModal] = useState(false);
-    const [showPriorityModal, setShowPriorityModal] = useState(false);
-    const handleCloseAssignModal = () => setShowAssignModal(false);
-    const handleShowAssignModal = () => setShowAssignModal(true);
-    const handleCloseStatusModal = () => setShowStatusModal(false);
-    const handleShowStatusModal = () => setShowStatusModal(true);
-    const handleClosePriorityModal = () => setShowPriorityModal(false);
-    const handleShowPriorityModal = () => setShowPriorityModal(true);
-    const [showRecentActivity, setShowRecentActivity] = useState(false);
-    const handleShowRecentActivity = () => setShowRecentActivity(true);
-    const handleClosRecentActivity = () => setShowRecentActivity(false);
-    const type = "task";
+  ];
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const [showPriorityModal, setShowPriorityModal] = useState(false);
+  const handleCloseAssignModal = () => setShowAssignModal(false);
+  const handleShowAssignModal = () => setShowAssignModal(true);
+  const handleCloseStatusModal = () => setShowStatusModal(false);
+  const handleShowStatusModal = () => setShowStatusModal(true);
+  const handleClosePriorityModal = () => setShowPriorityModal(false);
+  const handleShowPriorityModal = () => setShowPriorityModal(true);
+  const [showRecentActivity, setShowRecentActivity] = useState(false);
+  const handleShowRecentActivity = () => setShowRecentActivity(true);
+  const handleClosRecentActivity = () => setShowRecentActivity(false);
+  const type = "task";
+
   useEffect(() => {
     const fetchTask = async () => {
       try {
@@ -125,10 +127,11 @@ function ViewTask() {
         if (response.status) {
           setTask(response.data.data);
         } else {
-          setError(response.data.message);
+          toast.error(response?.data?.message || "An error occurred fetching task");
         }
       } catch (error) {
-        setError('Something went wrong');
+        toast.error(error?.response?.data?.message || error?.message || 'Error while fetching task');
+        console.error('Error fetching task', error);
       } finally {
         setLoading(false);
       }
@@ -143,9 +146,9 @@ function ViewTask() {
           value: assignee.id,
           label: assignee.name + ' - ' + assignee.email,
         }));
-
         setAssigneeList(formattedAssigneeList);
-      } catch (err) {
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error in loading assignees');
         toast.error('Failed to load assignees');
       }
     };
@@ -170,16 +173,16 @@ function ViewTask() {
         if (taskResponse.status) {
           setTask(taskResponse.data.data);
         } else {
-          toast.error('Failed to update task');
+          toast.error(taskResponse?.data?.message || 'Failed to update task');
         }
-
-        toast.success('Task assigned to user successfully');
+        toast.success(response?.data?.message || 'Task assigned to user successfully');
         handleCloseAssignModal();
       } else {
-        toast.error('Failed to assign task');
+        toast.error(response?.data?.message || 'Failed to assign task');
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'Error while assigning task');
+      console.error('Error assigning task', error);
     }
   };
 
@@ -194,13 +197,15 @@ function ViewTask() {
       const response = await TasksService.changeTaskStatus(id, requestBody);
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, status: data.status.value }));
-        toast.success('Task status updated successfully');
+        toast.success(response?.data?.message ||'Task status updated successfully');
         handleCloseStatusModal();
       } else {
-        toast.error('Failed to update task status');
+        toast.error(response?.data?.message ||'Failed to update task status');
       }
     } catch (error) {
       toast.error('An error occurred while updating the task status');
+      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task status');
+      console.error('Error in updating the task status', error);
     }
   };
 
@@ -215,26 +220,26 @@ function ViewTask() {
       const response = await TasksService.changeTaskPriority(id, requestBody);
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, priority: data.priority.value }));
-        toast.success('Task priority updated successfully');
+        toast.success(response?.data?.message ||'Task priority updated successfully');
         handleClosePriorityModal();
       } else {
-        toast.error('Failed to update task priority');
+        toast.error(response?.data?.message ||'Failed to update task priority');
       }
     } catch (error) {
-      toast.error('An error occurred while updating the task priority');
+      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task priority');
+      console.error('Error updating the task priority', error);
     }
   };
 
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
 
-   const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+  const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row">
             <PageHeader
@@ -244,7 +249,7 @@ function ViewTask() {
               button_label2={hasAccess ? "Recent Activity" : null}
               link_to1="/tasks"
               buttonAttributes={{ onClick: handleShowAssignModal }}
-              buttonAttributes2={{onClick: handleShowRecentActivity}}
+              buttonAttributes2={{ onClick: handleShowRecentActivity }}
               className="btn btn-sm btn-info me-2"
               className1="btn btn-primary btn-sm"
               className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
@@ -258,17 +263,17 @@ function ViewTask() {
                 </NavLink>
               </div>
               <div className="row">
-              <ViewCard data={task} 
-              handleShowStatusModal = {handleShowStatusModal} 
-              handleShowPriorityModal={handleShowPriorityModal} 
-              fields={fields}/>
+                <ViewCard data={task}
+                  handleShowStatusModal={handleShowStatusModal}
+                  handleShowPriorityModal={handleShowPriorityModal}
+                  fields={fields} />
 
-              <RecentActivity 
-                type={type}
-                show={showRecentActivity}
-                onHide={handleClosRecentActivity}
-                /> 
-                
+                <RecentActivity
+                  type={type}
+                  show={showRecentActivity}
+                  onHide={handleClosRecentActivity}
+                />
+
               </div>
             </div>
           </div>
@@ -307,7 +312,7 @@ function ViewTask() {
           errors={errors}
         />
 
-        <ToastContainer containerId={"toast-container"}/>
+        <ToastContainer containerId={"toast-container"} />
       </div>
     </>
   );

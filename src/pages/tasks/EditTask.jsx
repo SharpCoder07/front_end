@@ -73,8 +73,8 @@ const EditTask = () => {
         toast.error('Task data is empty or undefined');
       }
     } catch (error) {
-      console.error('Error fetching data', error);
-      toast.error('Error fetching data');
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching task');
+      console.error('Error fetching task', error);
     }
   }, [id, reset, options]);
 
@@ -120,11 +120,11 @@ const EditTask = () => {
     try {
       const response = await TasksService.updateTask(id, requestBody);
       if (response.status === 200) {
-        toast.success('Task updated successfully');
+        toast.success(response?.data?.message ||'Task updated successfully');
       }
     } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || "An error occurred while updating task");
       console.error('Error updating task', error);
-      toast.error(error?.response?.data?.message || error?.message || "An error occurred");
     } finally {
       setLoading(false);
     }

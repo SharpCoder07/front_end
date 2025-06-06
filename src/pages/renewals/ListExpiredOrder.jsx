@@ -7,7 +7,6 @@ import CreateUpdateProductModal from '../customers/components/modals/CreateUpdat
 import { useForm } from 'react-hook-form';
 import ConfirmModal from '../../modals/ConfirmModal';
 
-
 const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
     const today = new Date().toISOString().split('T')[0];
@@ -15,7 +14,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
     const [showRenewalModal, setShowRenewalModal] = useState(false);
     const[product, setProduct] = useState({});
     const [customerId, setCustomerId] = useState('');
-    const [showConfirmModal, setShowConfirmModal] = useState(false); // Show the confirm modal
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null); // Store the selected order id for confirmation
 
     const expiredOrders = products.filter(product =>
@@ -45,18 +44,18 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
 
      const handleSendEmailConfirmation = (orderId) => {
         setSelectedOrderId(orderId);
-        setShowConfirmModal(true); // Show the confirmation modal
+        setShowConfirmModal(true);
     }
 
     const handleConfirmAction = async () => {
         if (selectedOrderId) {
             await sendRenewalEmail(selectedOrderId); // Send email after confirmation
         }
-        setShowConfirmModal(false); // Close the modal
+        setShowConfirmModal(false);
     }
 
     const handleClose = () => {
-        setShowConfirmModal(false); // Close the modal without doing anything
+        setShowConfirmModal(false);
     }
 
     return (

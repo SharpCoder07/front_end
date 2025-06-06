@@ -15,7 +15,7 @@ import { BsTagsFill } from "react-icons/bs";
 
 const CreateTask = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
+  const { register, handleSubmit, formState: { errors, isSubmitting }, control, getValues, watch, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [tags, setTags] = useState([]);
@@ -29,9 +29,9 @@ const CreateTask = () => {
     { value: 'urgent', label: 'Urgent' }
   ];
   const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-    }
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -45,8 +45,9 @@ const CreateTask = () => {
         }));
 
         setAssigneeList(formattedAssigneeList);
-      } catch (err) {
-        toast.error('Failed to load assignees');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+      console.error('Error loading assignees', error);
       }
     };
 
@@ -60,8 +61,9 @@ const CreateTask = () => {
         }));
 
         setTypeOptions(formattedType);
-      } catch (err) {
-        toast.error(err?.response?.data?.message || err?.message || 'Failed to load types');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load types');
+        console.error('Error loading types', error);
       }
     };
 
@@ -92,10 +94,11 @@ const CreateTask = () => {
           navigate('/tasks');
         }, 2000);
       } else {
-        toast.error('Failed to create task. Please try again.');
+        toast.error(response?.data?.message || "An error occurred creating task");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to create task.');
+      console.error('Error creating task', error);
     } finally {
       setLoading(false);
     }
@@ -105,13 +108,13 @@ const CreateTask = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Create Task" button_label1="Back"
                 link_to1="/tasks" className1="btn btn-primary btn-sm" user={user}
-                module="tasks"/>
+                module="tasks" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -253,9 +256,16 @@ const CreateTask = () => {
 
                   </div>
                   <div className="text-end">
-                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                      {loading ? 'Saving...' : 'Create'}
+                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                      {isSubmitting ? 'Saving...' : 'Create'}
                     </button>
+                    {loading && (
+                      <div className="mt-3">
+                        <div className="spinner-border text-primary" role="status">
+                          <span className="sr-only">Loading...</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </form>
                 <ToastContainer />

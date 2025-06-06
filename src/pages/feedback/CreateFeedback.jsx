@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { FaStar } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
@@ -45,7 +45,8 @@ const CreateFeedback = () => {
             }
         } catch (error) {
             setIsValid(false);
-            console.warn(error?.message || "Error validating link.");
+            toast.error(error?.response?.data?.message || error?.message || '"Error while validating link."');
+            console.error('"Error validating link."', error);
         }
     }, [fullUrl, productId]);
  
@@ -72,7 +73,8 @@ const CreateFeedback = () => {
                 toast.error("Failed to submit feedback.");
             }
         } catch (error) {
-            toast.error(error?.message || error.response?.data?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while submitting feedback');
+            console.error('Error submitting feedback', error);
         }
     };
     const handleTagClick = (tag) => {

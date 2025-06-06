@@ -27,7 +27,8 @@ const CreateFeedbackSettings = () => {
                 reset();
             }
         } catch (error) {
-          toast.error(error?.response?.data?.message|| error?.message || "An error occurred");
+          toast.error(error?.response?.data?.message || error?.message || 'Error while creating feedback settings configuration');
+          console.error('Error creating feedback settings configuration', error);
         }
     }
     return (

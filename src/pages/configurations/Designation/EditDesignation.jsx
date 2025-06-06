@@ -1,4 +1,4 @@
-import { useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import AppSidebar from '../../../components/AppSidebar';
@@ -31,8 +31,9 @@ const EditDesignation = () => {
                     label: department.name,
                 }));
                 setDepartmentList(formattedDepartmentList);
-            } catch (err) {
-                toast.error('Failed to load departments');
+            } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || 'Error while loading departments');
+                console.error('Failed to load departments', error);
             }
         };
 
@@ -52,18 +53,18 @@ const EditDesignation = () => {
                         department,
                     });
                 } else {
-                    toast.error('Designation data is empty or undefined');
+                    toast.error(Response?.data?.message || "Designation data is empty or undefined");
                 }
             } catch (error) {
-                console.error('Error fetching data', error);
-                toast.error('Error fetching data');
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designation');
+                console.error('Error fetching designation', error);
             }
         };
 
         fetchDepartment();
         fetchData();
 
-    }, [id,reset]);
+    }, [id, reset]);
 
     const onSubmit = async (data) => {
         setLoading(true);
@@ -82,7 +83,8 @@ const EditDesignation = () => {
                 }, 500);
             }
         } catch (error) {
-            toast.error('An error occurred. Please try again.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while updating designation');
+            console.error('Error updating designation', error);
         } finally {
             setLoading(false);
         }
@@ -91,12 +93,12 @@ const EditDesignation = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Edit Designation' button_label1="Back"
-                                link_to1="/designations" className1="btn btn-primary btn-sm"  user={user}
+                                link_to1="/designations" className1="btn btn-primary btn-sm" user={user}
                                 module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>

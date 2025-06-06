@@ -323,7 +323,7 @@ const Lead = () => {
         <div className="container-fluid">
         <div className="row justify-content-center">
         <div className="col-12 ">
-          <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
+          <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
             className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" extraButtons={Array.isArray(selectedRows) &&
               selectedRows.length >= 1 &&
               selectedRows.length <= rows.length && (

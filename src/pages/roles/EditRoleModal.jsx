@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Modal } from 'react-bootstrap';
 import ModulesService from '../../services/ModuleService';
@@ -19,8 +19,6 @@ const EditModal = ({data, show, handleSave, handleClose }) => {
       }catch(error){
         console.log("Error in get module", error)
         toast.error(error.response?.data?.message || error.message);
-
-        // throw new Error(error.response?.data?.message || error.message);
       }
     }
     async function getPermissions() {

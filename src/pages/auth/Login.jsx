@@ -16,9 +16,7 @@ export default function Login(){
     const token = useSelector((state) => state.auth.token);
 
     useEffect(() => {
-            console.log("Token found:", token);
         if (token) {
-            console.log("Token found:", token);
             const redirectTo = location.state?.from?.pathname || "/dashboard";
             navigate(redirectTo, { replace: true });
         }

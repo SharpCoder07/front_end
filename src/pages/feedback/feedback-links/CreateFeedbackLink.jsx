@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
@@ -46,7 +46,8 @@ const CreateFeedbackLink = () => {
                 setCustomerOptions(options);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customers');
+            console.error('Error fetching customers', error);
         }
     }
 
@@ -57,8 +58,8 @@ const CreateFeedbackLink = () => {
                 setProductList(response.data?.data || []);
             }
         } catch (error) {
-            console.error(error);
-            toast.error(error?.message || 'Failed to fetch product list.');
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+           console.error('Error fetching products list', error);
         }
     };
     useEffect(() => {
@@ -83,11 +84,12 @@ const CreateFeedbackLink = () => {
                     }
                     setCustomer(customerData);
                 } else {
-                    toast.error("No products found for this customer");
+                    toast.error(response?.data?.message ||"No products found for this customer");
                 }
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customer products');
+             console.error('Error fetching customer products', error);
         }
     }
     const handleSelectChange = (customerId) => {
@@ -120,17 +122,18 @@ const CreateFeedbackLink = () => {
                 }));
                 setEmployeeOptions(options);
             } else {
-                toast.error("No employees found for this customer");
+                toast.error(response?.data?.message ||"No employees found for this customer");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching employees');
+            console.error('Error fetching employees', error);
         }
     }
     const handleProductChange = (productId) => {
         setProductId(productId);
     }
     const onFeedbackSubmit = async (data) => {
-        setIsLoading(true); // <- Moved here to ensure it's only set when form submits
+        setIsLoading(true);
         try {
             data.type = 'product_feedback';
             data.link = link;
@@ -144,9 +147,10 @@ const CreateFeedbackLink = () => {
                 setLink(null);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating feedback link');
+            console.error('Error creating feedback link', error);
         } finally {
-            setIsLoading(false); // <- Always stop loading here
+            setIsLoading(false);
         }
     };
 
@@ -159,7 +163,8 @@ const CreateFeedbackLink = () => {
                 toast.success(response?.data?.message);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating products');
+            console.error('Error creating products', error);
         }
     }
 

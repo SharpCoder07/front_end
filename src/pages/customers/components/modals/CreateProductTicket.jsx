@@ -4,7 +4,7 @@ import { Controller } from 'react-hook-form';
 import UploadFile from '../../../../components/UploadFile';
 import SelectTag from '../../../../components/SelectTag';
 
-const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketSubmit, control, register, errors, priorityOptions = [], statusOptions = [], productOptions = [], customerOptions = [], setCustomerId = {} }) => {
+const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketSubmit, control, register, errors, priorityOptions = [], statusOptions = [], productOptions = [], customerOptions = [], setCustomerId = {}, isSubmitting }) => {
   const [uploadedUrls, setUploadedUrls] = useState([]);
   const [options, setOptions] = useState([]);
 
@@ -139,8 +139,8 @@ const CreateProductTicket = ({ show, handleClose, handleSubmit, onProductTicketS
             <Button variant="danger" size='sm' onClick={handleClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" size='sm'>
-              Create
+            <Button type="submit" variant="primary" size='sm' disabled={isSubmitting}>
+               {isSubmitting ? 'Creating...' : 'Create'}
             </Button>
           </div>
         </form>

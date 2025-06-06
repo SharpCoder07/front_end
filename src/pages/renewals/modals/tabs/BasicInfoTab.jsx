@@ -1,5 +1,3 @@
-import React from 'react';
-
 const BasicInfoTab = ({ customer }) => {
     return (
         <div className="row">
