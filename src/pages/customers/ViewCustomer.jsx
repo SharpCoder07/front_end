@@ -144,7 +144,7 @@ const ViewCustomer = () => {
                     ...prevCustomer,
                     billingaddresses: updatedData
                 }));
-                toast.success(response?.data?.message ||"Address deleted successfully!");
+                toast.success(updatedData?.data?.message ||"Address deleted successfully!");
                 setTab('billing', updatedData, false, true)
             } else if (type === 'shipping') {
                 await BillingShippingService.deleteShippingAddress(id);
@@ -154,7 +154,7 @@ const ViewCustomer = () => {
                     shippingaddresses: updatedData
                 })
                 );
-                toast.success(response?.data?.message ||"Address deleted successfully!");
+                toast.success(updatedData?.data?.message ||"Address deleted successfully!");
                 setTab('shipping', updatedData, false, true)
             } else if (type === 'contact') {
                 await EmployeeService.delete(id);
@@ -164,10 +164,10 @@ const ViewCustomer = () => {
                     employees: updatedData
                 })
                 );
-                toast.success(response?.data?.message ||"Contact deleted successfully!");
+                toast.success(updatedData?.data?.message ||"Contact deleted successfully!");
                 setTab('contact', updatedData, false, true)
             } else {
-                 toast.error(response?.data?.message || "An error occurred deleting data");
+                 toast.error(updatedData?.data?.message || "An error occurred deleting data");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while deleting data');
