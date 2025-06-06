@@ -17,13 +17,24 @@ const ChangeStatusModal = ({ show, handleClose, handleSubmit, control, status, o
                 control={control}
                 rules={{ required: "Status is required" }}
                 render={({ field }) => (
-                  <Select
-                    {...field}
-                    options={status}
-                  />
+                  <>
+                    <Select
+                      {...field}
+                      options={status}
+                      value={field.value}
+                      onChange={(selected) => field.onChange(selected)}
+                      classNamePrefix="react-select"
+                      className={errors.status ? 'is-invalid' : ''}
+                    />
+                    {errors.status && (
+                      <div className="invalid-feedback d-block">
+                        {errors.status.message}
+                      </div>
+                    )}
+                  </>
                 )}
               />
-              {errors.status && <div className="invalid-feedback">{errors.status.message}</div>}
+
             </div>
           </div>
           <div className="modal-footer">

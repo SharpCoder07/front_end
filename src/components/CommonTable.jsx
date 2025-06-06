@@ -302,6 +302,12 @@ const CommonTable = ({ loading,
                                 <span>{row.company?.name || row.company || 'N/A'}</span>
                               </NavLink>
                             );
+                            case 'customer':
+                            return (
+                              <NavLink to={`/${basePath}/${row.id}`}>
+                                  <span>{row?.customer?.company || 'N/A'}</span>
+                              </NavLink>
+                            )
                           case 'subject':
                             return !showLimitedOptions ? (
                               <NavLink to={`/${basePath}/${row.id}`}>

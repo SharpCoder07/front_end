@@ -1,27 +1,51 @@
 import { useEffect, useState, useCallback } from 'react'
-import { NavLink, Link } from 'react-router-dom'
+// import { NavLink, Link } from 'react-router-dom'
 import AppHeader from '../../components/AppHeader'
 import AppSidebar from '../../components/AppSidebar'
 import PageHeader from '../../components/PageHeader'
-import { FaEye } from 'react-icons/fa'
+// import { FaEye } from 'react-icons/fa'
 import { ToastContainer, toast } from 'react-toastify'
 import FieldVisitService from '../../services/FieldVisitService'
 import Filters from '../../components/Filters'
 import Pagination from '../../components/Pagination'
+import { PageLimit } from '../../utils/ConstantUtils'
+import CommonTable from '../../components/CommonTable'
+import UseDebounce from '../../hooks/UseDebounce'
+import { DebounceDelay } from '../../utils/ConstantUtils'
+import Assign from '../../modals/Assign'
+import { useForm } from 'react-hook-form'
+import ChangeStatusModal from '../../modals/ChangeStatus'
+import ConfirmModal from '../../modals/ConfirmModal'
+import UsersService from '../../services/UsersService'
+import { fieldVisitStatusOptions } from '../../utils/OptionUtils'
 
 const ListFieldVisit = () => {
+    const { handleSubmit, formState: { errors }, control } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+
     const [loading, setLoading] = useState(false)
     const [rows, setRows] = useState([])
     const [error, setError] = useState('')
     const [alert, setAlert] = useState(false)
     const [currentPage, setCurrentPage] = useState(1)
+    const pageLimit = PageLimit;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
     const [totalPages, setTotalPages] = useState(1)
-    const [itemsPerPage, setItemsPerPage] = useState(20)
     const [searchTerm, setSearchTerm] = useState('')
-    const [filterFields, setFilterFields] = useState([])
-    const [offset, setOffset] = useState(0)
-    const [filters, setFilters] = useState({})
     const [appliedFilters, setAppliedFilters] = useState({})
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [superAdmin, setSuperAdmin] = useState(false);
+    const [selectedRows, setSelectedRows] = useState([]);
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const [assigneeList, setAssigneeList] = useState([]);
+    const [selectedFieldVisitId, setSelectedFieldVisitId] = useState(null);
+    const [showStatusModal, setShowStatusModal] = useState(false);
+    const [user, setUser] = useState({});
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+
+
 
     const fetchAllFieldVisits = useCallback(async () => {
         try {
@@ -30,12 +54,12 @@ const ListFieldVisit = () => {
                 page: currentPage,
                 limit: itemsPerPage,
                 offset: offset,
-                search: searchTerm,
-                filters: filters
+                search: debouncedSearchTerm,
+                filters: appliedFilters
             })
             if (response.status === 200) {
                 setRows(response?.data?.data?.fieldVisits)
-                setTotalPages(response.totalPages)
+                setTotalPages(response?.data?.data?.totalPages)
                 setLoading(false)
             }
         } catch (error) {
@@ -43,7 +67,7 @@ const ListFieldVisit = () => {
             toast.error(error?.response?.data?.message || error?.message)
             setLoading(false)
         }
-    }, [currentPage, itemsPerPage, offset, searchTerm, filters]);
+    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters]);
 
     useEffect(() => {
         fetchAllFieldVisits()
@@ -55,21 +79,159 @@ const ListFieldVisit = () => {
     }
 
     const handleItemsPerPageChange = (event) => {
-        setItemsPerPage(event.target.value)
+        setPageLimit(event.target.value)
         setCurrentPage(1)
     }
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters)
         setCurrentPage(1)
     }
-    const handleEditClick = (row) => {
-        // Handle edit click logic here
-        console.log('Edit clicked for row:', row)
+    const handleDeleteClick = (row) => {
+        setSelectedFieldVisitId(row.id);
+        setShowConfirmModal(true);
     }
-    const [user, setUser] = useState({});
+
+    const onDelete = async () => {
+        try {
+            const response = await FieldVisitService.delete(selectedFieldVisitId);
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Field visit deleted successfully.');
+                fetchAllFieldVisits();
+                setShowConfirmModal(false);
+            }
+        } catch (error) {
+            console.error('Error deleting field visit:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to delete field visit. Please try again later.');
+        }
+    }
     const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
+
     }
+
+    const handleShowAssignModal = async (fieldVisitIds) => {
+        try {
+            const response = await UsersService.list();
+            if (response.status === 200) {
+                const formattedAssigneeList = response.data.data.map(assignee => ({
+                    value: assignee.id,
+                    label: assignee.name + ' - ' + assignee.email,
+                }));
+                setAssigneeList(formattedAssigneeList);
+                setShowAssignModal(true);
+            }
+        } catch (error) {
+            console.error(error?.response?.data?.message || error?.message);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+        }
+    }
+
+    const handleShowStatusModal = (fieldVisitId) => {
+        setSelectedFieldVisitId(fieldVisitId);
+        setShowStatusModal(true);
+    }
+    const handleClose = () => {
+        setShowAssignModal(false);
+        setSelectedRows([]);
+        setShowStatusModal(false);
+        setSelectedFieldVisitId(null);
+    }
+    const handleSelectAllChange = (e) => {
+        const isChecked = e.target.checked;
+        if (isChecked && rows.length > 0) {
+            setSelectedRows(rows.map(row => row.id));
+        } else {
+            setSelectedRows([]);
+
+        }
+    };
+    const handleCheckboxChange = (rowId) => {
+        setSelectedRows(prevSelectedRows =>
+            prevSelectedRows.includes(rowId)
+                ? prevSelectedRows.filter(id => id !== rowId)
+                : [...prevSelectedRows, rowId]
+        );
+
+        if (!selectedRows.includes(rowId)) {
+
+        } else if (selectedRows.length === 1) {
+
+        }
+    };
+    const onStatusSubmit = async (data) => {
+        try {
+            const response = await FieldVisitService.changeStatus(selectedFieldVisitId, data);
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Status updated successfully.');
+                fetchAllFieldVisits();
+                setShowStatusModal(false);
+            }
+        } catch (error) {
+            console.error('Error updating status:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to update status. Please try again later.');
+        }
+    }
+    const onAssigneeSubmit = async (data) => {
+       try {
+        const response = await FieldVisitService.assign(selectedRows, data);
+        if (response.status === 200) {
+            toast.success(response?.data?.message || 'Assignees updated successfully.');
+            fetchAllFieldVisits();
+            setShowAssignModal(false);
+        }
+       } catch (error) {
+        console.error('Error updating assignees:', error);
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to update assignees. Please try again later.');
+       }
+    }
+
+    const getStatusBadgeClass = (status) => {
+        switch (status) {
+            case 'cancelled':
+                return 'badge bg-danger';
+            case 'not-available':
+                return 'badge bg-secondary';
+            case 'in-progress':
+                return 'badge bg-info';
+            case 'meeting-done':
+                return 'badge bg-primary';
+            case 'lead-generated':
+                return 'badge bg-success';
+            default:
+                return 'badge bg-dark';
+        }
+    };
+    const filterFields = [
+        { name: 'customer_id', placeholder: 'Company', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+        { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+        { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+        { name: 'origin', placeholder: 'Origin', Dropdown: "yes" },
+        { name: 'destination', placeholder: 'Destination', Dropdown: "yes" },
+        { name: 'purpose', placeholder: 'Purpose', Dropdown: "yes" },
+        { name: 'contact_person_name', placeholder: 'Contact Person Name', Dropdown: "yes" },
+        { name: 'contact_person_number', placeholder: 'Contact Person Number', Dropdown: "yes" },
+        { name: 'contact_person_email', placeholder: 'Contact Person Email', Dropdown: "yes" },
+        { name: 'visit_date', placeholder: 'Visit Date', DateDropdown: "yes" },
+    ]
+    const columns = [
+        { Header: '', accessor: '', sample: 'Sample Data' },
+        { Header: '#', accessor: 'id', sample: 'Sample Data' },
+        { Header: 'Customer', accessor: 'customer', sample: 'Sample Data', freeze: true },
+        { Header: 'Contact Person Name', accessor: 'contact_person_name', sample: 'Sample Data' },
+        { Header: 'Contact Person Email', accessor: 'contact_person_email', sample: 'Sample Data' },
+        { Header: 'Contact Person Number', accessor: 'contact_person_number', sample: 'Sample Data' },
+        { Header: 'Origin', accessor: 'origin', sample: 'Sample Data' },
+        { Header: 'Destination', accessor: 'destination', sample: 'Sample Data' },
+        { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+        { Header: 'Purpose', accessor: 'purpose', sample: 'Sample Data' },
+        { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
+        { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+        { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] },
+    ];
     return (
         <>
             <AppSidebar />
@@ -126,50 +288,32 @@ const ListFieldVisit = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="table-responsive">
-                                            {loading && (
-                                                <div className="text-center">Loading...</div>
-                                            )}
-                                            <table className="table table-sm table-nowrap">
-                                                <thead>
-                                                    <tr>
-                                                        <th scope="col">#</th>
-                                                        <th scope="col">Customer Name</th>
-                                                        <th scope="col">Employee Name</th>
-                                                        <th scope="col">Visit Date</th>
-                                                        <th scope="col">Origin</th>
-                                                        <th scope="col">Destination</th>
-                                                        <th scope="col">Purpose</th>
-                                                        <th scope="col">Created By</th>
-                                                        <th scope="col">Status</th>
-                                                        <th scope="col">Action</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {Array.isArray(rows) && rows.length > 0 ? (
-                                                        rows.map((row, index) => (
-                                                            <tr key={row.id}>
-                                                                <th scope="row">{offset + index + 1}</th>
-                                                                <td> <NavLink to={`/field-visits/${row.id}/edit`}>{row?.customer?.company}</NavLink></td>
-                                                                <td>{row?.assignedTo?.name}</td>
-                                                                <td>{row?.visit_date || "Not Set"}</td>
-                                                                <td>{row?.origin || "Not Set"}</td>
-                                                                <td>{row?.destination || "Not Set"}</td>
-                                                                <td>{row?.purpose || "Not Set"}</td>
-                                                                <td>{row?.createdBy?.name || "Not Set"}</td>
-                                                                <td>{row?.status || "Not Set"}</td>
-                                                                <td><Link to='' onClick={() => handleEditClick(row)}><FaEye /></Link> </td>
-                                                            </tr>
-                                                        ))
-                                                    ) : (
-                                                        <tr>
-                                                            <td colSpan="8" className="text-center">No data available</td>
-                                                        </tr>
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                            <Pagination {...{ currentPage, totalPages, setCurrentPage }} className="pagination justify-content-end" />
-                                        </div>
+
+                                        {/* Common Table component*/}
+                                        <CommonTable
+                                            loading={loading}
+                                            rows={rows}
+                                            columns={columns}
+                                            onSelectAllChange={handleSelectAllChange}
+                                            onCheckboxChange={handleCheckboxChange}
+                                            selectedRows={selectedRows}
+                                            handleShowAssignModal={handleShowAssignModal}
+                                            setSelectedRows={setSelectedRows}
+                                            basePath="field-visits"
+                                            showLimitedOptions={false}
+                                            handleShowStatusModal={handleShowStatusModal}
+                                            getStatusBadgeClass={getStatusBadgeClass}
+                                            offset={offset}
+                                            handleDelete={handleDeleteClick}
+                                            superAdmin={superAdmin}
+                                        />
+
+                                        {/* Pagination Component */}
+                                        <Pagination
+                                            currentPage={currentPage}
+                                            totalPages={totalPages}
+                                            setCurrentPage={setCurrentPage}
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -179,6 +323,47 @@ const ListFieldVisit = () => {
             </div>
 
             <ToastContainer />
+
+            {showAssignModal && (
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    AssigneeList={assigneeList}
+                    onSubmit={onAssigneeSubmit}
+                    errors={errors}
+                />
+            )}
+
+            {showStatusModal && (
+                <ChangeStatusModal
+                    show={showStatusModal}
+                    handleClose={handleClose}
+                    handleSubmit={handleStatusSubmit}
+                    control={statusControl}
+                    onSubmit={onStatusSubmit}
+                    errors={errors}
+                    status={fieldVisitStatusOptions}
+                />
+            )}
+
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={() => setShowConfirmModal(false)}
+                    onConfirm={async () => {
+                        const success = await onDelete(selectedFieldVisitId);
+                        if (success) {
+                            setShowConfirmModal(false);
+                            setSelectedFieldVisitId(null);
+                        }
+                    }}
+                    id={selectedFieldVisitId}
+                    heading="Delete Field Visit"
+                    content="Are you sure you want to delete this field visit?"
+                />
+            )}
         </>
     )
 }

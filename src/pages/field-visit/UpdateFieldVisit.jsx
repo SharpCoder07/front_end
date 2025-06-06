@@ -59,7 +59,6 @@ const UpdateFieldVisit = () => {
                 reset({
                     ...fieldVisit,
                     visit_date: formattedDate,
-                    customer_id: fieldVisit?.customer_id,
                 });
                 setSelectedCustomer(customerOption);
             }

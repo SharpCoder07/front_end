@@ -67,6 +67,24 @@ const FieldVisitService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+   assign: async (id, assignees) => {
+    try{
+      return await api.post(`${BASE_URL}/field-visits/assign/${id}`, assignees , axiosConfig);
+    }catch(error){
+      console.log("Error in assigning field-visits.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
+  changeStatus: async (id, data) => {
+    try{
+      const response =  await api.post(`${BASE_URL}/field-visits/change/status/${id}`, data, axiosConfig);
+      return response;
+    }catch(error){
+      console.log("Error in changing field-visits status.", error);
+      throw new Error(error?.response?.data?.message || error.message);
+    }
+  },
 }
 
 export default FieldVisitService
