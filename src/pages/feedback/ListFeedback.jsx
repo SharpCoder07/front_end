@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { ToastContainer } from 'react-bootstrap';
+import { ToastContainer,toast } from 'react-toastify';
 import  FeedbackService  from '../../services/FeedbackService';
 import { NavLink } from 'react-router-dom';
 import Pagination from '../../components/Pagination';
@@ -45,7 +45,8 @@ const ListFeedback = () => {
             }
         } catch (error) {
             setLoading(false);
-            console.error(error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedbacks');
+            console.error('Error fetching feedbacks', error);
         } finally {
             setLoading(false);
         }

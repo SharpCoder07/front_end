@@ -37,7 +37,7 @@ const CreateFieldVisit = () => {
         } catch (error) {
             console.error("Error fetching customer options:", error);
         }
-        return []; // ensure fallback
+        return [];
     };
 
     const createNewCustomer = async (data) => {
@@ -57,7 +57,8 @@ const CreateFieldVisit = () => {
                 setShowCustomerModal(false);
             }
         } catch (error) {
-            console.error("Error creating new customer:", error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating new customer');
+            console.error('Error creating new customer', error);
         }
     }
     const handleFileUpload = (urls) => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BsPencil, BsBookmarksFill } from 'react-icons/bs';
 import UsersService from '../../../../services/UsersService';
@@ -7,7 +7,6 @@ import Assign from '../../../../modals/Assign';
 import EditTicketModal from '../modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { statusClasses, priorityClasses } from '../../../../utils/OptionUtils';
-
 
 const ListSupportTicket = ({
     rows = [],
@@ -22,9 +21,9 @@ const ListSupportTicket = ({
     submitAssign,
 }) => {
     const { formState: { errors }, control, handleSubmit, reset } = useForm();
-    const [columnType, setColumnType] = React.useState(null);
-    const [ticketId, setTicketId] = React.useState('');
-    const [usersList, setUsersList] = React.useState([]);
+    const [columnType, setColumnType] = useState(null);
+    const [ticketId, setTicketId] = useState('');
+    const [usersList, setUsersList] = useState([]);
 
     const handleColumnChange = (record, type) => {
         setTicketId(record.id);
@@ -47,7 +46,8 @@ const ListSupportTicket = ({
                 setShowAssignModal(true);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching users');
+            console.error('Error fetching users', error);
         }
     };
 
@@ -112,7 +112,7 @@ const ListSupportTicket = ({
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => {}}><BsPencil title="Edit" /></Link>
+                                    <Link to="#" onClick={() => { }}><BsPencil title="Edit" /></Link>
                                     {' | '}
                                     <Link to="#" onClick={() => handleAssign(row?.id)}><BsBookmarksFill title="Assign" /></Link>
                                 </td>

@@ -63,11 +63,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 const allTickets = customerData;
                 setTickets(allTickets);
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "Error occured fetching customer subscriptions.");
             }
         } catch (error) {
-            console.error("Some error occurred", error);
-            toast.error(error?.message || "An error occurred while fetching customer data.");
+            toast.error(error?.response?.data?.message || error?.message || 'An error occurred while fetching customer subscriptions.');
+            console.error('Error fetching customer subscriptions', error);
         }
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, customerId]);
 
@@ -78,11 +78,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
             if (response.status === 200) {
                 setPlan(response?.data?.data);
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "Error occured fetching customer plans.");
             }
         } catch (error) {
-            console.error('Error in fetch customer plans', error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'An error occurred while fetching customer plans');
+            console.error('Error fetching customer plans', error);
         }
     }, [planId]);
 
@@ -111,10 +111,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 setShowConfirmModal(false);
                 toggleView('ticket', 'card');
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "Error while deleting customer subscription ticket.");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error deleting subscription ticket');
+            console.error('Error deleting subscription ticket', error);
         }
     };
 
@@ -149,12 +150,13 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                     setShowCreateProductTicket(true);
                     return;
                 } else {
-                    toast.error(response?.data?.message);
+                    toast.error(response?.data?.message || "An error occurred creating ticket");
                 }
                 return;
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error creating ticket');
+            console.error('Error creating ticket', error);
         }
     };
 
@@ -175,7 +177,8 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 toast.error(response?.data?.message);
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error occured');
+             console.error('Error occured', error);
         }
     };
 
@@ -215,10 +218,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 toggleView('ticket', 'card');
                 reset();
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred creating ticket");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating ticket');
+            console.error('Error creating ticket', error);
         }
     };
 
@@ -233,10 +237,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 toggleView('ticket', 'card');
                 reset();
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred updating subscription ticket");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error updating subscription ticket');
+            console.error('Error updating subscription ticket', error);
         }
     };
 
@@ -252,10 +257,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 setUsersList(formattedUsers);
                 return formattedUsers;
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred fetching users");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching users');
+            console.error('Error fetching users', error);
         }
     }
 
@@ -298,11 +304,11 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 setShowAssignModal(false);
                 reset();
             } else {
-                toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred assigning ticket");
             }
         } catch (error) {
-            console.error('error', error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while assigning ticket');
+            console.error('Error assigning ticket', error);
         }
     };
 
@@ -326,7 +332,8 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                 console.log("❌ Setting valid product available: FALSE");
                 setValidProductAvailable(false);
             }
-            toast.error(error?.message || 'An error occurred.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error fetching valid product list');
+            console.error('Error fetching valid product list', error);
         }
     }, [customerId, setValidProductAvailable]);
     useEffect(() => {

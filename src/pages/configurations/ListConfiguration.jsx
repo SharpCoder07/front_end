@@ -9,6 +9,8 @@ import UseDebounce from '../../hooks/UseDebounce'
 import Pagination from '../../components/Pagination'
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { NavLink } from 'react-router-dom'
+import { toast} from 'react-toastify'
+
 
 const ListConfiguration = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -62,7 +64,8 @@ const ListConfiguration = () => {
             }
         } catch (error) {
             setLoading(false);
-            console.log("Error in getting configurations.", [error]);
+             toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
+            console.error('Error in getting configurations.', error);
         }
     }, [itemsPerPage, offset, debouncedSearchTerm, appliedFilters]);
 

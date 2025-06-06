@@ -9,134 +9,134 @@ import ConfirmModal from '../../../modals/ConfirmModal';
 import DepartmentService from '../../../services/DepartmentService';
 
 const Departments = () => {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [itemsPerPage, setItemsPerPage] = useState('10');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [loading, setLoading] = useState(false);
-    const [selectedRows, setSelectedRows] = useState([]);
-    const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [rows, setRows] = useState([]);
-    const [superAdmin, setSuperAdmin] = useState(false);
-    const columns = [
-        { Header: '', accessor: '' },
-        { Header: 'Name', accessor: 'name' },
-        { Header: 'Description', accessor: 'description' },
-        { Header: 'Status', accessor: 'status' },
-        { Header: 'Action', accessor: 'action', buttons:['delete'] },
-      ];
-    const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-        setSuperAdmin(user?.is_super_admin || false);
-    }
+  const [searchTerm, setSearchTerm] = useState('');
+  const [itemsPerPage, setItemsPerPage] = useState('10');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [rows, setRows] = useState([]);
+  const [superAdmin, setSuperAdmin] = useState(false);
+  const columns = [
+    { Header: '', accessor: '' },
+    { Header: 'Name', accessor: 'name' },
+    { Header: 'Description', accessor: 'description' },
+    { Header: 'Status', accessor: 'status' },
+    { Header: 'Action', accessor: 'action', buttons: ['delete'] },
+  ];
+  const [user, setUser] = useState({});
+  const handleUserData = (user) => {
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
+  }
 
-      const fetchData = useCallback(async () => {
-        try {
-          setLoading(true);
-          const response = await DepartmentService.getAll();
-          if (response?.status === 200 && response?.data?.success) {
-            setRows(response?.data?.data?.department);
-          } else {
-            console.error('Error in fetching department data:', response);
-            setRows([]);
-            toast.error(response?.data?.message || 'Failed to fetch departments. Please try again later.');
-          }
-        } catch (error) {
-            console.error('Error fetching data:', error);
-            toast.error(error?.response?.data?.message || error?.message || 'An error occurred');
-            setRows([]);
-        } finally {
-          setLoading(false);
-        }
-      }, []);
-
-      useEffect(() => {
-        fetchData();
-      }, [fetchData]);
-
-      const filteredRows = useMemo(() => {
-        return rows.filter(row => {
-          const matchesSearch = searchTerm === '' ||
-            row?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-            row?.description?.toLowerCase()?.includes(searchTerm?.toLowerCase());
-          return matchesSearch;
-       });
-      }, [searchTerm,rows]);
-
-      const paginatedRows = useMemo(() => {
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = itemsPerPage === 'All' ? filteredRows?.length : startIndex + parseInt(itemsPerPage, 10);
-        return filteredRows.slice(startIndex, endIndex);
-      }, [filteredRows, currentPage, itemsPerPage]);
-    
-      const handleSearchChange = (e) => {
-        setSearchTerm(e.target.value);
-      };
-
-      const handleItemsPerPageChange = (e) => {
-        setItemsPerPage(e.target.value);
-        setCurrentPage(1);
-      };
-    
-      const handleSelectAllChange = (e) => {
-        const isChecked = e.target.checked;
-        if (isChecked && filteredRows?.length > 0) {
-          setSelectedRows(filteredRows?.map(row => row?.id));
-          setShowConfirmModal(true);
-        } else {
-          setSelectedRows([]);
-          setShowConfirmModal(false);
-        }
-      };
-    
-      const handleCheckboxChange = (rowId) => {
-        setSelectedRows(prevSelectedRows =>
-          prevSelectedRows?.includes(rowId)
-            ? prevSelectedRows?.filter(id => id !== rowId)
-            : [...prevSelectedRows, rowId]
-        );
-    
-        if (!selectedRows?.includes(rowId)) {
-          setShowConfirmModal(true);
-        } else if (selectedRows?.length === 1) {
-          setShowConfirmModal(false);
-        }
-      };
-    
-      const handleDelete = async (ids) => {
-        try {
-          let response;
-          for (const id of ids) {
-            response = await DepartmentService.delete(id);
-          }
-          setRows(prevRows => prevRows?.filter(row => !ids?.includes(row?.id)));
-          setShowConfirmModal(false);
-          setSelectedRows([]);
-          toast.success(response?.data?.message || 'Departments deleted successfully.');
-        } catch (error) {
-          console.error('Error deleting records:', error);
-          toast.error(error?.response?.data?.message || error?.message || 'Failed to delete departments. Please try again later.');
-        }
-      };
-
-      const handleDeleteClick = (department) => {
-        setSelectedRows([department?.id]);
-        setShowConfirmModal(true);
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await DepartmentService.getAll();
+      if (response?.status === 200 && response?.data?.success) {
+        setRows(response?.data?.data?.department);
+      } else {
+        toast.error(response?.data?.message || 'Failed to fetch departments.');
+        console.error('Error in fetching department data:', response);
+        setRows([]);
       }
-   
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching departments');
+      console.error('Error fetching departments', error);
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const filteredRows = useMemo(() => {
+    return rows.filter(row => {
+      const matchesSearch = searchTerm === '' ||
+        row?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+        row?.description?.toLowerCase()?.includes(searchTerm?.toLowerCase());
+      return matchesSearch;
+    });
+  }, [searchTerm, rows]);
+
+  const paginatedRows = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = itemsPerPage === 'All' ? filteredRows?.length : startIndex + parseInt(itemsPerPage, 10);
+    return filteredRows.slice(startIndex, endIndex);
+  }, [filteredRows, currentPage, itemsPerPage]);
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handleItemsPerPageChange = (e) => {
+    setItemsPerPage(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleSelectAllChange = (e) => {
+    const isChecked = e.target.checked;
+    if (isChecked && filteredRows?.length > 0) {
+      setSelectedRows(filteredRows?.map(row => row?.id));
+      setShowConfirmModal(true);
+    } else {
+      setSelectedRows([]);
+      setShowConfirmModal(false);
+    }
+  };
+
+  const handleCheckboxChange = (rowId) => {
+    setSelectedRows(prevSelectedRows =>
+      prevSelectedRows?.includes(rowId)
+        ? prevSelectedRows?.filter(id => id !== rowId)
+        : [...prevSelectedRows, rowId]
+    );
+
+    if (!selectedRows?.includes(rowId)) {
+      setShowConfirmModal(true);
+    } else if (selectedRows?.length === 1) {
+      setShowConfirmModal(false);
+    }
+  };
+
+  const handleDelete = async (ids) => {
+    try {
+      let response;
+      for (const id of ids) {
+        response = await DepartmentService.delete(id);
+      }
+      setRows(prevRows => prevRows?.filter(row => !ids?.includes(row?.id)));
+      setShowConfirmModal(false);
+      setSelectedRows([]);
+      toast.success(response?.data?.message || 'Department deleted successfully.');
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to delete department');
+      console.error('Error deleting department:', error);
+    }
+  };
+
+  const handleDeleteClick = (department) => {
+    setSelectedRows([department?.id]);
+    setShowConfirmModal(true);
+  }
+
   const totalPages = Math.ceil(filteredRows?.length / (itemsPerPage === 'All' ? filteredRows?.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Departments" button_label="Create" link_to="create" 
+              <PageHeader title="Departments" button_label="Create" link_to="create"
                 className="btn btn-sm btn-primary me-2" user={user}
-                module="configuration"/>
+                module="configuration" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -175,21 +175,21 @@ const Departments = () => {
                     </div>
                     {/* Common Table component*/}
                     <CommonTable
-                    loading={loading}
-                    paginatedRows={paginatedRows}
-                    rows = {rows}
-                    columns={columns}
-                    onSelectAllChange={handleSelectAllChange}
-                    selectedRows={selectedRows}
-                    onCheckboxChange={handleCheckboxChange}
-                    setSelectedRows = {setSelectedRows}
-                    setShowConfirmModal ={setShowConfirmModal}
-                    basePath="departments"
-                    showLimitedOptions={true}
-                    handleDelete={handleDeleteClick}
-                    superAdmin={superAdmin}
-                  />
-                  <ToastContainer />
+                      loading={loading}
+                      paginatedRows={paginatedRows}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      selectedRows={selectedRows}
+                      onCheckboxChange={handleCheckboxChange}
+                      setSelectedRows={setSelectedRows}
+                      setShowConfirmModal={setShowConfirmModal}
+                      basePath="departments"
+                      showLimitedOptions={true}
+                      handleDelete={handleDeleteClick}
+                      superAdmin={superAdmin}
+                    />
+                    <ToastContainer />
 
                     {/* Confirm Modal */}
                     {showConfirmModal && (
@@ -208,10 +208,10 @@ const Departments = () => {
                     )}
                     {/* Pagination Component */}
                     <Pagination
-                     currentPage={currentPage}
-                     totalPages={totalPages}
-                     setCurrentPage={setCurrentPage}
-                     />
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
                   </div>
                 </div>
               </div>

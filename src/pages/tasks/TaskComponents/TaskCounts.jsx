@@ -1,5 +1,3 @@
-import React from 'react';
-
 const TaskCounts = ({ taskCounts }) => {
     const statusColors = {
         not_started: 'text-muted',

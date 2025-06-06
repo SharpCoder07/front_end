@@ -3,8 +3,6 @@ import { TbTrash } from "react-icons/tb";
 import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs'
 
-
-
 const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView }) => {
   const today = new Date().toISOString().split('T')[0];
   const allOrders = products?.filter(p => {
@@ -16,8 +14,6 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
       const end = new Date(p.expiry_date);
       return now >= start && now <= end;
     }
-
-    // Exclude otherwise
     return false;
   });
 
@@ -25,7 +21,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
     const startDate = new Date(start);
     const endDate = new Date(end);
     const diffTime = endDate.getTime() - startDate.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); // Convert ms to days
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   };
   return (
@@ -44,7 +40,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>HSN/SAC</th>
             <th>Days to go</th>
             <th>Status</th>
-           {superAdmin && <th>Actions</th>}
+            {superAdmin && <th>Actions</th>}
           </tr>
         </thead>
         <tbody>

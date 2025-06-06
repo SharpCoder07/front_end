@@ -26,11 +26,11 @@ const EditDepartment = () => {
                     ...departmentData,
                 });
             } else {
-                toast.error('Department data is empty or undefined');
+                toast.error(Response?.data?.message || "Department data is empty or undefined");
             }
         } catch (error) {
-            console.error('Error fetching data', error);
-            toast.error('Error fetching data');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching department');
+            console.error('Error fetching department', error);
         }
     }, [id, reset]);
 
@@ -39,14 +39,15 @@ const EditDepartment = () => {
     }, [fetchData]);
 
     const onSubmit = async (data) => {
-    setLoading(true);
+        setLoading(true);
         try {
-            const response = await DepartmentService.update(id, {data});
+            const response = await DepartmentService.update(id, { data });
             if (response?.status === 200) {
-                toast.success(response?.data?.message);
+                toast.success(response?.data?.message || 'Department updated successfully.');
             }
         } catch (error) {
-            toast.error('An error occurred. Please try again.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while updating department');
+            console.error('Error updating department', error);
         } finally {
             setLoading(false);
         }
@@ -56,13 +57,13 @@ const EditDepartment = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-           <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
                             <PageHeader title='Edit Department' button_label1="Back"
-                             link_to1="/departments" className1="btn btn-primary btn-sm" user={user}
-                             module="configuration" />
+                                link_to1="/departments" className1="btn btn-primary btn-sm" user={user}
+                                module="configuration" />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -117,9 +118,9 @@ const EditDepartment = () => {
                                         </div>
                                     </div>
                                     <div className='text-end'>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Saving...' : 'Save'}
-                                    </button>
+                                        <button type="submit" className="btn btn-primary" disabled={loading}>
+                                            {loading ? 'Saving...' : 'Save'}
+                                        </button>
                                     </div>
                                 </form>
                                 <ToastContainer />

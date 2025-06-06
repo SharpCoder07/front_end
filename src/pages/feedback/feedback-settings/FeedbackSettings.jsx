@@ -55,8 +55,8 @@ const FeedbackSettings = () => {
             }
         } catch (error) {
             setLoading(false);
-            console.error(error);
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
+            console.error('Error in getting configurations.', error);
         }
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
@@ -74,7 +74,8 @@ const FeedbackSettings = () => {
                 setFeedbackId(row.id);
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+             toast.error(error?.response?.data?.message || error?.message || 'Error while getting configuration.');
+            console.error('Error in getting configuration.', error);
         }
     }
     const handleDeleteClick = async (row) => {
@@ -91,7 +92,8 @@ const FeedbackSettings = () => {
 
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+             toast.error(error?.response?.data?.message || error?.message || 'Error while deleting configuration.');
+             console.error('Error in deleting configuration.', error);
         }
     }
     const handleCancel = () => {
@@ -109,7 +111,8 @@ const FeedbackSettings = () => {
                 setShowUpdateModal(false);
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while updating configurations.');
+            console.error('Error in updating configurations.', error);
         }
     }
 

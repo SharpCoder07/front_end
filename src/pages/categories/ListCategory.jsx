@@ -21,7 +21,7 @@ const ListCategory = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    const [superAdmin , setSuperAdmin] = useState(false);
+    const [superAdmin, setSuperAdmin] = useState(false);
 
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
@@ -29,13 +29,11 @@ const ListCategory = () => {
         { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
         { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
-        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: [ 'delete'] }
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] }
 
     ];
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [alert, setAlert] = useState(false);
-    const [error, setError] = useState('');
     const [selectedRows, setSelectedRows] = useState([]);
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -58,9 +56,8 @@ const ListCategory = () => {
             setTotalPages(response?.data?.data?.totalPages);
             setCurrentPage(response?.data?.data?.currentPage);
         } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || "Error in fetching categories");
             console.error("Error in fetching categories", error)
-            toast.error(error?.response?.data?.message || error?.message || "Error in fetching categories"); 
-            setError(error);
         } finally {
             setLoading(false);
         }
@@ -68,10 +65,6 @@ const ListCategory = () => {
 
     useEffect(() => {
         fetchCategories();
-        const timer = setTimeout(() => {
-            setAlert(false);
-        }, 3000);
-        return () => clearTimeout(timer);
     }, [appliedFilters, fetchCategories]);
 
     const handleSearchChange = (e) => {
@@ -90,20 +83,20 @@ const ListCategory = () => {
 
     const getStatusBadgeClass = (status) => {
         switch (status) {
-          case 'active':
-            return 'badge bg-success'; 
-          case 'inactive':
-            return 'badge bg-danger'; 
-          default:
-            return 'badge bg-dark'; 
+            case 'active':
+                return 'badge bg-success';
+            case 'inactive':
+                return 'badge bg-danger';
+            default:
+                return 'badge bg-dark';
         }
-      };
+    };
 
     const filterFields = [
-        { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
-        { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+        { name: 'name', placeholder: 'Name', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
 
     ];
     const handleDelete = (category) => {
@@ -117,19 +110,12 @@ const ListCategory = () => {
             const response = await CategoryService.delete(customerId);
             if (response?.status === 200) {
                 toast.success(response?.data?.message || "Category deleted successfully");
-                setAlert(false);
-                setError('');
                 setShowConfirmModal(false);
                 fetchCategories();
-            } else {
-                setAlert(true);
-                setError(response?.data?.message || "Error in deleting category");
             }
         } catch (error) {
-            console.error("Error in deleting category", error);
             toast.error(error?.response?.data?.message || error?.message || "Error in deleting category");
-            setAlert(true);
-            setError(error);
+            console.error("Error in deleting category", error);
         } finally {
             setLoading(false);
         }
@@ -139,18 +125,12 @@ const ListCategory = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader title="Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                            module="categories" />
-                            {alert && (
-                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong> {error}!</strong>
-                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            )}
+                                module="categories" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
@@ -202,8 +182,8 @@ const ListCategory = () => {
                                             basePath="categories"
                                             showLimitedOptions={true}
                                             offset={offset}
-                                            getStatusBadgeClass = {getStatusBadgeClass}
-                                            showCheckboxes = {false}
+                                            getStatusBadgeClass={getStatusBadgeClass}
+                                            showCheckboxes={false}
                                             handleDelete={handleDelete}
                                             superAdmin={superAdmin}
                                         />

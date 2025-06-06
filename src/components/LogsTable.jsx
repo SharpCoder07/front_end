@@ -1,13 +1,11 @@
 import PageHeader from './PageHeader';
-import AppSidebar from './AppSidebar';
 
 const LogsTable = ({ allCallLogs }) => {
 
   return (
     <>
-      <AppSidebar />
       <div className="row justify-content-center">
-        <div className="col-12">
+        <div className="container-fluid">
           <PageHeader title="Call Logs" />
 
           <div className="tab-content">

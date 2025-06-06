@@ -27,7 +27,8 @@ const CreateDepartment = () => {
                 }, 2000);
             }
         } catch (error) {
-            toast.error('An error occurred. Please try again.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating department');
+            console.error('Error creating department', error);
         } finally {
             setLoading(false);
         }

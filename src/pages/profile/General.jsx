@@ -1,5 +1,3 @@
-import React from 'react';
-
 const General = () => {
   return (
     <div className="container">

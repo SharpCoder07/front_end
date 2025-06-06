@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Modal, Button } from 'react-bootstrap'
 import { Controller } from 'react-hook-form'
 import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../../utils/OptionUtils';
@@ -47,12 +47,15 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
       setValue("city", null);
     }
   };
+
   useEffect(() => {
     fetchCountries();
   }, []);
+
   const handleInputChange = (e) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   }
+  
   return (
     <Modal show={show} onHide={onClose} backdrop="static" keyboard={false}>
       <Modal.Header closeButton>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
@@ -24,7 +24,6 @@ const EditLead = () => {
     const [cityList, setCityList] = useState([]);
     const [selectedCountry, setSelectedCountry] = useState(null);
     const [user, setUser] = useState({});
-
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -70,11 +69,11 @@ const EditLead = () => {
                     assigned_to: assignedToData,
                 });
             } else {
-                toast.error('Lead data is empty or undefined');
+                toast.error(leadResponse?.data?.message || "Lead data is empty or undefined");
             }
         } catch (error) {
-            console.error('Error fetching data', error);
             toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch lead data');
+             console.error('Error fetching data', error);
         }
     }, [id, reset]);
 
@@ -96,6 +95,7 @@ const EditLead = () => {
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Failed to update lead');
+            console.error('Error in updating lead', error);
         }
     };
 

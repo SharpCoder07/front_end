@@ -9,11 +9,10 @@ import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { TbTrash } from "react-icons/tb";
 
-
 const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin }) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
-    const [showConfirmModal, setShowConfirmModal] = useState(false); // Show the confirm modal
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null); // Store the selected order id for confirmation
     const [customer, setCustomer] = useState({});
     const [flag, setFlag] = useState("");
@@ -26,7 +25,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
         const startDate = new Date(start);
         const endDate = new Date(end);
         const diffTime = endDate.getTime() - startDate.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); // Convert ms to days
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         return diffDays;
     };
 
@@ -53,26 +52,26 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                 console.error("Failed to fetch company details");
             }
         } catch (error) {
-            console.error("Error fetching company details:", error);
             toast.error(error.response?.data?.message || error.message || "Failed to fetch company details");
+            console.error("Error fetching company details:", error);
         }
     }
 
     const handleSendEmailConfirmation = (orderId) => {
         setFlag("sendEmail");
         setSelectedOrderId(orderId);
-        setShowConfirmModal(true); // Show the confirmation modal
+        setShowConfirmModal(true);
     }
 
     const handleConfirmAction = async () => {
         if (selectedOrderId) {
             await sendRenewalEmail(selectedOrderId); // Send email after confirmation
         }
-        setShowConfirmModal(false); // Close the modal
+        setShowConfirmModal(false);
     }
 
     const handleClose = () => {
-        setShowConfirmModal(false); // Close the modal without doing anything
+        setShowConfirmModal(false);
     }
     const handleDelete = (id, customerId) => {
         setFlag("delete");

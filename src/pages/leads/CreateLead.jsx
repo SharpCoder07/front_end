@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef ,useCallback} from 'react';
 import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
 import UsersService from '../../services/UsersService';
@@ -25,7 +25,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const companyTextInputRef = useRef(null);
   const [typedValue, setTypedValue] = useState('');
 
-
   useEffect(() => {
     const fetchAssignees = async () => {
       try {
@@ -35,10 +34,10 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
           value: assignee.id,
           label: assignee.name + '-' + assignee.email,
         }));
-
         setAssigneeList(formattedAssigneeList);
-      } catch (err) {
-        toast.error(err?.response?.data?.message || err?.message || 'Failed to load assignees');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+        console.error('Error in loading assignees', error);
       }
     };
 
@@ -59,7 +58,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         setProductList(options);
       }
     } catch (error) {
-      console.log(error)
+      toast.error(error?.response?.data?.message || error?.message || 'Error fetching products');
+      console.error('Error fetching products', error);
     }
   }
 
@@ -91,7 +91,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         });
       } else {
         console.log('Error in creating new lead:', [error]);
-        toast.error(error?.response?.data?.message || 'An error occurred.');
+        toast.error(error?.response?.data?.message || 'An error occurred while creating lead');
       }
     }
   };
@@ -174,8 +174,9 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         setShowTextField(false);
         return formattedOptions;
       }
-    } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Failed to load customers');
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to load customers');
+      console.error('Error in loading customers', error);
       return [];
     }
   };
@@ -233,19 +234,18 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         }
       }
     } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer details:');
       console.error('Error fetching customer details:', error);
     }
   };
 
-  useEffect(() => {
-    if (showTextField && typedValue.trim() === '') {
-      setShowTextField(false);
-      setSelectedCustomer(null);
-      setValue('company', '');
-    }
-  }, [typedValue, showTextField, setValue]);
-
-
+ useEffect(() => {
+  if (showTextField && typedValue.trim() === '') {
+    setShowTextField(false);
+    setSelectedCustomer(null);
+    setValue('company', '');
+  }
+}, [typedValue, showTextField, setValue]);
 
   return (
     <>

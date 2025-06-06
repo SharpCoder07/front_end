@@ -30,8 +30,9 @@ const CreateDesignation = () => {
                     label: department.name,
                 }));
                 setDepartmentList(formattedDepartmentList);
-            } catch (err) {
-                toast.error('Failed to load departments');
+            } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching departments');
+                console.error('Failed to load departments', error);
             }
         };
 
@@ -49,13 +50,14 @@ const CreateDesignation = () => {
         try {
             const response = await DesignationService.create(requestBody);
             if (response?.status === 201) {
-                toast.success('Designation created successfully');
+                toast.success(response?.data?.message || 'Designation created successfully');
                 setTimeout(() => {
                     navigate('/designations');
                 }, 500);
             }
         } catch (error) {
-            toast.error('An error occurred. Please try again.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating designation');
+            console.error('Error creating designation', error);
         } finally {
             setLoading(false);
         }
@@ -65,7 +67,7 @@ const CreateDesignation = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
@@ -113,7 +115,6 @@ const CreateDesignation = () => {
                                                 <hr />
                                             </div>
                                         </div>
-
                                         {/* Description Box */}
                                         <div className="col-12 col-md-12">
                                             <div className="form-group">

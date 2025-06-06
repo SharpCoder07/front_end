@@ -33,7 +33,6 @@ const Tasks = () => {
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  console.log("User Data:", user);
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -88,11 +87,11 @@ const Tasks = () => {
         setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
-        console.error('Error in fetching Tasks data:', response);
+        toast.error(response?.data?.message ||'Error in fetching Tasks data');
       }
     } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching tasks');
       console.error('Error fetching tasks:', error);
-      toast.error(error?.response?.data?.message || error?.message);
 
     } finally {
       setLoading(false);
@@ -112,7 +111,7 @@ const Tasks = () => {
       }));
       setAssigneeList(formattedAssigneeList);
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      toast.error(error.response?.data?.message || error.message || 'Failed to load assignees');
       console.error('Failed to load assignees');
     }
   };
@@ -136,14 +135,14 @@ const Tasks = () => {
         } else {
           toast.error(taskResponse?.data?.message);
         }
-
-        toast.success('Task assigned to user successfully');
+        toast.success(taskResponse?.data?.message || 'Task assigned to user successfully');
         handleCloseAssignModal();
       } else {
-        toast.error('Failed to assign task');
+        toast.error(response?.data?.message ||'Failed to assign task');
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to assign task');
+      console.error('Failed to assign task', error);
     }
   };
 
@@ -160,13 +159,14 @@ const Tasks = () => {
         setRows(prevRows => prevRows.map(row =>
           row.id === selectedTaskId ? { ...row, status: data.status.value } : row
         ));
-        toast.success('Task status updated successfully');
+        toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();
       } else {
-        toast.error('Failed to update task status');
+        toast.error(response?.data?.message ||'Failed to update task status');
       }
     } catch (error) {
-      toast.error('An error occurred while updating the task status');
+      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task status');
+      console.error('Error updating task', error);
     }
   };
 
@@ -244,7 +244,7 @@ const Tasks = () => {
         console.error('Failed to delete task:', response);
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      toast.error(error.response?.data?.message || error.message || 'Error deleting task');
       console.error('Error deleting task:', error);
     }
   };

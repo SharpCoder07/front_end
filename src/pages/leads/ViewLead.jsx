@@ -40,12 +40,11 @@ function ViewLead() {
     const [showRecentActivity, setShowRecentActivity] = useState(false);
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
-
     const [user, setUser] = useState({});
-    
     const handleUserData = (user) => {
-            setUser(user);
+        setUser(user);
     }
+
     const fields = [
         { label: 'Contact Person Name', key: 'name' },
         { label: 'Email', key: 'email' },
@@ -119,10 +118,11 @@ function ViewLead() {
                 if (response?.status) {
                     setLead(response?.data?.data);
                 } else {
-                    toast.error(response?.data?.message);
+                    toast.error(response?.data?.message || "An error occurred fetching lead data");
                 }
             } catch (error) {
-                toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching lead data');
+                console.error('Error fetching lead data', error);
             } finally {
                 setLoading(false);
             }
@@ -137,10 +137,10 @@ function ViewLead() {
                     value: assignee.id,
                     label: assignee.name + '-' + assignee.email,
                 }));
-
                 setAssigneeList(formattedAssigneeList);
-            } catch (err) {
-                toast.error('Failed to load assignees');
+            } catch (error) {
+                toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+                console.error('Error while loading assignees', error);
             }
         };
 
@@ -151,10 +151,11 @@ function ViewLead() {
                 if (response.status === 200 && response.data.success) {
                     setAllCallLogs(response.data.data || []);
                 } else {
-                    console.error('Error fetching data:', response);
+                    toast.error(response?.data?.message || "Error fetching call log data");
                 }
             } catch (error) {
-                console.error('Error:', error);
+                toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call log data');
+                console.error('Error fetching call log data', error);
             } finally {
                 setLoading(false);
             }
@@ -165,8 +166,6 @@ function ViewLead() {
         fetchAssignees();
 
     }, [id]);
-
-    if (loading) return <p>Loading...</p>;
 
     const onSubmit = async (data) => {
         try {
@@ -186,12 +185,13 @@ function ViewLead() {
             if (response.status === 201) {
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
-                toast.success('Call log saved successfully!');
+                toast.success(response?.data?.message || 'Call log saved successfully!');
             } else {
-                toast.error('Failed to save call log');
+                toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating log data');
+            console.error('Error creating log data', error);
         }
     };
 
@@ -217,29 +217,51 @@ function ViewLead() {
                 toast.error(response?.data?.message || 'Failed to assign lead');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong');
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to assign lead');
+            console.error('Error in assigning lead', error);
+        }
+    };
+
+    const handleChangeLeadStatus = async (id, status) => {
+        const requestBody = {
+            data: {
+                status: status ? status.value : 'quotation-shared',
+            },
+        };
+
+        try {
+            const response = await LeadsService.changeLeadStatus(id, requestBody);
+
+            if (response.status === 200) {
+                toast.success(response?.data?.message || "Lead status updated successfully");
+                return true;
+            } else {
+                toast.error(response?.data?.message || "An error occurred while updating lead status");
+                return false;
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error occurred while updating lead status');
+            console.error('Error in updating lead status', error);
+            return false;
+        }
+    };
+
+    const handleConfirm = async (id) => {
+        const statusValue = { value: 'quotation-shared' };
+
+        const isSuccess = await handleChangeLeadStatus(id, statusValue);
+        if (isSuccess) {
+            setLead((prevLead) => ({ ...prevLead, status: statusValue.value }));
+            handleClose();
         }
     };
 
     const onSubmitStatus = async (data) => {
-        try {
-            const { status } = data;
-            const requestBody = {
-                data: {
-                    status: status ? status.value : null,
-                },
-            };
-            const response = await LeadsService.changeLeadStatus(id, requestBody);
-            if (response.status === 200) {
-                setLead((prevLead) => ({ ...prevLead, status: status.value }));
-                toast.success("Lead status updated successfully");
-                handleCloseStatusModal();
-            }
-            else {
-                toast.error(response.message || "An error occurred.");
-            }
-        } catch (error) {
-            toast.error(error?.message || "An error occurred.");
+        const { status } = data;
+        const isSuccess = await handleChangeLeadStatus(id, status);
+        if (isSuccess) {
+            setLead((prevLead) => ({ ...prevLead, status: status.value }));
+            handleCloseStatusModal();
         }
     };
 
@@ -253,29 +275,16 @@ function ViewLead() {
     const handleClose = () => {
         setShowConfirmModal(false);
     }
-    const handleConfirm = async (id) => {
-        const data = { status: 'quotation-shared' };
-        try {
-            const response = await LeadsService.changeLeadStatus(id, { data });
-            if (response.status === 200) {
-                toast.success(response?.data?.message || "Lead converted to customer successfully");
-                handleClose();
-            } else {
-                toast.error(response?.data?.message || "An error occurred.");
-            }
-        } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || "An error occurred.");
-            console.error('Error:', error);
-        }
-    };
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
+    if (loading) return <p>Loading...</p>;
 
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
@@ -289,7 +298,7 @@ function ViewLead() {
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowConfirmModal }}
-                            buttonAttributes3={{onClick: handleShowRecentActivity}}
+                            buttonAttributes3={{ onClick: handleShowRecentActivity }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2="btn btn-sm btn-success ms-2"
@@ -302,15 +311,15 @@ function ViewLead() {
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <ViewCard data={lead} 
-                                handleShowStatusModal={handleShowStatusModal} 
-                                fields={fields} />
+                                <ViewCard data={lead}
+                                    handleShowStatusModal={handleShowStatusModal}
+                                    fields={fields} />
 
-                                <RecentActivity 
-                                type={type}
-                                show={showRecentActivity}
-                                onHide={handleClosRecentActivity}
-                                /> 
+                                <RecentActivity
+                                    type={type}
+                                    show={showRecentActivity}
+                                    onHide={handleClosRecentActivity}
+                                />
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />
                         </div>

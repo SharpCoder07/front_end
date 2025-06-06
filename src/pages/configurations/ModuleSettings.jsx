@@ -21,13 +21,14 @@ const ModuleSettings = () => {
         const response = await configurationService.getAllModules(); 
         setModules(response.data.data);
       } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || "An error occurred");
+        toast.error(error?.response?.data?.message || error?.message || "An error occurred fetching modules");
         console.error('Error fetching modules:', error);
       }
     };
 
     fetchModules();
   }, []);
+
   const handleChange = (e) => {
     const { name, type, checked } = e.target;
 
@@ -62,9 +63,9 @@ const ModuleSettings = () => {
 
       await configurationService.createConfiguration(requestBody); 
 
-      console.log('Form submitted:', requestBody);
     } catch (error) {
-      console.error('Submission error:', error);
+       toast.error(error?.response?.data?.message || error?.message || 'Error creating module settings configuration');
+       console.error('Failed to submit module settings configuration', error);
     } finally {
       setLoading(false);
     }

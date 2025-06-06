@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import AppSidebar from "../../components/AppSidebar";
 import RecentActivity from "../../components/RecentActivity";
@@ -10,7 +10,6 @@ import CallLogService from "../../services/CallLogService";
 import CallLog from "../../modals/CallLog";
 import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from "react-toastify";
-
 
 const ViewFeedback = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -35,7 +34,8 @@ const ViewFeedback = () => {
                 setFeedback(response?.data?.data);
             }
         } catch (error) {
-            console.error("Error fetching feedback:", error);
+             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedback');
+             console.error('Error fetching feedback', error);
         }
     }, [id]);
 
@@ -49,10 +49,11 @@ const ViewFeedback = () => {
             if (response.status === 200) {
                 setAllCallLogs(response?.data?.data || []);
             } else {
-                console.error('Error fetching data:', response);
+                 toast.error(response?.data?.message || "An error occurred fetching call logs");
             }
         } catch (error) {
-            console.error('Error:', error);
+             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call logs');
+             console.error('Error fetching call logs', error);
         }
     }, [id]);
 
@@ -61,8 +62,8 @@ const ViewFeedback = () => {
     }, [fetchCallLogs]);
 
     const openCallLogModal = () => setShowCallLogModal(true);
-
     const handleClose = () => setShowCallLogModal(false);
+
     const onCallLogSubmit = async (data) => {
         try {
             const requestData = {
@@ -82,10 +83,11 @@ const ViewFeedback = () => {
                 setShowCallLogModal(false);
                 reset();
             } else {
-                toast.error(response?.data?.message);
+                 toast.error(response?.data?.message || "An error occurred creating call log");
             }
         } catch (error) {
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating call log');
+            console.error('Error creating call log', error);
         }
     };
     const handleCallLog = (e) => {

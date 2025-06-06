@@ -23,12 +23,12 @@ const CreateChecklist = () => {
             if (response.status === 200) {
                 setGroups(response?.data?.data);
             } else {
+                toast.error(response?.data?.message || "Error in fetching checklists");
                 console.error("Error in fetching checklists", response);
-                toast.error(response?.data?.message);
             }
         } catch (error) {
-            console.error("Error in fetching checklists", error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error in fetching checklists');
+            console.error('Error in fetching checklists', error);
         } finally {
             setLoading(false);
         }
@@ -39,15 +39,15 @@ const CreateChecklist = () => {
         try {
             const response = await CheckListService.create({ data });
             if (response.status === 201) {
-                toast.success(response?.data?.message);
+                toast.success(response?.data?.message || "Checklist created successfully");
                 reset();
             } else {
+                toast.error(response?.data?.message || "Error in creating checklist");
                 console.error("Error in creating checklist", response);
-                toast.error(response?.data?.message);
             }
         } catch (error) {
-            console.error("Error in creating checklist", error);
-            toast.error(error?.message || "An error occurred");
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating checklist');
+            console.error('Error in creating checklist', error);
         } finally {
             setLoading(false);
         }
@@ -60,7 +60,7 @@ const CreateChecklist = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -69,15 +69,15 @@ const CreateChecklist = () => {
                                 button_label1="Back"
                                 link_to1="/checklists"
                                 className1="btn btn-sm btn-primary"
-                                 user={user}
-                                 module='checklists'
+                                user={user}
+                                module='checklists'
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
                                     <div className="card">
                                         <div className="card-body">
                                             <form onSubmit={handleSubmit(onSubmit)}>
-                                            <div className="mb-3">
+                                                <div className="mb-3">
                                                     <label className="form-label">Group</label>
                                                     <select
                                                         className={`form-select ${errors.group_id ? "is-invalid" : ""}`}
@@ -147,16 +147,16 @@ const CreateChecklist = () => {
                                                     ></textarea>
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Saving...' : 'Save'}
-                                                </button>
-                                                {loading && (
-                                                    <div className="mt-3">
-                                                        <div className="spinner-border text-primary" role="status">
-                                                            <span className="sr-only">Loading...</span>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                        {loading ? 'Saving...' : 'Save'}
+                                                    </button>
+                                                    {loading && (
+                                                        <div className="mt-3">
+                                                            <div className="spinner-border text-primary" role="status">
+                                                                <span className="sr-only">Loading...</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                )}
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>
