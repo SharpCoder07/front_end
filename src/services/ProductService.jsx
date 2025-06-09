@@ -121,7 +121,15 @@ const ProductService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-
+  
+  changeCategory: async (data) => {
+    try {
+      return await api.post(`${BASE_URL}/products/bulk/update`, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in changing product category.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
 };
 
 export default ProductService

@@ -15,12 +15,11 @@ const ChangeCategory = ({ show, handleClose, handleSubmit, control, categoryList
               <Controller
                 name="category_id"
                 control={control}
-                defaultValue={[]}
+                defaultValue={null}
                 rules={{ required: "At least one category is required" }}
                 render={({ field }) => (
                   <Select
                     {...field}
-                    isMulti
                     options={categoryList}
                   />
                 )}

@@ -67,8 +67,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     const requestBody = {
       data: {
         ...data,
-        assigned_to: data.assigned_to.value || null,
-        country: data.country.value || null
+        assigned_to: data.assigned_to?.value || null,
+        country: data.country?.value || null
       }
     };
 
@@ -187,7 +187,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       return;
     };
     try {
-      const response = await CustomersService.get(selectedOption.value);
+      const response = await CustomersService.getDetailsById(selectedOption.value);
       if (response.status === 200 && response.data.success) {
         const customer = response?.data?.data;
 
@@ -355,7 +355,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                           isClearable={true}
                           loadOptions={fetchCustomerOptions}
                           onChange={(selectedOption) => {
-                            field.onChange(selectedOption ? selectedOption.value : null);
+                            field.onChange(selectedOption ? selectedOption.label : null);
                             setSelectedCustomer(selectedOption);
                             handleCompanyChange(selectedOption || {});
                           }}
