@@ -20,7 +20,9 @@ const DocumentForm = (props) => {
     }
     const fetchProducts = async () => {
         try {
-            const response = await ProductService.list();
+            const response = await ProductService.list({
+                search: "",
+            });
             if (response.status === 200) {
                 setProductOptions(response?.data?.data?.map((item) => ({
                     label: item.name,

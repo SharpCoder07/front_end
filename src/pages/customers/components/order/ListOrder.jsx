@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import ProductService from '../../../../services/ProductService';
@@ -30,9 +30,12 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [customerProductId, setCustomerProductId] = useState(null);
   const [showCustomerViewModal, setCustomerViewModal] = useState(false);
 
-  const fetchProductList = async () => {
+  const fetchProductList = useCallback(async () => {
     try {
-      const response = await ProductService.list();
+      const response = await ProductService.list({
+        search: '',
+        type: activeTab === 'subscription' ? 'subscription' : 'regular'
+      });
       if (response.status === 200) {
         setProductList(response.data?.data || []);
       }
@@ -40,11 +43,12 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
       toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
       console.error('Failed to fetch product list.', error);
     }
-  };
+  }, [activeTab]);
 
   useEffect(() => {
     fetchProductList();
-  }, []);
+  }, [fetchProductList, activeTab]);
+
 
   const handleEdit = async (id, view = '') => {
     try {
@@ -206,8 +210,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 </li>
                 <li className="nav-item">
                   <button
-                    className={`nav-link ${activeTab === 'active' ? 'active text-primary' : ''}`}
-                    onClick={() => setActiveTab('active')}
+                    className={`nav-link ${activeTab === 'subscription' ? 'active text-primary' : ''}`}
+                    onClick={() => setActiveTab('subscription')}
                   >
                     Subscription
                   </button>
@@ -225,7 +229,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
             </div>
           )}
           <div className="table-responsive">
-            {activeTab === 'active' && view === 'products' ? (
+            {activeTab === 'subscription' && view === 'products' ? (
               <ListSubscriptionOrder
                 products={products}
                 loading={loading}

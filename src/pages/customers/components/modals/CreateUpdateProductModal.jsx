@@ -3,7 +3,6 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
-import { CategoryNameArray } from '../../../../utils/ConstantUtils';
 import SelectTag from '../../../../components/SelectTag';
 
 const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, flag, product = {} }) => {
@@ -38,9 +37,9 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
             setValue('description', initialValues.description || '');
-            setCategoryHasSubscription(CategoryNameArray.includes(initialValues?.product?.category?.name));
+            setCategoryHasSubscription(product?.category?.name === 'subscription' ? true : false);
         }
-    }, [initialValues, reset, setValue]);
+    }, [initialValues, product?.category?.name, reset, setValue]);
 
     // Renewal mode only
 
@@ -54,8 +53,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     }, [flag, product?.value, setValue]);
 
     const handleProductChange = (selectedOptions) => {
-        const selectedCategoryName = selectedOptions?.[0]?.category?.name;
-        setCategoryHasSubscription(CategoryNameArray.includes(selectedCategoryName));
+        const selectedCategoryType = selectedOptions?.[0]?.category?.type;
+        setCategoryHasSubscription(selectedCategoryType === 'subscription' ? true : false);
     };
 
     const modalTitle =

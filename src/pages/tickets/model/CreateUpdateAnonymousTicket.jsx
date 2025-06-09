@@ -16,7 +16,9 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
 
     const fetchAllProductOptions = async () => {
         try {
-            const response = await ProductService.list();
+            const response = await ProductService.list({
+                search: '',
+            });
             if (response?.status === 200) {
                 return response?.data?.data.map(product => ({
                     value: product.id,

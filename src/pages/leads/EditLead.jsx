@@ -105,7 +105,9 @@ const EditLead = () => {
     };
     const fetchProducts = useCallback(async () => {
         try {
-            const response = await ProductService.list();
+            const response = await ProductService.list({
+                search: "",
+            });
             if (response.status === 200) {
                 const productData = response?.data?.data;
                 const options = productData.map((product) => ({

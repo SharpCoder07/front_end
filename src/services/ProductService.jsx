@@ -52,7 +52,7 @@ const ProductService = {
     }
   },
 
-  getAll: async ({page, limit, search, offset, filters} = {}) => {
+  getAll: async ({ page, limit, search, offset, filters } = {}) => {
     try {
       let queryParams = [];
 
@@ -76,11 +76,19 @@ const ProductService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  list: async () => {
+  list: async ({query = "", type = ""}) => {
     try {
-      return await api.get(`${BASE_URL}/products/list`, axiosConfig)
+      const queryParams = [];
+
+      if (query!== undefined) queryParams.push(`search=${encodeURIComponent(query)}`);
+      if (type!== undefined) queryParams.push(`type=${encodeURIComponent(type)}`);
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/products/list${queryString}`;
+
+      return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting products", [error])
+      console.log("Error in getting products", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
@@ -99,7 +107,7 @@ const ProductService = {
     }
   },
 
-  getProductFilter: async ({field, search, filters} = {}) => {
+  getProductFilter: async ({ field, search, filters } = {}) => {
     try {
       let queryParams = [];
 

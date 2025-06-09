@@ -168,6 +168,7 @@ function ViewLead() {
     }, [id]);
 
     const onSubmit = async (data) => {
+        setLoading(true);
         try {
             const requestBody = {
                 data: {
@@ -183,19 +184,23 @@ function ViewLead() {
 
             const response = await CallLogService.createLog(requestBody);
             if (response.status === 201) {
+                setLoading(false);
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
                 toast.success(response?.data?.message || 'Call log saved successfully!');
             } else {
+                setLoading(false);
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
+            setLoading(false);
             toast.error(error?.response?.data?.message || error?.message || 'Error while creating log data');
             console.error('Error creating log data', error);
         }
     };
 
     const onSubmitAssignee = async (data) => {
+        setLoading(true);
         const assigneeId = data.assignee.map((assignee) => assignee.value);
         const requestBody = {
             data: {
@@ -205,6 +210,7 @@ function ViewLead() {
         try {
             const response = await LeadsService.leadAssignToUser(id, requestBody);
             if (response.status === 200) {
+                setLoading(false);
                 const assignResponse = await LeadsService.get(id);
                 if (assignResponse.status) {
                     setLead(assignResponse.data.data);
@@ -214,15 +220,18 @@ function ViewLead() {
                 toast.success(response.data.message || 'Lead assigned to user successfully');
                 handleCloseAssignModal();
             } else {
+                setLoading(false);
                 toast.error(response?.data?.message || 'Failed to assign lead');
             }
         } catch (error) {
+            setLoading(false);
             toast.error(error?.response?.data?.message || error?.message || 'Failed to assign lead');
             console.error('Error in assigning lead', error);
         }
     };
 
     const handleChangeLeadStatus = async (id, status) => {
+        setLoading(true);
         const requestBody = {
             data: {
                 status: status ? status.value : 'quotation-shared',
@@ -233,13 +242,16 @@ function ViewLead() {
             const response = await LeadsService.changeLeadStatus(id, requestBody);
 
             if (response.status === 200) {
+                setLoading(false);
                 toast.success(response?.data?.message || "Lead status updated successfully");
                 return true;
             } else {
+                setLoading(false);
                 toast.error(response?.data?.message || "An error occurred while updating lead status");
                 return false;
             }
         } catch (error) {
+            setLoading(false);
             toast.error(error?.response?.data?.message || error?.message || 'Error occurred while updating lead status');
             console.error('Error in updating lead status', error);
             return false;
@@ -278,7 +290,13 @@ function ViewLead() {
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
-    if (loading) return <p>Loading...</p>;
+    if (loading) {
+        return <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+        </div>;
+    }
 
     return (
         <>
@@ -353,15 +371,18 @@ function ViewLead() {
                 />
 
                 {/* Change Status Modal */}
-                <ChangeStatusModal
-                    show={showStatusModal}
-                    handleClose={handleCloseStatusModal}
-                    handleSubmit={handleStatusSubmit}
-                    control={statusControl}
-                    status={leadStatusOptions}
-                    onSubmit={onSubmitStatus}
-                    errors={errors}
-                />
+                {showStatusModal && (
+                    < ChangeStatusModal
+                        show={showStatusModal}
+                        handleClose={handleCloseStatusModal}
+                        handleSubmit={handleStatusSubmit}
+                        control={statusControl}
+                        status={leadStatusOptions}
+                        onSubmit={onSubmitStatus}
+                        errors={errors}
+                    />
+                )}
+
                 {/* Confirm Modal */}
                 {showConfirmModal && (
                     <ConfirmModal
