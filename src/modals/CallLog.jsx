@@ -39,7 +39,7 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                                 <input
                                     type="date"
                                     id="rescheduleDate"
-                                    {...register('date', { required: 'Date is required' })}
+                                    {...register('date')}
                                     className={`form-control mb-2 ${errors.date ? 'is-invalid' : ''}`}
                                     min={today}
                                 />
@@ -52,7 +52,7 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                                     id="callRemark"
                                     rows="2"
                                     placeholder="Call Remark"
-                                    {...register('remarks', { required: 'Remark is required' })}
+                                    {...register('remarks')}
                                 ></textarea>
                                 {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
                             </div>
@@ -61,7 +61,7 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                                 <div className="form-group mt-3">
                                     <select
                                         className="form-select"
-                                        {...register('feedback_type', { required: 'Feedback type is required' })}
+                                        {...register('feedback_type')}
                                     >
                                         <option value="">Select Feedback Type</option>
                                         <option value="positive">Positive</option>
@@ -74,7 +74,7 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                             <div className="form-group mt-3">
                                 <select
                                     className="form-select"
-                                    {...register('response', { required: 'Response type is required' })}
+                                    {...register('response')}
                                 >
                                     <option value="">Select Response Type</option>
                                     <option value="interested">Interested</option>
