@@ -3,7 +3,6 @@ import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
-import { CategoryNameArray } from '../../../../utils/ConstantUtils';
 import SelectTag from '../../../../components/SelectTag';
 
 const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, flag, product = {} }) => {
@@ -38,9 +37,9 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
             setValue('description', initialValues.description || '');
-            setCategoryHasSubscription(CategoryNameArray.includes(initialValues?.product?.category?.name));
+            setCategoryHasSubscription(initialValues?.product?.category?.type === 'subscription' ? true : false);
         }
-    }, [initialValues, reset, setValue]);
+    }, [initialValues, product?.category?.name, reset, setValue, product?.expiry_date]);
 
     // Renewal mode only
 
@@ -49,13 +48,15 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('product_id', [product.value]);
             setValue('product_type', flag);
             setValue('status', 'active');
+            setValue('expiry_date', ConvertToInputDate(product?.expiry_date));
+            setCategoryHasSubscription(product?.categoryType === 'subscription' ? true : false);
             initialized.current = true;
         }
-    }, [flag, product?.value, setValue]);
+    }, [flag, product?.categoryType, product.value, setValue, product?.expiry_date]);
 
     const handleProductChange = (selectedOptions) => {
-        const selectedCategoryName = selectedOptions?.[0]?.category?.name;
-        setCategoryHasSubscription(CategoryNameArray.includes(selectedCategoryName));
+        const selectedCategoryType = selectedOptions?.[0]?.category?.type;
+        setCategoryHasSubscription(selectedCategoryType === 'subscription' ? true : false);
     };
 
     const modalTitle =
@@ -136,6 +137,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                     {...register("expiry_date", {
                                         required: categoryHasSubscription ? "Expiry date is required." : false,
                                     })}
+                                    readOnly={product?.categoryType === 'subscription' && flag ==='addon' ? true : false}
                                     className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
                                 />
                                 {errors.expiry_date && <span className="text-danger mt-2">{errors.expiry_date.message}</span>}

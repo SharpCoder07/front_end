@@ -24,6 +24,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const [showTextField, setShowTextField] = useState(false);
   const companyTextInputRef = useRef(null);
   const [typedValue, setTypedValue] = useState('');
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -48,7 +49,9 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
   const fetchProducts = async () => {
     try {
-      const response = await ProductService.list();
+      const response = await ProductService.list({
+        search: "",
+      });
       if (response.status === 200) {
         const productData = response?.data?.data;
         const options = productData.map((product) => ({
@@ -64,6 +67,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   }
 
   const onSubmit = async (data) => {
+    setLoading(true);
     const requestBody = {
       data: {
         ...data,
@@ -75,6 +79,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     try {
       const response = await LeadsService.create(requestBody);
       if (response.status === 201) {
+        setLoading(false);
         toast.success(response?.data?.message || 'Lead created successfully');
         reset();
         refreshData();
@@ -82,6 +87,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       }
 
     } catch (error) {
+      setLoading(false);
       if (error.errors) {
         error.errors.forEach((fieldError) => {
           setError(fieldError.field, {
@@ -246,6 +252,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     setValue('company', '');
   }
 }, [typedValue, showTextField, setValue]);
+
+    if (loading) {
+        return <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+        </div>;
+    }
 
   return (
     <>
@@ -462,7 +476,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                         placeholder="Select country"
                         onChange={(seletedOption) => {
                             field.onChange(seletedOption ? seletedOption.value : null);
-                            selectedCountry(seletedOption);
+                            setSelectedCountry(seletedOption);
                             handleCountryChange(seletedOption || {});
                             setValue("state", null);
                             setValue("city", null);

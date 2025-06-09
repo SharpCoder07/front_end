@@ -34,6 +34,10 @@ const ViewCustomerOrder = ({ show, handleClose, order }) => {
               <FaBarcode className="me-2 text-primary" />
               <strong>Product ID:</strong> {order?.product_id}
             </div>
+             <div className="col-md-6 mb-2">
+              <FaBarcode className="me-2 text-primary" />
+              <strong>Order ID:</strong> {order?.id}
+            </div>
             <div className="col-md-6 mb-2">
               <FaBarcode className="me-2 text-primary" />
               <strong>Product Name:</strong> {order?.product?.name || 'N/A'}

@@ -53,7 +53,9 @@ const CreateFeedbackLink = () => {
 
     const fetchProductList = async () => {
         try {
-            const response = await ProductService.list();
+            const response = await ProductService.list({
+                search: '',
+            });
             if (response.status === 200) {
                 setProductList(response.data?.data || []);
             }

@@ -333,7 +333,7 @@ const ViewCustomer = () => {
         { label: 'Industry Type', key: 'industry_type' },
         { label: 'Specify Other', key: 'specify_other' },
         { label: 'Currency', key: 'currency' },
-        { label: 'Address', key: 'Address' },
+        { label: 'Address', key: 'address' },
         { label: 'City', key: 'city' },
         { label: 'State', key: 'state' },
         { label: 'Zipcode', key: 'zipcode' },

@@ -12,17 +12,16 @@ import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 
+
 const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
-
     const today = new Date().toISOString().split('T')[0];
     const activeSubscriptionProducts = products?.filter(p => {
-        const categoryName = p?.product?.category?.name;
+        const categoryType = p?.product?.category?.type;
         const expiryDate = p?.expiry_date?.split('T')[0];
 
         return (
-            categoryName &&
-            categoryName.toLowerCase().includes("subscription") &&
+            categoryType && categoryType === 'subscription' &&
             expiryDate &&
             expiryDate > today
         );
@@ -101,7 +100,8 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
 
 
     const addOn = async (product) => {
-        const productData = { value: product.id, label: product.name };
+        const categoryType = product?.category?.type;
+        const productData = { value: product.id, label: product.name, expiry_date: product.expiry_date, categoryType: categoryType };
         setProduct(productData);
         setShowRenewalModal(true);
     }
@@ -120,6 +120,7 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                         <th>#</th>
                         <th>Order Id</th>
                         <th>Product Name</th>
+                        <th>Invoice No</th>
                         <th>Type</th>
                         <th>Product Type</th>
                         <th>Start Date</th>
@@ -145,7 +146,31 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                             <tr key={product.id}>
                                 <td>{index + 1}</td>
                                 <td>{product.id}</td>
-                                <td><Link to="" onClick={() => handleView(product.id)} > {product.name}</Link></td>
+                                <td>
+                                    <Link to="" onClick={() => handleView(product.id)} > {product.name}</Link>
+                                    {product.children?.length > 0 && (
+                                        <ul className="mb-0 ps-3 small text-muted">
+                                            {product.children.map((child, idx) => (
+                                                <li key={child.id} className="mb-2">
+                                                    <div>
+                                                    {child.id && <div>ID: {child.id}</div>}
+                                                    <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
+                                                        Invoice: {child.invoice_no}
+                                                    </Link>
+                                                    </div>
+                                                    {child.start_date && <div>Start Date: {child.start_date}</div>}
+                                                    {child.expiry_date && <div>Expiry Date: {child.expiry_date}</div>}
+                                                    {child.quantity && <div>Quantity: {child.quantity}</div>}
+                                                    {child.identification_code && <div>HSN/SAC: {child.identification_code}</div>}
+
+                                                    {/* Separator except for the last child */}
+                                                    {idx !== product.children.length - 1 && <hr className="my-2" />}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </td>
+                                <td>{product.invoice_no}</td>
                                 <td>{product.type}</td>
                                 <td>{product.product_type}</td>
                                 <td>{DateFormat(product.start_date)}</td>
