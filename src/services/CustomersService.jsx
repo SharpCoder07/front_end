@@ -53,6 +53,15 @@ const CustomersService = {
     }
   },
 
+  getDetailsById: async (id) => {
+    try {
+      return await api.get(`${API_BASE_URL}/customers/details/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting customer details.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
   getAll: async ({ page, limit, search, offset, filters, products } = {}) => {
     try {
       let queryParams = [];

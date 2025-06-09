@@ -432,10 +432,10 @@ const Tickets = () => {
                             <PageHeader
                                 title="Tickets"
                                 user={user}
-                                module='ticket'
-                                button_label1="Create"
-                                buttonAttributes1={{ onClick: handleCreateTicket }}
-                                className1="btn btn-sm btn-primary" 
+                                module='product_ticket'
+                                button_label="Create"
+                                buttonAttributes={{ onClick: handleCreateTicket }}
+                                className="btn btn-sm btn-primary" 
                                 extraButtons={Array.isArray(selectedTickets) &&
                                     selectedTickets.length >= 1 &&
                                     selectedTickets.length <= rows.length && (

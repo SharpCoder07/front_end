@@ -196,39 +196,43 @@ const ListProduct = () => {
             setLoading(false);
         }
     }
-    // const updateProductInRows = (updatedProduct) => {
-    //     setRows(prevRows =>
-    //         prevRows.map(row => (row.id === updatedProduct.id ? updatedProduct : row))
-    //     );
-    // };
+    const updateProductInRows = (updatedProducts) => {
+        setRows(prevRows =>
+            prevRows.map(row => {
+                const updated = updatedProducts.find(p => p.id === row.id);
+                return updated ? { ...row, ...updated } : row;
+            })
+        );
+    };
     const onSubmit = async (data) => {
-        console.log("data", data);
-        // const categoryIds = data.category_id.map((category_id) => category_id.value);
+       
+        try {
+            if (selectedRows.length > 0) {
+                const requestBody = {
+                    data: {
+                        category_id: data.category_id.value,
+                        product_ids: selectedRows,
+                    }
+                };
+                const response = await ProductService.changeCategory(requestBody);
 
-        // try {
-        //     for (let product_id of selectedRows) {
-        //         const requestBody = {
-        //             data: {
-        //                 category_id: categoryIds,
-        //             },
-        //         };
-        //         const response = await ProductService.changeCategory(product_id, requestBody);
+                if (response.status === 200) {
+                    updateProductInRows(response.data.data);
+                } else {
+                    toast.error(`Failed to change category of product`);
+                }
 
-        //         if (response.status === 200) {
-        //             const leadResponse = await ProductService.get(product_id);
-        //             if (leadResponse.status) {
-        //                 updateProductInRows(leadResponse.data.data);
-        //             }
-        //         } else {
-        //             toast.error(`Failed to change category of product`);
-        //         }
-        //     }
+                toast.success('Product(s) category changed successfully');
+                handleCloseCategoryModal();
+            } else {
+                toast.error('Please select at least one product to change category');
+            }
 
-        //     toast.success('lead assigned to user(s) successfully');
-        //     handleCloseCategoryModal();
-        // } catch (error) {
-        //     toast.error('An error occurred. Please try again.');
-        // }
+        }catch (error) {
+            console.error("Error in changing category", error);
+            setError(error);
+            toast.error(error?.response?.data?.message || error?.message);
+        }
     };
     const handleViewClick = async(product) => {
         try {
@@ -250,7 +254,7 @@ const ListProduct = () => {
         const response = await CategoryService.listAll();
         const formattedList = response.data.data.map(category => ({
             value: category.id,
-            label: category.name + ' - ' + category.email,
+            label: category.name + ' - ' + category.type,
         }));
         setCategoryList(formattedList);
         } catch (err) {
@@ -272,13 +276,12 @@ const ListProduct = () => {
 
         }
     };
-    const handleSelectAllChange = (e) => {
+    const handleSelectAllChange = async(e) => {
         const isChecked = e.target.checked;
         if (isChecked && rows.length > 0) {
-        setSelectedRows(rows.map(row => row.id));
+            setSelectedRows(rows.map(row => row.id));
         } else {
-        setSelectedRows([]);
-
+            setSelectedRows([]);
         }
     };
   const handleShowCateogoryModal = (leadIds) => {
@@ -401,7 +404,7 @@ const ListProduct = () => {
                                             handleClose={handleCloseCategoryModal}
                                             handleSubmit={handleSubmit}
                                             control={control}
-                                            CategoryList={categoryList}
+                                            categoryList={categoryList}
                                             onSubmit={onSubmit}
                                             errors={errors}
                                         />
