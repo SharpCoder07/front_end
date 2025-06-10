@@ -54,7 +54,7 @@ function ViewProfiling() {
         { label: 'Country', key: 'country' },
         { label: 'Company', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
-        { label: 'Department', key: 'department' },
+        // { label: 'Department', key: 'department' },
         { label: 'Designation', key: 'designation' },
         { label: 'Source', key: 'source' },
         { label: 'Industry Type', key: 'industry_type' },

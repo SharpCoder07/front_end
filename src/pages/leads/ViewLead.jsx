@@ -60,7 +60,7 @@ function ViewLead() {
         { label: 'Tags', key: 'tags' },
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
-        { label: 'Department', key: 'department' },
+        // { label: 'Department', key: 'department' },
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
