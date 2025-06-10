@@ -154,8 +154,8 @@ const CreateFieldVisit = () => {
                                                 <div className="row mb-3">
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person</label>
-                                                        <input type="text" className="form-control" {...register("contact_person", { required: "The contact person field is required" })} />
-                                                        {errors.contact_person && <p className="text-danger">{errors.contact_person.message}</p>}
+                                                        <input type="text" className="form-control" {...register("contact_person_name", { required: "The contact person name field is required" })} />
+                                                        {errors.contact_person_name && <p className="text-danger">{errors.contact_person_name.message}</p>}
                                                     </div>
 
                                                     <div className="col-md-6">
