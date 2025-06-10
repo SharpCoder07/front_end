@@ -12,6 +12,7 @@ const AsyncSearchOrCreateField = ({
   errors,
   fetchOptions, // async function: inputText => [{ label, value }]
   placeholder = "Start typing...",
+  defaultValue
 }) => {
   const [showInput, setShowInput] = useState(false);
   const [typedText, setTypedText] = useState('');
@@ -24,6 +25,19 @@ const AsyncSearchOrCreateField = ({
       setSelected(null);
     }
   }, [typedText, showInput, name, setValue]);
+
+  useEffect(() => {
+  if (defaultValue && !selected) {
+    const init = {
+      label: defaultValue?.label || defaultValue,
+      value: defaultValue?.value || defaultValue,
+    };
+    setSelected(init);
+    setTypedText(init.label);
+    setValue(name, init.label);
+  }
+}, [defaultValue, selected, name, setValue]);
+
 
   const loadOptions = async (inputValue) => {
     const options = await fetchOptions(inputValue);
@@ -63,8 +77,8 @@ const AsyncSearchOrCreateField = ({
               loadOptions={loadOptions}
               onChange={(option) => {
                 setSelected(option);
-                field.onChange(option ? option.value : '');
-                setValue(name, option ? option.value : '');
+                field.onChange(option ? option.label : '');
+                setValue(name, option ? option.label : '');
               }}
               components={{
                 DropdownIndicator: () => null,
