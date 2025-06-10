@@ -598,8 +598,9 @@ const ViewCustomer = () => {
                             </div>
                         </div>
                     </div>
-                    <LogsTable allCallLogs={allCallLogs} />
-                </div>
+                    {activeTab === 'Customer' &&
+                        <LogsTable allCallLogs={allCallLogs} />
+                    }                </div>
             </div>
             {showCallLogModal &&
                 <CallLog
