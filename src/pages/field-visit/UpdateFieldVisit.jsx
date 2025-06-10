@@ -158,13 +158,24 @@ const UpdateFieldVisit = () => {
                                                 <div className="row mb-3">
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person</label>
-                                                        <input type="text" className="form-control" {...register("contact_person_name")} />
+                                                        <input type="text" className="form-control" {...register("contact_person_name", { required: "The contact person field is required" })} />
                                                         {errors.contact_person_name && <p className="text-danger">{errors.contact_person_name.message}</p>}
                                                     </div>
 
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number</label>
-                                                        <input type="text" className="form-control" {...register("contact_person_number")} />
+                                                        <input
+                                                            type="tel"
+                                                            className="form-control"
+                                                            maxLength={10}
+                                                            {...register("contact_person_number", {
+                                                                required: "The contact person number field is required",
+                                                                pattern: {
+                                                                    value: /^[0-9]{10}$/,
+                                                                    message: "Phone number must be 10 digits"
+                                                                }
+                                                            })}
+                                                        />
                                                         {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>
 
@@ -177,7 +188,13 @@ const UpdateFieldVisit = () => {
                                             </div> */}
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Email</label>
-                                                        <input type="text" className="form-control" {...register("contact_person_email")} />
+                                                        <input type="text" className="form-control" {...register("contact_person_email", {
+                                                            required: "The contact person email field is required",
+                                                            pattern: {
+                                                                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                                                message: "Email must be a valid email address"
+                                                            }
+                                                        })} />
                                                         {errors.contact_person_email && <p className="text-danger">{errors.contact_person_email.message}</p>}
                                                     </div>
 
