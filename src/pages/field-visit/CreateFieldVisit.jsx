@@ -11,14 +11,15 @@ import CreateCustomer from './modal/CreateCustomer'
 import UploadFile from '../../components/UploadFile'
 import SelectTag from '../../components/SelectTag'
 import { fieldVisitOptions } from '../../utils/OptionUtils'
+import FieldVisitService from '../../services/FieldVisitService'
 
 const CreateFieldVisit = () => {
     const today = new Date().toISOString().split('T')[0]; // "YYYY-MM-DD"
 
-    const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue } = useForm({
+    const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm({
         defaultValues: {
             visit_date: today,
-          }
+        }
     })
     const [loading, setLoading] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState(null)
@@ -44,9 +45,21 @@ const CreateFieldVisit = () => {
         setShowCustomerModal(true);
     }
 
-    const onFieldVisitSubmit = (data) => {
-        setLoading(true)
-        console.log("Form data submitted:", data)
+    const onFieldVisitSubmit = async (data) => {
+        setLoading(true);
+        try {
+            const response = await FieldVisitService.create({ data });
+            if (response.status === 201) {
+                setLoading(false);
+                toast.success(response?.data?.message);
+                reset();
+                setValue('customer_id', '');
+            }
+        } catch (error) {
+            setLoading(false);
+            console.error("Error creating field visit:", error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while creating field visit');
+        }
     }
     const onCustomerSubmit = async (data) => {
         try {
@@ -106,7 +119,7 @@ const CreateFieldVisit = () => {
                                                                     isSearchable
                                                                     loadOptions={fetchCustomerOptions}
                                                                     onChange={(selectedOption) => {
-                                                                        field.onChange(selectedOption);
+                                                                        field.onChange(selectedOption?.value || null);
                                                                         setSelectedCustomer(selectedOption);
                                                                     }}
                                                                     value={selectedCustomer}
@@ -141,26 +154,43 @@ const CreateFieldVisit = () => {
                                                 <div className="row mb-3">
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person</label>
-                                                        <input type="text" className="form-control" {...register("contact_person")} />
-                                                        {errors.contact_person && <p className="text-danger">{errors.contact_person.message}</p>}
+                                                        <input type="text" className="form-control" {...register("contact_person_name", { required: "The contact person name field is required" })} />
+                                                        {errors.contact_person_name && <p className="text-danger">{errors.contact_person_name.message}</p>}
                                                     </div>
 
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number</label>
-                                                        <input type="text" className="form-control" {...register("contact_person_number")} />
+                                                        <input
+                                                            type="tel"
+                                                            className="form-control"
+                                                            maxLength={10}
+                                                            {...register("contact_person_number", {
+                                                                required: "The contact person number field is required",
+                                                                pattern: {
+                                                                    value: /^[0-9]{10}$/,
+                                                                    message: "Phone number must be 10 digits"
+                                                                }
+                                                            })}
+                                                        />
                                                         {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>
-                                                    
+
                                                 </div>
                                                 <div className="row mb-3">
-                                                {/* <div className="col-md-6">
+                                                    {/* <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number II</label>
                                                         <input type="text" className="form-control" {...register("contact_person_number2")} />
                                                         {errors.contact_person_number2 && <p className="text-danger">{errors.contact_person_number2.message}</p>}
                                                     </div> */}
-                                                <div className="col-md-6">
+                                                    <div className="col-md-6">
                                                         <label className="form-label">Contact Person Email</label>
-                                                        <input type="text" className="form-control" {...register("contact_person_email")} />
+                                                        <input type="text" className="form-control" {...register("contact_person_email",
+                                                            { required: "The contact person email field is required",
+                                                                pattern: {
+                                                                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                                                    message: "Email must be a valid email address"
+                                                                }
+                                                            })} />
                                                         {errors.contact_person_email && <p className="text-danger">{errors.contact_person_email.message}</p>}
                                                     </div>
 
@@ -174,7 +204,7 @@ const CreateFieldVisit = () => {
                                                         />
                                                         {errors.purpose && <p className="text-danger">{errors.purpose.message}</p>}
                                                     </div>
-                                                
+
                                                 </div>
 
                                                 <div className="row mb-3">

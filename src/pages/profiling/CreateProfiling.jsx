@@ -469,43 +469,7 @@ const CreateProfiling = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Contact Person Name</label>
-                        <input
-                          type="text"
-                          {...register('name', {
-                            minLength: {
-                              value: 2,
-                              message: "Name must be longer than or equal to 2 characters"
-                            }
-                          })}
-                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Department</label>
-                        <input
-                          type="text"
-                          {...register('department')}
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Designation</label>
-                        <input
-                          type="text"
-                          {...register('designation')}
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
+                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Zip Code</label>
                         <input
@@ -525,6 +489,42 @@ const CreateProfiling = () => {
                           className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
                         />
                         {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Contact Person Name</label>
+                        <input
+                          type="text"
+                          {...register('name', {
+                            minLength: {
+                              value: 2,
+                              message: "Name must be longer than or equal to 2 characters"
+                            }
+                          })}
+                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
+                        />
+                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
+                      </div>
+                    </div>
+                    {/* <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Department</label>
+                        <input
+                          type="text"
+                          {...register('department')}
+                          className="form-control"
+                        />
+                      </div>
+                    </div> */}
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Designation</label>
+                        <input
+                          type="text"
+                          {...register('designation')}
+                          className="form-control"
+                        />
                       </div>
                     </div>
                   </div>

@@ -13,10 +13,12 @@ import ProductService from '../../services/ProductService';
 import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
+import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
+import DesignationService from '../../services/DesignationService';
 
 const EditLead = () => {
     const { id } = useParams();
-    const { register, handleSubmit, formState: { errors }, reset, control, setValue } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset, control, setValue, watch } = useForm();
     const [AssigneeList, setAssigneeList] = useState([]);
     const [productList, setProductList] = useState([]);
     const [countryList, setCountryList] = useState([]);
@@ -73,7 +75,7 @@ const EditLead = () => {
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch lead data');
-             console.error('Error fetching data', error);
+            console.error('Error fetching data', error);
         }
     }, [id, reset]);
 
@@ -160,6 +162,25 @@ const EditLead = () => {
         fetchCountries();
     }, [fetchProducts, fetchCountries]);
 
+    const fetchDesignationOptions = async (departmentId = '', inputValue = '') => {
+        try {
+            const response = await DesignationService.listAll({
+                departmentId,
+                search: inputValue,
+            });
+            if (response.status === 200 && response.data.success) {
+                const designations = response?.data?.data;
+                return designations.map(designation => ({
+                    value: designation.id,
+                    label: designation.name
+                }));
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
+            console.error('Error in fetching designations', error);
+        }
+    };
+
     return (
         <>
             <ToastContainer />
@@ -219,13 +240,18 @@ const EditLead = () => {
                                             <Controller
                                                 name="assigned_to"
                                                 control={control}
-                                                defaultValue={null}
                                                 render={({ field }) => (
                                                     <Select
                                                         {...field}
                                                         options={AssigneeList}
                                                         closeMenuOnSelect={true}
                                                         isClearable={true}
+                                                        value={
+                                                            AssigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                                                        }
+                                                        onChange={(selectedOption) => {
+                                                            field.onChange(selectedOption);
+                                                        }}
                                                     />
                                                 )}
                                             />
@@ -400,11 +426,18 @@ const EditLead = () => {
 
                                     <div className="col-12 col-md-6">
                                         <label className="form-label">Designation</label>
-                                        <input type="text" className="form-control" {...register('designation')} />
-                                    </div>
-                                    <div className="col-12 col-md-6">
-                                        <label className="form-label">Department</label>
-                                        <input type="text" className="form-control" {...register('department')} />
+                                        <AsyncSearchOrCreateField
+                                            name="designation"
+                                            label="Designation"
+                                            control={control}
+                                            register={register}
+                                            setValue={setValue}
+                                            errors={errors}
+                                            fetchOptions={(inputValue) =>
+                                                fetchDesignationOptions(watch("department_id") || "", inputValue)
+                                            }
+                                            defaultValue={watch("designation")}
+                                        />
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Website</label>

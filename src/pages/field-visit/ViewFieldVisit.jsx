@@ -5,8 +5,9 @@ import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import { FaRegEdit } from 'react-icons/fa';
-import ViewCard from '../../components/ViewCard';
+import ViewCard from '../../components/viewcard/ViewCard';
 import RecentActivity from '../../components/RecentActivity';
+import { DateFormat } from '../../utils/DateFormat';
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -35,7 +36,6 @@ const ViewFieldVisit = () => {
 
     const handleUserData = (user) => {
         setUser(user);
-        console.log(user);
     }
 
     const fields = [
@@ -47,7 +47,7 @@ const ViewFieldVisit = () => {
         {  label: 'Contact Person Name', key: 'contact_person_name' },
         {  label: 'Contact Person Number', key: 'contact_person_number' },
         {  label: 'Contact Person Email', key: 'contact_person_email' },
-        {  label: 'Visit Date', key: 'visit_date', },
+        {  label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
         {  label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
         {  label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
