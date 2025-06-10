@@ -5,7 +5,7 @@ import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import { FaRegEdit } from 'react-icons/fa';
-import ViewCard from '../../components/ViewCard';
+import ViewCard from '../../components/viewcard/ViewCard';
 import RecentActivity from '../../components/RecentActivity';
 import { DateFormat } from '../../utils/DateFormat';
 

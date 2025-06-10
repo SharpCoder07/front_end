@@ -12,7 +12,7 @@ import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
 import RecentActivity from '../../components/RecentActivity';
-import ViewCard from '../../components/ViewCard';
+import ViewCard from '../../components/viewcard/ViewCard';
 
 function ViewTask() {
   const { id } = useParams();

@@ -16,12 +16,13 @@ import SubscriptionTicketService from '../../services/SubscriptionTicketService'
 import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
-import ViewCard from '../../components/ViewCard';
+import ViewCard from '../../components/viewcard/ViewCard';
 import PageHeader from '../../components/PageHeader';
 import LogsTable from '../../components/LogsTable'
 import CallLog from '../../modals/CallLog';
 import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -327,8 +328,8 @@ const ViewCustomer = () => {
         { label: 'Company Name', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
         { label: 'GST Number', key: 'gst_no' },
-        { label: 'Phone', key: 'phone' },
-        { label: 'Official Email', key: 'official_email' },
+        { label: 'Phone', key: 'phone', mask: maskPhone },
+        { label: 'Official Email', key: 'official_email', mask: maskEmail },
         { label: 'Website', key: 'website' },
         { label: 'Industry Type', key: 'industry_type' },
         { label: 'Specify Other', key: 'specify_other' },
