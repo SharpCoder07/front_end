@@ -14,8 +14,9 @@ import LogsTable from '../../components/LogsTable'
 import CallLog from '../../modals/CallLog';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import RecentActivity from '../../components/RecentActivity';
-import ViewCard from '../../components/ViewCard';
+import ViewCard from '../../components/viewcard/ViewCard';
 import { profilingStatusOptions } from '../../utils/OptionUtils';
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 function ViewProfiling() {
     const { id } = useParams();
@@ -44,9 +45,9 @@ function ViewProfiling() {
     }
     const fields = [
         { label: 'Name', key: 'name' },
-        { label: 'Email', key: 'email' },
-        { label: 'Phone No', key: 'phone' },
-        { label: 'Mobile No', key: 'mobile_no' },
+        { label: 'Email', key: 'email', mask: maskEmail },
+        { label: 'Phone No', key: 'phone', mask: maskPhone},
+        { label: 'Mobile No', key: 'mobile_no', mask: maskPhone },
         { label: 'Address', key: 'address' },
         { label: 'City', key: 'city' },
         { label: 'State', key: 'state' },
@@ -54,7 +55,7 @@ function ViewProfiling() {
         { label: 'Country', key: 'country' },
         { label: 'Company', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
-        { label: 'Department', key: 'department' },
+        // { label: 'Department', key: 'department' },
         { label: 'Designation', key: 'designation' },
         { label: 'Source', key: 'source' },
         { label: 'Industry Type', key: 'industry_type' },

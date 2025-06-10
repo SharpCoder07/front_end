@@ -344,38 +344,7 @@ const EditProfiling = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Name</label>
-                        <input
-                          type="text"
-                          {...register('name')}
-                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Department</label>
-                        <input
-                          type="text"
-                          {...register('department')}
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Designation</label>
-                        <input
-                          type="text"
-                          {...register('designation')}
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
+                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Zip Code</label>
                         <input
@@ -388,7 +357,7 @@ const EditProfiling = () => {
                             },
                             pattern: {
                               value: /^[0-9]+$/,
-                              message: ""
+                              message: "Zipcode must be a number"
                             }
                           })}
                           onInput={(e) => handleInputChange(e, 6)}
@@ -397,6 +366,38 @@ const EditProfiling = () => {
                         {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                       </div>
                     </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Contact Person Name</label>
+                        <input
+                          type="text"
+                          {...register('name')}
+                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
+                        />
+                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
+                      </div>
+                    </div>
+                    {/* <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Department</label>
+                        <input
+                          type="text"
+                          {...register('department')}
+                          className="form-control"
+                        />
+                      </div>
+                    </div> */}
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Designation</label>
+                        <input
+                          type="text"
+                          {...register('designation')}
+                          className="form-control"
+                        />
+                      </div>
+                    </div>
+                   
                   </div>
                   <div className="text-end">
                     <button type="submit" className="btn btn-primary">

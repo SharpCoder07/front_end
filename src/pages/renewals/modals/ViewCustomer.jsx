@@ -4,6 +4,7 @@ import  BillingTab  from './tabs/BillingTab';
 import  ProductsTab  from './tabs/ProductsTab';
 import  EmployeesTab  from './tabs/EmployeesTab';
 import  SubscriptionsTab  from './tabs/SubscriptionsTab';
+import CallLogTab from './tabs/CallLogTab';
 
 const ViewCustomer = ({ show, handleClose, customer }) => {
   if (!customer) return null;
@@ -29,6 +30,9 @@ const ViewCustomer = ({ show, handleClose, customer }) => {
           </Tab>
           <Tab eventKey="subscriptions" title="Subscriptions">
             <SubscriptionsTab subscriptions={customer.subscriptions} />
+          </Tab>
+          <Tab eventKey="calllog" title="CallLog">
+            <CallLogTab />
           </Tab>
         </Tabs>
       </Modal.Body>

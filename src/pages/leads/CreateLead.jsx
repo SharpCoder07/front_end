@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef ,useCallback} from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import LeadsService from '../../services/LeadsService';
 import { toast, ToastContainer } from 'react-toastify';
 import UsersService from '../../services/UsersService';
@@ -11,9 +11,11 @@ import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import CustomersService from '../../services/CustomersService';
 import AsyncSelect from 'react-select/async';
+import DesignationService from '../../services/DesignationService';
+import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
-  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [ProductList, setProductList] = useState([]);
   const [countryList, setCountryList] = useState([]);
@@ -245,21 +247,41 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
- useEffect(() => {
-  if (showTextField && typedValue.trim() === '') {
-    setShowTextField(false);
-    setSelectedCustomer(null);
-    setValue('company', '');
-  }
-}, [typedValue, showTextField, setValue]);
-
-    if (loading) {
-        return <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>;
+  useEffect(() => {
+    if (showTextField && typedValue.trim() === '') {
+      setShowTextField(false);
+      setSelectedCustomer(null);
+      setValue('company', '');
     }
+  }, [typedValue, showTextField, setValue]);
+
+  if (loading) {
+    return <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+      <div className="spinner-border text-primary" role="status">
+        <span className="visually-hidden">Loading...</span>
+      </div>
+    </div>;
+  }
+
+  const fetchDesignationOptions = async (departmentId = '', inputValue = '') => {
+    try {
+      const response = await DesignationService.listAll({
+        departmentId,
+        search: inputValue,
+      });
+      if (response.status === 200 && response.data.success) {
+        const designations = response?.data?.data;
+        return designations.map(designation => ({
+          value: designation.id,
+          label: designation.name
+        }));
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
+      console.error('Error in fetching designations', error);
+    }
+  };
+
 
   return (
     <>
@@ -475,12 +497,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                         options={countryList}
                         placeholder="Select country"
                         onChange={(seletedOption) => {
-                            field.onChange(seletedOption ? seletedOption.value : null);
-                            setSelectedCountry(seletedOption);
-                            handleCountryChange(seletedOption || {});
-                            setValue("state", null);
-                            setValue("city", null);
-                          }}
+                          field.onChange(seletedOption ? seletedOption.value : null);
+                          setSelectedCountry(seletedOption);
+                          handleCountryChange(seletedOption || {});
+                          setValue("state", null);
+                          setValue("city", null);
+                        }}
                         value={selectedCountry || null}
                       />
                     )}
@@ -580,17 +602,27 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
-                <Form.Group>
-                  <Form.Label>Designation</Form.Label>
-                  <Form.Control type="text" {...register('designation')} />
-                </Form.Group>
-              </div>
-
-              <div className="col-12 col-md-6 mt-2">
+              {/* <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Department</Form.Label>
                   <Form.Control type="text" {...register('department')} />
+                </Form.Group>
+              </div> */}
+
+              <div className="col-12 col-md-6 mt-2">
+                <Form.Group>
+                  <Form.Label>Designation</Form.Label>
+                  <AsyncSearchOrCreateField
+                    name="designation"
+                    label="Designation"
+                    control={control}
+                    register={register}
+                    setValue={setValue}
+                    errors={errors}
+                    fetchOptions={(inputValue) =>
+                      fetchDesignationOptions(watch("department_id") || "", inputValue)
+                    }
+                  />
                 </Form.Group>
               </div>
 

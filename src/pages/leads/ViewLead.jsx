@@ -14,9 +14,10 @@ import CallLog from '../../modals/CallLog';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import RecentActivity from '../../components/RecentActivity';
-import ViewCard from '../../components/ViewCard';
+import ViewCard from '../../components/viewcard/ViewCard';
 import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 function ViewLead() {
     const { id } = useParams();
@@ -47,8 +48,8 @@ function ViewLead() {
 
     const fields = [
         { label: 'Contact Person Name', key: 'name' },
-        { label: 'Email', key: 'email' },
-        { label: 'Phone', key: 'phone' },
+        { label: 'Email', key: 'email', mask: maskEmail },
+        { label: 'Phone', key: 'phone', mask: maskPhone },
         { label: 'Company', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
         { label: 'Address', key: 'address' },
@@ -60,7 +61,7 @@ function ViewLead() {
         { label: 'Tags', key: 'tags' },
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
-        { label: 'Department', key: 'department' },
+        // { label: 'Department', key: 'department' },
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
