@@ -47,10 +47,6 @@ export default function Login(){
         setShowPassword(!showPassword);
     }
     useEffect(() => {
-        // if (auth) {
-        //     const redirectTo = location.state?.from?.pathname || "/dashboard";
-        //     navigate(redirectTo, { replace: true });
-        // }
        document.getElementsByTagName('body')[0].className = 'd-flex align-items-center bg-auth border-top border-top-2 border-primary'; 
     }, [ navigate, location]);
 
