@@ -67,6 +67,7 @@ function ViewLead() {
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
+        { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
         { label: 'Product', key: 'product', render: (product) => product?.name || 'N/A' },
         {
             label: 'Status',

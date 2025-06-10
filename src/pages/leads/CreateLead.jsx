@@ -545,7 +545,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     type="text"
                     maxLength={6}
                     {...register('zipcode', {
-                      required: "The zipcode field is required.",
                       minLength: {
                         value: 6,
                         message: "Zipcode must be longer than or equal to 6 numbers"

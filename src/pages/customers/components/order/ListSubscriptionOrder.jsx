@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { TbTrash } from "react-icons/tb";
-import { DateFormat } from '../../../../utils/DateFormat'
+import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat'
 import { MdOutlineMail } from "react-icons/md";
 import CustomersService from '../../../../services/CustomersService';
 import CustomerProductService from '../../../../services/CustomerProductService';
@@ -158,8 +158,8 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                                                         Invoice: {child.invoice_no}
                                                     </Link>
                                                     </div>
-                                                    {child.start_date && <div>Start Date: {child.start_date}</div>}
-                                                    {child.expiry_date && <div>Expiry Date: {child.expiry_date}</div>}
+                                                    {child.start_date && <div>Start Date: {DateTimeFormat(child.start_date)}</div>}
+                                                    {child.expiry_date && <div>Expiry Date: {DateFormat(child.expiry_date)}</div>}
                                                     {child.quantity && <div>Quantity: {child.quantity}</div>}
                                                     {child.identification_code && <div>HSN/SAC: {child.identification_code}</div>}
 
