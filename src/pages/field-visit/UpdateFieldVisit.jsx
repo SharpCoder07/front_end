@@ -76,7 +76,7 @@ const UpdateFieldVisit = () => {
             const response = await FieldVisitService.update(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                reset();
+                reset(response?.data?.data);
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message);
