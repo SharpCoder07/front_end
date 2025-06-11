@@ -1,4 +1,4 @@
-import { DateFormat } from '../../../../utils/DateFormat';
+import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat';
 import { TbTrash } from "react-icons/tb";
 import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs'
@@ -76,7 +76,31 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                 <tr key={id}>
                   <td>{index + 1}</td>
                   <td>{id}</td>
-                  <td><Link to="" onClick={() => handleView(id)}>{name}</Link></td>
+                  <td>
+                    <Link to="" onClick={() => handleView(id)}>{name}</Link>
+                    {product.children?.length > 0 && (
+                      <ul className="mb-0 ps-3 small text-muted">
+                        {product.children.map((child, idx) => (
+                          <li key={child.id} className="mb-2">
+                              <div>
+                              {child.id && <div>ORDER ID: {child.id}</div>}
+                              <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
+                                  Invoice: {child.invoice_no}
+                              </Link>
+                              </div>
+                              {child.start_date && <div>Start Date: {DateTimeFormat
+                              (child.start_date)}</div>}
+                              {child.expiry_date && <div>Expiry Date: {DateFormat(child.expiry_date)}</div>}
+                              {child.quantity && <div>Quantity: {child.quantity}</div>}
+                              {child.identification_code && <div>HSN/SAC: {child.identification_code}</div>}
+
+                              {/* Separator except for the last child */}
+                              {idx !== product.children.length - 1 && <hr className="my-2" />}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
                   <td>{type}</td>
                   <td>{product_type}</td>
                   <td>{DateFormat(start_date)}</td>

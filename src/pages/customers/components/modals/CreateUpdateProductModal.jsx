@@ -24,12 +24,14 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         if (!initialValues) {
             reset();
             setValue('product_id', []);
+            setValue('parent_id', '');
             setValue('product_type', '');
             return;
         }
         if (initialValues?.id) {
             reset();
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
+            setValue('parent_id', initialValues.parent_id || null);
             setValue('quantity', initialValues.quantity || '');
             setValue('start_date', ConvertToInputDate(initialValues.start_date) || '');
             setValue('expiry_date', ConvertToInputDate(initialValues.expiry_date) || '');
@@ -41,18 +43,17 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         }
     }, [initialValues, product?.category?.name, reset, setValue, product?.expiry_date]);
 
-    // Renewal mode only
-
     useEffect(() => {
         if (!initialized.current && (flag === 'renewal' || flag === 'addon') && product?.value) {
             setValue('product_id', [product.value]);
+            setValue('parent_id', product.parent_id || null);
             setValue('product_type', flag);
             setValue('status', 'active');
             setValue('expiry_date', ConvertToInputDate(product?.expiry_date));
             setCategoryHasSubscription(product?.categoryType === 'subscription' ? true : false);
             initialized.current = true;
         }
-    }, [flag, product?.categoryType, product.value, setValue, product?.expiry_date]);
+    }, [flag, product, setValue]);
 
     const handleProductChange = (selectedOptions) => {
         const selectedCategoryType = selectedOptions?.[0]?.category?.type;
@@ -73,6 +74,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                 <form onSubmit={handleSubmit(data => onSubmit(data, initialValues?.id))}>
                     <div className="row mt-3">
                         <div className="col">
+                            <input type="hidden" name='parent_id' value={product?.parent_id || ''} />
                             <Controller
                                 name="product_id"
                                 control={control}
