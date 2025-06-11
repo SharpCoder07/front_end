@@ -34,7 +34,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
     try {
       const response = await ProductService.list({
         search: '',
-        type: activeTab === 'subscription' ? 'subscription' : ""
+        type: activeTab === 'subscription' ? 'subscription' : 'all'
       });
       if (response.status === 200) {
         setProductList(response.data?.data || []);
