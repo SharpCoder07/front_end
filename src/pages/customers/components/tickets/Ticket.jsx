@@ -1,0 +1,468 @@
+import React, { useEffect, useState, useCallback } from 'react'
+import ListAnonymousTicket from './ListAnonymousTicket';
+import ListSubscriptionTicket2 from './ListSubscriptionTicket2';
+import ListProductTicket from './ListProductTicket';
+import ProductTicketService from '../../../../services/ProductTicketService';
+import SubscriptionTicketService from '../../../../services/SubscriptionTicketService';
+import AnonymousTicketService from '../../../../services/AnonymousTicketService';
+import { PageLimit } from '../../../../utils/ConstantUtils';
+import UseDebounce from '../../../../hooks/UseDebounce';
+import { DebounceDelay } from '../../../../utils/ConstantUtils'
+import Pagination from '../../../../components/Pagination';
+import Filters from '../../../../components/Filters';
+import ConfirmModal from '../../../../modals/ConfirmModal';
+import { ToastContainer, toast } from 'react-toastify';
+import EditTicketModal from '../modals/EditTicketModal';
+import { useForm } from 'react-hook-form';
+import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
+import Assign from '../../../../modals/Assign';
+import UsersService from '../../../../services/UsersService';
+import EditSubscriptionTicketDetailsModal from '../modals/EditSubscriptionTicketDetailsModal';
+
+
+const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscriptionId, superAdmin }) => {
+    const { handleSubmit, control, reset, formState: { errors } } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+    const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
+    const [activeTab, setActiveTab] = useState('support');
+    const [tickets, setTickets] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const pageLimit = PageLimit;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [appliedFilters, setAppliedFilters] = useState({});
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [showPriorityStatusModal, setShowPriorityStatusModal] = useState(false);
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const [columnType, setColumnType] = useState(null);
+    const [ticketId, setTicketId] = useState(null);
+    const [usersList, setUsersList] = useState([]);
+    const [showEditSubscriptionTicketModal, setShowEditSubscriptionTicketModal] = useState(false);
+
+
+
+    const handleAddMore = () => {
+        console.log('handleAddMore');
+    }
+    const commonFilterFields = [
+        { name: 'ticket_no', placeholder: 'Ticket No', Dropdown: "yes" },
+        { name: 'customer_id', placeholder: 'Customer Name', Dropdown: "yes" },
+        { name: 'title', placeholder: 'Title', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'priority', placeholder: 'Priority', Dropdown: "yes" },
+        { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+        { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+        { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    ];
+
+    // Product-specific filters
+    const productTicketFilterFields = [
+        { name: 'customer_product_id', placeholder: 'Product Name', Dropdown: "yes" },
+    ];
+
+    // Subscription-specific filters
+    const subscriptionTicketFilterFields = [
+        // { name: 'new_column', placeholder: 'Column Name', Dropdown: 'yes' },
+    ];
+
+    // Anonymous-specific filters
+    const anonymousTicketFilterFields = [
+        { name: 'product_id', placeholder: 'Product Name', Dropdown: 'yes' },
+    ];
+
+    let filterFields = [...commonFilterFields];
+    if (activeTab === 'support') {
+        filterFields = [...filterFields, ...productTicketFilterFields];
+    } else if (activeTab === 'subscription') {
+        filterFields = [...filterFields, ...subscriptionTicketFilterFields];
+    } else if (activeTab === 'anonymous') {
+        filterFields = [...filterFields, ...anonymousTicketFilterFields];
+    }
+
+    const fetchTickets = useCallback(async () => {
+        try {
+            let service = "";
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else {
+                service = AnonymousTicketService;
+            }
+            const response = await service.getByCustomerId({
+                id: customerId,
+                page: currentPage,
+                limit: itemsPerPage,
+                search: debouncedSearchTerm,
+                offset: offset,
+                filters: appliedFilters,
+            });
+            if (response.status === 200) {
+                setTickets(response?.data?.data?.tickets);
+                setTotalPages(response?.data?.data?.totalPages);
+                setCurrentPage(response?.data?.data?.currentPage);
+            }
+        } catch (error) {
+            console.error('Error fetching tickets', error);
+        }
+    }, [customerId, currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
+
+    useEffect(() => {
+        fetchTickets();
+    }, [fetchTickets]);
+
+    const handleFilterSubmit = (newFilters) => {
+        setAppliedFilters(newFilters);
+    }
+    const handleSearchChange = (event) => {
+        setSearchTerm(event.target.value);
+        setCurrentPage(1);
+    }
+
+    const handleItemsPerPageChange = (event) => {
+        setCurrentPage(1);
+        setPageLimit(event.target.value);
+    }
+
+    const handleClose = () => {
+        setShowConfirmModal(false);
+        setShowPriorityStatusModal(false);
+        setShowAssignModal(false);
+    }
+    const handleDeleteClick = async (id) => {
+        setTicketId(id);
+        setShowConfirmModal(true);
+    }
+
+    const handleEditClick = (row) => {
+        setTicketId(row.id);
+        setShowEditSubscriptionTicketModal(true);
+    }
+    const deleteTicket = async (id) => {
+        try {
+            let service = "";
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else {
+                service = AnonymousTicketService;
+            }
+            const response = await service.delete(id);
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                // setTickets(tickets.filter(ticket => ticket.id !== id));
+                setTickets(prevRows => prevRows.filter(row => row.id !== id));
+                setShowConfirmModal(false);
+            } else {
+                toast.error(response?.data?.message || "Error while deleting customer support ticket.");
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error deleting support ticket');
+            console.error('Error deleting support ticket', error);
+        }
+    }
+
+    const onPriorityStatusSubmit = async (data) => {
+        try {
+            let service = "";
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else {
+                service = AnonymousTicketService;
+            }
+            const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
+            if (response.status === 200) {
+                toast.success(response.data.message);
+                //    if (activeTab === 'support') {
+                setTickets(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
+                //    }
+                handleClose();
+                reset();
+            }
+        } catch (error) {
+            console.error('Error occured saving priority or status', error);
+        }
+    }
+
+    const handleColumnChange = (record, type) => {
+        setTicketId(record.id);
+        setColumnType(type);
+        setShowPriorityStatusModal(true);
+        reset({ [type]: record[type] });
+    }
+
+    const handleAssignSubmit = async (data) => {
+        try {
+            const assigned_to = data?.assignee.value;
+            let service = "";
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else {
+                service = AnonymousTicketService;
+            }
+            const response = await service.assign(ticketId, { data: { assigned_to } });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setShowAssignModal(false);
+                fetchTickets();
+            }
+        } catch (error) {
+            console.error('Error occured assigning user to ticket', error);
+        }
+    }
+
+    const handleAssign = async (id) => {
+        try {
+            const response = await UsersService.list();
+            if (response.status === 200) {
+                const data = response?.data?.data || [];
+                const formattedUsers = data.map(user => ({
+                    value: user.id,
+                    label: user.name + '-' + user.email,
+                }));
+                setUsersList(formattedUsers);
+                setShowAssignModal(true);
+                setTicketId(id);
+            }
+        } catch (error) {
+            console.error('Error fetching users', error);
+        }
+    }
+
+    const onSubscriptionTicketUpdate = async (data) => {
+        try {
+            const response = await SubscriptionTicketService.update(ticketId, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setShowEditSubscriptionTicketModal(false);
+                fetchTickets();
+            }
+        } catch (error) {
+            console.error('Error updating subscription ticket', error);
+        }
+    }
+    return (
+        <>
+            <div className="tab-content">
+                <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
+                    <div className="card">
+                        <div className="card-header">
+                            <div className="row align-items-center">
+                                <div className="col">
+                                    <form>
+                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                            <input
+                                                className="form-control list-search"
+                                                type="search"
+                                                placeholder="Search"
+                                                value={searchTerm}
+                                                onChange={handleSearchChange}
+                                            />
+                                            <span className="input-group-text">
+                                                <i className="fe fe-search" />
+                                            </span>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div className="col-auto me-n3">
+                                    <form>
+                                        <select
+                                            className="form-select form-select-sm form-control-flush"
+                                            value={itemsPerPage}
+                                            onChange={handleItemsPerPageChange}
+                                        >
+                                            <option value="20">20 per page</option>
+                                            <option value="40">40 per page</option>
+                                            <option value="60">60 per page</option>
+                                            <option value="100">100 per page</option>
+
+                                        </select>
+                                    </form>
+                                </div>
+                                <div className="col-auto">
+                                    <Filters
+                                        filterFields={filterFields}
+                                        onApplyFilters={handleFilterSubmit}
+                                        getFilterService={
+                                            activeTab === 'support'
+                                                ? ProductTicketService.getProductTicketFilter
+                                                : activeTab === 'subscription'
+                                                    ? SubscriptionTicketService.getSubscriptionTicketFilter
+                                                    : AnonymousTicketService.getAnonymousTicketFilter}
+                                        getDateFilterService={
+                                            activeTab === 'support'
+                                                ? ProductTicketService.getAll
+                                                : activeTab === 'subscription'
+                                                    ? SubscriptionTicketService.getAll
+                                                    : AnonymousTicketService.getAll}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="card-header">
+                            <div className="card-title">
+                                <div className="row align-items-end">
+                                    <div className="col">
+                                        <h2 className="header-title">
+                                            {company}
+                                        </h2>
+                                    </div>
+                                    <div className="col-auto">
+                                        <button
+                                            className="btn btn-primary btn-sm"
+                                            onClick={handleAddMore}
+                                        >
+                                            Create
+                                        </button >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="row align-items-center">
+                            <div className="col">
+                                <ul className="nav nav-tabs nav-tabs-sm nav-justified card-header-tabs">
+                                    <li className="nav-item">
+                                        <button
+                                            className={`nav-link ${activeTab === 'support' ? 'active text-primary' : ''}`}
+                                            onClick={() => setActiveTab('support')}
+                                        >
+                                            Basic Support
+                                        </button>
+                                    </li>
+                                    <li className="nav-item">
+                                        <button
+                                            className={`nav-link ${activeTab === 'subscription' ? 'active text-primary' : ''}`}
+                                            onClick={() => setActiveTab('subscription')}
+                                        >
+                                            Premium Support
+                                        </button>
+                                    </li>
+                                    <li className="nav-item">
+                                        <button
+                                            className={`nav-link ${activeTab === 'anonymous' ? 'active text-primary' : ''}`}
+                                            onClick={() => setActiveTab('anonymous')}
+                                        >
+                                            Anonymous Support
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div className="table-responsive">
+                            {activeTab === 'support' &&
+                                <ListProductTicket
+                                    company={company}
+                                    customerId={customerId}
+                                    tickets={tickets}
+                                    offset={offset}
+                                    setShowPriorityStatusModal={setShowPriorityStatusModal}
+                                    setShowAssignModal={setShowAssignModal}
+                                    handleColumnChange={handleColumnChange}
+                                    setColumnType={setColumnType}
+                                    handleAssign={handleAssign}
+                                    handleDeleteClick={handleDeleteClick}
+                                    superAdmin={superAdmin}
+                                />}
+                            {activeTab === 'subscription' &&
+                                <ListSubscriptionTicket2
+                                    company={company}
+                                    planId={planId}
+                                    customerId={customerId}
+                                    tickets={tickets}
+                                    handleDeleteClick={handleDeleteClick}
+                                    offset={offset}
+                                    setShowPriorityStatusModal={setShowPriorityStatusModal}
+                                    setShowAssignModal={setShowAssignModal}
+                                    handleColumnChange={handleColumnChange}
+                                    setColumnType={setColumnType}
+                                    handleAssign={handleAssign}
+                                    handleEditClick={handleEditClick}
+                                />}
+                            {activeTab === 'anonymous' &&
+                                <ListAnonymousTicket
+                                    tickets={tickets}
+                                    customerId={customerId}
+                                    offset={offset}
+                                    setShowPriorityStatusModal={setShowPriorityStatusModal}
+                                    setShowAssignModal={setShowAssignModal}
+                                    handleColumnChange={handleColumnChange}
+                                    setColumnType={setColumnType}
+                                    handleAssign={handleAssign}
+                                    handleDeleteClick={handleDeleteClick}
+                                />}
+                        </div>
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            setCurrentPage={setCurrentPage}
+                        />
+                    </div>
+                </div>
+            </div>
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={handleClose}
+                    onConfirm={deleteTicket}
+                    id={ticketId}
+                    heading="Delete Ticket"
+                    content="Are you sure you want to delete this ticket?"
+                />
+            )}
+
+            {showPriorityStatusModal && (
+                <EditTicketModal
+                    show={showPriorityStatusModal}
+                    handleSubmit={columnType === 'priority' ? handlePrioritySubmit : handleStatusSubmit}
+                    handleClose={handleClose}
+                    onSubmit={onPriorityStatusSubmit}
+                    id={ticketId}
+                    control={columnType === 'priority' ? priorityControl : statusControl}
+                    errors={errors}
+                    options={columnType === 'priority' ? priorityOptions : statusOptions}
+                    type={columnType}
+                />
+            )}
+
+            {showAssignModal && (
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleClose}
+                    onSubmit={handleAssignSubmit}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    isMulti={false}
+                    AssigneeList={usersList}
+                />
+            )}
+
+            {showEditSubscriptionTicketModal && (
+                <EditSubscriptionTicketDetailsModal
+                    show={showEditSubscriptionTicketModal}
+                    handleClose={handleClose}
+                    handleUpdate={onSubscriptionTicketUpdate}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    // planData={plan}
+                    usersList={usersList}
+                    ticket={tickets}
+                />
+            )}
+            <ToastContainer containerId={"main"} />
+        </>
+    )
+}
+
+export default Ticket

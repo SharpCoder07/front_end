@@ -90,7 +90,7 @@ const ProductTicketService = {
     }
   },
 
-  getByCustomer: async ({ page, limit, search, offset, filters, id } = {}) => {
+  getByCustomerId: async ({ page, limit, search, offset, filters, id } = {}) => {
 
     try {
       let queryParams = [];
@@ -107,7 +107,7 @@ const ProductTicketService = {
       }
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-      const url = `${BASE_URL}/product-tickets/${id}/by-customer/${queryString}`;
+      const url = `${BASE_URL}/product-tickets/${id}/by-customer${queryString}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {

@@ -473,6 +473,12 @@ export const ListSubscriptionTicket = ({ tickets: initialTickets, customerId, co
                                 }}
                             >Premium Support</button>
                         </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'anonymous' ? 'active text-primary' : ''}`}
+                                style={{ padding: '0.3rem 0.6rem' }}
+                                onClick={() => setActiveTab('anonymous')}
+                            >Anonymous Support</button>
+                        </li>
                     </ul>
                     <div className="list-group list-group-flush list-group-activity my-n3">
                         <div className="list-group-item">
