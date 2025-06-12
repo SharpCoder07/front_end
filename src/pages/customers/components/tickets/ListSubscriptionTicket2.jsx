@@ -23,7 +23,6 @@ const ListSubscriptionTicket2 = ({ tickets, handleColumnChange, setColumnType, s
                         <th>Plan Name</th>
                         <th>Title</th>
                         <th>Checklist</th>
-                        <th>Customer Name</th>
                         <th>Priority</th>
                         <th>Status</th>
                         <th>Assign To</th>
@@ -41,7 +40,6 @@ const ListSubscriptionTicket2 = ({ tickets, handleColumnChange, setColumnType, s
                                 <td>{row?.subscription?.plan?.name || 'N/A'}</td>
                                 <td>{row?.title || 'No Title'}</td>
                                 <td>{row?.checklist?.name || 'N/A'}</td>
-                                <td>{row?.subscription?.customer?.company || 'N/A'}</td>
                                 <td>
                                     <span
                                         className={`editable-field badge ${priorityClasses[row?.priority]}`}

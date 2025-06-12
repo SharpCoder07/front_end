@@ -19,7 +19,6 @@ const ListAnonymousTicket = ({ tickets, superAdmin, offset, setShowPriorityStatu
             <th scope="col">#</th>
             <th scope="col">Ticket No</th>
             <th scope="col">Product Name</th>
-            <th scope="col">Customer Name</th>
             <th scope="col">Title</th>
             <th scope="col">Assign To</th>
             <th scope="col">Created On</th>
@@ -36,7 +35,6 @@ const ListAnonymousTicket = ({ tickets, superAdmin, offset, setShowPriorityStatu
                 <th scope="row">{offset + index + 1}</th>
                 <td><Link to={`/tickets/${row.id}/anonymous`}>{row.ticket_no || 'N/A'}</Link></td>
                 <td> {row?.product?.name || 'N/A'} </td>
-                <td>{row.customer?.company || 'N/A'}</td>
                 <td>{row.title || 'No Title'}</td>
                 <td>{row.assignedTo?.name || 'Unassigned'}</td>
                 <td>{DateFormat(row.createdAt || '')}</td>

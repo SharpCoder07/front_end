@@ -19,7 +19,6 @@ const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColum
                         <th>#</th>
                         <th>Ticket No</th>
                         <th>Product Name</th>
-                        <th>Customer Name</th>
                         <th>Title</th>
                         <th>Priority</th>
                         <th>Status</th>
@@ -40,7 +39,6 @@ const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColum
                                     </Link>
                                 </td>
                                 <td>{row?.customerProduct?.product?.name}</td>
-                                <td>{row?.customer?.company}</td>
                                 <td>{row?.title}</td>
                                 <td>
                                     <span
