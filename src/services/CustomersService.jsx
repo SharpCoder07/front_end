@@ -46,7 +46,8 @@ const CustomersService = {
 
   get: async (id) => {
     try {
-      return await api.get(`${API_BASE_URL}/customers/${id}`, axiosConfig);
+      const response = await api.get(`${API_BASE_URL}/customers/${id}`, axiosConfig);
+      return response;
     } catch (error) {
       console.log("Error in getting customer details.", [error]);
       throw new Error(error.response?.data?.message || error.message);

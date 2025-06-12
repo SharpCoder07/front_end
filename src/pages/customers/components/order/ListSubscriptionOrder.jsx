@@ -98,10 +98,9 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
         }
     };
 
-
     const addOn = async (product) => {
         const categoryType = product?.category?.type;
-        const productData = { value: product.id, label: product.name, expiry_date: product.expiry_date, categoryType: categoryType };
+        const productData = { value: product.product_id, label: product.name, expiry_date: product.expiry_date, categoryType: categoryType, parent_id: product.id };
         setProduct(productData);
         setShowRenewalModal(true);
     }
@@ -153,10 +152,16 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                                             {product.children.map((child, idx) => (
                                                 <li key={child.id} className="mb-2">
                                                     <div>
-                                                    {child.id && <div>ID: {child.id}</div>}
-                                                    <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
-                                                        Invoice: {child.invoice_no}
-                                                    </Link>
+                                                        {child.id && 
+                                                        <div>
+                                                            <Link to="#" onClick={() => handleEdit(child.id)} className="me-2">
+                                                                <BsPencil title="Edit" />
+                                                            </Link>
+                                                            ORDER ID: {child.id}
+                                                        </div>}                                                        
+                                                        <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
+                                                            Invoice: {child.invoice_no}
+                                                        </Link>
                                                     </div>
                                                     {child.start_date && <div>Start Date: {DateTimeFormat(child.start_date)}</div>}
                                                     {child.expiry_date && <div>Expiry Date: {DateFormat(child.expiry_date)}</div>}
@@ -200,14 +205,14 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
 
                                     {superAdmin && (
                                         <>
-                                            <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
-                                                <BsPencil title="Edit" />
-                                            </Link>
                                             <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
                                                 <TbTrash title="Delete" />
                                             </Link>
                                         </>
                                     )}
+                                    <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
+                                        <BsPencil title="Edit" />
+                                    </Link>
 
                                     {/* Renew Link */}
                                     <Link to="#" onClick={() => addOn(product)} className="me-2">
