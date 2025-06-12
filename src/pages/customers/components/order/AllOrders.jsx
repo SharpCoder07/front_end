@@ -83,8 +83,14 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                         {product.children.map((child, idx) => (
                           <li key={child.id} className="mb-2">
                               <div>
-                              {child.id && <div>ORDER ID: {child.id}</div>}
-                              <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
+                                {child.id && 
+                                <div>
+                                    <Link to="#" onClick={() => handleEdit(child.id)} className="me-2">
+                                        <BsPencil title="Edit" />
+                                    </Link>
+                                    ORDER ID: {child.id}
+                                </div>}                              
+                                <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
                                   Invoice: {child.invoice_no}
                               </Link>
                               </div>
