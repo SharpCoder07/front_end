@@ -14,6 +14,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     ];
     const productTypeOptions = [
         { value: 'fresh', label: 'Fresh' },
+        { value: 'addon', label: 'Addon' },
+        { value: 'renewal', label: 'Renewal' },
     ];
     const productOptions = flag === 'renewal' || flag === 'addon'
         ? product ? [{ value: product.value, label: product.label }] : []
@@ -21,6 +23,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
 
     // Normal create/edit mode
     useEffect(() => {
+        // console.log('initialValues', initialValues);
         if (!initialValues) {
             reset();
             setValue('product_id', []);
@@ -128,6 +131,18 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                     type="date"
                                     {...register('start_date', {
                                         required: categoryHasSubscription ? 'Start date is required.' : false,
+                                        validate: (value) => {
+                                            if (product?.categoryType === 'subscription' && flag === 'addon') {
+                                                const selectedDate = new Date(value);
+                                                const today = new Date();
+                                                const maxDate = new Date();
+                                                maxDate.setDate(today.getDate() + 7); // Add 7 days
+                                                if (selectedDate > maxDate) {
+                                                    return 'Start date can be up to 7 days from today.';
+                                                }
+                                            }
+                                            return true;
+                                        },
                                     })}
                                     className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
                                 />
