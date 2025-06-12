@@ -16,11 +16,12 @@ import EditTicketModal from '../modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import Assign from '../../../../modals/Assign';
-import UsersService from '../../../../services/UsersService';
 import EditSubscriptionTicketDetailsModal from '../modals/EditSubscriptionTicketDetailsModal';
+import PlanService from '../../../../services/PlanService';
+import { fetchFormattedUsers } from '../../../../utils/api/UserApiUtils';
 
 
-const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscriptionId, superAdmin }) => {
+const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => {
     const { handleSubmit, control, reset, formState: { errors } } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
@@ -41,6 +42,8 @@ const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscrip
     const [ticketId, setTicketId] = useState(null);
     const [usersList, setUsersList] = useState([]);
     const [showEditSubscriptionTicketModal, setShowEditSubscriptionTicketModal] = useState(false);
+    const [plan, setPlan] = useState(null);
+    const [ticket, setTicket] = useState({});
 
 
 
@@ -133,15 +136,40 @@ const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscrip
         setShowConfirmModal(false);
         setShowPriorityStatusModal(false);
         setShowAssignModal(false);
+        setShowEditSubscriptionTicketModal(false);
     }
     const handleDeleteClick = async (id) => {
         setTicketId(id);
         setShowConfirmModal(true);
     }
 
-    const handleEditClick = (row) => {
-        setTicketId(row.id);
-        setShowEditSubscriptionTicketModal(true);
+    const handleEditClick = async (id) => {
+        setTicketId(id);
+        try {
+            let service = "";
+            if (activeTab === 'support') {
+                service = ProductTicketService;
+            } else if (activeTab === 'subscription') {
+                service = SubscriptionTicketService;
+            } else {
+                service = AnonymousTicketService;
+            }
+            const response = await service.get(id);
+            if (response.status === 200) {
+                setTicket(response?.data?.data);
+                if (activeTab === 'subscription') {
+                    fetchCustomerPlans();
+                    const users = await fetchFormattedUsers();
+                    setUsersList(users);
+                    setShowEditSubscriptionTicketModal(true);
+                }
+
+            }
+        } catch (error) {
+            console.error('Error editing support ticket', error);
+
+        }
+
     }
     const deleteTicket = async (id) => {
         try {
@@ -156,7 +184,6 @@ const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscrip
             const response = await service.delete(id);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                // setTickets(tickets.filter(ticket => ticket.id !== id));
                 setTickets(prevRows => prevRows.filter(row => row.id !== id));
                 setShowConfirmModal(false);
             } else {
@@ -223,14 +250,9 @@ const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscrip
 
     const handleAssign = async (id) => {
         try {
-            const response = await UsersService.list();
-            if (response.status === 200) {
-                const data = response?.data?.data || [];
-                const formattedUsers = data.map(user => ({
-                    value: user.id,
-                    label: user.name + '-' + user.email,
-                }));
-                setUsersList(formattedUsers);
+            const users = await fetchFormattedUsers();
+            setUsersList(users);
+            if (users.length > 0) {
                 setShowAssignModal(true);
                 setTicketId(id);
             }
@@ -251,6 +273,24 @@ const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscrip
             console.error('Error updating subscription ticket', error);
         }
     }
+
+    const fetchCustomerPlans = useCallback(async () => {
+        try {
+            console.log('planId', planId);
+            if (!planId || typeof planId === 'undefined') return;
+            const response = await PlanService.get(planId);
+            if (response.status === 200) {
+                setPlan(response?.data?.data);
+            } else {
+                toast.error(response?.data?.message || "Error occured fetching customer plans.");
+            }
+            return true;
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'An error occurred while fetching customer plans');
+            console.error('Error fetching customer plans', error);
+        }
+    }, [planId]);
+
     return (
         <>
             <div className="tab-content">
@@ -455,9 +495,9 @@ const Ticket = ({ customerId, company, toggleView, planId, setCustomer, subscrip
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
-                    // planData={plan}
+                    planData={plan}
                     usersList={usersList}
-                    ticket={tickets}
+                    ticket={ticket}
                 />
             )}
             <ToastContainer containerId={"main"} />

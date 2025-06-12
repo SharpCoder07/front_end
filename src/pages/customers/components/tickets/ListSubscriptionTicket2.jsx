@@ -62,7 +62,7 @@ const ListSubscriptionTicket2 = ({ tickets, handleColumnChange, setColumnType, s
                                 <td>{row?.assignedBy?.name || '--'}</td>
                                 <td>{row?.createdBy?.name || '--'}</td>
                                 <td className='p-0'>
-                                    <Link to="#" onClick={() => handleEditClick(row)} className='me-2'><BsPencil title='Edit' /></Link>
+                                    <Link to="#" onClick={() => handleEditClick(row.id)} className='me-2'><BsPencil title='Edit' /></Link>
                                     <Link to="#" onClick={() => handleDeleteClick(row?.id)} className='me-2 text-danger ms-2' ><TbTrash title='Delete' /></Link>
                                     <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2'><BsBookmarksFill title='Assign' /></Link>
                                 </td>
