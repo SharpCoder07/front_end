@@ -1,8 +1,8 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { statusClasses, priorityClasses } from '../../../../utils/OptionUtils';
-import { BsPencil, BsBookmarksFill } from "react-icons/bs";
-import { TbTrash } from "react-icons/tb";
+import { BsPencil  } from "react-icons/bs";
+import { TbTrash, TbUserFilled } from "react-icons/tb";
 
 
 
@@ -64,7 +64,7 @@ const ListSubscriptionTicket2 = ({ tickets, handleColumnChange, setColumnType, s
                                 <td className='p-0'>
                                     <Link to="#" onClick={() => handleEditClick(row.id)} className='me-2'><BsPencil title='Edit' /></Link>
                                     <Link to="#" onClick={() => handleDeleteClick(row?.id)} className='me-2 text-danger ms-2' ><TbTrash title='Delete' /></Link>
-                                    <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2'><BsBookmarksFill title='Assign' /></Link>
+                                    <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2'><TbUserFilled  title='Assign' size={16} /></Link>
                                 </td>
                             </tr>
                         ))

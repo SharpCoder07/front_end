@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { DateFormat } from '../../../../utils/DateFormat';
-import { TbTrash } from 'react-icons/tb';
-import { BsPencil } from "react-icons/bs";
+import { TbTrash, TbUserFilled } from 'react-icons/tb';
 import { statusClasses, priorityClasses } from '../../../../utils/OptionUtils';
 
 
@@ -62,7 +61,7 @@ const ListAnonymousTicket = ({ tickets, superAdmin, offset, setShowPriorityStatu
                 </td>
                 <td>
                   <Link to="#" onClick={() => handleAssign(row.id)}>
-                    <BsPencil title="Assign" />
+                    <TbUserFilled title="Assign" size={16} />
                   </Link>
                   {superAdmin && (
                     <Link to="#" className='ms-2 text-danger' onClick={() => handleDeleteClick(row.id)}>

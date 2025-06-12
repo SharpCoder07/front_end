@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { priorityClasses, statusClasses } from '../../../../utils/OptionUtils'
-import { BsPencil } from "react-icons/bs";
-import { TbTrash } from 'react-icons/tb';
+import { TbTrash, TbUserFilled  } from 'react-icons/tb';
+
 
 const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColumnType, setShowPriorityStatusModal, handleDeleteClick, superAdmin }) => {
     const columnChange = (record, type) => {
@@ -61,7 +61,7 @@ const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColum
                                 <td>{row?.assignedBy?.name || 'N/A'}</td>
                                 <td>{row?.createdBy?.name || 'N/A'}</td>
                                 <td>
-                                    <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2'><BsPencil title='Assign' /></Link>
+                                    <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2'><TbUserFilled  title='Assign' size={16} /></Link>
                                     {superAdmin &&
                                         <Link to="#" onClick={() => handleDeleteClick(row?.id)} className='me-2 text-danger'><TbTrash title='Delete' /></Link>
                                     }
