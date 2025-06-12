@@ -241,7 +241,7 @@ const UpdateFieldVisit = () => {
                                                 </div>
 
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
                                                         {loading ? 'Saving...' : 'Save'}
                                                     </button>
                                                     {loading && (

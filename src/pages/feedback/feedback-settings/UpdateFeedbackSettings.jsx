@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import { Modal } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
+import { useEffect } from 'react';
+import { Modal, Button, Form } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 
 const UpdateFeedbackSettings = ({ show, handleClose, onSubmit, data }) => {
     const { register, handleSubmit, formState: { errors }, setValue } = useForm();
@@ -13,49 +13,53 @@ const UpdateFeedbackSettings = ({ show, handleClose, onSubmit, data }) => {
     }, [data, setValue]);
 
     return (
-        <Modal show={show} onHide={handleClose}>
-            <Modal.Header closeButton>
-                <Modal.Title>Update Feedback Settings</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-                <form onSubmit={handleSubmit(onSubmit)}>
-                    <div className="row g-3">
-                        <div className="col-12">
-                            <label className="form-label">Name</label>
-                            <input type="text"
-                                {...register("name", { required: "Name is required" })}
-                                name="name"
-                                className="form-control"
-                                placeholder='Enter name' />
-                            {errors?.name &&
-                                <p className="text-danger">{errors?.name?.message}</p>
-                            }
-                        </div>
+        <Modal show={show} onHide={handleClose} centered>
+            <Form onSubmit={handleSubmit(onSubmit)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Update Feedback Settings</Modal.Title>
+                </Modal.Header>
 
-                        <div className="col-12">
-                            <label className="form-label">Value</label>
-                            <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter value"
-                                {...register("value", { required: "Value is required" })}
-                            />
-                            {errors?.value &&
-                                <p className="text-danger">{errors?.value?.message}</p>
-                            }
-                        </div>
-                    </div>
-                    <div className="row mt-3">
-                        <div className="col-12">
-                            <button type="submit" className="btn btn-primary">
-                                Save
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </Modal.Body>
+                <Modal.Body>
+                    <Form.Group className="mb-3" controlId="feedbackName">
+                        <Form.Label>Name</Form.Label>
+                        <Form.Control
+                            type="text"
+                            placeholder="Enter name"
+                            {...register("name", { required: "Name is required" })}
+                            isInvalid={!!errors.name}
+                        />
+                        <Form.Control.Feedback type="invalid">
+                            {errors.name?.message}
+                        </Form.Control.Feedback>
+                    </Form.Group>
+
+                    <Form.Group controlId="feedbackValue">
+                        <Form.Label>Value</Form.Label>
+                        <Form.Control
+                            type="text"
+                            placeholder="Enter value"
+                            {...register("value", { required: "Value is required" })}
+                            isInvalid={!!errors.value}
+                        />
+                        <Form.Control.Feedback type="invalid">
+                            {errors.value?.message}
+                        </Form.Control.Feedback>
+                    </Form.Group>
+                </Modal.Body>
+
+                <div className="modal-footer">
+
+                    <Button variant="danger" size="sm" onClick={handleClose}>
+                        Cancel
+                    </Button>
+                    <Button variant="primary" size="sm" type="submit">
+                        Save
+                    </Button>
+                </div>
+
+            </Form>
         </Modal>
-    )
-}
+    );
+};
 
-export default UpdateFeedbackSettings
+export default UpdateFeedbackSettings;

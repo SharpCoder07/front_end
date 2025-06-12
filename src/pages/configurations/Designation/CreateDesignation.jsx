@@ -131,9 +131,11 @@ const CreateDesignation = () => {
                                             </div>
                                         </div>
                                     </div>
+                                    <div className='text-end'>
                                     <button type="submit" className="btn btn-primary" disabled={loading}>
                                         {loading ? 'Creating...' : 'Create'}
                                     </button>
+                                    </div>
                                 </form>
                                 <ToastContainer />
                             </div>

@@ -245,14 +245,14 @@ function ViewTask() {
             <PageHeader
               title="Task"
               button_label="Assign"
-              button_label1="Back"
-              button_label2={hasAccess ? "Recent Activity" : null}
-              link_to1="/tasks"
+              button_label1={hasAccess ? "Recent Activity" : null}
+              button_label2="Back"
+              link_to2="/tasks"
               buttonAttributes={{ onClick: handleShowAssignModal }}
-              buttonAttributes2={{ onClick: handleShowRecentActivity }}
-              className="btn btn-sm btn-info me-2"
-              className1="btn btn-primary btn-sm"
-              className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+              buttonAttributes1={{ onClick: handleShowRecentActivity }}
+              className="btn btn-sm btn-info"
+              className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+              className2="btn btn-primary btn-sm ms-2"
               user={user}
               module="tasks"
             />

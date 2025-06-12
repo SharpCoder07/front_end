@@ -11,14 +11,14 @@ const ModuleSettings = () => {
   const [loading, setLoading] = useState(false);
   const [modules, setModules] = useState([]);
   const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-    }
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
   useEffect(() => {
     const fetchModules = async () => {
       try {
-        const response = await configurationService.getAllModules(); 
+        const response = await configurationService.getAllModules();
         setModules(response.data.data);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || "An error occurred fetching modules");
@@ -61,11 +61,11 @@ const ModuleSettings = () => {
       const requestBody = await RequestHandler(formData, "Module Settings", "Module", null, true);
       console.log(requestBody)
 
-      await configurationService.createConfiguration(requestBody); 
+      await configurationService.createConfiguration(requestBody);
 
     } catch (error) {
-       toast.error(error?.response?.data?.message || error?.message || 'Error creating module settings configuration');
-       console.error('Failed to submit module settings configuration', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error creating module settings configuration');
+      console.error('Failed to submit module settings configuration', error);
     } finally {
       setLoading(false);
     }
@@ -75,7 +75,7 @@ const ModuleSettings = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row">
             <div className="col-12 col-lg-10 col-xl-12">
@@ -100,7 +100,7 @@ const ModuleSettings = () => {
                       </div>
 
                       {module.child && module.child.length > 0 && (
-                        <ul className="ms-4" style={{ listStyleType: 'none', padding: 0 }}> 
+                        <ul className="ms-4" style={{ listStyleType: 'none', padding: 0 }}>
                           {module.child.map((child) => (
                             <li key={child}>
                               <div className="form-check form-switch">
@@ -124,7 +124,7 @@ const ModuleSettings = () => {
                     </div>
                   ))}
 
-                  <div className="mt-4">
+                  <div className='text-end'>
                     <button type="submit" className="btn btn-primary" disabled={loading}>
                       {loading ? 'Saving...' : 'Save'}
                     </button>

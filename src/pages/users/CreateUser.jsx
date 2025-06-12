@@ -157,7 +157,6 @@ const CreateUser = () => {
                 link_to1="/user" className1="btn btn-primary btn-sm"
               />
               
-              <div className="container-fluid">
                 <div className="card row p-4">
                   <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                     <div className="row">
@@ -354,7 +353,6 @@ const CreateUser = () => {
                     </div>
                   </form>
                 </div>
-              </div>
             </div>
           </div>
         </div>

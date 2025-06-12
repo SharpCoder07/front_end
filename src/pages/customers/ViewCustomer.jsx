@@ -41,7 +41,7 @@ const ViewCustomer = () => {
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
-     const handleUserData = (user) => {
+    const handleUserData = (user) => {
         setUser(user);
     }
     const [selectedStatus, setSelectedStatus] = useState('');
@@ -571,10 +571,13 @@ const ViewCustomer = () => {
                             <PageHeader
                                 button_label="Log a Call"
                                 button_label1={hasAccess ? "Recent Activity" : null}
+                                button_label2="Back"
                                 buttonAttributes1={hasAccess ? { onClick: handleShowRecentActivity } : undefined}
                                 buttonAttributes={{ onClick: handleShowCallLogModal }}
                                 className="btn btn-sm btn-primary me-2"
                                 className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+                                className2="btn btn-sm btn-primary ms-2"
+                                link_to2="/customers"
 
                             />
                             <div className=" row" style={{ marginTop: "-33px" }}>
