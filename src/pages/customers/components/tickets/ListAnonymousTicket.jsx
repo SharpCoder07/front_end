@@ -4,15 +4,13 @@ import { TbTrash, TbUserFilled } from 'react-icons/tb';
 import { statusClasses, priorityClasses } from '../../../../utils/OptionUtils';
 
 
-const ListAnonymousTicket = ({ tickets, superAdmin, offset, setShowPriorityStatusModal, setColumnType, handleColumnChange, handleAssign }) => {
+const ListAnonymousTicket = ({ tickets, superAdmin, offset, setShowPriorityStatusModal, setColumnType, handleColumnChange, handleAssign, handleDeleteClick }) => {
   const columnChange = (row, type) => {
     setColumnType(type);
     setShowPriorityStatusModal(true);
     handleColumnChange(row, type);
   };
-  const handleDeleteClick = (row) => {
-    console.log(row);
-  }
+
   return (
     <>
       <table className="table table-sm table-nowrap">
@@ -68,7 +66,6 @@ const ListAnonymousTicket = ({ tickets, superAdmin, offset, setShowPriorityStatu
                       <TbTrash title="Delete" />
                     </Link>
                   )}
-
                 </td>
               </tr>
             ))

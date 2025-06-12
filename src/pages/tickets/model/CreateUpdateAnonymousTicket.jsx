@@ -55,19 +55,28 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
                 <form onSubmit={handleSubmit((data) => onAnonymousTicketSubmit({ ...data, document: uploadedUrls }))}>
                     <div>
                         <div className="mb-3">
+                            {customerOptions?.length > 0 && (
+                                <>
                             <label className="form-label fw-bold">Customer</label>
-                            <SelectTag
-                                name="customer_id"
-                                control={control}
-                                options={customerOptions}
-                                label="customer"
-                                onChange={(selectedCustomer) => {
-                                    setCustomerId(selectedCustomer?.value);
-                                }}
-                                isRequired={true}
-                            />
-                            {errors?.customer_id && <small className="text-danger">{errors?.customer_id?.message}</small>}
+                                    <SelectTag
+                                        name="customer_id"
+                                        control={control}
+                                        options={customerOptions}
+                                        label="customer"
+                                        onChange={(selectedCustomer) => {
+                                            setCustomerId(selectedCustomer?.value);
+                                        }}
+                                        isRequired={true}
+                                    />
+                                    {errors?.customer_id && (
+                                        <small className="text-danger">
+                                            {errors.customer_id.message}
+                                        </small>
+                                    )}
+                                </>
+                            )}
                         </div>
+
                         <div className="mb-3">
                             <label className="form-label fw-bold">Type</label>
                             <SelectTag

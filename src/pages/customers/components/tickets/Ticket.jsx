@@ -19,10 +19,14 @@ import Assign from '../../../../modals/Assign';
 import EditSubscriptionTicketDetailsModal from '../modals/EditSubscriptionTicketDetailsModal';
 import PlanService from '../../../../services/PlanService';
 import { fetchFormattedUsers } from '../../../../utils/api/UserApiUtils';
+import CreateProductTicket from '../modals/CreateProductTicket';
+import { fetchCustomerProductList } from '../../../../utils/api/CustomerProductApiUtils';
+import CreateSubscriptionTicketModal from '../modals/CreateSubscriptionTicketModal';
+import CreateUpdateAnonymousTicket from '../../../tickets/model/CreateUpdateAnonymousTicket';
 
 
-const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => {
-    const { handleSubmit, control, reset, formState: { errors } } = useForm();
+const Ticket = ({ customerId, company, planId, superAdmin }) => {
+    const {register, handleSubmit, control, reset, formState: { errors } } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
     const [activeTab, setActiveTab] = useState('support');
@@ -42,13 +46,37 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
     const [ticketId, setTicketId] = useState(null);
     const [usersList, setUsersList] = useState([]);
     const [showEditSubscriptionTicketModal, setShowEditSubscriptionTicketModal] = useState(false);
+    const [showCreateProductTicketModal, setShowCreateProductTicketModal] = useState(false);
+    const [showCreateSubscriptionTicketModal, setShowCreateSubscriptionTicketModal] = useState(false);
+    const [showAnonymousTicketModal, setShowAnonymousTicketModal] = useState(false);
     const [plan, setPlan] = useState(null);
     const [ticket, setTicket] = useState({});
+    const [productOptions, setProductOptions] = useState([]);
 
 
+const getTicketService = (tab) => {
+  switch (tab) {
+    case 'support':
+      return ProductTicketService;
+    case 'subscription':
+      return SubscriptionTicketService;
+    default:
+      return AnonymousTicketService;
+  }
+};
 
-    const handleAddMore = () => {
-        console.log('handleAddMore');
+    const handleAddMore = async() => {
+        if (activeTab === 'support') {
+            const customerProducts = await fetchCustomerProductList(customerId);
+            if (customerProducts.length > 0) {
+                setProductOptions(customerProducts);
+            }
+            setShowCreateProductTicketModal(true);
+        } else if (activeTab === 'subscription') {
+            setShowCreateSubscriptionTicketModal(true);
+        } else if (activeTab === 'anonymous') {
+            setShowAnonymousTicketModal(true);
+        }
     }
     const commonFilterFields = [
         { name: 'ticket_no', placeholder: 'Ticket No', Dropdown: "yes" },
@@ -89,14 +117,7 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
 
     const fetchTickets = useCallback(async () => {
         try {
-            let service = "";
-            if (activeTab === 'support') {
-                service = ProductTicketService;
-            } else if (activeTab === 'subscription') {
-                service = SubscriptionTicketService;
-            } else {
-                service = AnonymousTicketService;
-            }
+            const service = getTicketService(activeTab);
             const response = await service.getByCustomerId({
                 id: customerId,
                 page: currentPage,
@@ -137,6 +158,9 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
         setShowPriorityStatusModal(false);
         setShowAssignModal(false);
         setShowEditSubscriptionTicketModal(false);
+        setShowCreateSubscriptionTicketModal(false);
+        setShowCreateProductTicketModal(false);
+        setShowAnonymousTicketModal(false);
     }
     const handleDeleteClick = async (id) => {
         setTicketId(id);
@@ -146,14 +170,7 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
     const handleEditClick = async (id) => {
         setTicketId(id);
         try {
-            let service = "";
-            if (activeTab === 'support') {
-                service = ProductTicketService;
-            } else if (activeTab === 'subscription') {
-                service = SubscriptionTicketService;
-            } else {
-                service = AnonymousTicketService;
-            }
+            const service = getTicketService(activeTab);
             const response = await service.get(id);
             if (response.status === 200) {
                 setTicket(response?.data?.data);
@@ -162,6 +179,8 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
                     const users = await fetchFormattedUsers();
                     setUsersList(users);
                     setShowEditSubscriptionTicketModal(true);
+                } else if (activeTab === 'support') {
+                    // setShowEditSupportTicketModal(true);
                 }
 
             }
@@ -173,14 +192,7 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
     }
     const deleteTicket = async (id) => {
         try {
-            let service = "";
-            if (activeTab === 'support') {
-                service = ProductTicketService;
-            } else if (activeTab === 'subscription') {
-                service = SubscriptionTicketService;
-            } else {
-                service = AnonymousTicketService;
-            }
+            const service = getTicketService(activeTab);
             const response = await service.delete(id);
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -197,14 +209,7 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
 
     const onPriorityStatusSubmit = async (data) => {
         try {
-            let service = "";
-            if (activeTab === 'support') {
-                service = ProductTicketService;
-            } else if (activeTab === 'subscription') {
-                service = SubscriptionTicketService;
-            } else {
-                service = AnonymousTicketService;
-            }
+            const service = getTicketService(activeTab);
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
@@ -219,24 +224,10 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
         }
     }
 
-    const handleColumnChange = (record, type) => {
-        setTicketId(record.id);
-        setColumnType(type);
-        setShowPriorityStatusModal(true);
-        reset({ [type]: record[type] });
-    }
-
     const handleAssignSubmit = async (data) => {
         try {
             const assigned_to = data?.assignee.value;
-            let service = "";
-            if (activeTab === 'support') {
-                service = ProductTicketService;
-            } else if (activeTab === 'subscription') {
-                service = SubscriptionTicketService;
-            } else {
-                service = AnonymousTicketService;
-            }
+            const service = getTicketService(activeTab);
             const response = await service.assign(ticketId, { data: { assigned_to } });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -246,6 +237,36 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
         } catch (error) {
             console.error('Error occured assigning user to ticket', error);
         }
+    }
+
+    const onTicketSubmit = async (data) => {
+       try {
+            const service = getTicketService(activeTab);
+            const response = await service.create({ data });
+            if (response.status === 201) {
+                toast.success(response?.data?.message);
+                handleClose();
+                reset();
+                if (activeTab === 'support') {
+                    setTickets(prevRows => [...prevRows, response?.data?.data]);
+                }
+                if (activeTab === 'subscription') {
+                    setTickets(prevRows => [...prevRows, response?.data?.data]);
+                }
+                if (activeTab === 'anonymous') {
+                    setTickets(prevRows => [...prevRows, response?.data?.data]);
+                }
+            }
+       } catch (error) {
+        console.error('Error creating support ticket', error);
+       }
+    }
+
+      const handleColumnChange = (record, type) => {
+        setTicketId(record.id);
+        setColumnType(type);
+        setShowPriorityStatusModal(true);
+        reset({ [type]: record[type] });
     }
 
     const handleAssign = async (id) => {
@@ -439,6 +460,7 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
                                     setColumnType={setColumnType}
                                     handleAssign={handleAssign}
                                     handleDeleteClick={handleDeleteClick}
+                                    superAdmin={superAdmin}
                                 />}
                         </div>
                         <Pagination
@@ -498,6 +520,44 @@ const Ticket = ({ customerId, company, planId, subscriptionId, superAdmin }) => 
                     planData={plan}
                     usersList={usersList}
                     ticket={ticket}
+                />
+            )}
+
+            {showCreateProductTicketModal && (
+                <CreateProductTicket
+                    show={showCreateProductTicketModal}
+                    customerId={customerId}
+                    priorityOptions={priorityOptions}
+                    statusOptions={statusOptions}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    register={register}
+                    control={control}
+                    onProductTicketSubmit={onTicketSubmit}
+                    productOptions={productOptions}
+                />
+            )}
+
+            {showAnonymousTicketModal && (
+                <CreateUpdateAnonymousTicket
+                    show={showAnonymousTicketModal}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    register={register}
+                    control={control}
+                    onAnonymousTicketSubmit={onTicketSubmit}
+                />
+            )}
+
+            {showCreateSubscriptionTicketModal && (
+                <CreateSubscriptionTicketModal
+                    show={showCreateSubscriptionTicketModal}
+                    handleClose={handleClose}
+                    onTicketSubmit={onTicketSubmit}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    errors={errors}
+                    planData={plan}
                 />
             )}
             <ToastContainer containerId={"main"} />

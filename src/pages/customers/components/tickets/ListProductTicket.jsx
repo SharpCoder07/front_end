@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { priorityClasses, statusClasses } from '../../../../utils/OptionUtils'
 import { TbTrash, TbUserFilled  } from 'react-icons/tb';
+// import { BsPencil } from 'react-icons/bs';
 
 
-const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColumnType, setShowPriorityStatusModal, handleDeleteClick, superAdmin }) => {
+const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColumnType, setShowPriorityStatusModal, handleDeleteClick, superAdmin, handleEditClick }) => {
     const columnChange = (record, type) => {
         setColumnType(type);
         setShowPriorityStatusModal(true);
@@ -25,7 +26,7 @@ const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColum
                         <th>Assign To</th>
                         <th>Assign By</th>
                         <th>Created By</th>
-                        <th>Assign</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,10 +62,11 @@ const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColum
                                 <td>{row?.assignedBy?.name || 'N/A'}</td>
                                 <td>{row?.createdBy?.name || 'N/A'}</td>
                                 <td>
-                                    <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2'><TbUserFilled  title='Assign' size={16} /></Link>
+                                    {/* <Link to="#" onClick={() => handleEditClick(row.id)} className='me-2'><BsPencil title='Edit' /></Link> */}
                                     {superAdmin &&
-                                        <Link to="#" onClick={() => handleDeleteClick(row?.id)} className='me-2 text-danger'><TbTrash title='Delete' /></Link>
+                                        <Link to="#" onClick={() => handleDeleteClick(row?.id)} className='me-2 text-danger ms-2'><TbTrash title='Delete' /></Link>
                                     }
+                                    <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2 ms-2'><TbUserFilled  title='Assign' size={16} /></Link>
                                 </td>
                             </tr>
                         ))
