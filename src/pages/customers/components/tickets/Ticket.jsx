@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import ListAnonymousTicket from './ListAnonymousTicket';
-import ListSubscriptionTicket2 from './ListSubscriptionTicket2';
+import ListSubscriptionTicket from './ListSubscriptionTicket';
 import ListProductTicket from './ListProductTicket';
 import ProductTicketService from '../../../../services/ProductTicketService';
 import SubscriptionTicketService from '../../../../services/SubscriptionTicketService';
@@ -450,7 +450,7 @@ const Ticket = ({ customerId, company, planId, superAdmin }) => {
                                     superAdmin={superAdmin}
                                 />}
                             {activeTab === 'subscription' &&
-                                <ListSubscriptionTicket2
+                                <ListSubscriptionTicket
                                     company={company}
                                     planId={planId}
                                     customerId={customerId}
