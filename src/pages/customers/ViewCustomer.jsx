@@ -507,17 +507,6 @@ const ViewCustomer = () => {
         const tabCurrentState = tabState[tab];
         if (tabCurrentState.isListVisible && customer?.subscriptions) {
             return (
-                // <ListSubscriptionTicket
-                //     company={customer.company}
-                //     planId={planId}
-                //     customerId={customer.id}
-                //     tickets={subscriptionTickets}
-                //     subscriptionId={subscriptionId}
-                //     type={tab}
-                //     toggleView={toggleView}
-                //     onDelete={onDelete}
-                //     setCustomer={setCustomer}
-                // />
                 <Ticket
                     company={customer.company}
                     planId={planId}
