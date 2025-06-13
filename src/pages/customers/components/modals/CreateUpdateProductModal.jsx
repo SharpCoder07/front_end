@@ -217,8 +217,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             <input
                                 type="text"
                                 {...register('domain_tenant', {
-                                    required: 'Domain/Tenant is required.',
-                                    min: { value: 1, message: 'Domain/Tenant must be at least 1' }
+                                    min: { value: 1, message: 'Domain/Tenant must be at least 1' },
+                                    maxLength: { value: 100, message: 'The domain tenant must be less than 100 characters.' }
                                 })}
                                 className={`form-control ${errors.domain_tenant ? 'is-invalid' : ''}`}
                                 placeholder="Enter domain tenant"
@@ -229,7 +229,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             <input
                                 type="text"
                                 {...register('vendor', {
-                                    required: 'Vendor is required.',
+                                    maxLength: { value: 255, message: 'The vendor must be less than 255 characters.' }
                                 })}
                                 placeholder='Enter vendor'
                                 className={`form-control ${errors.vendor ? 'is-invalid' : ''}`}
