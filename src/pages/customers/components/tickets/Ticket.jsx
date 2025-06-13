@@ -88,7 +88,6 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
     }
     const commonFilterFields = [
         { name: 'ticket_no', placeholder: 'Ticket No', Dropdown: "yes" },
-        { name: 'customer_id', placeholder: 'Customer Name', Dropdown: "yes" },
         { name: 'title', placeholder: 'Title', Dropdown: "yes" },
         { name: 'status', placeholder: 'Status', Dropdown: "yes" },
         { name: 'priority', placeholder: 'Priority', Dropdown: "yes" },
