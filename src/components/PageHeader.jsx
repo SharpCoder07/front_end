@@ -11,18 +11,22 @@ export default function PageHeader({
     button_label1,
     button_label2,
     button_label3,
+    button_label4,
     link_to,
     link_to1,
     link_to2,
     link_to3,
+    link_to4,
     className,
     className1,
     className2,
     className3,
+    className4,
     buttonAttributes = {},
     buttonAttributes1 = {},
     buttonAttributes2 = {},
     buttonAttributes3 = {},
+    buttonAttributes4 = {},
     extraButtons,
 
 }) {
@@ -91,6 +95,14 @@ export default function PageHeader({
                                             (
                                                 <NavLink to={link_to3} className={className3}  {...buttonAttributes3}>
                                                     {button_label3}
+                                                </NavLink>
+                                            )
+                                            : ""
+                                        }
+                                        {button_label4 !== undefined && button_label4 !== '' ?
+                                            (
+                                                <NavLink to={link_to4} className={className4}  {...buttonAttributes4}>
+                                                    {button_label4}
                                                 </NavLink>
                                             )
                                             : ""

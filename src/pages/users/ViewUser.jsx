@@ -4,14 +4,55 @@ import UsersService from '../../services/UsersService';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { toast } from 'react-toastify';
+import { toast,ToastContainer } from 'react-toastify';
+import RecentActivity from '../../components/RecentActivity';
+import ViewCard from '../../components/viewcard/ViewCard';
+import { FaRegEdit } from "react-icons/fa";
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+
 
 const ViewUser = () => {
-    const { id } = useParams();
+
+const { id } = useParams();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
     }
+    const [showRecentActivity, setShowRecentActivity] = useState(false);
+    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleClosRecentActivity = () => setShowRecentActivity(false);
+    const type = "user";
+
+    const fields = [
+    { label: 'Name', key: 'name' },
+    { label: 'Email', key: 'email', mask: maskEmail},
+    { label: 'Phone No', key: 'phone', mask: maskPhone },
+    { label: 'Status', key: 'status' },
+    {
+        label: 'Department',
+        key: 'department',
+        render: (department) => department?.name || 'N/A'
+    },
+    {
+        label: 'Designation',
+        key: 'designation',
+        render: (designation) => designation?.name || 'N/A'
+    },
+    {
+        label: 'Company',
+        key: 'company',
+        render: (company) => company?.name || 'N/A'
+    },
+    {
+        label: 'Role(s)',
+        key: 'roles',
+        render: (roles) =>
+            roles && roles.length > 0
+                ? roles.map(role => role.name).join(', ')
+                : 'N/A'
+    }
+];
+
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -28,50 +69,54 @@ const ViewUser = () => {
         fetchUser();
     }, [id]);
 
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
     if (!user) {
         return <div>Loading...</div>;
     }
 
-    return (
-        <>
+  return (
+     <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData} />
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
-                    <PageHeader
-                        title="User Details"
-                        user={user}
-                        module='user'
-                        button_label1="Back"
-                        link_to1="/user"
-                        className1="btn btn-primary btn-sm"
-                    />
-                    <div className="card p-4">
-                        <div className="d-flex justify-content-end mb-3">
-                            <NavLink to={`/user/${id}/edit`} className="btn btn-primary btn-sm">
-                                Edit
-                            </NavLink>
-                        </div>
-                        <h4 className="mb-3">User Information</h4>
-                        <div className="row">
-                            <div className="col-md-6">
-                                <p><strong>Name:</strong> {user.name}</p>
-                                <p><strong>Email:</strong> {user.email}</p>
-                                <p><strong>Phone:</strong> {user.phone}</p>
-                                <p><strong>Department:</strong> {user.department?.name || 'N/A'}</p>
+                    <div className="row">
+                        <PageHeader
+                            title='Users'
+                            user={user}
+                            module='user'
+                            button_label2={hasAccess ? "Recent Activity" : null}
+                            button_label3="Back"
+                            buttonAttributes2={{onClick: handleShowRecentActivity}}
+                            className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+                            className3="btn btn-sm btn-primary ms-2"
+                            link_to3="/user"
+                        />
+                        <div className="container card p-3">
+                            <div>
+                                <NavLink className='float-end pb-4' to={`/${type}/${id}/edit`}>
+                                    <FaRegEdit size={20} />
+                                </NavLink>
                             </div>
-                            <div className="col-md-6">
-                                <p><strong>Company:</strong> {user.company?.name || 'N/A'}</p>
-                                <p><strong>Role:</strong> {user.roles?.length ? user.roles.map(role => role.label).join(', ') : 'N/A'}</p>
-                                <p><strong>Status:</strong> {user.status}</p>
-                                <p><strong>Designation:</strong> {user?.designation?.name || 'N/A'}</p>
+                            <div className="row">
+                                <ViewCard data={user} 
+                                fields={fields} />
+                                
+                                <RecentActivity 
+                                type={type}
+                                show={showRecentActivity}
+                                onHide={handleClosRecentActivity}
+                                /> 
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <ToastContainer/>
             </div>
         </>
-    );
-};
+  )
+}
 
-export default ViewUser;
+export default ViewUser

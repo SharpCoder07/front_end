@@ -174,9 +174,11 @@ const EditDesignation = () => {
                                             </div>
                                         </div>
                                     </div>
+                                    <div className='text-end'>
                                     <button type="submit" className="btn btn-primary" disabled={loading}>
                                         {loading ? 'Saving...' : 'Save'}
                                     </button>
+                                    </div>
                                 </form>
                                 <ToastContainer />
                             </div>

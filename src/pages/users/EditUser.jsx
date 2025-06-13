@@ -180,11 +180,11 @@ const EditUser = () => {
                                 title='User'
                                 user={user}
                                 module='user'
-                                button_label4=""
-                                link_to1=""
-                                button_disabled=""
+                                button_label="Back"
+                                className="btn btn-primary btn-sm"
+                                link_to="/user"
+                                
                             />
-                            <div className="container-fluid">
                                 <div className="card row p-4">
                                     <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                                         <div className="row">
@@ -361,7 +361,6 @@ const EditUser = () => {
                                         </button>
                                     </form>
                                 </div>
-                            </div>
                         </div>
                     </div>
                 </div>

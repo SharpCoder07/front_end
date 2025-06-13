@@ -223,7 +223,7 @@ const CreateFieldVisit = () => {
                                                 </div>
 
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary btn-sm" disabled={loading || isSubmitting}>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading || isSubmitting}>
                                                         {loading ? 'Creating...' : 'Create'}
                                                     </button>
                                                     {loading && (

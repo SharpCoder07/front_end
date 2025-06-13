@@ -23,6 +23,9 @@ const ViewFeedback = () => {
     const today = new Date().toISOString().split('T')[0];
     const callLogForm = useForm();
     const [callLogData, setCallLogData] = useState({});
+    const [showRecentActivity, setShowRecentActivity] = useState(false);
+    const handleShowRecentActivity = () => setShowRecentActivity(true);
+    const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -67,7 +70,7 @@ const ViewFeedback = () => {
     const onCallLogSubmit = async (data) => {
         try {
             const requestData = {
-                type: "feedbacks",
+                type: "feedback",
                 type_id: parseInt(id) || 0,
                 status: data?.status || '',
                 feedback_type: data?.feedback_type || "negative",
@@ -153,6 +156,9 @@ const ViewFeedback = () => {
             setStatusData(null);
         }
     };
+
+   const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
     return (
         <>
             <AppSidebar />
@@ -163,17 +169,20 @@ const ViewFeedback = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="View Feedback"
-                                button_label="Back"
-                                link_to="/feedbacks"
-                                className="btn btn-sm btn-primary me-2"
-                                button_label1="Log a Call"
-                                buttonAttributes1={{ onClick: openCallLogModal }}
-                                className1="btn btn-sm btn-info"
+                                button_label="Log a Call"
+                                button_label1={hasAccess ? "Recent Activity" : null}
+                                button_label2="Back"
+                                className="btn btn-sm btn-info"
+                                className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+                                className2="btn btn-sm btn-primary ms-2"
+                                link_to2="/feedbacks"
+                                buttonAttributes={{ onClick: openCallLogModal }}
+                                buttonAttributes1={{onClick: handleShowRecentActivity}}
                                 user={user}
                                 module="feedback"
                             />
                         </div>
-                        <div className="col-12 col-md-8 mb-4">
+                        <div className="col-12 col-md-12">
                             <div className="card p-4">
                                 <div className="form-group d-flex justify-content-between mb-3">
                                     <label className="form-label">Name:</label>
@@ -207,9 +216,11 @@ const ViewFeedback = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="col-12 col-md-4 mb-4">
-                            <RecentActivity type={type} />
-                        </div>
+                         <RecentActivity 
+                         type={type}
+                         show={showRecentActivity}
+                         onHide={handleClosRecentActivity}
+                         />
                         <LogsTable allCallLogs={allCallLogs} />
                     </div>
                 </div>
