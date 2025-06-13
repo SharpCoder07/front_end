@@ -1,5 +1,5 @@
 import InfoRow from './InfoRow';
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 
 const ViewCard = ({ data, fields, handleShowStatusModal, handleShowPriorityModal }) => {  

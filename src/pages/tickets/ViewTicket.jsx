@@ -18,6 +18,7 @@ import CallLog from '../../modals/CallLog';
 import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '../../utils/OptionUtils';
 import { DateFormat, DateTimeFormat } from '../../utils/DateFormat';
 import AnonymousTicketService from '../../services/AnonymousTicketService';
+import CustomAccordion from './model/CustomAccordion';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -336,6 +337,7 @@ const ViewTicket = () => {
                                             </div>
                                         </div>
                                     </div>
+                                    <div className='d-flex justify-content-between'>
                                     <div className="col-12 col-sm-12 col-md-8">
                                         <div className="card-body">
                                             <div className="row">
@@ -505,6 +507,15 @@ const ViewTicket = () => {
                                             </div> */}
                                             </div>
                                         </div>
+                                    </div>
+                                    <div className='col-12 col-sm-12 col-md-4 mt-4'>
+                                        <div className="card me-4">
+                                            <div className="card-header"><h3 className='mt-0 mb-0'>Contact Person</h3></div>
+                                            <div className="card-body">
+                                             <CustomAccordion/>
+                                            </div>
+                                        </div>
+                                    </div>
                                     </div>
                                 </div>
                                 <LogsTable allCallLogs={allCallLogs} />
