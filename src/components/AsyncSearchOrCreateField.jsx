@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import AsyncSelect from 'react-select/async';
 import { Controller } from 'react-hook-form';
 import { Form } from 'react-bootstrap';

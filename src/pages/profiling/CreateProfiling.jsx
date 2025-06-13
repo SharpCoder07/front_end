@@ -33,8 +33,6 @@ const CreateProfiling = () => {
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
-
-
   const handleUserData = (user) => {
     setUser(user);
   }
