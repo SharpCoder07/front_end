@@ -1,66 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
-import { toast } from 'react-toastify'
-import ProductTicketService from '../../../../services/ProductTicketService'
 import { Link } from 'react-router-dom'
-import { priorityClasses, statusClasses, priorityOptions, statusOptions } from '../../../../utils/OptionUtils'
-import { BsPencil} from "react-icons/bs";
-import Assign from '../../../../modals/Assign'
-import EditTicketModal from '../modals/EditTicketModal'
+import { priorityClasses, statusClasses } from '../../../../utils/OptionUtils'
+import { TbTrash, TbUserFilled  } from 'react-icons/tb';
+// import { BsPencil } from 'react-icons/bs';
 
-const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmitAssign, onSubmit, usersList, tickets: initialTickets, handleColumnChange, showEditModal, setShowEditTicketModal , currentPage, itemsPerPage ,debouncedSearchTerm , offset , appliedFilters}) => {
-    const [productTickets, setProductTickets] = useState(initialTickets || []);
-    const [showAssignModal, setShowAssignModal] = useState(false);
-    const [columnType, setColumnType] = useState(null);
-    const [ticketId, setTicketId] = useState('');
 
-    const fetchProductTickets = useCallback(async () => {
-        try {
-            const response = await ProductTicketService.getByCustomer({
-            page: currentPage,
-            limit: itemsPerPage,
-            search: debouncedSearchTerm,
-            offset: offset,
-            filters: appliedFilters,
-            id: customerId
-            });
-            if (response.status === 200) {
-                setProductTickets(response?.data?.data?.tickets || []);
-            }
-        } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching product tickets');
-            console.error('Error fetching product tickets', error);
-        }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters,customerId]);
-
-    useEffect(() => {
-        if (customerId) {
-            fetchProductTickets()
-        }
-        if (initialTickets) {
-            setProductTickets(initialTickets)
-        }
-
-    }, [fetchProductTickets, customerId, initialTickets]);
-
+const ListProductTicket = ({ handleAssign, tickets, handleColumnChange, setColumnType, setShowPriorityStatusModal, handleDeleteClick, superAdmin, handleEditClick }) => {
     const columnChange = (record, type) => {
-        setTicketId(record.id);
         setColumnType(type);
-        setShowEditTicketModal(true);
+        setShowPriorityStatusModal(true);
         handleColumnChange(record, type);
     };
-    const handleAssign = (id) => {
-        setTicketId(id);
-        setShowAssignModal(true);
-    }
-    const handleClose = () => {
-        setShowAssignModal(false);
-        setShowEditTicketModal(false);
-    }
-    const handleAssignSubmit = async (data) => {
-        data.ticket_id = ticketId;
-        onSubmitAssign(data);
-        handleClose();
-    }
+
     return (
         <>
             <table className="table table-sm table-hover table-nowrap card-table">
@@ -69,19 +19,18 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                         <th>#</th>
                         <th>Ticket No</th>
                         <th>Product Name</th>
-                        <th>Customer Name</th>
                         <th>Title</th>
                         <th>Priority</th>
                         <th>Status</th>
                         <th>Assign To</th>
                         <th>Assign By</th>
                         <th>Created By</th>
-                        <th>Assign</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {productTickets.length > 0 ? (
-                        productTickets.map((row, index) => (
+                    {tickets.length > 0 ? (
+                        tickets.map((row, index) => (
                             <tr key={`productticket-${row.id}`} data-ticket-id={row.id}>
                                 <td>{index + 1}</td>
                                 <td>
@@ -90,7 +39,6 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                                     </Link>
                                 </td>
                                 <td>{row?.customerProduct?.product?.name}</td>
-                                <td>{row?.customer?.company}</td>
                                 <td>{row?.title}</td>
                                 <td>
                                     <span
@@ -112,7 +60,11 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                                 <td>{row?.assignedBy?.name || 'N/A'}</td>
                                 <td>{row?.createdBy?.name || 'N/A'}</td>
                                 <td>
-                                    <Link to="#" onClick={() => handleAssign(row?.id)}><BsPencil title='Assign' /></Link>
+                                    {/* <Link to="#" onClick={() => handleEditClick(row.id)} className='me-2'><BsPencil title='Edit' /></Link> */}
+                                    {superAdmin &&
+                                        <Link to="#" onClick={() => handleDeleteClick(row?.id)} className='me-2 text-danger ms-2'><TbTrash title='Delete' /></Link>
+                                    }
+                                    <Link to="#" onClick={() => handleAssign(row?.id)} className='me-2 ms-2'><TbUserFilled  title='Assign' size={16} /></Link>
                                 </td>
                             </tr>
                         ))
@@ -123,30 +75,6 @@ const ListProductTicket = ({ customerId, handleSubmit, control, errors, onSubmit
                     )}
                 </tbody>
             </table>
-            {showAssignModal && (
-                <Assign
-                    show={showAssignModal}
-                    handleClose={handleClose}
-                    onSubmit={handleAssignSubmit}
-                    handleSubmit={handleSubmit}
-                    control={control}
-                    errors={errors}
-                    AssigneeList={usersList}
-                />
-            )}
-            {showEditModal && (
-                <EditTicketModal
-                    show={showEditModal}
-                    handleSubmit={handleSubmit}
-                    handleClose={handleClose}
-                    onSubmit={onSubmit}
-                    id={ticketId}
-                    control={control}
-                    errors={errors}
-                    options={columnType === 'priority' ? priorityOptions : statusOptions}
-                    type={columnType}
-                />
-            )}
         </>
     )
 }

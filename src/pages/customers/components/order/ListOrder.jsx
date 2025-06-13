@@ -3,7 +3,7 @@ import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import ProductService from '../../../../services/ProductService';
 import CustomerService from '../../../../services/CustomersService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import SupportTickets from './SupportTickets';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import ListExpiredOrder from './ListExpiredOrder';
@@ -88,18 +88,18 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         const responseData = response.data?.data;
         const message = response.data?.message || (productId ? 'Product updated successfully!' : 'Product created successfully!');
 
-        setProducts((prevProducts) => {
-          if (productId) {
-            return prevProducts.map((product) =>
-              product.id === productId ? { ...responseData.product, ...responseData } : product
-            );
-          } else {
-            return Array.isArray(responseData) && responseData.length
-              ? [...prevProducts, ...responseData.map((item) => ({ ...item.product, ...item }))]
-              : prevProducts;
-          }
-
-        });
+        // Simplified and more reliable state update
+      setProducts(prevProducts => {
+        if (productId) {
+          // For updates
+          return prevProducts.map(product => 
+            product.id === productId ? { ...product, ...data } : product
+          );
+        } else {
+          // For creations
+          return [...prevProducts, { ...data, id: responseData.id }];
+        }
+      });
         setCustomer((prevCustomer) => ({
           ...prevCustomer,
           products: Array.isArray(responseData) && responseData.length
@@ -110,7 +110,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         toast.success(message);
         closeProductModal();
         reset();
-        setActiveTab('all');
+        setActiveTab(activeTab);
         return true;
       }
     } catch (error) {
@@ -314,7 +314,6 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         />
       )}
 
-      <ToastContainer />
     </>
   );
 };
