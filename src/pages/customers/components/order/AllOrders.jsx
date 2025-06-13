@@ -88,7 +88,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                                     <Link to="#" onClick={() => handleEdit(child.id)} className="me-2">
                                         <BsPencil title="Edit" />
                                     </Link>
-                                    ORDER ID: {child.id}
+                                    Order ID: {child.id}
                                 </div>}                              
                                 <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
                                   Invoice: {child.invoice_no}
