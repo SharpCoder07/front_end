@@ -380,6 +380,7 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
                                                 : activeTab === 'subscription'
                                                     ? SubscriptionTicketService.getAll
                                                     : AnonymousTicketService.getAll}
+                                        customerId={customerId}
                                     />
                                 </div>
                             </div>

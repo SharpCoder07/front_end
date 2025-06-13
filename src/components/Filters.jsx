@@ -1,10 +1,10 @@
-import{ useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import AsyncSelect from 'react-select/async';
 import { Dropdown } from 'bootstrap';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
-const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilterService }) => {
+const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilterService, customerId = '' }) => {
     const [filters, setFilters] = useState({});
     const [selectedOptions, setSelectedOptions] = useState({});
     const [inputValues, setInputValues] = useState({});
@@ -39,30 +39,30 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilte
     };
 
     const handleFilterSubmit = useCallback(async (e) => {
-    e.preventDefault();
+        e.preventDefault();
 
-    const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
-    const dateFilters = {};
-    const otherFilters = {};
+        const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
+        const dateFilters = {};
+        const otherFilters = {};
 
-    for (const key in filters) {
-        if (dateFields.find(field => field.name === key)) {
-            dateFilters[key] = filters[key];  // ✅ collect date fields
-        } else {
-            otherFilters[key] = filters[key]; // ✅ other filters
+        for (const key in filters) {
+            if (dateFields.find(field => field.name === key)) {
+                dateFilters[key] = filters[key];  // ✅ collect date fields
+            } else {
+                otherFilters[key] = filters[key]; // ✅ other filters
+            }
         }
-    }
 
-    try {
+        try {
 
-        onApplyFilters({ ...dateFilters, ...otherFilters });
+            onApplyFilters({ ...dateFilters, ...otherFilters });
 
-    } catch (error) {
-        console.error("Error submitting filters:", error);
-    }
+        } catch (error) {
+            console.error("Error submitting filters:", error);
+        }
 
-    closeDropdown();
-}, [filters, filterFields, onApplyFilters,]);
+        closeDropdown();
+    }, [filters, filterFields, onApplyFilters,]);
 
 
 
@@ -79,6 +79,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilte
             const response = await service({
                 field: fieldName,
                 search: inputValue,
+                id: customerId
             });
 
             if (response.data?.success && Array.isArray(response.data.data)) {
@@ -116,7 +117,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilte
             console.error(`Error fetching ${fieldName} options:`, error);
             callback([]);
         }
-    }, []);
+    }, [customerId]);
 
     const renderField = (field) => {
         const matchedField = filterFields.find(f => f.name === field.name);
@@ -150,7 +151,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService , getDateFilte
             );
         }
 
-       if (matchedField?.DateDropdown === 'yes') {
+        if (matchedField?.DateDropdown === 'yes') {
             return (
                 <div className="form-group mb-0">
                     <DatePicker
