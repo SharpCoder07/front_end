@@ -524,11 +524,9 @@ const ViewCustomer = () => {
                     customerId={customer.id}
                     tickets={subscriptionTickets}
                     subscriptionId={subscriptionId}
-                    type={tab}
-                    toggleView={toggleView}
-                    onDelete={onDelete}
-                    setCustomer={setCustomer}
                     superAdmin={superAdmin}
+                    customerProducts={customer?.products}
+                    subscriptions={customer?.subscriptions}
                 />
             );
         }

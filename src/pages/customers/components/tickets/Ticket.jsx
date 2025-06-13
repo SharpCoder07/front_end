@@ -25,9 +25,10 @@ import CreateSubscriptionTicketModal from '../modals/CreateSubscriptionTicketMod
 import CreateUpdateAnonymousTicket from '../../../tickets/model/CreateUpdateAnonymousTicket';
 import Loader from '../../../../components/Loader';
 import { fetchCustomerLatestPlan } from '../../../../utils/api/CustomerPlanApiUtils';
+import { useTicketValidation } from '../../../../hooks/useTicketValidation';
 
 
-const Ticket = ({ customerId, company, planId, superAdmin }) => {
+const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, subscriptions }) => {
     const { register, handleSubmit, control, reset, formState: { errors }, setValue } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
@@ -55,7 +56,7 @@ const Ticket = ({ customerId, company, planId, superAdmin }) => {
     const [ticket, setTicket] = useState({});
     const [productOptions, setProductOptions] = useState([]);
     const [loading, setLoading] = useState(false);
-
+    const { blocked, reason } = useTicketValidation({ activeTab, customerProducts, subscriptions });
 
     const getTicketService = (tab) => {
         switch (tab) {
@@ -251,7 +252,6 @@ const Ticket = ({ customerId, company, planId, superAdmin }) => {
 
     const onTicketSubmit = async (data) => {
         try {
-            console.log('data', data);
             const service = getTicketService(activeTab);
             data.customer_id = customerId
             if (plan?.subscription_id) {
@@ -395,11 +395,12 @@ const Ticket = ({ customerId, company, planId, superAdmin }) => {
                                     </div>
                                     <div className="col-auto">
                                         <button
-                                            className="btn btn-primary btn-sm"
-                                            onClick={handleAddMore}
+                                        className={`btn btn-sm ${blocked ? "btn-danger" : "btn-primary"}`}
+                                        onClick={handleAddMore}
+                                        disabled={blocked}
                                         >
-                                            Create
-                                        </button >
+                                        {blocked ? reason : "Create"}
+                                        </button>
                                     </div>
                                 </div>
                             </div>
