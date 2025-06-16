@@ -15,6 +15,7 @@ import CustomerProductService from '../../../../services/CustomerProductService'
 import ViewCustomerOrder from '../modals/ViewCustomerOrder';
 import ViewAddonAndRenewalModal from './modal/ViewAddonAndRenewalModal';
 
+
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
   const [showProductModal, setShowProductModal] = useState(false);
@@ -91,26 +92,63 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
 
       if (response?.status === 200 || response?.status === 201) {
         const responseData = response.data?.data;
-        const message = response.data?.message || (productId ? 'Product updated successfully!' : 'Product created successfully!');
+        const message = response.data?.message ||
+          (productId ? 'Product updated successfully!' : 'Product created successfully!');
 
-        // Simplified and more reliable state update
-      setProducts(prevProducts => {
-        if (productId) {
-          // For updates
-          return prevProducts.map(product => 
-            product.id === productId ? { ...product, ...data } : product
-          );
-        } else {
-          // For creations
-          return [...prevProducts, { ...data, id: responseData.id }];
-        }
-      });
-        setCustomer((prevCustomer) => ({
-          ...prevCustomer,
-          products: Array.isArray(responseData) && responseData.length
-            ? [...prevCustomer.products, ...responseData.map((item) => ({ ...item.product, ...item }))]
-            : prevCustomer.products,
-        }));
+        // Update products state (simplified)
+        setProducts(prevProducts => {
+          return productId
+            ? prevProducts.map(p => p.id === productId ? { ...p, ...data } : p)
+            : [...prevProducts, { ...data, id: responseData.id }];
+        });
+
+        // Update customer state (simplified)
+        setCustomer(prevCustomer => {
+          const newProduct = Array.isArray(responseData) ? responseData[0] : responseData;
+
+          // Case 1: Updating existing product
+          if (productId) {
+            return {
+              ...prevCustomer,
+              products: (prevCustomer.products || []).map(p =>
+                p.id === productId ? { ...p, ...data } : p
+              )
+            };
+          }
+
+          // Case 2: Creating new renewal
+          if (data.renewal_id) {
+            return {
+              ...prevCustomer,
+              products: (prevCustomer.products || []).map(p => {
+                if (p.id === data.renewal_id) {
+                  return {
+                    ...p,
+                    status: 'renewed',
+                    renewals: [...(p.renewals || []), newProduct]
+                  };
+                }
+                return p;
+              })
+            };
+          }
+
+          // Case 3: Creating new top-level product
+          return {
+            ...prevCustomer,
+            products: [
+              ...(prevCustomer.products || []),
+              {
+                ...newProduct,
+                product: newProduct.product || {
+                  id: newProduct.product_id,
+                  name: 'Unknown'
+                },
+                renewals: []
+              }
+            ]
+          };
+        });
 
         toast.success(message);
         closeProductModal();
@@ -337,7 +375,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           show={showAddonRenewalModal}
           handleClose={() => setShowAddonRenewalModal(false)}
           setShowAddonRenewalModal={setShowAddonRenewalModal}
-          product= {tab === 'addons' ? addonProducts : renewalProducts}
+          product={tab === 'addons' ? addonProducts : renewalProducts}
           tab={tab}
           handleEdit={handleEdit}
         />
