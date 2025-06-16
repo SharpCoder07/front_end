@@ -9,7 +9,7 @@ const ViewAddonAndRenewalModal = ({ show, handleClose, product, handleEdit, tab 
                 <Modal.Title>Details - {product?.name}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-              <Tabs defaultActiveKey={tab} id="product-details-tab">
+              <Tabs defaultActiveKey={tab} id="product-details-tab" className='nav-justified card-header-tabs'>
                 <Tab eventKey="addons" title="Addons">
                     <AddonTab product={product} handleEdit={handleEdit} />
                 </Tab>
