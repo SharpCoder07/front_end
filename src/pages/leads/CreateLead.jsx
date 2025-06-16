@@ -563,28 +563,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
               <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
-                  <Form.Label>No. of users/Licence</Form.Label>
-                  <Form.Control
-                    type="text"
-                    {...register('value', {
-                      required: "The no of users field is required.",
-                      maxLength: {
-                        value: 20,
-                        message: "The no of users must be less than or equal to 20 characters"
-                      },
-                      pattern: {
-                        value: /^[0-9]+$/,
-                        message: "Only numeric values are allowed"
-                      }
-                    })}
-                    className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
-                  />
-                  {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
-                </Form.Group>
-              </div>
-
-              <div className="col-12 col-md-6 mt-2">
-                <Form.Group>
                   <Form.Label>Contact Person Name</Form.Label>
                   <Form.Control
                     type="text"
@@ -637,6 +615,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   <Form.Control type="text" {...register('tags')} />
                 </Form.Group>
               </div>
+              <div className="col-12 col-md-12 mt-2">
+                <Form.Group>
+                  <Form.Label>Description</Form.Label>
+                  <Form.Control as="textarea" {...register('description')} />
+                </Form.Group>
+              </div>
               <div className="col-12 col-md-6 mt-2">
                 <Form.Group>
                   <Form.Label>Product</Form.Label>
@@ -665,6 +649,27 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                       </>
                     )}
                   />
+                </Form.Group>
+              </div>
+              <div className="col-12 col-md-6 mt-2">
+                <Form.Group>
+                  <Form.Label>No. of users/Licence</Form.Label>
+                  <Form.Control
+                    type="text"
+                    {...register('value', {
+                      required: "The no of users field is required.",
+                      maxLength: {
+                        value: 20,
+                        message: "The no of users must be less than or equal to 20 characters"
+                      },
+                      pattern: {
+                        value: /^[0-9]+$/,
+                        message: "Only numeric values are allowed"
+                      }
+                    })}
+                    className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
+                  />
+                  {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
                 </Form.Group>
               </div>
             </div>
