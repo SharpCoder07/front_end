@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux';
 import ConfirmModal from '../../../../modals/ConfirmModal';
 import CustomerProductService from '../../../../services/CustomerProductService';
 import ViewCustomerOrder from '../modals/ViewCustomerOrder';
+import ViewAddonAndRenewalModal from './modal/ViewAddonAndRenewalModal';
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
   const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
@@ -29,6 +30,10 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [customerProductId, setCustomerProductId] = useState(null);
   const [showCustomerViewModal, setCustomerViewModal] = useState(false);
+  const [showAddonRenewalModal, setShowAddonRenewalModal] = useState(false);
+  const [tab, setTab] = useState('');
+  const [addonProducts, setAddonProducts] = useState([]);
+  const [renewalProducts, setRenewalProducts] = useState([]);
 
   const fetchProductList = useCallback(async () => {
     try {
@@ -162,6 +167,18 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
     handleEdit(id, 'view');
   }
 
+  const openAddonRenewalModal = (renewalsOrder, tab) => {
+    setShowAddonRenewalModal(true);
+    if (tab === 'addons') {
+      setAddonProducts(renewalsOrder);
+    } else if (tab === 'renewals') {
+      setRenewalProducts(renewalsOrder)
+    }
+    setTab(tab);
+
+    console.log(renewalsOrder, tab);
+  }
+
   return (
     <>
       <div className="card row">
@@ -239,7 +256,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 onSubmit={onSubmit}
                 superAdmin={superAdmin}
                 handleView={handleView}
-
+                openAddonRenewalModal={openAddonRenewalModal}
               />
             ) : activeTab === 'expired' && view === 'products' ? (
               <ListExpiredOrder
@@ -263,6 +280,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 handleDeleteClick={handleDeleteClick}
                 superAdmin={superAdmin}
                 handleView={handleView}
+                openAddonRenewalModal={openAddonRenewalModal}
               />
             ) : view === 'supports' ? (
               <SupportTickets
@@ -311,6 +329,17 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           show={showCustomerViewModal}
           handleClose={() => setCustomerViewModal(false)}
           order={editingProduct}
+        />
+      )}
+
+      {showAddonRenewalModal && (
+        <ViewAddonAndRenewalModal
+          show={showAddonRenewalModal}
+          handleClose={() => setShowAddonRenewalModal(false)}
+          setShowAddonRenewalModal={setShowAddonRenewalModal}
+          product= {tab === 'addons' ? addonProducts : renewalProducts}
+          tab={tab}
+          handleEdit={handleEdit}
         />
       )}
 
