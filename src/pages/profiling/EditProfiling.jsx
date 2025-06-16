@@ -19,14 +19,12 @@ const EditProfiling = () => {
     }
   });
   const [assigneeList, setAssigneeList] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser ] = useState({});
  
-
   const handleUserData = (user) => {
     setUser (user);
   }
@@ -83,9 +81,7 @@ const EditProfiling = () => {
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Error fetching data');
         console.error('Error fetching data', error);
-      } finally {
-        setIsLoading(false);
-      }
+      } 
     };
 
     fetchData();
@@ -216,6 +212,14 @@ const EditProfiling = () => {
                           errors={errors}
                           fetchOptions={(inputValue) => fetchCompanies(inputValue)}
                           defaultValue={watch("company")}
+                          validateCompanySelection={(selectedOption, allOptions) => {
+                          const exists = allOptions.find(opt => opt.value === selectedOption.value);
+                          if (exists) {
+                            toast.error("This company already exists. You cannot create a profiling with the same company again.");
+                            return false;
+                          }
+                          return true;
+                        }}
                         />
                       </div>
                       </div>
