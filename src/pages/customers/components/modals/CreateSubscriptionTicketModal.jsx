@@ -4,6 +4,7 @@ import { priorityOptions } from '../../../../utils/OptionUtils';
 import SelectTag from '../../../../components/SelectTag';
 
 const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, control, onTicketSubmit, errors, planData, customerOptions = [], setCustomerId = {}, isSubmitting }) => {
+  console.log('planData', planData);
   return (
     <Modal show={show} onHide={handleClose} className='modal-lg'>
       <Modal.Header closeButton>
@@ -39,7 +40,7 @@ const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, contro
                           className="form-check-input"
                           id={`checklist-${checklist.id}`}
                           value={checklist.id}
-                          {...control.register('checklist_id', { required: true })}
+                          {...control.register('checklist_id', { required: "Please select a checklist to proceed." })}
                         />
                         <label
                           htmlFor={`checklist-${checklist.id}`}
@@ -52,7 +53,7 @@ const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, contro
                   ))}
                 </div>
                 {errors.checklist_id && (
-                  <p className="text-danger mt-3">Please select a checklist to proceed.</p>
+                  <p className="text-danger mt-3">{errors.checklist_id.message}</p>
                 )}
 
               </div>
@@ -79,6 +80,18 @@ const CreateSubscriptionTicketModal = ({ show, handleClose, handleSubmit, contro
               />
               {errors.title && (
                 <p className="text-danger mt-2">{errors.title.message}</p>
+              )}
+            </div>
+          </div>
+           <div className="mb-3">
+            <div className="col">
+              <input
+                type="hidden"
+                className="form-control"
+                {...control.register('subscription_id')}
+              />
+              {errors.subscription_id && (
+                <p className="text-danger mt-2">{errors.subscription_id.message}</p>
               )}
             </div>
           </div>

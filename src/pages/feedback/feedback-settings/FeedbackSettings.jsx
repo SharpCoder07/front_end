@@ -144,7 +144,7 @@ const FeedbackSettings = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedback Settings" button_label="Add New" link_to="create" className="btn btn-primary btn-sm"  user={user}
+                            <PageHeader title="Feedback Settings" button_label="Create" link_to="create" className="btn btn-primary btn-sm"  user={user}
                             module="feedback" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

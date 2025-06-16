@@ -84,7 +84,7 @@ const CreatePlan = () => {
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
@@ -254,7 +254,7 @@ const CreatePlan = () => {
                                                     )}
                                                 </div>
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                                                         {isSubmitting ? 'Creating...' : 'Create'}
                                                     </button>
                                                     {loading && (

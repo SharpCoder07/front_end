@@ -143,7 +143,7 @@ const EditCategory = () => {
                                                 </div>
                                                 <div className="text-end">
                                                     <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                        {loading ? 'Updating...' : 'Update'}
+                                                        {loading ? 'Saving...' : 'Save'}
                                                     </button>
                                                     {loading && (
                                                         <div className="mt-3">

@@ -13,7 +13,7 @@ import EmployeeList from './components/employee/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/premium-support/Subscription';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
-import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
+// import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
 import ViewCard from '../../components/viewcard/ViewCard';
@@ -23,6 +23,7 @@ import CallLog from '../../modals/CallLog';
 import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import Ticket from './components/tickets/Ticket';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -41,8 +42,10 @@ const ViewCustomer = () => {
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
+    const [superAdmin, setSuperAdmin] = useState(false);
      const handleUserData = (user) => {
         setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
     }
     const [selectedStatus, setSelectedStatus] = useState('');
     const [showCallLogModal, setShowCallLogModal] = useState(false);
@@ -504,16 +507,15 @@ const ViewCustomer = () => {
         const tabCurrentState = tabState[tab];
         if (tabCurrentState.isListVisible && customer?.subscriptions) {
             return (
-                <ListSubscriptionTicket
+                <Ticket
                     company={customer.company}
                     planId={planId}
                     customerId={customer.id}
                     tickets={subscriptionTickets}
                     subscriptionId={subscriptionId}
-                    type={tab}
-                    toggleView={toggleView}
-                    onDelete={onDelete}
-                    setCustomer={setCustomer}
+                    superAdmin={superAdmin}
+                    customerProducts={customer?.products}
+                    subscriptions={customer?.subscriptions}
                 />
             );
         }
@@ -571,10 +573,13 @@ const ViewCustomer = () => {
                             <PageHeader
                                 button_label="Log a Call"
                                 button_label1={hasAccess ? "Recent Activity" : null}
+                                button_label2="Back"
                                 buttonAttributes1={hasAccess ? { onClick: handleShowRecentActivity } : undefined}
                                 buttonAttributes={{ onClick: handleShowCallLogModal }}
                                 className="btn btn-sm btn-primary me-2"
                                 className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+                                className2="btn btn-sm btn-primary ms-2"
+                                link_to2="/customers"
 
                             />
                             <div className=" row" style={{ marginTop: "-33px" }}>

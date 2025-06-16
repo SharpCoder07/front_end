@@ -315,6 +315,7 @@ function ViewLead() {
                             button_label1="Assign"
                             button_label2="Convert to Customer"
                             button_label3={hasAccess ? "Recent Activity" : null}
+                            button_label4="Back"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowConfirmModal }}
@@ -323,6 +324,8 @@ function ViewLead() {
                             className1="btn btn-sm btn-info"
                             className2="btn btn-sm btn-success ms-2"
                             className3={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+                            className4="btn btn-sm btn-primary ms-2"
+                            link_to4="/leads"
                         />
                         <div className="container card p-3">
                             <div>

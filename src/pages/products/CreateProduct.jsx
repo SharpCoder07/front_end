@@ -238,7 +238,7 @@ const CreateProduct = () => {
                                             </div>
                                         </div>
                                         <div className="text-end">
-                                            <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
+                                            <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                                                 {isSubmitting ? 'Creating...' : 'Create'}
                                             </button>
                                             {loading && (

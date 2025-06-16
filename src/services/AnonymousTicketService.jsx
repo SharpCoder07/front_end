@@ -70,6 +70,31 @@ const AnonymousTicketService = {
     }
   },
 
+  getByCustomerId: async ({ page, limit, search, offset, filters, id } = {}) => {
+    try {
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/anonymous-tickets/customer/${id}${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting anonymous tickets", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
   assign: async (id, data) => {
     try {
       return await api.post(`${BASE_URL}/anonymous-tickets/assign/${id}`, data, axiosConfig);

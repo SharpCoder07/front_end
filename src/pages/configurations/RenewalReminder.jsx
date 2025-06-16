@@ -83,9 +83,6 @@ const RenewalReminder = () => {
             <div className="col-12">
               <PageHeader
                 title="Renewal Settings"
-                button_label1="Back"
-                link_to1="/configurations"
-                className1="btn btn-sm btn-primary"
                 user={user}
                 module="configuration"
               />
