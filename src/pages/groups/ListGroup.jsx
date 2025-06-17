@@ -18,8 +18,6 @@ import { TbTrash } from "react-icons/tb";
 const ListGroup = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [alert, setAlert] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [groupId, setGroupId] = useState(null);
     const [moduleType, setModuleType] = useState(null);
@@ -42,6 +40,7 @@ const ListGroup = () => {
 
     const fetchGroups = useCallback(async () => {
         try {
+            setLoading(true);
             const response = await GroupService.getAll({
                 page: currentPage,
                 limit: itemsPerPage,
@@ -54,10 +53,12 @@ const ListGroup = () => {
                 setTotalPages(response?.data?.data?.totalPages);
                 setCurrentPage(response?.data?.data?.currentPage);
             }
+            else {
+                toast.error(response?.data?.message || 'Error in fetching groups data:');
+            }
         } catch (error) {
-            setError(error.message);
-            setLoading(false);
-            setAlert(true);
+            toast.error(error?.response?.data?.message || error?.message || 'Error fetching groups data');
+            console.error('Error in fetching groups data:', error);
         } finally {
             setLoading(false);
         }
@@ -90,17 +91,16 @@ const ListGroup = () => {
         try {
             const response = await GroupService.delete(id);
             if (response.status === 200) {
-                toast.success(response?.data?.message);
-                fetchGroups();
+                toast.success(response?.data?.message || "Group deleted successfully"); fetchGroups();
                 setShowConfirmModal(false);
             } else {
-                console.error("Error in deleting group", response);
                 toast.error(response?.data?.message);
+                toast.error(response?.data?.message || "An error occurred deleting group data");
+
             }
         } catch (error) {
-            setError(error);
-            toast.error(error.message);
-            console.log("Error in deleting group", error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error deleting group data');
+            console.error('Error deleting group data', error);
         }
     };
 
@@ -114,11 +114,11 @@ const ListGroup = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name", Dropdown : "yes"  },
-        { name: "label", placeholder: "Label", Dropdown : "yes"  },
-        { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+        { name: "name", placeholder: "Name", Dropdown: "yes" },
+        { name: "label", placeholder: "Label", Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
@@ -135,12 +135,6 @@ const ListGroup = () => {
                         <div className="col-12 ">
                             <PageHeader title="Groups" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
                                 module="groups" />
-                            {alert && (
-                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong> {error}!</strong>
-                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            )}
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
@@ -183,7 +177,11 @@ const ListGroup = () => {
                                         </div>
                                         <div className="table-responsive">
                                             {loading && (
-                                                <div className="text-center">Loading...</div>
+                                                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>
                                             )}
                                             <table className="table table-sm table-nowrap">
                                                 <thead>

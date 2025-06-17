@@ -110,12 +110,13 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                 <tbody>
                     {loading ? (
                         <tr>
-                            <td colSpan="9" className="text-center">
+                            <td colSpan="12" className="text-center">
                                 <div className="spinner-border text-primary" role="status">
-                                    <span className="sr-only">Loading...</span>
+                                    <span className="visually-hidden">Loading...</span>
                                 </div>
                             </td>
                         </tr>
+
                     ) : activeOrders.length > 0 ? (
                         activeOrders.map((order, index) => (
                             <tr key={order.id}>

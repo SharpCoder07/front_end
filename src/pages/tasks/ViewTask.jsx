@@ -123,6 +123,7 @@ function ViewTask() {
   useEffect(() => {
     const fetchTask = async () => {
       try {
+        setLoading(true);
         const response = await TasksService.getTask(id);
         if (response.status) {
           setTask(response.data.data);
@@ -197,10 +198,10 @@ function ViewTask() {
       const response = await TasksService.changeTaskStatus(id, requestBody);
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, status: data.status.value }));
-        toast.success(response?.data?.message ||'Task status updated successfully');
+        toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();
       } else {
-        toast.error(response?.data?.message ||'Failed to update task status');
+        toast.error(response?.data?.message || 'Failed to update task status');
       }
     } catch (error) {
       toast.error('An error occurred while updating the task status');
@@ -220,10 +221,10 @@ function ViewTask() {
       const response = await TasksService.changeTaskPriority(id, requestBody);
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, priority: data.priority.value }));
-        toast.success(response?.data?.message ||'Task priority updated successfully');
+        toast.success(response?.data?.message || 'Task priority updated successfully');
         handleClosePriorityModal();
       } else {
-        toast.error(response?.data?.message ||'Failed to update task priority');
+        toast.error(response?.data?.message || 'Failed to update task priority');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task priority');
@@ -231,9 +232,17 @@ function ViewTask() {
     }
   };
 
-  if (loading) return <p>Loading...</p>;
-
   const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
+  if (loading) {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>

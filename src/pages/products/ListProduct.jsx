@@ -63,6 +63,7 @@ const ListProduct = () => {
 
     const fetchProducts = useCallback(async () => {
         try {
+            setLoading(true);
             const products = await ProductService.getAll({
                 page: currentPage,
                 limit: itemsPerPage,

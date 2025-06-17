@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect} from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm} from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -10,73 +10,118 @@ import UsersService from '../../services/UsersService';
 import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
-
+import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 const EditProfiling = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, control, setValue, formState: { errors }, watch } = useForm({
     defaultValues: {
       source: "Profiling"
     }
   });
-  const [assigneeList, setAssigneeList] = useState({});
-  const [isLoading, setIsLoading] = useState(true);
+  const [assigneeList, setAssigneeList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
-  const [user, setUser] = useState({});
+  const [user, setUser ] = useState({});
+ 
   const handleUserData = (user) => {
-    setUser(user);
+    setUser (user);
   }
-  const fetchData = useCallback(async () => {
-    try {
-      const profileResponse = await ProfilingService.getProfiling(id);
-      const assigneeResponse = await UsersService.list();
 
-      const profiling = profileResponse.data.data;
-      const assignees = assigneeResponse.data.data;
-      if (profiling) {
-        const formattedAssignees = assignees.map((assignee) => ({
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [assigneeRes, profileRes] = await Promise.all([
+          UsersService.list(),
+          ProfilingService.getProfiling(id)
+        ]);
+
+        const assignees = assigneeRes.data.data;
+        const profiling = profileRes.data.data;
+
+        setAssigneeList(assignees.map(assignee => ({
           value: assignee.id,
-          label: assignee.name + '-' + assignee.email,
+          label: `${assignee.name} - ${assignee.email}`,
+        })));
+
+        const countries = Country.getAllCountries().map(country => ({
+          value: country.isoCode,
+          label: country.name,
         }));
+        setCountryList(countries);
 
-        setAssigneeList(formattedAssignees);
-        if (profiling.country && profiling.state) {
-          setSelectedCountry(profiling.country);
+        if (profiling) {
+          const selectedCountry = countries.find(c => c.value === profiling.country);
+          const selectedState = profiling.state;
 
-          const states = State.getStatesOfCountry(profiling.country).map((state) => ({
-            value: state.isoCode,
-            label: state.name,
-          }));
-          setStateList(states);
-          const cities = City.getCitiesOfState(profiling.country, profiling.state).map((city) => ({
-            value: city.name,
-            label: city.name,
-          }));
-          setCityList(cities);
+          if (selectedCountry) {
+            setSelectedCountry(selectedCountry);
+            setValue('country', selectedCountry);
+
+            const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
+              value: state.isoCode,
+              label: state.name,
+            }));
+            setStateList(states);
+
+            if (selectedState) {
+              const cities = City.getCitiesOfState(selectedCountry.value, selectedState).map(city => ({
+                value: city.name,
+                label: city.name,
+              }));
+              setCityList(cities);
+            }
+          }
+
+          reset(profiling);
+        } else {
+          toast.error(profileRes?.data?.message || 'Profile data is empty or undefined');
         }
-        reset(profiling);
-        setIsLoading(false);
-      } else {
-        toast.error(profileResponse?.data?.message ||'Profile data is empty or undefined');
-        setIsLoading(false);
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error fetching data');
+        console.error('Error fetching data', error);
+      } 
+    };
+
+    fetchData();
+  }, [id, reset, setValue]);
+
+  const fetchCompanies = async (inputValue = '') => {
+        try {
+            const response = await ProfilingService.getCompanies({
+                search: inputValue,
+            });
+            if (response.status === 200 && response.data.success) {
+                const companies = response?.data?.data;
+                return companies.map(company => ({
+                    value: company.company,
+                    label: company.company
+                }));
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
+            console.error('Error in fetching designations', error);
+        }
+    };
+
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await ProfilingService.updateProfiling(id, { data });
+      if (response.status === 200) {
+        toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error fetching data');
-      console.error('Error fetching data', error);
-      setIsLoading(false);
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to update profiling data');
+      console.error('Error updating profiling data:', error);
     }
-  }, [id, reset]);
+  };
 
+  const handleInputChange = (e, maxLength) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
+  };
 
-  const fetchCountries = useCallback(async () => {
-    const countries = Country.getAllCountries().map((country) => ({
-      value: country.isoCode,
-      label: country.name,
-    }));
-    setCountryList(countries);
-  }, []);
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -105,33 +150,6 @@ const EditProfiling = () => {
       setValue("city", null);
     }
   };
-
-  useEffect(() => {
-    fetchData();
-    fetchCountries();
-  }, [fetchData, fetchCountries]);
-
-  // Function to only allow numbers
-  const handleInputChange = (e, maxLength) => {
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
-  };
-
-  const onSubmit = async (data) => {
-    try {
-      const response = await ProfilingService.updateProfiling(id, { data });
-      if (response.status === 200) {
-        toast.success(response?.data?.message || 'Profiling data updated successfully');
-      }
-    } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to update profiling data');
-      console.error('Error updating profiling data:', error);
-    }
-  };
-
-
-  if (isLoading) {
-    return <p>Loading...</p>;
-  }
 
   return (
     <>
@@ -182,19 +200,29 @@ const EditProfiling = () => {
                           />
                         </div>
                       </div>
-                    </div>
-                    <div className="col-12 col-md-6">
+                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company</label>
-                        <input
-                          type="text"
-                          {...register('company', { required: 'Company name is required' })}
-                          className={`form-control ${errors.company ? 'is-invalid' : ''}`}
-                          placeholder="Enter new company"
+                        <AsyncSearchOrCreateField
+                          name="company"
+                          label="Company"
+                          control={control}
+                          register={register}
+                          setValue={setValue}
+                          errors={errors}
+                          fetchOptions={(inputValue) => fetchCompanies(inputValue)}
+                          defaultValue={watch("company")}
+                          validateCompanySelection={(selectedOption, allOptions) => {
+                          const exists = allOptions.find(opt => opt.value === selectedOption.value);
+                          if (exists) {
+                            toast.error("This company already exists. You cannot create a profiling with the same company again.");
+                            return false;
+                          }
+                          return true;
+                        }}
                         />
-                        {errors.company && <div className="text-danger">{errors.company.message}</div>}
                       </div>
-                    </div>
+                      </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company Type</label>
@@ -310,12 +338,11 @@ const EditProfiling = () => {
                           label="Country"
                           options={countryList}
                           onChange={(selectedCountry) => {
-                            handleCountryChange(selectedCountry); // Fetch states based on selected country
-                            setValue("state", null); // Clear dependent fields
+                            handleCountryChange(selectedCountry);
+                            setValue("state", null);
                             setValue("city", null);
                           }}
                         />
-
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -327,7 +354,7 @@ const EditProfiling = () => {
                           label="State"
                           options={stateList}
                           onChange={(selectedState) => {
-                            handleStateChange(selectedState); // Fetch cities based on selected state
+                            handleStateChange(selectedState);
                             setValue("city", null);
                           }}
                         />
@@ -344,7 +371,7 @@ const EditProfiling = () => {
                         />
                       </div>
                     </div>
-                     <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Zip Code</label>
                         <input
@@ -377,16 +404,6 @@ const EditProfiling = () => {
                         {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
-                    {/* <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Department</label>
-                        <input
-                          type="text"
-                          {...register('department')}
-                          className="form-control"
-                        />
-                      </div>
-                    </div> */}
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Designation</label>
@@ -397,7 +414,7 @@ const EditProfiling = () => {
                         />
                       </div>
                     </div>
-                   
+                  </div>
                   </div>
                   <div className="text-end">
                     <button type="submit" className="btn btn-primary">

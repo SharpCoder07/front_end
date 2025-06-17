@@ -27,6 +27,7 @@ import ConfirmModal from '../../modals/ConfirmModal';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
+    const [loading, setLoading] = useState(false);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
     const pageLimit = PageLimit;
@@ -70,6 +71,7 @@ const Tickets = () => {
             service = AnonymousTicketService;
         }
         try {
+            setLoading(true);
             const response = await service.getAll({
                 page: currentPage,
                 limit: itemsPerPage,
@@ -85,6 +87,9 @@ const Tickets = () => {
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
             console.error('Error in creating customer', error);
+        }
+         finally {
+            setLoading(false);
         }
 
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
@@ -537,6 +542,13 @@ const Tickets = () => {
                                         </div>
                                     </div>
                                     <div className="table-responsive">
+                                        {loading && (
+                                                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>
+                                            )}
                                         {
                                             activeTab === 'support' &&  
 

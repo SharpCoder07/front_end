@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import AsyncSelect from 'react-select/async';
 import { Controller } from 'react-hook-form';
 import { Form } from 'react-bootstrap';
@@ -12,11 +12,13 @@ const AsyncSearchOrCreateField = ({
   errors,
   fetchOptions, // async function: inputText => [{ label, value }]
   placeholder = "Start typing...",
-  defaultValue
+  defaultValue,
+  validateCompanySelection
 }) => {
   const [showInput, setShowInput] = useState(false);
   const [typedText, setTypedText] = useState('');
   const [selected, setSelected] = useState(null);
+  const [optionList, setOptionList] = useState([]);
 
    useEffect(() => {
     if (showInput && typedText.trim() === '') {
@@ -41,6 +43,7 @@ const AsyncSearchOrCreateField = ({
 
   const loadOptions = async (inputValue) => {
     const options = await fetchOptions(inputValue);
+    setOptionList(options || []);
 
     if (options.length === 0 && inputValue.trim() !== '') {
       setShowInput(true);
@@ -76,6 +79,17 @@ const AsyncSearchOrCreateField = ({
               value={selected}
               loadOptions={loadOptions}
               onChange={(option) => {
+                // ✅ Run validation if provided
+                if (validateCompanySelection && option) {
+                  const isValid = validateCompanySelection(option, optionList);
+                  if (!isValid) {
+                    setSelected(null);
+                    field.onChange('');
+                    setValue(name, '');
+                    return;
+                  }
+                }
+
                 setSelected(option);
                 field.onChange(option ? option.label : '');
                 setValue(name, option ? option.label : '');
