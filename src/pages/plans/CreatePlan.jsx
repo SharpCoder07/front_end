@@ -22,7 +22,6 @@ const CreatePlan = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
-
     const fetchGroupsWithChecklists = async () => {
         try {
             const response = await GroupService.checklist();
