@@ -46,6 +46,7 @@ const ListUser = () => {
 
   const fetchData = useCallback(async () => {
     try {
+      setLoading(true);
       const response = await UsersService.getAll({
         page: currentPage,
         limit: itemsPerPage,

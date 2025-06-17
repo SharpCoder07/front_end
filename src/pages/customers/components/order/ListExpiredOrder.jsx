@@ -39,8 +39,9 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
         }
     };
 
-    const renew = async (id, name) => {
-        const productData = { value: id, label: name };
+    const renew = async (product) => {
+        const categoryType = product?.category?.type;
+        const productData = { value: product.product_id, label: product.name, categoryType: categoryType, renewal_id: product.id };
         setProduct(productData);
         setShowRenewalModal(true);
     };
@@ -109,13 +110,13 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                                             {product.children.map((child, idx) => (
                                                 <li key={child.id} className="mb-2">
                                                     <div>
-                                                        {child.id && 
-                                                        <div>
-                                                            <Link to="#" onClick={() => handleEdit(child.id)} className="me-2">
-                                                                <BsPencil title="Edit" />
-                                                            </Link>
-                                                            ORDER ID: {child.id}
-                                                        </div>}
+                                                        {child.id &&
+                                                            <div>
+                                                                <Link to="#" onClick={() => handleEdit(child.id)} className="me-2">
+                                                                    <BsPencil title="Edit" />
+                                                                </Link>
+                                                                Order ID: {child.id}
+                                                            </div>}
                                                         <Link to="#" onClick={() => handleView(child.id)} className="text-decoration-none">
                                                             Invoice: {child.invoice_no}
                                                         </Link>
@@ -139,27 +140,44 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                                 <td>{product.quantity}</td>
                                 <td>{product.identification_code}</td>
                                 <td>
-                                    <span className={`badge ${product.expiry_date < today ? 'bg-danger' : 'bg-success'}`}>
-                                        {product.expiry_date < today ? 'Expired' : 'Active'}
+                                    <span className={`badge ${product.status === 'renewed'
+                                            ? 'bg-info'
+                                            : product.expiry_date < today
+                                                ? 'bg-danger'
+                                                : 'bg-success'
+                                        }`}>
+                                        {product.status === 'renewed'
+                                            ? product.status.charAt(0).toUpperCase() + product.status.slice(1) // Show status from backend, capitalized
+                                            : product.expiry_date < today
+                                                ? 'Expired'
+                                                : 'Active'}
                                     </span>
                                 </td>
                                 <td>
                                     {superAdmin && (
-                                        <>
-                                            <Link to="#" onClick={() => handleEdit(product.id)}><BsPencil title="Edit" className="me-2 text-primary" /></Link>
-                                            <Link to="#" onClick={() => handleDelete(product.id)}><TbTrash title="Delete" className="me-2 text-danger" /></Link>
-                                        </>
-                                    )}
-                                    {emailLoadingId === product.id ? (
-                                        <span className="spinner-border spinner-border-sm text-primary" role="status" />
-                                    ) : (
-                                        <Link to="#" onClick={() => handleSendEmailConfirmation(product.id)} className='text-primary me-2'>
-                                            <MdOutlineMail title="Send Email" />
+                                        <Link to="#" onClick={() => handleDelete(product.id)}>
+                                            <TbTrash title="Delete" className="me-2 text-danger" />
                                         </Link>
                                     )}
-                                    <Link to="#" onClick={() => renew(product.product_id, product.name)} className='text-primary me-2'>
-                                        <MdAutorenew title="Renew" />
-                                    </Link>
+                                    {product.status !== 'renewed' && (
+                                        <>
+                                            <Link to="#" onClick={() => handleEdit(product.id)}>
+                                                <BsPencil title="Edit" className="me-2 text-primary" />
+                                            </Link>
+
+                                            {emailLoadingId === product.id ? (
+                                                <span className="spinner-border spinner-border-sm text-primary" role="status" />
+                                            ) : (
+                                                <Link to="#" onClick={() => handleSendEmailConfirmation(product.id)} className="text-primary me-2">
+                                                    <MdOutlineMail title="Send Email" />
+                                                </Link>
+                                            )}
+
+                                            <Link to="#" onClick={() => renew(product)} className="text-primary me-2">
+                                                <MdAutorenew title="Renew" />
+                                            </Link>
+                                        </>
+                                    )}
                                 </td>
                             </tr>
                         ))

@@ -48,15 +48,16 @@ const FeedbackSettings = () => {
                 }
             );
             if (response.status === 200) {
-                setLoading(false);
                 setRows(response?.data?.data?.configuration);
                 setTotalPages(response?.data?.data?.totalPages);
                 setCurrentPage(response?.data?.data?.currentPage);
             }
         } catch (error) {
-            setLoading(false);
             toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
             console.error('Error in getting configurations.', error);
+        }
+         finally {
+            setLoading(false);
         }
     }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
@@ -188,7 +189,11 @@ const FeedbackSettings = () => {
                                         </div>
                                         <div className="table-responsive">
                                             {loading && (
-                                                <div className="text-center">Loading...</div>
+                                                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>
                                             )}
                                             <table className="table table-sm table-nowrap">
                                                 <thead>

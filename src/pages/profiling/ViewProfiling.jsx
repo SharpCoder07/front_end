@@ -46,7 +46,7 @@ function ViewProfiling() {
     const fields = [
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email', mask: maskEmail },
-        { label: 'Phone No', key: 'phone', mask: maskPhone},
+        { label: 'Phone No', key: 'phone', mask: maskPhone },
         { label: 'Mobile No', key: 'mobile_no', mask: maskPhone },
         { label: 'Address', key: 'address' },
         { label: 'City', key: 'city' },
@@ -87,6 +87,7 @@ function ViewProfiling() {
     useEffect(() => {
         const fetchProfile = async () => {
             try {
+                setLoading(true);
                 const response = await ProfilingService.getProfiling(id);
                 if (response.status) {
                     setProfile(response.data.data);
@@ -128,8 +129,8 @@ function ViewProfiling() {
                     toast.error(response?.data?.message || "An error occurred fetching call logs");
                 }
             } catch (error) {
-               toast.error(error?.response?.data?.message || error?.message || 'Error fetching call logs');
-               console.error('Error fetching call logs', error);
+                toast.error(error?.response?.data?.message || error?.message || 'Error fetching call logs');
+                console.error('Error fetching call logs', error);
             } finally {
                 setLoading(false);
             }
@@ -161,7 +162,7 @@ function ViewProfiling() {
             if (response.status === 201) {
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
-                toast.success(response?.data?.message ||'Call log saved successfully!');
+                toast.success(response?.data?.message || 'Call log saved successfully!');
             } else {
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
@@ -213,7 +214,7 @@ function ViewProfiling() {
             console.log(response)
 
             if (response.status === 200) {
-                const updatedStatus  = response?.data?.data?.status;
+                const updatedStatus = response?.data?.data?.status;
                 setProfile((prevProfile) => ({ ...prevProfile, status: updatedStatus }));
                 toast.success(response?.data?.message || "Status updated successfully!");
                 handleCloseStatusModal();
@@ -234,16 +235,24 @@ function ViewProfiling() {
         setSelectedStatus(value);
     };
 
-    if (loading) return <p>Loading...</p>;
-
+    
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
+    if (loading) {
+        return (
+            <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
@@ -256,7 +265,7 @@ function ViewProfiling() {
                             button_label3="Back"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
-                            buttonAttributes2={{onClick: handleShowRecentActivity}}
+                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
@@ -270,15 +279,15 @@ function ViewProfiling() {
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <ViewCard data={profile} 
-                                handleShowStatusModal={handleShowStatusModal} 
-                                fields={fields} />
-                                
-                                <RecentActivity 
-                                type={type}
-                                show={showRecentActivity}
-                                onHide={handleClosRecentActivity}
-                                /> 
+                                <ViewCard data={profile}
+                                    handleShowStatusModal={handleShowStatusModal}
+                                    fields={fields} />
+
+                                <RecentActivity
+                                    type={type}
+                                    show={showRecentActivity}
+                                    onHide={handleClosRecentActivity}
+                                />
                             </div>
                             <LogsTable allCallLogs={allCallLogs} />
                         </div>

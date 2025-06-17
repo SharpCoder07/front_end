@@ -11,6 +11,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     const statusOptions = [
         { value: 'active', label: 'Active' },
         { value: 'inactive', label: 'Inactive' },
+        { value: 'renewed', label: 'Renewed' },
+        { value: 'expired', label: 'Expired' },
     ];
     const productTypeOptions = [
         { value: 'fresh', label: 'Fresh' },
@@ -28,6 +30,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             reset();
             setValue('product_id', []);
             setValue('parent_id', '');
+            setValue('renewal_id', '');
             setValue('product_type', '');
             return;
         }
@@ -35,6 +38,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             reset();
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
             setValue('parent_id', initialValues.parent_id || null);
+            setValue('renewal_id', initialValues.renewal_id || null);
             setValue('quantity', initialValues.quantity || '');
             setValue('start_date', ConvertToInputDate(initialValues.start_date) || '');
             setValue('expiry_date', ConvertToInputDate(initialValues.expiry_date) || '');
@@ -50,8 +54,9 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         if (!initialized.current && (flag === 'renewal' || flag === 'addon') && product?.value) {
             setValue('product_id', [product.value]);
             setValue('parent_id', product.parent_id || null);
+            setValue('renewal_id', product.renewal_id || null);
             setValue('product_type', flag);
-            setValue('status', 'active');
+            setValue('status', flag === 'renewal' ? 'renewed' : 'active');
             setValue('expiry_date', ConvertToInputDate(product?.expiry_date));
             setCategoryHasSubscription(product?.categoryType === 'subscription' ? true : false);
             initialized.current = true;
@@ -78,6 +83,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                     <div className="row mt-3">
                         <div className="col">
                             <input type="hidden" name='parent_id' value={product?.parent_id || ''} />
+                            <input type="hidden" name='renewal_id' value={product?.renewal_id || ''} />
                             <Controller
                                 name="product_id"
                                 control={control}
@@ -162,7 +168,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                         </div>)}
                     <div className="row mt-3">
                         <div className="col-12 col-md-6">
-                            <SelectTag
+                                <SelectTag
                                 name="status"
                                 control={control}
                                 options={statusOptions}
@@ -217,8 +223,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             <input
                                 type="text"
                                 {...register('domain_tenant', {
-                                    required: 'Domain/Tenant is required.',
-                                    min: { value: 1, message: 'Domain/Tenant must be at least 1' }
+                                    min: { value: 1, message: 'Domain/Tenant must be at least 1' },
+                                    maxLength: { value: 100, message: 'The domain tenant must be less than 100 characters.' }
                                 })}
                                 className={`form-control ${errors.domain_tenant ? 'is-invalid' : ''}`}
                                 placeholder="Enter domain tenant"
@@ -229,7 +235,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             <input
                                 type="text"
                                 {...register('vendor', {
-                                    required: 'Vendor is required.',
+                                    maxLength: { value: 255, message: 'The vendor must be less than 255 characters.' }
                                 })}
                                 placeholder='Enter vendor'
                                 className={`form-control ${errors.vendor ? 'is-invalid' : ''}`}

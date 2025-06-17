@@ -30,7 +30,7 @@ const ViewCustomer = () => {
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
     const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], subscriptionTickets: [], products: [] });
-    const [loadingCustomer, setLoadingCustomer] = useState(true);
+    const [loading, setLoading] = useState(true);
     const [tabState, setTabState] = useState({
         billing: { isListVisible: true, isFormVisible: false, editData: {} },
         shipping: { isListVisible: true, isFormVisible: false, editData: {} },
@@ -43,7 +43,7 @@ const ViewCustomer = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
     const [superAdmin, setSuperAdmin] = useState(false);
-     const handleUserData = (user) => {
+    const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
     }
@@ -94,6 +94,7 @@ const ViewCustomer = () => {
     useEffect(() => {
         const fetchCustomer = async () => {
             try {
+                setLoading(true);
                 const response = await CustomersService.get(id);
                 if (response.status === 200) {
                     const customerData = response.data.data;
@@ -113,7 +114,7 @@ const ViewCustomer = () => {
                 toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customer data');
                 console.error('Error fetching customer data', error);
             } finally {
-                setLoadingCustomer(false);
+                setLoading(false);
             }
         };
 
@@ -136,7 +137,7 @@ const ViewCustomer = () => {
             fetchCallLogs();
         }
     }, [id]);
-   
+
     const onDelete = async (id, type) => {
         if (!id) return;
         try {
@@ -148,7 +149,7 @@ const ViewCustomer = () => {
                     ...prevCustomer,
                     billingaddresses: updatedData
                 }));
-                toast.success(updatedData?.data?.message ||"Address deleted successfully!");
+                toast.success(updatedData?.data?.message || "Address deleted successfully!");
                 setTab('billing', updatedData, false, true)
             } else if (type === 'shipping') {
                 await BillingShippingService.deleteShippingAddress(id);
@@ -158,7 +159,7 @@ const ViewCustomer = () => {
                     shippingaddresses: updatedData
                 })
                 );
-                toast.success(updatedData?.data?.message ||"Address deleted successfully!");
+                toast.success(updatedData?.data?.message || "Address deleted successfully!");
                 setTab('shipping', updatedData, false, true)
             } else if (type === 'contact') {
                 await EmployeeService.delete(id);
@@ -168,10 +169,10 @@ const ViewCustomer = () => {
                     employees: updatedData
                 })
                 );
-                toast.success(updatedData?.data?.message ||"Contact deleted successfully!");
+                toast.success(updatedData?.data?.message || "Contact deleted successfully!");
                 setTab('contact', updatedData, false, true)
             } else {
-                 toast.error(updatedData?.data?.message || "An error occurred deleting data");
+                toast.error(updatedData?.data?.message || "An error occurred deleting data");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while deleting data');
@@ -226,7 +227,7 @@ const ViewCustomer = () => {
                 })
                 );
                 toggleView('shipping', 'card');
-                toast.success(createShippingAddress.data.message|| "Shipping address created successfully");
+                toast.success(createShippingAddress.data.message || "Shipping address created successfully");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error saving shipping address!');
@@ -317,7 +318,7 @@ const ViewCustomer = () => {
             if (response.status === 201) {
                 setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
                 handleCloseCallLogModal();
-                toast.success(response?.data?.message ||'Call log saved successfully!');
+                toast.success(response?.data?.message || 'Call log saved successfully!');
             } else {
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
@@ -559,7 +560,15 @@ const ViewCustomer = () => {
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
-    if (loadingCustomer) return <p>Loading customer...</p>;
+    if (loading) {
+        return (
+            <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <>
