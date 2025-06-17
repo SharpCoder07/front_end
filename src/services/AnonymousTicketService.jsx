@@ -104,7 +104,7 @@ const AnonymousTicketService = {
     }
   },
 
-  getAnonymousTicketFilter: async ({field, search, filters} = {}) => {
+  getAnonymousTicketFilter: async ({field, search, filters, id = ""} = {}) => {
     try {
       let queryParams = [];
 
@@ -118,7 +118,7 @@ const AnonymousTicketService = {
       }
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-      const url = `${BASE_URL}/anonymous-tickets/dynamic/list${queryString}`;
+      const url = `${BASE_URL}/anonymous-tickets/dynamic/list/${id}${queryString}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {
