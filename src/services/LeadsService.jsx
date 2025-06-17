@@ -146,6 +146,19 @@ const LeadsService = {
     }
   },
 
+  export: async (data) => {
+    try {
+      return await api.post(`${BASE_URL}/lead/export`, data, {...axiosConfig, responseType: 'blob'});
+    } catch (error) {
+     if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in creating lead.", [error]);
+        throw new Error(error?.response?.data?.message || error?.message);
+      }
+    }
+  },
+
 };
 
 export default LeadsService;

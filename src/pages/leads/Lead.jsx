@@ -18,6 +18,8 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
+import Export from '../../modals/Export';
+import { downloadBlobFile } from '../../handlers/ExportResponseHandler';
 
 const Lead = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,8 +32,10 @@ const Lead = () => {
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const { control: exportControl, handleSubmit: handleSubmitExport, setValue, watch, reset } = useForm();
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -49,7 +53,7 @@ const Lead = () => {
     { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
-    { Header: 'Created By', accessor: 'createdBy' , sample: 'Sample Data' },
+    { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
     { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] },
   ];
 
@@ -140,7 +144,7 @@ const Lead = () => {
           if (leadResponse.status) {
             updateLeadInRows(leadResponse.data.data);
           }
-           toast.success(response?.data?.message ||'lead assigned to user(s) successfully');
+          toast.success(response?.data?.message || 'lead assigned to user(s) successfully');
 
         } else {
           toast.error(response?.data?.message || `Failed to assign leads ID ${leadId}`);
@@ -148,8 +152,8 @@ const Lead = () => {
       }
       handleCloseAssignModal();
     } catch (error) {
-       toast.error(error?.response?.data?.message || error?.message || 'Error in assigning lead');
-       console.error('Error in assigning lead', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error in assigning lead');
+      console.error('Error in assigning lead', error);
     }
   };
 
@@ -167,7 +171,7 @@ const Lead = () => {
         setRows(prevRows => prevRows.map(row =>
           row.id === selectedLeadId ? { ...row, status: data.status.value } : row
         ));
-        toast.success(response?.data?.message ||"Lead status updated successfully");
+        toast.success(response?.data?.message || "Lead status updated successfully");
         handleCloseStatusModal();
       }
       else {
@@ -276,23 +280,23 @@ const Lead = () => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company' , Dropdown : "yes" },
-    { name: 'product_id', placeholder: 'Product' , Dropdown : "yes" },
-    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
-    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
-    { name: 'phone', placeholder: 'Phone no' , Dropdown : "yes" },
-    { name: 'designation', placeholder: 'Designation' , Dropdown : "yes" },
+    { name: 'company', placeholder: 'Company', Dropdown: "yes" },
+    { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
+    { name: 'name', placeholder: 'Name', Dropdown: "yes" },
+    { name: 'email', placeholder: 'Email', Dropdown: "yes" },
+    { name: 'phone', placeholder: 'Phone no', Dropdown: "yes" },
+    { name: 'designation', placeholder: 'Designation', Dropdown: "yes" },
     // { name: 'department', placeholder: 'Department' , Dropdown : "yes" },
-    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
-    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
-    { name: 'website', placeholder: 'Website' , Dropdown : "yes" },
-    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
-    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
-    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
-    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
-    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+    { name: 'source', placeholder: 'Source', Dropdown: "yes" },
+    { name: 'website', placeholder: 'Website', Dropdown: "yes" },
+    { name: 'city', placeholder: 'City', Dropdown: "yes" },
+    { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
   ];
 
   const handleDelete = async (id) => {
@@ -315,21 +319,51 @@ const Lead = () => {
     }
   };
 
+  const handleExportModal = () => {
+    setShowExportModal(true);
+    console.log("Export button clicked");
+  };
+  const onSubmitExport = async (data) => {
+    setLoading(true);
+    try {
+      const response = await LeadsService.export({ data });
+      if (response.status === 200) {
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const filename = `leads_export_${timestamp}.xlsx`;
+        downloadBlobFile(response.data, filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        reset();
+        setShowExportModal(false);
+        toast.success(response?.data?.message || 'Leads exported successfully');
+      } else {
+        toast.error(response?.data?.message || 'Failed to export leads.');
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error in exporting leads');
+      console.error("Error in exporting leads", error);
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <>
       <AppSidebar />
       <div className="main-content">
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
-        <div className="row justify-content-center">
-        <div className="col-12 ">
-          <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
-            className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary" extraButtons={Array.isArray(selectedRows) &&
-              selectedRows.length >= 1 &&
-              selectedRows.length <= rows.length && (
-                <button
-                    className="btn btn-sm btn-danger me-2"
-                    onClick={() => {
+          <div className="row justify-content-center">
+            <div className="col-12 ">
+              <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
+                className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary  me-2"
+                button_label4="Export"
+                buttonAttributes4={{ onClick: handleExportModal }}
+                className4="btn btn-sm btn-warning me-2"
+                extraButtons={Array.isArray(selectedRows) &&
+                  selectedRows.length >= 1 &&
+                  selectedRows.length <= rows.length && (
+                    <button
+                      className="btn btn-sm btn-danger me-2"
+                      onClick={() => {
                         if (handleShowAssignModal) {
                           handleShowAssignModal(selectedRows);
                         }
@@ -465,6 +499,20 @@ const Lead = () => {
                           }
                         }}
                         content="Are you sure you want to delete this lead?"
+                      />
+                    )}
+
+                    {showExportModal && (
+                      <Export
+                        show={showExportModal}
+                        handleClose={() => setShowExportModal(false)}
+                        handleSubmit={handleSubmitExport}
+                        control={exportControl}
+                        onSubmit={onSubmitExport}
+                        errors={errors}
+                        setValue={setValue}
+                        watch={watch}
+                        loading={loading}
                       />
                     )}
                   </div>
