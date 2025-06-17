@@ -13,11 +13,16 @@ import CustomersService from '../../services/CustomersService';
 import AsyncSelect from 'react-select/async';
 import DesignationService from '../../services/DesignationService';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
+import { DynamicFields } from '../../components/DynamicFields';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
-  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
+        defaultValues: {
+          products: [{ product_id: '', quantity: '' }]
+        }
+  });
   const [AssigneeList, setAssigneeList] = useState([]);
-  const [ProductList, setProductList] = useState([]);
+  const [productList, setProductList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -69,6 +74,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   }
 
   const onSubmit = async (data) => {
+    console.log('Form data:', data);
     setLoading(true);
     const requestBody = {
       data: {
@@ -358,11 +364,10 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               </div>
             </div>
 
-            <div className="row">
+            <div className="row mt-4   ">
               {showTextField ? (
-                <div className="col-12 col-md-6 mt-2">
+                <div className="col-12 col-md-6 mb-4">
                   <Form.Group>
-                    <Form.Label>Company</Form.Label>
                     <Form.Control
                       ref={companyTextInputRef}
                       type="text"
@@ -377,9 +382,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   </Form.Group>
                 </div>
               ) : (
-                <div className="col-12 col-md-6 mt-2">
+                <div className="col-12 col-md-6 mb-4">
                   <Form.Group>
-                    <Form.Label>Company</Form.Label>
                     <Controller
                       name="company"
                       control={control}
@@ -399,6 +403,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                             setTypedValue(val);
                           }}
                           value={selectedCustomer || null}
+                          placeholder="Enter company name"
                         />
                       )}
                     />
@@ -406,9 +411,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </div>
               )}
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Company Type</Form.Label>
                   <SelectTag
                     name="company_type"
                     control={control}
@@ -419,9 +423,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
                 </Form.Group>
               </div>
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Email address</Form.Label>
                   <Form.Control
                     type="email"
                     {...register('email', {
@@ -432,13 +435,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                       }
                     })}
                     className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
+                    placeholder="Enter email"
                   />
                   {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
                 </Form.Group>
               </div>
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Phone</Form.Label>
                   <Form.Control
                     type="tel"
                     maxLength={10}
@@ -459,14 +462,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     })}
                     onInput={(e) => handleInputChange(e, 10)}
                     className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
+                    placeholder="Enter phone number"
                   />
                   {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>No. of employees</Form.Label>
                   <SelectTag
                     name="employee_count"
                     control={control}
@@ -478,16 +481,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 {errors?.employee_count && <div className="invalid-feedback">{errors?.employee_count?.message}</div>}
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Address</Form.Label>
-                  <Form.Control type="text" {...register('address')} />
+                  <Form.Control type="text" {...register('address')} placeholder='Enter the address' />
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Country</Form.Label>
                   <Controller
                     name="country"
                     control={control}
@@ -510,9 +511,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>State</Form.Label>
                   <SelectTag
                     name="state"
                     control={control}
@@ -526,9 +526,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>City</Form.Label>
                   <SelectTag
                     name="city"
                     control={control}
@@ -538,9 +537,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Zip Code</Form.Label>
                   <Form.Control
                     type="text"
                     maxLength={6}
@@ -556,14 +554,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     })}
                     onInput={(e) => handleInputChange(e, 6)}
                     className={`form-control ${errors?.zipcode ? 'is-invalid' : ''}`}
+                    placeholder="Enter zipcode"
                   />
                   {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Contact Person Name</Form.Label>
                   <Form.Control
                     type="text"
                     {...register('name', {
@@ -574,21 +572,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                       }
                     })}
                     className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
+                    placeholder="Enter contact person name"
                   />
                   {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                 </Form.Group>
               </div>
-
-              {/* <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Department</Form.Label>
-                  <Form.Control type="text" {...register('department')} />
-                </Form.Group>
-              </div> */}
-
-              <div className="col-12 col-md-6 mt-2">
-                <Form.Group>
-                  <Form.Label>Designation</Form.Label>
                   <AsyncSearchOrCreateField
                     name="designation"
                     label="Designation"
@@ -599,79 +589,45 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     fetchOptions={(inputValue) =>
                       fetchDesignationOptions(watch("department_id") || "", inputValue)
                     }
+                    placeholder='Enter designation'
                   />
                 </Form.Group>
               </div>
 
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Website</Form.Label>
-                  <Form.Control type="text" {...register('website')} />
+                  <Form.Control type="text" {...register('website')} placeholder='Website' />
                 </Form.Group>
               </div>
-              <div className="col-12 col-md-6 mt-2">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Label>Tags</Form.Label>
-                  <Form.Control type="text" {...register('tags')} />
+                  <Form.Control type="text" {...register('tags')} placeholder='Tags' />
                 </Form.Group>
               </div>
-              <div className="col-12 col-md-12 mt-2">
+              <div className="col-12 col-md-12 mb-4">
                 <Form.Group>
-                  <Form.Label>Description</Form.Label>
-                  <Form.Control as="textarea" {...register('description')} />
+                  <Form.Control as="textarea" {...register('description')} placeholder='Enter description' />
                 </Form.Group>
               </div>
-              <div className="col-12 col-md-6 mt-2">
-                <Form.Group>
-                  <Form.Label>Product</Form.Label>
-                  <Controller
-                    name="product_id"
-                    rules={{ required: "The product field is required" }}
-                    control={control}
-                    render={({ field, fieldState: { error } }) => (
-                      <>
-                        <Select
-                          {...field}
-                          options={ProductList}
-                          getOptionLabel={(option) => option.name}
-                          getOptionValue={(option) => option.id}
-                          value={ProductList.find(option => option.id === field.value) || null}
-                          onChange={(option) => field.onChange(option?.id || '')}
-                          isClearable={true}
-                          className={error ? "is-invalid" : ""}
-                          classNamePrefix="select"
-                        />
-                        {error && (
-                          <div className="invalid-feedback d-block">
-                            {error.message}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  />
-                </Form.Group>
-              </div>
-              <div className="col-12 col-md-6 mt-2">
-                <Form.Group>
-                  <Form.Label>No. of users/Licence</Form.Label>
-                  <Form.Control
-                    type="text"
-                    {...register('value', {
-                      required: "The no of users field is required.",
-                      maxLength: {
-                        value: 20,
-                        message: "The no of users must be less than or equal to 20 characters"
-                      },
-                      pattern: {
-                        value: /^[0-9]+$/,
-                        message: "Only numeric values are allowed"
-                      }
-                    })}
-                    className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
-                  />
-                  {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
-                </Form.Group>
-              </div>
+
+                <DynamicFields
+                  name='products'
+                  control={control}
+                  register={register}
+                  errors={errors}
+                  setValue={setValue}
+                  validationRules={{
+                    maxLength: 20,
+                  }}
+                  attributes={[
+                    { type: 'select', name: 'product_id', value: '', options: productList, placeholder: 'Select Product', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-6' },
+                    { type: 'number', name: 'quantity', value: '', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-4' },
+                  ]}
+                  onChange={(value) => {
+                    console.log('custom_fields', value);
+                  }}
+                />
+
             </div>
           </Form>
         </Modal.Body>
