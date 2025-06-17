@@ -41,10 +41,8 @@ const ListFeedback = () => {
                 setRows(response?.data?.data?.feedbacks);
                 setTotalPages(response?.data?.data?.meta?.totalPages);
                 setCurrentPage(response?.data?.data?.meta?.currentPage);
-                setLoading(false);
             }
         } catch (error) {
-            setLoading(false);
             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedbacks');
             console.error('Error fetching feedbacks', error);
         } finally {
@@ -128,7 +126,11 @@ const ListFeedback = () => {
                                         </div>
                                         <div className="table-responsive">
                                             {loading && (
-                                                <div className="text-center">Loading...</div>
+                                                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>
                                             )}
                                             <table className="table table-sm table-nowrap">
                                                 <thead>

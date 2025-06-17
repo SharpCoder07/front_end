@@ -18,8 +18,6 @@ import { TbTrash } from "react-icons/tb";
 const ListPlan = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [alert, setAlert] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [planId, setPlanId] = useState(null);
     const [moduleType, setModuleType] = useState(null);
@@ -42,6 +40,7 @@ const ListPlan = () => {
 
     const fetchPlans = useCallback(async () => {
         try {
+            setLoading(true);
             const response = await PlanService.getAll({
                 page: currentPage,
                 limit: itemsPerPage,
@@ -53,12 +52,10 @@ const ListPlan = () => {
                 setRows(response?.data?.data?.plans);
                 setTotalPages(response?.data?.data?.meta?.totalPages);
                 setCurrentPage(response?.data?.data?.meta?.currentPage);
-                setLoading(false);
             }
         } catch (error) {
-            setError(error.message);
-            setLoading(false);
-            setAlert(true);
+            toast.error(error?.response?.data?.message || error?.message || 'Error fetching plans data');
+            console.error('Error in fetching plans data:', error);
         } finally {
             setLoading(false);
         }
@@ -97,7 +94,6 @@ const ListPlan = () => {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
-            setError(error);
             toast.error(error.message);
             console.log("Error in deleting plans", error);
         }
@@ -139,12 +135,6 @@ const ListPlan = () => {
                         <div className="col-12 ">
                             <PageHeader title="Plans" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
                                 module="plans" />
-                            {alert && (
-                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong> {error}!</strong>
-                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            )}
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
@@ -187,7 +177,11 @@ const ListPlan = () => {
                                         </div>
                                         <div className="table-responsive">
                                             {loading && (
-                                                <div className="text-center">Loading...</div>
+                                                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>
                                             )}
                                             <table className="table table-sm table-nowrap">
                                                 <thead>
