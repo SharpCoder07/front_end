@@ -44,6 +44,7 @@ const ViewTicket = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
+    const [contactPersons, setContactPersons] = useState({});
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -62,7 +63,11 @@ const ViewTicket = () => {
                 const response = await selectedService.get(id);
 
                 if (response.status === 200) {
-                    setTicket(response?.data?.data);
+                    const responseData = response?.data?.data;
+                    if (responseData?.customer?.employees?.length > 0) {
+                        setContactPersons(responseData?.customer?.employees);
+                    }
+                    setTicket(responseData);
                     referenceForm.setValue('reference_ticket', response?.data?.data?.reference_ticket || '');
                 } else {
                     console.error('Unexpected response:', response);
@@ -509,7 +514,7 @@ const ViewTicket = () => {
                                         </div>
                                     </div>
                                     <div className='col-12 col-sm-12 col-md-4 mt-4'>
-                                      <CustomAccordion/>      
+                                      <CustomAccordion contactPersons={contactPersons}/>
                                     </div>
                                     </div>
                                 </div>

@@ -1,8 +1,6 @@
 import { useState } from 'react';
 
-const contacts = ['Harish', 'Lokesh', 'Amit', 'Rohit', 'Aarav', 'Jeevan'];
-
-const CustomAccordion = () => {
+const CustomAccordion = ({contactPersons}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [defaultContact, setDefaultContact] = useState(null);
   const [hoveredContact, setHoveredContact] = useState(null);
@@ -30,14 +28,14 @@ const CustomAccordion = () => {
           {/* If the list is open, show the contacts */}
           {isOpen && (
             <ul className="list-group">
-              {contacts.map((contact, index) => (
+              {contactPersons.map((contact, index) => (
                 <li key={index} className="list-group-item">
                   <div
                     className="position-relative bg-white"
                     onMouseEnter={() => setHoveredContact(index)}
                     onMouseLeave={() => setHoveredContact(null)}
                   >
-                    {contact}
+                    {contact.first_name} {contact.last_name}
 
                     {/* If the contact is hovered, show the "Make as Default" button */}
                     {hoveredContact === index && (
@@ -53,6 +51,12 @@ const CustomAccordion = () => {
                     {defaultContact === index && (
                       <span className="badge bg-success ms-2">Default</span>
                     )}
+
+                    <div className="small text-muted">
+                    {contact.designation?.name && <div><strong>Designation:</strong> {contact.designation.name}</div>}
+                    {contact.email && <div><strong>Email:</strong> {contact.email}</div>}
+                    {contact.phone && <div><strong>Phone:</strong> {contact.phone}</div>}
+                  </div>
                   </div>
                 </li>
               ))}
