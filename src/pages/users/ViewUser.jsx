@@ -4,59 +4,60 @@ import UsersService from '../../services/UsersService';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { toast,ToastContainer } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
 import { FaRegEdit } from "react-icons/fa";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
-
 const ViewUser = () => {
 
-const { id } = useParams();
+    const { id } = useParams();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
     }
+    const [loading, setLoading] = useState(true);
     const [showRecentActivity, setShowRecentActivity] = useState(false);
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const type = "user";
 
     const fields = [
-    { label: 'Name', key: 'name' },
-    { label: 'Email', key: 'email', mask: maskEmail},
-    { label: 'Phone No', key: 'phone', mask: maskPhone },
-    { label: 'Status', key: 'status' },
-    {
-        label: 'Department',
-        key: 'department',
-        render: (department) => department?.name || 'N/A'
-    },
-    {
-        label: 'Designation',
-        key: 'designation',
-        render: (designation) => designation?.name || 'N/A'
-    },
-    {
-        label: 'Company',
-        key: 'company',
-        render: (company) => company?.name || 'N/A'
-    },
-    {
-        label: 'Role(s)',
-        key: 'roles',
-        render: (roles) =>
-            roles && roles.length > 0
-                ? roles.map(role => role.name).join(', ')
-                : 'N/A'
-    }
-];
+        { label: 'Name', key: 'name' },
+        { label: 'Email', key: 'email', mask: maskEmail },
+        { label: 'Phone No', key: 'phone', mask: maskPhone },
+        { label: 'Status', key: 'status' },
+        {
+            label: 'Department',
+            key: 'department',
+            render: (department) => department?.name || 'N/A'
+        },
+        {
+            label: 'Designation',
+            key: 'designation',
+            render: (designation) => designation?.name || 'N/A'
+        },
+        {
+            label: 'Company',
+            key: 'company',
+            render: (company) => company?.name || 'N/A'
+        },
+        {
+            label: 'Role(s)',
+            key: 'roles',
+            render: (roles) =>
+                roles && roles.length > 0
+                    ? roles.map(role => role.name).join(', ')
+                    : 'N/A'
+        }
+    ];
 
 
     useEffect(() => {
         const fetchUser = async () => {
             try {
+                setLoading(true);
                 const response = await UsersService.get(id);
                 if (response.status === 200) {
                     setUser(response?.data?.data);
@@ -65,21 +66,30 @@ const { id } = useParams();
                 toast.error(error?.response?.data?.message || error?.message || 'Failed to load user data.');
                 console.error('Error fetching user:', error);
             }
+            finally {
+                setLoading(false);
+            }
         };
         fetchUser();
     }, [id]);
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
-    if (!user) {
-        return <div>Loading...</div>;
+    if (loading) {
+        return (
+            <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        );
     }
 
-  return (
-     <>
+    return (
+        <>
             <AppSidebar />
             <div className="main-content">
-                <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
@@ -88,7 +98,7 @@ const { id } = useParams();
                             module='user'
                             button_label2={hasAccess ? "Recent Activity" : null}
                             button_label3="Back"
-                            buttonAttributes2={{onClick: handleShowRecentActivity}}
+                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
                             className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             className3="btn btn-sm btn-primary ms-2"
                             link_to3="/user"
@@ -100,23 +110,23 @@ const { id } = useParams();
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <ViewCard data={user} 
-                                fields={fields} />
-                                
-                                <RecentActivity 
-                                type={type}
-                                show={showRecentActivity}
-                                onHide={handleClosRecentActivity}
-                                /> 
+                                <ViewCard data={user}
+                                    fields={fields} />
+
+                                <RecentActivity
+                                    type={type}
+                                    show={showRecentActivity}
+                                    onHide={handleClosRecentActivity}
+                                />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <ToastContainer/>
+                <ToastContainer />
             </div>
         </>
-  )
+    )
 }
 
 export default ViewUser

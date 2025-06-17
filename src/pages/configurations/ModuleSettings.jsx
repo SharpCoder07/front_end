@@ -18,12 +18,15 @@ const ModuleSettings = () => {
   useEffect(() => {
     const fetchModules = async () => {
       try {
+        setLoading(true);
         const response = await configurationService.getAllModules();
         setModules(response.data.data);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || "An error occurred fetching modules");
         console.error('Error fetching modules:', error);
-      }
+      }finally {
+            setLoading(false);
+        }
     };
 
     fetchModules();
@@ -82,6 +85,13 @@ const ModuleSettings = () => {
               <PageHeader title="Module Settings" user={user}
                 module="configuration" />
               <div className="card p-4">
+                {loading && (
+                    <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                )}
                 <form onSubmit={handleSubmit}>
                   {modules.map((module) => (
                     <div className="form-group" key={module.name}>

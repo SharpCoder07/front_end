@@ -90,7 +90,7 @@ const Profiling = ({ type, removeCreateButton }) => {
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error fetching profilings data');
-      console.error('Error in fetching profillings data:', error);
+      console.error('Error in fetching profilings data:', error);
     } finally {
       setLoading(false);
     }

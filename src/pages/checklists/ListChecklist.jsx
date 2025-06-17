@@ -41,7 +41,6 @@ const ListCheckList = () => {
     const fetchCheckLists = useCallback(async () => {
         try {
             setLoading(true);
-
             const response = await CheckListService.getAll({
                 currentPage: currentPage,
                 limit: itemsPerPage,
@@ -173,7 +172,11 @@ const ListCheckList = () => {
                                         </div>
                                         <div className="table-responsive">
                                             {loading && (
-                                                <div className="text-center">Loading...</div>
+                                                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                                                    <div className="spinner-border text-primary" role="status">
+                                                        <span className="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>
                                             )}
                                             <table className="table table-sm table-nowrap">
                                                 <thead>
