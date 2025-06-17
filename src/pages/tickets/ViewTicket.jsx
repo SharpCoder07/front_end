@@ -509,12 +509,7 @@ const ViewTicket = () => {
                                         </div>
                                     </div>
                                     <div className='col-12 col-sm-12 col-md-4 mt-4'>
-                                        <div className="card me-4">
-                                            <div className="card-header"><h3 className='mt-0 mb-0'>Contact Person</h3></div>
-                                            <div className="card-body">
-                                             <CustomAccordion/>
-                                            </div>
-                                        </div>
+                                      <CustomAccordion/>      
                                     </div>
                                     </div>
                                 </div>

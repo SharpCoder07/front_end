@@ -119,7 +119,7 @@ const SubscriptionTicketService = {
   },
 
 
-  getSubscriptionTicketFilter: async ({field, search, filters} = {}) => {
+  getSubscriptionTicketFilter: async ({field, search, filters, id = ''} = {}) => {
     try {
       let queryParams = [];
 
@@ -133,7 +133,7 @@ const SubscriptionTicketService = {
       }
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-      const url = `${BASE_URL}/subscription-tickets/dynamic/list${queryString}`;
+      const url = `${BASE_URL}/subscription-tickets/dynamic/list/${id}${queryString}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {
