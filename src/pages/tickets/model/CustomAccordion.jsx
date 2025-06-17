@@ -1,92 +1,66 @@
 import { useState } from 'react';
 
-const items = [
-  {
-    id: 1,
-    title: 'Admin',
-    contacts: ['Harish', 'Lokesh'],
-  },
-  {
-    id: 2,
-    title: 'Account',
-    contacts: ['Amit', 'Rohit'],
-  },
-  {
-    id: 3,
-    title: 'Sales',
-    contacts: ['Aarav', 'Jeevan'],
-  },
-];
+const contacts = ['Harish', 'Lokesh', 'Amit', 'Rohit', 'Aarav', 'Jeevan'];
 
 const CustomAccordion = () => {
-  const [openItemId, setOpenItemId] = useState(null);
-  const [defaultItem, setDefaultItem] = useState({ itemId: null, contactIndex: null });
-  const [hoveredContact, setHoveredContact] = useState({ itemId: null, contactIndex: null });
+  const [isOpen, setIsOpen] = useState(false);
+  const [defaultContact, setDefaultContact] = useState(null);
+  const [hoveredContact, setHoveredContact] = useState(null);
 
-  const handleOpen = (id) => setOpenItemId(id);
-  const handleClose = () => setOpenItemId(null);
+  const handleToggle = () => setIsOpen((prev) => !prev);
 
-  const handleSetDefault = (itemId, contactIndex) => {
-    setDefaultItem({ itemId, contactIndex });
-    setOpenItemId(null);
+  const handleSetDefault = (index) => {
+    setDefaultContact(index);
   };
 
   return (
-    <ul className="list-group">
-      {items.map((item) => (
-        <li key={item.id} className="list-group-item position-relative">
-          <div className="d-flex justify-content-between align-items-center">
-            <div>
-              {item.title}
-              {defaultItem.itemId === item.id && (
-                <span className="badge bg-success ms-2">Default</span>
-              )}
-            </div>
-            <button
-              className="btn btn-sm btn-outline-primary"
-              onClick={() => handleOpen(item.id)}
-              disabled={openItemId === item.id}
-            >
-              +
-            </button>
-          </div>
+    <div className="card me-4">
+      <div className="card-header d-flex justify-content-between align-items-center">
+        <h3 className='mt-0 mb-0'>Contact Persons</h3>
+        <button
+          className="btn btn-sm btn-outline-primary"
+          onClick={handleToggle}
+        >
+          {isOpen ? '-' : '+'}
+        </button>
+      </div>
 
-          {openItemId === item.id && (
-            <div className="child-content bg-light p-3 mt-3 rounded">
-              {item.contacts.map((contact, index) => (
-                <div
-                  key={index}
-                  className="position-relative mb-2 p-2 bg-white rounded border"
-                  onMouseEnter={() => setHoveredContact({ itemId: item.id, contactIndex: index })}
-                  onMouseLeave={() => setHoveredContact({ itemId: null, contactIndex: null })}
-                >
-                  {contact}
+      <div className="card-body">
+        <div className="accordion-container">
+          {/* If the list is open, show the contacts */}
+          {isOpen && (
+            <ul className="list-group">
+              {contacts.map((contact, index) => (
+                <li key={index} className="list-group-item">
+                  <div
+                    className="position-relative bg-white"
+                    onMouseEnter={() => setHoveredContact(index)}
+                    onMouseLeave={() => setHoveredContact(null)}
+                  >
+                    {contact}
 
-                  {hoveredContact.itemId === item.id && hoveredContact.contactIndex === index && (
-                    <button
-                      className="btn btn-sm btn-secondary position-absolute top-0 end-0 m-1"
-                      onClick={() => handleSetDefault(item.id, index)}
-                    >
-                      Make as Default
-                    </button>
-                  )}
+                    {/* If the contact is hovered, show the "Make as Default" button */}
+                    {hoveredContact === index && (
+                      <button
+                        className="btn btn-sm btn-secondary position-absolute top-0 end-0"
+                        onClick={() => handleSetDefault(index)}
+                      >
+                        Mark as Default
+                      </button>
+                    )}
 
-                  {defaultItem.itemId === item.id && defaultItem.contactIndex === index && (
-                    <span className="badge bg-success ms-2">Default</span>
-                  )}
-                </div>
+                    {/* Display a "Default" badge for the selected default contact */}
+                    {defaultContact === index && (
+                      <span className="badge bg-success ms-2">Default</span>
+                    )}
+                  </div>
+                </li>
               ))}
-              <button
-                className="btn btn-sm btn-danger position-absolute top-0 end-0 m-2"
-                onClick={handleClose}
-              >
-                -
-              </button>
-            </div>
+            </ul>
           )}
-        </li>
-      ))}
-    </ul>
+        </div>
+      </div>
+    </div>
   );
 };
 

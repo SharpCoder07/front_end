@@ -610,11 +610,13 @@ const ViewCustomer = () => {
                                     )}
                                 </div>
                             </div>
+
+                            {activeTab === 'Customer' &&
+                                <LogsTable allCallLogs={allCallLogs} />
+                            }
                         </div>
                     </div>
-                    {activeTab === 'Customer' &&
-                        <LogsTable allCallLogs={allCallLogs} />
-                    }                </div>
+                </div>
             </div>
             {showCallLogModal &&
                 <CallLog
