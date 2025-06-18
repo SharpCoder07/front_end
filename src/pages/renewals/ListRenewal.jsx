@@ -224,6 +224,7 @@ const ListRenewal = () => {
       console.error("Error in deleting product", error);
      }
     }
+
   return (
     <>
       <AppSidebar />
@@ -368,6 +369,8 @@ const ListRenewal = () => {
           show={showCustomerViewModal}
           handleClose={() => setShowCustomerViewModal(false)}
           order={customerProductData}
+          handleView={handleView}
+          handleEditOrder={handleEditOrder}
           />
       )}
 
