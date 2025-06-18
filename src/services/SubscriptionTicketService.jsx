@@ -142,6 +142,19 @@ const SubscriptionTicketService = {
     }
   },
 
+    updateContact: async (id, data) => {
+    try {
+      return await api.put(`${BASE_URL}/subscription-tickets/${id}/contact-person`, data, axiosConfig);
+    } catch (error) {
+      if(error.response.status === 422){
+        throw error.response.data;
+      }else{
+        console.log("Error in updating subscription ticket.", [error]);
+        throw new Error(error.response?.data?.message || error.message);
+      }
+    }
+  },
+
 }
 
 export default SubscriptionTicketService

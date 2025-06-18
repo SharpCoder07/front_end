@@ -324,7 +324,6 @@ const Lead = () => {
 
   const handleExportModal = () => {
     setShowExportModal(true);
-    console.log("Export button clicked");
   };
   const onSubmitExport = async (data) => {
     setLoading(true);
