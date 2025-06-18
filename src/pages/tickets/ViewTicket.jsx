@@ -527,15 +527,18 @@ const ViewTicket = () => {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                                               <CustomAccordion
-                                                ticket={ticket}
-                                                onContactSubmit={onContactSubmit}
-                                                type={type}
-                                                />
-                                            </div>
+                                                {/* <div className="col-12 col-md-12 col-lg-4 mb-4">
+                                                <RecentActivity type={type} />
+                                            </div> */}
                                             </div>
                                         </div>
+                                    </div>
+                                    <div className='col-12 col-sm-12 col-md-4 mt-4'>
+                                      <CustomAccordion
+                                      ticket={ticket}
+                                      onContactSubmit={onContactSubmit}
+                                      type={type}
+                                      />
                                     </div>
                                     </div>
                                 </div>

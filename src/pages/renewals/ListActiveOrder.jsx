@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'react-toastify'
-import { DateFormat } from '../../utils/DateFormat';
+import { DateFormat, DateTimeFormat } from '../../utils/DateFormat';
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { MdOutlineMail } from "react-icons/md";
@@ -8,8 +8,10 @@ import CustomersService from '../../services/CustomersService';
 import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { TbTrash } from "react-icons/tb";
+import { Badge } from 'react-bootstrap';
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin }) => {
+
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin, handleView, openAddonRenewalModal }) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -126,6 +128,46 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                     <Link to="#" onClick={() => showCompanyDetils(order?.customer_id)}>
                                         {order?.customer?.company ?? 'N/A'}
                                     </Link>
+                                    {order?.children?.length > 0 && (
+                                        <ul className="mb-0 ps-3 small text-muted">
+                                            {order?.children?.map((child, idx) => (
+                                                <li key={child?.id} className="mb-2">
+                                                    <div>
+                                                        {child?.id &&
+                                                            <div>
+                                                                <Link to="#" onClick={() => handleEdit(child?.id)} className="me-2">
+                                                                    <BsPencil title="Edit" />
+                                                                </Link>
+                                                                Order ID: {child?.id}
+                                                            </div>}
+                                                        <Link to="#" onClick={() => handleView(child?.id)} className="text-decoration-none">
+                                                            Invoice: {child?.invoice_no}
+                                                        </Link>
+                                                    </div>
+                                                    {child?.start_date && <div>Start Date: {DateTimeFormat
+                                                        (child?.start_date)}</div>}
+                                                    {child?.expiry_date && <div>Expiry Date: {DateFormat(child?.expiry_date)}</div>}
+                                                    {child?.quantity && <div>Quantity: {child?.quantity}</div>}
+                                                    {child?.identification_code && <div>HSN/SAC: {child?.identification_code}</div>}
+
+                                                    {/* Separator except for the last child */}
+                                                    {idx !== order?.children?.length - 1 && <hr className="my-2" />}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+
+                                    {order?.renewals?.length > 0 && (
+                                        <Badge
+                                            bg="warning"
+                                            className="me-2"
+                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => openAddonRenewalModal(order, 'renewals')}
+                                        >
+                                            Renewals ({order?.renewals.length})
+                                        </Badge>
+
+                                    )}
                                 </td>
                                 <td>{order?.product?.name}</td>
                                 <td>{order?.product?.type}</td>
