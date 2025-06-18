@@ -44,7 +44,6 @@ const ViewTicket = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
-    const [contactPersons, setContactPersons] = useState({});
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -64,9 +63,6 @@ const ViewTicket = () => {
 
                 if (response.status === 200) {
                     const responseData = response?.data?.data;
-                    if (responseData?.customer?.employees?.length > 0) {
-                        setContactPersons(responseData?.customer?.employees);
-                    }
                     setTicket(responseData);
                     referenceForm.setValue('reference_ticket', response?.data?.data?.reference_ticket || '');
                 } else {
@@ -272,6 +268,30 @@ const ViewTicket = () => {
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while updating ticket');
             console.error('Error in updating ticket', error);
+        }
+    };
+
+    const onContactSubmit = async (data) => {
+        try {
+            let selectedService = null;
+                if (service === 'basic') {
+                    selectedService = ProductTicketService;
+                } else if (service === 'premium') {
+                    selectedService = SubscriptionTicketService;
+                } else {
+                    selectedService = AnonymousTicketService;
+                }
+            const response = await selectedService.updateContact(id, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setTicket(response?.data?.data);
+                reset();
+            } else {
+                toast.error(response?.data?.message || "An error occurred updating contact");
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error while updating contact');
+            console.error('Error in updating contact', error);
         }
     };
 
@@ -514,7 +534,11 @@ const ViewTicket = () => {
                                         </div>
                                     </div>
                                     <div className='col-12 col-sm-12 col-md-4 mt-4'>
-                                      <CustomAccordion contactPersons={contactPersons}/>
+                                      <CustomAccordion
+                                      ticket={ticket}
+                                      onContactSubmit={onContactSubmit}
+                                      type={type}
+                                      />
                                     </div>
                                     </div>
                                 </div>

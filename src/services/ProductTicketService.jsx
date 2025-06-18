@@ -30,6 +30,16 @@ const ProductTicketService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+    updateContact: async (id, data) => {
+    try {
+      const url = `${BASE_URL}/product-tickets/${id}/contact-person`;
+
+      return await api.put(url, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in updating support.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
   delete: async (id) => {
     try {
       return await api.delete(`${BASE_URL}/product-tickets/${id}`, axiosConfig);

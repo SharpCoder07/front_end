@@ -1,69 +1,85 @@
 import { useState } from 'react';
 
-const CustomAccordion = ({contactPersons}) => {
+const CustomAccordion = ({ ticket, onContactSubmit, type }) => {
+  console.log('type', type);
   const [isOpen, setIsOpen] = useState(false);
-  const [defaultContact, setDefaultContact] = useState(null);
-  const [hoveredContact, setHoveredContact] = useState(null);
+  const [hoveredIndex, setHoveredIndex] = useState(null);
 
-  const handleToggle = () => setIsOpen((prev) => !prev);
+  const handleToggle = () => setIsOpen(prev => !prev);
 
-  const handleSetDefault = (index) => {
-    setDefaultContact(index);
+  const handleSetDefault = (contactId) => {
+    onContactSubmit({ contact_person_id: contactId });
   };
+  let employees = [];
+  if (type === 'product_ticket') {
+     employees = ticket?.customer?.employees || [];
+  } else if(type === 'subscription_ticket') {
+    employees = ticket?.subscription?.customer?.employees || [];
+  }
 
   return (
     <div className="card me-4">
       <div className="card-header d-flex justify-content-between align-items-center">
-        <h3 className='mt-0 mb-0'>Contact Persons</h3>
+        <h3 className="mb-0">Contact Persons</h3>
         <button
           className="btn btn-sm btn-outline-primary"
           onClick={handleToggle}
+          aria-label="Toggle contact list"
         >
-          {isOpen ? '-' : '+'}
+          {isOpen ? '−' : '+'}
         </button>
       </div>
 
-      <div className="card-body">
-        <div className="accordion-container">
-          {/* If the list is open, show the contacts */}
-          {isOpen && (
+      {isOpen && (
+        <div className="card-body">
+          {employees.length > 0 ? (
             <ul className="list-group">
-              {contactPersons.map((contact, index) => (
-                <li key={index} className="list-group-item">
-                  <div
-                    className="position-relative bg-white"
-                    onMouseEnter={() => setHoveredContact(index)}
-                    onMouseLeave={() => setHoveredContact(null)}
-                  >
-                    {contact.first_name} {contact.last_name}
+              {employees.map((contact, index) => {
+                const isDefault = ticket?.contact_person_id === contact.id;
+                const isHovered = hoveredIndex === index;
 
-                    {/* If the contact is hovered, show the "Make as Default" button */}
-                    {hoveredContact === index && (
-                      <button
-                        className="btn btn-sm btn-secondary position-absolute top-0 end-0"
-                        onClick={() => handleSetDefault(index)}
-                      >
-                        Mark as Default
-                      </button>
-                    )}
+                return (
+                  <li key={contact.id} className="list-group-item">
+                    <div
+                      className="position-relative bg-white"
+                      onMouseEnter={() => setHoveredIndex(index)}
+                      onMouseLeave={() => setHoveredIndex(null)}
+                    >
+                      <div className="fw-bold">
+                        {contact.first_name} {contact.last_name}
+                        {isDefault && (
+                          <span className="badge bg-success ms-2">Default</span>
+                        )}
+                      </div>
 
-                    {/* Display a "Default" badge for the selected default contact */}
-                    {defaultContact === index && (
-                      <span className="badge bg-success ms-2">Default</span>
-                    )}
+                      <div className="small text-muted">
+                        {contact.designation?.name && (
+                          <div><strong>Designation:</strong> {contact.designation.name}</div>
+                        )}
+                        {contact.email && <div><strong>Email:</strong> {contact.email}</div>}
+                        {contact.phone && <div><strong>Phone:</strong> {contact.phone}</div>}
+                      </div>
 
-                    <div className="small text-muted">
-                    {contact.designation?.name && <div><strong>Designation:</strong> {contact.designation.name}</div>}
-                    {contact.email && <div><strong>Email:</strong> {contact.email}</div>}
-                    {contact.phone && <div><strong>Phone:</strong> {contact.phone}</div>}
-                  </div>
-                  </div>
-                </li>
-              ))}
+                      {isHovered && !isDefault && (
+                        <button
+                          className="btn btn-sm btn-secondary position-absolute top-0 end-0"
+                          onClick={() => handleSetDefault(contact.id)}
+                        >
+                          Mark Default
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
+          ) : (
+            <div className="text-muted text-center py-3">
+              No contact persons available.
+            </div>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 };
