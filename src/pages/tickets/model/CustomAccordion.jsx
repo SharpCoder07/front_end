@@ -11,7 +11,7 @@ const CustomAccordion = ({ ticket, onContactSubmit, type }) => {
     onContactSubmit({ contact_person_id: contactId });
   };
   let employees = [];
-  if (type === 'product_ticket') {
+  if (type === 'product_ticket' || type === 'anonymous_ticket') {
      employees = ticket?.customer?.employees || [];
   } else if(type === 'subscription_ticket') {
     employees = ticket?.subscription?.customer?.employees || [];

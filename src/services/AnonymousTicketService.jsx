@@ -18,10 +18,10 @@ const AnonymousTicketService = {
     }
   },
 
-  update: async (id, data, reference_ticket=null) => {
+  update: async (id, data, reference_ticket = null) => {
     try {
-      const url =  `${BASE_URL}/anonymous-tickets/${id}`;
-    return await api.put(url, data, axiosConfig);
+      const url = `${BASE_URL}/anonymous-tickets/${id}`;
+      return await api.put(url, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating anonymous ticket.", [error]);
       throw new Error(error.response?.data?.message || error.message);
@@ -36,7 +36,7 @@ const AnonymousTicketService = {
     }
   },
 
-  getAll: async ({page, limit, search, offset, filters} = {}) => {
+  getAll: async ({ page, limit, search, offset, filters } = {}) => {
     try {
       let queryParams = [];
 
@@ -104,7 +104,7 @@ const AnonymousTicketService = {
     }
   },
 
-  getAnonymousTicketFilter: async ({field, search, filters, id = ""} = {}) => {
+  getAnonymousTicketFilter: async ({ field, search, filters, id = "" } = {}) => {
     try {
       let queryParams = [];
 
@@ -131,6 +131,16 @@ const AnonymousTicketService = {
       return await api.delete(`${BASE_URL}/anonymous-tickets/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting ticket.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+  updateContact: async (id, data) => {
+    try {
+      const url = `${BASE_URL}/anonymous-tickets/${id}/contact-person`;
+
+      return await api.put(url, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in updating anonymous ticket.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
