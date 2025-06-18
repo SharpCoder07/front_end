@@ -61,14 +61,18 @@ function ViewLead() {
         { label: 'Tags', key: 'tags' },
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
-        // { label: 'Department', key: 'department' },
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
         { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
-        { label: 'Product', key: 'product', render: (product) => product?.name || 'N/A' },
+        { label: 'Products', key: 'products', render: (products) => {
+            if (!products || products.length === 0) return 'N/A';
+            return products.map((product, index) => (
+                <span key={index} className="badge bg-primary me-1">{product.name} <span className="badge bg-danger me-1">QTY: {product.LeadProduct?.quantity} </span></span>
+            ));
+        }},
         {
             label: 'Status',
             key: 'status',
@@ -377,7 +381,7 @@ function ViewLead() {
 
                 {/* Change Status Modal */}
                 {showStatusModal && (
-                    < ChangeStatusModal
+                    <ChangeStatusModal
                         show={showStatusModal}
                         handleClose={handleCloseStatusModal}
                         handleSubmit={handleStatusSubmit}

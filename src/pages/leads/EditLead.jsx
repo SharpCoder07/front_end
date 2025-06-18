@@ -15,10 +15,16 @@ import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import DesignationService from '../../services/DesignationService';
+import { Form } from 'react-bootstrap';
+import { DynamicFields } from '../../components/DynamicFields';
 
 const EditLead = () => {
     const { id } = useParams();
-    const { register, handleSubmit, formState: { errors }, reset, control, setValue, watch } = useForm();
+    const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
+            defaultValues: {
+            products: []
+            }
+    });
     const [AssigneeList, setAssigneeList] = useState([]);
     const [productList, setProductList] = useState([]);
     const [countryList, setCountryList] = useState([]);
@@ -65,10 +71,14 @@ const EditLead = () => {
                     }));
                     setCityList(cities);
                 }
-
+                const transformedProducts = leadData.products?.map(product => ({
+                    product_id: product.id,                         // ID from root level
+                    quantity: product.LeadProduct?.quantity || 1,   // Quantity from nested LeadProduct
+                })) || [];
                 reset({
                     ...leadData,
                     assigned_to: assignedToData,
+                    products: transformedProducts,
                 });
             } else {
                 toast.error(leadResponse?.data?.message || "Lead data is empty or undefined");
@@ -96,6 +106,17 @@ const EditLead = () => {
                 toast.success(response?.data?.message || 'Lead updated successfully');
             }
         } catch (error) {
+            if (error.errors) {
+                error.errors.forEach((fieldError) => {
+                    setError(fieldError.field, {
+                    type: 'manual',
+                    message: fieldError.message.isNotEmpty
+                    })
+                });
+                } else {
+                console.log('Error in updating lead:', [error]);
+                toast.error(error?.response?.data?.message || 'An error occurred while updating lead');
+            }
             toast.error(error?.response?.data?.message || error?.message || 'Failed to update lead');
             console.error('Error in updating lead', error);
         }
@@ -385,32 +406,7 @@ const EditLead = () => {
                                             {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                                         </div>
                                     </div>
-                                    <div className="col-12 col-md-6">
-                                        <div className="form-group">
-                                            <label className='form-label'>No. of users</label>
-                                            <input
-                                                type="text"
-                                                {...register('value', {
-                                                    required: "The Lead value field is required.",
-                                                    maxLength: {
-                                                        value: 20,
-                                                        message: "The Lead value must be at most 20 character."
-                                                    },
-                                                    pattern: {
-                                                        value: /^[0-9]+$/,
-                                                        message: "Only numeric values are allowed"
-                                                    }
-                                                })}
-                                                onKeyDown={(e) => {
-                                                    if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Delete") {
-                                                        e.preventDefault(); // Prevent non-numeric input
-                                                    }
-                                                }}
-                                                className={`form-control ${errors?.value ? 'is-invalid' : ''}`}
-                                            />
-                                            {errors?.value && <div className="invalid-feedback">{errors?.value?.message}</div>}
-                                        </div>
-                                    </div>
+
                                     <div className="col-12 col-md-6">
                                         <label className="form-label">No. of Employees</label>
                                         <SelectTag
@@ -446,28 +442,31 @@ const EditLead = () => {
                                         <label className="form-label">Tags</label>
                                         <input type="text" className="form-control" {...register('tags')} />
                                     </div>
-                                    <div className="col-md-6">
-                                        <label className="form-label">Product</label>
-                                        <Controller
-                                            name="product_id"
-                                            control={control}
-                                            defaultValue={null}
-                                            render={({ field }) => (
-                                                <Select
-                                                    options={productList}
-                                                    getOptionLabel={(option) => option.name}
-                                                    getOptionValue={(option) => String(option.id)}
-                                                    value={productList.find(option => option.id === field.value) || null}
-                                                    onChange={(option) => field.onChange(option?.id || null)} // Sync value with form state
-                                                    closeMenuOnSelect
-                                                    isClearable
-                                                />
-                                            )}
-                                        />
-
+                                    <div className="col-12 col-md-12 mb-4">
+                                        <Form.Group>
+                                        <Form.Control as="textarea" {...register('description')} placeholder='Enter description' />
+                                        </Form.Group>
                                     </div>
+
+                                    <DynamicFields
+                                        name='products'
+                                        control={control}
+                                        register={register}
+                                        errors={errors}
+                                        setValue={setValue}
+                                        validationRules={{
+                                            maxLength: 20,
+                                        }}
+                                        attributes={[
+                                            { type: 'select', name: 'product_id', options: productList, placeholder: 'Select Product', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-6' },
+                                            { type: 'number', name: 'quantity', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-4' },
+                                        ]}
+                                        onChange={(value) => {
+                                            console.log('custom_fields', value);
+                                        }}
+                                    />
                                     <div className="text-end">
-                                        <button type="submit" className="btn btn-primary">Save</button>
+                                        <button type="submit" className="btn btn-primary" disabled={isSubmitting}>Save</button>
                                     </div>
                                 </form>
                             </div>

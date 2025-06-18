@@ -25,8 +25,16 @@ const FieldRow = React.memo(
                         options={attribute.options}
                         getOptionLabel={(option) => option.name}
                         getOptionValue={(option) => option.id}
-                        value={attribute.options?.find((option) => option.id === field.value) || null}
-                        onChange={(option) => field.onChange(option?.id || "")}
+                        value={
+                          attribute.options?.find(
+                            (opt) =>
+                              opt.value === field.value || opt.id === field.value
+                          ) || null
+                        } 
+                        onChange={(option) => {
+                            field.onChange(option?.value || option?.id || '');
+                            onChange?.(option, attribute);
+                        }}
                         isClearable={true}
                         className={error ? "is-invalid" : ""}
                         classNamePrefix="select"
@@ -125,7 +133,7 @@ const FieldRow = React.memo(
 );
 
 export const DynamicFields = ({
-  name = "products",
+  name = "",
   attributes,
   register,
   control,

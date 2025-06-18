@@ -20,6 +20,7 @@ import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Export from '../../modals/Export';
 import { downloadBlobFile } from '../../handlers/ExportResponseHandler';
+import ViewFieldData from '../../modals/ViewFieldData';
 
 const Lead = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -36,12 +37,14 @@ const Lead = () => {
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [viewFieldDataModal, setViewFieldDataModal] = useState(false);
+  const [leadProducts, setLeadProducts] = useState([]);
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company', sample: 'Sample Data', freeze: true },
-    { Header: 'Product', accessor: 'product', sample: 'Sample Data' },
+    { Header: 'Products', accessor: 'products', sample: 'Sample Data', buttons: ['view']  },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
@@ -345,6 +348,11 @@ const Lead = () => {
       setLoading(false);
     }
   };
+
+  const handleViewProducts = (products) => {
+    setViewFieldDataModal(true);
+    setLeadProducts(products);
+  }
   return (
     <>
       <AppSidebar />
@@ -423,6 +431,7 @@ const Lead = () => {
                       onSelectAllChange={handleSelectAllChange}
                       onCheckboxChange={handleCheckboxChange}
                       selectedRows={selectedRows}
+                      handleFieldView={handleViewProducts}
                       handleShowAssignModal={handleShowAssignModal}
                       setSelectedRows={setSelectedRows}
                       basePath="leads"
@@ -515,6 +524,14 @@ const Lead = () => {
                         loading={loading}
                       />
                     )}
+                    { viewFieldDataModal && (
+                      <ViewFieldData 
+                        show={viewFieldDataModal}
+                        onCancel={() => setViewFieldDataModal(false)}
+                        fieldData={leadProducts}
+                        fieldName="Products"
+                      />
+                    ) }
                   </div>
                 </div>
               </div>
