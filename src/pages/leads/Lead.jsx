@@ -20,6 +20,9 @@ import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Export from '../../modals/Export';
 import { downloadBlobFile } from '../../handlers/ExportResponseHandler';
+import Kanban from './kanban'
+import { PiSquaresFour } from "react-icons/pi";
+import { MdFormatListBulleted } from "react-icons/md";
 import ViewFieldData from '../../modals/ViewFieldData';
 
 const Lead = () => {
@@ -37,6 +40,7 @@ const Lead = () => {
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [viewFieldDataModal, setViewFieldDataModal] = useState(false);
   const [leadProducts, setLeadProducts] = useState([]);
 
@@ -360,25 +364,49 @@ const Lead = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Leads" user={user} module='lead' button_label="Create" button_label1="Import Data" buttonAttributes1={{ onClick: handleShowImportModal }} buttonAttributes={{ onClick: handleShowCreateModal }}
-                className="btn btn-sm btn-primary me-2" className1="btn btn-sm btn-secondary  me-2"
-                button_label4="Export"
-                buttonAttributes4={{ onClick: handleExportModal }}
-                className4="btn btn-sm btn-warning me-2"
-                extraButtons={Array.isArray(selectedRows) &&
-                  selectedRows.length >= 1 &&
-                  selectedRows.length <= rows.length && (
-                    <button
-                      className="btn btn-sm btn-danger me-2"
-                      onClick={() => {
-                        if (handleShowAssignModal) {
-                          handleShowAssignModal(selectedRows);
-                        }
-                      }}
-                    >
-                      Assign Selected
-                    </button>
-                  )} />
+              <PageHeader title="Leads" user={user} module='lead' 
+              button_label="Create" 
+              button_label1="Import Data" 
+              button_label2="Export"
+              buttonAttributes={{ onClick: handleShowCreateModal }}
+              buttonAttributes1={{ onClick: handleShowImportModal }}
+              buttonAttributes2={{ onClick: handleExportModal }} 
+              className="btn btn-sm btn-primary me-2" 
+              className1="btn btn-sm btn-secondary  me-2"
+              className2="btn btn-sm btn-warning me-2"
+              extraButtons={Array.isArray(selectedRows) &&
+                selectedRows.length >= 1 &&
+                selectedRows.length <= rows.length && (
+                  <button
+                    className="btn btn-sm btn-danger me-2"
+                    onClick={() => {
+                      if (handleShowAssignModal) {
+                        handleShowAssignModal(selectedRows);
+                      }
+                    }}
+                  >
+                    Assign Selected
+                  </button>
+                )}
+                viewToggleButton={
+                <div className="d-flex align-items-center">
+                  <button
+                    className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                    onClick={() => setViewMode('table')}
+                    title="Table View"
+                  >
+                    <MdFormatListBulleted size={20} />
+                  </button>
+                  <button
+                    className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                    onClick={() => setViewMode('kanban')}
+                    title="Kanban View"
+                  >
+                    <PiSquaresFour size={20} />
+                  </button>
+                </div>
+              }
+                />
 
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -423,6 +451,7 @@ const Lead = () => {
                     </div>
 
                     {/* Common Table component*/}
+                    {viewMode === 'table' ? (
                     <CommonTable
                       loading={loading}
                       rows={rows}
@@ -441,14 +470,19 @@ const Lead = () => {
                       handleDelete={handleDelete}
                       superAdmin={superAdmin}
                     />
+                    ) : (
+                      <Kanban data={rows} />
+                    )}
                     <ToastContainer containerId={'toast-container'} />
 
                     {/* Pagination Component */}
+                    {viewMode === 'table' && (
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
                     />
+                    )}
 
                     {/* Assign Modal */}
                     <Assign
