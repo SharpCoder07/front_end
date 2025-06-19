@@ -22,6 +22,7 @@ const CommonTable = ({ loading,
   showCheckboxes = true,
   showActions = true,
   handleView = () => {},
+  handleFieldView = () => {},
   handleShowStatusModal,
   offset = 0,
   handleShowResetPasswordModal,
@@ -342,8 +343,12 @@ const CommonTable = ({ loading,
                             return <span>{row.department?.name ?? 'N/A'}</span>;
                           case 'category.name':
                             return <span>{row.category?.name ?? 'N/A'}</span>;
-                          case 'product':
-                            return <span>{row.product?.name ?? 'N/A'}</span>;
+                          case 'products':
+                            return <span> 
+                              <NavLink className="badge bg-success" to="#" onClick={(e) => { e.preventDefault(); handleFieldView(row.products); }}>
+                                view
+                              </NavLink>
+                          </span>;
                           case 'activity':
                             return <span>{row.action ?? 'N/A'}</span>;
                           case 'in_stock':

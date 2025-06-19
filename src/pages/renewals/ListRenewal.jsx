@@ -16,6 +16,7 @@ import ProductService from '../../services/ProductService'
 import CustomerProductService from '../../services/CustomerProductService'
 import ConfigurationService from '../../services/ConfigurationsServices'
 import { RenewalSettings } from '../../utils/ConstantUtils'
+import ViewCustomerOrder from '../customers/components/modals/ViewCustomerOrder'
 
 const ListRenewal = () => {
   const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
@@ -36,6 +37,7 @@ const ListRenewal = () => {
   const [customerId, setCustomerId] = useState('');
   const [renewalDays, setRenewalDays] = useState(30);
   const [superAdmin, setSuperAdmin] = useState(false);
+  const [showCustomerViewModal, setShowCustomerViewModal] = useState(false);
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -210,6 +212,19 @@ const ListRenewal = () => {
       console.error("Error in deleting product", error);
     }
     }
+
+    const handleView = async(id) => {
+     try {
+      const response =  await CustomersService.getProducts(id);
+      if (response.status === 200) {
+        setCustomerProductData(response?.data?.data);
+        setShowCustomerViewModal(true);
+      }
+     } catch (error) {
+      console.error("Error in deleting product", error);
+     }
+    }
+
   return (
     <>
       <AppSidebar />
@@ -305,6 +320,7 @@ const ListRenewal = () => {
                           renewalDays={renewalDays}
                           onDelete={onDelete}
                           superAdmin={superAdmin}
+                          handleView={handleView}
                         />
 
                       }
@@ -346,6 +362,16 @@ const ListRenewal = () => {
           productList={productList}
           initialValues={customerProductData}
         />
+      )}
+
+      {showCustomerViewModal &&(
+        <ViewCustomerOrder
+          show={showCustomerViewModal}
+          handleClose={() => setShowCustomerViewModal(false)}
+          order={customerProductData}
+          handleView={handleView}
+          handleEditOrder={handleEditOrder}
+          />
       )}
 
     <ToastContainer  />

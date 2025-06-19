@@ -3,17 +3,17 @@ import { useState } from 'react';
 
 
 const ViewCard = ({ data, fields, handleShowStatusModal, handleShowPriorityModal }) => {  
-const [isUnmasked, setIsUnmasked] = useState(false);
-  const toggleMask = (key) => {
-    setIsUnmasked((prev) => (prev === key ? null : key));
-  }
+    const [isUnmasked, setIsUnmasked] = useState(false);
+    const toggleMask = (key) => {
+        setIsUnmasked((prev) => (prev === key ? null : key));
+    }
     return (
         <div className="col-12 col-md-12 col-lg-12">
             <div className="container-fluid card p-4 d-flex">
                 <div className="row">
                     {fields?.map((field, index) => (
                         <InfoRow
-                            key={index}
+                            key={`field-${index}`}
                             label={field.label}
                             value={data?.[field.key]}
                             render={field.render}

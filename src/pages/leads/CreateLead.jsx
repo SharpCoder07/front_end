@@ -136,9 +136,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       setStateList(states);
     }
   }, [setValue]);
+
   useEffect(() => {
     fetchCountries();
   }, [fetchCountries])
+  
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
