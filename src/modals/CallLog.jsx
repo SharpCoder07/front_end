@@ -35,15 +35,15 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                     {selectedStatus === 'connected' || selectedStatus === 'disconnected' ? (
                         <>
                             <div className="form-group">
-                                <label htmlFor="rescheduleDate" className="form-label">Reschedule Date & Time</label>
+                                <label htmlFor="rescheduled_at" className="form-label">Reschedule Date & Time</label>
                                 <input
                                     type="date"
-                                    id="rescheduleDate"
-                                    {...register('date')}
+                                    id="rescheduled_at"
+                                    {...register('rescheduled_at')}
                                     className={`form-control mb-2 ${errors.date ? 'is-invalid' : ''}`}
                                     min={today}
                                 />
-                                {errors.date && <p className="text-danger">{errors.date.message}</p>}
+                                {errors.rescheduled_at && <p className="text-danger">{errors.rescheduled_at.message}</p>}
                             </div>
 
                             <div className="form-group mt-3">
