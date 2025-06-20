@@ -1,141 +1,214 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import RolesService from "../../services/RolesService";
-import { Link, useNavigate } from "react-router-dom";
-import { BsFillTrashFill, BsPencil } from "react-icons/bs";
+import { useNavigate } from "react-router-dom";
 import EditRoleModal from "./EditRoleModal";
 import { toast, ToastContainer } from "react-toastify";
+import Pagination from '../../components/Pagination';
+import CommonTable from '../../components/CommonTable';
+import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
+
 const ListRole = () => {
-    const [rows, setRows] = useState([]);
-    const [error, setError] = useState('');
-    const [alert, setAlert] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [showEditModal, setShowEditModal] = useState(false);
-    const [selectedRole, setSelectedRole] = useState({name: "", label: ""});
-    const navigate = useNavigate();
-    const fetchRoles = async() => {
-        try{
-            const roles = await RolesService.getAll();
-            setRows(roles.data.data);
-        }catch(error){
-            console.error('Error in fetching roles:', error);
-            setAlert(true)
-            setError(error)
-        }finally{
-            setLoading(false)
-        }
-    }  
-    useEffect(() => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit || 20;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
 
-        fetchRoles();
-    }, []);
+  const columns = [
+    { Header: '', accessor: '', sample: 'Sample Data' },
+    { Header: '#', accessor: 'id', sample: 'Sample Data' },
+    { Header: 'Name', accessor: 'role_name', sample: 'Sample Data' },
+    { Header: 'Label', accessor: 'label', sample: 'Sample Data' },
+    { Header: 'Action', accessor: 'action1', sample: 'Sample Data' },
+  ];
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [errors, setErrors] = useState('');
+  const [alert, setAlert] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedRole, setSelectedRole] = useState({ name: "", label: "" });
+  const [user, setUser] = useState({});
+  const navigate = useNavigate();
 
-    const handleEditClick = (role) => {
-        console.log("reole", role)
-        setShowEditModal(true);
-        setSelectedRole(role)
+  const fetchRoles = useCallback( async () => {
+    setLoading(true);
+    try {
+      const response = await RolesService.getAll({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset || 0,
+        filters: appliedFilters,
+      });
+      setRows(response.data?.data);
+      setTotalPages(response?.data?.data?.totalPages);
+      setCurrentPage(response?.data?.data?.currentPage);
+    } catch (error) {
+      console.error('Error in fetching roles:', error.message);
+      setAlert(true)
+      setErrors(error.response?.data?.message || error.message)
+    } finally {
+      setLoading(false)
     }
-    const handleSave = async (data) => {
-        console.log("handle update data", selectedRole)
-        try{
-            await RolesService.update(selectedRole.id, {data});
-            setShowEditModal(false);
-            setRows(prevRows =>
-                prevRows.map(role =>
-                    role.id === selectedRole.id ? { ...role, ...data } : role
-                )
-            );
+  },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
 
-            toast.success('Role updated successfully!');
-            setTimeout(() => {
-                navigate('/role')
-            }, 1000)
-        }catch(error){
-            console.error('Error in updating role', error);
-            setAlert(true)
-            setError(error)
-        }
-    }
+  useEffect(() => {
+    fetchRoles();
+  }, [appliedFilters,fetchRoles]);
 
-    const handleClose = () => {
-        setShowEditModal(false);
+  const handleUserData = (user) => {
+    setUser(user);
+  }
+  const handleEditClick = (role) => {
+    setShowEditModal(true);
+    setSelectedRole(role)
+  }
+  const handleSave = async (data) => {
+    try {
+      await RolesService.update(selectedRole.id, { data });
+      setShowEditModal(false);
+      setRows(prevRows => {
+        const updatedRows = prevRows.map(role =>
+          role.id === selectedRole.id ? {
+            ...role,
+            name: data?.name,
+            label: data?.label,
+            permissions: data?.permissions,
+            modules: data?.modules
+          } : role
+        )
+        return updatedRows;
+      });
+      toast.success('Role updated successfully!');
+      setTimeout(() => {
+        navigate('/role')
+      }, 1000)
+    } catch (error) {
+      console.error('Error in updating role', error);
+      setAlert(true)
+      setErrors(error)
     }
-    return (
-        <>
-        <AppSidebar />
-        <div className="main-content">
-            <AppHeader title = 'Role' />
-            <div className="container-fluid">
-                <div className="row justify-content-center">
-                    <div className="col-12 ">
-                        <PageHeader title="Role" button_label="Create Role" link_to="create" className="btn btn-primary" />
-                        {alert && (
-                            <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                <strong> {error}!</strong>
-                                <button type="button" onClick={() =>setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        )}
-                        <div className="tab-content">
-                            <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
-                                <div className="card">
-                                    <div className="card-header">
-                                        <div className="row align-items-center">
-                                            <div className="col">
-                                            </div>
-                                            <div className="col-auto">
-                                                <div className="dropdown">
-                                                    <button
-                                                    className="btn btn-sm btn-white"
-                                                    type="button"
-                                                    data-bs-toggle="dropdown"
-                                                    data-bs-auto-close="outside"
-                                                    aria-haspopup="true"
-                                                    aria-expanded="false"
-                                                    >
-                                                    <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="table-responsive">
-                                        {loading && (
-                                            <div className="text-center">Loading...</div>
-                                        )}
-                                        <table className="table table-sm table-nowrap">
-                                            <thead>
-                                                <tr>
-                                                <th scope="col">#</th>
-                                                <th scope="col">Name</th>
-                                                <th scope="col">Label</th>
-                                                <th scope="col">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {rows.map((row, index) => (
-                                                    <tr key={row.id}>
-                                                        <th scope="row">{++index}</th>
-                                                        <td>{row.name}</td>
-                                                        <td>{row.label}</td>
-                                                        <td><Link to='' onClick={() => handleEditClick(row)}><BsPencil/></Link> | <Link to=''><BsFillTrashFill/></Link></td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+  }
+
+  const handleClose = () => {
+    setShowEditModal(false);
+  }
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
+  };
+
+  const handleFilterSubmit = (newFilters) => {
+    setAppliedFilters(newFilters);
+  };
+
+  const filterFields = [
+    { name: 'name', placeholder: 'Name' },
+    { name: 'label', placeholder: 'Label' },
+  ];
+
+  return (
+    <>
+      <AppSidebar />
+      <div className="main-content">
+        <AppHeader userData={handleUserData}/>
+        <div className="container-fluid">
+          <div className="row justify-content-center">
+            <div className="col-12 ">
+              <PageHeader title="Role" module='role' user={user} button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+              {alert && (
+                <div className="alert alert-danger alert-dismissible fade show" role="alert">
+                  <strong> {errors ?? ''}!</strong>
+                  <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
+              )}
+              <div className="tab-content">
+                <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
+                  <div className="card">
+                    <div className="card-header">
+                      <div className="row align-items-center">
+                        <div className="col">
+                          <form>
+                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                              <input
+                                className="form-control list-search"
+                                type="search"
+                                placeholder="Search"
+                                value={searchTerm}
+                                onChange={handleSearchChange}
+                              />
+                              <span className="input-group-text">
+                                <i className="fe fe-search" />
+                              </span>
+                            </div>
+                          </form>
+                        </div>
+                        <div className="col-auto me-n3">
+                          <form>
+                            <select
+                              className="form-select form-select-sm form-control-flush"
+                              value={itemsPerPage}
+                              onChange={handleItemsPerPageChange}
+                            >
+                              <option value="20">20 per page</option>
+                              <option value="40">40 per page</option>
+                              <option value="60">60 per page</option>
+                              <option value="100">100 per page</option>
+                            </select>
+                          </form>
+                        </div>
+                        <div className="col-auto">
+                          {/* Use the Filters component here */}
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} />
+                        </div>
+                      </div>
+                    </div>
+                    {/* Common Table component*/}
+                    <CommonTable
+                      loading={loading}
+                      rows={rows}
+                      columns={columns}
+                      selectedRows={selectedRows}
+                      setSelectedRows={setSelectedRows}
+                      handleEditClick={handleEditClick}
+                      basePath="role"
+                      showLimitedOptions={true}
+                      offset={0}
+                      showCheckboxes = {false}
+                    />
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
+          </div>
         </div>
-        <EditRoleModal data={selectedRole} show={showEditModal} handleSave={handleSave} handleClose={handleClose}/>
-        <ToastContainer/>
-        </>
-    )
+      </div>
+      <EditRoleModal data={selectedRole} show={showEditModal} handleSave={handleSave} handleClose={handleClose} />
+      <ToastContainer />
+    </>
+  )
 }
 
 export default ListRole;

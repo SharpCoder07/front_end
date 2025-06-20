@@ -1,35 +1,100 @@
-import React from "react";
+import { useEffect } from 'react';
+import { Modal, Button } from 'react-bootstrap';
 
-const CallLog = () => {
+const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, selectedStatus, handleCallLog, reset , today}) => {
+
+    useEffect(() => {
+        if (!show) {
+            reset();
+        }
+    }, [show, reset]);
+
     return (
-        <>
-            <div className="modal fade" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content">
-                        <div className="modal-header">
-                            <h1 className="modal-title fs-3" id="exampleModalLabel">Call Logs</h1>
-                            <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div className="modal-body">
-                            <form>
-                                <div className="mb-3">
-                                    <select className="form-select" aria-label="Default select example">
-                                        <option defaultValue={''}>-- Select Call Status --</option>
-                                        <option value="1">Connected</option>
-                                        <option value="2">Disconnected</option>
-                                        <option value="3">Not Reachable</option>
-                                        <option value="4">Invalid No</option>
-                                    </select>
-                                </div>
-                            </form>
-                        </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-primary">Save</button>
-                        </div>
+        
+        <Modal show={show} onHide={handleClose}>
+            <Modal.Header closeButton>
+                <Modal.Title>Log a call</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <div className="mb-3">
+                        <select
+                            className="form-select"
+                            {...register('status', { required: 'Status is required' })}
+                            onChange={handleCallLog}
+                        >
+                            <option value="">-- Select Call Status --</option>
+                            <option value="connected">Connected</option>
+                            <option value="disconnected">Disconnected</option>
+                            <option value="not_reachable">Not Reachable</option>
+                            <option value="invalid_no">Invalid No</option>
+                        </select>
+                        {errors.status && <p className="text-danger">{errors.status.message}</p>}
                     </div>
-                </div>
-            </div>
-        </>
-    )             
-}
+
+                    {selectedStatus === 'connected' || selectedStatus === 'disconnected' ? (
+                        <>
+                            <div className="form-group">
+                                <label htmlFor="rescheduled_at" className="form-label">Reschedule Date & Time</label>
+                                <input
+                                    type="date"
+                                    id="rescheduled_at"
+                                    {...register('rescheduled_at')}
+                                    className={`form-control mb-2 ${errors.date ? 'is-invalid' : ''}`}
+                                    min={today}
+                                />
+                                {errors.rescheduled_at && <p className="text-danger">{errors.rescheduled_at.message}</p>}
+                            </div>
+
+                            <div className="form-group mt-3">
+                                <textarea
+                                    className="form-control"
+                                    id="callRemark"
+                                    rows="2"
+                                    placeholder="Call Remark"
+                                    {...register('remarks')}
+                                ></textarea>
+                                {errors.remarks && <p className="text-danger">{errors.remarks.message}</p>}
+                            </div>
+
+                            {selectedStatus === 'connected' && (
+                                <div className="form-group mt-3">
+                                    <select
+                                        className="form-select"
+                                        {...register('feedback_type')}
+                                    >
+                                        <option value="">Select Feedback Type</option>
+                                        <option value="positive">Positive</option>
+                                        <option value="negative">Negative</option>
+                                    </select>
+                                    {errors.feedback_type && <p className="text-danger">{errors.feedback_type.message}</p>}
+                                </div>
+                            )}
+
+                            <div className="form-group mt-3">
+                                <select
+                                    className="form-select"
+                                    {...register('response')}
+                                >
+                                    <option value="">Select Response Type</option>
+                                    <option value="interested">Interested</option>
+                                    <option value="not_interested">Not Interested</option>
+                                    <option value="price_issue">Price Issue</option>
+                                    <option value="compliance_issue">Compliance Issue</option>
+                                </select>
+                                {errors.response && <p className="text-danger ">{errors.response.message}</p>}
+                            </div>
+                        </>
+                    ) : null}
+
+                    <div className="modal-footer">
+                        <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
+                        <Button type="submit" variant="primary" size="sm">Save</Button>
+                    </div>
+                </form>
+            </Modal.Body>
+        </Modal>
+    );
+};
+
 export default CallLog;

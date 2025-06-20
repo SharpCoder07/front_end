@@ -1,112 +1,238 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
-import { Modal, Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { toast, ToastContainer } from 'react-toastify';
+import Assign from '../../modals/Assign';
+import Import from '../../modals/Import';
+import UsersService from '../../services/UsersService';
 import ProfilingService from '../../services/ProfilingService';
+import ChangeStatusModal from '../../modals/ChangeStatus';
+import CommonTable from '../../components/CommonTable';
+import Pagination from '../../components/Pagination';
+import Filters from '../../components/Filters';
+import UseDebounce from '../../hooks/UseDebounce';
+import { PageLimit } from '../../utils/ConstantUtils';
+import { DebounceDelay } from '../../utils/ConstantUtils'
+import { profilingStatusOptions } from '../../utils/OptionUtils';
+import ConfirmModal from '../../modals/ConfirmModal';
 
-const Profiling = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('10');
+const Profiling = ({ type, removeCreateButton }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({
-    department: '',
-    company: '',
-    name: '',
-    email: '',
-    mobile: '',
-    source: '',
-  });
-  const [appliedFilters, setAppliedFilters] = useState(filters);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const pageLimit = PageLimit;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const [selectedProfileId, setSelectedProfileId] = useState(null);
+
+  const columns = [
+    { Header: '', accessor: '', sample: 'Sample Data' },
+    { Header: '#', accessor: 'id', sample: 'Sample Data' },
+    { Header: 'Company', accessor: 'company', sample: 'Sample Data', freeze: true },
+    { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+    { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
+    { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
+    { Header: 'Mobile No', accessor: 'mobile_no', sample: 'Sample Data' },
+    // { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
+    { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
+    { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
+    { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+    { Header: 'City', accessor: 'city', sample: 'Sample Data' },
+    { Header: 'State', accessor: 'state', sample: 'Sample Data' },
+    { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
+    { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
+    { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
+    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+    { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] }
+  ];
+  const instructions = [
+    "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
+    "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
+    "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
+  ];
   const [selectedRows, setSelectedRows] = useState([]);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const { formState: { errors }, control, handleSubmit } = useForm();
+  const [AssigneeList, setAssigneeList] = useState([]);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const handleCloseImportModal = () => setShowImportModal(false);
+  const handleShowImportModal = () => setShowImportModal(true);
+  const [user, setUser] = useState({});
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [superAdmin, setSuperAdmin] = useState(false);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await ProfilingService.getAllProfiling();
+      const response = await ProfilingService.getAllProfiling({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        filters: appliedFilters,
+        type: type
+      });
       if (response.status === 200 && response.data.success) {
-        setRows(response.data.data.data);
+        setRows(response?.data?.data?.data);
+        setTotalPages(response?.data?.data?.totalPages);
+        setCurrentPage(response?.data?.data?.currentPage);
+        await fetchAssignees();
       } else {
-        console.error('Error in fetching profillings data:', response);
+        toast.error(response?.data?.message ||'Error in fetching profilings data:');
       }
     } catch (error) {
-      return new Error(error.message)
+      toast.error(error?.response?.data?.message || error?.message || 'Error fetching profilings data');
+      console.error('Error in fetching profilings data:', error);
     } finally {
       setLoading(false);
+    }
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type]);
+
+  const fetchAssignees = async () => {
+    try {
+      const response = await UsersService.list();
+      const formattedAssigneeList = response.data.data.map(assignee => ({
+        value: assignee.id,
+        label: assignee.name + ' - ' + assignee.email,
+      }));
+      setAssigneeList(formattedAssigneeList);
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+      console.error('Failed to load assignees',error);
     }
   };
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [appliedFilters, fetchData]);
 
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearchTerm =
-        row.name.toLowerCase().includes(term) ||
-        row.email.toLowerCase().includes(term) ||
-        row.phone_no.toString().includes(term) ||
-        row.company.toLowerCase().includes(term) ||
-        row.department.toLowerCase().includes(term) ||
-        row.designation.toLowerCase().includes(term) ||
-        row.source.toLowerCase().includes(term);
+  const onSubmit = async (data) => {
+    const assigneeIds = data.assignee.map((assignee) => assignee.value);
 
-      const matchesDepartment = appliedFilters.department === '' || row.department.toLowerCase() === appliedFilters.department.toLowerCase();
-      const matchesCompany = appliedFilters.company === '' || row.company.toLowerCase() === appliedFilters.company.toLowerCase();
-      const matchesName = appliedFilters.name === '' || row.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
-      const matchesEmail = appliedFilters.email === '' || row.email.toLowerCase().includes(appliedFilters.email.toLowerCase());
-      const matchesMobile = appliedFilters.mobile === '' || row.mobile_no.toString().includes(appliedFilters.mobile);
-      const matchesSource = appliedFilters.source === '' || row.source.toLowerCase().includes(appliedFilters.source.toLowerCase());
+    try {
+      for (let profileId of selectedRows) {
+        const requestBody = {
+          data: {
+            assigned_to: assigneeIds,
+          },
+        };
 
-      return matchesSearchTerm && matchesDepartment && matchesCompany && matchesName && matchesEmail && matchesMobile && matchesSource;
-    });
-  }, [searchTerm, appliedFilters, rows]);
+        const response = await ProfilingService.profilingAssignToUser(profileId, requestBody);
 
-  const paginatedRows = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = itemsPerPage === 'All' ? filteredRows.length : startIndex + parseInt(itemsPerPage, 10);
-    return filteredRows.slice(startIndex, endIndex);
-  }, [filteredRows, currentPage, itemsPerPage]);
+        if (response.status === 200) {
+          const profileResponse = await ProfilingService.getProfiling(profileId);
+          if (profileResponse.status) {
+          toast.success(profileResponse?.data?.message || "Profiles assigned successfully");
+            updateProfileInRows(profileResponse.data.data);
+          }
+        } else {
+          toast.error(response?.data?.message || `Failed to assign profile ID ${profileId}`);
+        }
+      }
+
+      handleCloseAssignModal();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || "An error occurred while assigning profiles.");
+      console.error('Error assigning profiles:', error);
+    }
+  };
+
+  const handleUserData = (user) => {
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
+  }
+  const onSubmitStatus = async (data) => {
+    if (!selectedProfileId) return;
+    try {
+      const { status } = data;
+      const requestBody = {
+        data: {
+          status: status ? status.value : null,
+        },
+      };
+      const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
+
+      if (response.status === 200) {
+        setRows(prevRows => prevRows.map(row =>
+          row.id === selectedProfileId ? { ...row, status: data.status.value } : row
+        ));
+        toast.success(response?.data?.message || "Profile status updated successfully");
+        handleCloseStatusModal();
+      }
+      else {
+        toast.error(response?.data?.message || "Error updating profile status");
+      }
+
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error in updating profile status');
+      console.error('Error updating profile status', error);
+
+    }
+  };
+
+  const handleShowStatusModal = (profileId) => {
+    setSelectedProfileId(profileId);
+    setShowStatusModal(true);
+  };
+
+  const handleCloseStatusModal = () => {
+    setShowStatusModal(false);
+    setSelectedProfileId(null);
+  };
+
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'verified':
+        return 'badge bg-success';
+      case 'unverified':
+        return 'badge bg-danger';
+      case 'pending':
+        return 'badge bg-warning';
+      default:
+        return 'badge bg-secondary';
+    }
+  };
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
 
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters(prevFilters => ({
-      ...prevFilters,
-      [name]: value,
-    }));
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
   };
 
-  const handleFilterSubmit = (e) => {
-    e.preventDefault();
-    setAppliedFilters(filters); 
+  const handleFilterSubmit = (newFilters) => {
+    setAppliedFilters(newFilters);
   };
 
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
+
+  const handleShowAssignModal = (profileIds) => {
+    setSelectedRows(profileIds);
+    setShowAssignModal(true);
+  }
+
+  const handleCloseAssignModal = () => {
+    setShowAssignModal(false);
+    setSelectedRows([]);
   };
 
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
-    if (isChecked && filteredRows.length > 0) {
-      setSelectedRows(filteredRows.map(row => row.id));
-      setShowConfirmModal(true);
+    if (isChecked && rows.length > 0) {
+      setSelectedRows(rows.map(row => row.id));
     } else {
       setSelectedRows([]);
-      setShowConfirmModal(false);
+
     }
   };
 
@@ -118,39 +244,93 @@ const Profiling = () => {
     );
 
     if (!selectedRows.includes(rowId)) {
-      setShowConfirmModal(true);
+
     } else if (selectedRows.length === 1) {
-      setShowConfirmModal(false);
+
     }
   };
 
-  const handleDelete = async (ids) => {
+  const updateProfileInRows = (updatedProfile) => {
+    setRows(prevRows =>
+      prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
+    );
+  };
+
+  const refreshData = () => {
+    fetchData();
+  };
+
+  const filterFields = [
+    { name: 'company', placeholder: 'Company', Dropdown : "yes" },
+    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
+    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
+    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
+    { name: 'mobile_no', placeholder: 'Mobile No' , Dropdown : "yes" },
+    // { name: 'department', placeholder: 'Department' , Dropdown : "no" },
+    { name: 'designation', placeholder: 'Designation' , Dropdown : "no" },
+    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
+    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
+    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
+    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+
+  ];
+
+  const handleDelete = async (id) => {
+    setSelectedProfileId(id);
+    setShowConfirmModal(true);
+  }
+  const onDelete = async (id) => {
     try {
-      
-      for (const id of ids) {
-        await ProfilingService.deleteProfiling(id);
+      const response = await ProfilingService.deleteProfiling(id);
+      if (response.status === 200) {
+        toast.success(response?.data?.message || "Profile deleted successfully");
+        refreshData();
+        return true;
+      } else {
+        toast.error(response?.data?.message || "An error occurred deleting profile data");
       }
-      
-      setRows(prevRows => prevRows.filter(row => !ids.includes(row.id)));
-      
-      setSelectedRows([]);
-      setShowConfirmModal(false);
     } catch (error) {
-      console.error('Error deleting records:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error deleting profile data');
+      console.error('Error deleting profile data', error);
     }
-  };
-
-  const totalPages = Math.ceil(filteredRows.length / (itemsPerPage === 'All' ? filteredRows.length : parseInt(itemsPerPage, 10)));
+  }
 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Profiling" button_label="Create Profiling" link_to="create" className="btn btn-primary" />
+                <PageHeader
+                title={type ? "verified" : "Profiling"}
+                user={user}
+                module="profiling"
+                button_label={type === "verified" || removeCreateButton ? null : "Create"}
+                button_label1="Import Data"
+                link_to="create"
+                buttonAttributes1={{ onClick: handleShowImportModal }}
+                className={type === "verified" ? "" : "btn btn-sm btn-primary me-2"}
+                className1="btn btn-sm btn-secondary"
+                extraButtons={
+                  Array.isArray(selectedRows) &&
+                  selectedRows.length >= 1 &&
+                  selectedRows.length <= rows.length && (
+                    <button
+                      className="btn btn-sm btn-danger me-2"
+                      onClick={() => handleShowAssignModal?.(selectedRows)}
+                    >
+                      Assign Selected
+                    </button>
+                  )}
+              />
 
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -180,275 +360,101 @@ const Profiling = () => {
                               value={itemsPerPage}
                               onChange={handleItemsPerPageChange}
                             >
-                              <option value="5">5 per page</option>
-                              <option value="10">10 per page</option>
-                              <option value="All">All Records</option>
+                              <option value="20">20 per page</option>
+                              <option value="40">40 per page</option>
+                              <option value="60">60 per page</option>
+                              <option value="100">100 per page</option>
                             </select>
                           </form>
                         </div>
                         <div className="col-auto">
-                          <div className="dropdown">
-                            <button
-                              className="btn btn-sm btn-white"
-                              type="button"
-                              data-bs-toggle="dropdown"
-                              data-bs-auto-close="inside"
-                              aria-haspopup="true"
-                              aria-expanded="false"
-                            >
-                              <i className="fe fe-sliders me-1" /> Filter <span className="badge bg-primary ms-1 d-none">0</span>
-                            </button>
-
-                            <form className="dropdown-menu dropdown-menu-end dropdown-menu-card " style={{ width: '550px' }} onSubmit={handleFilterSubmit}>
-                              <div className="card-header">
-                                <h4 className="card-header-title">Filters</h4>
-                              </div>
-                              <div className="card-body">
-                                <div className="list-group list-group-flush mt-n4 ">
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="name"
-                                          value={filters.name}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter name"
-                                        />  
-                                      </div>
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="email"
-                                          value={filters.email}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter email"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                  
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="mobile"
-                                          value={filters.mobile}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter mobile"
-                                        />
-                                      </div>
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="source"
-                                          value={filters.source}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter source"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                  
-                                  <div className="list-group-item">
-                                    <div className="row">
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="department"
-                                          value={filters.department}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter department"
-                                        />
-                                      </div>
-                                      <div className="col-6">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          name="company"
-                                          value={filters.company}
-                                          onChange={handleFilterChange}
-                                          placeholder="Enter company"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                  
-                                </div>
-                              </div>
-                              <div className="card-footer">
-                                <button className="btn btn-sm btn-primary" type="submit">Apply</button>
-                              </div>
-                            </form>
-                          </div>
+                          {/* Use the Filters component here */}
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={ProfilingService.getProfilingFilter} />
                         </div>
                       </div>
                     </div>
 
-                    <div className="table-responsive">
-                      {loading ? (
-                        <div>Loading...</div>
-                      ) : (
-                        <table className="table table-hover table-sm">
-                          <thead>
-                            <tr>
-                              <th scope="col">
-                                <div className="form-check">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={selectedRows.length === paginatedRows.length && paginatedRows.length > 0}
-                                    onChange={handleSelectAllChange}
-                                    disabled={rows.length === 0}
-                                  />
-                                </div>
-                              </th>
-                              <th scope="col" />
-                              <th scope="col">Name</th>
-                              <th scope="col">Email</th>
-                              <th scope="col">Phone No</th>
-                              <th scope="col">Mobile No</th>
-                              <th scope="col">Department</th>
-                              <th scope="col">Company</th>
-                              <th scope="col">Designation</th>
-                              <th scope="col">Source</th>
-                            </tr>
-                          </thead>
-                          <tbody className="list fs-base">
-                            {paginatedRows.map((row) => (
-                              <tr key={row.id}>
-                                <td>
-                                  <div className="form-check">
-                                    <input
-                                      className="form-check-input list-checkbox"
-                                      id={`listCheckbox${row.id}`}
-                                      type="checkbox"
-                                      checked={selectedRows.includes(row.id)}
-                                      onChange={() => handleCheckboxChange(row.id)}
-                                    />
-                                  </div>
-                                </td>
-                                <td className="text-end">
-                                  <div className="dropdown profiling-dropdown">
-                                    <NavLink
-                                      className="dropdown-ellipses dropdown-toggle"
-                                      to=""
-                                      role="button"
-                                      data-bs-toggle="dropdown"
-                                      aria-haspopup="true"
-                                      aria-expanded="false"
-                                    >
-                                      <i className="fe fe-more-vertical" />
-                                    </NavLink>
-                                    <div className="dropdown-menu dropdown-menu-end">
-                                      <NavLink to={`/profiling/${row.id}`} className="dropdown-item">View</NavLink>
-                                      <NavLink to={`/profiling/${row.id}/edit/`} className="dropdown-item">Edit</NavLink>
-                                      <NavLink to="/" className="dropdown-item">Assign</NavLink>
-                                      <NavLink to="#" className="dropdown-item" onClick={(e) => {
-                                        e.preventDefault();
-                                        setSelectedRows([row.id]);
-                                        setShowConfirmModal(true);
-                                      }}>Delete
-                                      </NavLink>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td>
-                                  <NavLink to={`/profiling/${row.id}`}><span className="tables-email">{row.name}</span></NavLink>
-                                </td>
-                                <td>
-                                  <span className="tables-email">{row.email}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-phone">{row.phone_no}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-mobile">{row.mobile_no}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-department">{row.department}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-company">{row.company}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-designation">{row.designation}</span>
-                                </td>
-                                <td>
-                                  <span className="tables-source">{row.source}</span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      )}
-                    </div>
+                    {/* Common Table component*/}
+                    <CommonTable
+                      loading={loading}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      onCheckboxChange={handleCheckboxChange}
+                      selectedRows={selectedRows}
+                      handleShowAssignModal={handleShowAssignModal}
+                      setSelectedRows={setSelectedRows}
+                      basePath="profiling"
+                      showLimitedOptions={false}
+                      handleShowStatusModal={handleShowStatusModal}
+                      getStatusBadgeClass={getStatusBadgeClass}
+                      offset={offset}
+                      handleDelete={handleDelete}
+                      superAdmin={superAdmin}
+                    />
+                    <ToastContainer />
 
-                    {/* Delete Confirmation Modal */}
-                    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)}>
-                      <Modal.Header closeButton>
-                        <Modal.Title>Confirm Deletion</Modal.Title>
-                      </Modal.Header>
-                      <Modal.Body>Are you sure you want to delete the selected item?</Modal.Body>
-                      <Modal.Footer>
-                        <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-                        <Button
-                          variant="danger"
-                          onClick={() => {
-                            handleDelete(selectedRows);
-                          }}
-                        >
-                          Delete
-                        </Button>
-                      </Modal.Footer>
-                    </Modal>
+                    {/* Pagination Component */}
+                    <Pagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      setCurrentPage={setCurrentPage}
+                    />
 
-                    <div className="card-footer">
-                      {totalPages > 1 && (
-                        <nav aria-label="Page navigation">
-                          <ul className="pagination">
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage - 1)}
-                                disabled={currentPage === 1}
-                              >
-                                Previous
-                              </button>
-                            </li>
-                            {[...Array(totalPages)].map((_, index) => (
-                              <li
-                                key={index}
-                                className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
-                              >
-                                <button
-                                  className="page-link"
-                                  onClick={() => handlePageChange(index + 1)}
-                                >
-                                  {index + 1}
-                                </button>
-                              </li>
-                            ))}
-                            <li className="page-item">
-                              <button
-                                className="page-link"
-                                onClick={() => handlePageChange(currentPage + 1)}
-                                disabled={currentPage === totalPages}
-                              >
-                                Next
-                              </button>
-                            </li>
-                          </ul>
-                        </nav>
-                      )}
-                    </div>
+                    {/* Assign Modal */}
+                    <Assign
+                      show={showAssignModal}
+                      handleClose={handleCloseAssignModal}
+                      handleSubmit={handleSubmit}
+                      control={control}
+                      AssigneeList={AssigneeList}
+                      onSubmit={onSubmit}
+                      errors={errors}
+                    />
 
+                    {/* Change Status Modal */}
+                    <ChangeStatusModal
+                      show={showStatusModal}
+                      handleClose={handleCloseStatusModal}
+                      handleSubmit={handleStatusSubmit}
+                      control={statusControl}
+                      status={profilingStatusOptions}
+                      onSubmit={onSubmitStatus}
+                      errors={errors}
+                    />
+
+                    {/* Import Modal */}
+                    <Import
+                      show={showImportModal}
+                      handleClose={handleCloseImportModal}
+                      refreshData={refreshData}
+                      modalTitle="Import Profiling"
+                      pageHeaderTitle="Profiling Data"
+                      service={ProfilingService}
+                      columns={columns}
+                      instructions={instructions}
+                      statusOptions={profilingStatusOptions}
+                      sampleFileUrl="/assets/sample files/sample_profiling_import_file.xlsx"
+                      sampleFileName="sample_profiling_import_file.xlsx"
+                    />
+
+                    {/* Confirmation Modal */}
+                    {showConfirmModal && (
+                      <ConfirmModal
+                        show={showConfirmModal}
+                        onCancel={() => setShowConfirmModal(false)}
+                        onConfirm={async () => {
+                          const success = await onDelete(selectedProfileId);
+                          if (success) {
+                            setShowConfirmModal(false);
+                            setSelectedProfileId(null);
+                          }
+                        }}
+                        heading="Delete Profile"
+                        content="Are you sure you want to delete this profile?"
+                        type="profiling"
+                      />
+                    )}
                   </div>
                 </div>
               </div>

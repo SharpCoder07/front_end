@@ -1,0 +1,390 @@
+import { useEffect, useState, useCallback } from 'react'
+import AppHeader from '../../components/AppHeader'
+import AppSidebar from '../../components/AppSidebar'
+import PageHeader from '../../components/PageHeader'
+import { ToastContainer, toast } from 'react-toastify'
+import FieldVisitService from '../../services/FieldVisitService'
+import Filters from '../../components/Filters'
+import Pagination from '../../components/Pagination'
+import { PageLimit } from '../../utils/ConstantUtils'
+import CommonTable from '../../components/CommonTable'
+import UseDebounce from '../../hooks/UseDebounce'
+import { DebounceDelay } from '../../utils/ConstantUtils'
+import Assign from '../../modals/Assign'
+import { useForm } from 'react-hook-form'
+import ChangeStatusModal from '../../modals/ChangeStatus'
+import ConfirmModal from '../../modals/ConfirmModal'
+import UsersService from '../../services/UsersService'
+import { fieldVisitStatusOptions } from '../../utils/OptionUtils'
+
+const ListFieldVisit = () => {
+    const { handleSubmit, formState: { errors }, control } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+    const [loading, setLoading] = useState(false)
+    const [rows, setRows] = useState([])
+    const [error, setError] = useState('')
+    const [alert, setAlert] = useState(false)
+    const [currentPage, setCurrentPage] = useState(1)
+    const pageLimit = PageLimit;
+    const [itemsPerPage, setPageLimit] = useState(pageLimit);
+    const offset = (currentPage - 1) * itemsPerPage;
+    const [totalPages, setTotalPages] = useState(1)
+    const [searchTerm, setSearchTerm] = useState('')
+    const [appliedFilters, setAppliedFilters] = useState({})
+    const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const [superAdmin, setSuperAdmin] = useState(false);
+    const [selectedRows, setSelectedRows] = useState([]);
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const [assigneeList, setAssigneeList] = useState([]);
+    const [selectedFieldVisitId, setSelectedFieldVisitId] = useState(null);
+    const [showStatusModal, setShowStatusModal] = useState(false);
+    const [user, setUser] = useState({});
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [fieldVisitIds, setFieldVisitIds] = useState([]);
+
+
+
+
+    const fetchAllFieldVisits = useCallback(async () => {
+        try {
+            setLoading(true)
+            const response = await FieldVisitService.getAll({
+                page: currentPage,
+                limit: itemsPerPage,
+                offset: offset,
+                search: debouncedSearchTerm,
+                filters: appliedFilters
+            })
+            if (response.status === 200) {
+                setRows(response?.data?.data?.fieldVisits)
+                setTotalPages(response?.data?.data?.totalPages)
+                setLoading(false)
+            }
+        } catch (error) {
+            setError("Error in fetching field visits", error.message)
+            toast.error(error?.response?.data?.message || error?.message)
+            setLoading(false)
+        }
+    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters]);
+
+    useEffect(() => {
+        fetchAllFieldVisits()
+    }, [fetchAllFieldVisits])
+
+    const handleSearchChange = (event) => {
+        setSearchTerm(event.target.value)
+        setCurrentPage(1)
+    }
+
+    const handleItemsPerPageChange = (event) => {
+        setPageLimit(event.target.value)
+        setCurrentPage(1)
+    }
+    const handleApplyFilters = (filters) => {
+        setAppliedFilters(filters)
+        setCurrentPage(1)
+    }
+    const handleDeleteClick = (row) => {
+        setSelectedFieldVisitId(row.id);
+        setShowConfirmModal(true);
+    }
+
+    const onDelete = async () => {
+        try {
+            const response = await FieldVisitService.delete(selectedFieldVisitId);
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Field visit deleted successfully.');
+                fetchAllFieldVisits();
+                setShowConfirmModal(false);
+            }
+        } catch (error) {
+            console.error('Error deleting field visit:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to delete field visit. Please try again later.');
+        }
+    }
+    const handleUserData = (user) => {
+        setUser(user);
+        setSuperAdmin(user?.is_super_admin || false);
+
+    }
+
+    const handleShowAssignModal = async (fieldVisitIds) => {
+        setFieldVisitIds(fieldVisitIds);
+        try {
+            const response = await UsersService.list();
+            if (response.status === 200) {
+                const formattedAssigneeList = response.data.data.map(assignee => ({
+                    value: assignee.id,
+                    label: assignee.name + ' - ' + assignee.email,
+                }));
+                setAssigneeList(formattedAssigneeList);
+                setShowAssignModal(true);
+            }
+        } catch (error) {
+            console.error(error?.response?.data?.message || error?.message);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+        }
+    }
+
+    const handleShowStatusModal = (fieldVisitId) => {
+        setSelectedFieldVisitId(fieldVisitId);
+        setShowStatusModal(true);
+    }
+    const handleClose = () => {
+        setShowAssignModal(false);
+        setSelectedRows([]);
+        setShowStatusModal(false);
+        setSelectedFieldVisitId(null);
+    }
+    const handleSelectAllChange = (e) => {
+        const isChecked = e.target.checked;
+        if (isChecked && rows.length > 0) {
+            setSelectedRows(rows.map(row => row.id));
+        } else {
+            setSelectedRows([]);
+
+        }
+    };
+    const handleCheckboxChange = (rowId) => {
+        setSelectedRows(prevSelectedRows =>
+            prevSelectedRows.includes(rowId)
+                ? prevSelectedRows.filter(id => id !== rowId)
+                : [...prevSelectedRows, rowId]
+        );
+
+        if (!selectedRows.includes(rowId)) {
+
+        } else if (selectedRows.length === 1) {
+
+        }
+    };
+    const onStatusSubmit = async (data) => {
+        try {
+            data.status = data?.status?.value;
+            const response = await FieldVisitService.changeStatus(selectedFieldVisitId, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Status updated successfully.');
+                fetchAllFieldVisits();
+                setShowStatusModal(false);
+            }
+        } catch (error) {
+            console.error('Error updating status:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to update status. Please try again later.');
+        }
+    }
+    const onAssigneeSubmit = async (data) => {
+        try {
+            const assigneeId = data?.assignee?.value;
+            data.field_visit_ids = fieldVisitIds;
+            delete data.assignee;
+            const response = await FieldVisitService.assign(assigneeId, {data});
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Assignees updated successfully.');
+                fetchAllFieldVisits();
+                setShowAssignModal(false);
+                setSelectedRows([]);
+            }
+        } catch (error) {
+            console.error('Error updating assignees:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to update assignees. Please try again later.');
+        }
+    }
+
+    const getStatusBadgeClass = (status) => {
+        switch (status) {
+            case 'cancelled':
+                return 'badge bg-danger';
+            case 'not-available':
+                return 'badge bg-secondary';
+            case 'in-progress':
+                return 'badge bg-info';
+            case 'meeting-done':
+                return 'badge bg-primary';
+            case 'lead-generated':
+                return 'badge bg-success';
+            default:
+                return 'badge bg-dark';
+        }
+    };
+    const filterFields = [
+        { name: 'customer_id', placeholder: 'Company', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+        { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+        { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+        { name: 'origin', placeholder: 'Origin', Dropdown: "yes" },
+        { name: 'destination', placeholder: 'Destination', Dropdown: "yes" },
+        { name: 'purpose', placeholder: 'Purpose', Dropdown: "yes" },
+        { name: 'contact_person_name', placeholder: 'Contact Person Name', Dropdown: "yes" },
+        { name: 'contact_person_number', placeholder: 'Contact Person Number', Dropdown: "yes" },
+        { name: 'contact_person_email', placeholder: 'Contact Person Email', Dropdown: "yes" },
+        { name: 'visit_date', placeholder: 'Visit Date', DateDropdown: "yes" },
+    ]
+    const columns = [
+        { Header: '', accessor: '', sample: 'Sample Data' },
+        { Header: '#', accessor: 'id', sample: 'Sample Data' },
+        { Header: 'Customer', accessor: 'customer', sample: 'Sample Data', freeze: true },
+        { Header: 'Contact Person Name', accessor: 'contact_person_name', sample: 'Sample Data' },
+        { Header: 'Contact Person Email', accessor: 'contact_person_email', sample: 'Sample Data' },
+        { Header: 'Contact Person Number', accessor: 'contact_person_number', sample: 'Sample Data' },
+        { Header: 'Origin', accessor: 'origin', sample: 'Sample Data' },
+        { Header: 'Destination', accessor: 'destination', sample: 'Sample Data' },
+        { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
+        { Header: 'Purpose', accessor: 'purpose', sample: 'Sample Data' },
+        { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
+        { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+        { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
+        { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] },
+    ];
+    return (
+        <>
+            <AppSidebar />
+            <div className="main-content">
+                <AppHeader userData={handleUserData} />
+                <div className="container-fluid">
+                    <div className="row justify-content-center">
+                        <div className="col-12 ">
+                            <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+                                module="field-visits"
+                                extraButtons={Array.isArray(selectedRows) &&
+                                    selectedRows.length >= 1 &&
+                                    selectedRows.length <= rows.length && (
+                                        <button
+                                            className="btn btn-sm btn-danger me-2"
+                                            onClick={() => {
+                                                if (handleShowAssignModal) {
+                                                    handleShowAssignModal(selectedRows);
+                                                }
+                                            }}
+                                        >
+                                            Assign Selected
+                                        </button>
+                                    )} />
+                            {alert && (
+                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <strong> {error}!</strong>
+                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            )}
+                            <div className="tab-content">
+                                <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
+                                    <div className="card">
+                                        <div className="card-header">
+                                            <div className="row align-items-center">
+                                                <div className="col">
+                                                    <form>
+                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                            <input
+                                                                className="form-control list-search"
+                                                                type="text"
+                                                                placeholder="Search"
+                                                                value={searchTerm}
+                                                                onChange={handleSearchChange}
+                                                            />
+                                                            <span className="input-group-text">
+                                                                <i className="fe fe-search" />
+                                                            </span>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                                <div className="col-auto me-n3">
+                                                    <form>
+                                                        <select
+                                                            className="form-select form-select-sm form-control-flush"
+                                                            value={itemsPerPage}
+                                                            onChange={handleItemsPerPageChange}
+                                                        >
+                                                            <option value="20">20 per page</option>
+                                                            <option value="40">40 per page</option>
+                                                            <option value="60">60 per page</option>
+                                                            <option value="100">100 Records</option>
+                                                        </select>
+                                                    </form>
+                                                </div>
+                                                <div className="col-auto">
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={FieldVisitService.getPlansFilter} />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Common Table component*/}
+                                        <CommonTable
+                                            loading={loading}
+                                            rows={rows}
+                                            columns={columns}
+                                            onSelectAllChange={handleSelectAllChange}
+                                            onCheckboxChange={handleCheckboxChange}
+                                            selectedRows={selectedRows}
+                                            handleShowAssignModal={handleShowAssignModal}
+                                            setSelectedRows={setSelectedRows}
+                                            basePath="field-visits"
+                                            showLimitedOptions={false}
+                                            handleShowStatusModal={handleShowStatusModal}
+                                            getStatusBadgeClass={getStatusBadgeClass}
+                                            offset={offset}
+                                            handleDelete={handleDeleteClick}
+                                            superAdmin={superAdmin}
+                                        />
+
+                                        {/* Pagination Component */}
+                                        <Pagination
+                                            currentPage={currentPage}
+                                            totalPages={totalPages}
+                                            setCurrentPage={setCurrentPage}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <ToastContainer />
+
+            {showAssignModal && (
+                <Assign
+                    show={showAssignModal}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    AssigneeList={assigneeList}
+                    onSubmit={onAssigneeSubmit}
+                    errors={errors}
+                    isMulti={false}
+                />
+            )}
+
+            {showStatusModal && (
+                <ChangeStatusModal
+                    show={showStatusModal}
+                    handleClose={handleClose}
+                    handleSubmit={handleStatusSubmit}
+                    control={statusControl}
+                    onSubmit={onStatusSubmit}
+                    errors={errors}
+                    status={fieldVisitStatusOptions}
+                />
+            )}
+
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={() => setShowConfirmModal(false)}
+                    onConfirm={async () => {
+                        const success = await onDelete(selectedFieldVisitId);
+                        if (success) {
+                            setShowConfirmModal(false);
+                            setSelectedFieldVisitId(null);
+                        }
+                    }}
+                    id={selectedFieldVisitId}
+                    heading="Delete Field Visit"
+                    content="Are you sure you want to delete this field visit?"
+                />
+            )}
+        </>
+    )
+}
+
+export default ListFieldVisit

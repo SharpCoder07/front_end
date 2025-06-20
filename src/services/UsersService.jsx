@@ -6,7 +6,7 @@ const axiosConfig = {
   },
 };
 
-const BASE_URL = process.env.REACT_APP_API_URL;
+const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 
 const UsersService = {
 
@@ -19,7 +19,7 @@ const UsersService = {
         throw error.response.data;
       }else{
         console.log("Error in creating user.", [error]);
-        throw new Error(error);
+        throw new Error(error.response?.data?.message || error.message);
       }
     }
   },
@@ -29,7 +29,7 @@ const UsersService = {
       return await api.put(`${BASE_URL}/user/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating user.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -38,7 +38,7 @@ const UsersService = {
       return await api.delete(`${BASE_URL}/user/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting user.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -47,18 +47,53 @@ const UsersService = {
       return await api.get(`${BASE_URL}/user/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting user detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
-  getAll: async () => {
+  list: async () => {
     try {
-      return await api.get(`${BASE_URL}/user`, axiosConfig);
+      return await api.get(`${BASE_URL}/user/list`, axiosConfig);
     } catch (error) {
-      console.log("Error in getting users.", [error]);
-      throw new Error(error.message);
+      console.log("Error in getting user detail.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
     }
-  }
+  },
+
+  getAll: async ({page, limit, search, offset, filters} = {}) => {
+    try {
+      let queryParams = [];
+
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/user${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting users", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
+  ChangePassword: async(data) => {
+      try{
+          return await api.post(`${BASE_URL}/user/change-password/`, data, { withCredentials: true });
+      }catch(error){
+          console.log("Error in reset password.", [error]);
+          const errorMessage = error.response?.data?.message || "An unknown error occurred during password reset";
+          throw new Error(errorMessage);
+      }
+  },
 };
 
 export default UsersService;

@@ -3,6 +3,7 @@ import api from '../api';
 const axiosConfig = {
   headers: {
     'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache'
   },
 };
 const BASE_URL = process.env.REACT_APP_API_URL;
@@ -31,7 +32,7 @@ const CallLogService = {
       return await api.delete(`${BASE_URL}/call-logs/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in deleting call-logs.", [error]);
-      throw error;
+      throw new Error (error.response?.data?.message || error.message) || error;
     }
   },
   
@@ -40,7 +41,7 @@ const CallLogService = {
       return await api.get(`${BASE_URL}/call-logs/${id}`, axiosConfig);
     }catch(error){
       console.log("Error in getting call-logs data.", [error]);
-      return error;
+      throw new Error (error.response?.data?.message || error.message) || error;
     }
   },
 
@@ -49,16 +50,17 @@ const CallLogService = {
       return await api.get(`${BASE_URL}/call-logs`, axiosConfig); 
     }catch(error){
       console.log("Error in getting call-logss data.", [error]);
-      throw error;
+      throw new Error (error.response?.data?.message || error.message) || error;
     }
   },
 
   getLogByType: async (type, id) => {
+    console.log("type", type)
     try {
       return await api.get(`${BASE_URL}/call-logs/${type}/${id}`, axiosConfig);  
     } catch (error) {
       console.log("Error in getting call-logs data.", [error]);
-      throw error;
+      throw new Error (error.response?.data?.message || error.message) || error;
     }
   }
   

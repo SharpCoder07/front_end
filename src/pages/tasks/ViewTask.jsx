@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -8,20 +8,19 @@ import { FaRegEdit } from "react-icons/fa";
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import { toast, ToastContainer } from 'react-toastify';
-import AssignTaskModal from './TaskModals/AssignModal';
-import ChangeStatusModal from './TaskModals/ChangeStatus';
+import Assign from '../../modals/Assign';
+import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
-import {Button } from 'react-bootstrap';
+import RecentActivity from '../../components/RecentActivity';
+import ViewCard from '../../components/viewcard/ViewCard';
+
 function ViewTask() {
   const { id } = useParams();
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const { formState: { errors }, control, handleSubmit } = useForm();
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
-
-
   const [AssigneeList, setAssigneeList] = useState([]);
   const status = [
     { value: 'not_started', label: 'Not Started' },
@@ -31,40 +30,109 @@ function ViewTask() {
     { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
     { value: 'testing', label: 'Testing' },
   ];
-
   const priority = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ];
+  const [user, setUser] = useState({});
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
-  // Modal state management
+  const renderTags = (tags) => {
+    try {
+      const parsedTags = JSON.parse(tags);
+      if (Array.isArray(parsedTags)) {
+        return parsedTags.join(', ');
+      }
+    } catch (error) {
+      return tags;
+    }
+    return tags;
+  };
+
+  const fields = [
+    { label: 'Subject', key: 'subject' },
+    { label: 'Start Date', key: 'start_date' },
+    { label: 'Due Date', key: 'due_date' },
+    { label: 'Type', key: 'type' },
+    { label: 'Tags', key: 'tags', render: renderTags },
+    {
+      label: 'Priority',
+      key: 'priority',
+      render: (priority) => {
+        const badgeClass =
+          priority === 'low' ? 'bg-primary' :
+            priority === 'medium' ? 'bg-warning' :
+              priority === 'high' ? 'bg-success' :
+                'bg-danger';
+        const statusText =
+          priority === 'low' ? 'Low' :
+            priority === 'medium' ? 'Medium' :
+              priority === 'high' ? 'High' :
+                'Urgent';
+
+        return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+      }
+    },
+    {
+      label: 'Status',
+      key: 'status',
+      render: (status) => {
+        const badgeClass =
+          status === 'not_started' ? 'bg-primary' :
+            status === 'in_progress' ? 'bg-warning' :
+              status === 'completed' ? 'bg-success' :
+                status === 'on_hold' ? 'bg-danger' :
+                  status === 'testing' ? 'bg-secondary' :
+                    'bg-info';
+        const statusText =
+          status === 'not_started' ? 'Not Started' :
+            status === 'in_progress' ? 'In Progress' :
+              status === 'completed' ? 'Completed' :
+                status === 'on_hold' ? 'On Hold' :
+                  status === 'testing' ? 'Testing' :
+                    'Awaiting Feedback';
+
+        return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+      }
+    },
+    {
+      label: 'Assignees', key: 'users', render: (users) => users && users.length > 0
+        ? users.map(user => user.name).join(', ')
+        : 'No Assignees'
+    },
+    { label: 'Description', key: 'description' },
+  ];
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showPriorityModal, setShowPriorityModal] = useState(false);
-
-
   const handleCloseAssignModal = () => setShowAssignModal(false);
   const handleShowAssignModal = () => setShowAssignModal(true);
-
   const handleCloseStatusModal = () => setShowStatusModal(false);
   const handleShowStatusModal = () => setShowStatusModal(true);
-
   const handleClosePriorityModal = () => setShowPriorityModal(false);
   const handleShowPriorityModal = () => setShowPriorityModal(true);
+  const [showRecentActivity, setShowRecentActivity] = useState(false);
+  const handleShowRecentActivity = () => setShowRecentActivity(true);
+  const handleClosRecentActivity = () => setShowRecentActivity(false);
+  const type = "task";
 
   useEffect(() => {
     const fetchTask = async () => {
       try {
+        setLoading(true);
         const response = await TasksService.getTask(id);
         if (response.status) {
           setTask(response.data.data);
         } else {
-          setError(response.data.message);
+          toast.error(response?.data?.message || "An error occurred fetching task");
         }
       } catch (error) {
-        setError('Something went wrong');
+        toast.error(error?.response?.data?.message || error?.message || 'Error while fetching task');
+        console.error('Error fetching task', error);
       } finally {
         setLoading(false);
       }
@@ -72,16 +140,16 @@ function ViewTask() {
 
     const fetchAssignees = async () => {
       try {
-        const response = await UsersService.getAll();
+        const response = await UsersService.list();
         const assignees = response.data.data;
 
         const formattedAssigneeList = assignees.map((assignee) => ({
           value: assignee.id,
-          label: assignee.name,
+          label: assignee.name + ' - ' + assignee.email,
         }));
-
         setAssigneeList(formattedAssigneeList);
-      } catch (err) {
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error in loading assignees');
         toast.error('Failed to load assignees');
       }
     };
@@ -106,20 +174,18 @@ function ViewTask() {
         if (taskResponse.status) {
           setTask(taskResponse.data.data);
         } else {
-          toast.error('Failed to update task');
+          toast.error(taskResponse?.data?.message || 'Failed to update task');
         }
-
-        toast.success('Task assigned to user successfully');
+        toast.success(response?.data?.message || 'Task assigned to user successfully');
         handleCloseAssignModal();
       } else {
-        toast.error('Failed to assign task');
+        toast.error(response?.data?.message || 'Failed to assign task');
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'Error while assigning task');
+      console.error('Error assigning task', error);
     }
   };
-
-
 
   const onSubmitStatus = async (data) => {
     try {
@@ -130,16 +196,17 @@ function ViewTask() {
       };
 
       const response = await TasksService.changeTaskStatus(id, requestBody);
-
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, status: data.status.value }));
-        toast.success('Task status updated successfully');
+        toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();
       } else {
-        toast.error('Failed to update task status');
+        toast.error(response?.data?.message || 'Failed to update task status');
       }
     } catch (error) {
       toast.error('An error occurred while updating the task status');
+      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task status');
+      console.error('Error in updating the task status', error);
     }
   };
 
@@ -152,34 +219,51 @@ function ViewTask() {
       };
 
       const response = await TasksService.changeTaskPriority(id, requestBody);
-
       if (response.status === 200) {
         setTask(prevTask => ({ ...prevTask, priority: data.priority.value }));
-        toast.success('Task priority updated successfully');
+        toast.success(response?.data?.message || 'Task priority updated successfully');
         handleClosePriorityModal();
       } else {
-        toast.error('Failed to update task priority');
+        toast.error(response?.data?.message || 'Failed to update task priority');
       }
     } catch (error) {
-      toast.error('An error occurred while updating the task priority');
+      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task priority');
+      console.error('Error updating the task priority', error);
     }
   };
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+  const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
+  if (loading) {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row">
             <PageHeader
               title="Task"
-              button_label2="Assign"
-              buttonAttributes2={{ onClick: handleShowAssignModal }}
-              className2="btn btn-info me-1"
+              button_label="Assign"
+              button_label1={hasAccess ? "Recent Activity" : null}
+              button_label2="Back"
+              link_to2="/tasks"
+              buttonAttributes={{ onClick: handleShowAssignModal }}
+              buttonAttributes1={{ onClick: handleShowRecentActivity }}
+              className="btn btn-sm btn-info"
+              className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+              className2="btn btn-primary btn-sm ms-2"
+              user={user}
+              module="tasks"
             />
             <div className="container card p-5">
               <div>
@@ -188,126 +272,24 @@ function ViewTask() {
                 </NavLink>
               </div>
               <div className="row">
-                <div className="col-12 col-md-12 col-lg-8 mb-4">
-                  <div className="card p-4">
-                    <form>
-                      <div className="row">
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Subject:</label>
-                            <label>{task.subject}</label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Start Date:</label>
-                            <label>{task.start_date}</label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Due Date:</label>
-                            <label>{task.due_date}</label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Tags:</label>
-                            <label>
-                              {task.tags ? Array.isArray(JSON.parse(task.tags)) ? JSON.parse(task.tags).join(", ") : "Invalid tags format" : "No tags available"}
-                            </label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Description:</label>
-                            <label>{task.description}</label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Type:</label>
-                            <label>{task.type}</label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Attachment:</label>
-                            <label>{task.attachment}</label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between">
-                            <label className="form-label">Assignees:</label>
-                            <label className="form-label">
-                              {task.users && task.users.length > 0
-                                ? task.users.map(user => user.name).join(", ")
-                                : "No assignees"}
-                            </label>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between align-items-center">
-                            <label className="form-label">Priority:</label>
-                            <div>
-                            <label>{task.priority}</label>
-                            <span><Button size="sm" className="btnC">
-                                  <FaRegEdit size={15} onClick={handleShowPriorityModal} /></Button>
-                            </span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="form-group d-flex justify-content-between align-items-center">
-                            <label className="form-label">Task Status:</label>
-                            <div>
-                            <label>{task.status}</label>
-                            <span><Button size="sm" className="btnC">
-                                  <FaRegEdit size={15} onClick={handleShowStatusModal} /></Button>
-                            </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </form>
-                  </div>
-                </div>
+                <ViewCard data={task}
+                  handleShowStatusModal={handleShowStatusModal}
+                  handleShowPriorityModal={handleShowPriorityModal}
+                  fields={fields} />
 
-                <div className="col-12 col-md-12 col-lg-4 mb-4">
-                  <div className="card">
-                    <div className="card-header">
-                      <h4 className="card-header-title">Recent Activity</h4>
-                      <a className="small" href="#!">View all</a>
-                    </div>
-                    <div className="card-body">
-                      <div className="list-group list-group-flush list-group-activity my-n3">
-                        <div className="list-group-item">
-                          <div className="row">
-                            <div className="col-auto">
-                              <div className="avatar avatar-sm">
-                                <div className="avatar-title fs-lg bg-primary-subtle rounded-circle text-primary">
-                                  <i className="fe fe-mail"></i>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col ms-n2">
-                              <h5 className="mb-1">Launchday 1.4.0 update email sent</h5>
-                              <p className="small text-gray-700 mb-0">Sent to all 1,851 subscribers over a 24-hour period</p>
-                              <small className="text-body-secondary">2m ago</small>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <RecentActivity
+                  type={type}
+                  show={showRecentActivity}
+                  onHide={handleClosRecentActivity}
+                />
+
               </div>
             </div>
           </div>
         </div>
 
         {/* Assign Task Modal */}
-        <AssignTaskModal
+        <Assign
           show={showAssignModal}
           handleClose={handleCloseAssignModal}
           handleSubmit={handleSubmit}
@@ -328,8 +310,8 @@ function ViewTask() {
           errors={errors}
         />
 
-         {/* Change Status Modal */}
-         <ChangePriorityModal
+        {/* Change Status Modal */}
+        <ChangePriorityModal
           show={showPriorityModal}
           handleClose={handleClosePriorityModal}
           handleSubmit={handlePrioritySubmit}
@@ -339,7 +321,7 @@ function ViewTask() {
           errors={errors}
         />
 
-        <ToastContainer />
+        <ToastContainer containerId={"toast-container"} />
       </div>
     </>
   );

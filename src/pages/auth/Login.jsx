@@ -1,24 +1,34 @@
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { login } from "../../store/slices/AuthSlice";
 
 export default function Login(){
     const {register, handleSubmit, formState: {errors}} = useForm();
     const [error, setError] = useState('');
     const [alert, setAlert] = useState(false);
     const [showPassword, setShowPassword] = useState(true);
-    const {auth, login} = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const dispatch = useDispatch();
+    const token = useSelector((state) => state.auth.token);
+
+    useEffect(() => {
+        if (token) {
+            const redirectTo = location.state?.from?.pathname || "/dashboard";
+            navigate(redirectTo, { replace: true });
+        }
+    }, [token, navigate, location]);
 
     const handleLogin = async (data) => {
         try{
-
             const response = await AuthService.login({data});
             if(response.status === 200 ){
-                login(response.data.data.token);
+                const { token, user } = response.data.data;
+
+                dispatch(login({ token, user }));
                 setTimeout(() => {
                     navigate(location.state?.from?.pathname || "/dashboard");
                 }, 1000)   
@@ -37,12 +47,8 @@ export default function Login(){
         setShowPassword(!showPassword);
     }
     useEffect(() => {
-        if (auth) {
-            const redirectTo = location.state?.from?.pathname || "/dashboard";
-            navigate(redirectTo, { replace: true });
-        }
        document.getElementsByTagName('body')[0].className = 'd-flex align-items-center bg-auth border-top border-top-2 border-primary'; 
-    }, [auth, navigate, location]);
+    }, [ navigate, location]);
 
     return (
         <>
@@ -67,12 +73,18 @@ export default function Login(){
                                     {errors.email && <div className="text-danger">{errors.email.message}</div>}
                                 </div>
                                 <div className="form-group">
-                                    <label className="form-label">
-                                        Password
-                                    </label>
-                                    <a href="password-reset-cover.html" className="form-text small text-body-secondary">
-                                        Forgot password?
-                                    </a>
+                                    <div className="row">
+                                        <div className="col">
+                                            <label className="form-label">
+                                                Password
+                                            </label>
+                                        </div>
+                                        <div className="col-auto">
+                                            <NavLink to="/forget-password" className="form-text small text-body-secondary">
+                                                Forgot password?
+                                            </NavLink>
+                                        </div>
+                                    </div>
                                     <div className="input-group input-group-merge">
                                         <input type={!showPassword ? "text" : "password"} {...register('password', {required: "Password is required"})} className={`form-control ${errors.password ? 'is-invalid' : ''}`} placeholder="Enter your password" />
                                         <span className="input-group-text">

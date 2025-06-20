@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -7,47 +7,47 @@ import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { WithContext as ReactTags } from 'react-tag-input';
+import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
 
 const CreateTask = () => {
   const navigate = useNavigate();
-  const { customerId } = useParams();
-  const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue } = useForm();
+  const { register, handleSubmit, formState: { errors, isSubmitting }, control, getValues, watch, setValue } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [attachment, setAttachment] = useState(null);
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const today = new Date().toISOString().split('T')[0];
-
-
+  const startDate = watch('start_date')
   const options = [
     { value: 'low', label: 'Low' },
     { value: 'medium', label: 'Medium' },
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' }
   ];
-
-  const startDate = watch('start_date')
+  const [user, setUser] = useState({});
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
   useEffect(() => {
     const fetchAssignees = async () => {
       try {
-        const response = await UsersService.getAll();
+        const response = await UsersService.list();
         const assignees = response.data.data;
 
         const formattedAssigneeList = assignees.map((assignee) => ({
           value: assignee.id,
-          label: assignee.name,
+          label: assignee.name + '-' + assignee.email,
         }));
 
         setAssigneeList(formattedAssigneeList);
-      } catch (err) {
-        toast.error('Failed to load assignees');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
+      console.error('Error loading assignees', error);
       }
     };
 
@@ -55,17 +55,15 @@ const CreateTask = () => {
       try {
         const response = await ConfigurationsService.getAllModules();
         const modules = response.data.data;
-
-        console.log(modules)
-
         const formattedType = modules.map((module, index) => ({
           value: index.toString(),
-          label: module.name,
+          label: module.label,
         }));
 
         setTypeOptions(formattedType);
-      } catch (err) {
-        toast.error('Failed to load types');
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load types');
+        console.error('Error loading types', error);
       }
     };
 
@@ -73,47 +71,17 @@ const CreateTask = () => {
     fetchType();
   }, []);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setAttachment(file);
-    }
-  };
-
-  const handleTagDelete = (index) => {
-    const newTags = tags.filter((tag, i) => i !== index);
-    setTags(newTags);
-  };
-
-  const handleTagAddition = (tag) => {
-    const newTags = [...tags, tag];
-    setTags(newTags);
-  };
-
-  const handleTagDrag = (tag, currPos, newPos) => {
-    const newTags = tags.slice();
-    newTags.splice(currPos, 1);
-    newTags.splice(newPos, 0, tag);
-    setTags(newTags);
-  };
   const onSubmit = async (data) => {
     setLoading(true);
 
-    const attachmentUrl = attachment ? 'https://example.com/' + attachment.name : null;
     const requestBody = {
       data: {
-        customer_id: customerId || 1,
-        attachment: attachmentUrl,
-        assignees: data.assignees?.map(assignee => assignee.value) || [],
-        tags: tags.map(tag => tag.text),
-        priority: data.priority?.value,
-        type: data.type?.label,
-        is_public: data.is_public,
-        is_billable: data.is_billable,
-        subject: data.subject,
-        start_date: data.start_date,
-        due_date: data.due_date,
-        description: data.description,
+        ...data,
+        company_id: user?.company_id || 0,
+        assignees: (data?.assignees?.map(assignee => assignee.value) || []),
+        tags: (tags?.map(tag => tag.text) || []),
+        priority: data?.priority?.value || 'defaultValue',
+        type: data?.type?.label || 'defaultType',
       }
     };
 
@@ -126,10 +94,11 @@ const CreateTask = () => {
           navigate('/tasks');
         }, 2000);
       } else {
-        toast.error('Failed to create task. Please try again.');
+        toast.error(response?.data?.message || "An error occurred creating task");
       }
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to create task.');
+      console.error('Error creating task', error);
     } finally {
       setLoading(false);
     }
@@ -139,11 +108,13 @@ const CreateTask = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Create Task" />
+              <PageHeader title="Create Task" button_label1="Back"
+                link_to1="/tasks" className1="btn btn-primary btn-sm" user={user}
+                module="tasks" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -154,7 +125,6 @@ const CreateTask = () => {
                           type="checkbox"
                           {...register("is_public")}
                           onChange={(e) => setValue("is_public", e.target.checked)}
-
                         />
                         <label className="form-check-label">Public</label>
                       </div>
@@ -164,34 +134,11 @@ const CreateTask = () => {
                           type="checkbox"
                           {...register("is_billable")}
                           onChange={(e) => setValue("is_billable", e.target.checked)}
-
                         />
                         <label className="form-check-label">Billable</label>
                       </div>
                     </div>
-
-                    <hr className="my-5" />
-
-                    <div className="col-12 col-md-12">
-                      <div className="form-group pb-4">
-                        <label className="form-label">Attach File</label>
-                        <div className="input-group">
-                          <input
-                            type="file"
-                            className="form-control"
-                            id="inputGroupFile01"
-                            onChange={handleFileChange}
-                          />
-                        </div>
-                        {/* Display the file name if a file is selected */}
-                        {attachment && (
-                          <div className="mt-2">
-                            <strong className='text-danger'>Selected File:</strong> {attachment.name}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
+                    <hr className="my-3" />
                     <div className="col-12 col-md-12">
                       <div className="form-group pb-4">
                         <label className="form-label">Subject</label>
@@ -199,13 +146,16 @@ const CreateTask = () => {
                           type="text"
                           {...register('subject', {
                             required: "The subject field is required.",
+                            minLength: {
+                              value: 2,
+                              message: "Subject must be longer than or equal to 2 characters"
+                            }
                           })}
-                          className={`form-control ${errors.subject ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.subject ? 'is-invalid' : ''}`}
                         />
-                        {errors.subject && <div className="invalid-feedback">{errors.subject.message}</div>}
+                        {errors?.subject && <div className="invalid-feedback">{errors?.subject?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Start Date</label>
@@ -220,13 +170,12 @@ const CreateTask = () => {
                               }
                             }
                           })}
-                          className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
+                          className={`form-control ${errors?.start_date ? 'is-invalid' : ''}`}
                           min={today || startDate}
                         />
-                        {errors.start_date && <div className="invalid-feedback">{errors.start_date.message}</div>}
+                        {errors.start_date && <div className="invalid-feedback">{errors?.start_date?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Due Date</label>
@@ -236,10 +185,9 @@ const CreateTask = () => {
                           className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
                           min={startDate}
                         />
-                        {errors.due_date && <div className="invalid-feedback">{errors.due_date.message}</div>}
+                        {errors?.due_date && <div className="invalid-feedback">{errors?.due_date?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Priority</label>
@@ -249,10 +197,9 @@ const CreateTask = () => {
                           rules={{ required: "Priority is required" }}
                           render={({ field }) => <Select {...field} options={options} />}
                         />
-                        {errors.priority && <div className="invalid-feedback">{errors.priority.message}</div>}
+                        {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Assignees</label>
@@ -269,10 +216,9 @@ const CreateTask = () => {
                             />
                           )}
                         />
-                        {errors.assignees && <div className="invalid-feedback">{errors.assignees.message}</div>}
+                        {errors?.assignees && <div className="invalid-feedback">{errors?.assignees?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Type</label>
@@ -288,10 +234,15 @@ const CreateTask = () => {
                             />
                           )}
                         />
-                        {errors.type && <div className="invalid-feedback">{errors.type.message}</div>}
+                        {errors?.type && <div className="invalid-feedback">{errors?.type?.message}</div>}
                       </div>
                     </div>
-
+                    <div className="col-12 col-md-6">
+                      <div className="form-group pb-4">
+                        <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
+                        <TagsInput tags={tags} setTags={setTags} />
+                      </div>
+                    </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group pb-4">
                         <label className="mb-1 form-label">Description</label>
@@ -303,32 +254,18 @@ const CreateTask = () => {
                       </div>
                     </div>
 
-                    {/* Tags Input Section */}
-                    <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
-                        <BsTagsFill /> <label className="mb-1 form-label">Tags</label>
-
-                        <ReactTags
-                          tags={tags}
-                          handleDelete={handleTagDelete}
-                          handleAddition={handleTagAddition}
-                          handleDrag={handleTagDrag}
-                          allowNew={true}
-                          classNames={{
-                            tags: 'mt-3',
-                            selected: 'pe',
-                            tagInputField: 'form-control mt-2',
-                            remove: 'btn btn-danger btn-sm mx-2',
-                          }}
-                        />
-                      </div>
-                    </div>
                   </div>
-                  <hr />
-                  <div className="modal-footer">
-                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                      {loading ? 'Saving...' : 'Create'}
+                  <div className="text-end">
+                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                      {isSubmitting ? 'Saving...' : 'Create'}
                     </button>
+                    {loading && (
+                      <div className="mt-3">
+                        <div className="spinner-border text-primary" role="status">
+                          <span className="sr-only">Loading...</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </form>
                 <ToastContainer />

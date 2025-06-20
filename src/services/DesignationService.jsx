@@ -13,13 +13,13 @@ const DesignationService = {
   create: async (data) => {
     try {
       const designation = await api.post(`${BASE_URL}/designation`, data, axiosConfig);
-      return designation; 
+      return designation;
     } catch (error) {
-      if(error.response.status === 422){
+      if (error.response.status === 422) {
         throw error.response.data;
-      }else{
+      } else {
         console.log("Error in creating designation.", [error]);
-        throw new Error(error);
+        throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
       }
     }
   },
@@ -29,7 +29,7 @@ const DesignationService = {
       return await api.put(`${BASE_URL}/designation/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating designation.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
@@ -38,7 +38,7 @@ const DesignationService = {
       return await api.delete(`${BASE_URL}/designation/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting designation.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
@@ -47,7 +47,7 @@ const DesignationService = {
       return await api.get(`${BASE_URL}/designation/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting designation detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
@@ -56,16 +56,20 @@ const DesignationService = {
       return await api.get(`${BASE_URL}/designation`, axiosConfig);
     } catch (error) {
       console.log("Error in getting designations.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   },
 
-  listAll: async () => {
+  listAll: async ({ departmentId, search = '' } = {}) => {
     try {
-      return await api.get(`${BASE_URL}/designation-list`, axiosConfig);
+      let url = `${BASE_URL}/designation/list`;
+      if (departmentId) url += `/${departmentId}`;
+      if (search) url += `?search=${search}`;
+
+      return await api.get(url, axiosConfig);
     } catch (error) {
       console.log("Error in getting designations.", [error]);
-      throw new Error(error.message);
+      throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
     }
   }
 };

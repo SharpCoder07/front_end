@@ -1,34 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
+import { toast, ToastContainer } from 'react-toastify';
 
 const ModuleSettings = () => {
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(false);
   const [modules, setModules] = useState([]);
+  const [user, setUser] = useState({});
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
   useEffect(() => {
     const fetchModules = async () => {
       try {
-        const response = await configurationService.getAllModules(); 
-
-        const jsonData = response.data; 
-        setModules(jsonData.data);
-
-        const initialFormData = {};
-        jsonData.data.modules.forEach(module => {
-          initialFormData[module.name] = false; 
-          module.child.forEach(child => {
-            initialFormData[child] = false; 
-          });
-        });
-        setFormData(initialFormData);
+        setLoading(true);
+        const response = await configurationService.getAllModules();
+        setModules(response.data.data);
       } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || "An error occurred fetching modules");
         console.error('Error fetching modules:', error);
-      }
+      }finally {
+            setLoading(false);
+        }
     };
 
     fetchModules();
@@ -66,11 +64,11 @@ const ModuleSettings = () => {
       const requestBody = await RequestHandler(formData, "Module Settings", "Module", null, true);
       console.log(requestBody)
 
-      await configurationService.createConfiguration(requestBody); 
+      await configurationService.createConfiguration(requestBody);
 
-      console.log('Form submitted:', requestBody);
     } catch (error) {
-      console.error('Submission error:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error creating module settings configuration');
+      console.error('Failed to submit module settings configuration', error);
     } finally {
       setLoading(false);
     }
@@ -80,12 +78,20 @@ const ModuleSettings = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader />
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Module Settings" />
+              <PageHeader title="Module Settings" user={user}
+                module="configuration" />
               <div className="card p-4">
+                {loading && (
+                    <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                )}
                 <form onSubmit={handleSubmit}>
                   {modules.map((module) => (
                     <div className="form-group" key={module.name}>
@@ -104,7 +110,7 @@ const ModuleSettings = () => {
                       </div>
 
                       {module.child && module.child.length > 0 && (
-                        <ul className="ms-4" style={{ listStyleType: 'none', padding: 0 }}> 
+                        <ul className="ms-4" style={{ listStyleType: 'none', padding: 0 }}>
                           {module.child.map((child) => (
                             <li key={child}>
                               <div className="form-check form-switch">
@@ -128,7 +134,7 @@ const ModuleSettings = () => {
                     </div>
                   ))}
 
-                  <div className="mt-4">
+                  <div className='text-end'>
                     <button type="submit" className="btn btn-primary" disabled={loading}>
                       {loading ? 'Saving...' : 'Save'}
                     </button>
@@ -139,6 +145,7 @@ const ModuleSettings = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </>
   );
 };

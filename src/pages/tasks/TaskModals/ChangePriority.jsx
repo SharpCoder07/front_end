@@ -1,4 +1,3 @@
-import React from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -28,8 +27,8 @@ const ChangePriorityModal = ({ show, handleClose, handleSubmit, control, priorit
             </div>
           </div>
           <div className="modal-footer">
-            <Button variant="secondary" onClick={handleClose}>Close</Button>
-            <Button type="submit" variant="primary">Save</Button>
+            <Button variant="danger" size='sm' onClick={handleClose}>Cancel</Button>
+            <Button type="submit" size='sm' variant="primary">Save</Button>
           </div>
         </form>
       </Modal.Body>

@@ -1,0 +1,166 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { MdOutlineMail } from "react-icons/md";
+import { DateFormat } from '../../utils/DateFormat';
+import { MdAutorenew } from "react-icons/md";
+import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
+import { useForm } from 'react-hook-form';
+import ConfirmModal from '../../modals/ConfirmModal';
+
+const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) => {
+    const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
+    const today = new Date().toISOString().split('T')[0];
+    const [emailLoadingId, setEmailLoadingId] = useState(null);
+    const [showRenewalModal, setShowRenewalModal] = useState(false);
+    const[product, setProduct] = useState({});
+    const [customerId, setCustomerId] = useState('');
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [selectedOrderId, setSelectedOrderId] = useState(null); // Store the selected order id for confirmation
+
+    const expiredOrders = products.filter(product =>
+        product?.expiry_date && product.expiry_date.split('T')[0] < today
+    );
+
+    const sendRenewalEmail = async (id) => {
+        setEmailLoadingId(id)
+       const emailSent = await sendEmail(id, 'expired')
+        if (emailSent) {
+            setEmailLoadingId(null)
+        }
+    }
+    const renew = async(id, name, customerId='') => {
+        const productData = { value: id, label: name };
+        setProduct(productData);
+        setCustomerId(customerId);
+        setShowRenewalModal(true);
+    }
+    const onSubmitRenewal = async (data) => {
+        data.customer_id = customerId
+        const response = await onSubmit(data);
+        if (response) {
+            setShowRenewalModal(false);
+        }
+    }
+
+     const handleSendEmailConfirmation = (orderId) => {
+        setSelectedOrderId(orderId);
+        setShowConfirmModal(true);
+    }
+
+    const handleConfirmAction = async () => {
+        if (selectedOrderId) {
+            await sendRenewalEmail(selectedOrderId); // Send email after confirmation
+        }
+        setShowConfirmModal(false);
+    }
+
+    const handleClose = () => {
+        setShowConfirmModal(false);
+    }
+
+    return (
+        <>
+            <table className="table table-sm table-nowrap">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Order Id</th>
+                        <th>Customer Name</th>
+                        <th>Product Name</th>
+                        <th>Type</th>
+                        <th>Product Type</th>
+                        <th>Invoice No</th>
+                        <th>Start Date</th>
+                        <th>Expiry Date</th>
+                        <th>Created On</th>
+                        <th>Qty</th>
+                        <th>HSN/SAC</th>
+                        <th>status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {loading ? (
+                        <tr>
+                            <td colSpan="11" className="text-center">
+                                <div className="spinner-border text-primary" role="status">
+                                    <span className="sr-only">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    ) : expiredOrders.length > 0 ? (
+                        expiredOrders.map((expiredOrder, index) => (
+                            <tr key={expiredOrder.id}>
+                                <td>{offset + index + 1 }</td>
+                                <td>{expiredOrder.id}</td>
+                                <td>{expiredOrder?.customer?.company ?? 'N/A'}</td>
+                                <td>{expiredOrder?.product?.name}</td>
+                                <td>{expiredOrder?.product?.type}</td>
+                                <td>{expiredOrder.product_type}</td>
+                                <td>{expiredOrder?.invoice_no}</td>
+                                <td>{DateFormat(expiredOrder.start_date)}</td>
+                                <td>{DateFormat(expiredOrder.expiry_date)}</td>
+                                <td>{DateFormat(expiredOrder?.createdAt)}</td>
+                                <td>{expiredOrder.quantity}</td>
+                                <td>{expiredOrder?.product?.identification_code}</td>
+                                <td>
+                                    <span className={`badge ${expiredOrder.expiry_date < today ? 'bg-danger' : 'bg-success'}`}>
+                                        {expiredOrder.expiry_date < today ? 'Expired' : 'Active'} { }
+                                    </span>
+                                </td>
+                                <td>
+                                    {emailLoadingId === expiredOrder.id ? (
+                                        <span className="spinner-border spinner-border-sm text-primary" role="status" />
+                                    ) : (
+                                        <Link to="#" onClick={() => handleSendEmailConfirmation(expiredOrder.id)}>
+                                            <MdOutlineMail title="Send Email" />
+                                        </Link>
+                                    )}
+                                    {' | '}
+                                    <Link to="#" onClick={() => renew(expiredOrder.product_id, expiredOrder?.product?.name, expiredOrder.customer_id)}>
+                                        <MdAutorenew title="Renew" />
+                                    </Link>
+                                </td>
+
+                            </tr>
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan="10" className="text-center">No expired orders found.</td>
+                        </tr>
+                    )}
+                </tbody>
+            </table>
+
+             {/* Confirmation Modal */}
+            {showConfirmModal && (
+                <ConfirmModal
+                    show={showConfirmModal}
+                    onCancel={handleClose}
+                    onConfirm={handleConfirmAction}
+                    heading={'Send Renewal Email'}
+                    content={'Are you sure you want to send the renewal email for this order?'}
+                />
+            )}
+
+            {showRenewalModal && (
+                <CreateUpdateProductModal
+                show={showRenewalModal}
+                handleClose={() => setShowRenewalModal(false)}
+                register={register}
+                handleSubmit={handleSubmit}
+                setValue={setValue}
+                onSubmit={onSubmitRenewal}
+                errors={errors}
+                control={control}
+                reset={reset}
+                flag={'renewal'}
+                productList={products}
+                product={product}
+                />
+            )}
+        </>
+    )
+}
+
+export default ListExpiredOrder

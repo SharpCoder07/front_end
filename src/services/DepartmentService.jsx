@@ -19,7 +19,7 @@ const DepartmentService = {
         throw error.response.data;
       }else{
         console.log("Error in creating department.", [error]);
-        throw new Error(error);
+        throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
       }
     }
   },
@@ -29,7 +29,7 @@ const DepartmentService = {
       return await api.put(`${BASE_URL}/department/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating department.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -38,7 +38,7 @@ const DepartmentService = {
       return await api.delete(`${BASE_URL}/department/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting department.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -47,7 +47,7 @@ const DepartmentService = {
       return await api.get(`${BASE_URL}/department/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting department detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -56,16 +56,16 @@ const DepartmentService = {
       return await api.get(`${BASE_URL}/department`, axiosConfig);
     } catch (error) {
       console.log("Error in getting departments.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
   
   listAll: async () => {
     try {
-      return await api.get(`${BASE_URL}/department-list`, axiosConfig);
+      return await api.get(`${BASE_URL}/department/list`, axiosConfig);
     } catch (error) {
       console.log("Error in getting departments.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   }
 };

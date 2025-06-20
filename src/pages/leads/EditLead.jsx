@@ -1,109 +1,299 @@
-import React, { useEffect } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
+import UsersService from '../../services/UsersService';
+import Select from 'react-select';
+import ProductService from '../../services/ProductService';
+import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
+import { Country, State, City } from 'country-state-city';
+import SelectTag from '../../components/SelectTag';
+import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
+import DesignationService from '../../services/DesignationService';
+import { Form } from 'react-bootstrap';
+import { DynamicFields } from '../../components/DynamicFields';
 
 const EditLead = () => {
-    const { id: leadId } = useParams();
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-    } = useForm();
+    const { id } = useParams();
+    const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
+            defaultValues: {
+            products: []
+            }
+    });
+    const [AssigneeList, setAssigneeList] = useState([]);
+    const [productList, setProductList] = useState([]);
+    const [countryList, setCountryList] = useState([]);
+    const [stateList, setStateList] = useState([]);
+    const [cityList, setCityList] = useState([]);
+    const [selectedCountry, setSelectedCountry] = useState(null);
+    const [user, setUser] = useState({});
+    const handleUserData = (user) => {
+        setUser(user);
+    }
+    const fetchData = useCallback(async () => {
+        try {
+            const leadResponse = await LeadsService.get(id);
+            const assigneeResponse = await UsersService.list();
+            const leadData = leadResponse.data.data;
+            const assignees = assigneeResponse.data.data;
+
+            if (leadData) {
+                let assignedToData = {};
+                if (leadData.assignedTo) {
+                    assignedToData = {
+                        value: leadData.assignedTo.id,
+                        label: leadData.assignedTo.name
+                    };
+                }
+
+                setAssigneeList(
+                    assignees.map((assignee) => ({
+                        value: assignee.id,
+                        label: assignee.name + '-' + assignee.email,
+                    }))
+                );
+                if (leadData.country && leadData.state) {
+                    setSelectedCountry(leadData.country);
+
+                    const states = State.getStatesOfCountry(leadData.country).map((state) => ({
+                        value: state.isoCode,
+                        label: state.name,
+                    }));
+                    setStateList(states);
+                    const cities = City.getCitiesOfState(leadData.country, leadData.state).map((city) => ({
+                        value: city.name,
+                        label: city.name,
+                    }));
+                    setCityList(cities);
+                }
+                const transformedProducts = leadData.products?.map(product => ({
+                    product_id: product.id,                         // ID from root level
+                    quantity: product.LeadProduct?.quantity || 1,   // Quantity from nested LeadProduct
+                })) || [];
+                reset({
+                    ...leadData,
+                    assigned_to: assignedToData,
+                    products: transformedProducts,
+                });
+            } else {
+                toast.error(leadResponse?.data?.message || "Lead data is empty or undefined");
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch lead data');
+            console.error('Error fetching data', error);
+        }
+    }, [id, reset]);
 
     useEffect(() => {
-        const fetchLead = async () => {
-            if (leadId) {
-                const response = await LeadsService.get(leadId);
-                if (response.status) {
-                    const leadData = response.data.data;
-                    reset(leadData);
-                }
-            }
-        };
-        fetchLead();
-    }, [leadId, reset]);
+        fetchData();
+    }, [fetchData]);
 
     const onSubmit = async (data) => {
         const requestBody = {
-            data: { ...data },
+            data: {
+                ...data,
+                assigned_to: data.assigned_to?.value || null,
+            }
         };
-
         try {
-            await LeadsService.update(leadId, requestBody);
-            toast.success('Lead updated successfully!');
+            const response = await LeadsService.update(id, requestBody);
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Lead updated successfully');
+            }
         } catch (error) {
-            toast.error('Failed to update lead: ' + (error.message || 'Unknown error'));
+            if (error.errors) {
+                error.errors.forEach((fieldError) => {
+                    setError(fieldError.field, {
+                    type: 'manual',
+                    message: fieldError.message.isNotEmpty
+                    })
+                });
+                } else {
+                console.log('Error in updating lead:', [error]);
+                toast.error(error?.response?.data?.message || 'An error occurred while updating lead');
+            }
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to update lead');
+            console.error('Error in updating lead', error);
         }
     };
 
-        // Function to only allow numbers
-        const handleInputChange = (e) => {
-        e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-        };
+    // Function to only allow numbers
+    const handleInputChange = (e, maxLength) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
+    };
+    const fetchProducts = useCallback(async () => {
+        try {
+            const response = await ProductService.list({
+                search: "",
+            });
+            if (response.status === 200) {
+                const productData = response?.data?.data;
+                const options = productData.map((product) => ({
+                    id: product.id,
+                    name: product.name,
+                }));
+                setProductList(options);
+            }
+        } catch (error) {
+            console.log(error)
+        }
+    }, []);
+    const fetchCountries = useCallback(async () => {
+        const countries = Country.getAllCountries().map((country) => ({
+            value: country.isoCode,
+            label: country.name,
+        }));
+        setCountryList(countries);
+    }, []);
+    const handleCountryChange = (selectedCountry) => {
+        if (selectedCountry) {
+            setSelectedCountry(selectedCountry);
+            const states = State.getStatesOfCountry(selectedCountry.value).map(state => ({
+                value: state.isoCode,
+                label: state.name
+            }));
+            setStateList(states);
+            setValue("state", null);
+        } else {
+            setStateList([]);
+            setValue("state", null);
+        }
+    };
+
+    const handleStateChange = (selectedState) => {
+        if (selectedState && selectedCountry) {
+            const cities = City.getCitiesOfState(selectedCountry.value || selectedCountry, selectedState.value).map(city => ({
+                value: city.name,
+                label: city.name
+            }));
+            setCityList(cities);
+            setValue("city", null);
+        } else {
+            setCityList([]);
+            setValue("city", null);
+        }
+    };
+    useEffect(() => {
+        fetchProducts();
+        fetchCountries();
+    }, [fetchProducts, fetchCountries]);
+
+    const fetchDesignationOptions = async (departmentId = '', inputValue = '') => {
+        try {
+            const response = await DesignationService.listAll({
+                departmentId,
+                search: inputValue,
+            });
+            if (response.status === 200 && response.data.success) {
+                const designations = response?.data?.data;
+                return designations.map(designation => ({
+                    value: designation.id,
+                    label: designation.name
+                }));
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
+            console.error('Error in fetching designations', error);
+        }
+    };
 
     return (
         <>
             <ToastContainer />
             <AppSidebar />
             <div className="main-content">
-                <AppHeader />
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title="Edit Lead" />
+                            <PageHeader title="Edit Lead" user={user} module='lead' button_label1="Back"
+                                link_to1="/leads" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="col-md-4">
                                         <label className="form-label">Status</label>
-                                        <select {...register('status', { required: "The status must be open, converted, or closed." })} className="form-select">
-                                            <option value="">Select</option>
-                                            <option value="open">Open</option>
-                                            <option value="closed">Closed</option>
-                                            <option value="converted">Converted</option>
-                                        </select>
-                                        {errors.status && <p className="text-danger">{errors.status.message}</p>}
+                                        <Controller
+                                            name="status"
+                                            control={control}
+                                            rules={{ required: "The status field is required" }}
+                                            render={({ field }) => (
+                                                <Select
+                                                    {...field}
+                                                    options={leadStatusOptions}
+                                                    placeholder="Select status"
+                                                    isSearchable
+                                                    classNamePrefix="react-select"
+                                                    value={leadStatusOptions.find(option => option.value === field.value) || null}
+                                                    onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                                                />
+                                            )}
+                                        />
+                                        {errors?.status && <p className="invalid-feedback">{errors?.status?.message}</p>}
                                     </div>
                                     <div className="col-md-4">
                                         <label className="form-label">Source</label>
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            {...register('source', { required: "The source field is required." })}
+                                        <Controller
+                                            name="source"
+                                            control={control}
+                                            rules={{ required: "The source field is required" }}
+                                            render={({ field }) => (
+                                                <Select
+                                                    {...field}
+                                                    options={leadSourceOptions}
+                                                    placeholder="Select source"
+                                                    isSearchable
+                                                    classNamePrefix="react-select"
+                                                    value={leadSourceOptions.find(option => option.value === field.value) || null}
+                                                    onChange={(selectedOption) => field.onChange(selectedOption?.value)}
+                                                />
+                                            )}
                                         />
-                                        {errors.source && <p className="text-danger">{errors.source.message}</p>}
+                                        {errors?.source && <p className="invalid-feedback">{errors?.source?.message}</p>}
                                     </div>
                                     <div className="col-md-4">
-                                        <label className="form-label">Assigned</label>
-                                        <select {...register('assigned')} className="form-select">
-                                            <option value="">Select</option>
-                                            <option value="ajeet">Ajeet</option>
-                                            <option value="sumit">Sumit</option>
-                                        </select>
+                                        <div className="form-group">
+                                            <label className="form-label">Assigned To</label>
+                                            <Controller
+                                                name="assigned_to"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Select
+                                                        {...field}
+                                                        options={AssigneeList}
+                                                        closeMenuOnSelect={true}
+                                                        isClearable={true}
+                                                        value={
+                                                            AssigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                                                        }
+                                                        onChange={(selectedOption) => {
+                                                            field.onChange(selectedOption);
+                                                        }}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
                                     </div>
-                                    <div className="col-md-6">
-                                        <label className="form-label">Name</label>
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label">Contact Person Name</label>
                                         <input
                                             type="text"
                                             className="form-control"
                                             {...register('name', {
                                                 required: "The name field is required.",
-                                                minLength: { value: 3, message: "The name must be at least 3 characters." },
+                                                minLength: { value: 2, message: "The name must be at least 2 characters." },
                                             })}
                                         />
-                                        {errors.name && <p className="text-danger">{errors.name.message}</p>}
+                                        {errors?.name && <p className="text-danger">{errors?.name?.message}</p>}
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Email</label>
                                         <input
                                             type="email"
-                                            className="form-control"
                                             {...register('email', {
                                                 required: "The email field is required.",
                                                 pattern: {
@@ -111,76 +301,172 @@ const EditLead = () => {
                                                     message: "Email must be a valid email address.",
                                                 },
                                             })}
+                                            className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.email && <p className="text-danger">{errors.email.message}</p>}
+                                        {errors?.email && <p className="text-danger">{errors?.email?.message}</p>}
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Phone</label>
                                         <input
                                             type="tel"
                                             maxLength={10}
                                             {...register('phone', {
                                                 required: "The phone number field is required.",
-                                                minLength: { 
-                                                    value: 10, 
-                                                    message: "The phone number must be a 10-digit number." },
-                                                maxLength: { 
-                                                    value: 10, 
-                                                    message: "The phone number must be a 10-digit number." },
+                                                minLength: {
+                                                    value: 10,
+                                                    message: "The phone number must be a 10-digit number."
+                                                },
+                                                maxLength: {
+                                                    value: 10,
+                                                    message: "The phone number must be a 10-digit number."
+                                                },
                                                 pattern: {
-                                                    value: /^\d+$/,
-                                                    message: "Phone number must contain only digits.",
+                                                    value: /^[0-9]{10}$/,
+                                                    message: 'Phone number must be exactly 10 digits.'
                                                 }
-
                                             })}
-
-                                            onInput={handleInputChange}
-                                            className={`form-control ${errors.mobile_no ? 'is-invalid' : ''}`}
+                                            onInput={(e) => handleInputChange(e, 10)}
+                                            className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                                         />
-                                        {errors.phone && <p className="text-danger">{errors.phone.message}</p>}
+                                        {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
                                     </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label">Company</label>
+                                        <input type="text" className="form-control" {...register('company')} />
+                                    </div>
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label">Company Type</label>
+                                        <SelectTag
+                                            name="company_type"
+                                            control={control}
+                                            label="Company Type"
+                                            options={companyTypeOptions}
+                                            isRequired={true}
+                                        />
+                                    </div>
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">Address</label>
                                         <input type="text" className="form-control" {...register('address')} />
                                     </div>
-                                    <div className="col-md-6">
-                                        <label className="form-label">Designation</label>
-                                        <input type="text" className="form-control" {...register('designation')} />
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label">Country</label>
+                                        <SelectTag
+                                            name="country"
+                                            control={control}
+                                            label="Country"
+                                            options={countryList}
+                                            onChange={(selectedCountry) => {
+                                                handleCountryChange(selectedCountry); // Fetch states based on selected country
+                                                setValue("state", null); // Clear dependent fields
+                                                setValue("city", null);
+                                            }}
+                                        />
                                     </div>
-                                    <div className="col-md-6">
-                                        <label className="form-label">City</label>
-                                        <input type="text" className="form-control" {...register('city')} />
-                                    </div>
-                                    <div className="col-md-6">
+                                    <div className="col-12 col-md-6">
                                         <label className="form-label">State</label>
-                                        <input type="text" className="form-control" {...register('state')} />
+                                        <SelectTag
+                                            name="state"
+                                            control={control}
+                                            label="State"
+                                            options={stateList}
+                                            onChange={(selectedState) => {
+                                                handleStateChange(selectedState); // Fetch cities based on selected state
+                                                setValue("city", null);
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label">City</label>
+                                        <SelectTag
+                                            name="city"
+                                            control={control}
+                                            label="City"
+                                            options={cityList}
+                                        />
+                                    </div>
+                                    <div className="col-12 col-md-6">
+                                        <div className="form-group">
+                                            <label className="form-label">Zip Code</label>
+                                            <input
+                                                maxLength={6}
+                                                type="text"
+                                                {...register('zipcode', {
+                                                    minLength: {
+                                                        value: 6,
+                                                        message: "Zipcode must be longer than or equal to 6 numbers"
+                                                    },
+                                                    pattern: {
+                                                        value: /^[0-9]+$/,
+                                                        message: ""
+                                                    }
+                                                })}
+                                                onInput={(e) => handleInputChange(e, 6)}
+                                                className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
+                                            />
+                                            {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
+                                        </div>
+                                    </div>
+
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label">No. of Employees</label>
+                                        <SelectTag
+                                            name="employee_count"
+                                            isRequired={true}
+                                            control={control}
+                                            label="Employee Count"
+                                            options={empoyeeCountOptions}
+                                        />
+                                        {errors?.employee_count && <small className="text-danger">{errors?.employee_count?.message}</small>}
+                                    </div>
+
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label">Designation</label>
+                                        <AsyncSearchOrCreateField
+                                            name="designation"
+                                            label="Designation"
+                                            control={control}
+                                            register={register}
+                                            setValue={setValue}
+                                            errors={errors}
+                                            fetchOptions={(inputValue) =>
+                                                fetchDesignationOptions(watch("department_id") || "", inputValue)
+                                            }
+                                            defaultValue={watch("designation")}
+                                        />
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Website</label>
                                         <input type="text" className="form-control" {...register('website')} />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Department</label>
-                                        <input type="text" className="form-control" {...register('department')} />
+                                        <label className="form-label">Tags</label>
+                                        <input type="text" className="form-control" {...register('tags')} />
                                     </div>
-                                    <div className="col-md-6">
-                                        <label className="form-label">Country</label>
-                                        <input type="text" className="form-control" {...register('country')} />
+                                    <div className="col-12 col-md-12 mb-4">
+                                        <Form.Group>
+                                        <Form.Control as="textarea" {...register('description')} placeholder='Enter description' />
+                                        </Form.Group>
                                     </div>
-                                    <div className="col-md-6">
-                                        <label className="form-label">Zipcode</label>
-                                        <input type="text" className="form-control" {...register('zipcode')} />
-                                    </div>
-                                    <div className="col-12">
-                                        <label className="form-label">Lead Value</label>
-                                        <input type="text" className="form-control" {...register('value')} />
-                                    </div>
-                                    <div className="col-12">
-                                        <label className="form-label">Company</label>
-                                        <input type="text" className="form-control" {...register('company')} />
-                                    </div>
-                                    <div className="col-12">
-                                        <button type="submit" className="btn btn-primary">Save Lead</button>
+
+                                    <DynamicFields
+                                        name='products'
+                                        control={control}
+                                        register={register}
+                                        errors={errors}
+                                        setValue={setValue}
+                                        validationRules={{
+                                            maxLength: 20,
+                                        }}
+                                        attributes={[
+                                            { type: 'select', name: 'product_id', options: productList, placeholder: 'Select Product', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-6' },
+                                            { type: 'number', name: 'quantity', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-4' },
+                                        ]}
+                                        onChange={(value) => {
+                                            console.log('custom_fields', value);
+                                        }}
+                                    />
+                                    <div className="text-end">
+                                        <button type="submit" className="btn btn-primary" disabled={isSubmitting}>Save</button>
                                     </div>
                                 </form>
                             </div>

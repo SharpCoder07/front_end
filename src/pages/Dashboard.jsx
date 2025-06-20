@@ -1,137 +1,117 @@
-import React from 'react'
 import Sidebar from '../components/AppSidebar'
-import Header from '../components/AppHeader'
+import AppHeader from '../components/AppHeader'
+import { useState } from 'react';
 export default function Dashboard() {
-    console.log('Dashboard component rendered'); // Debugging line
-    return (
+  const [user, setUser] = useState({});
+  
+  const handleUserData = (user) => {
+        setUser(user);
+  }    
+  return (
         <>
             <Sidebar />
-            {/* <--MAIN CONTENT --> */}
             <div className="main-content">
-                <Header />
-                {/* <--CARDS --> */}
+                <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
-                    <div className="row">
+                    <div className="row mt-3">
                         <div className="col-12 col-lg-6 col-xl">
-                            {/* <--Value  --> */}
                             <div className="card">
                                 <div className="card-body">
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
-                                            {/* <--Title --> */}
                                             <h6 className="text-uppercase text-body-secondary mb-2">
                                                 Value
                                             </h6>
-                                            {/* <--Heading --> */}
                                             <span className="h2 mb-0">
                                                 $24,500
                                             </span>
-                                            {/* <--Badge --> */}
                                             <span className="badge text-bg-success-subtle mt-n1">
                                                 +3.5%
                                             </span>
                                         </div>
                                         <div className="col-auto">
-                                            {/* <--Icon --> */}
                                             <span className="h2 fe fe-dollar-sign text-body-secondary mb-0"></span>
                                         </div>
-                                    </div>  {/* <--/ .row --> */}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div className="col-12 col-lg-6 col-xl">
-                            {/* <--Hours --> */}
                             <div className="card">
                                 <div className="card-body">
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
-                                            {/* <--Title --> */}
                                             <h6 className="text-uppercase text-body-secondary mb-2">
                                                 Total hours
                                             </h6>
-                                            {/* <--Heading --> */}
                                             <span className="h2 mb-0">
                                                 763.5
                                             </span>
                                         </div>
                                         <div className="col-auto">
-                                            {/* <--Icon --> */}
                                             <span className="h2 fe fe-briefcase text-body-secondary mb-0"></span>
                                         </div>
-                                    </div>  {/* <--/ .row --> */}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div className="col-12 col-lg-6 col-xl">
-                            {/* <--Exit --> */}
                             <div className="card">
                                 <div className="card-body">
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
-                                            {/* <--Title --> */}
                                             <h6 className="text-uppercase text-body-secondary mb-2">
                                                 Exit %
                                             </h6>
-                                            {/* <--Heading --> */}
                                             <span className="h2 mb-0">
                                                 35.5%
                                             </span>
                                         </div>
                                         <div className="col-auto">
-                                            {/* <--Chart --> */}
                                             <div className="chart chart-sparkline">
                                                 <canvas className="chart-canvas" id="sparklineChart"></canvas>
                                             </div>
                                         </div>
-                                    </div>  {/* <--/ .row --> */}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div className="col-12 col-lg-6 col-xl">
-                            {/* <--Time --> */}
                             <div className="card">
                                 <div className="card-body">
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
-                                            {/* <--Title --> */}
                                             <h6 className="text-uppercase text-body-secondary mb-2">
                                                 Avg. Time
                                             </h6>
-                                            {/* <--Heading --> */}
                                             <span className="h2 mb-0">
                                                 2:37
                                             </span>
                                         </div>
                                         <div className="col-auto">
-                                            {/* <--Icon --> */}
                                             <span className="h2 fe fe-clock text-body-secondary mb-0"></span>
                                         </div>
-                                    </div>  {/* <--/ .row --> */}
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>  {/* <--/ .row --> */}
-                    <div className="row">
+                    </div>
+                    {/* <div className="row">
                         <div className="col-12 col-xl-8">
-                            {/* <--Convertions --> */}
                             <div className="card">
                                 <div className="card-header">
-                                    {/* <--Title --> */}
                                     <h4 className="card-header-title">
                                         Conversions
                                     </h4>
-                                    {/* <--Caption --> */}
                                     <span className="text-body-secondary me-3">
                                         Last year comparision:
                                     </span>
-                                    {/* <--Switch --> */}
                                     <div className="form-check form-switch">
                                         <input className="form-check-input" type="checkbox" id="cardToggle" data-toggle="chart" data-target="#conversionsChart" data-trigger="change" data-action="add" data-dataset="1" />
-                                        <label className="form-check-label" htmlFor ="cardToggle"></label>
+                                        <label className="form-check-label" htmlFor="cardToggle"></label>
                                     </div>
                                 </div>
                                 <div className="card-body">
-                                    {/* <--Chart --> */}
                                     <div className="chart">
                                         <canvas id="conversionsChart" className="chart-canvas"></canvas>
                                     </div>
@@ -139,75 +119,62 @@ export default function Dashboard() {
                             </div>
                         </div>
                         <div className="col-12 col-xl-4">
-                            {/* <--Traffic --> */}
                             <div className="card">
                                 <div className="card-header">
-                                    {/* <--Title --> */}
                                     <h4 className="card-header-title">
                                         Traffic Channels
                                     </h4>
-                                    {/* <--Tabs --> */}
                                     <ul className="nav nav-tabs nav-tabs-sm card-header-tabs">
                                         <li className="nav-item" data-toggle="chart" data-target="#trafficChart" data-trigger="click" data-action="toggle" data-dataset="0">
-                                            <button  className="nav-link active" data-bs-toggle="tab">
+                                            <button className="nav-link active" data-bs-toggle="tab">
                                                 All
                                             </button >
                                         </li>
                                         <li className="nav-item" data-toggle="chart" data-target="#trafficChart" data-trigger="click" data-action="toggle" data-dataset="1">
-                                            <button  className="nav-link" data-bs-toggle="tab">
+                                            <button className="nav-link" data-bs-toggle="tab">
                                                 Direct
                                             </button >
                                         </li>
                                     </ul>
                                 </div>
                                 <div className="card-body">
-                                    {/* <--Chart --> */}
                                     <div className="chart chart-appended">
                                         <canvas id="trafficChart" className="chart-canvas" data-toggle="legend" data-target="#trafficChartLegend"></canvas>
                                     </div>
-                                    {/* <--Legend --> */}
                                     <div id="trafficChartLegend" className="chart-legend"></div>
                                 </div>
                             </div>
                         </div>
-                    </div>  {/* <--/ .row --> */}
+                    </div>
                     <div className="row">
                         <div className="col-12 col-xl-4">
-                            {/* <--Projects --> */}
                             <div className="card card-fill">
                                 <div className="card-header">
-                                    {/* <--Title --> */}
                                     <h4 className="card-header-title">
                                         Projects
                                     </h4>
-                                    {/* <--Link --> */}
                                     <a href="project-overview.html" className="small">View all</a>
                                 </div>
                                 <div className="card-body">
-                                    {/* <--List group --> */}
                                     <div className="list-group list-group-flush my-n3">
                                         <div className="list-group-item">
                                             <div className="row align-items-center">
                                                 <div className="col-auto">
-                                                    {/* <--Avatar --> */}
                                                     <a href="project-overview.html" className="avatar avatar-4by3">
                                                         <img src="assets/img/avatars/projects/project-1.jpg" alt="..." className="avatar-img rounded" />
                                                     </a>
                                                 </div>
                                                 <div className="col ms-n2">
-                                                    {/* <--Title --> */}
                                                     <h4 className="mb-1">
                                                         <a href="project-overview.html">Homepage Redesign</a>
                                                     </h4>
-                                                    {/* <--Time --> */}
                                                     <p className="card-text small text-body-secondary">
                                                         <time dateTime="2018-05-24">Updated 4hr ago</time>
                                                     </p>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -223,30 +190,26 @@ export default function Dashboard() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>  {/* <--/ .row --> */}
+                                            </div>
                                         </div>
                                         <div className="list-group-item">
                                             <div className="row align-items-center">
                                                 <div className="col-auto">
-                                                    {/* <--Avatar --> */}
                                                     <a href="project-overview.html" className="avatar avatar-4by3">
                                                         <img src="assets/img/avatars/projects/project-2.jpg" alt="..." className="avatar-img rounded" />
                                                     </a>
                                                 </div>
                                                 <div className="col ms-n2">
-                                                    {/* <--Title --> */}
                                                     <h4 className="mb-1">
                                                         <a href="project-overview.html">Travels & Time</a>
                                                     </h4>
-                                                    {/* <--Time --> */}
                                                     <p className="card-text small text-body-secondary">
                                                         <time dateTime="2018-05-24">Updated 4hr ago</time>
                                                     </p>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -262,30 +225,26 @@ export default function Dashboard() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>  {/* <--/ .row --> */}
+                                            </div>
                                         </div>
                                         <div className="list-group-item">
                                             <div className="row align-items-center">
                                                 <div className="col-auto">
-                                                    {/* <--Avatar --> */}
                                                     <a href="project-overview.html" className="avatar avatar-4by3">
                                                         <img src="assets/img/avatars/projects/project-3.jpg" alt="..." className="avatar-img rounded" />
                                                     </a>
                                                 </div>
                                                 <div className="col ms-n2">
-                                                    {/* <--Title --> */}
                                                     <h4 className="mb-1">
                                                         <a href="project-overview.html">Safari Exploration</a>
                                                     </h4>
-                                                    {/* <--Time --> */}
                                                     <p className="card-text small text-body-secondary">
                                                         <time dateTime="2018-05-24">Updated 4hr ago</time>
                                                     </p>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -301,30 +260,26 @@ export default function Dashboard() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>  {/* <--/ .row --> */}
+                                            </div>
                                         </div>
                                         <div className="list-group-item">
                                             <div className="row align-items-center">
                                                 <div className="col-auto">
-                                                    {/* <--Avatar --> */}
                                                     <a href="project-overview.html" className="avatar avatar-4by3">
                                                         <img src="assets/img/avatars/projects/project-5.jpg" alt="..." className="avatar-img rounded" />
                                                     </a>
                                                 </div>
                                                 <div className="col ms-n2">
-                                                    {/* <--Title --> */}
                                                     <h4 className="mb-1">
                                                         <a href="project-overview.html">Personal Site</a>
                                                     </h4>
-                                                    {/* <--Time --> */}
                                                     <p className="card-text small text-body-secondary">
                                                         <time dateTime="2018-05-24">Updated 4hr ago</time>
                                                     </p>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <--Dropdown --> */}
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -340,21 +295,18 @@ export default function Dashboard() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>  {/* <--/ .row --> */}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>  {/* <--/ .card-body --> */}
-                            </div>  {/* <--/ .card --> */}
+                                </div>
+                            </div>
                         </div>
                         <div className="col-12 col-xl-8">
-                            {/* <--Sales --> */}
                             <div className="card">
                                 <div className="card-header">
-                                    {/* <--Title --> */}
                                     <h4 className="card-header-title">
                                         Sales
                                     </h4>
-                                    {/* <--Nav --> */}
                                     <ul className="nav nav-tabs nav-tabs-sm card-header-tabs">
                                         <li className="nav-item" data-toggle="chart" data-target="#salesChart" data-trigger="click" data-action="toggle" data-dataset="0">
                                             <button className="nav-link active" data-bs-toggle="tab">
@@ -374,55 +326,51 @@ export default function Dashboard() {
                                     </ul>
                                 </div>
                                 <div className="card-body">
-                                    {/* <--Chart --> */}
                                     <div className="chart">
                                         <canvas id="salesChart" className="chart-canvas"></canvas>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>  {/* <--/ .row --> */}
+                    </div>
                     <div className="row">
                         <div className="col-12">
-                            {/* <--Goals --> */}
                             <div className="card">
                                 <div className="card-header">
                                     <div className="row align-items-center">
                                         <div className="col">
-                                            {/* <--Title --> */}
                                             <h4 className="card-header-title">
                                                 Goals
                                             </h4>
                                         </div>
                                         <div className="col-auto">
-                                            {/* <--Button --> */}
                                             <a href="#!" className="btn btn-sm btn-white">
                                                 Export
                                             </a>
                                         </div>
-                                    </div>  {/* <--/ .row --> */}
+                                    </div>
                                 </div>
                                 <div className="table-responsive mb-0" data-list="{&quot;valueNames&quot;: [&quot;goal-project&quot;, &quot;goal-status&quot;, &quot;goal-progress&quot;, &quot;goal-date&quot;]}">
                                     <table className="table table-sm table-nowrap card-table">
                                         <thead>
                                             <tr>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-project">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-project">
                                                         Goal
                                                     </button >
                                                 </th>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-status">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-status">
                                                         Status
                                                     </button >
                                                 </th>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-progress">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-progress">
                                                         Progress
                                                     </button >
                                                 </th>
                                                 <th>
-                                                    <button  className="text-body-secondary list-sort" data-sort="goal-date">
+                                                    <button className="text-body-secondary list-sort" data-sort="goal-date">
                                                         Due date
                                                     </button >
                                                 </th>
@@ -464,7 +412,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -509,7 +457,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -554,7 +502,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -596,7 +544,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <span className="fe fe-more-vertical"></span>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -644,7 +592,7 @@ export default function Dashboard() {
                                                 </td>
                                                 <td className="text-end">
                                                     <div className="dropdown">
-                                                        <button  className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <button className="dropdown-ellipses dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                             <i className="fe fe-more-vertical"></i>
                                                         </button >
                                                         <div className="dropdown-menu dropdown-menu-end">
@@ -666,114 +614,93 @@ export default function Dashboard() {
                                 </div>
                             </div>
                         </div>
-                    </div>  {/* <--/ .row --> */}
+                    </div>
                     <div className="row">
                         <div className="col-12 col-xl-5">
-                            {/* <--Activity --> */}
                             <div className="card card-fill">
                                 <div className="card-header">
-                                    {/* <--Title --> */}
                                     <h4 className="card-header-title">
                                         Recent Activity
                                     </h4>
-                                    {/* <--Button --> */}
                                     <a className="small" href="#!">View all</a>
                                 </div>
                                 <div className="card-body">
-                                    {/* <--List group --> */}
                                     <div className="list-group list-group-flush list-group-activity my-n3">
                                         <div className="list-group-item">
                                             <div className="row">
                                                 <div className="col-auto">
-                                                    {/* <--Avatar --> */}
                                                     <div className="avatar avatar-sm avatar-online">
                                                         <img className="avatar-img rounded-circle" src="assets/img/avatars/profiles/avatar-1.jpg" alt="..." />
                                                     </div>
                                                 </div>
                                                 <div className="col ms-n2">
-                                                    {/* <--Heading --> */}
                                                     <h5 className="mb-1">
                                                         Dianna Smiley
                                                     </h5>
-                                                    {/* <--Text --> */}
                                                     <p className="small text-gray-700 mb-0">
                                                         Uploaded the files "Launchday Logo" and "New Design".
                                                     </p>
-                                                    {/* <--Time --> */}
                                                     <small className="text-body-secondary">
                                                         2m ago
                                                     </small>
                                                 </div>
-                                            </div>  {/* <--/ .row --> */}
+                                            </div>
                                         </div>
                                         <div className="list-group-item">
                                             <div className="row">
                                                 <div className="col-auto">
-                                                    {/* <--Avatar --> */}
                                                     <div className="avatar avatar-sm avatar-online">
                                                         <img className="avatar-img rounded-circle" src="assets/img/avatars/profiles/avatar-2.jpg" alt="..." />
                                                     </div>
                                                 </div>
                                                 <div className="col ms-n2">
-                                                    {/* <--Heading --> */}
                                                     <h5 className="mb-1">
                                                         Ab Hadley
                                                     </h5>
-                                                    {/* <--Text --> */}
                                                     <p className="small text-gray-700 mb-0">
                                                         Shared the "Why Dashkit?" post with 124 subscribers.
                                                     </p>
-                                                    {/* <--Time --> */}
                                                     <small className="text-body-secondary">
                                                         1h ago
                                                     </small>
                                                 </div>
-                                            </div>  {/* <--/ .row --> */}
+                                            </div>
                                         </div>
                                         <div className="list-group-item">
                                             <div className="row">
                                                 <div className="col-auto">
-                                                    {/* <--Avatar --> */}
                                                     <div className="avatar avatar-sm avatar-offline">
                                                         <img className="avatar-img rounded-circle" src="assets/img/avatars/profiles/avatar-3.jpg" alt="..." />
                                                     </div>
                                                 </div>
                                                 <div className="col ms-n2">
-                                                    {/* <--Heading --> */}
                                                     <h5 className="mb-1">
                                                         Adolfo Hess
                                                     </h5>
-                                                    {/* <--Text --> */}
                                                     <p className="small text-gray-700 mb-0">
                                                         Exported sales data from Launchday's subscriber data.
                                                     </p>
-                                                    {/* <--Time --> */}
                                                     <small className="text-body-secondary">
                                                         3h ago
                                                     </small>
                                                 </div>
                                             </div>
-                                            {/* <--/ .row --> */}
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="col-12 col-xl-7">
-                            {/* <--Checklist --> */}
                             <div className="card">
                                 <div className="card-header">
-                                    {/* <--Title --> */}
                                     <h4 className="card-header-title">
                                         Scratchpad Checklist
                                     </h4>
-                                    {/* <--Badge --> */}
                                     <span className="badge text-bg-secondary-subtle">
                                         23 Archived
                                     </span>
                                 </div>
                                 <div className="card-body">
-                                    {/* <--Checklist --> */}
                                     <div className="checklist">
                                         <div className="form-check">
                                             <input className="form-check-input" type="checkbox" id="checklistOne" />
@@ -805,22 +732,20 @@ export default function Dashboard() {
                                 <div className="card-footer">
                                     <div className="row align-items-center">
                                         <div className="col">
-                                            {/* <--Input --> */}
                                             <textarea className="form-control form-control-flush form-control-auto" data-autosize rows="1" placeholder="Create a task"></textarea>
                                         </div>
                                         <div className="col-auto">
-                                            {/* <--Button --> */}
                                             <button className="btn btn-sm btn-primary">
                                                 Add
                                             </button>
                                         </div>
-                                    </div>  {/* <--/ .row --> */}
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>  {/* <--/ .row --> */}
+                    </div> */}
                 </div>
-            </div> {/* <--/ .main-content --> */}
-      </>
+            </div>
+        </>
     )
 }

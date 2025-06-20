@@ -19,7 +19,7 @@ const EmployeeService = {
         throw error.response.data;
       }else{
         console.log("Error in creating user.", [error]);
-        throw new Error(error);
+        throw new Error(error.response?.data?.message || error.message);
       }
     }
   },
@@ -29,7 +29,7 @@ const EmployeeService = {
       return await api.put(`${BASE_URL}/employee/${id}`, data, axiosConfig);
     } catch (error) {
       console.log("Error in updating user.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -38,7 +38,7 @@ const EmployeeService = {
       return await api.delete(`${BASE_URL}/employee/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting user.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -47,7 +47,7 @@ const EmployeeService = {
       return await api.get(`${BASE_URL}/employee/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting user detail.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
@@ -56,9 +56,17 @@ const EmployeeService = {
       return await api.get(`${BASE_URL}/employee`, axiosConfig);
     } catch (error) {
       console.log("Error in getting users.", [error]);
-      throw new Error(error.message);
+      throw new Error(error.response?.data?.message || error.message);
     }
-  }
+  },
+  list: async (id) => {
+    try {
+      return await api.get(`${BASE_URL}/employee/list/${id}`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting user detail.", [error]);
+      throw new Error(error?.response?.data?.message || error.message);
+    }
+  },
 };
 
 export default EmployeeService;
