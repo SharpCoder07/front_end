@@ -9,9 +9,10 @@ import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { TbTrash, TbPhoneCall, TbEyeFilled   } from "react-icons/tb";
 import { Badge } from 'react-bootstrap';
+import { customerOrderStageClasses } from '../../utils/OptionUtils';
 
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal, openStageChangeModal }) => {
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -91,6 +92,10 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
         openCallLogModal(id)
 }
 
+const handleColumnChange = (record, type) => {
+    openStageChangeModal(record, type);
+};
+
     return (
         <>
             <table className="table table-sm table-nowrap">
@@ -109,7 +114,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                         <th>Qty</th>
                         <th>HSN/SAC</th>
                         <th>Days to go</th>
-                        <th>status</th>
+                        <th>Status</th>
+                        <th>Stage</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -199,6 +205,13 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                         }
                                     </span>
                                 </td>
+                                <td>
+                                    <span className={`badge ${customerOrderStageClasses[order?.stage]}`}
+                                    onClick={() => handleColumnChange(order, 'stage')}
+                                    >
+                                        {order?.stage || 'N/A'}
+                                    </span>
+                                    </td>
                                 <td>
                                      <Link to="#" className="text-info ms-2" onClick={() => openModal(order.id)}>
                                         <TbPhoneCall size={16} title="Create Call Log" />
