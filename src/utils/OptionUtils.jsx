@@ -216,3 +216,23 @@ export const fieldVisitStatusOptions = [
     { value: 'meeting-done', label: 'Meeting Done' },
     { value: 'lead-generated', label: 'Lead Generated' },
 ]
+
+export const customerOrderStageOptions = [
+    { value: 'no-action', label: 'No Action' },
+    { value: 'intent-received', label: 'Intent Received' },
+    { value: 'lost', label: 'Lost' },
+    { value: 'call-not-answered', label: 'Call Not Answered' },
+    { value: 'upgrade', label: 'Upgrade' },
+    { value: 'po-received', label: 'PO Received' },
+    { value: 'payment-received', label: 'Payment Received' },
+]
+
+export const customerOrderStageClasses = {
+    'no-action': 'bg-warning',
+    'intent-received': 'bg-info',
+    'lost': 'bg-success',
+    'call-not-answered': 'bg-danger',
+    'upgrade': 'bg-primary',
+    'po-received': 'bg-secondary',
+    'payment-received': 'bg-success',
+}
