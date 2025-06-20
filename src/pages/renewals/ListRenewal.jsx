@@ -17,6 +17,11 @@ import CustomerProductService from '../../services/CustomerProductService'
 import ConfigurationService from '../../services/ConfigurationsServices'
 import { RenewalSettings } from '../../utils/ConstantUtils'
 import ViewCustomerOrder from '../customers/components/modals/ViewCustomerOrder'
+import CallLog from '../../modals/CallLog'
+import CallLogService from '../../services/CallLogService'
+import ViewCallLog from './modals/ViewCallLog'
+import EditTicketModal from '../customers/components/modals/EditTicketModal'
+import { customerOrderStageOptions } from '../../utils/OptionUtils'
 
 const ListRenewal = () => {
   const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
@@ -38,6 +43,15 @@ const ListRenewal = () => {
   const [renewalDays, setRenewalDays] = useState(30);
   const [superAdmin, setSuperAdmin] = useState(false);
   const [showCustomerViewModal, setShowCustomerViewModal] = useState(false);
+  const [showCallLogModal, setShowCallLogModal] = useState(false);
+  const [orderId, setOrderId] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState('');
+  const today = new Date().toISOString().split('T')[0];
+  const [allCallLogs, setAllCallLogs] = useState([]);
+  const [showViewCallLogModal, setShowViewCallLogModal] = useState(false);
+  const type = 'customer_product';
+  const [showStageChangeModal, setShowStageChangeModal] = useState(false);
+  const [columnType, setColumnType] = useState('');
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -225,6 +239,90 @@ const ListRenewal = () => {
      }
     }
 
+    const handleCallLog = (e) => {
+        const value = e.target.value;
+        setSelectedStatus(value);
+    };
+
+    const openCallLogModal = async (id) => {
+      setOrderId(id);
+      setShowCallLogModal(true);
+      }
+    const handleCloseCallLogModal = () => {
+      setShowCallLogModal(false);
+    }
+    const viewCallLogModal = async (id) => {
+      setOrderId(id);
+      fetchCallLogs(id);
+      setShowViewCallLogModal(true);
+    }
+    const fetchCallLogs = async (id) => {
+      try {
+          setLoading(true);
+          const response = await CallLogService.getLogByType(type, id);
+          if (response.status === 200 && response.data.success) {
+              setAllCallLogs(response.data.data || []);
+          } else {
+              toast.error(response?.data?.message || "Error fetching call log data");
+          }
+      } catch (error) {
+          toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call log data');
+          console.error('Error fetching call log data', error);
+      } finally {
+          setLoading(false);
+      }
+  };
+
+  const onCallLogSubmit = async (data) => {
+    try {
+        setLoading(true);
+        data.type = type;
+        data.type_id = orderId;
+        const response = await CallLogService.createLog({data});
+        if (response.status === 201) {
+            setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
+            handleCloseCallLogModal();
+            reset();
+            toast.success(response?.data?.message || 'Call log saved successfully!');
+        } else {
+            toast.error(response?.data?.message || 'Failed to save call log');
+        }
+    } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error while creating log data');
+        console.error('Error creating log data', error);
+    }
+    finally {
+        setLoading(false);
+    }
+  }
+
+  const openStageChangeModal = async (record, type) => {
+    setOrderId(record.id);
+    setColumnType(type);
+    reset({ [type]: record[type] });
+    setShowStageChangeModal(true);
+  }
+
+  const onStageChangeSubmit = async (data) => {
+    try {
+        setLoading(true);
+        const response = await CustomerProductService.changeStage(orderId, {data}, columnType);
+        if (response.status === 200) {
+            reset();
+            setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
+            setShowStageChangeModal(false);
+            toast.success(response?.data?.message || 'Stage changed successfully!');
+        } else {
+            toast.error(response?.data?.message || 'Failed to change stage');
+        }
+    } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error while changing stage');
+        console.error('Error changing stage', error);
+    }
+    finally {
+        setLoading(false);
+    }
+  }
   return (
     <>
       <AppSidebar />
@@ -321,6 +419,10 @@ const ListRenewal = () => {
                           onDelete={onDelete}
                           superAdmin={superAdmin}
                           handleView={handleView}
+                          openCallLogModal={openCallLogModal}
+                          viewCallLogModal={viewCallLogModal}
+                          openStageChangeModal={openStageChangeModal}
+                          setColumnType={setColumnType}
                         />
 
                       }
@@ -371,6 +473,45 @@ const ListRenewal = () => {
           order={customerProductData}
           handleView={handleView}
           handleEditOrder={handleEditOrder}
+          />
+      )}
+
+      {
+        showCallLogModal &&(
+          <CallLog
+            show={showCallLogModal}
+            handleClose={handleCloseCallLogModal}
+            handleSubmit={handleSubmit}
+            onSubmit={onCallLogSubmit}
+            register={register}
+            errors={errors}
+            selectedStatus={selectedStatus}
+            handleCallLog={handleCallLog}
+            reset={reset}
+            today={today}
+            />
+        )
+      }
+
+      {showViewCallLogModal &&(
+        <ViewCallLog
+          show={showViewCallLogModal}
+          handleClose={() => setShowViewCallLogModal(false)}
+          allCallLogs={allCallLogs}
+          />
+      )}
+
+      {showStageChangeModal &&(
+        <EditTicketModal
+          show={showStageChangeModal}
+          handleSubmit={handleSubmit}
+          handleClose={() => setShowStageChangeModal(false)}
+          onSubmit={onStageChangeSubmit}
+          id={orderId}
+          control={control}
+          errors={errors}
+          options={customerOrderStageOptions}
+          type={columnType}
           />
       )}
 

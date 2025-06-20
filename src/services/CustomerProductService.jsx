@@ -66,6 +66,16 @@ getAll: async ({ page, limit, search, offset, filters, products } = {}) => {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+
+  changeStage: async (id, data, columnType) => {
+    try {
+      const url = `${BASE_URL}/customer-orders/change/${columnType}/${id}`;
+      return await api.post(url, data, axiosConfig);
+    } catch (error) {
+      console.log("Error in updating customer orders stage", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
   };
 
 export default CustomerProductService;

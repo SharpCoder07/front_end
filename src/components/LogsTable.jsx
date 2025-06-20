@@ -1,3 +1,4 @@
+import { DateTimeFormat } from '../utils/DateFormat';
 import PageHeader from './PageHeader';
 
 const LogsTable = ({ allCallLogs }) => {
@@ -34,13 +35,13 @@ const LogsTable = ({ allCallLogs }) => {
                       allCallLogs.map((row, index) => (
                         <tr key={row?.id}>
                           <td>{index + 1}</td>
-                          <td>{row?.type || 'Type not found'}</td>
-                          <td>{row?.status || 'Status not found'}</td>
-                          <td>{row?.feedback_type || 'Feedback type not found'}</td>
+                          <td>{row?.type || 'N/A'}</td>
+                          <td>{row?.status || 'N/A'}</td>
+                          <td>{row?.feedback_type || 'N/A'}</td>
                           <td>{row?.response || 'Response not found'}</td>
-                          <td>{row?.rescheduled_at || 'Reschedule date not found'}</td>
-                          <td>{row?.remarks || 'Remarks not found'}</td>
-                          <td>{row?.calledBy?.name || 'Calledby not found'}</td>
+                          <td>{DateTimeFormat(row?.rescheduled_at) || 'N/A'}</td>
+                          <td>{row?.remarks || 'N/A'}</td>
+                          <td>{row?.calledBy?.name || 'N/A'}</td>
                         </tr>
                       ))
                     ) : (
