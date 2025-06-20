@@ -3,8 +3,9 @@ import { TbTrash } from "react-icons/tb";
 import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs'
 import { Badge } from 'react-bootstrap';
+import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 
-const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal }) => {
+const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal }) => {
   const today = new Date().toISOString().split('T')[0];
   const allOrders = products?.filter(p => {
     if (!p.start_date && !p.expiry_date) return true;
@@ -42,6 +43,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>HSN/SAC</th>
             <th>Days to go</th>
             <th>Status</th>
+            <th>Stage</th>
             {superAdmin && <th>Actions</th>}
           </tr>
         </thead>
@@ -60,7 +62,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             </tr>
           ) : (
             allOrders.map((product, index) => {
-              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status } = product;
+              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status, stage } = product;
               const hasDates = start_date && expiry_date;
               const isActive = hasDates && expiry_date.split('T')[0] > today;
               const badgeClass = status === 'inactive'
@@ -136,6 +138,11 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                       '--'
                     )}
                   </td>
+                  <td>
+                   <span className={`badge ${customerOrderStageClasses[stage]}`}
+                   onClick={() => openStageModal(product, 'stage')}
+                   >{stage}</span>
+                    </td>
                   <td>
                     {superAdmin && (
                       <>

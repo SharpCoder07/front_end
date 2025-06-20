@@ -5,7 +5,7 @@ import ProductService from '../../../../services/ProductService';
 import CustomerService from '../../../../services/CustomersService';
 import { toast } from 'react-toastify';
 import SupportTickets from './SupportTickets';
-import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
+import { customerOrderStageOptions, priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
 import ListExpiredOrder from './ListExpiredOrder';
 import ListSubscriptionOrder from './ListSubscriptionOrder';
 import AllOrders from './AllOrders';
@@ -14,6 +14,7 @@ import ConfirmModal from '../../../../modals/ConfirmModal';
 import CustomerProductService from '../../../../services/CustomerProductService';
 import ViewCustomerOrder from '../modals/ViewCustomerOrder';
 import ViewAddonAndRenewalModal from './modal/ViewAddonAndRenewalModal';
+import EditTicketModal from '../modals/EditTicketModal';
 
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
@@ -35,6 +36,9 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [tab, setTab] = useState('');
   const [addonProducts, setAddonProducts] = useState([]);
   const [renewalProducts, setRenewalProducts] = useState([]);
+  const [columnType, setColumnType] = useState('');
+  const [showStageChangeModal, setShowStageChangeModal] = useState(false);
+  const [orderId, setOrderId] = useState(null);
 
   const fetchProductList = useCallback(async () => {
     try {
@@ -217,6 +221,34 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
     console.log(renewalsOrder, tab);
   }
 
+  const openStageModal = (record, type) => {
+    setColumnType(type);
+    setOrderId(record.id);
+    reset({ [type]: record[type] });
+    setShowStageChangeModal(true);
+  }
+
+  const onStageChangeSubmit = async (data) => {
+    try {
+        setLoading(true);
+        const response = await CustomerProductService.changeStage(orderId, {data}, columnType);
+        if (response.status === 200) {
+            reset();
+            setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
+            setShowStageChangeModal(false);
+            toast.success(response?.data?.message || 'Stage changed successfully!');
+        } else {
+            toast.error(response?.data?.message || 'Failed to change stage');
+        }
+    } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error while changing stage');
+        console.error('Error changing stage', error);
+    }
+    finally {
+        setLoading(false);
+    }
+  }
+
   return (
     <>
       <div className="card row">
@@ -319,6 +351,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 superAdmin={superAdmin}
                 handleView={handleView}
                 openAddonRenewalModal={openAddonRenewalModal}
+                openStageModal={openStageModal}
               />
             ) : view === 'supports' ? (
               <SupportTickets
@@ -378,6 +411,20 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           product={tab === 'addons' ? addonProducts : renewalProducts}
           tab={tab}
           handleEdit={handleEdit}
+        />
+      )}
+
+      { showStageChangeModal && (
+        <EditTicketModal
+          show={showStageChangeModal}
+          handleClose={() => setShowStageChangeModal(false)}
+          onSubmit={onStageChangeSubmit}
+          handleSubmit={handleSubmit}
+          id={orderId}
+          control={control}
+          errors={errors}
+          options={customerOrderStageOptions}
+          type={columnType}
         />
       )}
 
