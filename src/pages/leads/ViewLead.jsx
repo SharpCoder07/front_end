@@ -18,6 +18,8 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { useNavigate, useLocation } from "react-router-dom";
+
 
 function ViewLead() {
     const { id } = useParams();
@@ -42,6 +44,8 @@ function ViewLead() {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
+    const navigate = useNavigate();
+    const location = useLocation();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -67,12 +71,14 @@ function ViewLead() {
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
         { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
-        { label: 'Products', key: 'products', render: (products) => {
-            if (!products || products.length === 0) return 'N/A';
-            return products.map((product, index) => (
-                <span key={index} className="badge bg-primary me-1">{product.name} <span className="badge bg-danger me-1">QTY: {product.LeadProduct?.quantity} </span></span>
-            ));
-        }},
+        {
+            label: 'Products', key: 'products', render: (products) => {
+                if (!products || products.length === 0) return 'N/A';
+                return products.map((product, index) => (
+                    <span key={index} className="badge bg-primary me-1">{product.name} <span className="badge bg-danger me-1">QTY: {product.LeadProduct?.quantity} </span></span>
+                ));
+            }
+        },
         {
             label: 'Status',
             key: 'status',
@@ -294,6 +300,20 @@ function ViewLead() {
         setShowConfirmModal(false);
     }
 
+    const handleBack = () => {
+        const filters = location.state?.filters || {};
+        const page = location.state?.page || 1;
+        const search = location.state?.search || '';
+        const from = location.state?.from || '/leads'; // default if no state
+        navigate(from, {
+            state: {
+                filters,
+                page,
+                search,
+            },
+        });
+    };
+
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
     if (loading) {
@@ -324,12 +344,13 @@ function ViewLead() {
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowConfirmModal }}
                             buttonAttributes3={{ onClick: handleShowRecentActivity }}
+                            buttonAttributes4={{ onClick: handleBack }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2="btn btn-sm btn-success ms-2"
                             className3={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             className4="btn btn-sm btn-primary ms-2"
-                            link_to4="/leads"
+                        // link_to4="/leads"
                         />
                         <div className="container card p-3">
                             <div>
