@@ -79,6 +79,17 @@ const LeadsService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+
+  getAllByStatus: async () => {
+  try {
+    const url = `${BASE_URL}/lead?groupBy=status`;
+    return await api.get(url, axiosConfig);
+  } catch (error) {
+    console.log("Error in getting leads", [error]);
+    throw new Error(error.response?.data?.message || error.message);
+  }
+},
+
   listAll: async () => {
     try {
       return await api.get(`${BASE_URL}/lead/list`, axiosConfig);
