@@ -79,6 +79,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                         <th>#</th>
                         <th>Order ID</th>
                         <th>Product Name</th>
+                        <th>Invoice No</th>
                         <th>Type</th>
                         <th>Product Type</th>
                         <th>Start Date</th>
@@ -133,21 +134,22 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                                         </ul>
                                     )}
                                 </td>
-                                <td>{product.type}</td>
-                                <td>{product.product_type}</td>
-                                <td>{DateFormat(product.start_date)}</td>
-                                <td>{DateFormat(product.expiry_date)}</td>
-                                <td>{product.quantity}</td>
-                                <td>{product.identification_code}</td>
+                                <td>{product?.invoice_no}</td>
+                                <td>{product?.type}</td>
+                                <td>{product?.product_type}</td>
+                                <td>{DateFormat(product?.start_date)}</td>
+                                <td>{DateFormat(product?.expiry_date)}</td>
+                                <td>{product?.quantity}</td>
+                                <td>{product?.identification_code}</td>
                                 <td>
-                                    <span className={`badge ${product.status === 'renewed'
+                                    <span className={`badge ${product?.status === 'renewed'
                                             ? 'bg-info'
                                             : product.expiry_date < today
                                                 ? 'bg-danger'
                                                 : 'bg-success'
                                         }`}>
                                         {product.status === 'renewed'
-                                            ? product.status.charAt(0).toUpperCase() + product.status.slice(1) // Show status from backend, capitalized
+                                            ? product?.status.charAt(0).toUpperCase() + product.status.slice(1) // Show status from backend, capitalized
                                             : product.expiry_date < today
                                                 ? 'Expired'
                                                 : 'Active'}

@@ -12,10 +12,11 @@ import { MdOutlineAddBox } from "react-icons/md";
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import { Badge } from 'react-bootstrap';
+import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 
 
 
-const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView, openAddonRenewalModal }) => {
+const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView, openAddonRenewalModal, openStageModal }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
     const today = new Date().toISOString().split('T')[0];
     const activeSubscriptionProducts = products?.filter(p => {
@@ -131,6 +132,7 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                         <th>HSN/SAC</th>
                         <th>Days to go</th>
                         <th>status</th>
+                        <th>Stage</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -214,6 +216,11 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                                         }
                                     </span>
                                 </td>
+                                 <td>
+                                    <span className={`badge ${customerOrderStageClasses[product?.stage]}`}
+                                    onClick={() => openStageModal(product, 'stage')}
+                                    >{product?.stage}</span>
+                                    </td>
                                 <td className="text-nowrap"> {/* Added text-nowrap class directly */}
                                     {/* Edit Link */}
 

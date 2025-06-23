@@ -35,6 +35,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>#</th>
             <th>Order Id</th>
             <th>Product Name</th>
+            <th>Invoice No</th>
             <th>Type</th>
             <th>Product Type</th>
             <th>Start Date</th>
@@ -62,7 +63,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             </tr>
           ) : (
             allOrders.map((product, index) => {
-              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status, stage } = product;
+              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status, stage, invoice_no } = product;
               const hasDates = start_date && expiry_date;
               const isActive = hasDates && expiry_date.split('T')[0] > today;
               const badgeClass = status === 'inactive'
@@ -122,6 +123,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
 
                     )}
                   </td>
+                  <td>{invoice_no}</td>
                   <td>{type}</td>
                   <td>{product_type}</td>
                   <td>{DateFormat(start_date)}</td>
