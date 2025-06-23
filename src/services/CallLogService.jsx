@@ -55,7 +55,6 @@ const CallLogService = {
   },
 
   getLogByType: async (type, id) => {
-    console.log("type", type)
     try {
       return await api.get(`${BASE_URL}/call-logs/${type}/${id}`, axiosConfig);  
     } catch (error) {

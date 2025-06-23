@@ -101,9 +101,12 @@ export default function PageHeader({
                                         }
                                         {button_label4 !== undefined && button_label4 !== '' ?
                                             (
-                                                <NavLink to={link_to4} className={className4}  {...buttonAttributes4}>
-                                                    {button_label4}
-                                                </NavLink>
+                                            <button type="button" className={className4} {...buttonAttributes4}>
+                                                {button_label4}
+                                            </button>
+                                        // <NavLink to={link_to4} className={className4}  {...buttonAttributes4}>
+                                        //             {button_label4}
+                                        //        </NavLink>
                                             )
                                             : ""
                                         }
