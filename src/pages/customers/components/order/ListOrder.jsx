@@ -15,6 +15,9 @@ import CustomerProductService from '../../../../services/CustomerProductService'
 import ViewCustomerOrder from '../modals/ViewCustomerOrder';
 import ViewAddonAndRenewalModal from './modal/ViewAddonAndRenewalModal';
 import EditTicketModal from '../modals/EditTicketModal';
+import CallLog from '../../../../modals/CallLog';
+import CallLogService from '../../../../services/CallLogService';
+import ViewCallLog from '../../../renewals/modals/ViewCallLog';
 
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
@@ -39,6 +42,13 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [columnType, setColumnType] = useState('');
   const [showStageChangeModal, setShowStageChangeModal] = useState(false);
   const [orderId, setOrderId] = useState(null);
+  const [showCallLogModal, setShowCallLogModal] = useState(false);
+  const [showViewCallLogModal, setShowViewCallLogModal] = useState(false);
+  const [allCallLogs, setAllCallLogs] = useState([]);
+  const type = 'customer_product';
+  const today = new Date().toISOString().split('T')[0];
+  const [selectedStatus, setSelectedStatus] = useState('open');
+
 
   const fetchProductList = useCallback(async () => {
     try {
@@ -230,22 +240,80 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
 
   const onStageChangeSubmit = async (data) => {
     try {
-        setLoading(true);
-        const response = await CustomerProductService.changeStage(orderId, {data}, columnType);
-        if (response.status === 200) {
-            reset();
-            setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
-            setShowStageChangeModal(false);
-            toast.success(response?.data?.message || 'Stage changed successfully!');
-        } else {
-            toast.error(response?.data?.message || 'Failed to change stage');
-        }
+      setLoading(true);
+      const response = await CustomerProductService.changeStage(orderId, { data }, columnType);
+      if (response.status === 200) {
+        reset();
+        setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
+        setShowStageChangeModal(false);
+        toast.success(response?.data?.message || 'Stage changed successfully!');
+      } else {
+        toast.error(response?.data?.message || 'Failed to change stage');
+      }
     } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || 'Error while changing stage');
-        console.error('Error changing stage', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while changing stage');
+      console.error('Error changing stage', error);
     }
     finally {
-        setLoading(false);
+      setLoading(false);
+    }
+  }
+     const handleCallLog = (e) => {
+        const value = e.target.value;
+        setSelectedStatus(value);
+    };
+
+  const openCallLogModal = async (id) => {
+    setOrderId(id);
+    setShowCallLogModal(true);
+  }
+  const handleClose = () => {
+    setShowCallLogModal(false);
+    setShowViewCallLogModal(false);
+    setAllCallLogs([]);
+  }
+  const viewCallLogModal = async (id) => {
+    setOrderId(id);
+    fetchCallLogs(id);
+    setShowViewCallLogModal(true);
+  }
+      const fetchCallLogs = async (id) => {
+      try {
+          setLoading(true);
+          const response = await CallLogService.getLogByType(type, id);
+          if (response.status === 200 && response.data.success) {
+              setAllCallLogs(response.data.data || []);
+          } else {
+              toast.error(response?.data?.message || "Error fetching call log data");
+          }
+      } catch (error) {
+          toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call log data');
+          console.error('Error fetching call log data', error);
+      } finally {
+          setLoading(false);
+      }
+  };
+
+  const onCallLogSubmit = async (data) => {
+    try {
+      setLoading(true);
+      data.type = type;
+      data.type_id = orderId;
+      const response = await CallLogService.createLog({ data });
+      if (response.status === 201) {
+        setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
+        handleClose();
+        reset();
+        toast.success(response?.data?.message || 'Call log saved successfully!');
+      } else {
+        toast.error(response?.data?.message || 'Failed to save call log');
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error while creating log data');
+      console.error('Error creating log data', error);
+    }
+    finally {
+      setLoading(false);
     }
   }
 
@@ -328,6 +396,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 handleView={handleView}
                 openAddonRenewalModal={openAddonRenewalModal}
                 openStageModal={openStageModal}
+                openCallLogModal={openCallLogModal}
+                viewCallLogModal={viewCallLogModal}
               />
             ) : activeTab === 'expired' && view === 'products' ? (
               <ListExpiredOrder
@@ -353,6 +423,9 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 handleView={handleView}
                 openAddonRenewalModal={openAddonRenewalModal}
                 openStageModal={openStageModal}
+                openCallLogModal={openCallLogModal}
+                viewCallLogModal={viewCallLogModal}
+                selectedStatus={selectedStatus}
               />
             ) : view === 'supports' ? (
               <SupportTickets
@@ -415,7 +488,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         />
       )}
 
-      { showStageChangeModal && (
+      {showStageChangeModal && (
         <EditTicketModal
           show={showStageChangeModal}
           handleClose={() => setShowStageChangeModal(false)}
@@ -426,6 +499,29 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           errors={errors}
           options={customerOrderStageOptions}
           type={columnType}
+        />
+      )}
+
+      {showCallLogModal && (
+        <CallLog
+          show={showCallLogModal}
+          handleClose={handleClose}
+          handleSubmit={handleSubmit}
+          onSubmit={onCallLogSubmit}
+          register={register}
+          errors={errors}
+          selectedStatus={selectedStatus}
+          handleCallLog={handleCallLog}
+          reset={reset}
+          today={today}
+        />
+      )}
+
+      {showViewCallLogModal && (
+        <ViewCallLog
+          show={showViewCallLogModal}
+          handleClose={handleClose}
+          allCallLogs={allCallLogs}
         />
       )}
 

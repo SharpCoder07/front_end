@@ -1,11 +1,11 @@
 import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat';
-import { TbTrash } from "react-icons/tb";
+import { TbEye, TbPhoneCall, TbTrash } from "react-icons/tb";
 import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs'
 import { Badge } from 'react-bootstrap';
 import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 
-const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal }) => {
+const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal, openCallLogModal, viewCallLogModal }) => {
   const today = new Date().toISOString().split('T')[0];
   const allOrders = products?.filter(p => {
     if (!p.start_date && !p.expiry_date) return true;
@@ -156,6 +156,12 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                         </Link>
                       </>
                     )}
+                    <Link to="#" className="text-info ms-2" onClick={() => openCallLogModal(product.id)}>
+                          <TbPhoneCall size={16} title="Create Call Log" />
+                      </Link>
+                        <Link to="#" className="text-primary ms-2" onClick={() => viewCallLogModal(product.id)}>
+                          <TbEye  size={16} title="View Call Log" />
+                      </Link>
                   </td>
                 </tr>
               );

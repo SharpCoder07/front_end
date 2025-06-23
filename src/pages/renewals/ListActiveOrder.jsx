@@ -7,7 +7,7 @@ import { MdOutlineMail } from "react-icons/md";
 import CustomersService from '../../services/CustomersService';
 import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
-import { TbTrash, TbPhoneCall, TbEyeFilled   } from "react-icons/tb";
+import { TbTrash, TbPhoneCall, TbEye   } from "react-icons/tb";
 import { Badge } from 'react-bootstrap';
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
 
@@ -217,7 +217,7 @@ const handleColumnChange = (record, type) => {
                                         <TbPhoneCall size={16} title="Create Call Log" />
                                     </Link>
                                      <Link to="#" className="text-primary ms-2" onClick={() => viewCallLogModal(order.id)}>
-                                        <TbEyeFilled  size={16} title="View Call Log" />
+                                        <TbEye  size={16} title="View Call Log" />
                                     </Link>
                                     <Link to="#" onClick={() => handleEdit(order.id, order?.customer_id)} className="text-primary ms-2">
                                         <BsPencil title="Edit" />
