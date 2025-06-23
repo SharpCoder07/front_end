@@ -327,6 +327,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 superAdmin={superAdmin}
                 handleView={handleView}
                 openAddonRenewalModal={openAddonRenewalModal}
+                openStageModal={openStageModal}
               />
             ) : activeTab === 'expired' && view === 'products' ? (
               <ListExpiredOrder
