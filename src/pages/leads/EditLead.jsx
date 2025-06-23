@@ -22,7 +22,7 @@ const EditLead = () => {
     const { id } = useParams();
     const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
             defaultValues: {
-            products: []
+                products: []
             }
     });
     const [AssigneeList, setAssigneeList] = useState([]);
@@ -71,10 +71,20 @@ const EditLead = () => {
                     }));
                     setCityList(cities);
                 }
-                const transformedProducts = leadData.products?.map(product => ({
-                    product_id: product.id,                         // ID from root level
-                    quantity: product.LeadProduct?.quantity || 1,   // Quantity from nested LeadProduct
-                })) || [];
+                const transformedProducts = leadData.products && leadData.products.length > 0
+                    ? leadData.products.map((product) => ({
+                        product_id: product.id || product.product_id,
+                        quantity: product?.LeadProduct?.quantity || product.quantity,
+                        }))
+                    : leadData.product_id
+                    ? [
+                        {
+                            product_id: leadData.product_id,
+                            quantity: leadData.value,
+                        },
+                        ]
+                    : [];
+                console.log('transformedProducts', transformedProducts);
                 reset({
                     ...leadData,
                     assigned_to: assignedToData,
@@ -279,7 +289,6 @@ const EditLead = () => {
                                         </div>
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Contact Person Name</label>
                                         <input
                                             type="text"
                                             className="form-control"
@@ -287,11 +296,11 @@ const EditLead = () => {
                                                 required: "The name field is required.",
                                                 minLength: { value: 2, message: "The name must be at least 2 characters." },
                                             })}
+                                            placeholder='Enter contact person name'
                                         />
                                         {errors?.name && <p className="text-danger">{errors?.name?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Email</label>
                                         <input
                                             type="email"
                                             {...register('email', {
@@ -302,11 +311,11 @@ const EditLead = () => {
                                                 },
                                             })}
                                             className={`form-control ${errors.email ? 'is-invalid' : ''}`}
+                                            placeholder='Enter email address'
                                         />
                                         {errors?.email && <p className="text-danger">{errors?.email?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Phone</label>
                                         <input
                                             type="tel"
                                             maxLength={10}
@@ -327,29 +336,27 @@ const EditLead = () => {
                                             })}
                                             onInput={(e) => handleInputChange(e, 10)}
                                             className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
+                                            placeholder='Enter phone number'
                                         />
                                         {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Company</label>
-                                        <input type="text" className="form-control" {...register('company')} />
+                                        <input type="text" className="form-control" {...register('company')} placeholder='Enter company' />
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Company Type</label>
                                         <SelectTag
                                             name="company_type"
                                             control={control}
                                             label="Company Type"
                                             options={companyTypeOptions}
                                             isRequired={true}
+                                            placeholder="Select company type"
                                         />
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Address</label>
-                                        <input type="text" className="form-control" {...register('address')} />
+                                        <input type="text" className="form-control" {...register('address')} placeholder='Enter address' />
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Country</label>
                                         <SelectTag
                                             name="country"
                                             control={control}
@@ -360,10 +367,10 @@ const EditLead = () => {
                                                 setValue("state", null); // Clear dependent fields
                                                 setValue("city", null);
                                             }}
+                                            placeholder="Select country"
                                         />
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">State</label>
                                         <SelectTag
                                             name="state"
                                             control={control}
@@ -373,6 +380,7 @@ const EditLead = () => {
                                                 handleStateChange(selectedState); // Fetch cities based on selected state
                                                 setValue("city", null);
                                             }}
+                                            placeholder="Select state"
                                         />
                                     </div>
                                     <div className="col-12 col-md-6">
@@ -382,11 +390,11 @@ const EditLead = () => {
                                             control={control}
                                             label="City"
                                             options={cityList}
+                                            placeholder="Select city"
                                         />
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <div className="form-group">
-                                            <label className="form-label">Zip Code</label>
                                             <input
                                                 maxLength={6}
                                                 type="text"
@@ -402,25 +410,25 @@ const EditLead = () => {
                                                 })}
                                                 onInput={(e) => handleInputChange(e, 6)}
                                                 className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
+                                                placeholder='Enter zipcode'
                                             />
                                             {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                                         </div>
                                     </div>
 
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">No. of Employees</label>
                                         <SelectTag
                                             name="employee_count"
                                             isRequired={true}
                                             control={control}
                                             label="Employee Count"
                                             options={empoyeeCountOptions}
+                                            placeholder="Select employee count"
                                         />
                                         {errors?.employee_count && <small className="text-danger">{errors?.employee_count?.message}</small>}
                                     </div>
 
                                     <div className="col-12 col-md-6">
-                                        <label className="form-label">Designation</label>
                                         <AsyncSearchOrCreateField
                                             name="designation"
                                             label="Designation"
@@ -432,15 +440,19 @@ const EditLead = () => {
                                                 fetchDesignationOptions(watch("department_id") || "", inputValue)
                                             }
                                             defaultValue={watch("designation")}
+                                            placeholder="Search or create designation"
                                         />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Website</label>
-                                        <input type="text" className="form-control" {...register('website')} />
+                                        <input type="text" className="form-control" {...register('website')} placeholder='Website url' />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label">Tags</label>
-                                        <input type="text" className="form-control" {...register('tags')} />
+                                        <input type="text" className="form-control" {...register('tags')} placeholder='Input tags' />
+                                    </div>
+                                    <div className="col-12 col-md-12 mb-4">
+                                        <Form.Group>
+                                        <Form.Control type="text" {...register('bom')} placeholder='Enter BOM(Bill of material) value' />
+                                        </Form.Group>
                                     </div>
                                     <div className="col-12 col-md-12 mb-4">
                                         <Form.Group>

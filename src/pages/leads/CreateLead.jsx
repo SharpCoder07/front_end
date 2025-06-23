@@ -301,7 +301,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         <Modal.Body>
           <Form onSubmit={handleSubmit(onSubmit)}>
             <div className="row">
-              <div className="col-md-4">
+              <div className="col-md-3">
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
                   <Form.Control
@@ -326,7 +326,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   )}
                 </Form.Group>
               </div>
-              <div className="col-md-4">
+              <div className="col-md-3">
                 <Form.Group>
                   <Form.Label>Source</Form.Label>
                   <Form.Control
@@ -346,11 +346,30 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-              <div className="col-md-4">
+              <div className="col-md-3">
                 <Form.Group>
                   <Form.Label>Assigned To</Form.Label>
                   <Controller
                     name="assigned_to"
+                    control={control}
+                    defaultValue=""
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        options={AssigneeList}
+                        closeMenuOnSelect={true}
+                        isClearable={true}
+                      />
+                    )}
+                  />
+                </Form.Group>
+              </div>
+
+              <div className="col-md-3">
+                <Form.Group>
+                  <Form.Label>Assigned Field Visit To</Form.Label>
+                  <Controller
+                    name="field_visit_assigned_to"
                     control={control}
                     defaultValue=""
                     render={({ field }) => (
@@ -604,6 +623,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <Form.Control type="text" {...register('tags')} placeholder='Tags' />
+                </Form.Group>
+              </div>
+              <div className="col-12 col-md-12 mb-4">
+                <Form.Group>
+                  <Form.Control type="text" {...register('bom')} placeholder='Enter BOM(Bill of material) value' />
                 </Form.Group>
               </div>
               <div className="col-12 col-md-12 mb-4">
