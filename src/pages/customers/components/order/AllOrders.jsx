@@ -141,27 +141,50 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                     )}
                   </td>
                   <td>
-                   <span className={`badge ${customerOrderStageClasses[stage]}`}
-                   onClick={() => openStageModal(product, 'stage')}
-                   >{stage}</span>
-                    </td>
-                  <td>
+                    <span className={`badge ${customerOrderStageClasses[stage]}`}
+                      onClick={() => openStageModal(product, 'stage')}
+                    >{stage}</span>
+                  </td>
+                  <td className="text-nowrap">
+                    {/* Super Admin Actions */}
                     {superAdmin && (
                       <>
-                        <Link to="#" onClick={() => handleEdit(id)} className="me-2">
-                          <BsPencil title="Edit" />
+                        <Link
+                          to="#"
+                          onClick={() => handleEdit(id)}
+                          className="text-secondary me-2"
+                          title="Edit"
+                        >
+                          <BsPencil size={16} />
                         </Link>
-                        <Link to='' className='text-danger ms-2' onClick={() => handleDeleteClick(id)}>
-                          <TbTrash title='Delete' />
+                        <Link
+                          to="#"
+                          onClick={() => handleDeleteClick(id)}
+                          className="text-danger me-2"
+                          title="Delete"
+                        >
+                          <TbTrash size={16} />
                         </Link>
                       </>
                     )}
-                    <Link to="#" className="text-info ms-2" onClick={() => openCallLogModal(product.id)}>
-                          <TbPhoneCall size={16} title="Create Call Log" />
-                      </Link>
-                        <Link to="#" className="text-primary ms-2" onClick={() => viewCallLogModal(product.id)}>
-                          <TbEye  size={16} title="View Call Log" />
-                      </Link>
+
+                    {/* Communication Actions */}
+                    <Link
+                      to="#"
+                      onClick={() => openCallLogModal(product.id)}
+                      className="text-info me-2"
+                      title="Create Call Log"
+                    >
+                      <TbPhoneCall size={16} />
+                    </Link>
+                    <Link
+                      to="#"
+                      onClick={() => viewCallLogModal(product.id)}
+                      className="text-primary me-2"
+                      title="View Call Log"
+                    >
+                      <TbEye size={16} />
+                    </Link>
                   </td>
                 </tr>
               );

@@ -299,6 +299,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
       setLoading(true);
       data.type = type;
       data.type_id = orderId;
+      data.feedback_type = data.feedback_type ? data.feedback_type : 'negative';
       const response = await CallLogService.createLog({ data });
       if (response.status === 201) {
         setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);

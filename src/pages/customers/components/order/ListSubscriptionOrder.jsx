@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
-import { TbTrash } from "react-icons/tb";
+import { TbEye, TbPhoneCall, TbTrash } from "react-icons/tb";
 import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat'
 import { MdOutlineMail } from "react-icons/md";
 import CustomersService from '../../../../services/CustomersService';
@@ -16,7 +16,7 @@ import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 
 
 
-const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView, openAddonRenewalModal, openStageModal }) => {
+const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView, openAddonRenewalModal, openStageModal, viewCallLogModal, openCallLogModal }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
     const today = new Date().toISOString().split('T')[0];
     const activeSubscriptionProducts = products?.filter(p => {
@@ -216,47 +216,85 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                                         }
                                     </span>
                                 </td>
-                                 <td>
-                                    <span className={`badge ${customerOrderStageClasses[product?.stage]}`}
-                                    onClick={() => openStageModal(product, 'stage')}
+                                <td>
+                                    <span className={`ms-2 me-2 badge ${customerOrderStageClasses[product?.stage]}`}
+                                        onClick={() => openStageModal(product, 'stage')}
                                     >{product?.stage}</span>
-                                    </td>
-                                <td className="text-nowrap"> {/* Added text-nowrap class directly */}
-                                    {/* Edit Link */}
+                                </td>
+                                <td className="text-nowrap">
+                                    {/* Communication Actions */}
+                                    <Link
+                                        to="#"
+                                        className="text-info mx-1"
+                                        onClick={() => openCallLogModal(product.id)}
+                                        title="Create Call Log"
+                                    >
+                                        <TbPhoneCall size={16} />
+                                    </Link>
 
+                                    <Link
+                                        to="#"
+                                        className="text-primary mx-1"
+                                        onClick={() => viewCallLogModal(product.id)}
+                                        title="View Call Log"
+                                    >
+                                        <TbEye size={16} />
+                                    </Link>
 
+                                    {/* Standard Actions */}
+                                    <Link
+                                        to="#"
+                                        onClick={() => handleEdit(product.id)}
+                                        className="text-secondary mx-1"
+                                        title="Edit"
+                                    >
+                                        <BsPencil size={16} />
+                                    </Link>
+
+                                    <Link
+                                        to="#"
+                                        onClick={() => addOn(product)}
+                                        className="text-success mx-1"
+                                        title="Add On"
+                                    >
+                                        <MdOutlineAddBox size={16} />
+                                    </Link>
+
+                                    {/* Super Admin Actions */}
                                     {superAdmin && (
-                                        <>
-                                            <Link to="#" onClick={() => handleConfirmModal(product.id)} className="text-danger me-2">
-                                                <TbTrash title="Delete" />
-                                            </Link>
-                                        </>
+                                        <Link
+                                            to="#"
+                                            onClick={() => handleConfirmModal(product.id)}
+                                            className="text-danger mx-1"
+                                            title="Delete"
+                                        >
+                                            <TbTrash size={16} />
+                                        </Link>
                                     )}
-                                    <Link to="#" onClick={() => handleEdit(product.id)} className="me-2">
-                                        <BsPencil title="Edit" />
-                                    </Link>
 
-                                    {/* Renew Link */}
-                                    <Link to="#" onClick={() => addOn(product)} className="me-2">
-                                        <MdOutlineAddBox title="Add On" />
-                                    </Link>
-
-                                    {/* Conditional Email Link */}
+                                    {/* Conditional Email Action */}
                                     {calculateDaysBetween(product.start_date, product.expiry_date) < 30 && (
-                                        emailLoadingId === product.id ? (
-                                            <div className="spinner-border spinner-border-sm text-danger d-inline-block" role="status">
-                                                <span className="visually-hidden">Sending...</span>
-                                            </div>
-                                        ) : (
-                                            <Link
-                                                to="#"
-                                                className="text-primary"
-                                                onClick={() => handleEmailConfirmModal(product.id)}
-                                                disabled={emailLoadingId !== null} // Optional: disables others while one is loading
-                                            >
-                                                <MdOutlineMail title="Send Email" />
-                                            </Link>
-                                        )
+                                        <span className="mx-1">
+                                            {emailLoadingId === product.id ? (
+                                                <div
+                                                    className="spinner-border spinner-border-sm text-danger"
+                                                    role="status"
+                                                    title="Sending..."
+                                                >
+                                                    <span className="visually-hidden">Sending...</span>
+                                                </div>
+                                            ) : (
+                                                <Link
+                                                    to="#"
+                                                    className="text-primary"
+                                                    onClick={() => handleEmailConfirmModal(product.id)}
+                                                    disabled={emailLoadingId !== null}
+                                                    title="Send Email"
+                                                >
+                                                    <MdOutlineMail size={16} />
+                                                </Link>
+                                            )}
+                                        </span>
                                     )}
                                 </td>
                             </tr>
