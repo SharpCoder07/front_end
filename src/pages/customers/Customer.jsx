@@ -12,15 +12,14 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import  Import  from '../../modals/Import';
 import ConfirmModal from '../../modals/ConfirmModal';
+import usePreservedFilters from '../../hooks/usePreservedFilters';
 
 const Customer = () => {
-  const [currentPage, setCurrentPage] = useState(1);
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
   const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
-  const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -73,7 +72,7 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage])
 
   useEffect(() => {
     fetchData();
@@ -87,10 +86,6 @@ const Customer = () => {
   const handleItemsPerPageChange = (e) => {
     setCurrentPage(1);
     setPageLimit(e.target.value);
-  };
-
-  const handleFilterSubmit = (newFilters) => {
-    setAppliedFilters(newFilters);
   };
 
   const getStatusBadgeClass = (status) => {
@@ -216,6 +211,9 @@ const Customer = () => {
                       showCheckboxes = {false}
                       handleDelete={handleDelete}
                       superAdmin={superAdmin}
+                      appliedFilters={appliedFilters}
+                      currentPage={currentPage}
+                      searchTerm={debouncedSearchTerm}
 
                     />
                     <ToastContainer />

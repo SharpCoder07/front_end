@@ -21,15 +21,15 @@ import ConfirmModal from '../../modals/ConfirmModal';
 import Export from '../../modals/Export';
 import { downloadBlobFile } from '../../handlers/ExportResponseHandler';
 import ViewFieldData from '../../modals/ViewFieldData';
+import usePreservedFilters from '../../hooks/usePreservedFilters';
+
 
 const Lead = () => {
-  const [currentPage, setCurrentPage] = useState(1);
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
   const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
-  const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
@@ -80,6 +80,7 @@ const Lead = () => {
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
 
+
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -109,7 +110,7 @@ const Lead = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
 
   useEffect(() => {
     fetchData();
@@ -194,10 +195,6 @@ const Lead = () => {
   const handleItemsPerPageChange = (e) => {
     setCurrentPage(1);
     setPageLimit(e.target.value);
-  };
-
-  const handleFilterSubmit = (newFilters) => {
-    setAppliedFilters(newFilters);
   };
 
   const handleShowAssignModal = (leadIds) => {
@@ -440,6 +437,9 @@ const Lead = () => {
                       offset={offset}
                       handleDelete={handleDelete}
                       superAdmin={superAdmin}
+                       appliedFilters={appliedFilters}
+                      currentPage={currentPage}
+                      searchTerm={debouncedSearchTerm}
                     />
                     <ToastContainer containerId={'toast-container'} />
 

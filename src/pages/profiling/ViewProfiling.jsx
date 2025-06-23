@@ -17,6 +17,8 @@ import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { useNavigate, useLocation } from "react-router-dom";
+
 
 function ViewProfiling() {
     const { id } = useParams();
@@ -40,9 +42,24 @@ function ViewProfiling() {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
+    const navigate = useNavigate();
+    const location = useLocation();
     const handleUserData = (user) => {
         setUser(user);
     }
+    const handleBack = () => {
+        const filters = location.state?.filters || {};
+        const page = location.state?.page || 1;
+        const search = location.state?.search || '';
+        const from = location.state?.from || '/profiling'; // default if no state
+        navigate(from, {
+            state: {
+                filters,
+                page,
+                search,
+            },
+        });
+    };
     const fields = [
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email', mask: maskEmail },
@@ -262,15 +279,17 @@ function ViewProfiling() {
                             button_label="Log a Call"
                             button_label1="Assign"
                             button_label2={hasAccess ? "Recent Activity" : null}
-                            button_label3="Back"
+                            button_label4="Back"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowRecentActivity }}
+                            buttonAttributes4={{ onClick: handleBack }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             className3="btn btn-sm btn-primary ms-2"
-                            link_to3="/profiling"
+                            className4="btn btn-sm btn-primary ms-2"
+                            // link_to3="/profiling"
                         />
                         <div className="container card p-3">
                             <div>
