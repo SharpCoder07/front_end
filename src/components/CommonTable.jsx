@@ -7,6 +7,7 @@ import { DateFormat, DateTimeFormat } from '../utils/DateFormat';
 import MaskedField from './MaskedField';
 import { maskEmail, maskPhone } from '../utils/MaskUtils';
 import { TbTrash } from "react-icons/tb";
+import { useLocation } from 'react-router-dom';
 
 
 const CommonTable = ({ loading,
@@ -28,8 +29,12 @@ const CommonTable = ({ loading,
   handleShowResetPasswordModal,
   handleDelete,
   superAdmin = false,
+  appliedFilters,
+  currentPage,
+  searchTerm,
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
+  const location = useLocation(); // Top of your component
   const [unmaskedField, setUnmaskedField] = useState({ rowId: null, field: null });
   const toggleMask = (rowId, field) => {
     setUnmaskedField((prev) =>
@@ -298,7 +303,14 @@ const CommonTable = ({ loading,
                           case 'company':
                           case 'company.name':
                             return (
-                              <NavLink to={`/${basePath}/${row.id}`}>
+                              <NavLink to={`/${basePath}/${row.id}`}
+                              state={{
+                                filters: appliedFilters,
+                                page: currentPage,
+                                search: searchTerm,
+                                from: location.pathname
+                              }}
+                              >
                                 <span>{row.company?.name || row.company || 'N/A'}</span>
                               </NavLink>
                             );
