@@ -385,7 +385,7 @@ const Profiling = ({ type, removeCreateButton }) => {
                       offset={offset}
                       handleDelete={handleDelete}
                       superAdmin={superAdmin}
-                       appliedFilters={appliedFilters}
+                      appliedFilters={appliedFilters}
                       currentPage={currentPage}
                       searchTerm={debouncedSearchTerm}
                     />

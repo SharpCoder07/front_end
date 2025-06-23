@@ -24,6 +24,7 @@ import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import Ticket from './components/tickets/Ticket';
+import { useNavigate, useLocation } from "react-router-dom";
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -54,6 +55,22 @@ const ViewCustomer = () => {
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const type = "customer";
+     const navigate = useNavigate();
+    const location = useLocation();
+
+    const handleBack = () => {
+        const filters = location.state?.filters || {};
+        const page = location.state?.page || 1;
+        const search = location.state?.search || '';
+        const from = location.state?.from || '/profiling'; // default if no state
+        navigate(from, {
+            state: {
+                filters,
+                page,
+                search,
+            },
+        });
+    };
 
     const toggleView = (tab, view, editData = {}) => {
         setTabState((prevState) => ({
@@ -582,13 +599,14 @@ const ViewCustomer = () => {
                             <PageHeader
                                 button_label="Log a Call"
                                 button_label1={hasAccess ? "Recent Activity" : null}
-                                button_label2="Back"
+                                button_label4="Back"
                                 buttonAttributes1={hasAccess ? { onClick: handleShowRecentActivity } : undefined}
+                                buttonAttributes4={{ onClick: handleBack }}
                                 buttonAttributes={{ onClick: handleShowCallLogModal }}
                                 className="btn btn-sm btn-primary me-2"
                                 className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                                className2="btn btn-sm btn-primary ms-2"
-                                link_to2="/customers"
+                                className4="btn btn-sm btn-primary ms-2"
+                                // link_to4="/customers"
 
                             />
                             <div className=" row" style={{ marginTop: "-33px" }}>
