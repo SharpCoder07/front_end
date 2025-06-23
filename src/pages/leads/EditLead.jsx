@@ -35,6 +35,10 @@ const EditLead = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
+    /* * Fetches the lead data and assignee list based on the lead ID from the URL parameters.
+     * It sets the form values with the fetched data and populates the country, state, and city lists.
+     * It also transforms the products data to match the expected format for the form.
+     */
     const fetchData = useCallback(async () => {
         try {
             const leadResponse = await LeadsService.get(id);
@@ -83,7 +87,10 @@ const EditLead = () => {
                             quantity: leadData.value,
                         },
                         ]
-                    : [];
+                    : [{
+                        product_id: '',
+                        quantity: '',
+                    }];
                 console.log('transformedProducts', transformedProducts);
                 reset({
                     ...leadData,
