@@ -218,7 +218,10 @@ const ListFieldVisit = () => {
         { name: 'contact_person_name', placeholder: 'Contact Person Name', Dropdown: "yes" },
         { name: 'contact_person_number', placeholder: 'Contact Person Number', Dropdown: "yes" },
         { name: 'contact_person_email', placeholder: 'Contact Person Email', Dropdown: "yes" },
-        { name: 'visit_date', placeholder: 'Visit Date', DateDropdown: "yes" },
+        { name: 'visit_date_from', placeholder: 'Visit From', DateDropdown: "yes" },
+        { name: 'visit_date_to', placeholder: 'Visit To', DateDropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     ]
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
