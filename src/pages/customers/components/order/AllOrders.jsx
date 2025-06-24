@@ -1,11 +1,11 @@
 import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat';
-import { TbTrash } from "react-icons/tb";
+import { TbEye, TbPhoneCall, TbTrash } from "react-icons/tb";
 import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs'
 import { Badge } from 'react-bootstrap';
 import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 
-const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal }) => {
+const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal, openCallLogModal, viewCallLogModal }) => {
   const today = new Date().toISOString().split('T')[0];
   const allOrders = products?.filter(p => {
     if (!p.start_date && !p.expiry_date) return true;
@@ -35,6 +35,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>#</th>
             <th>Order Id</th>
             <th>Product Name</th>
+            <th>Invoice No</th>
             <th>Type</th>
             <th>Product Type</th>
             <th>Start Date</th>
@@ -62,7 +63,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             </tr>
           ) : (
             allOrders.map((product, index) => {
-              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status, stage } = product;
+              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status, stage, invoice_no } = product;
               const hasDates = start_date && expiry_date;
               const isActive = hasDates && expiry_date.split('T')[0] > today;
               const badgeClass = status === 'inactive'
@@ -122,6 +123,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
 
                     )}
                   </td>
+                  <td>{invoice_no}</td>
                   <td>{type}</td>
                   <td>{product_type}</td>
                   <td>{DateFormat(start_date)}</td>
@@ -139,21 +141,50 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                     )}
                   </td>
                   <td>
-                   <span className={`badge ${customerOrderStageClasses[stage]}`}
-                   onClick={() => openStageModal(product, 'stage')}
-                   >{stage}</span>
-                    </td>
-                  <td>
+                    <span className={`badge ${customerOrderStageClasses[stage]}`}
+                      onClick={() => openStageModal(product, 'stage')}
+                    >{stage}</span>
+                  </td>
+                  <td className="text-nowrap">
+                    {/* Super Admin Actions */}
                     {superAdmin && (
                       <>
-                        <Link to="#" onClick={() => handleEdit(id)} className="me-2">
-                          <BsPencil title="Edit" />
+                        <Link
+                          to="#"
+                          onClick={() => handleEdit(id)}
+                          className="text-secondary me-2"
+                          title="Edit"
+                        >
+                          <BsPencil size={16} />
                         </Link>
-                        <Link to='' className='text-danger ms-2' onClick={() => handleDeleteClick(id)}>
-                          <TbTrash title='Delete' />
+                        <Link
+                          to="#"
+                          onClick={() => handleDeleteClick(id)}
+                          className="text-danger me-2"
+                          title="Delete"
+                        >
+                          <TbTrash size={16} />
                         </Link>
                       </>
                     )}
+
+                    {/* Communication Actions */}
+                    <Link
+                      to="#"
+                      onClick={() => openCallLogModal(product.id)}
+                      className="text-info me-2"
+                      title="Create Call Log"
+                    >
+                      <TbPhoneCall size={16} />
+                    </Link>
+                    <Link
+                      to="#"
+                      onClick={() => viewCallLogModal(product.id)}
+                      className="text-primary me-2"
+                      title="View Call Log"
+                    >
+                      <TbEye size={16} />
+                    </Link>
                   </td>
                 </tr>
               );
