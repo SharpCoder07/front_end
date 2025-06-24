@@ -302,7 +302,7 @@ const ListFieldVisit = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={FieldVisitService.getPlansFilter} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={FieldVisitService.getFieldVisitFilter} />
                                                 </div>
                                             </div>
                                         </div>
