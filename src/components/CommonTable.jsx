@@ -89,7 +89,20 @@ const CommonTable = ({ loading,
       </span>
     );
   };
-
+  const renderFvAssign = (row) => {
+    const fvAssignedUser = row.fvAssignedTo?.name || 'Unassigned';
+    return (
+      <span
+        className={`badge ${row.fvAssignedTo ? 'bg-success' : 'bg-danger'}`}
+        onClick={(e) => {
+          e.preventDefault();
+          handleShowAssignModal?.([row.id]);
+        }}
+      >
+        {fvAssignedUser}
+      </span>
+    );
+  };
   // Handles nested accessors like 'user.name'
   const getCellValue = (row, accessor) => {
     const value = accessor.split('.').reduce((obj, key) => obj?.[key], row);
@@ -332,10 +345,14 @@ const CommonTable = ({ loading,
                             return <span>{row.createdBy?.name ?? 'N/A'}</span>;
                           case 'assignedTo':
                             return renderAssign(row);
+                          case 'assignedBy':
+                            return <span>{row.assignedBy?.name ?? 'N/A'}</span>;                          
+                          case 'fvAssignedTo':
+                            return  <span>{row.fvAssignedTo?.name ?? 'N/A'}</span>;
+                          case 'fvAssignedBy':
+                            return <span>{row.fvAssignedBy?.name ?? 'N/A'}</span>;
                           case 'callLogs':
                             return renderCallLogs(row.callLogs);
-                          case 'assignedBy':
-                            return <span>{row.assignedBy?.name ?? 'N/A'}</span>;
                           case 'assignees':
                             return (
                               <span>

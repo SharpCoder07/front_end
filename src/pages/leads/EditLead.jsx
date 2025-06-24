@@ -25,7 +25,7 @@ const EditLead = () => {
                 products: []
             }
     });
-    const [AssigneeList, setAssigneeList] = useState([]);
+    const [assigneeList, setAssigneeList] = useState([]);
     const [productList, setProductList] = useState([]);
     const [countryList, setCountryList] = useState([]);
     const [stateList, setStateList] = useState([]);
@@ -35,7 +35,8 @@ const EditLead = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
-    /* * Fetches the lead data and assignee list based on the lead ID from the URL parameters.
+
+    /** Fetches the lead data and assignee list based on the lead ID from the URL parameters.
      * It sets the form values with the fetched data and populates the country, state, and city lists.
      * It also transforms the products data to match the expected format for the form.
      */
@@ -54,7 +55,13 @@ const EditLead = () => {
                         label: leadData.assignedTo.name
                     };
                 }
-
+                let fvAssignedToData = {};
+                if (leadData.fvAssignedTo) {
+                    fvAssignedToData = {
+                        value: leadData.fvAssignedTo.id,
+                        label: leadData.fvAssignedTo.name
+                    };
+                }
                 setAssigneeList(
                     assignees.map((assignee) => ({
                         value: assignee.id,
@@ -91,10 +98,10 @@ const EditLead = () => {
                         product_id: '',
                         quantity: '',
                     }];
-                console.log('transformedProducts', transformedProducts);
                 reset({
                     ...leadData,
                     assigned_to: assignedToData,
+                    fv_assigned_to: fvAssignedToData,
                     products: transformedProducts,
                 });
             } else {
@@ -115,6 +122,7 @@ const EditLead = () => {
             data: {
                 ...data,
                 assigned_to: data.assigned_to?.value || null,
+                fv_assigned_to: data.fv_assigned_to?.value || null,
             }
         };
         try {
@@ -232,7 +240,7 @@ const EditLead = () => {
                                 link_to1="/leads" className1="btn btn-primary btn-sm" />
                             <div className="card p-4">
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
-                                    <div className="col-md-4">
+                                    <div className="col-md-3">
                                         <label className="form-label">Status</label>
                                         <Controller
                                             name="status"
@@ -252,7 +260,7 @@ const EditLead = () => {
                                         />
                                         {errors?.status && <p className="invalid-feedback">{errors?.status?.message}</p>}
                                     </div>
-                                    <div className="col-md-4">
+                                    <div className="col-md-3">
                                         <label className="form-label">Source</label>
                                         <Controller
                                             name="source"
@@ -272,7 +280,7 @@ const EditLead = () => {
                                         />
                                         {errors?.source && <p className="invalid-feedback">{errors?.source?.message}</p>}
                                     </div>
-                                    <div className="col-md-4">
+                                    <div className="col-md-3">
                                         <div className="form-group">
                                             <label className="form-label">Assigned To</label>
                                             <Controller
@@ -281,11 +289,11 @@ const EditLead = () => {
                                                 render={({ field }) => (
                                                     <Select
                                                         {...field}
-                                                        options={AssigneeList}
+                                                        options={assigneeList}
                                                         closeMenuOnSelect={true}
                                                         isClearable={true}
                                                         value={
-                                                            AssigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                                                            assigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
                                                         }
                                                         onChange={(selectedOption) => {
                                                             field.onChange(selectedOption);
@@ -294,6 +302,30 @@ const EditLead = () => {
                                                 )}
                                             />
                                         </div>
+                                    </div>
+                                    <div className="col-md-3">
+                                        <Form.Group>
+                                        <Form.Label>Assigned Field Visit To</Form.Label>
+                                        <Controller
+                                            name="fv_assigned_to"
+                                            control={control}
+                                            defaultValue=""
+                                            render={({ field }) => (
+                                                <Select
+                                                    {...field}
+                                                    options={assigneeList}
+                                                    closeMenuOnSelect={true}
+                                                    isClearable={true}
+                                                    value={
+                                                        assigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                                                    }
+                                                    onChange={(selectedOption) => {
+                                                        field.onChange(selectedOption);
+                                                    }}
+                                                />
+                                            )}
+                                        />
+                                        </Form.Group>
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <input

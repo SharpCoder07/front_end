@@ -55,7 +55,9 @@ const Lead = () => {
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
-    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },    
+    { Header: 'Field Visit Assigned To', accessor: 'fvAssignedTo', sample: 'Sample Data' },
+    { Header: 'Field Visit Assigned By', accessor: 'fvAssignedBy', sample: 'Sample Data' },
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
     { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] },
   ];
@@ -95,7 +97,6 @@ const Lead = () => {
         offset: offset,
         filters: appliedFilters,
       });
-
       if (response.status === 200 && response.data.success) {
         setRows(response?.data?.data?.leads);
         setTotalPages(response?.data?.data?.totalPages);
@@ -293,7 +294,9 @@ const Lead = () => {
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
-    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },    
+    { name: 'fv_assigned_to', placeholder: 'Fied Visit Assigned To', Dropdown: "yes" },
+    { name: 'fv_assigned_by', placeholder: 'Fied Visit Assigned By', Dropdown: "yes" },
     { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
     { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
     { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },

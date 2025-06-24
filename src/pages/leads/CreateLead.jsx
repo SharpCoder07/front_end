@@ -74,12 +74,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   }
 
   const onSubmit = async (data) => {
-    console.log('Form data:', data);
     setLoading(true);
     const requestBody = {
       data: {
         ...data,
         assigned_to: data.assigned_to?.value || null,
+        fv_assigned_to: data.fv_assigned_to?.value || null,
         country: data.country?.value || null
       }
     };
@@ -369,15 +369,21 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 <Form.Group>
                   <Form.Label>Assigned Field Visit To</Form.Label>
                   <Controller
-                    name="field_visit_assigned_to"
+                    name="fv_assigned_to"
                     control={control}
                     defaultValue=""
                     render={({ field }) => (
                       <Select
-                        {...field}
-                        options={AssigneeList}
-                        closeMenuOnSelect={true}
-                        isClearable={true}
+                          {...field}
+                          options={AssigneeList}
+                          closeMenuOnSelect={true}
+                          isClearable={true}
+                          value={
+                              AssigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                          }
+                          onChange={(selectedOption) => {
+                              field.onChange(selectedOption);
+                          }}
                       />
                     )}
                   />

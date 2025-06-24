@@ -11,6 +11,7 @@ import Select from 'react-select';
 import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
+import { Form } from 'react-bootstrap';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -120,7 +121,8 @@ const CreateProfiling = () => {
     const requestBody = {
       data: {
         ...data,
-        assigned_to: data?.assigned_to?.value || null,
+        assigned_to: data?.assigned_to || null,
+        fv_assigned_to: data?.fv_assigned_to || null,
         product_id: data?.product_id?.value || null,
         country: data.country.value || null
       },
@@ -195,20 +197,32 @@ const CreateProfiling = () => {
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
                     <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label">Status</label>
-                        <select {...register('status')}
-                          className="form-select" defaultValue="pending">
-                          <option value="">Select Status</option>
-                          {profilingStatusOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-                        {errors?.status && <p className="text-danger">{errors?.status?.message}</p>}
+                      <div className="col-md-3">
+                        <Form.Group>
+                          <Form.Label>Status</Form.Label>
+                          <Form.Control
+                            as="select"
+                            {...register('status', {
+                              required: "The status field is required"
+                            })}
+                            isInvalid={!!errors?.status}
+                            className={errors?.status ? "is-invalid" : ""}
+                          >
+                            <option value="">Select Status</option>
+                            {profilingStatusOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </Form.Control>
+                          {errors?.status && (
+                            <Form.Control.Feedback type="invalid">
+                              {errors.status.message}
+                            </Form.Control.Feedback>
+                          )}
+                        </Form.Group>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Source</label>
                         <input
                           type="text"
@@ -223,23 +237,31 @@ const CreateProfiling = () => {
                         />
                         {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                       </div>
-                      <div className="col-md-4">
-                        <div className="form-group">
-                          <label className="form-label">Assigned To</label>
-                          <Controller
+
+                      <div className="col-md-3">
+                        <Form.Group>
+                          <Form.Label>Assigned To</Form.Label>
+                          <SelectTag
                             name="assigned_to"
                             control={control}
-                            defaultValue=""
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                options={assigneeList}
-                                closeMenuOnSelect={true}
-                                isClearable={true}
-                              />
-                            )}
+                            label="assigned to"
+                            options={assigneeList}
+                            defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}
                           />
-                        </div>
+                        </Form.Group>
+                      </div>
+
+                      <div className="col-md-3">
+                        <Form.Group>
+                          <Form.Label>Assigned Field Visit To</Form.Label>
+                          <SelectTag
+                            name="fv_assigned_to"
+                            control={control}
+                            label="field visit assigned to"
+                            options={assigneeList}
+                            defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}  
+                          />
+                        </Form.Group>
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
