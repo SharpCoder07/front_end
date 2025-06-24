@@ -22,8 +22,8 @@ const CommonTable = ({ loading,
   showLimitedOptions,
   showCheckboxes = true,
   showActions = true,
-  handleView = () => {},
-  handleFieldView = () => {},
+  handleView = () => { },
+  handleFieldView = () => { },
   handleShowStatusModal,
   offset = 0,
   handleShowResetPasswordModal,
@@ -123,6 +123,21 @@ const CommonTable = ({ loading,
     );
   }
 
+  const getCustomerName = (column, row) => {
+    if (column === 'customer') {
+      return row?.customer?.company || 'N/A';
+    }
+    if (column === 'company') {
+      return typeof row?.company === 'string'
+        ? row.company
+        : row?.company?.name || 'N/A';
+    }
+    if (column === 'company.name') {
+      return row?.company?.name || 'N/A';
+    }
+    return 'N/A';
+  };
+
   return (
     <div className="table-responsive">
       {loading ? (
@@ -156,7 +171,7 @@ const CommonTable = ({ loading,
               {columns
                 .filter((col) => {
                   if (col.accessor === 'action') {
-                  return col.buttons?.includes('delete') && superAdmin;
+                    return col.buttons?.includes('delete') && superAdmin;
                   }
                   return col.accessor !== ''; // Keep other columns as before
                 })
@@ -315,27 +330,31 @@ const CommonTable = ({ loading,
                             return <span>{row.name ?? 'N/A'}</span>;
                           case 'company':
                           case 'company.name':
+                          case 'customer': {
+                            const customerName = getCustomerName(column.accessor, row);
                             return (
                               <NavLink to={`/${basePath}/${row.id}`}
-                              state={{
-                                filters: appliedFilters,
-                                page: currentPage,
-                                search: searchTerm,
-                                from: location.pathname
-                              }}
+                                state={{
+                                  filters: appliedFilters,
+                                  page: currentPage,
+                                  search: searchTerm,
+                                  from: location.pathname
+                                }}
                               >
-                                <span>{row.company?.name || row.company || 'N/A'}</span>
-                              </NavLink>
-                            );
-                            case 'customer':
-                            return (
-                              <NavLink to={`/${basePath}/${row.id}`}>
-                                  <span>{row?.customer?.company || 'N/A'}</span>
+                                <span>{customerName}</span>
                               </NavLink>
                             )
+                          }
                           case 'subject':
                             return !showLimitedOptions ? (
-                              <NavLink to={`/${basePath}/${row.id}`}>
+                              <NavLink to={`/${basePath}/${row.id}`}
+                              state={{
+                                  filters: appliedFilters,
+                                  page: currentPage,
+                                  search: searchTerm,
+                                  from: location.pathname
+                                }}
+                              >
                                 {row[column.accessor] ?? 'N/A'}
                               </NavLink>
                             ) : (
@@ -373,11 +392,11 @@ const CommonTable = ({ loading,
                           case 'category.name':
                             return <span>{row.category?.name ?? 'N/A'}</span>;
                           case 'products':
-                            return <span> 
+                            return <span>
                               <NavLink className="badge bg-success" to="#" onClick={(e) => { e.preventDefault(); handleFieldView(row.products); }}>
                                 view
                               </NavLink>
-                          </span>;
+                            </span>;
                           case 'activity':
                             return <span>{row.action ?? 'N/A'}</span>;
                           case 'in_stock':
