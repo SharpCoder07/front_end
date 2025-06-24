@@ -16,21 +16,21 @@ import ChangeStatusModal from '../../modals/ChangeStatus'
 import ConfirmModal from '../../modals/ConfirmModal'
 import UsersService from '../../services/UsersService'
 import { fieldVisitStatusOptions } from '../../utils/OptionUtils'
+import usePreservedFilters from '../../hooks/usePreservedFilters';
+
 
 const ListFieldVisit = () => {
+    const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
     const { handleSubmit, formState: { errors }, control } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const [loading, setLoading] = useState(false)
     const [rows, setRows] = useState([])
     const [error, setError] = useState('')
     const [alert, setAlert] = useState(false)
-    const [currentPage, setCurrentPage] = useState(1)
     const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
     const [totalPages, setTotalPages] = useState(1)
-    const [searchTerm, setSearchTerm] = useState('')
-    const [appliedFilters, setAppliedFilters] = useState({})
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [superAdmin, setSuperAdmin] = useState(false);
     const [selectedRows, setSelectedRows] = useState([]);
@@ -58,6 +58,7 @@ const ListFieldVisit = () => {
             if (response.status === 200) {
                 setRows(response?.data?.data?.fieldVisits)
                 setTotalPages(response?.data?.data?.totalPages)
+                setCurrentPage(response?.data?.data?.currentPage)
                 setLoading(false)
             }
         } catch (error) {
@@ -65,7 +66,7 @@ const ListFieldVisit = () => {
             toast.error(error?.response?.data?.message || error?.message)
             setLoading(false)
         }
-    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters]);
+    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, setCurrentPage]);
 
     useEffect(() => {
         fetchAllFieldVisits()
@@ -78,10 +79,6 @@ const ListFieldVisit = () => {
 
     const handleItemsPerPageChange = (event) => {
         setPageLimit(event.target.value)
-        setCurrentPage(1)
-    }
-    const handleApplyFilters = (filters) => {
-        setAppliedFilters(filters)
         setCurrentPage(1)
     }
     const handleDeleteClick = (row) => {
@@ -305,7 +302,7 @@ const ListFieldVisit = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={FieldVisitService.getFieldVisitFilter} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={FieldVisitService.getFieldVisitFilter} />
                                                 </div>
                                             </div>
                                         </div>
@@ -327,6 +324,9 @@ const ListFieldVisit = () => {
                                             offset={offset}
                                             handleDelete={handleDeleteClick}
                                             superAdmin={superAdmin}
+                                            appliedFilters={appliedFilters}
+                                            currentPage={currentPage}
+                                            searchTerm={debouncedSearchTerm}
                                         />
 
                                         {/* Pagination Component */}
