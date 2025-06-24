@@ -334,7 +334,14 @@ const CommonTable = ({ loading,
                           }
                           case 'subject':
                             return !showLimitedOptions ? (
-                              <NavLink to={`/${basePath}/${row.id}`}>
+                              <NavLink to={`/${basePath}/${row.id}`}
+                              state={{
+                                  filters: appliedFilters,
+                                  page: currentPage,
+                                  search: searchTerm,
+                                  from: location.pathname
+                                }}
+                              >
                                 {row[column.accessor] ?? 'N/A'}
                               </NavLink>
                             ) : (

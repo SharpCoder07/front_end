@@ -17,15 +17,15 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import { taskStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
+import usePreservedFilters from '../../hooks/usePreservedFilters';
+
 
 const Tasks = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState('');
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/tasks");
   const pageLimit = PageLimit;
+  const [totalPages, setTotalPages] = useState(1)
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
-  const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100)
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
@@ -96,7 +96,7 @@ const Tasks = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setTotalPages, setCurrentPage]);
 
   useEffect(() => {
     fetchData();
@@ -205,10 +205,6 @@ const Tasks = () => {
   const handleItemsPerPageChange = (e) => {
     setCurrentPage(1);
     setPageLimit(e.target.value);
-  };
-
-  const handleFilterSubmit = (newFilters) => {
-    setAppliedFilters(newFilters);
   };
 
   const handleShowAssignModal = (taskId) => {
@@ -325,6 +321,9 @@ const Tasks = () => {
                       showCheckboxes = {false}
                       superAdmin={superAdmin}
                       handleDelete={handleDelete}
+                      appliedFilters={appliedFilters}
+                      currentPage={currentPage}
+                      searchTerm={debouncedSearchTerm}
                     />
                     <ToastContainer />
                     
