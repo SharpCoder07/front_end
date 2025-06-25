@@ -100,6 +100,16 @@ const ProductTicketService = {
     }
   },
 
+  getProductTicketsByStatus: async () => {
+  try {
+    const url = `${BASE_URL}/product-tickets?groupBy=status`;
+    return await api.get(url, axiosConfig);
+  } catch (error) {
+    console.log("Error in getting product tickets by status", [error]);
+    throw new Error(error.response?.data?.message || error.message);
+  }
+},
+
   getByCustomerId: async ({ page, limit, search, offset, filters, id } = {}) => {
 
     try {

@@ -20,12 +20,11 @@ import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Export from '../../modals/Export';
 import { downloadBlobFile } from '../../handlers/ExportResponseHandler';
-import Kanban from './kanban'
+import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
 import { MdFormatListBulleted } from "react-icons/md";
 import ViewFieldData from '../../modals/ViewFieldData';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
-
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -40,9 +39,15 @@ const Lead = () => {
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [viewFieldDataModal, setViewFieldDataModal] = useState(false);
   const [leadProducts, setLeadProducts] = useState([]);
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
+  const [kanbanData, setKanbanData] = useState({});
+  const statusColumn = [
+    'won', 'call-done', 'in-progress', 'follow-up', 'invalid',
+    'mail-done', 'loss', 'no-action', 'on-hold',
+    'price-awaited', 'open', 'quotation-shared'
+  ];
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -86,7 +91,6 @@ const Lead = () => {
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
 
-
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -117,8 +121,20 @@ const Lead = () => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
 
+  const fetchKanbanData = async () => {
+      try {
+        const response = await LeadsService.getAllByStatus();
+        setKanbanData(response.data.data.leads || {});
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
   useEffect(() => {
     fetchData();
+    fetchKanbanData();
   }, [appliedFilters, fetchData]);
 
   const fetchAssignees = async () => {
@@ -189,6 +205,24 @@ const Lead = () => {
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error updating lead status');
       console.error('Error in updating lead status', error);
+    }
+  };
+
+  const handleStatusChange = async (lead, fromStatus, toStatus) => {
+    try {
+      await LeadsService.changeLeadStatus(lead.id, {
+        data: { status: toStatus }
+      });
+
+      // Update UI after success
+      setKanbanData(prev => {
+        const updated = { ...prev };
+        updated[fromStatus] = (updated[fromStatus] || []).filter(item => item.id !== lead.id);
+        updated[toStatus] = [lead, ...(updated[toStatus] || [])];
+        return updated;
+      });
+    } catch (err) {
+      console.error('Failed to update status', err);
     }
   };
 
@@ -474,7 +508,12 @@ const Lead = () => {
                       searchTerm={debouncedSearchTerm}
                     />
                     ) : (
-                      <Kanban data={rows} />
+                      <Kanban
+                      columnsOrder={statusColumn}
+                      groupedItems={kanbanData}
+                      loading={loading}
+                      onStatusChange={handleStatusChange}
+                    />
                     )}
                     <ToastContainer containerId={'toast-container'} />
 

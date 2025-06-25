@@ -104,6 +104,16 @@ const AnonymousTicketService = {
     }
   },
 
+  getAnonymousTicketsByStatus: async () => {
+  try {
+    const url = `${BASE_URL}/anonymous-tickets?groupBy=status`;
+    return await api.get(url, axiosConfig);
+  } catch (error) {
+    console.log("Error in getting anonymous tickets by status", [error]);
+    throw new Error(error.response?.data?.message || error.message);
+  }
+},
+
   getAnonymousTicketFilter: async ({ field, search, filters, id = "" } = {}) => {
     try {
       let queryParams = [];
