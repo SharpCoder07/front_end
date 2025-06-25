@@ -108,7 +108,14 @@ const LeadsService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-
+  leadAssignToUser: async (id, assignees) => {
+    try{
+      return await api.post(`${BASE_URL}/lead/assign/${id}`, assignees , axiosConfig); 
+    }catch(error){
+      console.log("Error in assigning lead.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
   changeLeadStatus: async (id, data) => {
     try{
       const response =  await api.post(`${BASE_URL}/lead/change/status/${id}`, data, axiosConfig);

@@ -8,6 +8,8 @@ import { FaRegEdit } from 'react-icons/fa';
 import ViewCard from '../../components/viewcard/ViewCard';
 import RecentActivity from '../../components/RecentActivity';
 import { DateFormat } from '../../utils/DateFormat';
+import { useNavigate, useLocation } from "react-router-dom";
+
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -17,6 +19,23 @@ const ViewFieldVisit = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const [fieldVisitData, setFieldVisitData] = useState({});
     const type = "field_visit";
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const handleBack = () => {
+        const filters = location.state?.filters || {};
+        const page = location.state?.page || 1;
+        const search = location.state?.search || '';
+        const from = location.state?.from || '/field-visits'; // default if no state
+        navigate(from, {
+            state: {
+                filters,
+                page,
+                search,
+            },
+        });
+        console.log("Back button clicked, navigating to:", from);
+    };
 
     const fetchFieldVisit = useCallback(async () => {
         try {
@@ -67,15 +86,17 @@ const ViewFieldVisit = () => {
                             button_label="Log a Call"
                             button_label1="Assign"
                             button_label2={hasAccess ? "Recent Activity" : null}
-                            button_label3="Back"
+                            button_label4="Back"
                             // buttonAttributes={{ onClick: handleShowCallLogModal }}
                             // buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{onClick: handleShowRecentActivity}}
+                            buttonAttributes4={{ onClick: handleBack }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             className3="btn btn-sm btn-primary ms-2"
-                            link_to3="/field-visits"
+                            className4="btn btn-sm btn-primary ms-2"
+                            // link_to3="/field-visits"
                         />
                         <div className="container card p-3">
                             <div>

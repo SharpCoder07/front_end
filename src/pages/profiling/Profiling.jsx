@@ -39,7 +39,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
     { Header: 'Mobile No', accessor: 'mobile_no', sample: 'Sample Data' },
     // { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
-    { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
+    // { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
@@ -48,6 +48,8 @@ const Profiling = ({ type, removeCreateButton }) => {
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
     { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
+    { Header: 'Field Visit Assigned To', accessor: 'fvAssignedTo', sample: 'Sample Data' },
+    { Header: 'Field Visit Assigned By', accessor: 'fvAssignedBy', sample: 'Sample Data' },
     { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] }
   ];
   const instructions = [

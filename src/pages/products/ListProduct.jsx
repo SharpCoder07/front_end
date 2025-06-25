@@ -16,15 +16,15 @@ import ConfirmModal from "../../modals/ConfirmModal"
 import ChangeCategory from "../../modals/ChangeCategory"
 import { useForm } from "react-hook-form"
 import CategoryService from "../../services/CategoryService"
+import usePreservedFilters from '../../hooks/usePreservedFilters';
+
 
 const ListProduct = () => {
-    const [currentPage, setCurrentPage] = useState(1);
+    const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
     const [totalPages, setTotalPages] = useState(1);
-    const [searchTerm, setSearchTerm] = useState('');
     const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
-    const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [superAdmin, setSuperAdmin] = useState(false);
     const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -86,7 +86,7 @@ const ListProduct = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
 
     useEffect(() => {
         fetchProducts()
@@ -124,10 +124,6 @@ const ListProduct = () => {
     const handleItemsPerPageChange = (e) => {
         setCurrentPage(1);
         setPageLimit(e.target.value);
-    };
-
-    const handleFilterSubmit = (newFilters) => {
-        setAppliedFilters(newFilters);
     };
 
     const onSubmitImport = async (data) => {
@@ -391,6 +387,9 @@ const ListProduct = () => {
                                             handleDelete={handleDelete}
                                             handleView={handleViewClick}
                                             superAdmin={superAdmin}
+                                            appliedFilters={appliedFilters}
+                                            currentPage={currentPage}
+                                            searchTerm={debouncedSearchTerm}
                                         />
                                         <ToastContainer />
 

@@ -157,14 +157,15 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
                     <DatePicker
                         selected={filters[field.name] ? new Date(filters[field.name]) : null}
                         onChange={(date) => {
+                            console.log('Selected Date:', date);
                             setFilters((prev) => ({
                                 ...prev,
-                                [field.name]: date ? date.toISOString().split('T')[0] : '',
+                                [field.name]: date ?? '',
                             }));
                         }}
                         placeholderText={field.placeholder || (field.name === 'start_date' ? 'Start Date' : 'End Date')}
                         className="form-control custom-datepicker"
-                        dateFormat="yyyy-MM-dd"
+                        dateFormat="dd-MM-yyyy"
                         style={{ width: '100%' }}
                     />
                 </div>

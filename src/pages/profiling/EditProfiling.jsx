@@ -1,6 +1,6 @@
 import { useState, useEffect} from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm} from 'react-hook-form';
+import { Controller, useForm} from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -11,6 +11,9 @@ import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from 
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
+import { Form } from 'react-bootstrap';
+import Select from 'react-select';
+
 const EditProfiling = () => {
   const { id } = useParams();
   const { register, handleSubmit, reset, control, setValue, formState: { errors }, watch } = useForm({
@@ -88,27 +91,36 @@ const EditProfiling = () => {
   }, [id, reset, setValue]);
 
   const fetchCompanies = async (inputValue = '') => {
-        try {
-            const response = await ProfilingService.getCompanies({
-                search: inputValue,
-            });
-            if (response.status === 200 && response.data.success) {
-                const companies = response?.data?.data;
-                return companies.map(company => ({
-                    value: company.company,
-                    label: company.company
-                }));
-            }
-        } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
-            console.error('Error in fetching designations', error);
+    try {
+        const response = await ProfilingService.getCompanies({
+            search: inputValue,
+        });
+        if (response.status === 200 && response.data.success) {
+            const companies = response?.data?.data;
+            return companies.map(company => ({
+                value: company.company,
+                label: company.company
+            }));
         }
-    };
+    } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
+        console.error('Error in fetching designations', error);
+    }
+  };
 
 
   const onSubmit = async (data) => {
     try {
-      const response = await ProfilingService.updateProfiling(id, { data });
+      console.log('Form data:', data);
+      const requestBody = {
+          data: {
+              ...data,
+              assigned_to: data?.assigned_to || null,
+              fv_assigned_to: data?.fv_assigned_to || null,
+          }
+      };
+      console.log('Request body:', requestBody);
+      const response = await ProfilingService.updateProfiling(id, requestBody);
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
@@ -165,40 +177,71 @@ const EditProfiling = () => {
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
                     <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label">Status</label>
-                        <select {...register('status')}
-                          className="form-select">
-                          {profilingStatusOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-                        {errors?.status && <p className="text-danger">{errors?.status?.message}</p>}
+                      <div className="col-md-3">
+                        <Form.Group>
+                          <Form.Label>Status</Form.Label>
+                          <Form.Control
+                            as="select"
+                            {...register('status', {
+                              required: "The status field is required"
+                            })}
+                            isInvalid={!!errors?.status}
+                            className={errors?.status ? "is-invalid" : ""}
+                          >
+                            <option value="">Select Status</option>
+                            {profilingStatusOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </Form.Control>
+                          {errors?.status && (
+                            <Form.Control.Feedback type="invalid">
+                              {errors.status.message}
+                            </Form.Control.Feedback>
+                          )}
+                        </Form.Group>
                       </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Source</label>
-                        <input
-                          type="text"
-                          {...register('source', {
-                            required: 'The source field is required.'
-                          })}
-                          className={`form-control ${errors?.source ? 'is-invalid' : ''} `}
-                          readOnly
-                        />
-                        {errors?.source && <p className="invalid-feedback">{errors?.source?.message}</p>}
+                      <div className="col-md-3">
+                        <Form.Group>
+                          <Form.Label>Source</Form.Label>
+                          <input
+                            type="text"
+                            {...register('source', {
+                              minLength: {
+                                value: 2,
+                                message: "Source name must be longer than or equal to 2 characters"
+                              }
+                            })}
+                            className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
+                            readOnly
+                          />
+                          {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
+                        </Form.Group>
                       </div>
-                      <div className="col-md-4">
-                        <div className="form-group">
-                          <label className="form-label">Assigned To</label>
+
+                      <div className="col-md-3">
+                        <Form.Group>
+                          <Form.Label>Assigned To</Form.Label>
                           <SelectTag
                             name="assigned_to"
                             control={control}
                             options={assigneeList}
-                            label={'assignee'}
+                            label={'Assigned To'}
                           />
-                        </div>
+                        </Form.Group>
+                      </div>
+
+                      <div className="col-md-3">
+                        <Form.Group>
+                          <Form.Label>Assigned Field Visit To</Form.Label>
+                          <SelectTag
+                            name="fv_assigned_to"
+                            control={control}
+                            options={assigneeList}
+                            label={'Field Visit Assigned To'}
+                          />
+                        </Form.Group>
                       </div>
                      <div className="col-12 col-md-6">
                       <div className="form-group">
