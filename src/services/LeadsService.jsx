@@ -55,7 +55,7 @@ const LeadsService = {
     }
   },
 
-  getAll: async ({page, limit, search, offset, filters} = {}) => {
+  getAll: async ({page, limit, search, offset, filters, groupBy} = {}) => {
     try {
       let queryParams = [];
 
@@ -63,6 +63,7 @@ const LeadsService = {
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
@@ -79,16 +80,6 @@ const LeadsService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-
-  getAllByStatus: async () => {
-  try {
-    const url = `${BASE_URL}/lead?groupBy=status`;
-    return await api.get(url, axiosConfig);
-  } catch (error) {
-    console.log("Error in getting leads by status", [error]);
-    throw new Error(error.response?.data?.message || error.message);
-  }
-},
 
   listAll: async () => {
     try {

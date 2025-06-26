@@ -51,7 +51,7 @@ const SubscriptionTicketService = {
     }
   },
  
-  getAll: async ({page, limit, search, offset, filters} = {}) => {
+  getAll: async ({page, limit, search, offset, filters, groupBy} = {}) => {
     try {
       let queryParams = [];
 
@@ -59,6 +59,7 @@ const SubscriptionTicketService = {
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
@@ -93,16 +94,6 @@ const SubscriptionTicketService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-
-   getSubscriptionTicketsByStatus: async () => {
-  try {
-    const url = `${BASE_URL}/subscription-tickets?groupBy=status`;
-    return await api.get(url, axiosConfig);
-  } catch (error) {
-    console.log("Error in getting subscription tickets by status", [error]);
-    throw new Error(error.response?.data?.message || error.message);
-  }
-},
 
   getByCustomerId: async ({ page, limit, search, offset, filters, id } = {}) => {
     try {

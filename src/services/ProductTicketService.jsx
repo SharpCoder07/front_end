@@ -57,7 +57,7 @@ const ProductTicketService = {
     }
   },
 
-  getAll: async ({ page, limit, search, offset, filters } = {}) => {
+  getAll: async ({ page, limit, search, offset, filters, groupBy } = {}) => {
     try {
       let queryParams = [];
 
@@ -65,6 +65,7 @@ const ProductTicketService = {
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
@@ -99,16 +100,6 @@ const ProductTicketService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-
-  getProductTicketsByStatus: async () => {
-  try {
-    const url = `${BASE_URL}/product-tickets?groupBy=status`;
-    return await api.get(url, axiosConfig);
-  } catch (error) {
-    console.log("Error in getting product tickets by status", [error]);
-    throw new Error(error.response?.data?.message || error.message);
-  }
-},
 
   getByCustomerId: async ({ page, limit, search, offset, filters, id } = {}) => {
 

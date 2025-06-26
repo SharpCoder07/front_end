@@ -53,7 +53,7 @@ const Lead = () => {
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
     { Header: 'Company', accessor: 'company', sample: 'Sample Data', freeze: true },
-    { Header: 'Products', accessor: 'products', sample: 'Sample Data', buttons: ['view']  },
+    { Header: 'Products', accessor: 'products', sample: 'Sample Data', buttons: ['view'] },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
@@ -64,7 +64,7 @@ const Lead = () => {
     { Header: 'City', accessor: 'city', sample: 'Sample Data' },
     { Header: 'Rescheduled', accessor: 'callLogs', sample: 'Sample Data' },
     { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
-    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },    
+    { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
     { Header: 'Field Visit Assigned To', accessor: 'fvAssignedTo', sample: 'Sample Data' },
     { Header: 'Field Visit Assigned By', accessor: 'fvAssignedBy', sample: 'Sample Data' },
     { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
@@ -122,15 +122,22 @@ const Lead = () => {
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
 
   const fetchKanbanData = async () => {
-      try {
-        const response = await LeadsService.getAllByStatus();
-        setKanbanData(response.data.data.leads || {});
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
+    try {
+      const response = await LeadsService.getAll({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        filters: appliedFilters,
+        groupBy: 'status'
+      });
+      setKanbanData(response.data.data.leads || {});
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchData();
@@ -332,7 +339,7 @@ const Lead = () => {
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
-    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },    
+    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
     { name: 'fv_assigned_to', placeholder: 'Fied Visit Assigned To', Dropdown: "yes" },
     { name: 'fv_assigned_by', placeholder: 'Fied Visit Assigned By', Dropdown: "yes" },
     { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
@@ -398,49 +405,49 @@ const Lead = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Leads" user={user} module='lead' 
-              button_label="Create" 
-              button_label1="Import Data" 
-              button_label2="Export"
-              buttonAttributes={{ onClick: handleShowCreateModal }}
-              buttonAttributes1={{ onClick: handleShowImportModal }}
-              buttonAttributes2={{ onClick: handleExportModal }} 
-              className="btn btn-sm btn-primary me-2" 
-              className1="btn btn-sm btn-secondary  me-2"
-              className2="btn btn-sm btn-warning me-2"
-              extraButtons={Array.isArray(selectedRows) &&
-                selectedRows.length >= 1 &&
-                selectedRows.length <= rows.length && (
-                  <button
-                    className="btn btn-sm btn-danger me-2"
-                    onClick={() => {
-                      if (handleShowAssignModal) {
-                        handleShowAssignModal(selectedRows);
-                      }
-                    }}
-                  >
-                    Assign Selected
-                  </button>
-                )}
+              <PageHeader title="Leads" user={user} module='lead'
+                button_label="Create"
+                button_label1="Import Data"
+                button_label2="Export"
+                buttonAttributes={{ onClick: handleShowCreateModal }}
+                buttonAttributes1={{ onClick: handleShowImportModal }}
+                buttonAttributes2={{ onClick: handleExportModal }}
+                className="btn btn-sm btn-primary me-2"
+                className1="btn btn-sm btn-secondary  me-2"
+                className2="btn btn-sm btn-warning me-2"
+                extraButtons={Array.isArray(selectedRows) &&
+                  selectedRows.length >= 1 &&
+                  selectedRows.length <= rows.length && (
+                    <button
+                      className="btn btn-sm btn-danger me-2"
+                      onClick={() => {
+                        if (handleShowAssignModal) {
+                          handleShowAssignModal(selectedRows);
+                        }
+                      }}
+                    >
+                      Assign Selected
+                    </button>
+                  )}
                 viewToggleButton={
-                <div className="d-flex align-items-center">
-                  <button
-                    className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                    onClick={() => setViewMode('table')}
-                    title="Table View"
-                  >
-                    <MdFormatListBulleted size={20} />
-                  </button>
-                  <button
-                    className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                    onClick={() => setViewMode('kanban')}
-                    title="Kanban View"
-                  >
-                    <PiSquaresFour size={20} />
-                  </button>
-                </div>
-              }
-                />
+                  <div className="d-flex align-items-center">
+                    <button
+                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('table')}
+                      title="Table View"
+                    >
+                      <MdFormatListBulleted size={20} />
+                    </button>
+                    <button
+                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('kanban')}
+                      title="Kanban View"
+                    >
+                      <PiSquaresFour size={20} />
+                    </button>
+                  </div>
+                }
+              />
 
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -486,44 +493,44 @@ const Lead = () => {
 
                     {/* Common Table component*/}
                     {viewMode === 'table' ? (
-                    <CommonTable
-                      loading={loading}
-                      rows={rows}
-                      columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
-                      onCheckboxChange={handleCheckboxChange}
-                      selectedRows={selectedRows}
-                      handleFieldView={handleViewProducts}
-                      handleShowAssignModal={handleShowAssignModal}
-                      setSelectedRows={setSelectedRows}
-                      basePath="leads"
-                      showLimitedOptions={false}
-                      handleShowStatusModal={handleShowStatusModal}
-                      getStatusBadgeClass={getStatusBadgeClass}
-                      offset={offset}
-                      handleDelete={handleDelete}
-                      superAdmin={superAdmin}
-                       appliedFilters={appliedFilters}
-                      currentPage={currentPage}
-                      searchTerm={debouncedSearchTerm}
-                    />
+                      <CommonTable
+                        loading={loading}
+                        rows={rows}
+                        columns={columns}
+                        onSelectAllChange={handleSelectAllChange}
+                        onCheckboxChange={handleCheckboxChange}
+                        selectedRows={selectedRows}
+                        handleFieldView={handleViewProducts}
+                        handleShowAssignModal={handleShowAssignModal}
+                        setSelectedRows={setSelectedRows}
+                        basePath="leads"
+                        showLimitedOptions={false}
+                        handleShowStatusModal={handleShowStatusModal}
+                        getStatusBadgeClass={getStatusBadgeClass}
+                        offset={offset}
+                        handleDelete={handleDelete}
+                        superAdmin={superAdmin}
+                        appliedFilters={appliedFilters}
+                        currentPage={currentPage}
+                        searchTerm={debouncedSearchTerm}
+                      />
                     ) : (
                       <Kanban
-                      columnsOrder={statusColumn}
-                      groupedItems={kanbanData}
-                      loading={loading}
-                      onStatusChange={handleStatusChange}
-                    />
+                        columnsOrder={statusColumn}
+                        groupedItems={kanbanData}
+                        loading={loading}
+                        onStatusChange={handleStatusChange}
+                      />
                     )}
                     <ToastContainer containerId={'toast-container'} />
 
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      setCurrentPage={setCurrentPage}
-                    />
+                      <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        setCurrentPage={setCurrentPage}
+                      />
                     )}
 
                     {/* Assign Modal */}
@@ -599,14 +606,14 @@ const Lead = () => {
                         loading={loading}
                       />
                     )}
-                    { viewFieldDataModal && (
-                      <ViewFieldData 
+                    {viewFieldDataModal && (
+                      <ViewFieldData
                         show={viewFieldDataModal}
                         onCancel={() => setViewFieldDataModal(false)}
                         fieldData={leadProducts}
                         fieldName="Products"
                       />
-                    ) }
+                    )}
                   </div>
                 </div>
               </div>

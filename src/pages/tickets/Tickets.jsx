@@ -119,30 +119,35 @@ const Tickets = () => {
 
         switch (activeTab) {
             case 'support':
-                fetchMethod = ProductTicketService.getProductTicketsByStatus;
+                fetchMethod = ProductTicketService.getAll;
                 break;
             case 'subscription':
-                fetchMethod = SubscriptionTicketService.getSubscriptionTicketsByStatus;
+                fetchMethod = SubscriptionTicketService.getAll;
                 break;
             case 'anonymous':
-                fetchMethod = AnonymousTicketService.getAnonymousTicketsByStatus;
+                fetchMethod = AnonymousTicketService.getAll;
                 break;
             default:
                 toast.error('Invalid tab selected');
                 return;
         }
-
         try {
             setLoading(true);
 
-            const response = await fetchMethod(); // Correct: now calling the function
+            const response = await fetchMethod({
+                page: currentPage,
+                limit: itemsPerPage,
+                search: debouncedSearchTerm,
+                offset: offset,
+                filters: appliedFilters,
+                groupBy: 'status'
+            });
             if (response?.status === 200) {
                 const tickets = response?.data?.data?.tickets;
                 setKanbanData(tickets);
             } else {
                 toast.error('Failed to fetch tickets');
             }
-
         } catch (error) {
             toast.error(
                 error?.response?.data?.message || error?.message || 'Error in getting tickets data by status'
@@ -151,7 +156,7 @@ const Tickets = () => {
         } finally {
             setLoading(false);
         }
-    }, [activeTab]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
 
     useEffect(() => {
         fetchTickets();
@@ -167,7 +172,6 @@ const Tickets = () => {
                 case 'support':
                     updateMethod = ProductTicketService.changeStatusOrPriority;
                     updateArgs = [tickets.id, { data: { status: toStatus } }, 'status'];
-
                     break;
                 case 'subscription':
                     updateMethod = SubscriptionTicketService.changeStatusOrPriority;
@@ -181,22 +185,17 @@ const Tickets = () => {
                     toast.error('Invalid tab selected');
                     return;
             }
-
             try {
                 setLoading(true);
-
                 const response = await updateMethod(...updateArgs);
-
                 if (response?.status === 200) {
                     const updatedLead = { ...tickets, status: toStatus };
-
                     setKanbanData(prev => {
                         const updated = { ...prev };
                         updated[fromStatus] = (updated[fromStatus] || []).filter(item => item.id !== tickets.id);
                         updated[toStatus] = [updatedLead, ...(updated[toStatus] || [])];
                         return updated;
                     });
-
                     toast.success('Status updated successfully');
                 } else {
                     toast.error('Failed to update ticket status');
@@ -305,12 +304,9 @@ const Tickets = () => {
             } else if (activeTab === 'anonymous') {
                 service = AnonymousTicketService;
             }
-
             let successCount = 0;
-
             for (const assignment of assignments) {
                 const response = await service.assign(assignment.ticketId, { data: { assigned_to: assignment.assigned_to } });
-
                 if (response.status === 200) {
                     const responseData = response?.data?.data;
                     setRows(prevRows => prevRows.map(row => row.id === assignment.ticketId ? { ...row, assigned_to: responseData.assigned_to, assignedTo: { name: responseData.assignedTo?.name } } : row));
@@ -322,11 +318,9 @@ const Tickets = () => {
             } else {
                 toast.error("No tickets were assigned.");
             }
-
             handleClose();
             reset();
             fetchTickets();
-
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while assigning ticket');
             console.error('Error assigning ticket', error);
@@ -525,7 +519,6 @@ const Tickets = () => {
                 if (activeTab === 'anonymous') {
                     setRows(prevRows => [...prevRows, response?.data?.data]);
                 }
-
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while creating ticket');
@@ -611,7 +604,6 @@ const Tickets = () => {
                                             Assign Selected
                                         </button>
                                     )}
-
                                 viewToggleButton={
                                     <div className="d-flex align-items-center">
                                         <button
@@ -664,7 +656,6 @@ const Tickets = () => {
                                                         <option value="40">40 per page</option>
                                                         <option value="60">60 per page</option>
                                                         <option value="100">100 per page</option>
-
                                                     </select>
                                                 </form>
                                             </div>
@@ -759,7 +750,6 @@ const Tickets = () => {
                                                 />
                                             )
                                         )}
-
                                         {activeTab === 'subscription' && (
                                             viewMode === 'table' ? (
                                                 <ListSubscriptionPlanTicket
@@ -814,14 +804,12 @@ const Tickets = () => {
                                                 />
                                             )
                                         )}
-
                                     </div>
                                     <Pagination
                                         currentPage={currentPage}
                                         totalPages={totalPages}
                                         setCurrentPage={setCurrentPage}
                                     />
-
                                     {showConfrimModal && (
                                         <ConfirmModal
                                             show={showConfrimModal}
@@ -865,7 +853,6 @@ const Tickets = () => {
                     type={columnType}
                 />
             )}
-
             {showCreateProductTicket && (
                 <CreateProductTicket
                     show={showCreateProductTicket}
