@@ -18,6 +18,7 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate, useLocation } from "react-router-dom";
+import FvAssign from '../../modals/FvAssign';
 
 
 function ViewProfiling() {
@@ -27,11 +28,15 @@ function ViewProfiling() {
     const [selectedStatus, setSelectedStatus] = useState('');
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
+    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
-    const [AssigneeList, setAssigneeList] = useState([]);
+    const [assigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
+    const [showFvAssignModal, setShowFvAssignModal] = useState(false);
     const handleCloseAssignModal = () => setShowAssignModal(false);
     const handleShowAssignModal = () => setShowAssignModal(true);
+    const handleCloseFvAssignModal = () => setShowFvAssignModal(false);
+    const handleShowFvAssignModal = () => setShowFvAssignModal(true);
     const [showCallLogModal, setShowCallLogModal] = useState(false);
     const handleCloseCallLogModal = () => setShowCallLogModal(false);
     const handleShowCallLogModal = () => { setShowCallLogModal(true); }
@@ -162,7 +167,6 @@ function ViewProfiling() {
     }, [id]);
 
     const onSubmit = async (data) => {
-
         try {
             const requestBody = {
                 data: {
@@ -190,7 +194,42 @@ function ViewProfiling() {
             console.error('Error saving call log data', error);
         }
     };
+        
+    /**
+     * Description placeholder
+     *
+     * @async
+     * @param {*} data 
+     * @returns {*} 
+     */
+    const onSubmitFvAssignee = async (data) => {
+        const fvAssigneeId = data.fvAssignee.map((fvAssignee) => fvAssignee.value);
+        const requestBody = {
+            data: {
+                fv_assigned_to: fvAssigneeId
+            }
+        };
 
+        try {
+            const response = await ProfilingService.profilingFvAssignToUser(id, requestBody);
+
+            if (response.status === 200) {
+                const assignResponse = await ProfilingService.getProfiling(id);
+                if (assignResponse.status) {
+                    setProfile(assignResponse.data.data);
+                } else {
+                    toast.error(response?.data?.message || 'Failed to field visit assign profiling');
+                }
+                toast.success(response?.data?.message || 'Profiling field visit assigned successfully!');
+                handleCloseFvAssignModal();
+            } else {
+                toast.error(response?.data?.message || 'Failed to field visit assign profiling');
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error field visit assigning profiling');
+            console.error('Error field visit assigning profiling:', error);
+        }
+    };
     const onSubmitAssignee = async (data) => {
         const assigneeId = data.assignee.map((assignee) => assignee.value);
         const requestBody = {
@@ -219,7 +258,6 @@ function ViewProfiling() {
             console.error('Error assigning profile:', error);
         }
     };
-
     const onSubmitStatus = async (data) => {
         try {
             const { status } = data;
@@ -254,7 +292,6 @@ function ViewProfiling() {
         setSelectedStatus(value);
     };
 
-    
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
     if (loading) {
@@ -282,16 +319,18 @@ function ViewProfiling() {
                             button_label1="Assign"
                             button_label2={hasAccess ? "Recent Activity" : null}
                             button_label4="Back"
+                            button_label5="Assign Field Visit"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowRecentActivity }}
                             buttonAttributes4={{ onClick: handleBack }}
+                            buttonAttributes5={{ onClick: handleShowFvAssignModal }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             className3="btn btn-sm btn-primary ms-2"
                             className4="btn btn-sm btn-primary ms-2"
-                            // link_to3="/profiling"
+                            className5="btn btn-sm btn-warning ms-2"
                         />
                         <div className="container card p-3">
                             <div>
@@ -336,11 +375,19 @@ function ViewProfiling() {
                     handleClose={handleCloseAssignModal}
                     handleSubmit={handleAssigneeSubmit}
                     control={assigneeControl}
-                    AssigneeList={AssigneeList}
+                    assigneeList={assigneeList}
                     onSubmit={onSubmitAssignee}
                     errors={errors}
                 />
-
+                <FvAssign
+                    show={showFvAssignModal}
+                    handleClose={handleCloseFvAssignModal}
+                    handleSubmit={handleFvAssigneeSubmit}
+                    control={fvAssigneeControl}
+                    fvAssigneeList={assigneeList}
+                    onSubmit={onSubmitFvAssignee}
+                    errors={errors}
+                />
                 {/* Change Status Modal */}
                 <ChangeStatusModal
                     show={showStatusModal}
