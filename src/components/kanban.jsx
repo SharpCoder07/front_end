@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { Link } from 'react-router-dom';
 import { MdOutlineKeyboardDoubleArrowRight } from 'react-icons/md';
+import MaskedField from './MaskedField';
 
 const KanbanBoard = ({
   columnsOrder = [],
@@ -11,8 +12,25 @@ const KanbanBoard = ({
   onStatusChange = () => { },
   renderCard = null,
   titleMap = {},
+  maskEmail = {},
+  maskPhone = {}
 }) => {
   const [columns, setColumns] = useState(columnsOrder);
+  const [visibleField, setVisibleField] = useState({
+    type: null,   // 'email' or 'phone'
+    id: null      // item id
+  });
+
+  const toggleVisibility = (id, field) => {
+    setVisibleField((prev) => {
+      // If the same item/field is already visible, hide it
+      if (prev.id === id && prev.type === field) {
+        return { id: null, type: null };
+      }
+      // Otherwise, show the new one and hide others
+      return { id, type: field };
+    });
+  };
 
   // Track visible counts per column (start with 5)
   const [visibleCounts, setVisibleCounts] = useState(() =>
@@ -112,23 +130,32 @@ const KanbanBoard = ({
                                           {...provided.dragHandleProps}
                                           className={`card mb-3 shadow-sm ${snapshot.isDragging ? 'border-primary bg-light' : ''}`}
                                         >
-                                          {renderCard
-                                            ? renderCard(item)
-                                            : (
-                                              <div className="card-body pt-3 pb-2 px-3">
-                                                <h5 className="mb-1">{item.name || 'Unnamed'}</h5>
-                                                <p className="mb-1 small text-muted">{item.company || 'No Company'}</p>
-                                                <p className="mb-0 small">
-                                                  📧 {item.email} <br />
-                                                  📞 {item.phone || item.mobile_no || 'N/A'}
-                                                </p>
-                                                <div className="text-end">
-                                                  <Link to={`/leads/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0">
-                                                    View More <MdOutlineKeyboardDoubleArrowRight />
-                                                  </Link>
-                                                </div>
+                                          {renderCard ? renderCard(item) : (
+                                            <div className="card-body pt-3 pb-2 px-3">
+                                              <h5 className="mb-1">{item.name || 'Unnamed'}</h5>
+                                              <p className="mb-1 small text-muted">{item.company || 'No Company'}</p>
+                                              <p className="mb-0 small">
+                                                📧 <MaskedField
+                                                  value={item.email || 'N/A'}
+                                                  isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
+                                                  onToggle={() => toggleVisibility(item.id, 'email')}
+                                                  maskFn={maskEmail}
+                                                /><br />
+                                                📞 <MaskedField
+                                                  value={item.phone || item.mobile_no || 'N/A'}
+                                                  isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
+                                                  onToggle={() => toggleVisibility(item.id, 'phone')}
+                                                  maskFn={maskPhone}
+                                                />
+                                              </p>
+                                              <div className="text-end">
+                                                <Link to={`/leads/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0">
+                                                  View More <MdOutlineKeyboardDoubleArrowRight />
+                                                </Link>
                                               </div>
-                                            )}
+                                            </div>
+                                          )}
+
                                         </div>
                                       )}
                                     </Draggable>

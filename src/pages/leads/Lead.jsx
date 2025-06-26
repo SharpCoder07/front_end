@@ -25,6 +25,7 @@ import { PiSquaresFour } from "react-icons/pi";
 import { MdFormatListBulleted } from "react-icons/md";
 import ViewFieldData from '../../modals/ViewFieldData';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -520,6 +521,8 @@ const Lead = () => {
                         groupedItems={kanbanData}
                         loading={loading}
                         onStatusChange={handleStatusChange}
+                        maskEmail= {maskEmail}
+                        maskPhone={maskPhone}
                       />
                     )}
                     <ToastContainer containerId={'toast-container'} />
