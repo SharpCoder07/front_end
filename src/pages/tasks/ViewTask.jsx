@@ -13,6 +13,8 @@ import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
+import { useNavigate, useLocation } from "react-router-dom";
+
 
 function ViewTask() {
   const { id } = useParams();
@@ -22,6 +24,8 @@ function ViewTask() {
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
+      const navigate = useNavigate();
+      const location = useLocation();
   const status = [
     { value: 'not_started', label: 'Not Started' },
     { value: 'in_progress', label: 'In Progress' },
@@ -41,6 +45,20 @@ function ViewTask() {
     setUser(user);
   }
 
+   const handleBack = () => {
+        const filters = location.state?.filters || {};
+        const page = location.state?.page || 1;
+        const search = location.state?.search || '';
+        const from = location.state?.from || '/tasks'; // default if no state
+        navigate(from, {
+            state: {
+                filters,
+                page,
+                search,
+            },
+        });
+        console.log("Back button clicked, navigating to:", from);
+    };
   const renderTags = (tags) => {
     try {
       const parsedTags = JSON.parse(tags);
@@ -255,13 +273,15 @@ function ViewTask() {
               title="Task"
               button_label="Assign"
               button_label1={hasAccess ? "Recent Activity" : null}
-              button_label2="Back"
-              link_to2="/tasks"
+              button_label4="Back"
+              // link_to2="/tasks"
               buttonAttributes={{ onClick: handleShowAssignModal }}
               buttonAttributes1={{ onClick: handleShowRecentActivity }}
+              buttonAttributes4={{ onClick: handleBack }}
               className="btn btn-sm btn-info"
               className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-              className2="btn btn-primary btn-sm ms-2"
+              // className2="btn btn-primary btn-sm ms-2"
+              className4="btn btn-primary btn-sm ms-2"
               user={user}
               module="tasks"
             />

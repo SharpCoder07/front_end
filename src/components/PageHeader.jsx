@@ -32,6 +32,7 @@ export default function PageHeader({
     buttonAttributes4 = {},
     buttonAttributes5 = {},
     extraButtons,
+    viewToggleButton
 
 }) {
     const location = useLocation();
@@ -41,14 +42,13 @@ export default function PageHeader({
         <>
             <div className="header">
                 <div className="header-body">
-                    <div className="row align-items-end">
-                        <div className="col">
-                            <h2 className="header-title">
-                                {title}
-                            </h2>
+                    <div className="row align-items-end justify-content-between">
+                        <div className="col d-flex align-items-center">
+                            <h2 className="header-title me-3 mb-0">{title}</h2>
+                            {viewToggleButton && <div>{viewToggleButton}</div>}
                         </div>
                         <div className="col-auto">
-                        {extraButtons}
+                            {extraButtons}
                             {
                                 showButton && (
                                     <>
@@ -63,9 +63,9 @@ export default function PageHeader({
                                                 (
                                                     (button_label === 'Create' || button_label === 'Import Data') ?
                                                         hasModulePermission(user, module, 'write') &&
-                                                            <NavLink to={link_to} className={className} {...buttonAttributes}>
-                                                                {button_label}
-                                                            </NavLink>
+                                                        <NavLink to={link_to} className={className} {...buttonAttributes}>
+                                                            {button_label}
+                                                        </NavLink>
                                                         :
                                                         <NavLink to={link_to} className={className} {...buttonAttributes}>
                                                             {button_label}
@@ -77,9 +77,9 @@ export default function PageHeader({
                                             (
                                                 (button_label1 === 'Create' || button_label1 === 'Import Data') ?
                                                     hasModulePermission(user, module, 'import') &&
-                                                        <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
-                                                            {button_label1}
-                                                        </NavLink>
+                                                    <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
+                                                        {button_label1}
+                                                    </NavLink>
                                                     :
                                                     <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
                                                         {button_label1}
