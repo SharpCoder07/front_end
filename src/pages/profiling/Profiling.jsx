@@ -18,6 +18,10 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import Kanban from '../../components/kanban';
+import { PiSquaresFour } from "react-icons/pi";
+import { MdFormatListBulleted } from "react-icons/md";
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 const Profiling = ({ type, removeCreateButton }) => {
    const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -29,6 +33,11 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const [selectedProfileId, setSelectedProfileId] = useState(null);
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
+  const [kanbanData, setKanbanData] = useState({});
+  const statusColumn = [
+    'pending', 'convert', 'verified', 'unverified',
+  ];
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -97,6 +106,29 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, setCurrentPage]);
 
+   const fetchKanbanData = async () => {
+    try {
+      const response = await ProfilingService.getAllProfiling({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        filters: appliedFilters,
+        groupBy: 'status'
+      });
+      setKanbanData(response.data.data.data || {});
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+    fetchKanbanData();
+  }, [appliedFilters, fetchData]);
+
   const fetchAssignees = async () => {
     try {
       const response = await UsersService.list();
@@ -110,10 +142,6 @@ const Profiling = ({ type, removeCreateButton }) => {
       console.error('Failed to load assignees',error);
     }
   };
-
-  useEffect(() => {
-    fetchData();
-  }, [appliedFilters, fetchData]);
 
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
@@ -199,6 +227,24 @@ const Profiling = ({ type, removeCreateButton }) => {
         return 'badge bg-warning';
       default:
         return 'badge bg-secondary';
+    }
+  };
+
+   const handleStatusChange = async (profile, fromStatus, toStatus) => {
+    try {
+      await ProfilingService.changeProfilingStatus(profile.id, {
+        data: { status: toStatus }
+      });
+
+      // Update UI after success
+      setKanbanData(prev => {
+        const updated = { ...prev };
+        updated[fromStatus] = (updated[fromStatus] || []).filter(item => item.id !== profile.id);
+        updated[toStatus] = [profile, ...(updated[toStatus] || [])];
+        return updated;
+      });
+    } catch (err) {
+      console.error('Failed to update status', err);
     }
   };
 
@@ -326,6 +372,24 @@ const Profiling = ({ type, removeCreateButton }) => {
                       Assign Selected
                     </button>
                   )}
+                  viewToggleButton={
+                  <div className="d-flex align-items-center">
+                    <button
+                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('table')}
+                      title="Table View"
+                    >
+                      <MdFormatListBulleted size={20} />
+                    </button>
+                    <button
+                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('kanban')}
+                      title="Kanban View"
+                    >
+                      <PiSquaresFour size={20} />
+                    </button>
+                  </div>
+                }
               />
 
               <div className="tab-content">
@@ -371,6 +435,7 @@ const Profiling = ({ type, removeCreateButton }) => {
                     </div>
 
                     {/* Common Table component*/}
+                    {viewMode === 'table' ? (
                     <CommonTable
                       loading={loading}
                       rows={rows}
@@ -391,14 +456,26 @@ const Profiling = ({ type, removeCreateButton }) => {
                       currentPage={currentPage}
                       searchTerm={debouncedSearchTerm}
                     />
+                    ) : (
+                      <Kanban
+                        columnsOrder={statusColumn}
+                        groupedItems={kanbanData}
+                        loading={loading}
+                        onStatusChange={handleStatusChange}
+                        maskEmail= {maskEmail}
+                        maskPhone={maskPhone}
+                      />
+                    )}
                     <ToastContainer />
 
                     {/* Pagination Component */}
+                    {viewMode === 'table' && (
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
                     />
+                     )}
 
                     {/* Assign Modal */}
                     <Assign

@@ -232,6 +232,11 @@ const Tickets = () => {
                         <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'No Priority'}</h5>
                     </div>
 
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Assigned To :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'No Assignee'}</h5>
+                    </div>
+
                     <div className="text-end py-2">
                         <Link to={`/tickets/${ticket.id}/basic`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
                             View More <MdOutlineKeyboardDoubleArrowRight />
@@ -257,6 +262,11 @@ const Tickets = () => {
                         <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'No Priority'}</h5>
                     </div>
 
+                     <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Assigned To :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'No Assignee'}</h5>
+                     </div>
+
                     <div className="text-end py-2">
                         <Link to={`/tickets/${ticket.id}/premium`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
                             View More <MdOutlineKeyboardDoubleArrowRight />
@@ -281,6 +291,11 @@ const Tickets = () => {
                         <h4 className="mb-1 fs-5 ">Priority :</h4>
                         <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'No Priority'}</h5>
                     </div>
+
+                     <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Assigned To :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'No Assignee'}</h5>
+                     </div>
 
                     <div className="text-end py-2">
                         <Link to={`/tickets/${ticket.id}/anonymous`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
@@ -841,11 +856,15 @@ const Tickets = () => {
                                             )
                                         )}
                                     </div>
+
+                                    {viewMode === 'table' && (
                                     <Pagination
                                         currentPage={currentPage}
                                         totalPages={totalPages}
                                         setCurrentPage={setCurrentPage}
                                     />
+                                    )}
+                                    
                                     {showConfrimModal && (
                                         <ConfirmModal
                                             show={showConfrimModal}

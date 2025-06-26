@@ -132,30 +132,39 @@ const KanbanBoard = ({
                                         >
                                           {renderCard ? renderCard(item) : (
                                             <div className="card-body pt-3 pb-2 px-3">
-                                              <h5 className="mb-1">{item.name || 'Unnamed'}</h5>
-                                              <p className="mb-1 small text-muted">{item.company || 'No Company'}</p>
-                                              <p className="mb-0 small">
-                                                📧 <MaskedField
-                                                  value={item.email || 'N/A'}
-                                                  isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
-                                                  onToggle={() => toggleVisibility(item.id, 'email')}
-                                                  maskFn={maskEmail}
-                                                /><br />
-                                                📞 <MaskedField
-                                                  value={item.phone || item.mobile_no || 'N/A'}
-                                                  isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
-                                                  onToggle={() => toggleVisibility(item.id, 'phone')}
-                                                  maskFn={maskPhone}
-                                                />
-                                              </p>
-                                              <div className="text-end">
-                                                <Link to={`/leads/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0">
+                                              <div className="d-flex justify-content-between">
+                                                <h4 className="mb-1 fs-5">Name :</h4>
+                                                <h5 className="mb-1 text-secondary fw-normal">{item.name || 'Unnamed'}</h5>
+                                              </div>
+                                              <div className="d-flex justify-content-between">
+                                                <h4 className="mb-1 fs-5">Phone :</h4>
+                                                <h5 className="mb-1 text-secondary fw-normal">
+                                                  <MaskedField
+                                                    value={item.phone || item.mobile_no || 'N/A'}
+                                                    isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
+                                                    onToggle={() => toggleVisibility(item.id, 'phone')}
+                                                    maskFn={maskPhone}
+                                                  />
+                                                </h5>
+                                              </div>
+                                              <div className="d-flex justify-content-between">
+                                                <h4 className="mb-1 fs-5">Email :</h4>
+                                                <h5 className="mb-1 text-secondary fw-normal">
+                                                  <MaskedField
+                                                    value={item.email || 'N/A'}
+                                                    isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
+                                                    onToggle={() => toggleVisibility(item.id, 'email')}
+                                                    maskFn={maskEmail}
+                                                  />
+                                                </h5>
+                                              </div>
+                                              <div className="text-end py-2">
+                                                <Link to={`/leads/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
                                                   View More <MdOutlineKeyboardDoubleArrowRight />
                                                 </Link>
                                               </div>
                                             </div>
                                           )}
-
                                         </div>
                                       )}
                                     </Draggable>

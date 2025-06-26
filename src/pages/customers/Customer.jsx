@@ -13,6 +13,10 @@ import { DebounceDelay } from '../../utils/ConstantUtils';
 import  Import  from '../../modals/Import';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import Kanban from '../../components/kanban';
+import { PiSquaresFour } from "react-icons/pi";
+import { MdFormatListBulleted } from "react-icons/md";
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 const Customer = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -33,6 +37,11 @@ const Customer = () => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
   }
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
+  const [kanbanData, setKanbanData] = useState({});
+  const statusColumn = [
+    'active', 'inactive', 'blacklisted',
+  ];
 
   const columns = [
     { Header: '', accessor: ''},
@@ -72,11 +81,34 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
+
+  const fetchKanbanData = async () => {
+    try {
+      const response = await CustomersService.getAll({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        filters: appliedFilters,
+        groupBy: 'status'
+      });
+      setKanbanData(response.data.data.customers || {});
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchData();
+    fetchKanbanData();
   }, [appliedFilters, fetchData]);
+
+  const handleStatusChange = async () => {
+    alert("status changed successfully")
+  };
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -154,7 +186,27 @@ const Customer = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customers" user={user} module='customer' button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2"  button_label1="Import Data" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary" />
+              <PageHeader title="Customers" user={user} module='customer' button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2"  button_label1="Import Data" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary"
+              viewToggleButton={
+                  <div className="d-flex align-items-center">
+                    <button
+                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('table')}
+                      title="Table View"
+                    >
+                      <MdFormatListBulleted size={20} />
+                    </button>
+                    <button
+                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('kanban')}
+                      title="Kanban View"
+                    >
+                      <PiSquaresFour size={20} />
+                    </button>
+                  </div>
+                }
+              
+              />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -198,6 +250,7 @@ const Customer = () => {
                     </div>
 
                     {/* Common Table component*/}
+                    {viewMode === 'table' ? (
                     <CommonTable
                       loading={loading}
                       rows={rows}
@@ -214,16 +267,28 @@ const Customer = () => {
                       appliedFilters={appliedFilters}
                       currentPage={currentPage}
                       searchTerm={debouncedSearchTerm}
-
                     />
+                    ) : (
+                      <Kanban
+                        columnsOrder={statusColumn}
+                        groupedItems={kanbanData}
+                        loading={loading}
+                        onStatusChange={handleStatusChange}
+                        maskEmail= {maskEmail}
+                        maskPhone={maskPhone}
+                      />
+                    )}
                     <ToastContainer />
 
                     {/* Pagination Component */}
+                    {viewMode === 'table' && (
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
                     />
+                     )}
+                     
                     {/* Import Modal */}
                     <Import
                       show={showImportModal}
