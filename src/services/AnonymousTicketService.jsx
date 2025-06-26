@@ -36,7 +36,7 @@ const AnonymousTicketService = {
     }
   },
 
-  getAll: async ({ page, limit, search, offset, filters } = {}) => {
+  getAll: async ({ page, limit, search, offset, filters, groupBy } = {}) => {
     try {
       let queryParams = [];
 
@@ -44,6 +44,7 @@ const AnonymousTicketService = {
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
