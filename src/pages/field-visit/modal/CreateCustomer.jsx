@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Modal, Button } from 'react-bootstrap'
 import { Controller } from 'react-hook-form'
-import { industryOptions, currencyOptions, empoyeeCountOptions } from '../../../utils/OptionUtils';
+import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../../utils/OptionUtils';
 import SelectTag from '../../../components/SelectTag';
 import Select from 'react-select'
 import { Country, State, City } from 'country-state-city';
@@ -78,6 +78,18 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
                 {errors.company && <div className="text-danger">{errors.company.message}</div>}
               </div>
             </div>
+             <div className="col-12 col-md-6">
+                <div className="form-group">
+                  <label className="form-label">Company Type</label>
+                  <SelectTag
+                    name="company_type"
+                    control={control}
+                    isRequired={true}
+                    options={companyTypeOptions}
+                  />
+                  {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
+                </div>
+              </div>
             <div className="col-12 col-md-6">
               <div className="form-group">
                 <label className="form-label">GST Number</label>
