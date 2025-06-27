@@ -18,14 +18,16 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import FvAssign from '../../modals/FvAssign';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted } from "react-icons/md";
+import { MdFormatListBulleted,MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
-import FvAssign from '../../modals/FvAssign';
+import { Link } from 'react-router-dom';
+import MaskedField from '../../components/MaskedField';
 
 const Profiling = ({ type, removeCreateButton }) => {
-   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
   const [totalPages, setTotalPages] = useState(1);
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
@@ -39,6 +41,10 @@ const Profiling = ({ type, removeCreateButton }) => {
   const statusColumn = [
     'pending', 'convert', 'verified', 'unverified',
   ];
+  const [visibleField, setVisibleField] = useState({
+    type: null,   // 'email' or 'phone'
+    id: null      // item id
+  });
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -73,7 +79,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showFvAssignModal, setShowFvAssignModal] = useState(false);
   const { formState: { errors }, control, handleSubmit } = useForm();
-  const {control: fvAssignController, handleSubmit:fvAssignHandleSubmit } = useForm();
+  const { control: fvAssignController, handleSubmit: fvAssignHandleSubmit } = useForm();
   const [assigneeList, setAssigneeList] = useState([]);
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
@@ -99,7 +105,7 @@ const Profiling = ({ type, removeCreateButton }) => {
         setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
-        toast.error(response?.data?.message ||'Error in fetching profilings data:');
+        toast.error(response?.data?.message || 'Error in fetching profilings data:');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error fetching profilings data');
@@ -109,7 +115,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, setCurrentPage]);
 
-   const fetchKanbanData = async () => {
+  const fetchKanbanData = async () => {
     try {
       const response = await ProfilingService.getAllProfiling({
         page: currentPage,
@@ -132,6 +138,73 @@ const Profiling = ({ type, removeCreateButton }) => {
     fetchKanbanData();
   }, [appliedFilters, fetchData]);
 
+  const toggleVisibility = (id, field) => {
+    setVisibleField((prev) => {
+      // If the same item/field is already visible, hide it
+      if (prev.id === id && prev.type === field) {
+        return { id: null, type: null };
+      }
+      // Otherwise, show the new one and hide others
+      return { id, type: field };
+    });
+  };
+
+  const renderCard = (item) => {
+    return (
+      <div className="card-body pt-3 pb-2 px-3">
+        <div className="d-flex justify-content-between">
+          <h4 className="mb-1 fs-5">Name :</h4>
+          <h5 className="mb-1 text-secondary fw-normal">{item.name || 'Unnamed'}</h5>
+        </div>
+        <div className="d-flex justify-content-between">
+          <h4 className="mb-1 fs-5">Phone :</h4>
+          <h5 className="mb-1 text-secondary fw-normal">
+            <MaskedField
+              value={item.phone || item.mobile_no || 'N/A'}
+              isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
+              onToggle={() => toggleVisibility(item.id, 'phone')}
+              maskFn={maskPhone}
+            />
+          </h5>
+        </div>
+        <div className="d-flex justify-content-between">
+          <h4 className="mb-1 fs-5">Email :</h4>
+          <h5 className="mb-1 text-secondary fw-normal">
+            <MaskedField
+              value={item.email || 'N/A'}
+              isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
+              onToggle={() => toggleVisibility(item.id, 'email')}
+              maskFn={maskEmail}
+            />
+          </h5>
+        </div>
+        <div className="text-end py-2">
+          <Link to={`/profiling/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
+            View More <MdOutlineKeyboardDoubleArrowRight />
+          </Link>
+        </div>
+      </div>
+    );
+  };
+
+   const handleStatusChange = async (profile, fromStatus, toStatus) => {
+    try {
+      await ProfilingService.changeProfilingStatus(profile.id, {
+        data: { status: toStatus }
+      });
+
+      // Update UI after success
+      setKanbanData(prev => {
+        const updated = { ...prev };
+        updated[fromStatus] = (updated[fromStatus] || []).filter(item => item.id !== profile.id);
+        updated[toStatus] = [profile, ...(updated[toStatus] || [])];
+        return updated;
+      });
+    } catch (err) {
+      console.error('Failed to update status', err);
+    }
+  };
+
   const fetchAssignees = async () => {
     try {
       const response = await UsersService.list();
@@ -142,7 +215,7 @@ const Profiling = ({ type, removeCreateButton }) => {
       setAssigneeList(formattedAssigneeList);
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
-      console.error('Failed to load assignees',error);
+      console.error('Failed to load assignees', error);
     }
   };
 
@@ -163,7 +236,7 @@ const Profiling = ({ type, removeCreateButton }) => {
         if (response.status === 200) {
           const profileResponse = await ProfilingService.getProfiling(profileId);
           if (profileResponse.status) {
-          toast.success(profileResponse?.data?.message || "Profiles assigned successfully");
+            toast.success(profileResponse?.data?.message || "Profiles assigned successfully");
             updateProfileInRows(profileResponse.data.data);
           }
         } else {
@@ -177,14 +250,8 @@ const Profiling = ({ type, removeCreateButton }) => {
       console.error('Error assigning profiles:', error);
     }
   };
+
   
-  /**
-   * Description placeholder
-   *
-   * @async
-   * @param {*} data 
-   * @returns {*} 
-   */
   const onSubmitFvAssignee = async (data) => {
     try {
       console.log("data is ", data.fv)
@@ -269,23 +336,6 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   };
 
-   const handleStatusChange = async (profile, fromStatus, toStatus) => {
-    try {
-      await ProfilingService.changeProfilingStatus(profile.id, {
-        data: { status: toStatus }
-      });
-
-      // Update UI after success
-      setKanbanData(prev => {
-        const updated = { ...prev };
-        updated[fromStatus] = (updated[fromStatus] || []).filter(item => item.id !== profile.id);
-        updated[toStatus] = [profile, ...(updated[toStatus] || [])];
-        return updated;
-      });
-    } catch (err) {
-      console.error('Failed to update status', err);
-    }
-  };
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -348,23 +398,23 @@ const Profiling = ({ type, removeCreateButton }) => {
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company', Dropdown : "yes" },
-    { name: 'name', placeholder: 'Name' , Dropdown : "yes" },
-    { name: 'email', placeholder: 'Email' , Dropdown : "yes" },
-    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
-    { name: 'mobile_no', placeholder: 'Mobile No' , Dropdown : "yes" },
+    { name: 'company', placeholder: 'Company', Dropdown: "yes" },
+    { name: 'name', placeholder: 'Name', Dropdown: "yes" },
+    { name: 'email', placeholder: 'Email', Dropdown: "yes" },
+    { name: 'phone', placeholder: 'Phone No', Dropdown: "yes" },
+    { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
     // { name: 'department', placeholder: 'Department' , Dropdown : "no" },
-    { name: 'designation', placeholder: 'Designation' , Dropdown : "no" },
-    { name: 'source', placeholder: 'Source' , Dropdown : "yes" },
-    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
-    { name: 'status', placeholder: 'Status' , Dropdown : "yes" },
-    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
-    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
-    { name: 'assigned_to', placeholder: 'Assigned To' , Dropdown : "yes" },
-    { name: 'assigned_by', placeholder: 'Assigned By' , Dropdown : "yes" },
-    { name: 'unassigned', placeholder: 'Check Unassigned' , Dropdown : "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+    { name: 'designation', placeholder: 'Designation', Dropdown: "no" },
+    { name: 'source', placeholder: 'Source', Dropdown: "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+    { name: 'city', placeholder: 'City', Dropdown: "yes" },
+    { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+    { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
+    { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
+    { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
 
   ];
 
@@ -396,7 +446,7 @@ const Profiling = ({ type, removeCreateButton }) => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-                <PageHeader
+              <PageHeader
                 title={type ? "verified" : "Profiling"}
                 user={user}
                 module="profiling"
@@ -417,7 +467,7 @@ const Profiling = ({ type, removeCreateButton }) => {
                       Assign Selected
                     </button>
                   )}
-                  viewToggleButton={
+                viewToggleButton={
                   <div className="d-flex align-items-center">
                     <button
                       className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
@@ -481,47 +531,48 @@ const Profiling = ({ type, removeCreateButton }) => {
 
                     {/* Common Table component*/}
                     {viewMode === 'table' ? (
-                    <CommonTable
-                      loading={loading}
-                      rows={rows}
-                      columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
-                      onCheckboxChange={handleCheckboxChange}
-                      selectedRows={selectedRows}
-                      handleShowAssignModal={handleShowAssignModal}
-                      handleShowFvAssignModal={handleShowFvAssignModal}
-                      setSelectedRows={setSelectedRows}
-                      basePath="profiling"
-                      showLimitedOptions={false}
-                      handleShowStatusModal={handleShowStatusModal}
-                      getStatusBadgeClass={getStatusBadgeClass}
-                      offset={offset}
-                      handleDelete={handleDelete}
-                      superAdmin={superAdmin}
-                      appliedFilters={appliedFilters}
-                      currentPage={currentPage}
-                      searchTerm={debouncedSearchTerm}
-                    />
+                      <CommonTable
+                        loading={loading}
+                        rows={rows}
+                        columns={columns}
+                        onSelectAllChange={handleSelectAllChange}
+                        onCheckboxChange={handleCheckboxChange}
+                        selectedRows={selectedRows}
+                        handleShowAssignModal={handleShowAssignModal}
+                        handleShowFvAssignModal={handleShowFvAssignModal}
+                        setSelectedRows={setSelectedRows}
+                        basePath="profiling"
+                        showLimitedOptions={false}
+                        handleShowStatusModal={handleShowStatusModal}
+                        getStatusBadgeClass={getStatusBadgeClass}
+                        offset={offset}
+                        handleDelete={handleDelete}
+                        superAdmin={superAdmin}
+                        appliedFilters={appliedFilters}
+                        currentPage={currentPage}
+                        searchTerm={debouncedSearchTerm}
+                      />
                     ) : (
                       <Kanban
                         columnsOrder={statusColumn}
                         groupedItems={kanbanData}
                         loading={loading}
                         onStatusChange={handleStatusChange}
-                        maskEmail= {maskEmail}
+                        maskEmail={maskEmail}
                         maskPhone={maskPhone}
+                        renderCard={renderCard}
                       />
                     )}
                     <ToastContainer />
 
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      setCurrentPage={setCurrentPage}
-                    />
-                     )}
+                      <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        setCurrentPage={setCurrentPage}
+                      />
+                    )}
 
                     {/* Assign Modal */}
                     <Assign

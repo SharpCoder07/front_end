@@ -19,8 +19,11 @@ import { fieldVisitStatusOptions } from '../../utils/OptionUtils'
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { Link } from 'react-router-dom';
+import MaskedField from '../../components/MaskedField';
+import { DateFormat } from '../../utils/DateFormat';
 
 const ListFieldVisit = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
@@ -47,6 +50,11 @@ const ListFieldVisit = () => {
     const statusColumn = [
         'in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'
     ];
+    const [visibleField, setVisibleField] = useState({
+        type: null,   // 'email' or 'phone'
+        id: null      // item id
+    });
+
 
     const fetchAllFieldVisits = useCallback(async () => {
         try {
@@ -91,7 +99,64 @@ const ListFieldVisit = () => {
     useEffect(() => {
         fetchAllFieldVisits();
         fetchKanbanData();
-    }, [appliedFilters, fetchAllFieldVisits])
+    }, [appliedFilters, fetchAllFieldVisits]);
+
+    const toggleVisibility = (id, field) => {
+        setVisibleField((prev) => {
+            // If the same item/field is already visible, hide it
+            if (prev.id === id && prev.type === field) {
+                return { id: null, type: null };
+            }
+            // Otherwise, show the new one and hide others
+            return { id, type: field };
+        });
+    };
+
+    const renderCard = (item) => {
+        return (
+            <div className="card-body pt-3 pb-2 px-3">
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="mb-1 fs-5">Visit Date :</h4>
+                    <h5 className="mb-1 text-secondary fw-normal">{DateFormat(item.visit_date) || 'No Date'}</h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="mb-1 fs-5">Purpose :</h4>
+                    <h5 className="mb-1 text-secondary fw-normal">{item.purpose || 'No Date'}</h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="mb-1 fs-5">Contact Person Name :</h4>
+                    <h5 className="mb-1 text-secondary fw-normal">{item.purpose || 'No Date'}</h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="my-0 fs-5">Phone:</h4>
+                    <h5 className="my-0 text-secondary fw-normal">
+                        <MaskedField
+                            value={item.contact_person_number || item.mobile_no || 'N/A'}
+                            isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
+                            onToggle={() => toggleVisibility(item.id, 'phone')}
+                            maskFn={maskPhone}
+                        />
+                    </h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="my-0 fs-5">Email :</h4>
+                    <h5 className="my-0 text-secondary fw-normal">
+                        <MaskedField
+                            value={item.contact_person_email || 'N/A'}
+                            isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
+                            onToggle={() => toggleVisibility(item.id, 'email')}
+                            maskFn={maskEmail}
+                        />
+                    </h5>
+                </div>
+                <div className="text-end py-2">
+                    <Link to={`/field-visits/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
+                        View More <MdOutlineKeyboardDoubleArrowRight />
+                    </Link>
+                </div>
+            </div>
+        );
+    };
 
     const handleStatusChange = async (fieldVisit, fromStatus, toStatus) => {
         try {
@@ -390,6 +455,7 @@ const ListFieldVisit = () => {
                                                 onStatusChange={handleStatusChange}
                                                 maskEmail={maskEmail}
                                                 maskPhone={maskPhone}
+                                                renderCard={renderCard}
                                             />
                                         )}
                                         {/* Pagination Component */}

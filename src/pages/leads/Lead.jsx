@@ -20,13 +20,15 @@ import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Export from '../../modals/Export';
 import { downloadBlobFile } from '../../handlers/ExportResponseHandler';
-import Kanban from '../../components/kanban';
-import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted } from "react-icons/md";
 import ViewFieldData from '../../modals/ViewFieldData';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
-import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import FvAssign from '../../modals/FvAssign';
+import Kanban from '../../components/kanban';
+import { PiSquaresFour } from "react-icons/pi";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight} from "react-icons/md";
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { Link } from 'react-router-dom';
+import MaskedField from '../../components/MaskedField';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -43,7 +45,7 @@ const Lead = () => {
   const [showExportModal, setShowExportModal] = useState(false);
   const [viewFieldDataModal, setViewFieldDataModal] = useState(false);
   const [leadProducts, setLeadProducts] = useState([]);
-  const {control: fvAssignController, handleSubmit:fvAssignHandleSubmit } = useForm();
+  const { control: fvAssignController, handleSubmit: fvAssignHandleSubmit } = useForm();
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
   const statusColumn = [
@@ -51,6 +53,10 @@ const Lead = () => {
     'mail-done', 'loss', 'no-action', 'on-hold',
     'price-awaited', 'open', 'quotation-shared'
   ];
+  const [visibleField, setVisibleField] = useState({
+    type: null,   // 'email' or 'phone'
+    id: null      // item id
+  });
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -148,6 +154,55 @@ const Lead = () => {
     fetchKanbanData();
   }, [appliedFilters, fetchData]);
 
+  const toggleVisibility = (id, field) => {
+    setVisibleField((prev) => {
+      // If the same item/field is already visible, hide it
+      if (prev.id === id && prev.type === field) {
+        return { id: null, type: null };
+      }
+      // Otherwise, show the new one and hide others
+      return { id, type: field };
+    });
+  };
+
+  const renderCard = (item) => {
+    return (
+      <div className="card-body pt-3 pb-2 px-3">
+        <div className="d-flex justify-content-between">
+          <h4 className="mb-1 fs-5">Name :</h4>
+          <h5 className="mb-1 text-secondary fw-normal">{item.name || 'Unnamed'}</h5>
+        </div>
+        <div className="d-flex justify-content-between">
+          <h4 className="mb-1 fs-5">Phone :</h4>
+          <h5 className="mb-1 text-secondary fw-normal">
+            <MaskedField
+              value={item.phone || item.mobile_no || 'N/A'}
+              isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
+              onToggle={() => toggleVisibility(item.id, 'phone')}
+              maskFn={maskPhone}
+            />
+          </h5>
+        </div>
+        <div className="d-flex justify-content-between">
+          <h4 className="mb-1 fs-5">Email :</h4>
+          <h5 className="mb-1 text-secondary fw-normal">
+            <MaskedField
+              value={item.email || 'N/A'}
+              isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
+              onToggle={() => toggleVisibility(item.id, 'email')}
+              maskFn={maskEmail}
+            />
+          </h5>
+        </div>
+        <div className="text-end py-2">
+          <Link to={`/leads/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
+            View More <MdOutlineKeyboardDoubleArrowRight />
+          </Link>
+        </div>
+      </div>
+    );
+  };
+
   const fetchAssignees = async () => {
     try {
       const response = await UsersService.list();
@@ -213,7 +268,7 @@ const Lead = () => {
         if (response.status === 200) {
           const leadResponse = await LeadsService.get(leadId);
           if (leadResponse.status) {
-          toast.success(leadResponse?.data?.message || "Lead field visit assigned successfully");
+            toast.success(leadResponse?.data?.message || "Lead field visit assigned successfully");
             updateLeadInRows(leadResponse.data.data);
           }
         } else {
@@ -288,7 +343,7 @@ const Lead = () => {
     setShowAssignModal(false);
     setSelectedRows([]);
   };
-    const handleShowFvAssignModal = (leadIds) => {
+  const handleShowFvAssignModal = (leadIds) => {
     setSelectedRows(leadIds);
     setShowFvAssignModal(true);
   }
@@ -564,8 +619,9 @@ const Lead = () => {
                         groupedItems={kanbanData}
                         loading={loading}
                         onStatusChange={handleStatusChange}
-                        maskEmail= {maskEmail}
+                        maskEmail={maskEmail}
                         maskPhone={maskPhone}
+                        renderCard={renderCard}
                       />
                     )}
                     <CommonTable
@@ -586,7 +642,7 @@ const Lead = () => {
                       offset={offset}
                       handleDelete={handleDelete}
                       superAdmin={superAdmin}
-                       appliedFilters={appliedFilters}
+                      appliedFilters={appliedFilters}
                       currentPage={currentPage}
                       searchTerm={debouncedSearchTerm}
                     />
