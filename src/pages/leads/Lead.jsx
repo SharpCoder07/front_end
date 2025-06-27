@@ -31,7 +31,7 @@ import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 
 const Lead = () => {
-  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/leads");
   const [totalPages, setTotalPages] = useState(1);
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
