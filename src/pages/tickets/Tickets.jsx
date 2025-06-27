@@ -219,22 +219,22 @@ const Tickets = () => {
                 <div className="card-body pt-3 pb-2 px-3">
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5">Title :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'No Customer'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'N/A'}</h5>
                     </div>
 
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Ticket No :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'Ticket No. not found'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'N/A'}</h5>
                     </div>
 
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Priority :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'No Priority'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
                     </div>
 
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Assigned To :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'No Assignee'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
                     </div>
 
                     <div className="text-end py-2">
@@ -249,22 +249,22 @@ const Tickets = () => {
                 <div className="card-body pt-3 pb-2 px-3">
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5">Title :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'No Customer'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'N/A'}</h5>
                     </div>
 
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Ticket No :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'Ticket No. not found'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'N/A'}</h5>
                     </div>
 
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Priority :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'No Priority'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
                     </div>
 
                      <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Assigned To :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'No Assignee'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
                      </div>
 
                     <div className="text-end py-2">
@@ -279,22 +279,22 @@ const Tickets = () => {
                 <div className="card-body pt-3 pb-2 px-3">
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5">Title :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'No Customer'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'N/A'}</h5>
                     </div>
 
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Ticket No :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'Ticket No. not found'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'N/A'}</h5>
                     </div>
 
                     <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Priority :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'No Priority'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
                     </div>
 
                      <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Assigned To :</h4>
-                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'No Assignee'}</h5>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
                      </div>
 
                     <div className="text-end py-2">

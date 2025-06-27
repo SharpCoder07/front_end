@@ -128,7 +128,7 @@ const Customer = () => {
     return (
       <div className="card-body pt-3 pb-2 px-3">
         <div>
-          <h4 className="mb-2 fs-5 text-primary">{item?.company || 'Unnamed'}</h4>
+          <h4 className="mb-2 fs-5 text-primary">{item?.company || 'N/A'}</h4>
         </div>
         <div className="d-flex justify-content-between align-items-center">
           <h4 className=" fs-5 mb-0">Phone :</h4>

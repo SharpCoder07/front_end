@@ -170,7 +170,7 @@ const Lead = () => {
       <div className="card-body pt-3 pb-2 px-3">
         <div className="d-flex justify-content-between">
           <h4 className="mb-1 fs-5">Name :</h4>
-          <h5 className="mb-1 text-secondary fw-normal">{item.name || 'Unnamed'}</h5>
+          <h5 className="mb-1 text-secondary fw-normal">{item.name || 'N/A'}</h5>
         </div>
         <div className="d-flex justify-content-between">
           <h4 className="mb-1 fs-5">Phone :</h4>
