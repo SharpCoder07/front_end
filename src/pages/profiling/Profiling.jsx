@@ -18,6 +18,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import { profilingStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import FvAssign from '../../modals/FvAssign';
 
 const Profiling = ({ type, removeCreateButton }) => {
    const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -61,8 +62,10 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAssignModal, setShowAssignModal] = useState(false);
+  const [showFvAssignModal, setShowFvAssignModal] = useState(false);
   const { formState: { errors }, control, handleSubmit } = useForm();
-  const [AssigneeList, setAssigneeList] = useState([]);
+  const {control: fvAssignController, handleSubmit:fvAssignHandleSubmit } = useForm();
+  const [assigneeList, setAssigneeList] = useState([]);
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
@@ -116,7 +119,8 @@ const Profiling = ({ type, removeCreateButton }) => {
   }, [appliedFilters, fetchData]);
 
   const onSubmit = async (data) => {
-    const assigneeIds = data.assignee.map((assignee) => assignee.value);
+    console.log("Data is ", data)
+    const assigneeIds = data?.assignee.map((assignee) => assignee.value);
 
     try {
       for (let profileId of selectedRows) {
@@ -145,7 +149,42 @@ const Profiling = ({ type, removeCreateButton }) => {
       console.error('Error assigning profiles:', error);
     }
   };
+  
+  /**
+   * Description placeholder
+   *
+   * @async
+   * @param {*} data 
+   * @returns {*} 
+   */
+  const onSubmitFvAssignee = async (data) => {
+    try {
+      console.log("data is ", data.fv)
+      const fvAssigneeId = data?.fvAssignee?.value;
+      for (let profileId of selectedRows) {
+        const requestBody = {
+          data: {
+            fv_assigned_to: fvAssigneeId,
+          },
+        };
+        const response = await ProfilingService.profilingFvAssignToUser(profileId, requestBody);
+        if (response.status === 200) {
+          const profileResponse = await ProfilingService.getProfiling(profileId);
+          if (profileResponse.status) {
+            toast.success(profileResponse?.data?.message || "Profiles field visit assigned successfully");
+            updateProfileInRows(profileResponse.data.data);
+          }
+        } else {
+          toast.error(response?.data?.message || `Failed to field visit assign profile ID ${profileId}`);
+        }
+      }
 
+      handleCloseFvAssignModal();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || "An error occurred while field visit assigning profiles.");
+      console.error('Error in field visit assigning profiles:', error);
+    }
+  };
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -216,12 +255,18 @@ const Profiling = ({ type, removeCreateButton }) => {
     setSelectedRows(profileIds);
     setShowAssignModal(true);
   }
-
+  const handleShowFvAssignModal = (profileIds) => {
+    setSelectedRows(profileIds);
+    setShowFvAssignModal(true);
+  }
   const handleCloseAssignModal = () => {
     setShowAssignModal(false);
     setSelectedRows([]);
   };
-
+  const handleCloseFvAssignModal = () => {
+    setShowFvAssignModal(false);
+    setSelectedRows([]);
+  };
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
     if (isChecked && rows.length > 0) {
@@ -379,6 +424,7 @@ const Profiling = ({ type, removeCreateButton }) => {
                       onCheckboxChange={handleCheckboxChange}
                       selectedRows={selectedRows}
                       handleShowAssignModal={handleShowAssignModal}
+                      handleShowFvAssignModal={handleShowFvAssignModal}
                       setSelectedRows={setSelectedRows}
                       basePath="profiling"
                       showLimitedOptions={false}
@@ -406,11 +452,19 @@ const Profiling = ({ type, removeCreateButton }) => {
                       handleClose={handleCloseAssignModal}
                       handleSubmit={handleSubmit}
                       control={control}
-                      AssigneeList={AssigneeList}
+                      assigneeList={assigneeList}
                       onSubmit={onSubmit}
                       errors={errors}
                     />
-
+                    <FvAssign
+                      show={showFvAssignModal}
+                      handleClose={handleCloseFvAssignModal}
+                      handleSubmit={fvAssignHandleSubmit}
+                      control={fvAssignController}
+                      fvAssigneeList={assigneeList}
+                      onSubmit={onSubmitFvAssignee}
+                      errors={errors}
+                    />
                     {/* Change Status Modal */}
                     <ChangeStatusModal
                       show={showStatusModal}

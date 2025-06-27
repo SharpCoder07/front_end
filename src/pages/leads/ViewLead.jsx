@@ -19,6 +19,7 @@ import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate, useLocation } from "react-router-dom";
+import FvAssign from '../../modals/FvAssign';
 
 
 function ViewLead() {
@@ -28,11 +29,15 @@ function ViewLead() {
     const [selectedStatus, setSelectedStatus] = useState('');
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
+    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
-    const [AssigneeList, setAssigneeList] = useState([]);
+    const [assigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
+    const [showFvAssignModal, setShowFvAssignModal] = useState(false);
     const handleCloseAssignModal = () => setShowAssignModal(false);
     const handleShowAssignModal = () => setShowAssignModal(true);
+    const handleShowFvAssignModal = () => setShowFvAssignModal(true);
+    const handleCloseFvAssignModal = () => setShowFvAssignModal(false);
     const [showCallLogModal, setShowCallLogModal] = useState(false);
     const handleCloseCallLogModal = () => setShowCallLogModal(false);
     const handleShowCallLogModal = () => { setShowCallLogModal(true); }
@@ -243,7 +248,44 @@ function ViewLead() {
             setLoading(false);
         }
     };
-
+    
+    /**
+     * Description placeholder
+     *
+     * @async
+     * @param {*} data 
+     * @returns {*} 
+     */
+    const onSubmitFvAssignee = async (data) => {
+        setLoading(true);
+        const fvAssigneeId = data.assignee.map((fvAssignee) => fvAssignee.value);
+        const requestBody = {
+            data: {
+                fv_assigned_to: fvAssigneeId
+            }
+        };
+        try {
+            const response = await LeadsService.leadFvAssignToUser(id, requestBody);
+            if (response.status === 200) {
+                const assignResponse = await LeadsService.get(id);
+                if (assignResponse.status) {
+                    setLead(assignResponse.data.data);
+                } else {
+                    toast.error(response?.data?.message || 'Failed to field visit assign to lead');
+                }
+                toast.success(response.data.message || 'Lead field visit assigned to user successfully');
+                handleCloseFvAssignModal();
+            } else {
+                toast.error(response?.data?.message || 'Failed to field visit assign to lead');
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to field visit assign lead');
+            console.error('Error in field visit assigning lead', error);
+        }
+        finally {
+            setLoading(false);
+        }
+    };
     const handleChangeLeadStatus = async (id, status) => {
         setLoading(true);
         const requestBody = {
@@ -342,17 +384,19 @@ function ViewLead() {
                             button_label2="Convert to Customer"
                             button_label3={hasAccess ? "Recent Activity" : null}
                             button_label4="Back"
+                            button_label5="Assign Field Visit"
                             buttonAttributes={{ onClick: handleShowCallLogModal }}
                             buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowConfirmModal }}
                             buttonAttributes3={{ onClick: handleShowRecentActivity }}
                             buttonAttributes4={{ onClick: handleBack }}
+                            buttonAttributes5={{ onClick: handleShowFvAssignModal }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2="btn btn-sm btn-success ms-2"
                             className3={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             className4="btn btn-sm btn-primary ms-2"
-                        // link_to4="/leads"
+                            className5="btn btn-sm btn-warning ms-2"
                         />
                         <div className="container card p-3">
                             <div>
@@ -375,9 +419,7 @@ function ViewLead() {
                         </div>
                     </div>
                 </div>
-
                 {/* Call Logs Modal */}
-
                 <CallLog
                     show={showCallLogModal}
                     handleClose={handleCloseCallLogModal}
@@ -390,18 +432,25 @@ function ViewLead() {
                     reset={reset}
                     today={today}
                 />
-
                 {/* Assign Task Modal */}
                 <Assign
                     show={showAssignModal}
                     handleClose={handleCloseAssignModal}
                     handleSubmit={handleAssigneeSubmit}
                     control={assigneeControl}
-                    AssigneeList={AssigneeList}
+                    assigneeList={assigneeList}
                     onSubmit={onSubmitAssignee}
                     errors={errors}
                 />
-
+                <FvAssign
+                    show={showFvAssignModal}
+                    handleClose={handleCloseFvAssignModal}
+                    handleSubmit={handleFvAssigneeSubmit}
+                    control={fvAssigneeControl}
+                    fvAssigneeList={assigneeList}
+                    onSubmit={onSubmitFvAssignee}
+                    errors={errors}
+                />
                 {/* Change Status Modal */}
                 {showStatusModal && (
                     <ChangeStatusModal
