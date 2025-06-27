@@ -123,7 +123,7 @@ const ListFieldVisit = () => {
                     <h5 className="mb-1 text-secondary fw-normal">{item.purpose || 'N/A'}</h5>
                 </div>
                 <div className="d-flex justify-content-between align-items-center">
-                    <h4 className="mb-1 fs-5">Contact Person Name :</h4>
+                    <h4 className="mb-1 fs-5">Contact Name :</h4>
                     <h5 className="mb-1 text-secondary fw-normal">{item.contact_person_name || 'N/A'}</h5>
                 </div>
                 <div className="d-flex justify-content-between align-items-center">

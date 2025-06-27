@@ -98,6 +98,16 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+
+   changeStatus: async (id, data) => {
+    try{
+      return await api.post(`${API_BASE_URL}/customers/change/status/${id}`, data, axiosConfig);
+    }catch(error){
+      console.log("Error in changing profiling status.", error);
+      throw new Error(error?.response?.data?.message || "Internal server error");
+    }
+  },
+
   createProducts: async (data) => {
     try {
       return await api.post(`${API_BASE_URL}/customers/products`, data, axiosConfig);
