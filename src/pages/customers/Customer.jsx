@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 
 const Customer = () => {
-  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/customers");
   const [totalPages, setTotalPages] = useState(1);
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
@@ -162,8 +162,22 @@ const Customer = () => {
   };
 
 
-  const handleStatusChange = async () => {
-    alert("status changed successfully")
+  const handleStatusChange = async (customer, fromStatus, toStatus) => {
+    try {
+      await CustomersService.changeStatus(customer.id, {
+        data: { status: toStatus }
+      });
+
+      // Update UI after success
+      setKanbanData(prev => {
+        const updated = { ...prev };
+        updated[fromStatus] = (updated[fromStatus] || []).filter(item => item.id !== customer.id);
+        updated[toStatus] = [customer, ...(updated[toStatus] || [])];
+        return updated;
+      });
+    } catch (err) {
+      console.error('Failed to update status', err);
+    }
   };
 
   const handleSearchChange = (e) => {
