@@ -196,10 +196,9 @@ const CreateProfiling = () => {
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
-                    <div className="row">
+                    <div className="row mb-4">
                       <div className="col-md-3">
                         <Form.Group>
-                          <Form.Label>Status</Form.Label>
                           <Form.Control
                             as="select"
                             {...register('status', {
@@ -207,6 +206,7 @@ const CreateProfiling = () => {
                             })}
                             isInvalid={!!errors?.status}
                             className={errors?.status ? "is-invalid" : ""}
+                            placeholder='Select status'
                           >
                             <option value="">Select Status</option>
                             {profilingStatusOptions.map((option) => (
@@ -223,7 +223,6 @@ const CreateProfiling = () => {
                         </Form.Group>
                       </div>
                       <div className="col-md-3">
-                        <label className="form-label">Source</label>
                         <input
                           type="text"
                           {...register('source', {
@@ -233,40 +232,36 @@ const CreateProfiling = () => {
                             }
                           })}
                           className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
+                          placeholder='Select source'
                           readOnly
                         />
                         {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                       </div>
-
                       <div className="col-md-3">
                         <Form.Group>
-                          <Form.Label>Assigned To</Form.Label>
                           <SelectTag
                             name="assigned_to"
                             control={control}
-                            label="assigned to"
                             options={assigneeList}
                             defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}
+                            placeholder='Assigned to'
                           />
                         </Form.Group>
                       </div>
-
                       <div className="col-md-3">
                         <Form.Group>
-                          <Form.Label>Assigned Field Visit To</Form.Label>
                           <SelectTag
                             name="fv_assigned_to"
                             control={control}
-                            label="field visit assigned to"
                             options={assigneeList}
                             defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}  
+                            placeholder="Field visit assign to"
                           />
                         </Form.Group>
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Company</label>
                         {showCompanyInput ? (
                           <input
                             type="text"
@@ -327,11 +322,10 @@ const CreateProfiling = () => {
 
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Company Type</label>
                         <SelectTag
                           name="company_type"
                           control={control}
-                          label="company type"
+                          label="Company Type"
                           options={companyTypeOptions}
                         />
                         {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
@@ -339,9 +333,9 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Email address</label>
                         <input
                           type="email"
+                          placeholder='Enter email'
                           {...register('email', {
                             pattern: {
                               value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
@@ -355,7 +349,6 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Phone no</label>
                         <input
                           type="tel"
                           maxLength={10}
@@ -374,6 +367,7 @@ const CreateProfiling = () => {
                             }
                           })}
                           onInput={(e) => handleInputChange(e, 10)}
+                          placeholder='Phone no'
                           className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                         />
                         {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
@@ -381,7 +375,6 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Mobile No</label>
                         <input
                           type="tel"
                           maxLength={10}
@@ -400,6 +393,7 @@ const CreateProfiling = () => {
                             }
                           })}
                           onInput={(e) => handleInputChange(e, 10)}
+                          placeholder='Mobile no'
                           className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
                         />
                         {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
@@ -407,10 +401,10 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Industry Type</label>
                         <input
                           type="text"
                           {...register('industry_type')}
+                          placeholder='Industry type'
                           className="form-control"
                         />
                         {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
@@ -418,11 +412,10 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">No. of employees</label>
                         <SelectTag
                           name="employee_count"
                           control={control}
-                          label="employee count"
+                          label="Employee count"
                           options={empoyeeCountOptions}
                         />
                         {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
@@ -430,17 +423,16 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Address</label>
                         <textarea
                           {...register('address')}
                           className="form-control"
+                          placeholder='Address'
                           rows={1}
                         />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Country</label>
                         <Controller
                           name="country"
                           control={control}
@@ -464,11 +456,10 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">State</label>
                         <SelectTag
                           name="state"
                           control={control}
-                          label="state"
+                          label="Select state"
                           options={stateList}
                           onChange={(selectedState) => {
                             handleStateChange(selectedState); // Fetch cities based on selected state
@@ -480,18 +471,16 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">City</label>
                         <SelectTag
                           name="city"
                           control={control}
-                          label="city"
+                          label="Select city"
                           options={cityList}
                         />
                       </div>
                     </div>
                      <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Zip Code</label>
                         <input
                           maxLength={6}
                           type="tel"
@@ -506,6 +495,7 @@ const CreateProfiling = () => {
                             }
                           })}
                           onInput={(e) => handleInputChange(e, 6)}
+                          placeholder='Zipcode'
                           className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
                         />
                         {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
@@ -513,7 +503,6 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Contact Person Name</label>
                         <input
                           type="text"
                           {...register('name', {
@@ -523,27 +512,19 @@ const CreateProfiling = () => {
                             }
                           })}
                           className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
+                          placeholder='Contact person name'
                         />
                         {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
-                    {/* <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Department</label>
-                        <input
-                          type="text"
-                          {...register('department')}
-                          className="form-control"
-                        />
-                      </div>
-                    </div> */}
+
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <label className="form-label">Designation</label>
                         <input
                           type="text"
                           {...register('designation')}
                           className="form-control"
+                          placeholder='Designation'
                         />
                       </div>
                     </div>

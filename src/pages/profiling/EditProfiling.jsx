@@ -176,10 +176,9 @@ const EditProfiling = () => {
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
-                    <div className="row">
+                    <div className="row mb-4">
                       <div className="col-md-3">
                         <Form.Group>
-                          <Form.Label>Status</Form.Label>
                           <Form.Control
                             as="select"
                             {...register('status', {
@@ -187,6 +186,7 @@ const EditProfiling = () => {
                             })}
                             isInvalid={!!errors?.status}
                             className={errors?.status ? "is-invalid" : ""}
+                            placeholder='Select status'
                           >
                             <option value="">Select Status</option>
                             {profilingStatusOptions.map((option) => (
@@ -204,7 +204,6 @@ const EditProfiling = () => {
                       </div>
                       <div className="col-md-3">
                         <Form.Group>
-                          <Form.Label>Source</Form.Label>
                           <input
                             type="text"
                             {...register('source', {
@@ -214,250 +213,243 @@ const EditProfiling = () => {
                               }
                             })}
                             className={`form-control ${errors?.source ? 'is-invalid' : ''}`}
+                            placeholder='Select source'
                             readOnly
                           />
                           {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                         </Form.Group>
                       </div>
-
                       <div className="col-md-3">
                         <Form.Group>
-                          <Form.Label>Assigned To</Form.Label>
                           <SelectTag
                             name="assigned_to"
                             control={control}
                             options={assigneeList}
-                            label={'Assigned To'}
+                            label='Assign to'
                           />
                         </Form.Group>
                       </div>
-
                       <div className="col-md-3">
                         <Form.Group>
-                          <Form.Label>Assigned Field Visit To</Form.Label>
                           <SelectTag
                             name="fv_assigned_to"
                             control={control}
                             options={assigneeList}
-                            label={'Field Visit Assigned To'}
+                            label='Fiel visit assign to'
                           />
                         </Form.Group>
                       </div>
-                     <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Company</label>
-                        <AsyncSearchOrCreateField
-                          name="company"
-                          label="Company"
-                          control={control}
-                          register={register}
-                          setValue={setValue}
-                          errors={errors}
-                          fetchOptions={(inputValue) => fetchCompanies(inputValue)}
-                          defaultValue={watch("company")}
-                          validateCompanySelection={(selectedOption, allOptions) => {
-                          const exists = allOptions.find(opt => opt.value === selectedOption.value);
-                          if (exists) {
-                            toast.error("This company already exists. You cannot create a profiling with the same company again.");
-                            return false;
-                          }
-                          return true;
-                        }}
-                        />
-                      </div>
-                      </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Company Type</label>
-                        <SelectTag
-                          name="company_type"
-                          control={control}
-                          label="company type"
-                          options={companyTypeOptions}
-                        />
-                        {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
-                      </div>
                     </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Email address</label>
-                        <input
-                          type="email"
-                          {...register('email', { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' } })}
-                          className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Phone No</label>
-                        <input
-                          type="text"
-                          {...register('phone', {
-                            minLength: {
-                              value: 10,
-                              message: "The phone number must be 10 digits long"
-                            },
-                            maxLength: {
-                              value: 10,
-                              message: "The phone number must be 10 digits long"
-                            },
-                            pattern: {
-                              value: /^[0-9]{10}$/,
-                              message: 'Phone number must be exactly 10 digits.'
+                    <div className='row'>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <AsyncSearchOrCreateField
+                            name="company"
+                            label="Company"
+                            control={control}
+                            register={register}
+                            setValue={setValue}
+                            errors={errors}
+                            fetchOptions={(inputValue) => fetchCompanies(inputValue)}
+                            defaultValue={watch("company")}
+                            validateCompanySelection={(selectedOption, allOptions) => {
+                            const exists = allOptions.find(opt => opt.value === selectedOption.value);
+                            if (exists) {
+                              toast.error("This company already exists. You cannot create a profiling with the same company again.");
+                              return false;
                             }
-                          })}
-                          onInput={(e) => handleInputChange(e, 10)}
-                          className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Mobile No</label>
-                        <input
-                          type="text"
-                          {...register('mobile_no', {
-                            minLength: {
-                              value: 10,
-                              message: "The mobile number must be 10 digits long"
-                            },
-                            maxLength: {
-                              value: 10,
-                              message: "The mobile number must be 10 digits long"
-                            },
-                            pattern: {
-                              value: /^[0-9]{10}$/,
-                              message: 'Mobile number must be exactly 10 digits.'
-                            }
-                          })}
-                          onInput={(e) => handleInputChange(e, 10)}
-                          className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Industry Type</label>
-                        <input
-                          type="text"
-                          {...register('industry_type')}
-                          className="form-control"
-                        />
-                        {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">No. of employees</label>
-                        <SelectTag
-                          name="employee_count"
-                          control={control}
-                          label="employee count"
-                          options={empoyeeCountOptions}
-                        />
-                        {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Address</label>
-                        <textarea
-                          {...register('address')}
-                          className="form-control"
-                          rows={1}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Country</label>
-                        <SelectTag
-                          name="country"
-                          control={control}
-                          label="Country"
-                          options={countryList}
-                          onChange={(selectedCountry) => {
-                            handleCountryChange(selectedCountry);
-                            setValue("state", null);
-                            setValue("city", null);
+                            return true;
                           }}
-                        />
+                          />
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <SelectTag
+                            name="company_type"
+                            control={control}
+                            label="Company type"
+                            options={companyTypeOptions}
+                          />
+                          {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <input
+                            type="email"
+                            {...register('email', { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' } })}
+                            className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
+                            placeholder='Email address'
+                          />
+                          {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <input
+                            type="text"
+                            {...register('phone', {
+                              minLength: {
+                                value: 10,
+                                message: "The phone number must be 10 digits long"
+                              },
+                              maxLength: {
+                                value: 10,
+                                message: "The phone number must be 10 digits long"
+                              },
+                              pattern: {
+                                value: /^[0-9]{10}$/,
+                                message: 'Phone number must be exactly 10 digits.'
+                              }
+                            })}
+                            onInput={(e) => handleInputChange(e, 10)}
+                            placeholder='Phone no'
+                            className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
+                          />
+                          {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <input
+                            type="text"
+                            {...register('mobile_no', {
+                              minLength: {
+                                value: 10,
+                                message: "The mobile number must be 10 digits long"
+                              },
+                              maxLength: {
+                                value: 10,
+                                message: "The mobile number must be 10 digits long"
+                              },
+                              pattern: {
+                                value: /^[0-9]{10}$/,
+                                message: 'Mobile number must be exactly 10 digits.'
+                              }
+                            })}
+                            onInput={(e) => handleInputChange(e, 10)}
+                            placeholder='Mobile no'
+                            className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
+                          />
+                          {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <input
+                            type="text"
+                            {...register('industry_type')}
+                            className="form-control"
+                            placeholder='Industry type'
+                          />
+                          {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <SelectTag
+                            name="employee_count"
+                            control={control}
+                            label="Employee count"
+                            options={empoyeeCountOptions}
+                          />
+                          {errors.employee_count && <span className="text-danger">{errors?.employee_count?.message}</span>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <textarea
+                            {...register('address')}
+                            className="form-control"
+                            placeholder='Address'
+                            rows={1}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <SelectTag
+                            name="country"
+                            control={control}
+                            label="Select country"
+                            options={countryList}
+                            onChange={(selectedCountry) => {
+                              handleCountryChange(selectedCountry);
+                              setValue("state", null);
+                              setValue("city", null);
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <SelectTag
+                            name="state"
+                            control={control}
+                            label="Select state"
+                            options={stateList}
+                            onChange={(selectedState) => {
+                              handleStateChange(selectedState);
+                              setValue("city", null);
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <SelectTag
+                            name="city"
+                            control={control}
+                            label="Select city"
+                            options={cityList}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <input
+                            maxLength={6}
+                            type="text"
+                            {...register('zipcode', {
+                              minLength: {
+                                value: 6,
+                                message: "Zipcode must be longer than or equal to 6 numbers"
+                              },
+                              pattern: {
+                                value: /^[0-9]+$/,
+                                message: "Zipcode must be a number"
+                              }
+                            })}
+                            onInput={(e) => handleInputChange(e, 6)}
+                            placeholder='Zipcode'
+                            className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
+                          />
+                          {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <input
+                            type="text"
+                            {...register('name')}
+                            className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
+                            placeholder='Contact person name'
+                          />
+                          {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <input
+                            type="text"
+                            {...register('designation')}
+                            className="form-control"
+                            placeholder='Designation'
+                          />
+                        </div>
                       </div>
                     </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">State</label>
-                        <SelectTag
-                          name="state"
-                          control={control}
-                          label="State"
-                          options={stateList}
-                          onChange={(selectedState) => {
-                            handleStateChange(selectedState);
-                            setValue("city", null);
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">City</label>
-                        <SelectTag
-                          name="city"
-                          control={control}
-                          label="City"
-                          options={cityList}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Zip Code</label>
-                        <input
-                          maxLength={6}
-                          type="text"
-                          {...register('zipcode', {
-                            minLength: {
-                              value: 6,
-                              message: "Zipcode must be longer than or equal to 6 numbers"
-                            },
-                            pattern: {
-                              value: /^[0-9]+$/,
-                              message: "Zipcode must be a number"
-                            }
-                          })}
-                          onInput={(e) => handleInputChange(e, 6)}
-                          className={`form-control ${errors?.zipcode ? 'is-invalid' : ''} `}
-                        />
-                        {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Contact Person Name</label>
-                        <input
-                          type="text"
-                          {...register('name')}
-                          className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Designation</label>
-                        <input
-                          type="text"
-                          {...register('designation')}
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                  </div>
                   </div>
                   <div className="text-end">
                     <button type="submit" className="btn btn-primary">
