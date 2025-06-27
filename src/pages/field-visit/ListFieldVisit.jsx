@@ -17,7 +17,13 @@ import ConfirmModal from '../../modals/ConfirmModal'
 import UsersService from '../../services/UsersService'
 import { fieldVisitStatusOptions } from '../../utils/OptionUtils'
 import usePreservedFilters from '../../hooks/usePreservedFilters';
-
+import Kanban from '../../components/kanban';
+import { PiSquaresFour } from "react-icons/pi";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { Link } from 'react-router-dom';
+import MaskedField from '../../components/MaskedField';
+import { DateFormat } from '../../utils/DateFormat';
 
 const ListFieldVisit = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
@@ -25,8 +31,6 @@ const ListFieldVisit = () => {
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const [loading, setLoading] = useState(false)
     const [rows, setRows] = useState([])
-    const [error, setError] = useState('')
-    const [alert, setAlert] = useState(false)
     const pageLimit = PageLimit;
     const [itemsPerPage, setPageLimit] = useState(pageLimit);
     const offset = (currentPage - 1) * itemsPerPage;
@@ -41,8 +45,15 @@ const ListFieldVisit = () => {
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [fieldVisitIds, setFieldVisitIds] = useState([]);
-
-
+    const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
+    const [kanbanData, setKanbanData] = useState({});
+    const statusColumn = [
+        'in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'
+    ];
+    const [visibleField, setVisibleField] = useState({
+        type: null,   // 'email' or 'phone'
+        id: null      // item id
+    });
 
 
     const fetchAllFieldVisits = useCallback(async () => {
@@ -62,15 +73,108 @@ const ListFieldVisit = () => {
                 setLoading(false)
             }
         } catch (error) {
-            setError("Error in fetching field visits", error.message)
-            toast.error(error?.response?.data?.message || error?.message)
+            toast.error(error?.response?.data?.message || error?.message || "Error in fetching field visits")
             setLoading(false)
         }
     }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, setCurrentPage]);
 
+    const fetchKanbanData = async () => {
+        try {
+            const response = await FieldVisitService.getAll({
+                page: currentPage,
+                limit: itemsPerPage,
+                search: debouncedSearchTerm,
+                offset: offset,
+                filters: appliedFilters,
+                groupBy: 'status'
+            });
+            setKanbanData(response.data.data.fieldVisits || {});
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        fetchAllFieldVisits()
-    }, [fetchAllFieldVisits])
+        fetchAllFieldVisits();
+        fetchKanbanData();
+    }, [appliedFilters, fetchAllFieldVisits]);
+
+    const toggleVisibility = (id, field) => {
+        setVisibleField((prev) => {
+            // If the same item/field is already visible, hide it
+            if (prev.id === id && prev.type === field) {
+                return { id: null, type: null };
+            }
+            // Otherwise, show the new one and hide others
+            return { id, type: field };
+        });
+    };
+
+    const renderCard = (item) => {
+        return (
+            <div className="card-body pt-3 pb-2 px-3">
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="mb-1 fs-5">Visit Date :</h4>
+                    <h5 className="mb-1 text-secondary fw-normal">{DateFormat(item.visit_date) || 'No Date'}</h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="mb-1 fs-5">Purpose :</h4>
+                    <h5 className="mb-1 text-secondary fw-normal">{item.purpose || 'No Date'}</h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="mb-1 fs-5">Contact Person Name :</h4>
+                    <h5 className="mb-1 text-secondary fw-normal">{item.purpose || 'No Date'}</h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="my-0 fs-5">Phone:</h4>
+                    <h5 className="my-0 text-secondary fw-normal">
+                        <MaskedField
+                            value={item.contact_person_number || item.mobile_no || 'N/A'}
+                            isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
+                            onToggle={() => toggleVisibility(item.id, 'phone')}
+                            maskFn={maskPhone}
+                        />
+                    </h5>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    <h4 className="my-0 fs-5">Email :</h4>
+                    <h5 className="my-0 text-secondary fw-normal">
+                        <MaskedField
+                            value={item.contact_person_email || 'N/A'}
+                            isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
+                            onToggle={() => toggleVisibility(item.id, 'email')}
+                            maskFn={maskEmail}
+                        />
+                    </h5>
+                </div>
+                <div className="text-end py-2">
+                    <Link to={`/field-visits/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
+                        View More <MdOutlineKeyboardDoubleArrowRight />
+                    </Link>
+                </div>
+            </div>
+        );
+    };
+
+    const handleStatusChange = async (fieldVisit, fromStatus, toStatus) => {
+        try {
+            await FieldVisitService.changeStatus(fieldVisit.id, {
+                data: { status: toStatus }
+            });
+
+            // Update UI after success
+            setKanbanData(prev => {
+                const updated = { ...prev };
+                updated[fromStatus] = (updated[fromStatus] || []).filter(item => item.id !== fieldVisit.id);
+                updated[toStatus] = [fieldVisit, ...(updated[toStatus] || [])];
+                return updated;
+            });
+        } catch (err) {
+            console.error('Failed to update status', err);
+        }
+    };
 
     const handleSearchChange = (event) => {
         setSearchTerm(event.target.value)
@@ -174,7 +278,7 @@ const ListFieldVisit = () => {
             const assigneeId = data?.assignee?.value;
             data.field_visit_ids = fieldVisitIds;
             delete data.assignee;
-            const response = await FieldVisitService.assign(assigneeId, {data});
+            const response = await FieldVisitService.assign(assigneeId, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message || 'Assignees updated successfully.');
                 fetchAllFieldVisits();
@@ -259,13 +363,27 @@ const ListFieldVisit = () => {
                                         >
                                             Assign Selected
                                         </button>
-                                    )} />
-                            {alert && (
-                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong> {error}!</strong>
-                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            )}
+                                    )}
+                                viewToggleButton={
+                                    <div className="d-flex align-items-center">
+                                        <button
+                                            className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                                            onClick={() => setViewMode('table')}
+                                            title="Table View"
+                                        >
+                                            <MdFormatListBulleted size={20} />
+                                        </button>
+                                        <button
+                                            className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                                            onClick={() => setViewMode('kanban')}
+                                            title="Kanban View"
+                                        >
+                                            <PiSquaresFour size={20} />
+                                        </button>
+                                    </div>
+                                }
+                            />
+
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
@@ -308,33 +426,46 @@ const ListFieldVisit = () => {
                                         </div>
 
                                         {/* Common Table component*/}
-                                        <CommonTable
-                                            loading={loading}
-                                            rows={rows}
-                                            columns={columns}
-                                            onSelectAllChange={handleSelectAllChange}
-                                            onCheckboxChange={handleCheckboxChange}
-                                            selectedRows={selectedRows}
-                                            handleShowAssignModal={handleShowAssignModal}
-                                            setSelectedRows={setSelectedRows}
-                                            basePath="field-visits"
-                                            showLimitedOptions={false}
-                                            handleShowStatusModal={handleShowStatusModal}
-                                            getStatusBadgeClass={getStatusBadgeClass}
-                                            offset={offset}
-                                            handleDelete={handleDeleteClick}
-                                            superAdmin={superAdmin}
-                                            appliedFilters={appliedFilters}
-                                            currentPage={currentPage}
-                                            searchTerm={debouncedSearchTerm}
-                                        />
-
+                                        {viewMode === 'table' ? (
+                                            <CommonTable
+                                                loading={loading}
+                                                rows={rows}
+                                                columns={columns}
+                                                onSelectAllChange={handleSelectAllChange}
+                                                onCheckboxChange={handleCheckboxChange}
+                                                selectedRows={selectedRows}
+                                                handleShowAssignModal={handleShowAssignModal}
+                                                setSelectedRows={setSelectedRows}
+                                                basePath="field-visits"
+                                                showLimitedOptions={false}
+                                                handleShowStatusModal={handleShowStatusModal}
+                                                getStatusBadgeClass={getStatusBadgeClass}
+                                                offset={offset}
+                                                handleDelete={handleDeleteClick}
+                                                superAdmin={superAdmin}
+                                                appliedFilters={appliedFilters}
+                                                currentPage={currentPage}
+                                                searchTerm={debouncedSearchTerm}
+                                            />
+                                        ) : (
+                                            <Kanban
+                                                columnsOrder={statusColumn}
+                                                groupedItems={kanbanData}
+                                                loading={loading}
+                                                onStatusChange={handleStatusChange}
+                                                maskEmail={maskEmail}
+                                                maskPhone={maskPhone}
+                                                renderCard={renderCard}
+                                            />
+                                        )}
                                         {/* Pagination Component */}
-                                        <Pagination
-                                            currentPage={currentPage}
-                                            totalPages={totalPages}
-                                            setCurrentPage={setCurrentPage}
-                                        />
+                                        {viewMode === 'table' && (
+                                            <Pagination
+                                                currentPage={currentPage}
+                                                totalPages={totalPages}
+                                                setCurrentPage={setCurrentPage}
+                                            />
+                                        )}
                                     </div>
                                 </div>
                             </div>
