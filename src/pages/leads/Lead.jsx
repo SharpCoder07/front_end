@@ -131,7 +131,7 @@ const Lead = () => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
 
-  const fetchKanbanData = async () => {
+  const fetchKanbanData = useCallback(async () => {
     try {
       const response = await LeadsService.getAll({
         page: currentPage,
@@ -147,12 +147,12 @@ const Lead = () => {
     } finally {
       setLoading(false);
     }
-  };
+  },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
     fetchKanbanData();
-  }, [appliedFilters, fetchData]);
+  }, [appliedFilters, fetchData, fetchKanbanData]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
