@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
-import { Link } from 'react-router-dom';
-import { MdOutlineKeyboardDoubleArrowRight } from 'react-icons/md';
 
 const KanbanBoard = ({
   columnsOrder = [],
@@ -12,6 +10,7 @@ const KanbanBoard = ({
   renderCard = null,
   titleMap = {},
 }) => {
+
   const [columns, setColumns] = useState(columnsOrder);
 
   // Track visible counts per column (start with 5)
@@ -112,23 +111,7 @@ const KanbanBoard = ({
                                           {...provided.dragHandleProps}
                                           className={`card mb-3 shadow-sm ${snapshot.isDragging ? 'border-primary bg-light' : ''}`}
                                         >
-                                          {renderCard
-                                            ? renderCard(item)
-                                            : (
-                                              <div className="card-body pt-3 pb-2 px-3">
-                                                <h5 className="mb-1">{item.name || 'Unnamed'}</h5>
-                                                <p className="mb-1 small text-muted">{item.company || 'No Company'}</p>
-                                                <p className="mb-0 small">
-                                                  📧 {item.email} <br />
-                                                  📞 {item.phone || item.mobile_no || 'N/A'}
-                                                </p>
-                                                <div className="text-end">
-                                                  <Link to={`/leads/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0">
-                                                    View More <MdOutlineKeyboardDoubleArrowRight />
-                                                  </Link>
-                                                </div>
-                                              </div>
-                                            )}
+                                          {renderCard ? renderCard(item) : null}
                                         </div>
                                       )}
                                     </Draggable>

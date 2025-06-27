@@ -45,7 +45,7 @@ const ProfilingService = {
     }
   },
   
-  getAllProfiling: async ({page, limit, search, offset, filters,type} = {}) => {
+  getAllProfiling: async ({page, limit, search, offset, filters,type, groupBy} = {}) => {
     try {
       let queryParams = [];
 
@@ -54,6 +54,7 @@ const ProfilingService = {
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
       if (type !== undefined) queryParams.push(`type=${type}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
