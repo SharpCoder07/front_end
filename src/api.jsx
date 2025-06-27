@@ -70,6 +70,8 @@ api.interceptors.response.use(
     const status = error.response?.status;
     if (status === 403 && navigateFn) {
       navigateFn('/403');
+    } else if (status === 404 && navigateFn) {
+      navigateFn('/404');
     }
     return Promise.reject(error);
   }
