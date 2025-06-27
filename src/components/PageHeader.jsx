@@ -12,21 +12,25 @@ export default function PageHeader({
     button_label2,
     button_label3,
     button_label4,
+    button_label5,
     link_to,
     link_to1,
     link_to2,
     link_to3,
     link_to4,
+    link_to5,
     className,
     className1,
     className2,
     className3,
     className4,
+    className5,
     buttonAttributes = {},
     buttonAttributes1 = {},
     buttonAttributes2 = {},
     buttonAttributes3 = {},
     buttonAttributes4 = {},
+    buttonAttributes5 = {},
     extraButtons,
     viewToggleButton
 
@@ -80,6 +84,14 @@ export default function PageHeader({
                                                     <NavLink to={link_to1} className={className1}  {...buttonAttributes1}>
                                                         {button_label1}
                                                     </NavLink>
+                                            )
+                                            : ""
+                                        }
+                                        {button_label5 !== undefined && button_label5 !== '' ?
+                                            (
+                                                <NavLink to={link_to5} className={className5}  {...buttonAttributes5}>
+                                                    {button_label5}
+                                                </NavLink>
                                             )
                                             : ""
                                         }

@@ -99,11 +99,11 @@ const LeadsService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  leadAssignToUser: async (id, assignees) => {
+  leadFvAssignToUser: async (id, assignees) => {
     try{
-      return await api.post(`${BASE_URL}/lead/assign/${id}`, assignees , axiosConfig); 
+      return await api.post(`${BASE_URL}/lead/fv_assign/${id}`, assignees , axiosConfig); 
     }catch(error){
-      console.log("Error in assigning lead.", [error]);
+      console.log("Error in field visit assigning lead.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },

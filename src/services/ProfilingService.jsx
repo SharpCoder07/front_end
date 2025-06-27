@@ -79,6 +79,15 @@ const ProfilingService = {
       console.log("Error in assigning profiling.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
+  },  
+  
+  profilingFvAssignToUser: async (id, fv_assignees) => {
+    try{
+      return await api.post(`${BASE_URL}/profiling/fv_assign/${id}`, fv_assignees , axiosConfig); 
+    }catch(error){
+      console.log("Error in field visit assigning profiling.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
   },
 
   changeProfilingStatus: async (id, data) => {

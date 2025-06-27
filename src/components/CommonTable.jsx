@@ -17,6 +17,7 @@ const CommonTable = ({ loading,
   selectedRows,
   onCheckboxChange,
   handleShowAssignModal,
+  handleShowFvAssignModal,
   handleEditClick,
   basePath,
   showLimitedOptions,
@@ -96,7 +97,7 @@ const CommonTable = ({ loading,
         className={`badge ${row.fvAssignedTo ? 'bg-success' : 'bg-danger'}`}
         onClick={(e) => {
           e.preventDefault();
-          handleShowAssignModal?.([row.id]);
+          handleShowFvAssignModal?.([row.id]);
         }}
       >
         {fvAssignedUser}
@@ -367,9 +368,9 @@ const CommonTable = ({ loading,
                           case 'assignedBy':
                             return <span>{row.assignedBy?.name ?? 'N/A'}</span>;                          
                           case 'fvAssignedTo':
-                            return  <span>{row.fvAssignedTo?.name ?? 'N/A'}</span>;
+                            return renderFvAssign(row);
                           case 'fvAssignedBy':
-                            return <span>{row.fvAssignedBy?.name ?? 'N/A'}</span>;
+                            return  <span>{row.fvAssignedBy?.name ?? 'N/A'}</span>;
                           case 'callLogs':
                             return renderCallLogs(row.callLogs);
                           case 'assignees':

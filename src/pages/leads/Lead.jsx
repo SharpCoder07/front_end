@@ -26,6 +26,7 @@ import { MdFormatListBulleted } from "react-icons/md";
 import ViewFieldData from '../../modals/ViewFieldData';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import FvAssign from '../../modals/FvAssign';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -42,6 +43,7 @@ const Lead = () => {
   const [showExportModal, setShowExportModal] = useState(false);
   const [viewFieldDataModal, setViewFieldDataModal] = useState(false);
   const [leadProducts, setLeadProducts] = useState([]);
+  const {control: fvAssignController, handleSubmit:fvAssignHandleSubmit } = useForm();
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
   const statusColumn = [
@@ -58,7 +60,7 @@ const Lead = () => {
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },
-    { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
+    // { Header: 'Designation', accessor: 'designation', sample: 'Sample Data' },
     // { Header: 'Department', accessor: 'department', sample: 'Sample Data' },
     { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
     { Header: 'Source', accessor: 'source', sample: 'Sample Data' },
@@ -81,8 +83,9 @@ const Lead = () => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAssignModal, setShowAssignModal] = useState(false);
+  const [showFvAssignModal, setShowFvAssignModal] = useState(false);
   const { formState: { errors }, control, handleSubmit } = useForm();
-  const [AssigneeList, setAssigneeList] = useState([]);
+  const [assigneeList, setAssigneeList] = useState([]);
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
@@ -190,6 +193,39 @@ const Lead = () => {
     }
   };
 
+  /**
+   * Description placeholder
+   *
+   * @async
+   * @param {*} data 
+   * @returns {*} 
+   */
+  const onSubmitFvAssignee = async (data) => {
+    const fvAssigneeId = data?.fvAssignee?.value;
+    try {
+      for (let leadId of selectedRows) {
+        const requestBody = {
+          data: {
+            fv_assigned_to: fvAssigneeId,
+          },
+        };
+        const response = await LeadsService.leadFvAssignToUser(leadId, requestBody);
+        if (response.status === 200) {
+          const leadResponse = await LeadsService.get(leadId);
+          if (leadResponse.status) {
+          toast.success(leadResponse?.data?.message || "Lead field visit assigned successfully");
+            updateLeadInRows(leadResponse.data.data);
+          }
+        } else {
+          toast.error(response?.data?.message || `Failed to field visit assign lead ID ${leadId}`);
+        }
+      }
+      handleCloseFvAssignModal();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || "An error occurred while field visit assigning lead.");
+      console.error('Error in field visit assigning lead:', error);
+    }
+  };
   const onSubmitStatus = async (data) => {
     if (!selectedLeadId) return;
     try {
@@ -252,7 +288,14 @@ const Lead = () => {
     setShowAssignModal(false);
     setSelectedRows([]);
   };
-
+    const handleShowFvAssignModal = (leadIds) => {
+    setSelectedRows(leadIds);
+    setShowFvAssignModal(true);
+  }
+  const handleCloseFvAssignModal = () => {
+    setShowFvAssignModal(false);
+    setSelectedRows([]);
+  };
   const handleShowStatusModal = (leadId) => {
     setSelectedLeadId(leadId);
     setShowStatusModal(true);
@@ -525,6 +568,28 @@ const Lead = () => {
                         maskPhone={maskPhone}
                       />
                     )}
+                    <CommonTable
+                      loading={loading}
+                      rows={rows}
+                      columns={columns}
+                      onSelectAllChange={handleSelectAllChange}
+                      onCheckboxChange={handleCheckboxChange}
+                      selectedRows={selectedRows}
+                      handleFieldView={handleViewProducts}
+                      handleShowAssignModal={handleShowAssignModal}
+                      handleShowFvAssignModal={handleShowFvAssignModal}
+                      setSelectedRows={setSelectedRows}
+                      basePath="leads"
+                      showLimitedOptions={false}
+                      handleShowStatusModal={handleShowStatusModal}
+                      getStatusBadgeClass={getStatusBadgeClass}
+                      offset={offset}
+                      handleDelete={handleDelete}
+                      superAdmin={superAdmin}
+                       appliedFilters={appliedFilters}
+                      currentPage={currentPage}
+                      searchTerm={debouncedSearchTerm}
+                    />
                     <ToastContainer containerId={'toast-container'} />
 
                     {/* Pagination Component */}
@@ -542,11 +607,19 @@ const Lead = () => {
                       handleClose={handleCloseAssignModal}
                       handleSubmit={handleSubmit}
                       control={control}
-                      AssigneeList={AssigneeList}
+                      assigneeList={assigneeList}
                       onSubmit={onSubmit}
                       errors={errors}
                     />
-
+                    <FvAssign
+                      show={showFvAssignModal}
+                      handleClose={handleCloseFvAssignModal}
+                      handleSubmit={fvAssignHandleSubmit}
+                      control={fvAssignController}
+                      fvAssigneeList={assigneeList}
+                      onSubmit={onSubmitFvAssignee}
+                      errors={errors}
+                    />
                     {/* Change Status Modal */}
                     <ChangeStatusModal
                       show={showStatusModal}

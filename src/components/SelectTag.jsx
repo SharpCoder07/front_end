@@ -16,7 +16,7 @@ const SelectTag = ({ name, control, options, label, onChange, defaultValue, isRe
           options={options}
           isClearable
           isSearchable
-          value={options.find(option => option.value === field.value) || null} // Ensure correct pre-selection
+          value={options?.find(option => option?.value === field?.value) || null} // Ensure correct pre-selection
           onChange={(selectedOption) => {
             field.onChange(selectedOption ? selectedOption.value : null);
             if (onChange) {
