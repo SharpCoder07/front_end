@@ -1,4 +1,4 @@
-import { useState, useEffect,useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -10,9 +10,15 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
-import  Import  from '../../modals/Import';
+import Import from '../../modals/Import';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import Kanban from '../../components/kanban';
+import { PiSquaresFour } from "react-icons/pi";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { Link } from 'react-router-dom';
+import MaskedField from '../../components/MaskedField';
 
 const Customer = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -30,27 +36,32 @@ const Customer = () => {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
-        setUser(user);
-        setSuperAdmin(user?.is_super_admin || false);
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
   }
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
+  const [kanbanData, setKanbanData] = useState({});
+  const statusColumn = [
+    'active', 'inactive', 'blacklisted',
+  ];
 
   const columns = [
-    { Header: '', accessor: ''},
-    { Header: '#', accessor: 'id'},
-    { Header: 'Company', accessor: 'company', freeze: true},
-    { Header: 'Company Type', accessor: 'company_type'},
-    { Header: 'Phone No', accessor: 'phone'},
-    { Header: 'Official Email', accessor: 'official_email'},
-    { Header: 'Currency', accessor: 'currency'},
-    { Header: 'City', accessor: 'city'},
-    { Header: 'State', accessor: 'state'},
-    { Header: 'Country', accessor: 'country'},
-    { Header: 'Status', accessor: 'status'},
-    { Header: 'Created By', accessor: 'createdBy'},
-    { Header: 'Action', accessor: 'action', buttons: ['delete']},
+    { Header: '', accessor: '' },
+    { Header: '#', accessor: 'id' },
+    { Header: 'Company', accessor: 'company', freeze: true },
+    { Header: 'Company Type', accessor: 'company_type' },
+    { Header: 'Phone No', accessor: 'phone' },
+    { Header: 'Official Email', accessor: 'official_email' },
+    { Header: 'Currency', accessor: 'currency' },
+    { Header: 'City', accessor: 'city' },
+    { Header: 'State', accessor: 'state' },
+    { Header: 'Country', accessor: 'country' },
+    { Header: 'Status', accessor: 'status' },
+    { Header: 'Created By', accessor: 'createdBy' },
+    { Header: 'Action', accessor: 'action', buttons: ['delete'] },
 
   ];
-  
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -72,11 +83,88 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
+
+  const fetchKanbanData = async () => {
+    try {
+      const response = await CustomersService.getAll({
+        page: currentPage,
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        filters: appliedFilters,
+        groupBy: 'status'
+      });
+      setKanbanData(response.data.data.customers || {});
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchData();
+    fetchKanbanData();
   }, [appliedFilters, fetchData]);
+
+  const [visibleField, setVisibleField] = useState({
+    type: null,   // 'email' or 'phone'
+    id: null      // item id
+  });
+
+  const toggleVisibility = (id, field) => {
+    setVisibleField((prev) => {
+      // If the same item/field is already visible, hide it
+      if (prev.id === id && prev.type === field) {
+        return { id: null, type: null };
+      }
+      // Otherwise, show the new one and hide others
+      return { id, type: field };
+    });
+  };
+
+  const renderCard = (item) => {
+    return (
+      <div className="card-body pt-3 pb-2 px-3">
+        <div>
+          <h4 className="mb-2 fs-5 text-primary">{item?.company || 'N/A'}</h4>
+        </div>
+        <div className="d-flex justify-content-between align-items-center">
+          <h4 className=" fs-5 mb-0">Phone :</h4>
+          <h5 className="text-secondary fw-normal mb-0">
+            <MaskedField
+              value={item.phone || item.mobile_no || 'N/A'}
+              isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
+              onToggle={() => toggleVisibility(item.id, 'phone')}
+              maskFn={maskPhone}
+            />
+          </h5>
+        </div>
+        <div className="d-flex justify-content-between align-items-center">
+          <h4 className="fs-5 mb-0">Email :</h4>
+          <h5 className="text-secondary fw-normal mb-0">
+            <MaskedField
+              value={item.official_email || 'N/A'}
+              isUnmasked={visibleField.id === item.id && visibleField.type === 'email'}
+              onToggle={() => toggleVisibility(item.id, 'email')}
+              maskFn={maskEmail}
+            />
+          </h5>
+        </div>
+        <div className="text-end py-2">
+          <Link to={`/customers/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
+            View More <MdOutlineKeyboardDoubleArrowRight />
+          </Link>
+        </div>
+      </div>
+    );
+  };
+
+
+  const handleStatusChange = async () => {
+    alert("status changed successfully")
+  };
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -91,32 +179,33 @@ const Customer = () => {
   const getStatusBadgeClass = (status) => {
     switch (status) {
       case 'active':
-        return 'badge bg-success'; 
+        return 'badge bg-success';
       case 'inactive':
-        return 'badge bg-danger'; 
+        return 'badge bg-danger';
       default:
-        return 'badge bg-dark'; 
+        return 'badge bg-dark';
     }
   };
 
   const filterFields = [
-    { name: 'company', placeholder: 'Company Name' , Dropdown : "yes" },
-    { name: 'gst_no', placeholder: 'GST No' , Dropdown : "yes" },
-    { name: 'phone', placeholder: 'Phone No' , Dropdown : "yes" },
-    { name: 'official_email', placeholder: 'Official Email' , Dropdown : "yes" },
-    { name: 'website', placeholder: 'Website' , Dropdown : "no" },
-    { name: 'currency', placeholder: 'Currency' , Dropdown : "yes" },
-    { name: 'city', placeholder: 'City' , Dropdown : "yes" },
-    { name: 'industry_type', placeholder: 'Industry Type' , Dropdown : "yes" },
-    { name: 'created_by', placeholder: 'Created By' , Dropdown : "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+    { name: 'company', placeholder: 'Company Name', Dropdown: "yes" },
+    { name: 'gst_no', placeholder: 'GST No', Dropdown: "yes" },
+    { name: 'phone', placeholder: 'Phone No', Dropdown: "yes" },
+    { name: 'official_email', placeholder: 'Official Email', Dropdown: "yes" },
+    { name: 'website', placeholder: 'Website', Dropdown: "no" },
+    { name: 'currency', placeholder: 'Currency', Dropdown: "yes" },
+    { name: 'city', placeholder: 'City', Dropdown: "yes" },
+    { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
+    { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
   ];
 
-   const instructions =[  "Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
+  const instructions = ["Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
     "If the column you are trying to import is date, make sure that it is formatted as Y-m-d (e.g., 2024-09-05).",
     "Based on your data unique validation configured options, the lead won't be imported if: Lead company already exists. If you still want to import all data, uncheck all unique validation fields."
   ];
+
 
   const handleButtonClick = () => {
     setShowImportModal(true);
@@ -150,11 +239,31 @@ const Customer = () => {
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customers" user={user} module='customer' button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2"  button_label1="Import Data" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary" />
+              <PageHeader title="Customers" user={user} module='customer' button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2" button_label1="Import Data" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary"
+                viewToggleButton={
+                  <div className="d-flex align-items-center">
+                    <button
+                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('table')}
+                      title="Table View"
+                    >
+                      <MdFormatListBulleted size={20} />
+                    </button>
+                    <button
+                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
+                      onClick={() => setViewMode('kanban')}
+                      title="Kanban View"
+                    >
+                      <PiSquaresFour size={20} />
+                    </button>
+                  </div>
+                }
+
+              />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -198,32 +307,46 @@ const Customer = () => {
                     </div>
 
                     {/* Common Table component*/}
-                    <CommonTable
-                      loading={loading}
-                      rows={rows}
-                      columns={columns}
-                      selectedRows={selectedRows}
-                      setSelectedRows={setSelectedRows}
-                      basePath="customers"
-                      showLimitedOptions={false}
-                      offset={offset}
-                      getStatusBadgeClass = {getStatusBadgeClass}
-                      showCheckboxes = {false}
-                      handleDelete={handleDelete}
-                      superAdmin={superAdmin}
-                      appliedFilters={appliedFilters}
-                      currentPage={currentPage}
-                      searchTerm={debouncedSearchTerm}
-
-                    />
+                    {viewMode === 'table' ? (
+                      <CommonTable
+                        loading={loading}
+                        rows={rows}
+                        columns={columns}
+                        selectedRows={selectedRows}
+                        setSelectedRows={setSelectedRows}
+                        basePath="customers"
+                        showLimitedOptions={false}
+                        offset={offset}
+                        getStatusBadgeClass={getStatusBadgeClass}
+                        showCheckboxes={false}
+                        handleDelete={handleDelete}
+                        superAdmin={superAdmin}
+                        appliedFilters={appliedFilters}
+                        currentPage={currentPage}
+                        searchTerm={debouncedSearchTerm}
+                      />
+                    ) : (
+                      <Kanban
+                        columnsOrder={statusColumn}
+                        groupedItems={kanbanData}
+                        loading={loading}
+                        onStatusChange={handleStatusChange}
+                        maskEmail={maskEmail}
+                        maskPhone={maskPhone}
+                        renderCard={renderCard}
+                      />
+                    )}
                     <ToastContainer />
 
                     {/* Pagination Component */}
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      setCurrentPage={setCurrentPage}
-                    />
+                    {viewMode === 'table' && (
+                      <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        setCurrentPage={setCurrentPage}
+                      />
+                    )}
+
                     {/* Import Modal */}
                     <Import
                       show={showImportModal}
@@ -240,7 +363,7 @@ const Customer = () => {
                     />
 
                     {/* Confirmation Modal for Delete */}
-                    { showConfirmModal && (
+                    {showConfirmModal && (
                       <ConfirmModal
                         show={showConfirmModal}
                         onCancel={() => setShowConfirmModal(false)}

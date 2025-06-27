@@ -217,11 +217,28 @@ const Tickets = () => {
         if (activeTab === 'support') {
             return (
                 <div className="card-body pt-3 pb-2 px-3">
-                    <h5 className="mb-1 ">{ticket.title || 'No Customer'}</h5>
-                    <p className="mb-1 small text-muted">{ticket.ticket_no || 'Ticket No. not found'}</p>
-                    <p className="mb-1 small text-muted">{ticket.priority || 'No Priority'}</p>
-                    <div className="text-end">
-                        <Link to={`/tickets/${ticket.id}/basic`} className="btn btn-sm btn-outline-primary rounded-pill border-0">
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5">Title :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'N/A'}</h5>
+                    </div>
+
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Ticket No :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'N/A'}</h5>
+                    </div>
+
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Priority :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
+                    </div>
+
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Assigned To :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
+                    </div>
+
+                    <div className="text-end py-2">
+                        <Link to={`/tickets/${ticket.id}/basic`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
                             View More <MdOutlineKeyboardDoubleArrowRight />
                         </Link>
                     </div>
@@ -230,11 +247,28 @@ const Tickets = () => {
         } else if (activeTab === 'subscription') {
             return (
                 <div className="card-body pt-3 pb-2 px-3">
-                    <h5 className="mb-1 ">{ticket.title || 'No Customer'}</h5>
-                    <p className="mb-1 small text-muted">{ticket.ticket_no || 'Ticket No. not found'}</p>
-                    <p className="mb-1 small text-muted">{ticket.priority || 'No Plan'}</p>
-                    <div className="text-end">
-                        <Link to={`/tickets/${ticket.id}/premium`} className="btn btn-sm btn-outline-primary rounded-pill border-0">
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5">Title :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'N/A'}</h5>
+                    </div>
+
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Ticket No :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'N/A'}</h5>
+                    </div>
+
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Priority :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
+                    </div>
+
+                     <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Assigned To :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
+                     </div>
+
+                    <div className="text-end py-2">
+                        <Link to={`/tickets/${ticket.id}/premium`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
                             View More <MdOutlineKeyboardDoubleArrowRight />
                         </Link>
                     </div>
@@ -243,11 +277,28 @@ const Tickets = () => {
         } else if (activeTab === 'anonymous') {
             return (
                 <div className="card-body pt-3 pb-2 px-3">
-                    <h5 className="mb-1 ">{ticket.title || 'No Customer'}</h5>
-                    <p className="mb-1 small text-muted">{ticket.ticket_no || 'Ticket No. not found'}</p>
-                    <p className="mb-1 small text-muted">{ticket.priority || 'No Product'}</p>
-                    <div className="text-end">
-                        <Link to={`/tickets/${ticket.id}/anonymous`} className="btn btn-sm btn-outline-primary rounded-pill border-0">
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5">Title :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.title || 'N/A'}</h5>
+                    </div>
+
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Ticket No :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.ticket_no || 'N/A'}</h5>
+                    </div>
+
+                    <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Priority :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
+                    </div>
+
+                     <div className='d-flex justify-content-between'>
+                        <h4 className="mb-1 fs-5 ">Assigned To :</h4>
+                        <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
+                     </div>
+
+                    <div className="text-end py-2">
+                        <Link to={`/tickets/${ticket.id}/anonymous`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
                             View More <MdOutlineKeyboardDoubleArrowRight />
                         </Link>
                     </div>
@@ -805,11 +856,15 @@ const Tickets = () => {
                                             )
                                         )}
                                     </div>
+
+                                    {viewMode === 'table' && (
                                     <Pagination
                                         currentPage={currentPage}
                                         totalPages={totalPages}
                                         setCurrentPage={setCurrentPage}
                                     />
+                                    )}
+                                    
                                     {showConfrimModal && (
                                         <ConfirmModal
                                             show={showConfrimModal}
