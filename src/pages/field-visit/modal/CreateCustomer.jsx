@@ -57,7 +57,7 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
   }
   
   return (
-    <Modal show={show} onHide={onClose} backdrop="static" keyboard={false}>
+    <Modal show={show} onHide={onClose} backdrop="static" keyboard={false} size="lg" centered>
       <Modal.Header closeButton>
         <Modal.Title>Create Customer</Modal.Title>
       </Modal.Header>
