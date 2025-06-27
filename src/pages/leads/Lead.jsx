@@ -624,28 +624,6 @@ const Lead = () => {
                         renderCard={renderCard}
                       />
                     )}
-                    <CommonTable
-                      loading={loading}
-                      rows={rows}
-                      columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
-                      onCheckboxChange={handleCheckboxChange}
-                      selectedRows={selectedRows}
-                      handleFieldView={handleViewProducts}
-                      handleShowAssignModal={handleShowAssignModal}
-                      handleShowFvAssignModal={handleShowFvAssignModal}
-                      setSelectedRows={setSelectedRows}
-                      basePath="leads"
-                      showLimitedOptions={false}
-                      handleShowStatusModal={handleShowStatusModal}
-                      getStatusBadgeClass={getStatusBadgeClass}
-                      offset={offset}
-                      handleDelete={handleDelete}
-                      superAdmin={superAdmin}
-                      appliedFilters={appliedFilters}
-                      currentPage={currentPage}
-                      searchTerm={debouncedSearchTerm}
-                    />
                     <ToastContainer containerId={'toast-container'} />
 
                     {/* Pagination Component */}
