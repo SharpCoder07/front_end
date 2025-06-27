@@ -90,8 +90,17 @@ import ListConfiguration from './pages/configurations/ListConfiguration';
 import RenewalReminder from './pages/configurations/RenewalReminder';
 import UpdateFieldVisit from './pages/field-visit/UpdateFieldVisit';
 import ViewFieldVisit from './pages/field-visit/ViewFieldVisit';
+import Forbidden403 from './components/Forbidden403';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { setGlobalNavigate } from './api';
 
 function App() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setGlobalNavigate(navigate);
+  }, [navigate]);
 
   return (
     // <AuthProvider>
@@ -245,6 +254,7 @@ function App() {
         </Route>
 
         <Route path="*" element={<NoMatch />} />
+        <Route path="403" element={<Forbidden403 />} />
       </Routes>
     // </AuthProvider> 
   )
