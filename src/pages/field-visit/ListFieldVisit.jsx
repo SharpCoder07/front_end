@@ -77,7 +77,7 @@ const ListFieldVisit = () => {
         }
     }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, setCurrentPage]);
 
-    const fetchKanbanData = async () => {
+    const fetchKanbanData = useCallback(async () => {
         try {
             const response = await FieldVisitService.getAll({
                 page: currentPage,
@@ -93,12 +93,12 @@ const ListFieldVisit = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters]);
 
     useEffect(() => {
         fetchAllFieldVisits();
         fetchKanbanData();
-    }, [appliedFilters, fetchAllFieldVisits]);
+    }, [appliedFilters, fetchAllFieldVisits , fetchKanbanData]);
 
     const toggleVisibility = (id, field) => {
         setVisibleField((prev) => {

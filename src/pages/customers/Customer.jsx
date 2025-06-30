@@ -85,7 +85,7 @@ const Customer = () => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
 
-  const fetchKanbanData = async () => {
+  const fetchKanbanData = useCallback(async () => {
     try {
       const response = await CustomersService.getAll({
         page: currentPage,
@@ -101,12 +101,12 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
     fetchKanbanData();
-  }, [appliedFilters, fetchData]);
+  }, [appliedFilters, fetchData,fetchKanbanData]);
 
   const [visibleField, setVisibleField] = useState({
     type: null,   // 'email' or 'phone'

@@ -132,7 +132,7 @@ const Lead = () => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
 
-  const fetchKanbanData = async () => {
+  const fetchKanbanData = useCallback(async () => {
     try {
       const response = await LeadsService.getAll({
         page: currentPage,
@@ -148,12 +148,12 @@ const Lead = () => {
     } finally {
       setLoading(false);
     }
-  };
+  },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
     fetchKanbanData();
-  }, [appliedFilters, fetchData]);
+  }, [appliedFilters, fetchData, fetchKanbanData]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -507,13 +507,13 @@ const Lead = () => {
               <PageHeader title="Leads" user={user} module='lead'
                 button_label="Create"
                 button_label1="Import Data"
-                button_label2="Export"
+                button_label4="Export"
                 buttonAttributes={{ onClick: handleShowCreateModal }}
                 buttonAttributes1={{ onClick: handleShowImportModal }}
-                buttonAttributes2={{ onClick: handleExportModal }}
+                buttonAttributes4={{ onClick: handleExportModal }}
                 className="btn btn-sm btn-primary me-2"
                 className1="btn btn-sm btn-secondary  me-2"
-                className2="btn btn-sm btn-warning me-2"
+                className4="btn btn-sm btn-warning me-2"
                 extraButtons={Array.isArray(selectedRows) &&
                   selectedRows.length >= 1 &&
                   selectedRows.length <= rows.length && (
