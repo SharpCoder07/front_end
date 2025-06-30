@@ -29,7 +29,7 @@ import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight} from "react-ic
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
-import { getUrlParams } from '../../utils/UrlParams';
+import { hasModulePermission } from '../../utils/UserAccess';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/leads");
@@ -101,7 +101,7 @@ const Lead = () => {
   const handleShowCreateModal = () => setShowCreateModal(true);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
-  const { page, filters } = getUrlParams();
+  const [tableError, setTableError] = useState('');
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -110,11 +110,11 @@ const Lead = () => {
     try {
       setLoading(true);
       const response = await LeadsService.getAll({
-        page: currentPage ? currentPage : page || 1,
+        page: currentPage ?? 1,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        filters: appliedFilters ? filters : {},
+        filters: appliedFilters ?? {},
       });
       if (response.status === 200 && response.data.success) {
         setRows(response?.data?.data?.leads);
@@ -125,8 +125,12 @@ const Lead = () => {
         toast.error(response?.data?.message || "Error in fetching leads data:");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to load lead data');
-      console.error('Error fetching lead data:', error);
+        if (error?.response?.status === 403) {
+            setTableError(error?.response?.data?.message || 'You do not have permission to view this module.');
+        } else {
+          toast.error(error?.response?.data?.message || error?.message || 'Failed to load lead data');
+          console.error('Error fetching lead data:', error);
+        }
     } finally {
       setLoading(false);
     }
@@ -135,17 +139,18 @@ const Lead = () => {
   const fetchKanbanData = useCallback(async () => {
     try {
       const response = await LeadsService.getAll({
-        page: currentPage,
+        page: currentPage ?? 1,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        filters: appliedFilters,
+        filters: appliedFilters ?? {},
         groupBy: 'status'
       });
       setKanbanData(response.data.data.leads || {});
     } catch (err) {
-      console.error(err);
-    } finally {
+        toast.error(err?.response?.data?.message || err?.message || 'Failed to load lead data');
+        console.error('Error fetching lead data:', err);
+      } finally {
       setLoading(false);
     }
   },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
@@ -591,39 +596,49 @@ const Lead = () => {
                     </div>
 
                     {/* Common Table component*/}
-                    {viewMode === 'table' ? (
-                      <CommonTable
-                        loading={loading}
-                        rows={rows}
-                        columns={columns}
-                        onSelectAllChange={handleSelectAllChange}
-                        onCheckboxChange={handleCheckboxChange}
-                        selectedRows={selectedRows}
-                        handleFieldView={handleViewProducts}
-                        handleShowAssignModal={handleShowAssignModal}
-                        setSelectedRows={setSelectedRows}
-                        basePath="leads"
-                        showLimitedOptions={false}
-                        handleShowStatusModal={handleShowStatusModal}
-                        getStatusBadgeClass={getStatusBadgeClass}
-                        offset={offset}
-                        handleDelete={handleDelete}
-                        superAdmin={superAdmin}
-                        appliedFilters={appliedFilters}
-                        currentPage={currentPage}
-                        searchTerm={debouncedSearchTerm}
-                      />
-                    ) : (
-                      <Kanban
-                        columnsOrder={statusColumn}
-                        groupedItems={kanbanData}
-                        loading={loading}
-                        onStatusChange={handleStatusChange}
-                        maskEmail={maskEmail}
-                        maskPhone={maskPhone}
-                        renderCard={renderCard}
-                      />
-                    )}
+
+                    {
+                      hasModulePermission(user, 'lead', 'view') ? (
+                      viewMode === 'table' ? (
+                        <CommonTable
+                          loading={loading}
+                          rows={rows}
+                          columns={columns}
+                          onSelectAllChange={handleSelectAllChange}
+                          onCheckboxChange={handleCheckboxChange}
+                          selectedRows={selectedRows}
+                          handleFieldView={handleViewProducts}
+                          handleShowAssignModal={handleShowAssignModal}
+                          handleShowFvAssignModal={handleShowFvAssignModal}
+                          setSelectedRows={setSelectedRows}
+                          basePath="leads"
+                          showLimitedOptions={false}
+                          handleShowStatusModal={handleShowStatusModal}
+                          getStatusBadgeClass={getStatusBadgeClass}
+                          offset={offset}
+                          handleDelete={handleDelete}
+                          superAdmin={superAdmin}
+                          appliedFilters={appliedFilters}
+                          currentPage={currentPage}
+                          searchTerm={debouncedSearchTerm}
+                        />
+                      ) : (
+                        <Kanban
+                          columnsOrder={statusColumn}
+                          groupedItems={kanbanData}
+                          loading={loading}
+                          onStatusChange={handleStatusChange}
+                          maskEmail={maskEmail}
+                          maskPhone={maskPhone}
+                          renderCard={renderCard}
+                        />
+                      )
+                    ):
+                    <div className="text-center p-5">
+                      <h5 className="text-danger">{tableError || 'You do not have permission to view this module.'}</h5>
+                      <p className="text-muted">Please contact your administrator for access.</p>
+                    </div>
+                    }
                     <ToastContainer containerId={'toast-container'} />
 
                     {/* Pagination Component */}
