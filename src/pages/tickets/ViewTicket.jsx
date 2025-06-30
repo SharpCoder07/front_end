@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate} from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -47,6 +47,7 @@ const ViewTicket = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchTicket = async () => {
@@ -310,11 +311,13 @@ const ViewTicket = () => {
                                 link_to="/tickets"
                                 button_label1="Log a Call"
                                 button_label2={hasAccess ? "Recent Activity" : null}
-                                className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+                                button_label3="Back"
                                 buttonAttributes1={{ onClick: handleButtonClick }}
                                 buttonAttributes2={{ onClick: handleShowRecentActivity }}
-
+                                buttonAttributes3={{ onClick: () => navigate(-1)}}
                                 className1="btn btn-sm btn-info"
+                                className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
+                                className3="btn btn-sm btn-primary ms-2"
                                 user={user}
                                 module="tickets"
                             />
