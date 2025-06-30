@@ -29,6 +29,7 @@ import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight} from "react-ic
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
+import { getUrlParams } from '../../utils/UrlParams';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/leads");
@@ -100,7 +101,7 @@ const Lead = () => {
   const handleShowCreateModal = () => setShowCreateModal(true);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
-
+  const { page, filters } = getUrlParams();
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -109,11 +110,11 @@ const Lead = () => {
     try {
       setLoading(true);
       const response = await LeadsService.getAll({
-        page: currentPage,
+        page: currentPage ? currentPage : page || 1,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        filters: appliedFilters,
+        filters: appliedFilters ? filters : {},
       });
       if (response.status === 200 && response.data.success) {
         setRows(response?.data?.data?.leads);
@@ -431,7 +432,6 @@ const Lead = () => {
     { name: 'email', placeholder: 'Email', Dropdown: "yes" },
     { name: 'phone', placeholder: 'Phone no', Dropdown: "yes" },
     { name: 'designation', placeholder: 'Designation', Dropdown: "yes" },
-    // { name: 'department', placeholder: 'Department' , Dropdown : "yes" },
     { name: 'status', placeholder: 'Status', Dropdown: "yes" },
     { name: 'source', placeholder: 'Source', Dropdown: "yes" },
     { name: 'website', placeholder: 'Website', Dropdown: "yes" },

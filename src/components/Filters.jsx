@@ -16,7 +16,6 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
             [name]: value,
         }));
     }, []);
-
     const handleFieldChange = useCallback((fieldName, selectedOption) => {
         setFilters((prev) => ({
             ...prev,
@@ -40,29 +39,17 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
 
     const handleFilterSubmit = useCallback(async (e) => {
         e.preventDefault();
-
-        const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
-        const dateFilters = {};
-        const otherFilters = {};
-
+        // const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
+        const formateedFilters = {};
         for (const key in filters) {
-            if (dateFields.find(field => field.name === key)) {
-                dateFilters[key] = filters[key];  // ✅ collect date fields
-            } else {
-                otherFilters[key] = filters[key]; // ✅ other filters
-            }
+            formateedFilters[`filters[${key}]`] = filters[key] || '';
         }
-
-        try {
-
-            onApplyFilters({ ...dateFilters, ...otherFilters });
-
-        } catch (error) {
-            console.error("Error submitting filters:", error);
-        }
-
+        setInputValues({}); 
+        setSelectedOptions({});
+        setFilters(formateedFilters);
+        onApplyFilters(formateedFilters);
         closeDropdown();
-    }, [filters, filterFields, onApplyFilters,]);
+    }, [filters, onApplyFilters,]);
 
 
 
