@@ -16,7 +16,7 @@ export const hasModuleAccess = (user, moduleName) => {
     // Check if the user has any roles
     const roleHasAccess = user.roles?.some(role =>
         role.roleModulePermissions?.some(rmp =>
-        rmp.module?.name === moduleName
+            rmp.module?.name === moduleName
         )
     );
 
@@ -45,7 +45,7 @@ export const hasModulePermission = (user, moduleName, permissionName) => {
     const roleHasPermission = user.roles?.some(role =>
         role.roleModulePermissions?.some(rmp =>
             rmp.module?.name === moduleName &&
-            rmp.permission?.name === permissionName
+           ( rmp.permission?.name === permissionName)
         )
     );
     // User-specific permission check

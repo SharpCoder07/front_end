@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { getUrlParams } from '../utils/UrlParams';
 
 const usePreservedFilters = (defaultPath = "") => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-
-  const [appliedFilters, setAppliedFilters] = useState({});
-  const [currentPage, setCurrentPage] = useState(Number(searchParams.get("page")) || 1);
+  const { page: initialPage, filters: initialFilters } = getUrlParams();
+  const [appliedFilters, setAppliedFilters] = useState(initialFilters || {});
+  const [currentPage, setCurrentPage] = useState(initialPage || Number(searchParams.get("page")) || 1);
   const [searchTerm, setSearchTerm] = useState((searchParams.get("search") || "").trim());
 
   // Restore from location.state (used when coming back from detail page)

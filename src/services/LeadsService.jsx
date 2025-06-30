@@ -58,7 +58,6 @@ const LeadsService = {
   getAll: async ({page, limit, search, offset, filters, groupBy} = {}) => {
     try {
       let queryParams = [];
-
       if (page !== undefined) queryParams.push(`page=${page}`);
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
@@ -67,7 +66,7 @@ const LeadsService = {
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
-          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+          queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
         });
       }
 
