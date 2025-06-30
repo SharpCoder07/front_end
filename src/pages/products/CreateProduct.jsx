@@ -269,7 +269,7 @@ const CreateProduct = () => {
                                                         control={control}
                                                         options={productTypeOptions}
                                                         label="type"
-                                                        defaultValue={productTypeOptions[0].value}
+                                                        defaultValue={productTypeOptions[0]}
                                                     />
                                                     {errors.type && <span className="text-danger">{errors.type.message}</span>}
                                                 </div>
@@ -284,7 +284,8 @@ const CreateProduct = () => {
                                                         control={control}
                                                         options={statusOptions}
                                                         label="Status"
-                                                        defaultValue={statusOptions[1].value}
+                                                        defaultValue={statusOptions[0]}
+                                                        isRequired={true}
                                                     />
                                                     {errors.status && <span className="text-danger">{errors.status.message}</span>}
                                                 </div>
