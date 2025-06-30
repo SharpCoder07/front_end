@@ -187,6 +187,7 @@ function ViewLead() {
     }, [id]);
 
     const onSubmit = async (data) => {
+        console.log('Form data:', data);
         setLoading(true);
         try {
             const requestBody = {
@@ -197,7 +198,7 @@ function ViewLead() {
                     feedback_type: data.feedback_type || "negative",
                     response: data.response || "not_interested",
                     remarks: data.remarks || "NA",
-                    rescheduled_at: data.date || null,
+                    rescheduled_at: data.rescheduled_at || null,
                 }
             };
 
