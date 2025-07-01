@@ -70,6 +70,7 @@ function ViewLead() {
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
         { label: 'No. of employees', key: 'employee_count' },
+        { label: 'BOM (Bill of material) size', key: 'bom' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },

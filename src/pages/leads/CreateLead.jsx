@@ -21,7 +21,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
           products: [{ product_id: '', quantity: '' }]
         }
   });
-  const [AssigneeList, setAssigneeList] = useState([]);
+  const [assigneeList, setAssigneeList] = useState([]);
   const [productList, setProductList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
@@ -122,20 +122,20 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }));
     setCountryList(countries);
 
-    const india = countries.find(c => c.label.toLowerCase() === 'india');
-    if (india) {
-      setTimeout(() => {
-        setValue('country', india);
-        setSelectedCountry(india);
-      }, 0);
+    // const india = countries.find(c => c.label.toLowerCase() === 'india');
+    // if (india) {
+    //   setTimeout(() => {
+    //     setValue('country', india);
+    //     setSelectedCountry(india);
+    //   }, 0);
 
-      const states = State.getStatesOfCountry(india.value).map(state => ({
-        value: state.isoCode,
-        label: state.name
-      }));
-      setStateList(states);
-    }
-  }, [setValue]);
+    //   const states = State.getStatesOfCountry(india.value).map(state => ({
+    //     value: state.isoCode,
+    //     label: state.name
+    //   }));
+    //   setStateList(states);
+    // }
+  }, []);
 
   useEffect(() => {
     fetchCountries();
@@ -356,7 +356,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     render={({ field }) => (
                       <Select
                         {...field}
-                        options={AssigneeList}
+                        options={assigneeList}
                         closeMenuOnSelect={true}
                         isClearable={true}
                       />
@@ -375,11 +375,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     render={({ field }) => (
                       <Select
                           {...field}
-                          options={AssigneeList}
+                          options={assigneeList}
                           closeMenuOnSelect={true}
                           isClearable={true}
                           value={
-                              AssigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                              assigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
                           }
                           onChange={(selectedOption) => {
                               field.onChange(selectedOption);

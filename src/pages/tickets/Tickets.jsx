@@ -892,7 +892,7 @@ const Tickets = () => {
                     handleSubmit={handleSubmit}
                     control={control}
                     errors={errors}
-                    AssigneeList={usersList}
+                    assigneeList={usersList}
                 />
             )}
             {showStatusPriorityModal && (
