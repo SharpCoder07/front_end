@@ -28,6 +28,7 @@ const LogsTable = ({ allCallLogs }) => {
                       <th scope="col">Reschedule</th>
                       <th scope="col">Remarks</th>
                       <th scope="col">Called By</th>
+                      <th scope="col">Created At</th>
                     </tr>
                   </thead>
                   <tbody className="list fs-base">
@@ -38,10 +39,11 @@ const LogsTable = ({ allCallLogs }) => {
                           <td>{row?.type || 'N/A'}</td>
                           <td>{row?.status || 'N/A'}</td>
                           <td>{row?.feedback_type || 'N/A'}</td>
-                          <td>{row?.response || 'Response not found'}</td>
+                          <td>{row?.response || 'N/A'}</td>
                           <td>{DateTimeFormat(row?.rescheduled_at) || 'N/A'}</td>
                           <td>{row?.remarks || 'N/A'}</td>
                           <td>{row?.calledBy?.name || 'N/A'}</td>
+                          <td>{DateTimeFormat(row?.createdAt) || 'N/A'}</td>
                         </tr>
                       ))
                     ) : (
