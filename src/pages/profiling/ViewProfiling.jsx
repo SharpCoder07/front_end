@@ -176,7 +176,7 @@ function ViewProfiling() {
                     feedback_type: data.feedback_type || "negative",
                     response: data.response || "not_interested",
                     remarks: data.remarks || "NA",
-                    rescheduled_at: data.date || null,
+                    rescheduled_at: data.rescheduled_at || null,
                 }
             };
 
