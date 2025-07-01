@@ -241,10 +241,10 @@ const CreateProfiling = () => {
                         <Form.Group>
                           <SelectTag
                             name="assigned_to"
+                            label='Assign to'
                             control={control}
                             options={assigneeList}
                             defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}
-                            placeholder='Assigned to'
                           />
                         </Form.Group>
                       </div>
@@ -255,7 +255,7 @@ const CreateProfiling = () => {
                             control={control}
                             options={assigneeList}
                             defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}  
-                            placeholder="Field visit assign to"
+                            label="Field visit assign to"
                           />
                         </Form.Group>
                       </div>

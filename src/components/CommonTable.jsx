@@ -323,7 +323,7 @@ const CommonTable = ({ loading,
                             return <span>{DateTimeFormat(row[column.accessor]) || 'N/A'}</span>;
                           case 'name':
                             return (
-                              <NavLink to={`/${basePath}/${row.id}/edit`}>
+                              <NavLink to={`/${basePath}/${row.id}`}>
                                 {row[column.accessor] ?? 'N/A'}
                               </NavLink>
                             );

@@ -346,17 +346,7 @@ function ViewLead() {
     }
 
     const handleBack = () => {
-        const filters = location.state?.filters || {};
-        const page = location.state?.page || 1;
-        const search = location.state?.search || '';
-        const from = location.state?.from || '/leads'; // default if no state
-        navigate(from, {
-            state: {
-                filters,
-                page,
-                search,
-            },
-        });
+        navigate(-1)
     };
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
