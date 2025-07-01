@@ -740,7 +740,7 @@ const Tickets = () => {
                                                             onClick={() => setActiveTab('support')}
                                                         >
                                                             Basic Support
-                                                            <span className="badge rounded-pill text-light bg-danger ms-2">{unassignCountSupport}</span>
+                                                            <span className="badge rounded-pill text-light bg-danger ms-2">{unassignCountSupport ? unassignCountSupport : ""}</span>
                                                         </button>
                                                     </li>
                                                     <li className="nav-item">
@@ -749,7 +749,7 @@ const Tickets = () => {
                                                             onClick={() => setActiveTab('subscription')}
                                                         >
                                                             Premium Support
-                                                            <span className="badge rounded-pill text-light bg-danger ms-2">{unassignCountSubscription}</span>
+                                                            <span className="badge rounded-pill text-light bg-danger ms-2">{unassignCountSubscription ? unassignCountSubscription : ""}</span>
                                                         </button>
                                                     </li>
                                                     <li className="nav-item">
@@ -758,7 +758,7 @@ const Tickets = () => {
                                                             onClick={() => setActiveTab('anonymous')}
                                                         >
                                                             Anonymous Support
-                                                            <span className="badge rounded-pill text-light bg-danger ms-2">{unassignCountAnonymous}</span>
+                                                            <span className="badge rounded-pill text-light bg-danger ms-2">{unassignCountAnonymous ? unassignCountAnonymous : ""}</span>
                                                         </button>
                                                     </li>
                                                 </ul>
