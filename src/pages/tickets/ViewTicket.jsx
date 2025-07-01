@@ -232,11 +232,11 @@ const ViewTicket = () => {
             const requestData = {
                 type: service === 'basic' ? 'product_ticket' : service === 'subscription' ? 'subscription_ticket' : service === 'anonymous' ? 'anonymous_ticket' : "",
                 type_id: parseInt(id) || 0,
-                status: data?.status || '',
-                feedback_type: data?.feedback_type || "negative",
-                response: data?.response || "not_interested",
-                remarks: data?.remarks || "NA",
-                rescheduled_at: data.date || null,
+                status: data?.status || null,
+                feedback_type: data?.feedback_type || null,
+                response: data?.response || null,
+                remarks: data?.remarks || null,
+                rescheduled_at: data.rescheduled_at || null,
             }
 
             const response = await CallLogService.createLog({ data: requestData });
@@ -557,7 +557,7 @@ const ViewTicket = () => {
                     handleClose={handleClose}
                     handleSubmit={assignForm.handleSubmit}
                     onSubmit={onAssignSubmit}
-                    AssigneeList={usersList}
+                    assigneeList={usersList}
                     control={assignForm.control}
                     errors={assignForm.formState.errors}
                 />

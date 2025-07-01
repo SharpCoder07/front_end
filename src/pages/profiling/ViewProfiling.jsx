@@ -20,7 +20,6 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate, useLocation } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
 
-
 function ViewProfiling() {
     const { id } = useParams();
     const [profile, setProfile] = useState(null);
@@ -172,11 +171,11 @@ function ViewProfiling() {
                 data: {
                     type: type || 'profiling',
                     type_id: parseInt(id) || 0,
-                    status: data.status || 'N/A',
-                    feedback_type: data.feedback_type || "negative",
-                    response: data.response || "not_interested",
-                    remarks: data.remarks || "NA",
-                    rescheduled_at: data.date || null,
+                    status: data.status || null,
+                    feedback_type: data.feedback_type || null,
+                    response: data.response || null,
+                    remarks: data.remarks || null,
+                    rescheduled_at: data.rescheduled_at || null,
                 }
             };
 
@@ -195,13 +194,7 @@ function ViewProfiling() {
         }
     };
         
-    /**
-     * Description placeholder
-     *
-     * @async
-     * @param {*} data 
-     * @returns {*} 
-     */
+   
     const onSubmitFvAssignee = async (data) => {
         const fvAssigneeId = data.fvAssignee.map((fvAssignee) => fvAssignee.value);
         const requestBody = {

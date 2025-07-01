@@ -21,7 +21,6 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate, useLocation } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
 
-
 function ViewLead() {
     const { id } = useParams();
     const [lead, setLead] = useState(null);
@@ -71,6 +70,7 @@ function ViewLead() {
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
         { label: 'No. of employees', key: 'employee_count' },
+        { label: 'BOM (Bill of material) size', key: 'bom' },
         { label: 'Website', key: 'website' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
@@ -187,17 +187,18 @@ function ViewLead() {
     }, [id]);
 
     const onSubmit = async (data) => {
+        console.log('Form data:', data);
         setLoading(true);
         try {
             const requestBody = {
                 data: {
                     type: type,
                     type_id: parseInt(id) || 0,
-                    status: data.status || 'N/A',
-                    feedback_type: data.feedback_type || "negative",
-                    response: data.response || "not_interested",
-                    remarks: data.remarks || "NA",
-                    rescheduled_at: data.date || null,
+                    status: data.status || null,
+                    feedback_type: data.feedback_type || null,
+                    response: data.response || null,
+                    remarks: data.remarks || null,
+                    rescheduled_at: data.rescheduled_at || null,
                 }
             };
 
