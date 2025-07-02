@@ -557,7 +557,7 @@ const ViewTicket = () => {
                     handleClose={handleClose}
                     handleSubmit={assignForm.handleSubmit}
                     onSubmit={onAssignSubmit}
-                    AssigneeList={usersList}
+                    assigneeList={usersList}
                     control={assignForm.control}
                     errors={assignForm.formState.errors}
                 />
