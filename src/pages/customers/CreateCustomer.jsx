@@ -13,6 +13,7 @@ import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import DesignationService from '../../services/DesignationService';
 import AsyncSelect from 'react-select/async';
+import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -104,6 +105,22 @@ const CreateCustomer = () => {
     }
   };
 
+  const fetchCustomerOptions = async (inputValue) => {
+    try {
+      if (!inputValue) return [];
+      const response = await CustomersService.listAll(inputValue);
+      if (response.status === 200 && response.data.success) {
+        return response.data.data.map(customer => ({
+          value: customer.id,
+          label: customer.company
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching customer options:", error);
+    }
+    return [];
+  };
+
   return (
     <>
       <AppSidebar />
@@ -126,13 +143,23 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Company Name</label>
-                          <input
+                          {/* <input
                             type="text"
                             {...register('company', {
                               required: 'The company name field is required.',
                               validate: value => typeof value === 'string' || 'Company must be a string'
                             })}
                             className={`form-control ${errors.company ? 'is-invalid' : ''}`}
+                          /> */}
+                          <AsyncSearchOrCreateField
+                            name="company"
+                            label="company"
+                            control={control}
+                            register={register}
+                            setValue={setValue}
+                            errors={errors}
+                            fetchOptions={(inputValue) => fetchCustomerOptions(inputValue)}
+                            placeholder="Start typing..."
                           />
                           {errors.company && <div className="text-danger">{errors.company.message}</div>}
                         </div>
