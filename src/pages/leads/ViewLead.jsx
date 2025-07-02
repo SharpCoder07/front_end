@@ -294,7 +294,7 @@ function ViewLead() {
             const response = await LeadsService.changeLeadStatus(id, {data});
             if (response.status === 200) {
                 const responseData = response?.data?.data;
-                setLead((prevLead) => ({ ...prevLead, status: responseData.status }));
+                setLead((prevLead) => ({ ...prevLead, responseData }));
                 toast.success(response?.data?.message || "Lead status updated successfully");
                 return true;
             } else {
