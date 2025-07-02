@@ -148,16 +148,11 @@ const Tasks = () => {
 
   const onSubmitStatus = async (data) => {
     try {
-      const requestBody = {
-        data: {
-          status: data.status ? data.status.value : null
-        }
-      };
 
-      const response = await TasksService.changeTaskStatus(selectedTaskId, requestBody);
+      const response = await TasksService.changeTaskStatus(selectedTaskId, { data });
       if (response.status === 200) {
         setRows(prevRows => prevRows.map(row =>
-          row.id === selectedTaskId ? { ...row, status: data.status.value } : row
+          row.id === selectedTaskId ? { ...row, status: data.status } : row
         ));
         toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();

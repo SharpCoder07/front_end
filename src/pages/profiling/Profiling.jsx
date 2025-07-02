@@ -115,7 +115,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, setCurrentPage]);
 
-  const fetchKanbanData = async () => {
+  const fetchKanbanData = useCallback(async () => {
     try {
       const response = await ProfilingService.getAllProfiling({
         page: currentPage,
@@ -131,12 +131,12 @@ const Profiling = ({ type, removeCreateButton }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
     fetchKanbanData();
-  }, [appliedFilters, fetchData]);
+  }, [appliedFilters, fetchData, fetchKanbanData]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -287,17 +287,11 @@ const Profiling = ({ type, removeCreateButton }) => {
   const onSubmitStatus = async (data) => {
     if (!selectedProfileId) return;
     try {
-      const { status } = data;
-      const requestBody = {
-        data: {
-          status: status ? status.value : null,
-        },
-      };
-      const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
+      const response = await ProfilingService.changeProfilingStatus(selectedProfileId, { data });
 
       if (response.status === 200) {
         setRows(prevRows => prevRows.map(row =>
-          row.id === selectedProfileId ? { ...row, status: data.status.value } : row
+          row.id === selectedProfileId ? { ...row, status: data.status } : row
         ));
         toast.success(response?.data?.message || "Profile status updated successfully");
         handleCloseStatusModal();

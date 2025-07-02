@@ -18,7 +18,7 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
 
 function ViewLead() {
@@ -49,7 +49,6 @@ function ViewLead() {
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
     const navigate = useNavigate();
-    const location = useLocation();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -69,6 +68,7 @@ function ViewLead() {
         { label: 'Tags', key: 'tags' },
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
+        { label: 'Reason', key: 'reason' },
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'BOM (Bill of material) size', key: 'bom' },
         { label: 'Website', key: 'website' },
@@ -326,10 +326,9 @@ function ViewLead() {
     };
 
     const onSubmitStatus = async (data) => {
-        const { status } = data;
-        const isSuccess = await handleChangeLeadStatus(id, status);
+        const isSuccess = await handleChangeLeadStatus(id, {data});
         if (isSuccess) {
-            setLead((prevLead) => ({ ...prevLead, status: status.value }));
+            setLead((prevLead) => ({ ...prevLead, status: data.status }));
             handleCloseStatusModal();
         }
     };
@@ -452,6 +451,7 @@ function ViewLead() {
                         status={leadStatusOptions}
                         onSubmit={onSubmitStatus}
                         errors={errors}
+                        register={register}
                     />
                 )}
 

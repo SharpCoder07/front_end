@@ -167,6 +167,16 @@ const LeadsService = {
     }
   },
 
+    companyList: async (inputValue) => {
+    try {
+      return await api.get(`${BASE_URL}/lead/list/company`,  { params: { search: inputValue } }, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in getting leads.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
 };
 
 export default LeadsService;
