@@ -28,7 +28,7 @@ const Tasks = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100)
   const [showStatusModal, setShowStatusModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
@@ -348,7 +348,8 @@ const Tasks = () => {
                       control={statusControl}
                       status={taskStatusOptions}
                       onSubmit={onSubmitStatus}
-                      errors={errors}
+                      errors={statusErrors}
+                      register={statusRegister}
                     />
 
                     {/* Confirmation Modal for Delete */}

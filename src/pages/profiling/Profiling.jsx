@@ -34,7 +34,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
   const [selectedProfileId, setSelectedProfileId] = useState(null);
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
@@ -595,7 +595,8 @@ const Profiling = ({ type, removeCreateButton }) => {
                       control={statusControl}
                       status={profilingStatusOptions}
                       onSubmit={onSubmitStatus}
-                      errors={errors}
+                      errors={statusErrors}
+                      register={statusRegister}
                     />
 
                     {/* Import Modal */}
