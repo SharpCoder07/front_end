@@ -35,16 +35,16 @@ const ChangeStatusModal = ({ show, handleClose, handleSubmit, control, status, o
                     />
                   )}
                 />
-                {errors.status && (
+                {errors?.status && (
                   <div className="invalid-feedback d-block">
-                    {errors.status.message}
+                    {errors?.status?.message}
                   </div>
                 )}
               </div>
             </div>
 
             {/* Reason Textarea */}
-            { selectedStatus === 'invalid' && (
+            {selectedStatus === 'invalid' && (
             <div className="col-12 mb-3">
               <div className="form-group">
                 <textarea
@@ -53,9 +53,9 @@ const ChangeStatusModal = ({ show, handleClose, handleSubmit, control, status, o
                   className={`form-control ${errors?.reason ? 'is-invalid' : ''}`}
                   placeholder="Reason"
                 />
-                {errors.reason && (
+                {errors?.reason && (
                   <div className="invalid-feedback">
-                    {errors.reason.message}
+                    {errors?.reason?.message}
                   </div>
                 )}
               </div>

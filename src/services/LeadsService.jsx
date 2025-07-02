@@ -111,6 +111,9 @@ const LeadsService = {
       const response =  await api.post(`${BASE_URL}/lead/change/status/${id}`, data, axiosConfig);
       return response;
     }catch(error){
+      if (error.response.status === 422) {
+        throw error?.response?.data;
+      }
       console.log("Error in changing lead status.", error);
       throw new Error(error?.response?.data?.message || error.message);
     }
