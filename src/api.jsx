@@ -19,6 +19,11 @@ const onRefreshed = (token) => {
 const addRefreshSubscriber = (callback) => {
     refreshSubscribers.push(callback);
 };
+let navigateFn = null;
+
+export const setNavigateFn = (fn) => {
+  navigateFn = fn;
+};
 
 api.interceptors.request.use(
     async (config) => {
@@ -58,17 +63,16 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// api.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     const status = error.response?.status;
-//     if (status === 403 && navigateFn) {
-//       navigateFn('/403');
-//     } else if (status === 404 && navigateFn) {
-//       navigateFn('/404');
-//     }
-//     return Promise.reject(error);
-//   }
-// );
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    if (status === 404 && navigateFn) {
+      navigateFn('/404');
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;
