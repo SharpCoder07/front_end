@@ -207,15 +207,9 @@ function ViewTask() {
 
   const onSubmitStatus = async (data) => {
     try {
-      const requestBody = {
-        data: {
-          status: data.status ? data.status.value : null
-        }
-      };
-
-      const response = await TasksService.changeTaskStatus(id, requestBody);
+      const response = await TasksService.changeTaskStatus(id, {data});
       if (response.status === 200) {
-        setTask(prevTask => ({ ...prevTask, status: data.status.value }));
+        setTask(prevTask => ({ ...prevTask, status: data.status}));
         toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();
       } else {

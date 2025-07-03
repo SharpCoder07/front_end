@@ -260,7 +260,6 @@ const ListFieldVisit = () => {
     };
     const onStatusSubmit = async (data) => {
         try {
-            data.status = data?.status?.value;
             const response = await FieldVisitService.changeStatus(selectedFieldVisitId, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message || 'Status updated successfully.');

@@ -12,10 +12,11 @@ import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptio
 import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
+import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 
 const EditCustomer = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, formState: { errors }, setValue } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors }, setValue, watch } = useForm();
   const [showOtherInput, setShowOtherInput] = useState(false);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
@@ -112,6 +113,22 @@ const EditCustomer = () => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
 
+  const fetchCustomerOptions = async (inputValue) => {
+    try {
+      if (!inputValue) return [];
+      const response = await CustomersService.listAll(inputValue);
+      if (response.status === 200 && response.data.success) {
+        return response.data.data.map(customer => ({
+          value: customer.id,
+          label: customer.company
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching customer options:", error);
+    }
+    return [];
+  };
+
   return (
     <>
       <AppSidebar />
@@ -128,13 +145,24 @@ const EditCustomer = () => {
                     {/* Company Info */}
                     <div className="col-md-6">
                       <label className="form-label">Company Name</label>
-                      <input
+                      {/* <input
                         type="text"
                         {...register('company', {
                           required: 'The company name field is required.',
                           validate: value => typeof value === 'string' || 'Company must be a string.'
                         })}
                         className={`form-control ${errors.company ? 'is-invalid' : ''}`}
+                      /> */}
+                      <AsyncSearchOrCreateField
+                        name="company"
+                        label="company"
+                        control={control}
+                        register={register}
+                        setValue={setValue}
+                        errors={errors}
+                        fetchOptions={(inputValue) => fetchCustomerOptions(inputValue)}
+                        placeholder="Start typing..."
+                        defaultValue={watch('company')}
                       />
                       {errors.company && <div className="text-danger">{errors.company.message}</div>}
                     </div>
