@@ -11,6 +11,12 @@ const api = axios.create({
 let isRefreshing = false;
 let refreshSubscribers = [];
 
+let navigateFn = null; // ðŸ‘ˆ This is the global navigate reference
+
+export const setGlobalNavigate = (navigate) => {
+  navigateFn = navigate;
+};
+
 const onRefreshed = (token) => {
     refreshSubscribers.map((callback) => callback(token));
     refreshSubscribers = [];
@@ -58,17 +64,15 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// api.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     const status = error.response?.status;
-//     if (status === 403 && navigateFn) {
-//       navigateFn('/403');
-//     } else if (status === 404 && navigateFn) {
-//       navigateFn('/404');
-//     }
-//     return Promise.reject(error);
-//   }
-// );
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    if (status === 404 && navigateFn) {
+      navigateFn('/404');
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;
