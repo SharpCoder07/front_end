@@ -235,3 +235,18 @@ export const customerOrderStageClasses = {
     'po-received': 'bg-secondary',
     'payment-received': 'bg-success',
 }
+
+export const renderAssign = (row, handleFunctionAssign) => {
+        const assignedUser = row.assignedTo?.name || 'Unassigned';
+        return (
+            <span
+                className={`badge ${row.assignedTo ? 'bg-success' : 'bg-danger'}`}
+                onClick={(e) => {
+                    e.preventDefault();
+                    handleFunctionAssign?.(row.id);
+                }}
+            >
+                {assignedUser}
+            </span>
+        );
+    };
