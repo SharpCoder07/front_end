@@ -253,16 +253,7 @@ function ViewProfiling() {
     };
     const onSubmitStatus = async (data) => {
         try {
-            const { status } = data;
-            const requestBody = {
-                data: {
-                    status: status ? status.value : null,
-                },
-            };
-            const response = await ProfilingService.changeProfilingStatus(id, requestBody);
-
-            console.log(response)
-
+            const response = await ProfilingService.changeProfilingStatus(id, { data });
             if (response.status === 200) {
                 const updatedStatus = response?.data?.data?.status;
                 setProfile((prevProfile) => ({ ...prevProfile, status: updatedStatus }));

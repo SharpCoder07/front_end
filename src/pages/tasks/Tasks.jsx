@@ -28,7 +28,7 @@ const Tasks = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100)
   const [showStatusModal, setShowStatusModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
@@ -148,16 +148,11 @@ const Tasks = () => {
 
   const onSubmitStatus = async (data) => {
     try {
-      const requestBody = {
-        data: {
-          status: data.status ? data.status.value : null
-        }
-      };
 
-      const response = await TasksService.changeTaskStatus(selectedTaskId, requestBody);
+      const response = await TasksService.changeTaskStatus(selectedTaskId, { data });
       if (response.status === 200) {
         setRows(prevRows => prevRows.map(row =>
-          row.id === selectedTaskId ? { ...row, status: data.status.value } : row
+          row.id === selectedTaskId ? { ...row, status: data.status } : row
         ));
         toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();
@@ -353,7 +348,8 @@ const Tasks = () => {
                       control={statusControl}
                       status={taskStatusOptions}
                       onSubmit={onSubmitStatus}
-                      errors={errors}
+                      errors={statusErrors}
+                      register={statusRegister}
                     />
 
                     {/* Confirmation Modal for Delete */}
