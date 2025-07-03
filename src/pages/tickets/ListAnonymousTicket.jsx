@@ -1,16 +1,16 @@
 import { useCallback } from 'react'
 import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
-import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
+import {renderAssign} from '../../utils/OptionUtils'
 
 const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleColumnChange, handleAssign, rows = [], selectedTickets, onSelectTicket, onSelectAll, offset, handleDeleteClick, superAdmin }) => {
-    const handleSupportColumnChange = useCallback((row, type) => {
+    const handleAnonymousColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'demo');
     }, [handleColumnChange]);
 
-    const handleSupportAssign = useCallback((id) => {
+    const handleAnonymousAssign = useCallback((id) => {
         if (!id) return;
         handleAssign(id, 'demo');
     }, [handleAssign]);
@@ -62,13 +62,13 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                                 <td> {row?.product?.name || 'N/A'} </td>
                                 <td>{row.customer?.company || 'N/A'}</td>
                                 <td>{row.title || 'No Title'}</td>
-                                <td>{row.assignedTo?.name || 'Unassigned'}</td>
+                                <td>{renderAssign(row, handleAnonymousAssign)}</td>
                                 <td>{DateFormat(row.createdAt || '')}</td>
                                 <td className='text-center'>{row.status === 'closed' ? DateFormat(row.updatedAt || '') : '--'}</td>
                                 <td>
                                     <span
                                         className={`editable-field badge ${statusClasses[row.status] || ''}`}
-                                        onClick={() => handleSupportColumnChange(row, 'status')}
+                                        onClick={() => handleAnonymousColumnChange(row, 'status')}
                                     >
                                         {row.status?.charAt(0).toUpperCase() + row.status.slice(1) || 'N/A'}
                                     </span>
@@ -76,15 +76,12 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                                 <td>
                                     <span
                                         className={`editable-field badge ${priorityClasses[row.priority] || ''}`}
-                                        onClick={() => handleSupportColumnChange(row, 'priority')}
+                                        onClick={() => handleAnonymousColumnChange(row, 'priority')}
                                     >
                                         {row.priority?.charAt(0).toUpperCase() + row.priority.slice(1) || 'N/A'}
                                     </span>
                                 </td>
                                 <td>
-                                    <Link to="#" onClick={() => handleSupportAssign(row.id)}>
-                                        <BsPencil title="Assign" />
-                                    </Link>
                                     {superAdmin && (
                                         <Link to="#" className='ms-2 text-danger' onClick={() => handleDeleteClick(row.id)}>
                                             <TbTrash title="Delete" />

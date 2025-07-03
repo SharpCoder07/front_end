@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
-import { BsPencil } from "react-icons/bs";
 import { DateFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
+import {renderAssign} from '../../utils/OptionUtils';
 
 const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets, onSelectTicket, onSelectAll, offset, handleDeleteClick, superAdmin }) => {
 
@@ -31,7 +31,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
             <td>{row?.subscription?.plan?.name || 'N/A'}</td>
             <td>{row?.subscription?.customer?.company || 'N/A'}</td>
             <td>{row.title || 'No Title'}</td>
-            <td>{row.assignedTo?.name || 'Unassigned'}</td>
+            <td>{renderAssign(row, handleSubscriptionAssign)}</td>
             <td>{DateFormat(row.createdAt) || ''}</td>
             <td className='text-center'>{row.status === 'closed' ? DateFormat(row.updatedAt || '') : '--'}</td>
             <td>
@@ -51,9 +51,6 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                 </span>
             </td>
             <td>
-                <Link to="#" onClick={() => handleSubscriptionAssign(row.id)}>
-                    <BsPencil title="Assign" />
-                </Link>
                 {superAdmin && (
                     <Link to="#" className='ms-2 text-danger' onClick={() => handleDeleteClick(row.id)}>
                         <TbTrash title="Delete" />
