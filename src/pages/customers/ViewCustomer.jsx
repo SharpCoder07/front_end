@@ -25,6 +25,7 @@ import CallLogService from '../../services/CallLogService';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import Ticket from './components/tickets/Ticket';
 import { useNavigate, useLocation } from "react-router-dom";
+import Visit from './components/visit/Visit';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -39,6 +40,7 @@ const ViewCustomer = () => {
         subscription: { isListVisible: true, isFormVisible: false, editDazta: {} },
         subscriptionTicket: { isListVisible: true, isFormVisible: false, editDazta: {} },
         order: { isListVisible: true, isFormVisible: false, editDazta: {} },
+        visit: { isListVisible: true, isFormVisible: false, editDazta: {} },
     });
     const [planId, setPlanId] = useState(null);
     const [subscriptionId, setSubscriptionId] = useState(null);
@@ -439,6 +441,15 @@ const ViewCustomer = () => {
                                     Ticket
                                 </button>
                             </li>
+                            <li className="nav-item">
+                                <button
+                                    type='button'
+                                    className={`nav-link text-center ${activeTab === 'visit' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('visit')}
+                                >
+                                    Visit
+                                </button>
+                            </li>
                         </ul>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -569,6 +580,22 @@ const ViewCustomer = () => {
             )
         )
     }
+    const renderVisit = (tab, visits) => {
+        const tabCurrentState = tabState[tab];
+        console.log('tabCurrentState.isListVisible', tabCurrentState.isListVisible);
+        if (tabCurrentState.isListVisible && customer?.fieldVisits) {
+            return (
+                <Visit
+                    company={customer.company}
+                    customerId={customer.id}
+                    visits={visits}
+                    type={tab}
+                    superAdmin={superAdmin}
+                />
+            );
+        }
+        return null;
+    };
 
     const handleCallLog = (e) => {
         const value = e.target.value;
@@ -619,6 +646,7 @@ const ViewCustomer = () => {
                                     {activeTab === 'subscription' && (renderSubscription('subscription', customer.subscriptions))}
                                     {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
                                     {activeTab === 'order' && (renderListOrder('order', customer.products))}
+                                    {activeTab === 'visit' && (renderVisit('visit', customer?.fieldVisits))}
                                     {activeTab === 'Recent Activity' && (
                                         <RecentActivity
                                             type={'customer'}
