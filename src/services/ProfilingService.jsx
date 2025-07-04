@@ -123,7 +123,7 @@ const ProfilingService = {
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
-          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+          queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
         });
       }
 
