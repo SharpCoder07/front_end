@@ -3,7 +3,7 @@ import { DateFormat } from '../../../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
 
-const ListFieldVisit = ({visits, loading, superAdmin, handleDeleteClick}) => {
+const ListFieldVisit = ({visits, loading, superAdmin, handleDeleteClick, offset}) => {
     console.log(visits);
     const getStatusBadgeClass = (status) => {
         switch (status) {
@@ -58,9 +58,9 @@ const ListFieldVisit = ({visits, loading, superAdmin, handleDeleteClick}) => {
                   const { id } = visit;
                   return (
                     <tr key={id}>
-                      <td>{index + 1}</td>
+                      <td>{offset + 1}</td>
                       <td>{id}</td>
-                      <td>{DateFormat(visit?.visit_date) || 'N/A'}</td>
+                      <td><Link to={`/field-visits/${id}`}>{DateFormat(visit?.visit_date) || 'N/A'}</Link></td>
                       <td>{visit?.origin || 'N/A'}</td>
                       <td>{visit?.destination || 'N/A'}</td>
                       <td>{visit?.contact_person_name || 'N/A'}</td>

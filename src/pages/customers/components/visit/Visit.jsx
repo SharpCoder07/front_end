@@ -187,6 +187,7 @@ const Visit = ({ company, customerId, superAdmin }) => {
                 visits={visits}
                 superAdmin={superAdmin}
                 handleDeleteClick={handleDeleteClick}
+                offset={offset}
               />
             )}
 

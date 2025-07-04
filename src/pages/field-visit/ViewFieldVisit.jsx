@@ -26,14 +26,18 @@ const ViewFieldVisit = () => {
         const filters = location.state?.filters || {};
         const page = location.state?.page || 1;
         const search = location.state?.search || '';
-        const from = location.state?.from || '/field-visits'; // default if no state
-        navigate(from, {
+        const from = location.state?.from; // default if no state
+       if (from) {
+         navigate(from, {
             state: {
                 filters,
                 page,
                 search,
             },
         });
+       } else {
+        navigate(-1);
+       }
         console.log("Back button clicked, navigating to:", from);
     };
 
