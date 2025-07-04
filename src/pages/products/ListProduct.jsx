@@ -18,7 +18,6 @@ import { useForm } from "react-hook-form"
 import CategoryService from "../../services/CategoryService"
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 
-
 const ListProduct = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
     const [totalPages, setTotalPages] = useState(1);
@@ -33,7 +32,7 @@ const ListProduct = () => {
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
-        { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+        { Header: 'Name', accessor: 'name', sample: 'Sample Data' , redirect: 'toEdit' },
         { Header: 'Category', accessor: 'category.name', sample: 'Sample Data' },
         { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
         { Header: 'HSN/SAC', accessor: 'identification_code', sample: 'Sample Data' },
@@ -48,10 +47,8 @@ const ListProduct = () => {
     ];
     const [selectedRows, setSelectedRows] = useState([]);
     const [rows, setRows] = useState([]);
-    const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState({});
-    const [alert, setAlert] = useState(false);
     const [showImportModal, setShowImportModal] = useState(false);
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -82,7 +79,6 @@ const ListProduct = () => {
         } catch (error) {
             console.error("Error in fetching products", error)
             toast.error(error?.response?.data?.message || error?.message);
-            setError(error);
         } finally {
             setLoading(false);
         }
@@ -106,7 +102,6 @@ const ListProduct = () => {
         } catch (error) {
             console.error("Error in updating product", error)
             toast.error(error?.response?.data?.message || error?.message);
-            setError(error);
         }
     }
     const handleButtonClick = () => {
@@ -138,7 +133,6 @@ const ListProduct = () => {
         } catch (error) {
             setLoading(false);
             console.error("Error in updating product", error)
-            setError(error);
             toast.error(error?.response?.data?.message || error?.message);
         } finally {
             setLoading(false);
@@ -187,7 +181,6 @@ const ListProduct = () => {
         } catch (error) {
             setLoading(false);
             console.error("Error in updating product", error)
-            setError(error);
             toast.error(error?.response?.data?.message || error?.message);
         } finally {
             setLoading(false);
@@ -227,7 +220,6 @@ const ListProduct = () => {
 
         }catch (error) {
             console.error("Error in changing category", error);
-            setError(error);
             toast.error(error?.response?.data?.message || error?.message);
         }
     };
@@ -241,7 +233,6 @@ const ListProduct = () => {
             }
         } catch (error) {
             console.error("Error in fetching product detail", error)
-            setError(error);
             toast.error(error?.response?.data?.message || error?.message);
         }
     }
@@ -323,12 +314,6 @@ const ListProduct = () => {
                                         </button>
                                     )} 
                             />
-                            {alert && (
-                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong> {error}!</strong>
-                                    <button type="button" onClick={() => setAlert(false)} className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            )}
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">

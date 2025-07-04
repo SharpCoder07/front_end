@@ -50,9 +50,8 @@ const Lead = () => {
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
   const statusColumn = [
-    'won', 'call-done', 'in-progress', 'follow-up', 'invalid',
-    'mail-done', 'loss', 'no-action', 'on-hold',
-    'price-awaited', 'open', 'quotation-shared'
+    'open', 'call-done', 'in-progress', 'price-awaited', 'quotation-shared', 'follow-up', 'won',
+    'loss',
   ];
   const [visibleField, setVisibleField] = useState({
     type: null,   // 'email' or 'phone'

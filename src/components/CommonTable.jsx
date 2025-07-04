@@ -321,12 +321,16 @@ const CommonTable = ({ loading,
                             return <span>{DateFormat(row[column.accessor]) || 'N/A'}</span>;
                           case 'createdAt':
                             return <span>{DateTimeFormat(row[column.accessor]) || 'N/A'}</span>;
-                          case 'name':
+                          case 'name': {
+                            const redirectPath = column.redirect === 'toEdit'
+                              ? `/${basePath}/${row.id}/edit`
+                              : `/${basePath}/${row.id}`;
                             return (
-                              <NavLink to={`/${basePath}/${row.id}`}>
+                              <NavLink to={redirectPath}>
                                 {row[column.accessor] ?? 'N/A'}
                               </NavLink>
                             );
+                          }
                           case 'role_name':
                             return <span>{row.name ?? 'N/A'}</span>;
                           case 'company':
@@ -349,7 +353,7 @@ const CommonTable = ({ loading,
                           case 'subject':
                             return !showLimitedOptions ? (
                               <NavLink to={`/${basePath}/${row.id}`}
-                              state={{
+                                state={{
                                   filters: appliedFilters,
                                   page: currentPage,
                                   search: searchTerm,
@@ -366,11 +370,11 @@ const CommonTable = ({ loading,
                           case 'assignedTo':
                             return renderAssign(row);
                           case 'assignedBy':
-                            return <span>{row.assignedBy?.name ?? 'N/A'}</span>;                          
+                            return <span>{row.assignedBy?.name ?? 'N/A'}</span>;
                           case 'fvAssignedTo':
                             return renderFvAssign(row);
                           case 'fvAssignedBy':
-                            return  <span>{row.fvAssignedBy?.name ?? 'N/A'}</span>;
+                            return <span>{row.fvAssignedBy?.name ?? 'N/A'}</span>;
                           case 'callLogs':
                             return renderCallLogs(row.callLogs);
                           case 'assignees':
