@@ -25,6 +25,11 @@ const onRefreshed = (token) => {
 const addRefreshSubscriber = (callback) => {
     refreshSubscribers.push(callback);
 };
+let navigateFn = null;
+
+export const setNavigateFn = (fn) => {
+  navigateFn = fn;
+};
 
 api.interceptors.request.use(
     async (config) => {
@@ -63,6 +68,7 @@ api.interceptors.request.use(
     },
     (error) => Promise.reject(error)
 );
+
 
 api.interceptors.response.use(
   (response) => response,

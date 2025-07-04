@@ -5,7 +5,10 @@ const BASE_URL = process.env.REACT_APP_API_URL;
 
 // Utility function to check if the token is expired
 export const isTokenExpired = (token) => {
-  if (!token) return true;
+  if (!token || typeof token !== "string" || token.split(".").length !== 3) {
+    console.warn("Invalid token structure");
+    return true;
+  } 
   try {
     const { exp } = jwtDecode(token);
     return exp < (Date.now() / 1000) + 60;

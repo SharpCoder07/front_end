@@ -208,3 +208,10 @@ th.sticky-top {
 th.sticky-left {
   z-index: 3; /* Ensure it’s above normal cells */
 }
+
+.c-modal-xl {
+    --bs-modal-width: 90% !important;
+}
+.c-pd-2{
+    padding: 0.2rem !important;
+}
