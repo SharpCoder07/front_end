@@ -39,7 +39,7 @@ const Lead = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
   const { control: exportControl, handleSubmit: handleSubmitExport, setValue, watch, reset } = useForm();
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -289,16 +289,12 @@ const Lead = () => {
   const onSubmitStatus = async (data) => {
     if (!selectedLeadId) return;
     try {
-      const { status } = data;
-      const requestBody = {
-        data: {
-          status: status ? status.value : null,
-        },
-      };
-      const response = await LeadsService.changeLeadStatus(selectedLeadId, requestBody);
+      const response = await LeadsService.changeLeadStatus(selectedLeadId, { data });
       if (response.status === 200) {
+        const responseData = response?.data?.data;
+        reset();
         setRows(prevRows => prevRows.map(row =>
-          row.id === selectedLeadId ? { ...row, status: data.status.value } : row
+          row.id === selectedLeadId ? { ...row, status: responseData.status } : row
         ));
         toast.success(response?.data?.message || "Lead status updated successfully");
         handleCloseStatusModal();
@@ -676,7 +672,8 @@ const Lead = () => {
                       control={statusControl}
                       status={leadStatusOptions}
                       onSubmit={onSubmitStatus}
-                      errors={errors}
+                      errors={statusErrors}
+                      register={statusRegister}
                     />
 
                     {/* Import Modal */}

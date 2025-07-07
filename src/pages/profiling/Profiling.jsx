@@ -34,7 +34,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
   const [selectedProfileId, setSelectedProfileId] = useState(null);
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
@@ -115,7 +115,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, setCurrentPage]);
 
-  const fetchKanbanData = async () => {
+  const fetchKanbanData = useCallback(async () => {
     try {
       const response = await ProfilingService.getAllProfiling({
         page: currentPage,
@@ -131,12 +131,12 @@ const Profiling = ({ type, removeCreateButton }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
     fetchKanbanData();
-  }, [appliedFilters, fetchData]);
+  }, [appliedFilters, fetchData, fetchKanbanData]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -287,17 +287,11 @@ const Profiling = ({ type, removeCreateButton }) => {
   const onSubmitStatus = async (data) => {
     if (!selectedProfileId) return;
     try {
-      const { status } = data;
-      const requestBody = {
-        data: {
-          status: status ? status.value : null,
-        },
-      };
-      const response = await ProfilingService.changeProfilingStatus(selectedProfileId, requestBody);
+      const response = await ProfilingService.changeProfilingStatus(selectedProfileId, { data });
 
       if (response.status === 200) {
         setRows(prevRows => prevRows.map(row =>
-          row.id === selectedProfileId ? { ...row, status: data.status.value } : row
+          row.id === selectedProfileId ? { ...row, status: data.status } : row
         ));
         toast.success(response?.data?.message || "Profile status updated successfully");
         handleCloseStatusModal();
@@ -601,7 +595,8 @@ const Profiling = ({ type, removeCreateButton }) => {
                       control={statusControl}
                       status={profilingStatusOptions}
                       onSubmit={onSubmitStatus}
-                      errors={errors}
+                      errors={statusErrors}
+                      register={statusRegister}
                     />
 
                     {/* Import Modal */}

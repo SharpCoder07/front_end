@@ -65,8 +65,13 @@ const AsyncSearchOrCreateField = ({
           {...register(name)}
           value={typedText}
           onChange={(e) => {
+             const regex = /^[a-zA-Z0-9@_-]*$/;
+            if (!regex.test(e.target.value)) {
+              return;
+            }
             setTypedText(e.target.value);
             setValue(name, e.target.value);
+
           }}
         />
       ) : (

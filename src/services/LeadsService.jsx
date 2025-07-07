@@ -111,6 +111,9 @@ const LeadsService = {
       const response =  await api.post(`${BASE_URL}/lead/change/status/${id}`, data, axiosConfig);
       return response;
     }catch(error){
+      if (error.response.status === 422) {
+        throw error?.response?.data;
+      }
       console.log("Error in changing lead status.", error);
       throw new Error(error?.response?.data?.message || error.message);
     }
@@ -140,7 +143,7 @@ const LeadsService = {
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
-          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+          queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
         });
       }
 
@@ -164,6 +167,16 @@ const LeadsService = {
         console.log("Error in creating lead.", [error]);
         throw new Error(error?.response?.data?.message || error?.message);
       }
+    }
+  },
+
+    companyList: async (inputValue) => {
+    try {
+      return await api.get(`${BASE_URL}/lead/list/company`,  { params: { search: inputValue } }, axiosConfig);
+    } catch (error) {
+
+      console.log("Error in getting leads.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
     }
   },
 
