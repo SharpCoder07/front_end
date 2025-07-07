@@ -18,8 +18,9 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 function ViewLead() {
     const { id } = useParams();
@@ -29,7 +30,7 @@ function ViewLead() {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
     const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl } = useForm();
-    const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
     const [assigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
     const [showFvAssignModal, setShowFvAssignModal] = useState(false);
@@ -49,7 +50,6 @@ function ViewLead() {
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
     const navigate = useNavigate();
-    const location = useLocation();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -69,6 +69,7 @@ function ViewLead() {
         { label: 'Tags', key: 'tags' },
         { label: 'Source', key: 'source' },
         { label: 'Designation', key: 'designation' },
+        { label: 'Reason', key: 'reason' },
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'BOM (Bill of material) size', key: 'bom' },
         { label: 'Website', key: 'website' },
@@ -287,18 +288,13 @@ function ViewLead() {
             setLoading(false);
         }
     };
-    const handleChangeLeadStatus = async (id, status) => {
+    const handleChangeLeadStatus = async (id, data) => {
         setLoading(true);
-        const requestBody = {
-            data: {
-                status: status ? status.value : 'quotation-shared',
-            },
-        };
-
         try {
-            const response = await LeadsService.changeLeadStatus(id, requestBody);
-
+            const response = await LeadsService.changeLeadStatus(id, {data});
             if (response.status === 200) {
+                const responseData = response?.data?.data;
+                setLead((prevLead) => ({ ...prevLead, responseData }));
                 toast.success(response?.data?.message || "Lead status updated successfully");
                 return true;
             } else {
@@ -306,7 +302,8 @@ function ViewLead() {
                 return false;
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error occurred while updating lead status');
+            setLoading(false);
+            handleApiError(error);
             console.error('Error in updating lead status', error);
             return false;
         }
@@ -326,10 +323,9 @@ function ViewLead() {
     };
 
     const onSubmitStatus = async (data) => {
-        const { status } = data;
-        const isSuccess = await handleChangeLeadStatus(id, status);
+        const isSuccess = await handleChangeLeadStatus(id, data);
         if (isSuccess) {
-            setLead((prevLead) => ({ ...prevLead, status: status.value }));
+            setLead((prevLead) => ({ ...prevLead, status: data.status }));
             handleCloseStatusModal();
         }
     };
@@ -451,7 +447,8 @@ function ViewLead() {
                         control={statusControl}
                         status={leadStatusOptions}
                         onSubmit={onSubmitStatus}
-                        errors={errors}
+                        errors={statusErrors}
+                        register={statusRegister}
                     />
                 )}
 

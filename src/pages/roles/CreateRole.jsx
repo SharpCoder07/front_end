@@ -103,7 +103,7 @@ const CreateRole = () => {
                                 <div className="card row p-4">
                                     <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                                         <div className="row">
-                                            <div className="col-12 col-md-12 pb-3">
+                                            <div className="col-12 col-md-12">
                                                 <div className="form-group">
                                                     <input
                                                         type="text"
@@ -128,11 +128,11 @@ const CreateRole = () => {
                                                         <table className="table table-sm table-nowrap card-table">
                                                             <thead>
                                                                 <tr>
-                                                                    <th className="sticky-top sticky-left">MODULE</th>
+                                                                    <th className="sticky-top c-pd-2 sticky-left">MODULE</th>
                                                                     {
                                                                         permissions.length > 0 ? (
                                                                             <>
-                                                                                <th className="text-center sticky-top">
+                                                                                <th className="text-center c-pd-2 sticky-top">
                                                                                     <div className="form-check">
                                                                                         <label className="form-check-label" htmlFor={`switch_${module.id}_all`}></label>
                                                                                         <small className="text-body-secondary">
@@ -141,7 +141,7 @@ const CreateRole = () => {
                                                                                     </div>
                                                                                 </th>
                                                                                 {permissions.map((permission) => (
-                                                                                    <th className="text-center sticky-top" key={`head_${permission.id}`} >
+                                                                                    <th className="text-center c-pd-2 sticky-top" key={`head_${permission.id}`} >
                                                                                         <div className="form-check">
                                                                                             <label className="form-check-label" htmlFor={`switch_${module.id}_${permission.id}`}></label>
                                                                                             <small className="text-body-secondary">
@@ -161,8 +161,8 @@ const CreateRole = () => {
                                                                 {
                                                                     modules.map((module) => (
                                                                         <tr key={`module_${module.id}`}>
-                                                                            <td className="sticky-left">
-                                                                                <div className="form-group">
+                                                                            <td className="sticky-left c-pd-2">
+                                                                                <div className="">
                                                                                     <label className="form-label">
                                                                                         {module.label || '-'}
                                                                                     </label>
@@ -171,7 +171,7 @@ const CreateRole = () => {
                                                                             {
                                                                                 permissions.length > 0 ? (
                                                                                     <>
-                                                                                        <td className="text-center" key={`module_${module.id}_all`}>
+                                                                                        <td className="text-center c-pd-2" key={`module_${module.id}_all`}>
                                                                                             <div className="form-check d-inline-block me-n3">
                                                                                                 <input
                                                                                                     className="form-check-input"
@@ -189,7 +189,7 @@ const CreateRole = () => {
                                                                                             </div>
                                                                                         </td>
                                                                                         {permissions.map((permission) => (
-                                                                                            <td className="text-center" key={`module_${module.id}_perm_${permission.id}`}>
+                                                                                            <td className="text-center c-pd-2" key={`module_${module.id}_perm_${permission.id}`}>
                                                                                                 <div className="form-check d-inline-block me-n3">
                                                                                                     <input className="form-check-input" type="checkbox" id={`switch_${module.id}_${permission.id}`} checked={selectedPermissions[module.id]?.includes(permission.id) || false} onChange={() => handlePermissionChange(module.id, permission.id)} />
                                                                                                 </div>

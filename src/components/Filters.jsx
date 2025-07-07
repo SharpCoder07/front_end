@@ -42,7 +42,11 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
         // const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
         const formateedFilters = {};
         for (const key in filters) {
-            formateedFilters[`filters[${key}]`] = filters[key] || '';
+            if(key.startsWith('filters[')) {
+                formateedFilters[key] = filters[key] || '';
+            }else{
+                formateedFilters[`filters[${key}]`] = filters[key] || '';
+            }
         }
         setInputValues({}); 
         setSelectedOptions({});
