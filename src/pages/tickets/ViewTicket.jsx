@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams, useNavigate} from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -19,9 +19,13 @@ import { statusClasses, priorityClasses, priorityOptions, statusOptions } from '
 import { DateFormat, DateTimeFormat } from '../../utils/DateFormat';
 import AnonymousTicketService from '../../services/AnonymousTicketService';
 import CustomAccordion from './model/CustomAccordion';
+import TechVisitModal from './model/TechVisitModal';
+import TechVisitService from '../../services/TechVisitService';
+import TechVisitCard from './TechVisitCard';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
+    const { register: techVisitRegister, handleSubmit: techVisitHandleSubmit, formState: { errors: techVisitErrors }, reset: techVisitReset, setValue: techVisitSetValue } = useForm();
     const referenceForm = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
@@ -44,6 +48,10 @@ const ViewTicket = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
+    const [showTechVisitModal, setShowTechVisitModal] = useState(false);
+    const [techVisitData, setTechVisitData] = useState({});
+    const [hoveredVisitIndex, setHoveredVisitIndex] = useState(null);
+    const [visitId, setVisitId] = useState(null);
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -65,6 +73,9 @@ const ViewTicket = () => {
                 if (response.status === 200) {
                     const responseData = response?.data?.data;
                     setTicket(responseData);
+                    if (responseData?.techVisits?.length > 0) {
+                        setTechVisitData(responseData?.techVisits[responseData?.techVisits?.length - 1]);
+                    }
                     referenceForm.setValue('reference_ticket', response?.data?.data?.reference_ticket || '');
                 } else {
                     console.error('Unexpected response:', response);
@@ -275,13 +286,13 @@ const ViewTicket = () => {
     const onContactSubmit = async (data) => {
         try {
             let selectedService = null;
-                if (service === 'basic') {
-                    selectedService = ProductTicketService;
-                } else if (service === 'premium') {
-                    selectedService = SubscriptionTicketService;
-                } else {
-                    selectedService = AnonymousTicketService;
-                }
+            if (service === 'basic') {
+                selectedService = ProductTicketService;
+            } else if (service === 'premium') {
+                selectedService = SubscriptionTicketService;
+            } else {
+                selectedService = AnonymousTicketService;
+            }
             const response = await selectedService.updateContact(id, { data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
@@ -294,6 +305,61 @@ const ViewTicket = () => {
             toast.error(error?.response?.data?.message || error?.message || 'Error while updating contact');
             console.error('Error in updating contact', error);
         }
+    };
+
+    const onTechVisitSubmit = async (data) => {
+        try {
+            data.type_id = id;
+            data.type = type;
+            data.ticket_id = ticket?.ticket_no || 0;
+            const response = visitId
+                ? await TechVisitService.update(visitId, { data })
+                : await TechVisitService.create({ data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message);
+                setTicket((prev) => {
+                    const existingVisits = prev.techVisits || [];
+
+                    // If update, replace existing visit
+                    const updatedVisits = visitId
+                        ? existingVisits.map((visit) =>
+                            visit.id === visitId ? response.data.data : visit
+                        )
+                        : [...existingVisits, response.data.data];
+
+                    // Sort by visited_at descending (most recent first)
+                    const sortedVisits = updatedVisits.sort(
+                        (a, b) => new Date(b.visited_at) - new Date(a.visited_at)
+                    );
+
+                    return {
+                        ...prev,
+                        techVisits: sortedVisits,
+                    };
+                });
+
+                techVisitReset();
+                setVisitId(null);
+                setShowTechVisitModal(false);
+            } else {
+                toast.error(response?.data?.message || "An error occurred updating tech visit");
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error?.message || 'Error while updating tech visit');
+            console.error('Error in updating tech visit', error);
+        }
+    };
+
+    const handleTechVisitModal = async (id = null) => {
+        if (id) {
+            setVisitId(id);
+            const response = await TechVisitService.get(id);
+            if (response.status === 200) {
+                setTechVisitData(response?.data?.data);
+            }
+        }
+        setShowTechVisitModal(true);
+
     };
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
@@ -314,7 +380,7 @@ const ViewTicket = () => {
                                 button_label3="Back"
                                 buttonAttributes1={{ onClick: handleButtonClick }}
                                 buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                                buttonAttributes3={{ onClick: () => navigate(-1)}}
+                                buttonAttributes3={{ onClick: () => navigate(-1) }}
                                 className1="btn btn-sm btn-info"
                                 className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                                 className3="btn btn-sm btn-primary ms-2"
@@ -366,183 +432,185 @@ const ViewTicket = () => {
                                         </div>
                                     </div>
                                     <div className='d-flex justify-content-between'>
-                                    <div className="col-12 col-sm-12 col-md-8">
-                                        <div className="card-body">
-                                            <div className="row">
-                                                <div className="col-12 col-md-12 col-lg-12 mb-4">
-                                                    <div className="card p-4">
-                                                        <div className="row">
-                                                            <div className="col-12">
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    {service === 'basic' ? (
-                                                                        <>
-                                                                            <label className="form-label">Product Name:</label>
-                                                                            <span>{ticket.customerProduct?.product?.name || 'N/A'}</span>
-                                                                        </>
-                                                                    ) : service === 'premium' ? (
-                                                                        <>
-                                                                            <label className="form-label">Plan Name:</label>
-                                                                            <span>{ticket.subscription?.plan?.name || 'N/A'}</span>
-                                                                        </>
-                                                                    ) : null}
-                                                                </div>
-                                                                <div className="form-group d-flex justify-content-between mb-3" >
-                                                                    <label className="form-label">Assigned To:</label>
-                                                                    <span className='text-capitalize badge bg-info editable-field' onClick={() => handleAssign(ticket.id)}>{ticket.assignedTo?.name || 'Assign Now'}</span>
-                                                                </div>
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    <label className="form-label">Description:</label>
-                                                                    <span>{ticket.description || 'N/A'}</span>
-                                                                </div>
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    <label className="form-label">Created By:</label>
-                                                                    <span>{ticket.createdBy?.name || 'N/A'}</span>
-                                                                </div>
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    <label className="form-label">Customer:</label>
-                                                                    {service === 'basic' || service === 'anonymous' ? (
-                                                                        <span>{ticket?.customer?.company || 'N/A'}</span>) : (
-                                                                        <span>{ticket?.subscription?.customer?.company || 'N/A'}</span>
-                                                                    )}
-                                                                </div>
-                                                                <div className="form-group d-flex justify-content-between mb-3">
-                                                                    <label className="form-label">Created At:</label>
-                                                                    <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
-                                                                </div>
-                                                                {service === 'basic' && (
-                                                                    <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
-                                                                        <label className="form-label">Reference Ticket No (OEM):</label>
-
-                                                                        <div className="relative-container mb-2">
-                                                                            <input
-                                                                                type='text'
-                                                                                className='form-control'
-                                                                                {...referenceForm.register('reference_ticket', { required: "Reference ticket is required" })}
-                                                                                placeholder='Reference Ticket No (OEM)'
-                                                                            />
-
-                                                                            {referenceForm.formState.errors.reference_ticket && (
-                                                                                <small className="text-danger error-text">
-                                                                                    {referenceForm.formState.errors.reference_ticket.message}
-                                                                                </small>
-                                                                            )}
-                                                                        </div>
-
-                                                                        <button type="submit" className='btn btn-primary btn-sm'>Save</button>
-                                                                    </form>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    {service === 'premium' && (
+                                        <div className="col-12 col-sm-12 col-md-8">
+                                            <div className="card-body">
+                                                <div className="row">
+                                                    <div className="col-12 col-md-12 col-lg-12 mb-4">
                                                         <div className="card p-4">
                                                             <div className="row">
                                                                 <div className="col-12">
-                                                                    <h3 className='text-primary'>Subscription Details</h3>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        {service === 'basic' ? (
+                                                                            <>
+                                                                                <label className="form-label">Product Name:</label>
+                                                                                <span>{ticket.customerProduct?.product?.name || 'N/A'}</span>
+                                                                            </>
+                                                                        ) : service === 'premium' ? (
+                                                                            <>
+                                                                                <label className="form-label">Plan Name:</label>
+                                                                                <span>{ticket.subscription?.plan?.name || 'N/A'}</span>
+                                                                            </>
+                                                                        ) : null}
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3" >
+                                                                        <label className="form-label">Assigned To:</label>
+                                                                        <span className='text-capitalize badge bg-info editable-field' onClick={() => handleAssign(ticket.id)}>{ticket.assignedTo?.name || 'Assign Now'}</span>
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        <label className="form-label">Description:</label>
+                                                                        <span>{ticket.description || 'N/A'}</span>
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        <label className="form-label">Created By:</label>
+                                                                        <span>{ticket.createdBy?.name || 'N/A'}</span>
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        <label className="form-label">Customer:</label>
+                                                                        {service === 'basic' || service === 'anonymous' ? (
+                                                                            <span>{ticket?.customer?.company || 'N/A'}</span>) : (
+                                                                            <span>{ticket?.subscription?.customer?.company || 'N/A'}</span>
+                                                                        )}
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        <label className="form-label">Created At:</label>
+                                                                        <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
+                                                                    </div>
+                                                                    {service === 'basic' && (
+                                                                        <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
+                                                                            <label className="form-label">Reference Ticket No (OEM):</label>
 
-                                                                    <div className="form-group d-flex justify-content-between mb-3">
-                                                                        <label className="form-label">Start Date:</label>
-                                                                        <span>{DateFormat(ticket.subscription?.start_date) || 'N/A'}</span>
-                                                                    </div>
-                                                                    <div className="form-group d-flex justify-content-between mb-3">
-                                                                        <label className="form-label">End Date</label>
-                                                                        <span>{DateFormat(ticket.subscription?.end_date) || 'N/A'}</span>
-                                                                    </div>
-                                                                    <div className="form-group d-flex justify-content-between mb-3">
-                                                                        <label className="form-label">Status</label>
-                                                                        <span className={`badge mb-auto ${ticket?.subscription?.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
-                                                                            {ticket?.subscription?.status}
-                                                                        </span>
+                                                                            <div className="relative-container mb-2">
+                                                                                <input
+                                                                                    type='text'
+                                                                                    className='form-control'
+                                                                                    {...referenceForm.register('reference_ticket', { required: "Reference ticket is required" })}
+                                                                                    placeholder='Reference Ticket No (OEM)'
+                                                                                />
 
-                                                                    </div>
+                                                                                {referenceForm.formState.errors.reference_ticket && (
+                                                                                    <small className="text-danger error-text">
+                                                                                        {referenceForm.formState.errors.reference_ticket.message}
+                                                                                    </small>
+                                                                                )}
+                                                                            </div>
+
+                                                                            <button type="submit" className='btn btn-primary btn-sm'>Save</button>
+                                                                        </form>
+                                                                    )}
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                    )}
-                                                    <div className="card mt-4">
+                                                        {service === 'premium' && (
+                                                            <div className="card p-4">
+                                                                <div className="row">
+                                                                    <div className="col-12">
+                                                                        <h3 className='text-primary'>Subscription Details</h3>
 
-                                                        <div className="card-body">
-                                                            <div className="mt-4">
-                                                                {comments?.length ? (
-                                                                    comments.map(({ replier, reply, createdAt }, index) => {
-                                                                        const { name } = replier || {};
-                                                                        const guard = user?.gaurd || 'user';
-                                                                        const companyName = user?.company_name || 'N/A';
+                                                                        <div className="form-group d-flex justify-content-between mb-3">
+                                                                            <label className="form-label">Start Date:</label>
+                                                                            <span>{DateFormat(ticket.subscription?.start_date) || 'N/A'}</span>
+                                                                        </div>
+                                                                        <div className="form-group d-flex justify-content-between mb-3">
+                                                                            <label className="form-label">End Date</label>
+                                                                            <span>{DateFormat(ticket.subscription?.end_date) || 'N/A'}</span>
+                                                                        </div>
+                                                                        <div className="form-group d-flex justify-content-between mb-3">
+                                                                            <label className="form-label">Status</label>
+                                                                            <span className={`badge mb-auto ${ticket?.subscription?.status === 'active' ? 'bg-success' : 'bg-danger'}`}>
+                                                                                {ticket?.subscription?.status}
+                                                                            </span>
 
-                                                                        return (
-                                                                            <div
-                                                                                key={index}
-                                                                                className="mb-3 p-2 border-bottom"
-                                                                                style={{
-                                                                                    boxShadow: '0 2px 4px rgba(203, 204, 223, 0.1)',
-                                                                                    borderRadius: '8px',
-                                                                                }}
-                                                                            >
-                                                                                <div className="d-flex justify-content-between align-items-center">
-                                                                                    <div>
-                                                                                        <strong className="me-1 text-primary">{name}</strong>
-                                                                                        <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
-                                                                                    </div>
-                                                                                    <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
-                                                                                </div>
-                                                                                <p className="mt-2 mb-0 small">{reply}</p>
-                                                                            </div>
-                                                                        );
-                                                                    })
-                                                                ) : (
-                                                                    <p>No replies yet.</p>
-                                                                )}
-                                                            </div>
-                                                            <div className="form-group position-relative">
-                                                                <form onSubmit={handleSubmit(onSubmit)}>
-                                                                    <textarea
-                                                                        {...register('reply', { required: true, maxLength: 255 })}
-                                                                        className="form-control"
-                                                                        name='reply'
-                                                                        data-autosize
-                                                                        rows="1"
-                                                                        placeholder="Add a reply"
-                                                                        style={{ paddingRight: '60px', paddingBottom: '30px' }}
-                                                                    ></textarea>
-                                                                    {errors.reply && (
-                                                                        <small className="text-danger">Reply is required</small>
-                                                                    )}
-
-                                                                    {/* Icons Positioned Inside the Textarea */}
-                                                                    <div className="position-absolute d-flex justify-content-end" style={{ bottom: '10px', right: '10px' }}>
-                                                                        {/* Paperclip Icon */}
-                                                                        <button
-                                                                            type="button"
-                                                                            className="btn btn-light btn-sm me-2"
-                                                                            title="Attach File"
-                                                                            onClick={() => console.log('File button clicked')}
-                                                                        >
-                                                                            <i className="fe fe-paperclip"></i>
-                                                                        </button>
-
-                                                                        {/* Reply Button */}
-                                                                        <button type="submit" className="btn btn-primary btn-sm" title="Submit Reply">
-                                                                            Reply
-                                                                        </button>
+                                                                        </div>
                                                                     </div>
-                                                                </form>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                        <div className="card mt-4">
+
+                                                            <div className="card-body">
+                                                                <div className="mt-4">
+                                                                    {comments?.length ? (
+                                                                        comments.map(({ replier, reply, createdAt }, index) => {
+                                                                            const { name } = replier || {};
+                                                                            const guard = user?.gaurd || 'user';
+                                                                            const companyName = user?.company_name || 'N/A';
+
+                                                                            return (
+                                                                                <div
+                                                                                    key={index}
+                                                                                    className="mb-3 p-2 border-bottom"
+                                                                                    style={{
+                                                                                        boxShadow: '0 2px 4px rgba(203, 204, 223, 0.1)',
+                                                                                        borderRadius: '8px',
+                                                                                    }}
+                                                                                >
+                                                                                    <div className="d-flex justify-content-between align-items-center">
+                                                                                        <div>
+                                                                                            <strong className="me-1 text-primary">{name}</strong>
+                                                                                            <small className="text-muted"> ({`${guard} - ${companyName}`})</small>
+                                                                                        </div>
+                                                                                        <small className="text-muted">{new Date(createdAt).toLocaleString()}</small>
+                                                                                    </div>
+                                                                                    <p className="mt-2 mb-0 small">{reply}</p>
+                                                                                </div>
+                                                                            );
+                                                                        })
+                                                                    ) : (
+                                                                        <p>No replies yet.</p>
+                                                                    )}
+                                                                </div>
+                                                                <div className="form-group position-relative">
+                                                                    <form onSubmit={handleSubmit(onSubmit)}>
+                                                                        <textarea
+                                                                            {...register('reply', { required: true, maxLength: 255 })}
+                                                                            className="form-control"
+                                                                            name='reply'
+                                                                            data-autosize
+                                                                            rows="1"
+                                                                            placeholder="Add a reply"
+                                                                            style={{ paddingRight: '60px', paddingBottom: '30px' }}
+                                                                        ></textarea>
+                                                                        {errors.reply && (
+                                                                            <small className="text-danger">Reply is required</small>
+                                                                        )}
+
+                                                                        {/* Icons Positioned Inside the Textarea */}
+                                                                        <div className="position-absolute d-flex justify-content-end" style={{ bottom: '10px', right: '10px' }}>
+                                                                            {/* Paperclip Icon */}
+                                                                            <button
+                                                                                type="button"
+                                                                                className="btn btn-light btn-sm me-2"
+                                                                                title="Attach File"
+                                                                                onClick={() => console.log('File button clicked')}
+                                                                            >
+                                                                                <i className="fe fe-paperclip"></i>
+                                                                            </button>
+
+                                                                            {/* Reply Button */}
+                                                                            <button type="submit" className="btn btn-primary btn-sm" title="Submit Reply">
+                                                                                Reply
+                                                                            </button>
+                                                                        </div>
+                                                                    </form>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                {/* <div className="col-12 col-md-12 col-lg-4 mb-4">
+                                                    {/* <div className="col-12 col-md-12 col-lg-4 mb-4">
                                                 <RecentActivity type={type} />
                                             </div> */}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div className='col-12 col-sm-12 col-md-4 mt-4'>
-                                      <CustomAccordion
-                                      ticket={ticket}
-                                      onContactSubmit={onContactSubmit}
-                                      type={type}
-                                      />
-                                    </div>
+                                        <div className='col-12 col-sm-12 col-md-4 mt-4'>
+                                            <CustomAccordion
+                                                ticket={ticket}
+                                                onContactSubmit={onContactSubmit}
+                                                type={type}
+                                            />
+                                            {/* New Tech Visit Section */}
+                                            <TechVisitCard ticket={ticket} key={ticket.id} handleTechVisitModal={handleTechVisitModal} hoveredVisitIndex={hoveredVisitIndex} setHoveredVisitIndex={setHoveredVisitIndex} />
+                                        </div>
                                     </div>
                                 </div>
                                 <LogsTable allCallLogs={allCallLogs} />
@@ -588,6 +656,22 @@ const ViewTicket = () => {
                     handleCallLog={handleCallLog}
                     reset={reset}
                     today={today}
+                />
+            )}
+            {showTechVisitModal && (
+                <TechVisitModal
+                    show={showTechVisitModal}
+                    onClose={() => setShowTechVisitModal(false)}
+                    handleSubmit={techVisitHandleSubmit}
+                    onSubmit={onTechVisitSubmit}
+                    register={techVisitRegister}
+                    errors={techVisitErrors}
+                    reset={techVisitReset}
+                    techVisitData={techVisitData}
+                    setTechVisitData={setTechVisitData}
+                    ticket={ticket}
+                    visitId={visitId}
+                    setValue={techVisitSetValue}
                 />
             )}
             <ToastContainer containerId={'ticket-toast-container'} />
