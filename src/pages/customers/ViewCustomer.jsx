@@ -582,7 +582,6 @@ const ViewCustomer = () => {
     }
     const renderVisit = (tab, visits) => {
         const tabCurrentState = tabState[tab];
-        console.log('tabCurrentState.isListVisible', tabCurrentState.isListVisible);
         if (tabCurrentState.isListVisible && customer?.fieldVisits) {
             return (
                 <Visit

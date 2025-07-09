@@ -21,7 +21,7 @@ import ViewCallLog from '../../../renewals/modals/ViewCallLog';
 
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
-  const { formState: { errors }, control, handleSubmit, reset, register, setValue } = useForm();
+  const { formState: { errors }, control, handleSubmit, reset, register, setValue, watch } = useForm();
   const [showProductModal, setShowProductModal] = useState(false);
   const [products, setProducts] = useState(initialProducts || []);
   const [productList, setProductList] = useState([]);
@@ -456,6 +456,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           reset={reset}
           productList={productList}
           initialValues={editingProduct}
+          watch={watch}
         />
       )}
 

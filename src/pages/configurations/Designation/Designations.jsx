@@ -24,7 +24,7 @@ const Designations = () => {
   }
   const columns = [
     { Header: '', accessor: '' },
-    { Header: 'Name', accessor: 'name' },
+    { Header: 'Name', accessor: 'name' , redirect: 'toEdit' },
     { Header: 'Description', accessor: 'description' },
     { Header: 'Department', accessor: 'department.name' },
     { Header: 'Status', accessor: 'status' },

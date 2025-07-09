@@ -12,7 +12,6 @@ import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils';
 import ConfirmModal from "../../modals/ConfirmModal";
 
 const ListCategory = () => {
-
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
@@ -26,7 +25,7 @@ const ListCategory = () => {
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
-        { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
+        { Header: 'Name', accessor: 'name', sample: 'Sample Data' , redirect: 'toEdit'},
         { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
         { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },

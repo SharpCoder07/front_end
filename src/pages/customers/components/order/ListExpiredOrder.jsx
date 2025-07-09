@@ -19,7 +19,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null);
     const expiredOrders = products.filter(product =>
-        product?.expiry_date && product.expiry_date.split('T')[0] < today
+        product?.expiry_date && product.expiry_date.split('T')[0] <= today
     );
 
     const sendEmail = async (id) => {

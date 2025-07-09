@@ -5,8 +5,9 @@ import Select from 'react-select';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 import SelectTag from '../../../../components/SelectTag';
 
-const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, flag, product = {} }) => {
+const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, watch, flag, product = {} }) => {
     const initialized = useRef(false);
+    const startDate = watch('start_date');
     const [categoryHasSubscription, setCategoryHasSubscription] = useState(false);
     const statusOptions = [
         { value: 'active', label: 'Active' },
@@ -159,8 +160,12 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                     type="date"
                                     {...register("expiry_date", {
                                         required: categoryHasSubscription ? "Expiry date is required." : false,
+                                        validate: (value) => {
+                                            return !startDate || value > startDate || "Expiry date must be after start date";
+                                        },
                                     })}
-                                    readOnly={product?.categoryType === 'subscription' && flag ==='addon' ? true : false}
+                                    min={startDate}
+                                    readOnly={product?.categoryType === 'subscription' && flag === 'addon' ? true : false}
                                     className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
                                 />
                                 {errors.expiry_date && <span className="text-danger mt-2">{errors.expiry_date.message}</span>}
@@ -168,7 +173,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                         </div>)}
                     <div className="row mt-3">
                         <div className="col-12 col-md-6">
-                                <SelectTag
+                            <SelectTag
                                 name="status"
                                 control={control}
                                 options={statusOptions}
