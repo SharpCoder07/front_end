@@ -4,7 +4,6 @@ import { TbTrash } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
 
 const ListFieldVisit = ({visits, loading, superAdmin, handleDeleteClick, offset}) => {
-    console.log(visits);
     const getStatusBadgeClass = (status) => {
         switch (status) {
             case 'cancelled':
