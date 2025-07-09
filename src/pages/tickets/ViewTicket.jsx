@@ -22,6 +22,7 @@ import CustomAccordion from './model/CustomAccordion';
 import TechVisitModal from './model/TechVisitModal';
 import TechVisitService from '../../services/TechVisitService';
 import TechVisitCard from './TechVisitCard';
+import { handleApiError } from '../../handlers/ValidationErrorHandler'
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -317,27 +318,7 @@ const ViewTicket = () => {
                 : await TechVisitService.create({ data });
             if (response.status === 200) {
                 toast.success(response?.data?.message);
-                setTicket((prev) => {
-                    const existingVisits = prev.techVisits || [];
-
-                    // If update, replace existing visit
-                    const updatedVisits = visitId
-                        ? existingVisits.map((visit) =>
-                            visit.id === visitId ? response.data.data : visit
-                        )
-                        : [...existingVisits, response.data.data];
-
-                    // Sort by visited_at descending (most recent first)
-                    const sortedVisits = updatedVisits.sort(
-                        (a, b) => new Date(b.visited_at) - new Date(a.visited_at)
-                    );
-
-                    return {
-                        ...prev,
-                        techVisits: sortedVisits,
-                    };
-                });
-
+                setUpdatedTechVisits(response?.data?.data);
                 techVisitReset();
                 setVisitId(null);
                 setShowTechVisitModal(false);
@@ -361,6 +342,40 @@ const ViewTicket = () => {
         setShowTechVisitModal(true);
 
     };
+
+    const handleApproval = async (id, is_approved) => {
+        try {
+            const data = { is_approved };
+            const response = await TechVisitService.approveOrReject(id, { data });
+            if (response.status === 200) {
+                setUpdatedTechVisits(response?.data?.data);
+                toast.success(response?.data?.message || `Visit ${is_approved ? 'approved' : 'rejected'} successfully`)
+            }
+        } catch (error) {
+            handleApiError(error);
+            console.error(error?.response?.data?.message);
+        }
+    }
+
+    const setUpdatedTechVisits = (updatedVisit) => {
+        setTicket((prev) => {
+            const existingVisits = prev.techVisits || [];
+
+            const updatedVisits = existingVisits.some(v => v.id === updatedVisit.id)
+                ? existingVisits.map((v) => (v.id === updatedVisit.id ? updatedVisit : v))
+                : [...existingVisits, updatedVisit];
+
+            const sortedVisits = updatedVisits.sort(
+                (a, b) => new Date(b.visited_at) - new Date(a.visited_at)
+            );
+
+            return {
+                ...prev,
+                techVisits: sortedVisits,
+            };
+        });
+    };
+
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
@@ -609,7 +624,14 @@ const ViewTicket = () => {
                                                 type={type}
                                             />
                                             {/* New Tech Visit Section */}
-                                            <TechVisitCard ticket={ticket} key={ticket.id} handleTechVisitModal={handleTechVisitModal} hoveredVisitIndex={hoveredVisitIndex} setHoveredVisitIndex={setHoveredVisitIndex} />
+                                            <TechVisitCard
+                                                ticket={ticket}
+                                                key={ticket.id}
+                                                handleTechVisitModal={handleTechVisitModal}
+                                                hoveredVisitIndex={hoveredVisitIndex}
+                                                setHoveredVisitIndex={setHoveredVisitIndex}
+                                                handleApproval={handleApproval}
+                                            />
                                         </div>
                                     </div>
                                 </div>

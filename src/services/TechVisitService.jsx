@@ -77,15 +77,15 @@ const TechVisitService = {
 //     }
 //   },
 
-//   changeStatus: async (id, data) => {
-//     try{
-//       const response =  await api.post(`${BASE_URL}/tech-visits/change/status/${id}`, data, axiosConfig);
-//       return response;
-//     }catch(error){
-//       console.log("Error in changing tech-visits status.", error);
-//       throw new Error(error?.response?.data?.message || error.message);
-//     }
-//   },
+  approveOrReject: async (id, data) => {
+    try{
+      const response =  await api.patch(`${BASE_URL}/tech-visits/${id}/approval`, data, axiosConfig);
+      return response;
+    }catch(error){
+      console.log("Error in changing tech-visits status.", error);
+      throw new Error(error?.response?.data?.message || error.message);
+    }
+  },
 
    getFieldVisitFilter: async ({field, search, filters} = {}) => {
     try {
@@ -101,11 +101,11 @@ const TechVisitService = {
       }
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-      const url = `${BASE_URL}/field-visits/dynamic/list${queryString}`;
+      const url = `${BASE_URL}/tech-visits/dynamic/list${queryString}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting field visit filters", [error])
+      console.log("Error in getting tech visit filters", [error])
       throw new Error(error.response?.data?.message || error.message);
     }
   },
@@ -124,11 +124,11 @@ const TechVisitService = {
       }
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-      const url = `${BASE_URL}/field-visits/customer/${id}${queryString}`;
+      const url = `${BASE_URL}/tech-visits/customer/${id}${queryString}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting field visit filters", [error])
+      console.log("Error in getting tech visit filters", [error])
       throw new Error(error.response?.data?.message || error.message);
     }
   },

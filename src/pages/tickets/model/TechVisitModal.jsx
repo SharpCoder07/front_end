@@ -19,6 +19,7 @@ const TechVisitModal = ({
         setValue("visited_at", FormatForDatetimeLocal(techVisitData.visited_at));
         setValue("destination", techVisitData.destination || "");
         setValue("remark", techVisitData.remark || "");
+        setValue("is_approved", techVisitData.is_approved || "");
       }
   }, [visitId, ticket, setValue, techVisitData]);
 
@@ -58,6 +59,16 @@ const TechVisitModal = ({
             />
             {errors?.destination?.message && (
               <small className="text-danger">{errors.destination.message}</small>
+            )}
+          </div>
+          <div className="mb-3">
+            <label className="form-label me-2" htmlFor='is_approved'>Is Approved</label>
+            <input
+              type="checkbox"
+              {...register('is_approved')}
+            />
+            {errors?.is_approved?.message && (
+              <small className="text-danger">{errors.is_approved.message}</small>
             )}
           </div>
 

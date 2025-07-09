@@ -9,6 +9,7 @@ import UseDebounce from '../../../../hooks/UseDebounce';
 import { DebounceDelay } from '../../../../utils/ConstantUtils';
 import ConfirmModal from '../../../../modals/ConfirmModal';
 import { toast } from 'react-toastify';
+import TechVisitService from '../../../../services/TechVisitService';
 
 const Visit = ({ company, customerId, superAdmin }) => {
   const [activeTab, setActiveTab] = useState('fieldVisit');
@@ -41,7 +42,9 @@ const Visit = ({ company, customerId, superAdmin }) => {
   const fetchCustomerVisits = useCallback(async () => {
     setLoding(true);
     try {
-      const response = await FieldVisitService.getByCustomer({
+      const service =
+      activeTab === 'fieldVisit' ? FieldVisitService : TechVisitService;
+      const response = await service.getByCustomer({
         id: customerId,
         page: currentPage ?? 1,
         limit: itemsPerPage,
@@ -51,16 +54,15 @@ const Visit = ({ company, customerId, superAdmin }) => {
       });
       if (response.status === 200) {
         setLoding(false);
-        setVisits(response?.data?.data?.fieldVisits);
+        setVisits(response?.data?.data?.visits);
         setTotalPages(response?.data?.data?.totalPages);
         setCurrentPage(response?.data?.data?.currentPage);
-        console.log(response?.data?.data);
       }
     } catch (error) {
       setLoding(false);
       console.error("Error fetching customer visits:", error);
     }
-  }, [appliedFilters, currentPage, customerId, debouncedSearchTerm, itemsPerPage, offset]);
+  }, [activeTab, appliedFilters, currentPage, customerId, debouncedSearchTerm, itemsPerPage, offset]);
 
   useEffect(() => {
     fetchCustomerVisits();

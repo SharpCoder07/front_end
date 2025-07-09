@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
-import { FiCalendar, FiEdit, FiMapPin, FiMessageSquare, FiPlus, FiTool } from 'react-icons/fi';
+import { FiCalendar, FiEdit, FiMapPin, FiMessageSquare, FiPlus, FiTool, FiCodepen } from 'react-icons/fi';
 import { DateTimeFormat } from '../../utils/DateFormat';
+import { FaCheck, FaTimes, FaClock } from 'react-icons/fa';
 
 
-const TechVisitCard = ({ ticket, handleTechVisitModal, hoveredVisitIndex, setHoveredVisitIndex }) => {
+
+const TechVisitCard = ({ ticket, handleTechVisitModal, hoveredVisitIndex, setHoveredVisitIndex, handleApproval }) => {
     const [expandedRemarkIds, setExpandedRemarkIds] = useState([]);
     const toggleRemark = (id) => {
         setExpandedRemarkIds((prev) =>
@@ -86,7 +88,33 @@ const TechVisitCard = ({ ticket, handleTechVisitModal, hoveredVisitIndex, setHov
                                         <div className="small text-muted">
                                             <div className="d-flex align-items-center mb-1">
                                                 <FiMapPin size={14} className="me-2" />
-                                                {visit.destination || 'No destination specified'}
+                                                {visit.destination || 'N/A'}
+                                            </div>
+                                            <div className="d-flex align-items-center mb-1">
+                                                <FiCodepen size={14} className="me-2" />
+                                                {visit.is_approved === null ? (
+                                                    <span className="badge bg-warning text-dark d-flex align-items-center gap-2">
+                                                        <FaClock className="me-1" /> Pending Approval
+                                                        <FaCheck
+                                                            className="text-success cursor-pointer"
+                                                            title="Approve"
+                                                            onClick={() => handleApproval(visit.id, true)}
+                                                        />
+                                                        <FaTimes
+                                                            className="text-danger cursor-pointer"
+                                                            title="Reject"
+                                                            onClick={() => handleApproval(visit.id, false)}
+                                                        />
+                                                    </span>
+                                                ) : visit.is_approved === false ? (
+                                                    <span className="badge bg-danger">
+                                                        <FaTimes className="me-1" /> Rejected
+                                                    </span>
+                                                ) : (
+                                                    <span className="badge bg-success">
+                                                        <FaCheck className="me-1" /> Approved
+                                                    </span>
+                                                )}
                                             </div>
                                             {visit.remark && (
                                                 <div className="d-flex align-items-start">

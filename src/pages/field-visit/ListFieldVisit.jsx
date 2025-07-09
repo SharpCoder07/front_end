@@ -66,7 +66,7 @@ const ListFieldVisit = () => {
                 filters: appliedFilters
             })
             if (response.status === 200) {
-                setRows(response?.data?.data?.fieldVisits)
+                setRows(response?.data?.data?.visits)
                 setTotalPages(response?.data?.data?.totalPages)
                 setCurrentPage(response?.data?.data?.currentPage)
                 setLoading(false)
