@@ -25,6 +25,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const [showProductModal, setShowProductModal] = useState(false);
   const [products, setProducts] = useState(initialProducts || []);
   const [productList, setProductList] = useState([]);
+  const [vendorList, setVendorList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [view, setView] = useState('products');
@@ -87,11 +88,24 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
     }
   };
 
+  const fetchVendorList = useCallback(async () => {
+    try {
+      const response = await ProductService.vendorList();
+      if (response.status === 200) {
+
+        setVendorList(response?.data?.data || []);
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+      console.error('Failed to fetch product list.', error);
+    }
+  }, []);
+
   const openProductCreateModal = () => {
     setEditingProduct(null);
     setShowProductModal(true);
+    fetchVendorList();
   };
-
   const closeProductModal = () => {
     setShowProductModal(false);
   };
@@ -455,6 +469,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           setValue={setValue}
           reset={reset}
           productList={productList}
+          vendorList={vendorList}
           initialValues={editingProduct}
           watch={watch}
         />
