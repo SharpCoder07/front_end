@@ -39,20 +39,52 @@ const TechVisitCard = ({ ticket, handleTechVisitModal, hoveredVisitIndex, setHov
                         <div className="card shadow-sm p-3 mb-0">
                             <div className="d-flex align-items-start">
                                 <div className="flex-grow-1">
-                                    <div className="d-flex align-items-center mb-1">
-                                        <span className="fw-semibold">
-                                            {DateTimeFormat(ticket.techVisits[0].visited_at)}
-                                        </span>
-                                        <span className="badge bg-primary bg-opacity-10 text-primary ms-2 fs-xxsmall">
-                                            <FiCalendar className="me-1" size={12} />
-                                            {ticket.techVisits[0].type || 'Visit'}
-                                        </span>
+                                    {/* Top row with date and action buttons */}
+                                    <div className="d-flex justify-content-between align-items-center mb-1">
+                                        <div className="d-flex align-items-center">
+                                            <span className="fw-semibold">
+                                                {DateTimeFormat(ticket.techVisits[0].visited_at)}
+                                            </span>
+                                            <span className="badge bg-primary bg-opacity-10 text-primary ms-2 fs-xxsmall">
+                                                <FiCalendar className="me-1" size={12} />
+                                                {ticket.techVisits[0].type || 'Visit'}
+                                            </span>
+                                        </div>
+
+                                        {/* Edit button positioned here */}
+                                        <FiEdit className="me-1 cursor-pointer text-primary" onClick={() => handleTechVisitModal(ticket.techVisits[0].id)} />
                                     </div>
 
                                     <div className="small text-muted">
                                         <div className="d-flex align-items-center mb-1">
                                             <FiMapPin size={14} className="me-2" />
                                             {ticket.techVisits[0].destination || 'No destination specified'}
+                                        </div>
+                                        <div className="d-flex align-items-center mb-1">
+                                            <FiCodepen size={14} className="me-2" />
+                                            {ticket.techVisits[0].is_approved === null ? (
+                                                <span className="badge bg-warning text-dark d-flex align-items-center gap-2">
+                                                    <FaClock className="me-1" /> Pending Approval
+                                                    <FaCheck
+                                                        className="text-success cursor-pointer"
+                                                        title="Approve"
+                                                        onClick={() => handleApproval(ticket.techVisits[0].id, true)}
+                                                    />
+                                                    <FaTimes
+                                                        className="text-danger cursor-pointer"
+                                                        title="Reject"
+                                                        onClick={() => handleApproval(ticket.techVisits[0].id, false)}
+                                                    />
+                                                </span>
+                                            ) : ticket.techVisits[0].is_approved === false ? (
+                                                <span className="badge bg-danger">
+                                                    <FaTimes className="me-1" /> Rejected
+                                                </span>
+                                            ) : (
+                                                <span className="badge bg-success">
+                                                    <FaCheck className="me-1" /> Approved
+                                                </span>
+                                            )}
                                         </div>
                                         {ticket.techVisits[0].remark && (
                                             <div className="d-flex align-items-start">
@@ -141,13 +173,7 @@ const TechVisitCard = ({ ticket, handleTechVisitModal, hoveredVisitIndex, setHov
                                         </div>
                                     </div>
                                     <div className="d-flex gap-2">
-                                        <button
-                                            className="btn btn-sm btn-outline-primary"
-                                            onClick={() => handleTechVisitModal(visit.id)}
-                                        >
-                                            <FiEdit className="me-1" />
-                                            Edit
-                                        </button>
+                                        <FiEdit className="me-1 cursor-pointer text-primary" style={{ cursor: 'pointer' }}  onClick={() => handleTechVisitModal(visit.id)}/>
                                     </div>
                                 </div>
                             </div>
