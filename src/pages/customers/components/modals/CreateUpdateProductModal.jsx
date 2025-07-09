@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
+import AsyncSelect from 'react-select/async';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 import SelectTag from '../../../../components/SelectTag';
 
-const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, control, register, setValue, reset, initialValues = {}, watch, flag, product = {} }) => {
+const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, vendorList, control, register, setValue, reset, initialValues = {}, watch, flag, product = {} }) => {
     const initialized = useRef(false);
     const startDate = watch('start_date');
+    const [selectedVendor, setSelectedvendor] = useState([]);
     const [categoryHasSubscription, setCategoryHasSubscription] = useState(false);
     const statusOptions = [
         { value: 'active', label: 'Active' },
@@ -24,9 +26,19 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         ? product ? [{ value: product.value, label: product.label }] : []
         : productList.map(product => ({ value: product.id, label: product.name, category: product.category }));
 
-    // Normal create/edit mode
+    const fetchVendorOptions = async (inputValue) => {
+        if (!Array.isArray(vendorList)) return [];
+
+        const filtered = vendorList.filter(v =>
+            v.company?.toLowerCase().includes(inputValue.toLowerCase())
+        );
+
+        return filtered.map(vendor => ({
+            value: vendor.id,
+            label: vendor.company
+        }));
+    };
     useEffect(() => {
-        // console.log('initialValues', initialValues);
         if (!initialValues) {
             reset();
             setValue('product_id', []);
@@ -237,15 +249,25 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             {errors.domain_tenant && <span className="text-danger mt-2">{errors.domain_tenant.message}</span>}
                         </div>
                         <div className="col-12 col-md-6">
-                            <input
-                                type="text"
-                                {...register('vendor', {
-                                    maxLength: { value: 255, message: 'The vendor must be less than 255 characters.' }
-                                })}
-                                placeholder='Enter vendor'
-                                className={`form-control ${errors.vendor ? 'is-invalid' : ''}`}
-                            />
-                            {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
+                          <Controller
+                            name="vendor"
+                            control={control}
+                            rules={{ required: "Vendor is required" }}
+                            render={({field}) => (
+                              <AsyncSelect
+                                {...field}
+                                cacheOptions
+                                defaultOptions
+                                loadOptions={fetchVendorOptions}
+                                onChange={(selectedOption) => {
+                                  setSelectedvendor(selectedOption);
+                                  field.onChange(selectedOption ? selectedOption.map(opt => opt.value) : []);
+                                }}
+                                value={selectedVendor}
+                                placeholder="Select vendor"/>
+                            )}
+                          />
+                         {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
                         </div>
                     </div>
                     <div className="row mt-3">
