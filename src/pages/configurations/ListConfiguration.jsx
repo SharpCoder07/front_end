@@ -11,7 +11,6 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import { NavLink } from 'react-router-dom'
 import { toast} from 'react-toastify'
 
-
 const ListConfiguration = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -142,7 +141,7 @@ const ListConfiguration = () => {
                                                         rows.map((row, index) => (
                                                             <tr key={row.id}>
                                                                 <td>{index + 1}</td>
-                                                                <td>{<NavLink to={`/configuration/${row.id}`}>{row?.name}</NavLink>}</td>
+                                                                <td>{row?.name || "N/A"}</td>
                                                                 <td>{row?.type || "N/A"}</td>
                                                                 <td>{JSON.stringify(row?.value, null, 2) || "N/A"}</td>
                                                                 {/* <td>

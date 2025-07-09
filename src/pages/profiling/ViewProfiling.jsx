@@ -80,6 +80,8 @@ function ViewProfiling() {
         { label: 'Source', key: 'source' },
         { label: 'Industry Type', key: 'industry_type' },
         { label: 'Employee Count', key: 'employee_count' },
+        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
+        { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Field Visit Assigned To', key: 'fvAssignedTo', render: (fvAssignedTo) => fvAssignedTo?.name || 'N/A' },

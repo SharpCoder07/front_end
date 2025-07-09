@@ -92,6 +92,15 @@ const ProductService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+  vendorList: async () => {
+    try {
+      return await api.get(`${BASE_URL}/vendor/list/`, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting vendor list", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
   import: async (data) => {
     try {
       return await api.post(`${BASE_URL}/products/import`, data, {

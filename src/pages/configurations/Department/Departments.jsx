@@ -19,7 +19,7 @@ const Departments = () => {
   const [superAdmin, setSuperAdmin] = useState(false);
   const columns = [
     { Header: '', accessor: '' },
-    { Header: 'Name', accessor: 'name' },
+    { Header: 'Name', accessor: 'name', redirect: 'toEdit' },
     { Header: 'Description', accessor: 'description' },
     { Header: 'Status', accessor: 'status' },
     { Header: 'Action', accessor: 'action', buttons: ['delete'] },
