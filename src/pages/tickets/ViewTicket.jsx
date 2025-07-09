@@ -338,9 +338,12 @@ const ViewTicket = () => {
             if (response.status === 200) {
                 setTechVisitData(response?.data?.data);
             }
+        } else {
+            setVisitId(null);
+            setTechVisitData({});
+            techVisitReset();
         }
         setShowTechVisitModal(true);
-
     };
 
     const handleApproval = async (id, is_approved) => {
@@ -349,6 +352,7 @@ const ViewTicket = () => {
             const response = await TechVisitService.approveOrReject(id, { data });
             if (response.status === 200) {
                 setUpdatedTechVisits(response?.data?.data);
+                techVisitReset();
                 toast.success(response?.data?.message || `Visit ${is_approved ? 'approved' : 'rejected'} successfully`)
             }
         } catch (error) {

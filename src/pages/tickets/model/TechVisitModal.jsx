@@ -14,13 +14,14 @@ const TechVisitModal = ({
   setValue,
   techVisitData
 }) => {
+  console.log(visitId, techVisitData);
   useEffect(() => {
     if (visitId && techVisitData) {
-        setValue("visited_at", FormatForDatetimeLocal(techVisitData.visited_at));
-        setValue("destination", techVisitData.destination || "");
-        setValue("remark", techVisitData.remark || "");
-        setValue("is_approved", techVisitData.is_approved || "");
-      }
+      setValue("visited_at", FormatForDatetimeLocal(techVisitData.visited_at));
+      setValue("destination", techVisitData.destination || "");
+      setValue("remark", techVisitData.remark || "");
+      setValue("is_approved", techVisitData.is_approved || "");
+    }
   }, [visitId, ticket, setValue, techVisitData]);
 
   return (
@@ -49,7 +50,7 @@ const TechVisitModal = ({
             <input
               type="text"
               className="form-control"
-              {...register('destination', { 
+              {...register('destination', {
                 required: 'Destination is required',
                 maxLength: {
                   value: 255,
@@ -61,23 +62,31 @@ const TechVisitModal = ({
               <small className="text-danger">{errors.destination.message}</small>
             )}
           </div>
-          <div className="mb-3">
-            <label className="form-label me-2" htmlFor='is_approved'>Is Approved</label>
-            <input
-              type="checkbox"
-              {...register('is_approved')}
-            />
-            {errors?.is_approved?.message && (
-              <small className="text-danger">{errors.is_approved.message}</small>
-            )}
-          </div>
+          {visitId && (
+            <div className="mb-3">
+              <div className="form-check">
+                <input
+                  type="checkbox"
+                  className="form-check-input"
+                  id="is_approved"
+                  {...register('is_approved')}
+                />
+                <label className="form-check-label" htmlFor="is_approved">
+                  Approved
+                </label>
+              </div>
+              {errors?.is_approved?.message && (
+                <small className="text-danger">{errors.is_approved.message}</small>
+              )}
+            </div>
+          )}
 
           <div className="mb-3">
             <label className="form-label">Remark</label>
             <textarea
               className="form-control"
               rows="3"
-              {...register('remark', { 
+              {...register('remark', {
                 required: 'Remark is required',
                 maxLength: {
                   value: 255,
