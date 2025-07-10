@@ -51,10 +51,22 @@ const ViewCustomerOrder = ({ show, handleClose, order }) => {
               <strong>Invoice No:</strong> {order?.invoice_no || 'N/A'}
             </div>
             <div className="col-md-6 mb-2">
+              <FaBoxes className="me-2 text-primary" />
               <strong>Product Type:</strong>{' '}
               <span className="badge bg-secondary text-uppercase">{order?.product_type}</span>
+            </div>            
+            <div className="col-md-6 mb-2">
+              <FaBoxes className="me-2 text-primary" />
+              <strong>Vendor:</strong>{' '}
+              <span className="badge bg-secondary text-uppercase">{order?.vendor}</span>
+            </div>            
+            <div className="col-md-6 mb-2">
+              <FaBoxes className="me-2 text-primary" />
+              <strong>Domain/Tenant:</strong>{' '}
+              <span className="badge bg-secondary text-uppercase">{order?.domain_tenant ?? '-'}</span>
             </div>
           </div>
+          
         </fieldset>
 
         {/* Dates */}

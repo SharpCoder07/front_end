@@ -34,7 +34,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         );
 
         return filtered.map(vendor => ({
-            value: vendor.id,
+            value: vendor.company,
             label: vendor.company
         }));
     };
@@ -45,6 +45,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('parent_id', '');
             setValue('renewal_id', '');
             setValue('product_type', '');
+            setValue('vendor', '');
+            setValue('domain_tenant', '');
             return;
         }
         if (initialValues?.id) {
@@ -53,8 +55,17 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('parent_id', initialValues.parent_id || null);
             setValue('renewal_id', initialValues.renewal_id || null);
             setValue('quantity', initialValues.quantity || '');
-            setValue('start_date', ConvertToInputDate(initialValues.start_date) || '');
-            setValue('expiry_date', ConvertToInputDate(initialValues.expiry_date) || '');
+            setValue('vendor', initialValues.vendor || '');
+            if (initialValues.vendor) {
+                // set selectedVendor to { value, label } for AsyncSelect
+                setSelectedvendor({
+                    value: initialValues.vendor,
+                    label: initialValues.vendor
+                });
+            }
+            setValue('domain_tenant', initialValues.domain_tenant || '');
+            setValue('start_date', ConvertToInputDate(initialValues.start_date) || null);
+            setValue('expiry_date', ConvertToInputDate(initialValues.expiry_date) || null);
             setValue('invoice_no', initialValues.invoice_no || '');
             setValue('product_type', initialValues.product_type || '');
             setValue('status', initialValues.status || 'active');
@@ -68,6 +79,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('product_id', [product.value]);
             setValue('parent_id', product.parent_id || null);
             setValue('renewal_id', product.renewal_id || null);
+            setValue('vendor', product.vendor || null);
             setValue('product_type', flag);
             setValue('status', flag === 'renewal' ? 'renewed' : 'active');
             setValue('expiry_date', ConvertToInputDate(product?.expiry_date));
@@ -253,20 +265,22 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             name="vendor"
                             control={control}
                             rules={{ required: "Vendor is required" }}
-                            render={({field}) => (
-                              <AsyncSelect
+                            render={({ field }) => (
+                                <AsyncSelect
                                 {...field}
                                 cacheOptions
                                 defaultOptions
                                 loadOptions={fetchVendorOptions}
                                 onChange={(selectedOption) => {
-                                  setSelectedvendor(selectedOption);
-                                  field.onChange(selectedOption ? selectedOption.map(opt => opt.value) : []);
+                                    setSelectedvendor(selectedOption);
+                                    field.onChange(selectedOption?.value || '');
                                 }}
                                 value={selectedVendor}
-                                placeholder="Select vendor"/>
+                                placeholder="Select vendor"
+                                isMulti={false}
+                                />
                             )}
-                          />
+                            />
                          {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
                         </div>
                     </div>
