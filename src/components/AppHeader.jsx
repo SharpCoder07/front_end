@@ -5,6 +5,7 @@ import NotificationService from '../services/NotificationService';
 import { formatTimeAgo } from '../utils/DateFormat';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../store/slices/AuthSlice';
+import { persistor } from '../store';
 
 
 export default function AppHeader({userData}) {
@@ -46,7 +47,10 @@ export default function AppHeader({userData}) {
         document.getElementsByTagName('body')[0].className = '';
     }, [isOpen]);
 
-    const handleLogout = () => {
+    const handleLogout = async() => {
+        await persistor.purge();        // Clear redux-persist (localStorage)
+        localStorage.clear();           // Double-check: clear all localStorage keys
+        sessionStorage.clear();       // Clear sessionStorage
         dispatch(logout());
         setIsOpen(false);
         setNotifications([]);
