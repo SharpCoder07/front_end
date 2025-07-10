@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { login } from "../../store/slices/AuthSlice";
+import { clearError, login } from "../../store/slices/AuthSlice";
 
 export default function Login(){
     const {register, handleSubmit, formState: {errors}} = useForm();
@@ -22,6 +22,10 @@ export default function Login(){
         }
     }, [token, navigate, location]);
 
+    useEffect(() => {
+        dispatch(clearError()); // ✅ Clear error when login page mounts
+    }, [dispatch]);
+    
     const handleLogin = async (data) => {
         try{
             const response = await AuthService.login({data});
