@@ -81,6 +81,15 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         setCategoryHasSubscription(selectedCategoryType === 'subscription' ? true : false);
     };
 
+    const getExpiryDatePlusOneMonthAndDay = (dateStr) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    date.setMonth(date.getMonth() + 1);
+    date.setDate(date.getDate() + 1);
+    return date.toISOString().split('T')[0]; // format to YYYY-MM-DD
+};
+
+
     const modalTitle =
         flag === 'renewal' ? 'Renewal Order' :
             flag === 'addon' ? 'Add-on Order' :
@@ -176,7 +185,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                             return !startDate || value > startDate || "Expiry date must be after start date";
                                         },
                                     })}
-                                    min={startDate}
+                                    min={getExpiryDatePlusOneMonthAndDay(startDate)}
                                     readOnly={product?.categoryType === 'subscription' && flag === 'addon' ? true : false}
                                     className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
                                 />
