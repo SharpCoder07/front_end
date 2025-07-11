@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BsPencil } from 'react-icons/bs'
 import { TbEye, TbPhoneCall, TbTrash } from "react-icons/tb";
@@ -13,11 +13,12 @@ import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import { Badge } from 'react-bootstrap';
 import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
+import ProductService from '../../../../services/ProductService';
 
 
 
 const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView, openAddonRenewalModal, openStageModal, viewCallLogModal, openCallLogModal }) => {
-    const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
+    const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch } = useForm();
     const today = new Date().toISOString().split('T')[0];
     const activeSubscriptionProducts = products?.filter(p => {
         const categoryType = p?.product?.category?.type;
@@ -30,13 +31,13 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
         );
     });
 
-
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [modalType, setModalType] = useState('delete');
     const [showRenewalModal, setShowRenewalModal] = useState(false);
     const [id, setId] = useState(null);
     const [product, setProduct] = useState({});
+    const [vendorList, setVendorList] = useState([]);
     const sendEmail = async (id) => {
         setEmailLoadingId(id);
         try {
@@ -101,12 +102,24 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
             handleClose();
         }
     };
+    const fetchVendorList = useCallback(async () => {
+        try {
+        const response = await ProductService.vendorList();
+        if (response.status === 200) {
 
+            setVendorList(response?.data?.data || []);
+        }
+        } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+        console.error('Failed to fetch product list.', error);
+        }
+    }, []);
     const addOn = async (product) => {
         const categoryType = product?.category?.type;
         const productData = { value: product.product_id, label: product.name, expiry_date: product.expiry_date, categoryType: categoryType, parent_id: product.id };
         setProduct(productData);
         setShowRenewalModal(true);
+        fetchVendorList();
     }
     const onSubmitRenewal = async (data) => {
         const response = await onSubmit(data);
@@ -329,12 +342,14 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                     register={register}
                     product={product}
                     errors={errors}
+                    watch={watch}
                     handleSubmit={handleSubmit}
                     setValue={setValue}
                     onSubmit={onSubmitRenewal}
                     control={control}
                     flag={'addon'}
                     productList={products}
+                    vendorList={vendorList}
                     reset={reset}
                 />
             )}
