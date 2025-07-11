@@ -103,7 +103,7 @@ const handleColumnChange = (record, type) => {
                     <tr>
                         <th>#</th>
                         <th>Order Id</th>
-                        <th>Customer Name</th>
+                        <th className='sticky-top sticky-left'>Customer Name</th>
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
@@ -134,7 +134,7 @@ const handleColumnChange = (record, type) => {
                             <tr key={order.id}>
                                 <td>{offset + index + 1}</td>
                                 <td>{order.id}</td>
-                                <td>
+                                <td className='sticky-left'>
                                     <Link to="#" onClick={() => showCompanyDetils(order?.customer_id)}>
                                         {order?.customer?.company ?? 'N/A'}
                                     </Link>
