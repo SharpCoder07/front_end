@@ -9,6 +9,7 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import RecentActivity from '../../components/RecentActivity';
 import { DateFormat } from '../../utils/DateFormat';
 import { useNavigate, useLocation } from "react-router-dom";
+import ListExpense from '../../components/ListExpense';
 
 
 const ViewFieldVisit = () => {
@@ -119,6 +120,7 @@ const ViewFieldVisit = () => {
                                 /> 
                             </div>
                             {/* <LogsTable allCallLogs={allCallLogs} /> */}
+                            <ListExpense expenses={fieldVisitData?.visitExpenses} />
                         </div>
                     </div>
                 </div>

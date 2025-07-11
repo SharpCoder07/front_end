@@ -6,6 +6,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { Offcanvas } from 'react-bootstrap';
 import { LuHistory } from "react-icons/lu";
 import ViewData from '../modals/ViewData';
+import { DateTimeFormat } from '../utils/DateFormat';
 
 const RecentActivity = ({ type, show, onHide }) => {
     const [systemLogs, setSystemLogs] = useState([]);
@@ -61,7 +62,7 @@ const RecentActivity = ({ type, show, onHide }) => {
                                                         </div>
                                                     </div>
                                                     <div className="col ms-n2">
-                                                        <p className="small text-gray-700 mb-0">This {log?.type} is {log?.action} by <b>{log?.user?.name}</b> at {log?.createdAt}</p>
+                                                        <p className="small text-gray-700 mb-0">This {log?.type} is {log?.action} by <b>{log?.user?.name}</b> at {DateTimeFormat(log?.createdAt)}</p>
                                                     </div>
                                                 </div>
                                                 <FaEye
