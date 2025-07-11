@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs';
 import { MdOutlineMail, MdAutorenew } from 'react-icons/md';
@@ -9,13 +9,15 @@ import ConfirmModal from '../../../../modals/ConfirmModal';
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import { TbTrash } from 'react-icons/tb';
+import ProductService from '../../../../services/ProductService';
 
 const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDeleteClick, superAdmin, handleView }) => {
-    const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
+    const { register, handleSubmit, setValue, formState: { errors }, control, watch, reset } = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showRenewalModal, setShowRenewalModal] = useState(false);
     const [product, setProduct] = useState({});
+    const [vendorList, setVendorList] = useState([]);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null);
     const expiredOrders = products.filter(product =>
@@ -44,6 +46,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
         const productData = { value: product.product_id, label: product.name, categoryType: categoryType, renewal_id: product.id };
         setProduct(productData);
         setShowRenewalModal(true);
+        fetchVendorList();
     };
 
     const onSubmitRenewal = async (data) => {
@@ -71,6 +74,18 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
         handleDeleteClick(id);
     };
 
+    const fetchVendorList = useCallback(async () => {
+        try {
+        const response = await ProductService.vendorList();
+        if (response.status === 200) {
+
+            setVendorList(response?.data?.data || []);
+        }
+        } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+        console.error('Failed to fetch product list.', error);
+        }
+    }, []);
     return (
         <>
             <table className="table table-sm table-hover table-nowrap card-table">
@@ -214,7 +229,9 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                     control={control}
                     reset={reset}
                     flag={'renewal'}
+                    watch={watch}
                     productList={products}
+                    vendorList={vendorList}
                     product={product}
                 />
             )}

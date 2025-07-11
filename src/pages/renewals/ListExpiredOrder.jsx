@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../utils/DateFormat';
@@ -6,9 +6,11 @@ import { MdAutorenew } from "react-icons/md";
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import ConfirmModal from '../../modals/ConfirmModal';
+import ProductService from '../../services/ProductService';
+import { ToastContainer, toast } from 'react-toastify';
 
 const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) => {
-    const { register, handleSubmit, setValue, formState: { errors }, control, reset} = useForm();
+    const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
     const [showRenewalModal, setShowRenewalModal] = useState(false);
@@ -16,6 +18,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
     const [customerId, setCustomerId] = useState('');
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null); // Store the selected order id for confirmation
+    const [vendorList, setVendorList] = useState([]);
 
     const expiredOrders = products.filter(product =>
         product?.expiry_date && product.expiry_date.split('T')[0] < today
@@ -33,6 +36,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
         setProduct(productData);
         setCustomerId(customerId);
         setShowRenewalModal(true);
+        fetchVendorList();
     }
     const onSubmitRenewal = async (data) => {
         data.customer_id = customerId
@@ -57,7 +61,18 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
     const handleClose = () => {
         setShowConfirmModal(false);
     }
+    const fetchVendorList = useCallback(async () => {
+        try {
+        const response = await ProductService.vendorList();
+        if (response.status === 200) {
 
+            setVendorList(response?.data?.data || []);
+        }
+        } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+        console.error('Failed to fetch product list.', error);
+        }
+    }, []);
     return (
         <>
             <table className="table table-sm table-nowrap">
@@ -65,7 +80,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                     <tr>
                         <th>#</th>
                         <th>Order Id</th>
-                        <th>Customer Name</th>
+                        <th className='sticky-top sticky-left'>Customer Name</th>
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
@@ -93,7 +108,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                             <tr key={expiredOrder.id}>
                                 <td>{offset + index + 1 }</td>
                                 <td>{expiredOrder.id}</td>
-                                <td>{expiredOrder?.customer?.company ?? 'N/A'}</td>
+                                <td className='sticky-left'>{expiredOrder?.customer?.company ?? 'N/A'}</td>
                                 <td>{expiredOrder?.product?.name}</td>
                                 <td>{expiredOrder?.product?.type}</td>
                                 <td>{expiredOrder.product_type}</td>
@@ -131,6 +146,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                     )}
                 </tbody>
             </table>
+            <ToastContainer  />
 
              {/* Confirmation Modal */}
             {showConfirmModal && (
@@ -145,18 +161,20 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
 
             {showRenewalModal && (
                 <CreateUpdateProductModal
-                show={showRenewalModal}
-                handleClose={() => setShowRenewalModal(false)}
-                register={register}
-                handleSubmit={handleSubmit}
-                setValue={setValue}
-                onSubmit={onSubmitRenewal}
-                errors={errors}
-                control={control}
-                reset={reset}
-                flag={'renewal'}
-                productList={products}
-                product={product}
+                    show={showRenewalModal}
+                    handleClose={() => setShowRenewalModal(false)}
+                    register={register}
+                    handleSubmit={handleSubmit}
+                    setValue={setValue}
+                    onSubmit={onSubmitRenewal}
+                    errors={errors}
+                    control={control}
+                    watch={watch}
+                    reset={reset}
+                    flag={'renewal'}
+                    productList={products}
+                    vendorList={vendorList}
+                    product={product}
                 />
             )}
         </>

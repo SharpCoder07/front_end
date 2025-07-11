@@ -48,7 +48,6 @@ const ListExpense = ({ expenses, handleApproval }) => {
                                                             <span className="text-muted">No Image</span>
                                                         )}
                                                     </td>
-
                                                     <td>
                                                         {row.is_approved === null ? (
                                                             <span className="badge bg-warning text-dark d-flex align-items-center gap-2">

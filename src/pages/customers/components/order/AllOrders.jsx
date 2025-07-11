@@ -90,6 +90,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                     {product.children?.length > 0 && (
                       <ul className="mb-0 ps-3 small text-muted">
                         {product.children.map((child, idx) => (
+                          (child.id) &&
                           <li key={child.id || `child-${idx}`} className="mb-2">
                             <div>
                               {child.id &&
