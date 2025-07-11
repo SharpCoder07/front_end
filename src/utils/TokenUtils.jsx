@@ -21,6 +21,7 @@ export const isTokenExpired = (token) => {
 export const refreshToken = async() => {
     try{
         const response = await axios.post(`${BASE_URL}/auth/refresh-token`, {}, {withCredentials: true});
+        console.log('Token refreshed successfully:', response);
         const newToken = response?.data?.data?.token;
         if (!newToken) {
           throw new Error("Token not found in API response");
@@ -28,6 +29,7 @@ export const refreshToken = async() => {
         return newToken;
     }catch(error){
         console.error('Error in refreshing token', [error]);
+        throw new Error(error?.response?.data?.message || "Failed to refresh token");
     }
 }
 

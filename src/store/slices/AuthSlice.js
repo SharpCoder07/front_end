@@ -6,32 +6,42 @@ export const checkToken = createAsyncThunk(
     async (_, { rejectWithValue, dispatch, getState }) => {
         const state = getState();
         const token = state.auth.token;
-        if(token){
+        console.log("Checking token:", token);
+        if(token && typeof token !== 'undefined' && token !== null && token !== 'null' && token !== 'undefined'){
             if(isTokenExpired(token)){
                 console.log("Token expired, attempting to refresh...");
                 try{
                     const refreshedToken = await refreshToken(); // now returns token
                     dispatch(login({ token: refreshedToken, user: null })); // temporarily set token
                     if(refreshedToken && !isTokenExpired(refreshedToken)){
-                        console.log("Token refreshed successfully.");
+                        dispatch(login({ token: refreshedToken, user: null }));
                         const userData = await getUserByToken(refreshedToken);
-                        console.log("User data fetched after token refresh:", userData);
                         return { user: userData?.data?.data, auth: true };
                     }else{
                         console.error("Failed to refresh token or token still invalid.");
+                        dispatch(logout()); // ✅ Force logout on error
                         return rejectWithValue('Failed to refresh token or token still invalid.');
                     }
                 }catch(error){
                     console.error("Error refreshing token:", error);
+                    dispatch(logout()); // ✅ Force logout on error
                     return rejectWithValue('Error refreshing token.');
                 }
             }else{
-                const userData = await getUserByToken(token);
-                return { user: userData?.data?.data, auth: true };
+                try {
+                    const userData = await getUserByToken(token);
+                    
+                    return { user: userData?.data?.data, auth: true };
+                } catch (err) {
+                    console.error("Error verifying token:", err);
+                    dispatch(logout());
+                    return rejectWithValue('Invalid token.');
+                }
             }
         }else{
-            console.error("No token found.");
-            return rejectWithValue('No token found.');
+            console.error("Unauthorized.");
+            dispatch(logout()); // ✅ Force logout on error
+            return rejectWithValue('Unauthorized.');
         }
     }
 );
@@ -47,15 +57,23 @@ const authSlice = createSlice({
     },
     reducers: {
         login: (state, action) => {
-            state.token = action.payload.token;
-            state.user = action.payload.user;
-            state.auth = true;
+            return {
+                token: action.payload.token,
+                user: action.payload.user,
+                auth: true,
+                loading: false,
+                error: null,
+            }
         },
         logout: (state) => {
             state.user = null;
             state.token = null;
             state.auth = false;
-        }   
+            state.error = null;
+        },
+        clearError: (state) => {
+            state.error = null;
+        }
     },
     extraReducers: (builder) => {
         builder
@@ -76,5 +94,5 @@ const authSlice = createSlice({
     }
 })
 
-export const { login, logout } = authSlice.actions;
+export const { login, logout, clearError} = authSlice.actions;
 export default authSlice.reducer;
