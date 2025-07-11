@@ -6,7 +6,6 @@ export const checkToken = createAsyncThunk(
     async (_, { rejectWithValue, dispatch, getState }) => {
         const state = getState();
         const token = state.auth.token;
-        console.log("Checking token:", token);
         if(token && typeof token !== 'undefined' && token !== null && token !== 'null' && token !== 'undefined'){
             if(isTokenExpired(token)){
                 console.log("Token expired, attempting to refresh...");

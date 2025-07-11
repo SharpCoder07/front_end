@@ -32,7 +32,6 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         const filtered = vendorList.filter(v =>
             v.company?.toLowerCase().includes(inputValue.toLowerCase())
         );
-
         return filtered.map(vendor => ({
             value: vendor.company,
             label: vendor.company
@@ -49,6 +48,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('domain_tenant', '');
             return;
         }
+        console.log('Initial values:', initialValues);
         if (initialValues?.id) {
             reset();
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
@@ -77,9 +77,16 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     useEffect(() => {
         if (!initialized.current && (flag === 'renewal' || flag === 'addon') && product?.value) {
             setValue('product_id', [product.value]);
-            setValue('parent_id', product.parent_id || null);
-            setValue('renewal_id', product.renewal_id || null);
-            setValue('vendor', product.vendor || null);
+            setValue('parent_id', product.parent_id || '');
+            setValue('renewal_id', product.renewal_id || '');
+            setValue('vendor', product.vendor || '');
+            if (product.vendor) {
+                setSelectedvendor({
+                    value: product.vendor,
+                    label: product.vendor
+                });
+            }
+            setValue('domain_tenant', product.domain_tenant || '');
             setValue('product_type', flag);
             setValue('status', flag === 'renewal' ? 'renewed' : 'active');
             setValue('expiry_date', ConvertToInputDate(product?.expiry_date));
@@ -92,6 +99,15 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         const selectedCategoryType = selectedOptions?.[0]?.category?.type;
         setCategoryHasSubscription(selectedCategoryType === 'subscription' ? true : false);
     };
+
+    const getExpiryDatePlusOneMonthAndDay = (dateStr) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    date.setMonth(date.getMonth() + 1);
+    date.setDate(date.getDate() + 1);
+    return date.toISOString().split('T')[0]; // format to YYYY-MM-DD
+};
+
 
     const modalTitle =
         flag === 'renewal' ? 'Renewal Order' :
@@ -188,7 +204,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                             return !startDate || value > startDate || "Expiry date must be after start date";
                                         },
                                     })}
-                                    min={startDate}
+                                    min={getExpiryDatePlusOneMonthAndDay(startDate)}
                                     readOnly={product?.categoryType === 'subscription' && flag === 'addon' ? true : false}
                                     className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
                                 />
@@ -267,17 +283,17 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             rules={{ required: "Vendor is required" }}
                             render={({ field }) => (
                                 <AsyncSelect
-                                {...field}
-                                cacheOptions
-                                defaultOptions
-                                loadOptions={fetchVendorOptions}
-                                onChange={(selectedOption) => {
-                                    setSelectedvendor(selectedOption);
-                                    field.onChange(selectedOption?.value || '');
-                                }}
-                                value={selectedVendor}
-                                placeholder="Select vendor"
-                                isMulti={false}
+                                    {...field}
+                                    cacheOptions
+                                    defaultOptions
+                                    loadOptions={fetchVendorOptions}
+                                    onChange={(selectedOption) => {
+                                        setSelectedvendor(selectedOption);
+                                        field.onChange(selectedOption?.value || '');
+                                    }}
+                                    value={selectedVendor}
+                                    placeholder="Select vendor"
+                                    isMulti={false}
                                 />
                             )}
                             />
