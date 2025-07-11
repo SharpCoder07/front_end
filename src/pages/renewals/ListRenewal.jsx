@@ -24,7 +24,7 @@ import EditTicketModal from '../customers/components/modals/EditTicketModal'
 import { customerOrderStageOptions } from '../../utils/OptionUtils'
 
 const ListRenewal = () => {
-  const { register, handleSubmit, setValue, formState: { errors }, control, reset } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch } = useForm();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
@@ -52,6 +52,7 @@ const ListRenewal = () => {
   const type = 'customer_product';
   const [showStageChangeModal, setShowStageChangeModal] = useState(false);
   const [columnType, setColumnType] = useState('');
+  const [vendorList, setVendorList] = useState([]);
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -89,7 +90,6 @@ const ListRenewal = () => {
     setPageLimit(e.target.value);
   }
   const handleFilterSubmit = async (filters) => {
-    console.log('handleFilterSubmit');
     setAppliedFilters(filters);
 
   }
@@ -98,7 +98,7 @@ const ListRenewal = () => {
     fetchProductList();
     setShowEditModal(true);
     setCustomerId(customerId);
-
+    fetchVendorList();
   }
   const [user, setUser] = useState({});
     const handleUserData = (user) => {
@@ -175,7 +175,18 @@ const ListRenewal = () => {
       return false;
     }
   };
+  const fetchVendorList = useCallback(async () => {
+      try {
+      const response = await ProductService.vendorList();
+      if (response.status === 200) {
 
+          setVendorList(response?.data?.data || []);
+      }
+      } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+      console.error('Failed to fetch product list.', error);
+      }
+  }, []);
   const filterFields = [
     { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
@@ -462,7 +473,9 @@ const ListRenewal = () => {
           errors={errors}
           control={control}
           reset={reset}
+          watch={watch}
           productList={productList}
+          vendorList={vendorList}
           initialValues={customerProductData}
         />
       )}
