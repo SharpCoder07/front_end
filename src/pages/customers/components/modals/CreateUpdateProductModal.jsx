@@ -304,7 +304,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                         <div className="col-12">
                             <textarea
                                 {...register('description', {
-                                    maxLength: { value: 255, message: 'The description must be less than 255 characters.' }
+                                    minLength: { value: 3, message: 'The description must be greater than 3 characters.' }
                                 })}
                                 placeholder="Enter description"
                                 className={`form-control ${errors.description ? 'is-invalid' : ''}`}

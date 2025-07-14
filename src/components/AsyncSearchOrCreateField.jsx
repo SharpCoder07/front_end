@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import AsyncSelect from 'react-select/async';
 import { Controller } from 'react-hook-form';
 import { Form } from 'react-bootstrap';
+import debounce from 'lodash.debounce';
 
 const AsyncSearchOrCreateField = ({
   name,
@@ -10,17 +11,30 @@ const AsyncSearchOrCreateField = ({
   register,
   setValue,
   errors,
-  fetchOptions, // async function: inputText => [{ label, value }]
-  placeholder = "Start typing...",
+  fetchOptions,         // async inputText => [{ label, value }]
+  placeholder = 'Start typing...',
   defaultValue,
   validateCompanySelection
 }) => {
   const [showInput, setShowInput] = useState(false);
   const [typedText, setTypedText] = useState('');
   const [selected, setSelected] = useState(null);
-  const [optionList, setOptionList] = useState([]);
 
-   useEffect(() => {
+  // initialize from defaultValue
+  useEffect(() => {
+    if (defaultValue && !selected) {
+      const init = {
+        label: defaultValue.label ?? defaultValue,
+        value: defaultValue.value ?? defaultValue
+      };
+      setSelected(init);
+      setTypedText(init.label);
+      setValue(name, init.label);
+    }
+  }, [defaultValue, selected, name, setValue]);
+
+  // if we switch into "free‑text" mode, clear when user erases
+  useEffect(() => {
     if (showInput && typedText.trim() === '') {
       setShowInput(false);
       setValue(name, '');
@@ -28,33 +42,32 @@ const AsyncSearchOrCreateField = ({
     }
   }, [typedText, showInput, name, setValue]);
 
-  useEffect(() => {
-  if (defaultValue && !selected) {
-    const init = {
-      label: defaultValue?.label || defaultValue,
-      value: defaultValue?.value || defaultValue,
-    };
-    setSelected(init);
-    setTypedText(init.label);
-    setValue(name, init.label);
-  }
-}, [defaultValue, selected, name, setValue]);
+  // debounce fetchOptions into a React‑select–compatible loadOptions
+const loadOptions = useMemo(() => {
+  // leading: true fires on first call immediately,
+  // trailing: true fires again after the wait period if more keys were pressed
+  const fn = debounce(
+    (inputText, callback) => {
+      fetchOptions(inputText).then(options => {
+        if (options.length === 0 && inputText.trim() !== '') {
+          setShowInput(true);
+          setTypedText(inputText);
+          setValue(name, inputText);
+          callback([]);
+        } else {
+          setShowInput(false);
+          callback(options);
+        }
+      });
+    },
+    300,
+    { leading: true, trailing: true }
+  );
 
-
-  const loadOptions = async (inputValue) => {
-    const options = await fetchOptions(inputValue);
-    setOptionList(options || []);
-
-    if (options.length === 0 && inputValue.trim() !== '') {
-      setShowInput(true);
-      setTypedText(inputValue);
-      setValue(name, inputValue);
-      return [];
-    }
-
-    setShowInput(false);
-    return options;
+  return (inputText, callback) => {
+    fn(inputText, callback);
   };
+}, [fetchOptions, name, setValue]);
 
   return (
     <Form.Group>
@@ -62,17 +75,12 @@ const AsyncSearchOrCreateField = ({
         <Form.Control
           type="text"
           placeholder={`Enter ${label}`}
-          {...register(name)}
-          value={typedText}
-          onChange={(e) => {
-             const regex = /^[a-zA-Z0-9@_-]*$/;
-            if (!regex.test(e.target.value)) {
-              return;
+          {...register(name, {
+            pattern: {
+              value: /^[A-Za-z0-9@_\-.\s]*$/,
+              message: 'Only letters, numbers, @ _ - . and spaces allowed'
             }
-            setTypedText(e.target.value);
-            setValue(name, e.target.value);
-
-          }}
+          })}
         />
       ) : (
         <Controller
@@ -83,36 +91,36 @@ const AsyncSearchOrCreateField = ({
               {...field}
               value={selected}
               loadOptions={loadOptions}
-              onChange={(option) => {
-                // ✅ Run validation if provided
+              onChange={option => {
                 if (validateCompanySelection && option) {
-                  const isValid = validateCompanySelection(option, optionList);
-                  if (!isValid) {
+                  const ok = validateCompanySelection(option);
+                  if (!ok) {
                     setSelected(null);
                     field.onChange('');
                     setValue(name, '');
                     return;
                   }
                 }
-
                 setSelected(option);
-                field.onChange(option ? option.label : '');
-                setValue(name, option ? option.label : '');
+                field.onChange(option?.label ?? '');
+                setValue(name, option?.label ?? '');
               }}
-              components={{
-                DropdownIndicator: () => null,
-                IndicatorSeparator: () => null,
-              }}
-              noOptionsMessage={() => "Type atleast 2 characters"}
-              onInputChange={(input) => setTypedText(input)}
+              onInputChange={input => setTypedText(input)}
+              cacheOptions
+              defaultOptions
               isClearable
               placeholder={placeholder}
+              components={{ DropdownIndicator: null, IndicatorSeparator: null }}
+              noOptionsMessage={() => 'Type at least 2 characters'}
             />
           )}
         />
       )}
-      {errors?.[name] && (
-        <div className="invalid-feedback d-block">{errors?.[name]?.message}</div>
+
+      {errors[name] && (
+        <div className="invalid-feedback d-block">
+          {errors[name].message}
+        </div>
       )}
     </Form.Group>
   );
