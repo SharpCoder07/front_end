@@ -94,7 +94,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                         <th>#</th>
                         <th>Order ID</th>
                         <th>Product Name</th>
-                        <th>Invoice No</th>
+                        <th>PO Number</th>
                         <th>Type</th>
                         <th>Product Type</th>
                         <th>Start Date</th>

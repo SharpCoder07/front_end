@@ -80,7 +80,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         ...data,
         assigned_to: data.assigned_to?.value || null,
         fv_assigned_to: data.fv_assigned_to?.value || null,
-        country: data.country?.value || null
       }
     };
 
@@ -526,12 +525,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                         placeholder="Select country"
                         onChange={(seletedOption) => {
                           field.onChange(seletedOption ? seletedOption.value : null);
-                          setSelectedCountry(seletedOption);
+                          setSelectedCountry(seletedOption?.value);
                           handleCountryChange(seletedOption || {});
                           setValue("state", null);
                           setValue("city", null);
                         }}
-                        value={selectedCountry || null}
+                        value={countryList.find((c) => c.value === field.value) || null}
                       />
                     )}
                   />
