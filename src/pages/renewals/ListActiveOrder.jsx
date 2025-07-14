@@ -111,7 +111,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
-                        <th>Invoice No</th>
+                        <th>PO Number</th>
                         <th>Start Date</th>
                         <th>Expiry Date</th>
                         <th>Qty</th>
