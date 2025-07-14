@@ -7,7 +7,7 @@ import { MdOutlineMail } from "react-icons/md";
 import CustomersService from '../../services/CustomersService';
 import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
-import { TbTrash, TbPhoneCall, TbEye   } from "react-icons/tb";
+import { TbTrash, TbPhoneCall, TbEye } from "react-icons/tb";
 import { Badge } from 'react-bootstrap';
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
 
@@ -25,11 +25,15 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
     );
 
     const calculateDaysBetween = (start, end) => {
-        const startDate = new Date(start);
+        const today = new Date();
         const endDate = new Date(end);
-        const diffTime = endDate.getTime() - startDate.getTime();
+
+        // Set time to midnight to ignore hours/minutes/seconds
+        today.setHours(0, 0, 0, 0);
+        endDate.setHours(0, 0, 0, 0);
+        const diffTime = endDate.getTime() - today.getTime();
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        return diffDays;
+        return diffDays >= 0 ? diffDays : 0; // Return 0 if the date has passed
     };
 
     const sendRenewalEmail = async (id) => {
@@ -90,11 +94,11 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
 
     const openModal = (id) => {
         openCallLogModal(id)
-}
+    }
 
-const handleColumnChange = (record, type) => {
-    openStageChangeModal(record, type);
-};
+    const handleColumnChange = (record, type) => {
+        openStageChangeModal(record, type);
+    };
 
     return (
         <>
@@ -107,15 +111,15 @@ const handleColumnChange = (record, type) => {
                         <th>Product Name</th>
                         <th>Type</th>
                         <th>Product Type</th>
-                        <th>Invoice No</th>
+                        <th>PO Number</th>
                         <th>Start Date</th>
                         <th>Expiry Date</th>
-                        <th>Created On</th>
                         <th>Qty</th>
                         <th>HSN/SAC</th>
                         <th>Days to go</th>
                         <th>Status</th>
                         <th>Stage</th>
+                        <th>Created On</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -185,7 +189,6 @@ const handleColumnChange = (record, type) => {
                                 <td>{order?.invoice_no}</td>
                                 <td>{DateFormat(order?.start_date)}</td>
                                 <td>{DateFormat(order?.expiry_date)}</td>
-                                <td>{DateFormat(order?.createdAt)}</td>
                                 <td>{order?.quantity}</td>
                                 <td>{order?.product?.identification_code}</td>
                                 <td>{calculateDaysBetween(order?.start_date, order?.expiry_date)} Days</td>
@@ -207,17 +210,18 @@ const handleColumnChange = (record, type) => {
                                 </td>
                                 <td>
                                     <span className={`badge ${customerOrderStageClasses[order?.stage]}`}
-                                    onClick={() => handleColumnChange(order, 'stage')}
+                                        onClick={() => handleColumnChange(order, 'stage')}
                                     >
                                         {order?.stage || 'N/A'}
                                     </span>
-                                    </td>
+                                </td>
+                                <td>{DateFormat(order?.createdAt)}</td>
                                 <td>
-                                     <Link to="#" className="text-info ms-2" onClick={() => openModal(order.id)}>
+                                    <Link to="#" className="text-info ms-2" onClick={() => openModal(order.id)}>
                                         <TbPhoneCall size={16} title="Create Call Log" />
                                     </Link>
-                                     <Link to="#" className="text-primary ms-2" onClick={() => viewCallLogModal(order.id)}>
-                                        <TbEye  size={16} title="View Call Log" />
+                                    <Link to="#" className="text-primary ms-2" onClick={() => viewCallLogModal(order.id)}>
+                                        <TbEye size={16} title="View Call Log" />
                                     </Link>
                                     <Link to="#" onClick={() => handleEdit(order.id, order?.customer_id)} className="text-primary ms-2">
                                         <BsPencil title="Edit" />

@@ -35,7 +35,19 @@ const ListExpense = ({ expenses, handleApproval }) => {
                                                     <td>{index + 1}</td>
                                                     <td>{row?.amount || 'N/A'}</td>
                                                     <td>{row?.travelled_by || 'N/A'}</td>
-                                                    <td>{row?.bill_image || 'N/A'}</td>
+                                                    <td>
+                                                        {row?.bill_image ? (
+                                                            <a href={row?.bill_image} target="_blank" rel="noopener noreferrer">
+                                                                <img
+                                                                    src={row?.bill_image}
+                                                                    alt="Bill"
+                                                                    style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '4px' }}
+                                                                />
+                                                            </a>
+                                                        ) : (
+                                                            <span className="text-muted">No Image</span>
+                                                        )}
+                                                    </td>
                                                     <td>
                                                         {row.is_approved === null ? (
                                                             <span className="badge bg-warning text-dark d-flex align-items-center gap-2">
