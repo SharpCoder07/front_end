@@ -136,7 +136,7 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                         <th>#</th>
                         <th>Order Id</th>
                         <th>Product Name</th>
-                        <th>Invoice No</th>
+                        <th>PO Number</th>
                         <th>Type</th>
                         <th>Product Type</th>
                         <th>Start Date</th>
