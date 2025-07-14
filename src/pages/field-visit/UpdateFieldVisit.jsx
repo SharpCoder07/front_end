@@ -75,8 +75,15 @@ const UpdateFieldVisit = () => {
         try {
             const response = await FieldVisitService.update(id, { data });
             if (response.status === 200) {
+                const responseData = response?.data?.data;
                 toast.success(response?.data?.message);
-                reset(response?.data?.data);
+                const formattedDate = responseData?.visit_date
+                    ? new Date(responseData.visit_date).toISOString().split('T')[0]
+                    : '';
+                reset({
+                    ...responseData,
+                    visit_date: formattedDate,
+                });
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message);
