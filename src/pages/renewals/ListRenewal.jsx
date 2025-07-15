@@ -8,7 +8,7 @@ import ListExpiredOrder from './ListExpiredOrder'
 import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
-import { toast, ToastContainer} from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
 import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
@@ -22,6 +22,9 @@ import CallLogService from '../../services/CallLogService'
 import ViewCallLog from './modals/ViewCallLog'
 import EditTicketModal from '../customers/components/modals/EditTicketModal'
 import { customerOrderStageOptions } from '../../utils/OptionUtils'
+import ListIncomingOrder from './ListIncomingOrder'
+import ConfirmModal from '../../modals/ConfirmModal'
+import ViewAddonAndRenewalModal from '../customers/components/order/modal/ViewAddonAndRenewalModal'
 
 const ListRenewal = () => {
   const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch } = useForm();
@@ -53,6 +56,14 @@ const ListRenewal = () => {
   const [showStageChangeModal, setShowStageChangeModal] = useState(false);
   const [columnType, setColumnType] = useState('');
   const [vendorList, setVendorList] = useState([]);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [showAddonRenewalModal, setShowAddonRenewalModal] = useState(false);
+  const [addonProducts, setAddonProducts] = useState([]);
+  const [renewalProducts, setRenewalProducts] = useState([]);
+  const [tab, setTab] = useState('');
+
+
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -73,8 +84,8 @@ const ListRenewal = () => {
       }
     } catch (error) {
       setLoading(false);
-       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
-       console.error('Error in fetching all customers products', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
+      console.error('Error in fetching all customers products', error);
     }
   }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab, appliedFilters])
 
@@ -101,11 +112,11 @@ const ListRenewal = () => {
     fetchVendorList();
   }
   const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-        setSuperAdmin(user?.is_super_admin || false);
-    }
-    
+  const handleUserData = (user) => {
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
+  }
+
   const fetchProductList = async () => {
     try {
       const response = await ProductService.list({
@@ -115,7 +126,7 @@ const ListRenewal = () => {
         setProductList(response?.data?.data);
       }
     } catch (error) {
-       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
       console.error("Error in fetching all customers products", error);
     }
   }
@@ -150,8 +161,8 @@ const ListRenewal = () => {
       if (id) {
         data.customer_id = customerId;
         const response = await CustomersService.updateProducts(id, { data });
-
         if (response.status === 200) {
+          handleClose();
           toast.success(response.data.message || "Product updated Successfully");
           setProducts(prev =>
             prev.map(item => item.id === id ? response.data.data : item)
@@ -176,16 +187,16 @@ const ListRenewal = () => {
     }
   };
   const fetchVendorList = useCallback(async () => {
-      try {
+    try {
       const response = await ProductService.vendorList();
       if (response.status === 200) {
 
-          setVendorList(response?.data?.data || []);
+        setVendorList(response?.data?.data || []);
       }
-      } catch (error) {
+    } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
       console.error('Failed to fetch product list.', error);
-      }
+    }
   }, []);
   const filterFields = [
     { name: 'customer_id', placeholder: 'Customer', Dropdown: "yes" },
@@ -205,17 +216,17 @@ const ListRenewal = () => {
       if (response.status === 200) {
         if (response?.data?.data?.configuration > 0) {
           const responseData = response?.data?.data?.configuration[0];
-        const value = Array.isArray(responseData?.value)
-          ? responseData.value[0]
-          : JSON.parse(responseData?.value)[0];
-        setRenewalDays(value);
-         }
+          const value = Array.isArray(responseData?.value)
+            ? responseData.value[0]
+            : JSON.parse(responseData?.value)[0];
+          setRenewalDays(value);
+        }
       } else {
         toast.error(response?.data?.message || "An error occurred while fetching configurations");
       }
     } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
-        console.error('Error in getting configurations.', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
+      console.error('Error in getting configurations.', error);
     }
   }, []);
   useEffect(() => {
@@ -228,6 +239,7 @@ const ListRenewal = () => {
       if (response.status === 200) {
         toast.success(response.data.message);
         setProducts(prev => prev.filter(item => item.id !== id));
+        handleClose();
         return true;
       } else {
         toast.error(response.data.message || 'Failed to delete product.');
@@ -236,75 +248,77 @@ const ListRenewal = () => {
       toast.error(error?.response?.data?.message || error?.message || 'Error in deleting product');
       console.error("Error in deleting product", error);
     }
-    }
+  }
 
-    const handleView = async(id) => {
-     try {
-      const response =  await CustomersService.getProducts(id);
+  const handleView = async (id) => {
+    try {
+      const response = await CustomersService.getProducts(id);
       if (response.status === 200) {
         setCustomerProductData(response?.data?.data);
         setShowCustomerViewModal(true);
       }
-     } catch (error) {
+    } catch (error) {
       console.error("Error in deleting product", error);
-     }
     }
+  }
 
-    const handleCallLog = (e) => {
-        const value = e.target.value;
-        setSelectedStatus(value);
-    };
+  const handleCallLog = (e) => {
+    const value = e.target.value;
+    setSelectedStatus(value);
+  };
 
-    const openCallLogModal = async (id) => {
-      setOrderId(id);
-      setShowCallLogModal(true);
+  const openCallLogModal = async (id) => {
+    setOrderId(id);
+    setShowCallLogModal(true);
+  }
+  const handleClose = () => {
+    setShowCallLogModal(false);
+    setShowConfirmModal(false);
+    setShowEditModal(false);
+  }
+  const viewCallLogModal = async (id) => {
+    setOrderId(id);
+    fetchCallLogs(id);
+    setShowViewCallLogModal(true);
+  }
+  const fetchCallLogs = async (id) => {
+    try {
+      setLoading(true);
+      const response = await CallLogService.getLogByType(type, id);
+      if (response.status === 200 && response.data.success) {
+        setAllCallLogs(response.data.data || []);
+      } else {
+        toast.error(response?.data?.message || "Error fetching call log data");
       }
-    const handleCloseCallLogModal = () => {
-      setShowCallLogModal(false);
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call log data');
+      console.error('Error fetching call log data', error);
+    } finally {
+      setLoading(false);
     }
-    const viewCallLogModal = async (id) => {
-      setOrderId(id);
-      fetchCallLogs(id);
-      setShowViewCallLogModal(true);
-    }
-    const fetchCallLogs = async (id) => {
-      try {
-          setLoading(true);
-          const response = await CallLogService.getLogByType(type, id);
-          if (response.status === 200 && response.data.success) {
-              setAllCallLogs(response.data.data || []);
-          } else {
-              toast.error(response?.data?.message || "Error fetching call log data");
-          }
-      } catch (error) {
-          toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call log data');
-          console.error('Error fetching call log data', error);
-      } finally {
-          setLoading(false);
-      }
   };
 
   const onCallLogSubmit = async (data) => {
     try {
-        setLoading(true);
-        data.type = type;
-        data.type_id = orderId;
-        data.feedback_type = data.feedback_type ? data.feedback_type : 'negative';
-        const response = await CallLogService.createLog({data});
-        if (response.status === 201) {
-            setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
-            handleCloseCallLogModal();
-            reset();
-            toast.success(response?.data?.message || 'Call log saved successfully!');
-        } else {
-            toast.error(response?.data?.message || 'Failed to save call log');
-        }
+      setLoading(true);
+      data.type = type;
+      data.type_id = orderId;
+      data.feedback_type = data.feedback_type ? data.feedback_type : 'negative';
+      const response = await CallLogService.createLog({ data });
+      if (response.status === 201) {
+        setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
+        handleClose();
+        reset();
+        toast.success(response?.data?.message || 'Call log saved successfully!');
+      } else {
+        toast.error(response?.data?.message || 'Failed to save call log');
+      }
     } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || 'Error while creating log data');
-        console.error('Error creating log data', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while creating log data');
+      console.error('Error creating log data', error);
     }
     finally {
-        setLoading(false);
+      setLoading(false);
     }
   }
 
@@ -317,29 +331,39 @@ const ListRenewal = () => {
 
   const onStageChangeSubmit = async (data) => {
     try {
-        setLoading(true);
-        const response = await CustomerProductService.changeStage(orderId, {data}, columnType);
-        if (response.status === 200) {
-            reset();
-            setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
-            setShowStageChangeModal(false);
-            toast.success(response?.data?.message || 'Stage changed successfully!');
-        } else {
-            toast.error(response?.data?.message || 'Failed to change stage');
-        }
+      setLoading(true);
+      const response = await CustomerProductService.changeStage(orderId, { data }, columnType);
+      if (response.status === 200) {
+        reset();
+        setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
+        setShowStageChangeModal(false);
+        toast.success(response?.data?.message || 'Stage changed successfully!');
+      } else {
+        toast.error(response?.data?.message || 'Failed to change stage');
+      }
     } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || 'Error while changing stage');
-        console.error('Error changing stage', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while changing stage');
+      console.error('Error changing stage', error);
     }
     finally {
-        setLoading(false);
+      setLoading(false);
     }
+  }
+
+  const openAddonRenewalModal = (renewalsOrder, tab) => {
+     setShowAddonRenewalModal(true);
+    if (tab === 'addons') {
+      setAddonProducts(renewalsOrder);
+    } else if (tab === 'renewals') {
+      setRenewalProducts(renewalsOrder)
+    }
+    setTab(tab);
   }
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12">
@@ -415,6 +439,17 @@ const ListRenewal = () => {
                                 Expired Orders
                               </button>
                             </li>
+                            <li className="nav-item">
+                              <button
+                                className={`nav-link ${activeTab === 'incoming' ? 'active text-primary' : ''}`}
+                                onClick={() => {
+                                  setActiveTab('incoming');
+                                  setCurrentPage(1); // Reset page on tab switch
+                                }}
+                              >
+                                Incoming Orders
+                              </button>
+                            </li>
                           </ul>
                         </div>
                       </div>
@@ -435,6 +470,8 @@ const ListRenewal = () => {
                           viewCallLogModal={viewCallLogModal}
                           openStageChangeModal={openStageChangeModal}
                           setColumnType={setColumnType}
+                          onSubmit={onSubmit}
+                          openAddonRenewalModal={openAddonRenewalModal}
                         />
 
                       }
@@ -448,6 +485,17 @@ const ListRenewal = () => {
                           superAdmin={superAdmin}
                         />
 
+                      }
+                      {activeTab === 'incoming' &&
+                        <ListIncomingOrder
+                        products={products}
+                        openStageChangeModal={openStageChangeModal}
+                        onDelete={onDelete}
+                        superAdmin={superAdmin}
+                        handleEditOrder={handleEditOrder}
+                        setShowConfirmModal={setShowConfirmModal}
+                        setSelectedOrderId={setSelectedOrderId}
+                        />
                       }
                     </div>
                     <Pagination
@@ -480,21 +528,21 @@ const ListRenewal = () => {
         />
       )}
 
-      {showCustomerViewModal &&(
+      {showCustomerViewModal && (
         <ViewCustomerOrder
           show={showCustomerViewModal}
           handleClose={() => setShowCustomerViewModal(false)}
           order={customerProductData}
           handleView={handleView}
           handleEditOrder={handleEditOrder}
-          />
+        />
       )}
 
       {
-        showCallLogModal &&(
+        showCallLogModal && (
           <CallLog
             show={showCallLogModal}
-            handleClose={handleCloseCallLogModal}
+            handleClose={handleClose}
             handleSubmit={handleSubmit}
             onSubmit={onCallLogSubmit}
             register={register}
@@ -503,19 +551,19 @@ const ListRenewal = () => {
             handleCallLog={handleCallLog}
             reset={reset}
             today={today}
-            />
+          />
         )
       }
 
-      {showViewCallLogModal &&(
+      {showViewCallLogModal && (
         <ViewCallLog
           show={showViewCallLogModal}
           handleClose={() => setShowViewCallLogModal(false)}
           allCallLogs={allCallLogs}
-          />
+        />
       )}
 
-      {showStageChangeModal &&(
+      {showStageChangeModal && (
         <EditTicketModal
           show={showStageChangeModal}
           handleSubmit={handleSubmit}
@@ -526,10 +574,34 @@ const ListRenewal = () => {
           errors={errors}
           options={customerOrderStageOptions}
           type={columnType}
-          />
+        />
       )}
 
-    <ToastContainer  />
+      {showConfirmModal && (
+        <ConfirmModal
+          show={showConfirmModal}
+          onCancel={() => setShowConfirmModal(false)}
+          onConfirm ={onDelete}
+          heading="Delete Order"
+          content="Are you sure you want to delete this order?
+          This action cannot be undone."
+          id={selectedOrderId}
+          type={"incoming"}
+        />
+      )}
+
+      {showAddonRenewalModal && (
+        <ViewAddonAndRenewalModal
+          show={showAddonRenewalModal}
+          handleClose={() => setShowAddonRenewalModal(false)}
+          setShowAddonRenewalModal={setShowAddonRenewalModal}
+          product={tab === 'addons' ? addonProducts : renewalProducts}
+          tab={tab}
+          handleEdit={handleEditOrder}
+        />
+      )}
+
+      <ToastContainer />
     </>
   )
 }

@@ -113,7 +113,6 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
   const onSubmit = async (data, productId = null) => {
     setLoading(true);
     try {
-      console.log('Submitting product data:', data);
       data.customer_id = customerId;
       const response = productId
         ? await CustomerService.updateProducts(productId, { data })
