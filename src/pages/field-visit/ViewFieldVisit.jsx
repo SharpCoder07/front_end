@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NavLink, useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { toast, ToastContainer } from 'react-toastify';
 import FieldVisitService from '../../services/FieldVisitService';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -10,7 +12,8 @@ import RecentActivity from '../../components/RecentActivity';
 import { DateFormat } from '../../utils/DateFormat';
 import { useNavigate, useLocation } from "react-router-dom";
 import ListExpense from '../../components/ListExpense';
-
+import AddExpenseModal from '../tickets/model/AddExpenseModal';
+import VisitExpenseService from '../../services/VisitExpenseService';
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -20,25 +23,28 @@ const ViewFieldVisit = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const [fieldVisitData, setFieldVisitData] = useState({});
     const type = "field_visit";
+    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue } = useForm();
+    const [showAddExpenseModal, setShowAddExpenseModal] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
+    const [addExpenseData, setAddExpenseData] = useState({});
 
     const handleBack = () => {
         const filters = location.state?.filters || {};
         const page = location.state?.page || 1;
         const search = location.state?.search || '';
         const from = location.state?.from; // default if no state
-       if (from) {
-         navigate(from, {
-            state: {
-                filters,
-                page,
-                search,
-            },
-        });
-       } else {
-        navigate(-1);
-       }
+        if (from) {
+            navigate(from, {
+                state: {
+                    filters,
+                    page,
+                    search,
+                },
+            });
+        } else {
+            navigate(-1);
+        }
         console.log("Back button clicked, navigating to:", from);
     };
 
@@ -50,39 +56,101 @@ const ViewFieldVisit = () => {
                 setFieldVisitData(response?.data?.data);
             }
         } catch (error) {
-            
+
         }
-    },[id]);
+    }, [id]);
 
     useEffect(() => {
         fetchFieldVisit();
-    },[fetchFieldVisit]);
+    }, [fetchFieldVisit]);
 
     const handleUserData = (user) => {
         setUser(user);
     }
 
+    const handleAddExpenseModal = () => {
+        setAddExpenseData(null); // reset when adding
+        setShowAddExpenseModal(true);
+    };
+
+    const handleEditExpense = (expense) => {
+        setAddExpenseData(expense);
+        setShowAddExpenseModal(true);
+    };
+
+    const onAddExpenseSubmit = async (data) => {
+        const requestBody = {
+            data: {
+                ...data,
+                type_id: id,
+                type: 'fieldVisit',
+                bill_image: data?.bill_image ? data?.bill_image[0] : null,
+            }
+        };
+
+        try {
+            let response;
+
+            if (data?.id) {
+                // If there's an `id`, it's an edit request
+                response = await VisitExpenseService.update(data.id, requestBody);
+                if (response?.status === 200) {
+                    const updatedExpense = response.data.data;
+                    setFieldVisitData(prev => ({
+                        ...prev,
+                        visitExpenses: prev.visitExpenses.map(expense =>
+                            expense.id === updatedExpense.id ? updatedExpense : expense
+                        ),
+                    }));
+                    toast.success(response.data?.message || 'Expense updated successfully');
+                } else {
+                    toast.error(response?.data?.message || "An error occurred updating the field visit");
+                }
+            } else {
+                // Otherwise, it's a create request
+                response = await VisitExpenseService.create(requestBody);
+                if (response?.status === 201) {
+                    const newExpense = response.data.data;
+                    setFieldVisitData(prev => ({
+                        ...prev,
+                        visitExpenses: [...(prev.visitExpenses || []), newExpense],
+                    }));
+                    toast.success(response.data?.message || 'Field visit created successfully');
+                } else {
+                    toast.error(response?.data?.message || "An error occurred creating the field visit");
+                }
+            }
+
+            // Reset and close modal after either create or edit
+            addExpenseReset();
+            setShowAddExpenseModal(false);
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error.message || 'Error while handling field visit');
+            console.error('Error in creating/updating field visit', error);
+        }
+    };
+
     const fields = [
-        {  label: 'Company', key: 'customer', render: (customer) => customer?.company || 'N/A' },
-        {  label: 'Origin', key: 'origin' },
-        {  label: 'Purpose', key: 'purpose' },
-        {  label: 'Destination', key: 'destination' },
-        {  label: 'Status', key: 'status' },
-        {  label: 'Contact Person Name', key: 'contact_person_name' },
-        {  label: 'Contact Person Number', key: 'contact_person_number' },
-        {  label: 'Contact Person Email', key: 'contact_person_email' },
-        {  label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
-        {  label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
-        {  label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
+        { label: 'Company', key: 'customer', render: (customer) => customer?.company || 'N/A' },
+        { label: 'Origin', key: 'origin' },
+        { label: 'Purpose', key: 'purpose' },
+        { label: 'Destination', key: 'destination' },
+        { label: 'Status', key: 'status' },
+        { label: 'Contact Person Name', key: 'contact_person_name' },
+        { label: 'Contact Person Number', key: 'contact_person_number' },
+        { label: 'Contact Person Email', key: 'contact_person_email' },
+        { label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
+        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
+        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
     ]
 
-  return (
-   <>
-   <AppSidebar />
-    <div className="main-content">
-        <AppHeader userData={handleUserData} />
-         <div className="container-fluid">
+    return (
+        <>
+            <AppSidebar />
+            <div className="main-content">
+                <AppHeader userData={handleUserData} />
+                <div className="container-fluid">
                     <div className="row">
                         <PageHeader
                             title='Field Visit'
@@ -92,16 +160,19 @@ const ViewFieldVisit = () => {
                             button_label1="Assign"
                             button_label2={hasAccess ? "Recent Activity" : null}
                             button_label4="Back"
+                            button_label5="Add Expense"
                             // buttonAttributes={{ onClick: handleShowCallLogModal }}
                             // buttonAttributes1={{ onClick: handleShowAssignModal }}
-                            buttonAttributes2={{onClick: handleShowRecentActivity}}
+                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
                             buttonAttributes4={{ onClick: handleBack }}
+                            buttonAttributes5={{ onClick: handleAddExpenseModal }}
                             className="btn btn-sm btn-primary me-2"
                             className1="btn btn-sm btn-info"
                             className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                             className3="btn btn-sm btn-primary ms-2"
                             className4="btn btn-sm btn-primary ms-2"
-                            // link_to3="/field-visits"
+                            className5="btn btn-sm btn-warning ms-2"
+                        // link_to3="/field-visits"
                         />
                         <div className="container card p-3">
                             <div>
@@ -110,23 +181,36 @@ const ViewFieldVisit = () => {
                                 </NavLink>
                             </div>
                             <div className="row">
-                                <ViewCard data={fieldVisitData} 
-                                fields={fields} />
-                                
-                                <RecentActivity 
-                                type={type}
-                                show={showRecentActivity}
-                                onHide={() => setShowRecentActivity(false)}
-                                /> 
+                                <ViewCard data={fieldVisitData}
+                                    fields={fields} />
+
+                                <RecentActivity
+                                    type={type}
+                                    show={showRecentActivity}
+                                    onHide={() => setShowRecentActivity(false)}
+                                />
                             </div>
                             {/* <LogsTable allCallLogs={allCallLogs} /> */}
-                            <ListExpense expenses={fieldVisitData?.visitExpenses} />
+                            <ListExpense expenses={fieldVisitData?.visitExpenses} handleEdit={handleEditExpense} />
                         </div>
                     </div>
                 </div>
-    </div>
-   </>
-  )
+
+                <AddExpenseModal
+                    show={showAddExpenseModal}
+                    onClose={setShowAddExpenseModal}
+                    handleSubmit={addExpenseHandleSubmit}
+                    onSubmit={onAddExpenseSubmit}
+                    register={addExpenseRegister}
+                    errors={addExpenseErrors}
+                    reset={addExpenseReset}
+                    setValue={addExpenseSetValue}
+                    addExpenseData={addExpenseData}
+                />
+                <ToastContainer />
+            </div>
+        </>
+    )
 }
 
 export default ViewFieldVisit

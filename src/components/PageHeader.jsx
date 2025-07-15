@@ -84,6 +84,14 @@ export default function PageHeader({
             type: 'link'
         },
         {
+            label: button_label5,
+            to: link_to5,
+            className: className5,
+            attributes: buttonAttributes5,
+            show: () => button_label5 !== undefined && button_label5 !== '',
+            type: 'link'
+        },
+        {
             label: button_label4,
             className: className4,
             attributes: buttonAttributes4,
@@ -94,14 +102,6 @@ export default function PageHeader({
                     : true),
             type: 'button'
         },
-        {
-            label: button_label5,
-            to: link_to5,
-            className: className5,
-            attributes: buttonAttributes5,
-            show: () => button_label5 !== undefined && button_label5 !== '',
-            type: 'link'
-        }
     ];
  
     // Render logic for header buttons
