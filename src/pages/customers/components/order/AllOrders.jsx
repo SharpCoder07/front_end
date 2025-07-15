@@ -20,11 +20,15 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
   });
 
   const calculateDaysBetween = (start, end) => {
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    const diffTime = endDate.getTime() - startDate.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    const today = new Date();
+        const endDate = new Date(end);
+
+        // Set time to midnight to ignore hours/minutes/seconds
+        today.setHours(0, 0, 0, 0);
+        endDate.setHours(0, 0, 0, 0);
+        const diffTime = endDate.getTime() - today.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays >= 0 ? diffDays : 0; // Return 0 if the date has passed
   };
 
   return (
@@ -35,7 +39,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>#</th>
             <th>Order Id</th>
             <th>Product Name</th>
-            <th>Invoice No</th>
+            <th>PO Number</th>
             <th>Type</th>
             <th>Product Type</th>
             <th>Start Date</th>
@@ -86,7 +90,6 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                     {product.children?.length > 0 && (
                       <ul className="mb-0 ps-3 small text-muted">
                         {product.children.map((child, idx) => (
-                          (child.id) &&
                           <li key={child.id || `child-${idx}`} className="mb-2">
                             <div>
                               {child.id &&
