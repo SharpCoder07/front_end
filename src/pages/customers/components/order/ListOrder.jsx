@@ -154,7 +154,8 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                   return {
                     ...p,
                     status: 'renewed',
-                    renewals: [...(p.renewals || []), newProduct]
+                    renewals: [...(p.renewals || []), newProduct],
+                    can_be_renewed: false
                   };
                 }
                 return p;

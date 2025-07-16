@@ -225,7 +225,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                     </Link>
                     {days_to_go !== null && days_to_go <= DaysInRenewed ? (
                       <>
-                        {!can_be_renewed ? (
+                        {can_be_renewed ? (
                           <Link to="#" className="ms-2" onClick={() => renew(product)}>
                             <MdAutorenew title="Renew" />
                           </Link>
