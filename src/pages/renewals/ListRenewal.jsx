@@ -163,17 +163,18 @@ const ListRenewal = () => {
         const response = await CustomersService.updateProducts(id, { data });
         if (response.status === 200) {
           handleClose();
-          toast.success(response.data.message || "Product updated Successfully");
+          toast.success(response?.data?.message || "Product updated Successfully");
           setProducts(prev =>
-            prev.map(item => item.id === id ? response.data.data : item)
+            prev.map(item => item.id === id ? response?.data?.data : item)
           );
         }
       } else {
         const response = await CustomersService.createProducts({ data });
 
         if (response.status === 201) {
-          toast.success(response.data.message || "Product created Successfully");
-          setProducts(prev => [...prev, response.data.data]);
+          toast.success(response?.data?.message || "Product created Successfully");
+          setProducts(prev => [...prev, response?.data?.data]);
+          await fetchAllProducts();
         }
       }
 
@@ -237,12 +238,12 @@ const ListRenewal = () => {
     try {
       const response = await CustomerProductService.delete(id);
       if (response.status === 200) {
-        toast.success(response.data.message);
+        toast.success(response?.data?.message);
         setProducts(prev => prev.filter(item => item.id !== id));
         handleClose();
         return true;
       } else {
-        toast.error(response.data.message || 'Failed to delete product.');
+        toast.error(response?.data?.message || 'Failed to delete product.');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error in deleting product');
@@ -286,7 +287,7 @@ const ListRenewal = () => {
       setLoading(true);
       const response = await CallLogService.getLogByType(type, id);
       if (response.status === 200 && response.data.success) {
-        setAllCallLogs(response.data.data || []);
+        setAllCallLogs(response?.data?.data || []);
       } else {
         toast.error(response?.data?.message || "Error fetching call log data");
       }
@@ -306,7 +307,7 @@ const ListRenewal = () => {
       data.feedback_type = data.feedback_type ? data.feedback_type : 'negative';
       const response = await CallLogService.createLog({ data });
       if (response.status === 201) {
-        setAllCallLogs(prevLogs => [...prevLogs, response.data.data]);
+        setAllCallLogs(prevLogs => [...prevLogs, response?.data?.data]);
         handleClose();
         reset();
         toast.success(response?.data?.message || 'Call log saved successfully!');
@@ -335,7 +336,7 @@ const ListRenewal = () => {
       const response = await CustomerProductService.changeStage(orderId, { data }, columnType);
       if (response.status === 200) {
         reset();
-        setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
+        setProducts(prev => prev.map(item => item.id === orderId ? response?.data?.data : item));
         setShowStageChangeModal(false);
         toast.success(response?.data?.message || 'Stage changed successfully!');
       } else {

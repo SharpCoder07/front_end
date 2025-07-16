@@ -9,12 +9,11 @@ import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { TbTrash, TbPhoneCall, TbEye } from "react-icons/tb";
 import { Badge } from 'react-bootstrap';
-import { MdAutorenew } from "react-icons/md";
+import { MdAutorenew, MdCheckCircle } from "react-icons/md";
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import ProductService from '../../services/ProductService';
-import { IoBagCheckOutline } from "react-icons/io5";
 
 
 const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit }) => {
@@ -33,15 +32,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
     const activeOrders = products?.filter(product =>
         product?.expiry_date && product?.expiry_date.split('T')[0] > today
     );
-    const renewedIds = new Set(
-        activeOrders
-            .filter(order => order.renewal_id)
-            .map(order => order.renewal_id)
-    );
-    console.log("renewedIds", renewedIds);
 
-
-    const calculateDaysBetween = (start, end) => {
+    const calculateDaysBetween = (end) => {
         const today = new Date();
         const endDate = new Date(end);
 
@@ -236,7 +228,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                 <td>{DateFormat(order?.expiry_date)}</td>
                                 <td>{order?.quantity}</td>
                                 <td>{order?.product?.identification_code}</td>
-                                <td>{calculateDaysBetween(order?.start_date, order?.expiry_date)} Days</td>
+                                <td><span className={`badge ${order?.days_to_go <= renewalDays ? 'bg-danger' : 'bg-info'
+                                    }`}>{order?.days_to_go} Day(s)</span></td>
                                 <td>
                                     <span className={`badge ${order?.status === 'inactive'
                                         ? 'bg-dark'
@@ -277,7 +270,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                         </Link>
                                     )}
 
-                                    {calculateDaysBetween(order.start_date, order.expiry_date) < renewalDays && (
+                                    {calculateDaysBetween(order.expiry_date) <= renewalDays && (
                                         <>
                                             {emailLoadingId === order.id ? (
                                                 <div className="spinner-border spinner-border-sm text-danger ms-2" role="status">
@@ -288,22 +281,15 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                                     <MdOutlineMail title="Send Email" />
                                                 </Link>
                                             )}
-                                            {!renewedIds.has(order.id) ? (
-                                                <Link
-                                                    to="#"
-                                                    className="ms-2"
-                                                    onClick={() => renew(order)}
-                                                    title="Renew"
-                                                >
-                                                    <MdAutorenew />
+                                            {order.can_be_renewed ? (
+                                                <Link to="#" className="ms-2" onClick={() => renew(order)}>
+                                                    <MdAutorenew title="Renew" />
                                                 </Link>
                                             ) : (
                                                 <span className="ms-2 text-success" title="Already Renewed">
-                                                    <IoBagCheckOutline />
+                                                    <MdCheckCircle />
                                                 </span>
                                             )}
-
-
                                         </>
                                     )}
                                 </td>
