@@ -17,9 +17,9 @@ import { DynamicFields } from '../../components/DynamicFields';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
-        defaultValues: {
-          products: [{ product_id: '', quantity: '' }]
-        }
+    defaultValues: {
+      products: [{ product_id: '', quantity: '' }]
+    }
   });
   const [assigneeList, setAssigneeList] = useState([]);
   const [productList, setProductList] = useState([]);
@@ -139,7 +139,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   useEffect(() => {
     fetchCountries();
   }, [fetchCountries])
-  
+
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -373,16 +373,16 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     defaultValue=""
                     render={({ field }) => (
                       <Select
-                          {...field}
-                          options={assigneeList}
-                          closeMenuOnSelect={true}
-                          isClearable={true}
-                          value={
-                              assigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
-                          }
-                          onChange={(selectedOption) => {
-                              field.onChange(selectedOption);
-                          }}
+                        {...field}
+                        options={assigneeList}
+                        closeMenuOnSelect={true}
+                        isClearable={true}
+                        value={
+                          assigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                        }
+                        onChange={(selectedOption) => {
+                          field.onChange(selectedOption);
+                        }}
                       />
                     )}
                   />
@@ -390,14 +390,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               </div>
             </div>
 
-            <div className="row mt-4   ">
+            <div className="row mt-4">
               {showTextField ? (
                 <div className="col-12 col-md-6 mb-4">
                   <Form.Group>
                     <Form.Control
                       ref={companyTextInputRef}
                       type="text"
-                      {...register('company')}
+                      {...register('company', { required: "The company field is required." })}
                       value={typedValue}
                       onChange={(e) => {
                         setTypedValue(e.target.value);
@@ -413,25 +413,32 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     <Controller
                       name="company"
                       control={control}
+                      rules={{ required: "The company field is required." }}
                       defaultValue=""
                       render={({ field }) => (
-                        <AsyncSelect
-                          {...field}
-                          closeMenuOnSelect={true}
-                          isClearable={true}
-                          loadOptions={fetchCustomerOptions}
-                          onChange={(selectedOption) => {
-                            field.onChange(selectedOption ? selectedOption.label : null);
-                            setSelectedCustomer(selectedOption);
-                            handleCompanyChange(selectedOption || {});
-                          }}
-                          onInputChange={(val) => {
-                            setTypedValue(val);
-                          }}
-                          value={selectedCustomer || null}
-                          placeholder="Enter company name"
-                        />
-                      )}
+                        <>
+                          <AsyncSelect
+                            {...field}
+                            closeMenuOnSelect={true}
+                            isClearable={true}
+                            loadOptions={fetchCustomerOptions}
+                            onChange={(selectedOption) => {
+                              field.onChange(selectedOption ? selectedOption.label : null);
+                              setSelectedCustomer(selectedOption);
+                              handleCompanyChange(selectedOption || {});
+                            }}
+                            onInputChange={(val) => {
+                              setTypedValue(val);
+                            }}
+                            value={selectedCustomer || null}
+                            placeholder="Enter company name"
+                          />
+                          {errors.company && (
+                            <div className="invalid-feedback d-block">
+                              {errors.company.message}
+                            </div>
+                          )}
+                        </>)}
                     />
                   </Form.Group>
                 </div>
@@ -461,7 +468,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                       }
                     })}
                     className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
-                    placeholder="Enter email"
+                    placeholder="Enter email address"
                   />
                   {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
                 </Form.Group>
@@ -615,7 +622,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     fetchOptions={(inputValue) =>
                       fetchDesignationOptions(watch("department_id") || "", inputValue)
                     }
-                    placeholder='Enter designation'
+                    placeholder='Search or create designation'
                   />
                 </Form.Group>
               </div>
@@ -641,23 +648,23 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
 
-                <DynamicFields
-                  name='products'
-                  control={control}
-                  register={register}
-                  errors={errors}
-                  setValue={setValue}
-                  validationRules={{
-                    maxLength: 20,
-                  }}
-                  attributes={[
-                    { type: 'select', name: 'product_id', value: '', options: productList, placeholder: 'Select Product', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-6' },
-                    { type: 'number', name: 'quantity', value: '', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-4' },
-                  ]}
-                  onChange={(value) => {
-                    console.log('custom_fields', value);
-                  }}
-                />
+              <DynamicFields
+                name='products'
+                control={control}
+                register={register}
+                errors={errors}
+                setValue={setValue}
+                validationRules={{
+                  maxLength: 20,
+                }}
+                attributes={[
+                  { type: 'select', name: 'product_id', value: '', options: productList, placeholder: 'Select Product', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-6' },
+                  { type: 'number', name: 'quantity', value: '', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-4' },
+                ]}
+                onChange={(value) => {
+                  console.log('custom_fields', value);
+                }}
+              />
 
             </div>
           </Form>
