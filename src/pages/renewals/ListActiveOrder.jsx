@@ -16,7 +16,7 @@ import { useForm } from 'react-hook-form';
 import ProductService from '../../services/ProductService';
 
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays = 30, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit }) => {
     const { register, handleSubmit, formState: { errors }, reset, setValue, watch, control } = useForm();
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);

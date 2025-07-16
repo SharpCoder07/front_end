@@ -18,6 +18,7 @@ import EditTicketModal from '../modals/EditTicketModal';
 import CallLog from '../../../../modals/CallLog';
 import CallLogService from '../../../../services/CallLogService';
 import ViewCallLog from '../../../renewals/modals/ViewCallLog';
+import ListIncomingOrder from './ListIncomingOrder';
 
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
@@ -395,6 +396,15 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                   </button>
                 </li>
 
+                <li className="nav-item">
+                  <button
+                    className={`nav-link ${activeTab === 'incoming' ? 'active text-primary' : ''}`}
+                    onClick={() => setActiveTab('incoming')}
+                  >
+                    Incoming
+                  </button>
+                </li>
+
               </ul>
             </div>
           )}
@@ -427,6 +437,23 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
               />
             ) : activeTab === 'all' && view === 'products' ? (
               <AllOrders
+                products={products}
+                loading={loading}
+                handleEdit={handleEdit}
+                toggleView={toggleView}
+                setProducts={setProducts}
+                onSubmit={onSubmit}
+                handleDeleteClick={handleDeleteClick}
+                superAdmin={superAdmin}
+                handleView={handleView}
+                openAddonRenewalModal={openAddonRenewalModal}
+                openStageModal={openStageModal}
+                openCallLogModal={openCallLogModal}
+                viewCallLogModal={viewCallLogModal}
+                selectedStatus={selectedStatus}
+              />
+            ) : activeTab === 'incoming' && view === 'products' ? (
+              <ListIncomingOrder
                 products={products}
                 loading={loading}
                 handleEdit={handleEdit}
