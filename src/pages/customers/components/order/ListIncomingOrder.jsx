@@ -5,7 +5,7 @@ import { TbTrash } from "react-icons/tb";
 import { Badge } from 'react-bootstrap';
 import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 
-const ListIncomingOrder = ({ products, loading, handleEditOrder, offset = 0, superAdmin, handleView, openAddonRenewalModal, openStageModal, setShowConfirmModal, setSelectedOrderId }) => {
+const ListIncomingOrder = ({ products, loading, handleEdit, offset = 0, superAdmin, handleView, openAddonRenewalModal, openStageModal, setShowConfirmModal, setSelectedOrderId }) => {
   const today = new Date().toISOString().split('T')[0];
    const incomingOrders = products.filter(product =>
         product?.start_date && product.start_date.split('T')[0] >= today
@@ -62,7 +62,7 @@ const ListIncomingOrder = ({ products, loading, handleEditOrder, offset = 0, sup
                           <div>
                             {child?.id &&
                               <div>
-                                <Link to="#" onClick={() => handleEditOrder(child?.id)} className="me-2">
+                                <Link to="#" onClick={() => handleEdit(child?.id)} className="me-2">
                                   <BsPencil title="Edit" />
                                 </Link>
                                 Order ID: {child?.id}
@@ -128,7 +128,7 @@ const ListIncomingOrder = ({ products, loading, handleEditOrder, offset = 0, sup
                 </td>
                 <td>{DateFormat(order?.createdAt)}</td>
                 <td>
-                  <Link to="#" onClick={() => handleEditOrder(order.id, order?.customer_id)} className="text-primary ms-2">
+                  <Link to="#" onClick={() => handleEdit(order.id, order?.customer_id)} className="text-primary ms-2">
                     <BsPencil title="Edit" />
                   </Link>
                   {superAdmin && (
