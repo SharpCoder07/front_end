@@ -35,7 +35,7 @@ const ListIncomingOrder = ({ products, loading, handleEdit, offset = 0, superAdm
             <th>Status</th>
             <th>Stage</th>
             <th>Created On</th>
-            <th>Action</th>
+            <th className='text-center'>Action</th>
           </tr>
         </thead>
         <tbody>

@@ -146,7 +146,7 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                         <th>Days to go</th>
                         <th>status</th>
                         <th>Stage</th>
-                        <th>Action</th>
+                        <th className='text-center'>Action</th>
                     </tr>
                 </thead>
                 <tbody>

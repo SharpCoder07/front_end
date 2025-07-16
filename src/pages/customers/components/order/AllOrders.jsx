@@ -79,7 +79,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>Days to go</th>
             <th>Status</th>
             <th>Stage</th>
-            {superAdmin && <th>Actions</th>}
+            {superAdmin && <th className='text-center'>Actions</th>}
           </tr>
         </thead>
         <tbody>
