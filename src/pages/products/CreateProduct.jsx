@@ -10,7 +10,6 @@ import AsyncSelect from 'react-select/async';
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import SelectTag from "../../components/SelectTag";
-import { useNavigate } from "react-router-dom";
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
@@ -19,7 +18,6 @@ const CreateProduct = () => {
             in_stock: true,
         },
     });
-    const navigate = useNavigate();
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [uploadedUrls, setUploadedUrls] = useState([]);
     const [tags, setTags] = useState([]);
@@ -112,9 +110,6 @@ const CreateProduct = () => {
                 setUploadedUrls([]);
                 setTags([]);
                 setSkuAvailable(false);
-                setTimeout(() => {
-                    navigate('products')
-                }, 2000)
             } else {
                 console.error("Error in creating product:", response);
                 toast.error(response?.data?.message);

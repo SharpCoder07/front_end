@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { ToastContainer } from "react-toastify";
 import { Link } from 'react-router-dom';
-import { DateFormat } from '../../utils/DateFormat';
+import { DateTimeFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
-import {renderAssign} from '../../utils/OptionUtils';
+import { renderAssign } from '../../utils/OptionUtils';
 
 const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets, onSelectTicket, onSelectAll, offset, handleDeleteClick, superAdmin }) => {
 
@@ -33,18 +33,19 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                                 disabled={rows.length === 0}
                             />
                         </th>
-                        <th scope="col">#</th>
-                        <th scope="col">Ticket No</th>
-                        <th scope="col">Product Name</th>
-                        <th scope="col">Quantity</th>
-                        <th scope="col">Customer Name</th>
-                        <th scope="col">Title</th>
-                        <th scope="col">Assign To</th>
-                        <th scope="col">Created On</th>
-                        <th scope="col">Closed On</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Priority</th>
-                        <th scope="col">Action</th>
+                        <th scope="col" className='text-center'>#</th>
+                        <th scope="col" className='text-center'>Ticket No</th>
+                        <th scope="col" className='text-center'>Product Name</th>
+                        <th scope="col" className='text-center'>Quantity</th>
+                        <th scope="col" className='text-center'>Customer Name</th>
+                        <th scope="col" className='text-center'>Title</th>
+                        <th scope="col" className='text-center'>Assign To</th>
+                        <th scope="col" className='text-center'>Created On</th>
+                        <th scope="col" className='text-center'>Ticket Duration</th>
+                        <th scope="col" className='text-center'>Closed On</th>
+                        <th scope="col" className='text-center'>Status</th>
+                        <th scope="col" className='text-center'>Priority</th>
+                        <th scope="col" className='text-center'>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -70,8 +71,13 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                                 <td>
                                     {renderAssign(row, handleSupportAssign)}
                                 </td>
-                                <td>{DateFormat(row.createdAt || '')}</td>
-                                <td className='text-center'>{row.status === 'closed' ? DateFormat(row.updatedAt || '') : '--'}</td>
+                                <td>{DateTimeFormat(row.createdAt || '')}</td>
+                                <td className='text-center'>
+                                    {row.duration !== undefined && row.duration !== null
+                                        ? `${row.duration} Day${row.duration === 1 ? '' : 's'}`
+                                        : '--'}
+                                </td>
+                                <td className='text-center'>{DateTimeFormat(row.closedAt || '')}</td>
                                 <td>
                                     <span
                                         className={`editable-field badge ${statusClasses[row.status] || ''}`}

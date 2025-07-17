@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
-import { DateFormat } from '../../utils/DateFormat';
+import {  DateTimeFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
-import {renderAssign} from '../../utils/OptionUtils';
+import { renderAssign } from '../../utils/OptionUtils';
 
 const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets, onSelectTicket, onSelectAll, offset, handleDeleteClick, superAdmin }) => {
 
@@ -32,8 +32,13 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
             <td>{row?.subscription?.customer?.company || 'N/A'}</td>
             <td>{row.title || 'No Title'}</td>
             <td>{renderAssign(row, handleSubscriptionAssign)}</td>
-            <td>{DateFormat(row.createdAt) || ''}</td>
-            <td className='text-center'>{row.status === 'closed' ? DateFormat(row.updatedAt || '') : '--'}</td>
+            <td>{DateTimeFormat(row.createdAt) || ''}</td>
+            <td className='text-center'>
+                {row.duration !== undefined && row.duration !== null
+                    ? `${row.duration} Day${row.duration === 1 ? '' : 's'}`
+                    : '--'}
+            </td>
+            <td className='text-center'>{ DateTimeFormat(row.closedAt || '')}</td>
             <td>
                 <span
                     className={`editable-field badge ${statusClasses[row.status] || ''}`}
@@ -84,6 +89,7 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                         <th scope="col">Title</th>
                         <th scope="col">Assign To</th>
                         <th scope="col">Created On</th>
+                        <th scope="col" className='text-center'>Ticket Duration</th>
                         <th scope="col">Closed On</th>
                         <th scope="col">Status</th>
                         <th scope="col">Priority</th>

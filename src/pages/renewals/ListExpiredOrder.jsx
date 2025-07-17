@@ -91,7 +91,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                         <th>Qty</th>
                         <th>HSN/SAC</th>
                         <th>status</th>
-                        <th>Action</th>
+                        <th className='text-center'>Action</th>
                     </tr>
                 </thead>
                 <tbody>
