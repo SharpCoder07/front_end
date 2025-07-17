@@ -38,6 +38,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [selectedProfileId, setSelectedProfileId] = useState(null);
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
+  const [defaultView, setDefaultView] = useState(localStorage.getItem('defaultView') || 'table');
   const statusColumn = [
     'pending', 'convert', 'verified', 'unverified',
   ];
@@ -136,7 +137,8 @@ const Profiling = ({ type, removeCreateButton }) => {
   useEffect(() => {
     fetchData();
     fetchKanbanData();
-  }, [appliedFilters, fetchData, fetchKanbanData]);
+    setViewMode(defaultView);
+  }, [appliedFilters, fetchData, fetchKanbanData,defaultView]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -203,6 +205,12 @@ const Profiling = ({ type, removeCreateButton }) => {
     } catch (err) {
       console.error('Failed to update status', err);
     }
+  };
+  
+  const handleViewChange = (view) => {
+  setViewMode(view);
+  setDefaultView(view);
+  localStorage.setItem('defaultView', view); // Persisting the preference
   };
 
   const fetchAssignees = async () => {
@@ -329,7 +337,6 @@ const Profiling = ({ type, removeCreateButton }) => {
         return 'badge bg-secondary';
     }
   };
-
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -465,14 +472,14 @@ const Profiling = ({ type, removeCreateButton }) => {
                   <div className="d-flex align-items-center">
                     <button
                       className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('table')}
+                      onClick={() => handleViewChange('table')}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
                     </button>
                     <button
                       className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('kanban')}
+                      onClick={() => handleViewChange('kanban')}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />

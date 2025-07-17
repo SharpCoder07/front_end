@@ -12,6 +12,7 @@ import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from 
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import { Form } from 'react-bootstrap';
+import { toProperCase } from "../../utils/ProperCase";
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -254,7 +255,7 @@ const CreateProfiling = () => {
                             name="fv_assigned_to"
                             control={control}
                             options={assigneeList}
-                            defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}  
+                            defaultValue={user?.id ? { value: user.id, label: `${user.name} - ${user.email}` } : null}
                             label="Field visit assign to"
                           />
                         </Form.Group>
@@ -266,7 +267,13 @@ const CreateProfiling = () => {
                           <input
                             type="text"
                             {...register('company', {
-                              required: "Company name is required"
+                              required: "Company name is required",
+                              onChange: (e) => {
+                                const value = toProperCase(e.target.value);
+                                e.target.value = value; // Update the input value
+                                setCompanySearch(value); // Update the local state
+                                setValue('company', value); // Update the form state
+                              }
                             })}
                             className={`form-control ${errors.company ? 'is-invalid' : ''}`}
                             placeholder="Enter new company"
@@ -275,7 +282,6 @@ const CreateProfiling = () => {
                               inputRef.current = e;
                             }}
                             value={companySearch}
-                            onChange={(e) => setCompanySearch(e.target.value)}
                           />
                         ) : (
                           <Controller
@@ -318,8 +324,6 @@ const CreateProfiling = () => {
                         {errors.company && <div className="text-danger">{errors.company.message}</div>}
                       </div>
                     </div>
-
-
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <SelectTag
@@ -479,7 +483,7 @@ const CreateProfiling = () => {
                         />
                       </div>
                     </div>
-                     <div className="col-12 col-md-6">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <input
                           maxLength={6}
@@ -509,6 +513,11 @@ const CreateProfiling = () => {
                             minLength: {
                               value: 2,
                               message: "Name must be longer than or equal to 2 characters"
+                            },
+                            onChange: (e) => {
+                              const value = toProperCase(e.target.value);
+                              e.target.value = value;
+                              setValue('name', value);
                             }
                           })}
                           className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
