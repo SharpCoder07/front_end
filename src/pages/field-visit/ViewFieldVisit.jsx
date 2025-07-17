@@ -161,8 +161,6 @@ const ViewFieldVisit = () => {
                             button_label2={hasAccess ? "Recent Activity" : null}
                             button_label4="Back"
                             button_label5="Add Expense"
-                            // buttonAttributes={{ onClick: handleShowCallLogModal }}
-                            // buttonAttributes1={{ onClick: handleShowAssignModal }}
                             buttonAttributes2={{ onClick: handleShowRecentActivity }}
                             buttonAttributes4={{ onClick: handleBack }}
                             buttonAttributes5={{ onClick: handleAddExpenseModal }}
@@ -172,7 +170,6 @@ const ViewFieldVisit = () => {
                             className3="btn btn-sm btn-primary ms-2"
                             className4="btn btn-sm btn-primary ms-2"
                             className5="btn btn-sm btn-warning ms-2"
-                        // link_to3="/field-visits"
                         />
                         <div className="container card p-3">
                             <div>
@@ -190,7 +187,6 @@ const ViewFieldVisit = () => {
                                     onHide={() => setShowRecentActivity(false)}
                                 />
                             </div>
-                            {/* <LogsTable allCallLogs={allCallLogs} /> */}
                             <ListExpense expenses={fieldVisitData?.visitExpenses} handleEdit={handleEditExpense} />
                         </div>
                     </div>
