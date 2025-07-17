@@ -494,6 +494,24 @@ const ViewTicket = () => {
                                                                         <label className="form-label">Created At:</label>
                                                                         <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
                                                                     </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        {ticket.duration && (
+                                                                            <>
+                                                                                <label className="form-label">Duration:</label>
+                                                                                <span>{ticket.duration || 'N/A'} Days</span>
+                                                                            </>
+                                                                        )}
+
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        {ticket.closedAt && (
+                                                                            <>
+                                                                                <label className="form-label">Closed At:</label>
+                                                                                <span>{DateTimeFormat(ticket.closedAt) || 'N/A'}</span>
+                                                                            </>
+                                                                        )}
+
+                                                                    </div>
                                                                     {service === 'basic' && (
                                                                         <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
                                                                             <label className="form-label">Reference Ticket No (OEM):</label>
