@@ -66,7 +66,7 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                                 <td>{renderAssign(row, handleAnonymousAssign)}</td>
                                 <td>{DateTimeFormat(row.createdAt || '')}</td>
                                 <td className='text-center'>
-                                    {row.duration != null
+                                    {row.duration !== undefined && row.duration !== null
                                         ? `${row.duration} Day${row.duration === 1 ? '' : 's'}`
                                         : '--'}
                                 </td>

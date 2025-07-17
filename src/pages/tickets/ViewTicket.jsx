@@ -498,7 +498,7 @@ const ViewTicket = () => {
                                                                         {ticket.duration && (
                                                                             <>
                                                                                 <label className="form-label">Duration:</label>
-                                                                                <span>{ticket.duration || 'N/A'} Days</span>
+                                                                                <span>{ticket?.duration || 'N/A'} Days</span>
                                                                             </>
                                                                         )}
 
@@ -507,7 +507,7 @@ const ViewTicket = () => {
                                                                         {ticket.closedAt && (
                                                                             <>
                                                                                 <label className="form-label">Closed At:</label>
-                                                                                <span>{DateTimeFormat(ticket.closedAt) || 'N/A'}</span>
+                                                                                <span>{DateTimeFormat(ticket?.closedAt) || 'N/A'}</span>
                                                                             </>
                                                                         )}
 
