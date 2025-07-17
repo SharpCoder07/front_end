@@ -173,6 +173,8 @@ const ViewTicket = () => {
                 setTicket((prevTicket) => ({
                     ...prevTicket,
                     [columnType]: data[columnType],
+                    duration: response?.data?.data?.duration,
+                    closedAt: response?.data?.data?.closedAt
                 }));
                 setShowStatusPriorityModal(false);
                 reset();
