@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NavLink, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import FieldVisitService from '../../services/FieldVisitService';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -130,6 +130,28 @@ const ViewFieldVisit = () => {
         }
     };
 
+    const handleExpenseApproval = async (expenseId, is_approved) => {
+        try {
+             const data = { is_approved };
+            const response = await VisitExpenseService.approveOrReject(expenseId, { data });
+            if (response.status === 200) {
+                const updatedExpense = response?.data?.data;
+                setFieldVisitData(prev => ({
+                    ...prev,
+                    visitExpenses: prev.visitExpenses.map(expense =>
+                        expense.id === updatedExpense.id ? updatedExpense : expense
+                    ),
+                }));
+                toast.success(response.data?.message || 'Expense status updated successfully');
+            } else {
+                toast.error(response?.data?.message || "An error occurred updating the field visit");
+            }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error.message || 'Error while handling field visit');
+            console.error('Error in updating field visit status', error);
+        }
+    };
+
     const fields = [
         { label: 'Company', key: 'customer', render: (customer) => customer?.company || 'N/A' },
         { label: 'Origin', key: 'origin' },
@@ -187,7 +209,11 @@ const ViewFieldVisit = () => {
                                     onHide={() => setShowRecentActivity(false)}
                                 />
                             </div>
-                            <ListExpense expenses={fieldVisitData?.visitExpenses} handleEdit={handleEditExpense} />
+                            <ListExpense
+                            expenses={fieldVisitData?.visitExpenses}
+                            handleEdit={handleEditExpense}
+                            handleApproval={handleExpenseApproval}
+                            />
                         </div>
                     </div>
                 </div>
@@ -203,7 +229,6 @@ const ViewFieldVisit = () => {
                     setValue={addExpenseSetValue}
                     addExpenseData={addExpenseData}
                 />
-                <ToastContainer />
             </div>
         </>
     )

@@ -115,6 +115,15 @@ const VisitExpenseService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+   approveOrReject: async (id, data) => {
+      try{
+        const response =  await api.patch(`${BASE_URL}/visit-expenses/${id}/approval`, data, axiosConfig);
+        return response;
+      }catch(error){
+        console.log("Error in changing  visit expenses status.", error);
+        throw new Error(error?.response?.data?.message || error.message);
+      }
+    },
 }
 
 export default VisitExpenseService
