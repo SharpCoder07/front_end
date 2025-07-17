@@ -8,7 +8,7 @@ export const DateFormat = (date) => {
 };
 
 export const DateTimeFormat = (date) => {
-    if (!date) return 'N/A';
+    if (!date) return '--';
     const d = new Date(date);
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -42,3 +42,5 @@ export const FormatForDatetimeLocal = (isoString) => {
     const localDate = new Date(dt.getTime() - offset * 60000);
     return localDate.toISOString().slice(0, 16); // "YYYY-MM-DDTHH:mm"
 };
+
+export const ToLocaleDateTime = (dateStr) => new Date(dateStr).toLocaleString();
