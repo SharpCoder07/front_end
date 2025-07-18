@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getUrlParams } from '../utils/UrlParams';
+import { PageLimit } from "../utils/ConstantUtils";
 
 const usePreservedFilters = (defaultPath = "") => {
   const location = useLocation();
@@ -8,8 +9,17 @@ const usePreservedFilters = (defaultPath = "") => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { page: initialPage, filters: initialFilters } = getUrlParams();
   const [appliedFilters, setAppliedFilters] = useState(initialFilters || {});
-  const [currentPage, setCurrentPage] = useState(initialPage || Number(searchParams.get("page")) || 1);
+  const [currentPage, setPageInternal] = useState(initialPage || Number(searchParams.get("page")) || 1);
   const [searchTerm, setSearchTerm] = useState((searchParams.get("search") || "").trim());
+
+  const setCurrentPage = useCallback((page) => {
+    setPageInternal(page);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", page);
+    const limit = Number(searchParams.get("limit")) || PageLimit;
+    params.set("offset", (page - 1) * limit);
+    setSearchParams(params);
+  }, [searchParams, setSearchParams]);
 
   // Restore from location.state (used when coming back from detail page)
   useEffect(() => {
@@ -21,7 +31,7 @@ const usePreservedFilters = (defaultPath = "") => {
       // Clean up state after applying
       navigate(location.pathname, { replace: true });
     }
-  }, [location.pathname, location.state, navigate]);
+  }, [location.pathname, location.state, navigate, setCurrentPage]);
 
   // Handle filter submit
   const handleFilterSubmit = (newFilters) => {
