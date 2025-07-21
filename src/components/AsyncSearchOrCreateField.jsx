@@ -11,7 +11,7 @@ const AsyncSearchOrCreateField = ({
   register,
   setValue,
   errors,
-  fetchOptions,         // async inputText => [{ label, value }]
+  fetchOptions,
   placeholder = 'Start typing...',
   defaultValue,
   validateCompanySelection
