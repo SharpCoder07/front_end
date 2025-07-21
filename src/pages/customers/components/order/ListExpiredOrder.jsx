@@ -102,7 +102,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                         <th>Qty</th>
                         <th>ID Code</th>
                         <th>status</th>
-                        <th>Action</th>
+                        <th className='text-center'>Action</th>
                     </tr>
                 </thead>
                 <tbody>

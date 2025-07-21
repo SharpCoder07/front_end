@@ -4,9 +4,21 @@ import { Link } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs'
 import { Badge } from 'react-bootstrap';
 import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
+import { MdAutorenew, MdCheckCircle } from 'react-icons/md';
+import { DaysInRenewed } from '../../../../utils/ConstantUtils';
+import { useState } from 'react';
+import ProductService from '../../../../services/ProductService';
+import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
+import { useForm } from 'react-hook-form';
 
-const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal, openCallLogModal, viewCallLogModal }) => {
+const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal, openCallLogModal, viewCallLogModal, onSubmit }) => {
+  const { register, handleSubmit, setValue, formState: { errors }, control, watch, reset } = useForm();
   const today = new Date().toISOString().split('T')[0];
+  const [product, setProduct] = useState({});
+  const [vendorList, setVendorList] = useState([]);
+  const [showRenewalModal, setShowRenewalModal] = useState(false);
+  const [customerId, setCustomerId] = useState(null);
+
   const allOrders = products?.filter(p => {
     if (!p.start_date && !p.expiry_date) return true;
 
@@ -19,17 +31,35 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
     return false;
   });
 
-  const calculateDaysBetween = (start, end) => {
-    const today = new Date();
-        const endDate = new Date(end);
+  const fetchVendorList = async () => {
+    try {
+      const response = await ProductService.vendorList();
+      if (response.status === 200) {
+        setVendorList(response?.data?.data);
+      } else {
+        console.error(response?.data?.message || 'Failed to fetch vendor list.');
+      }
+    } catch (error) {
+      console.error("Error in fetching vendor list", error);
+    }
+  }
 
-        // Set time to midnight to ignore hours/minutes/seconds
-        today.setHours(0, 0, 0, 0);
-        endDate.setHours(0, 0, 0, 0);
-        const diffTime = endDate.getTime() - today.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        return diffDays >= 0 ? diffDays : 0; // Return 0 if the date has passed
-  };
+     const renew = async (product) => {
+        const categoryType = product?.category?.type;
+        const productData = { value: product.product_id, label: product.name, categoryType: categoryType, renewal_id: product.id };
+        setProduct(productData);
+        setCustomerId(product.customer_id);
+        setShowRenewalModal(true);
+        fetchVendorList();
+    };
+
+    const onSubmitRenewal = async (data) => {
+      data.customer_id = customerId
+        const response = await onSubmit(data);
+        if (response) {
+            setShowRenewalModal(false);
+        }
+    };
 
   return (
     <>
@@ -49,7 +79,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             <th>Days to go</th>
             <th>Status</th>
             <th>Stage</th>
-            {superAdmin && <th>Actions</th>}
+            {superAdmin && <th className='text-center'>Actions</th>}
           </tr>
         </thead>
         <tbody>
@@ -67,7 +97,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
             </tr>
           ) : (
             allOrders.map((product, index) => {
-              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status, stage, invoice_no } = product;
+              const { id, name, type, product_type, start_date, expiry_date, quantity, identification_code, status, stage, invoice_no, days_to_go, can_be_renewed } = product;
               const hasDates = start_date && expiry_date;
               const isActive = hasDates && expiry_date.split('T')[0] > today;
               const badgeClass = status === 'inactive'
@@ -135,8 +165,11 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                   <td>{quantity}</td>
                   <td>{identification_code}</td>
                   <td>
-                    {hasDates ? `${calculateDaysBetween(start_date, expiry_date)} Days` : '--'}
+                    <span className={`badge ${days_to_go === null ? '' : days_to_go <= DaysInRenewed ? 'bg-danger' : 'bg-info'}`}>
+                      {days_to_go === null ? '--' : `${days_to_go} Day(s)`}
+                    </span>
                   </td>
+
                   <td>
                     {hasDates ? (
                       <span className={`badge ${badgeClass}`}>{badgeText}</span>
@@ -147,7 +180,8 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                   <td>
                     <span className={`badge ${customerOrderStageClasses[stage]}`}
                       onClick={() => openStageModal(product, 'stage')}
-                    >{stage}</span>
+                    >{stage}
+                    </span>
                   </td>
                   <td className="text-nowrap">
                     {/* Super Admin Actions */}
@@ -189,6 +223,19 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
                     >
                       <TbEye size={16} />
                     </Link>
+                    {days_to_go !== null && days_to_go <= DaysInRenewed ? (
+                      <>
+                        {can_be_renewed ? (
+                          <Link to="#" className="ms-2" onClick={() => renew(product)}>
+                            <MdAutorenew title="Renew" />
+                          </Link>
+                        ) : (
+                          <span className="ms-2 text-success" title="Already Renewed">
+                            <MdCheckCircle />
+                          </span>
+                        )}
+                      </>
+                    ) : null}
                   </td>
                 </tr>
               );
@@ -196,7 +243,24 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
           )}
         </tbody>
       </table>
-
+      {showRenewalModal && (
+        <CreateUpdateProductModal
+          show={showRenewalModal}
+          handleClose={() => setShowRenewalModal(false)}
+          register={register}
+          handleSubmit={handleSubmit}
+          setValue={setValue}
+          onSubmit={onSubmitRenewal}
+          errors={errors}
+          control={control}
+          watch={watch}
+          reset={reset}
+          flag={'renewal'}
+          productList={products}
+          vendorList={vendorList}
+          product={product}
+        />
+      )}
     </>
   )
 }

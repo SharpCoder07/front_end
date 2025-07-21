@@ -58,47 +58,36 @@ const ListFieldVisit = () => {
     const fetchAllFieldVisits = useCallback(async () => {
         try {
             setLoading(true)
-            const response = await FieldVisitService.getAll({
+            const params = {
                 page: currentPage,
                 limit: itemsPerPage,
                 offset: offset,
                 search: debouncedSearchTerm,
                 filters: appliedFilters
-            })
+            };
+            if (viewMode === 'kanban') {
+                params.groupBy = 'status';
+            }
+            const response = await FieldVisitService.getAll(params)
             if (response.status === 200) {
-                setRows(response?.data?.data?.visits)
-                setTotalPages(response?.data?.data?.totalPages)
-                setCurrentPage(response?.data?.data?.currentPage)
+                if (viewMode === 'table') {
+                    setRows(response?.data?.data?.visits);
+                    setTotalPages(response?.data?.data?.totalPages);
+                    setCurrentPage(response?.data?.data?.currentPage);
+                } else {
+                    setKanbanData(response.data.data.visits || {});
+                }
                 setLoading(false)
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || "Error in fetching field visits")
             setLoading(false)
         }
-    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, setCurrentPage]);
-
-    const fetchKanbanData = useCallback(async () => {
-        try {
-            const response = await FieldVisitService.getAll({
-                page: currentPage,
-                limit: itemsPerPage,
-                search: debouncedSearchTerm,
-                offset: offset,
-                filters: appliedFilters,
-                groupBy: 'status'
-            });
-            setKanbanData(response.data.data.fieldVisits || {});
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters]);
+    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, viewMode, setCurrentPage]);
 
     useEffect(() => {
         fetchAllFieldVisits();
-        fetchKanbanData();
-    }, [appliedFilters, fetchAllFieldVisits , fetchKanbanData]);
+    }, [fetchAllFieldVisits]);
 
     const toggleVisibility = (id, field) => {
         setVisibleField((prev) => {
@@ -347,7 +336,7 @@ const ListFieldVisit = () => {
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                                module="field-visits"
+                                module="field_visit"
                                 extraButtons={Array.isArray(selectedRows) &&
                                     selectedRows.length >= 1 &&
                                     selectedRows.length <= rows.length && (

@@ -13,7 +13,7 @@ const TechVisitService = {
     try {
       return await api.post(`${BASE_URL}/tech-visits`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating feedback.", [error]);
+      console.log("Error in creating tech visit.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
@@ -22,7 +22,7 @@ const TechVisitService = {
     try {
       return await api.put(`${BASE_URL}/tech-visits/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating feedback.", [error]);
+      console.log("Error in updating tech visit.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
@@ -30,7 +30,7 @@ const TechVisitService = {
     try {
       return await api.delete(`${BASE_URL}/tech-visits/${id}`, axiosConfig);
     } catch (error) {
-      console.log("Error in deleting feedback.", [error]);
+      console.log("Error in deleting tech visit.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
@@ -38,7 +38,7 @@ const TechVisitService = {
     try {
       return await api.get(`${BASE_URL}/tech-visits/${id}`, axiosConfig);
     } catch (error) {
-      console.log("Error in getting feedback detail.", [error]);
+      console.log("Error in getting tech visit detail.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
