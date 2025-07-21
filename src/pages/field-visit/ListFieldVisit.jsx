@@ -73,7 +73,9 @@ const ListFieldVisit = () => {
                 if (viewMode === 'table') {
                     setRows(response?.data?.data?.visits);
                     setTotalPages(response?.data?.data?.totalPages);
-                    setCurrentPage(response?.data?.data?.currentPage);
+                    if (currentPage !== response?.data?.data?.currentPage) {
+                        setCurrentPage(response?.data?.data?.currentPage);
+                    }
                 } else {
                     setKanbanData(response.data.data.visits || {});
                 }
