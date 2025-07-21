@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 
 const Customer = () => {
-  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/customers");
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit, isReady } = usePreservedFilters("/customers");
   const [totalPages, setTotalPages] = useState(1);
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
@@ -65,17 +65,29 @@ const Customer = () => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await CustomersService.getAll({
-        page: currentPage,
+      const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters,
-      });
+      }
+      if (viewMode === 'kanban') {
+        params.groupBy = 'status';
+      }
+      const response = await CustomersService.getAll(params);
       if (response.status === 200 && response.data.success) {
-        setRows(response?.data?.data?.customers);
-        setTotalPages(response?.data?.data?.totalPages);
-        setCurrentPage(response?.data?.data?.currentPage);
+        const data = response?.data?.data;
+        if (viewMode === 'kanban') {
+          setKanbanData(data || {});
+        } else {
+          setKanbanData({});
+          setRows(data?.customers);
+          setTotalPages(data?.totalPages);
+          const backendPage = data?.currentPage;
+          if (typeof backendPage === 'number' && backendPage !== currentPage) {
+            setCurrentPage(backendPage);
+          }
+        }
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching customer data:');
@@ -83,30 +95,13 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
-
-  const fetchKanbanData = useCallback(async () => {
-    try {
-      const response = await CustomersService.getAll({
-        page: currentPage,
-        limit: itemsPerPage,
-        search: debouncedSearchTerm,
-        offset: offset,
-        filters: appliedFilters,
-        groupBy: 'status'
-      });
-      setKanbanData(response.data.data.customers || {});
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode, setCurrentPage]);
 
   useEffect(() => {
-    fetchData();
-    fetchKanbanData();
-  }, [appliedFilters, fetchData,fetchKanbanData]);
+    if (isReady) {
+      fetchData();
+    }
+  }, [fetchData, isReady]);
 
   const [visibleField, setVisibleField] = useState({
     type: null,   // 'email' or 'phone'
