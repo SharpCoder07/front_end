@@ -82,8 +82,8 @@ export const navigation = [
     "subItems": [
       {
         "label": "Vendors",
-        "link": "/purchase-vendors",
-        "name": "purchase-vendor",
+        "link": "/purchase/vendor",
+        "name": "vendor",
         "icon": "MdCardMembership"
       },
       {

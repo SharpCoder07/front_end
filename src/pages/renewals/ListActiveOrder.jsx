@@ -9,22 +9,31 @@ import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { TbTrash, TbPhoneCall, TbEye } from "react-icons/tb";
 import { Badge } from 'react-bootstrap';
+import { MdAutorenew, MdCheckCircle } from "react-icons/md";
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
+import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
+import { useForm } from 'react-hook-form';
+import ProductService from '../../services/ProductService';
 
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal, openStageChangeModal }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays = 30, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit }) => {
+    const { register, handleSubmit, formState: { errors }, reset, setValue, watch, control } = useForm();
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null); // Store the selected order id for confirmation
     const [customer, setCustomer] = useState({});
     const [flag, setFlag] = useState("");
+    const [showRenewalModal, setShowRenewalModal] = useState(false);
+    const [product, setProduct] = useState({});
     const today = new Date().toISOString().split('T')[0];
+    const [vendorList, setVendorList] = useState([]);
+    const [customerId, setCustomerId] = useState('');
     const activeOrders = products?.filter(product =>
         product?.expiry_date && product?.expiry_date.split('T')[0] > today
     );
 
-    const calculateDaysBetween = (start, end) => {
+    const calculateDaysBetween = (end) => {
         const today = new Date();
         const endDate = new Date(end);
 
@@ -100,6 +109,34 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
         openStageChangeModal(record, type);
     };
 
+    const fetchVendorList = async () => {
+        try {
+            const response = await ProductService.vendorList();
+            if (response.status === 200) {
+                const vendorList = response?.data?.data;
+                setVendorList(vendorList);
+            } else {
+                console.error("Failed to fetch vendor list");
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message || "Failed to fetch vendor list");
+            console.error("Error fetching vendor list:", error);
+        }
+    }
+    const renew = async (order) => {
+        const productData = { value: order.product_id, label: order?.product?.name, renewal_id: order?.id, categoryType: order?.product?.category?.type };
+        setProduct(productData);
+        setCustomerId(order.customer_id);
+        setShowRenewalModal(true);
+        fetchVendorList();
+    }
+    const onSubmitRenewal = async (data) => {
+        data.customer_id = customerId
+        const response = await onSubmit(data);
+        if (response) {
+            setShowRenewalModal(false);
+        }
+    }
     return (
         <>
             <table className="table table-sm table-nowrap">
@@ -120,7 +157,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                         <th>Status</th>
                         <th>Stage</th>
                         <th>Created On</th>
-                        <th>Action</th>
+                        <th className='text-center'>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -191,7 +228,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                 <td>{DateFormat(order?.expiry_date)}</td>
                                 <td>{order?.quantity}</td>
                                 <td>{order?.product?.identification_code}</td>
-                                <td>{calculateDaysBetween(order?.start_date, order?.expiry_date)} Days</td>
+                                <td><span className={`badge ${order?.days_to_go <= renewalDays ? 'bg-danger' : 'bg-info'
+                                    }`}>{order?.days_to_go} Day(s)</span></td>
                                 <td>
                                     <span className={`badge ${order?.status === 'inactive'
                                         ? 'bg-dark'
@@ -232,7 +270,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                         </Link>
                                     )}
 
-                                    {calculateDaysBetween(order.start_date, order.expiry_date) < renewalDays && (
+                                    {calculateDaysBetween(order.expiry_date) <= renewalDays && (
                                         <>
                                             {emailLoadingId === order.id ? (
                                                 <div className="spinner-border spinner-border-sm text-danger ms-2" role="status">
@@ -243,7 +281,15 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                                     <MdOutlineMail title="Send Email" />
                                                 </Link>
                                             )}
-
+                                            {order.can_be_renewed ? (
+                                                <Link to="#" className="ms-2" onClick={() => renew(order)}>
+                                                    <MdAutorenew title="Renew" />
+                                                </Link>
+                                            ) : (
+                                                <span className="ms-2 text-success" title="Already Renewed">
+                                                    <MdCheckCircle />
+                                                </span>
+                                            )}
                                         </>
                                     )}
                                 </td>
@@ -274,6 +320,24 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                     show={showCompanyDetilsModal}
                     handleClose={() => setShowCompanyDetilsModal(false)}
                     customer={customer}
+                />
+            )}
+            {showRenewalModal && (
+                <CreateUpdateProductModal
+                    show={showRenewalModal}
+                    handleClose={() => setShowRenewalModal(false)}
+                    register={register}
+                    handleSubmit={handleSubmit}
+                    setValue={setValue}
+                    onSubmit={onSubmitRenewal}
+                    errors={errors}
+                    control={control}
+                    watch={watch}
+                    reset={reset}
+                    flag={'renewal'}
+                    productList={products}
+                    vendorList={vendorList}
+                    product={product}
                 />
             )}
         </>

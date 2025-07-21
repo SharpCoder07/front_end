@@ -79,7 +79,6 @@ import Invoices from './pages/purchase/Invoices';
 import CreditNotes from './pages/purchase/CreditNotes';
 import Payments from './pages/purchase/Payments';
 import Orders from './pages/purchase/Orders';
-import Vendors from './pages/purchase/Vendors'
 import ListFieldVisit from './pages/field-visit/ListFieldVisit';
 import ListRenewal from './pages/renewals/ListRenewal';
 import ForgetPassword from './pages/auth/ForgetPassword';
@@ -93,6 +92,7 @@ import ViewFieldVisit from './pages/field-visit/ViewFieldVisit';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { setGlobalNavigate } from './api';
+import ListVendor from './pages/purchase/vendor/ListVendor';
 
 function App() {
   const navigate = useNavigate();
@@ -234,7 +234,7 @@ function App() {
              <Route path='purchase-credit-notes' element={<CreditNotes />} />
              <Route path='purchase-orders' element={<Orders />} />
              <Route path='purchase-payments' element={<Payments />} />
-             <Route path='purchase-vendors' element={<Vendors />} />
+             <Route path='purchase/vendor' element={<ListVendor />} />
 
 
             {/* Field Visit Routes */}

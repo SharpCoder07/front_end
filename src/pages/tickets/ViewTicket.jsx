@@ -21,12 +21,15 @@ import AnonymousTicketService from '../../services/AnonymousTicketService';
 import CustomAccordion from './model/CustomAccordion';
 import TechVisitModal from './model/TechVisitModal';
 import TechVisitService from '../../services/TechVisitService';
+import VisitExpenseService from '../../services/VisitExpenseService';
 import TechVisitCard from './TechVisitCard';
+import AddExpenseModal from './model/AddExpenseModal';
 import { handleApiError } from '../../handlers/ValidationErrorHandler'
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { register: techVisitRegister, handleSubmit: techVisitHandleSubmit, formState: { errors: techVisitErrors }, reset: techVisitReset, setValue: techVisitSetValue } = useForm();
+    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue } = useForm();
     const referenceForm = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
@@ -51,6 +54,8 @@ const ViewTicket = () => {
     const [user, setUser] = useState({});
     const [showTechVisitModal, setShowTechVisitModal] = useState(false);
     const [techVisitData, setTechVisitData] = useState({});
+    const [showAddExpenseModal, setShowAddExpenseModal] = useState(false);
+    const [addExpenseData, setAddExpenseData] = useState({});
     const [hoveredVisitIndex, setHoveredVisitIndex] = useState(null);
     const [visitId, setVisitId] = useState(null);
     const handleUserData = (user) => {
@@ -168,6 +173,8 @@ const ViewTicket = () => {
                 setTicket((prevTicket) => ({
                     ...prevTicket,
                     [columnType]: data[columnType],
+                    duration: response?.data?.data?.duration,
+                    closedAt: response?.data?.data?.closedAt
                 }));
                 setShowStatusPriorityModal(false);
                 reset();
@@ -316,7 +323,7 @@ const ViewTicket = () => {
             const response = visitId
                 ? await TechVisitService.update(visitId, { data })
                 : await TechVisitService.create({ data });
-            if (response.status === 200) {
+            if (response.status === 200 || response.status === 201) {
                 toast.success(response?.data?.message);
                 setUpdatedTechVisits(response?.data?.data);
                 techVisitReset();
@@ -378,6 +385,68 @@ const ViewTicket = () => {
                 techVisits: sortedVisits,
             };
         });
+    };
+
+     const handleAddExpenseModal = () => {
+        setAddExpenseData(null); // reset when adding
+        setShowAddExpenseModal(true);
+    };
+
+    const handleEditExpense = (expense) => {
+        setAddExpenseData(expense);
+        setShowAddExpenseModal(true);
+    };
+
+    const onAddExpenseSubmit = async (data) => {
+        const requestBody = {
+            data: {
+                ...data,
+                type_id: id,
+                type: 'fieldVisit',
+                bill_image: data?.bill_image ? data?.bill_image[0] : null,
+            }
+        };
+
+        try {
+            let response;
+
+            if (data?.id) {
+                // If there's an `id`, it's an edit request
+                response = await VisitExpenseService.update(data.id, requestBody);
+                if (response?.status === 200) {
+                    const updatedExpense = response.data.data;
+                    setTechVisitData(prev => ({
+                        ...prev,
+                        visitExpenses: prev.visitExpenses.map(expense =>
+                            expense.id === updatedExpense.id ? updatedExpense : expense
+                        ),
+                    }));
+                    toast.success(response.data?.message || 'Expense updated successfully');
+                } else {
+                    toast.error(response?.data?.message || "An error occurred updating the field visit");
+                }
+            } else {
+                // Otherwise, it's a create request
+                response = await VisitExpenseService.create(requestBody);
+                if (response?.status === 201) {
+                    const newExpense = response.data.data;
+                    setTechVisitData(prev => ({
+                        ...prev,
+                        visitExpenses: [...(prev.visitExpenses || []), newExpense],
+                    }));
+                    toast.success(response.data?.message || 'Field visit created successfully');
+                } else {
+                    toast.error(response?.data?.message || "An error occurred creating the field visit");
+                }
+            }
+
+            // Reset and close modal after either create or edit
+            addExpenseReset();
+            setShowAddExpenseModal(false);
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error.message || 'Error while handling field visit');
+            console.error('Error in creating/updating field visit', error);
+        }
     };
 
 
@@ -450,11 +519,11 @@ const ViewTicket = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className='d-flex justify-content-between'>
-                                        <div className="col-12 col-sm-12 col-md-8">
+                                    <div className='d-flex flex-column flex-md-row justify-content-between'>
+                                        <div className="col-12 col-md-8">
                                             <div className="card-body">
                                                 <div className="row">
-                                                    <div className="col-12 col-md-12 col-lg-12 mb-4">
+                                                    <div className="col-12 col-md-12 col-lg-12">
                                                         <div className="card p-4">
                                                             <div className="row">
                                                                 <div className="col-12">
@@ -493,6 +562,24 @@ const ViewTicket = () => {
                                                                     <div className="form-group d-flex justify-content-between mb-3">
                                                                         <label className="form-label">Created At:</label>
                                                                         <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        {ticket.duration && ticket.duration > 0 && (
+                                                                            <>
+                                                                                <label className="form-label">Duration:</label>
+                                                                                <span>{ticket?.duration || 'N/A'} Days</span>
+                                                                            </>
+                                                                        )}
+
+                                                                    </div>
+                                                                    <div className="form-group d-flex justify-content-between mb-3">
+                                                                        {ticket.closedAt && (
+                                                                            <>
+                                                                                <label className="form-label">Closed At:</label>
+                                                                                <span>{DateTimeFormat(ticket?.closedAt) || 'N/A'}</span>
+                                                                            </>
+                                                                        )}
+
                                                                     </div>
                                                                     {service === 'basic' && (
                                                                         <form onSubmit={referenceForm.handleSubmit(onReferenceTicketSubmit)} className="w-100">
@@ -621,7 +708,7 @@ const ViewTicket = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className='col-12 col-sm-12 col-md-4 mt-4'>
+                                        <div className='col-12 col-md-4 mt-4'>
                                             <CustomAccordion
                                                 ticket={ticket}
                                                 onContactSubmit={onContactSubmit}
@@ -635,6 +722,8 @@ const ViewTicket = () => {
                                                 hoveredVisitIndex={hoveredVisitIndex}
                                                 setHoveredVisitIndex={setHoveredVisitIndex}
                                                 handleApproval={handleApproval}
+                                                handleAddExpenseModal={handleAddExpenseModal}
+
                                             />
                                         </div>
                                     </div>
@@ -698,6 +787,20 @@ const ViewTicket = () => {
                     ticket={ticket}
                     visitId={visitId}
                     setValue={techVisitSetValue}
+                />
+            )}
+
+            {showAddExpenseModal && (
+                <AddExpenseModal
+                    show={showAddExpenseModal}
+                    onClose={setShowAddExpenseModal}
+                    handleSubmit={addExpenseHandleSubmit}
+                    onSubmit={onAddExpenseSubmit}
+                    register={addExpenseRegister}
+                    errors={addExpenseErrors}
+                    reset={addExpenseReset}
+                    setValue={addExpenseSetValue}
+                    addExpenseData={addExpenseData}
                 />
             )}
             <ToastContainer containerId={'ticket-toast-container'} />

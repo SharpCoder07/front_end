@@ -64,7 +64,7 @@ const ViewCustomer = () => {
         const filters = location.state?.filters || {};
         const page = location.state?.page || 1;
         const search = location.state?.search || '';
-        const from = location.state?.from || '/profiling'; // default if no state
+        const from = location.state?.from || '/customers'; // default if no state
         navigate(from, {
             state: {
                 filters,
