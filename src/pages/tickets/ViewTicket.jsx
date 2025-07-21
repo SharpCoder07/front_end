@@ -173,6 +173,8 @@ const ViewTicket = () => {
                 setTicket((prevTicket) => ({
                     ...prevTicket,
                     [columnType]: data[columnType],
+                    duration: response?.data?.data?.duration,
+                    closedAt: response?.data?.data?.closedAt
                 }));
                 setShowStatusPriorityModal(false);
                 reset();
@@ -562,7 +564,7 @@ const ViewTicket = () => {
                                                                         <span>{DateTimeFormat(ticket.createdAt) || 'N/A'}</span>
                                                                     </div>
                                                                     <div className="form-group d-flex justify-content-between mb-3">
-                                                                        {ticket.duration && (
+                                                                        {ticket.duration && ticket.duration > 0 && (
                                                                             <>
                                                                                 <label className="form-label">Duration:</label>
                                                                                 <span>{ticket?.duration || 'N/A'} Days</span>

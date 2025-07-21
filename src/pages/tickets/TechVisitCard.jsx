@@ -3,7 +3,6 @@ import { FiCalendar, FiEdit, FiMapPin, FiMessageSquare, FiPlus, FiTool, FiCodepe
 import { DateTimeFormat } from '../../utils/DateFormat';
 import { FaCheck, FaTimes, FaClock, FaPlus } from 'react-icons/fa';
 import { FaListCheck } from "react-icons/fa6";
-import { MdInfo } from "react-icons/md";
 
 const TechVisitCard = ({ ticket, handleTechVisitModal, hoveredVisitIndex, setHoveredVisitIndex, handleApproval, handleAddExpenseModal }) => {
     const [expandedRemarkIds, setExpandedRemarkIds] = useState([]);

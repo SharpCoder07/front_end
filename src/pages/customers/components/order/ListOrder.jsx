@@ -260,7 +260,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
       const response = await CustomerProductService.changeStage(orderId, { data }, columnType);
       if (response.status === 200) {
         reset();
-        setProducts(prev => prev.map(item => item.id === orderId ? response.data.data : item));
+        setProducts(prev => prev.map(item => item.id === orderId ? { ...item, [columnType]: data[columnType] } : item));
         setShowStageChangeModal(false);
         toast.success(response?.data?.message || 'Stage changed successfully!');
       } else {

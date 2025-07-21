@@ -14,6 +14,7 @@ import AsyncSelect from 'react-select/async';
 import DesignationService from '../../services/DesignationService';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import { DynamicFields } from '../../components/DynamicFields';
+import { toProperCase } from '../../utils/ProperCase';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
@@ -397,11 +398,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     <Form.Control
                       ref={companyTextInputRef}
                       type="text"
-                      {...register('company', { required: "The company field is required." })}
+                      {...register('company', {
+                        required: "The company field is required."
+                      })}
                       value={typedValue}
                       onChange={(e) => {
-                        setTypedValue(e.target.value);
-                        setValue('company', e.target.value);
+                        const value = toProperCase(e.target.value);
+                        setTypedValue(value);
+                        setValue('company', value);
                       }}
                       placeholder="Enter company name"
                     />
