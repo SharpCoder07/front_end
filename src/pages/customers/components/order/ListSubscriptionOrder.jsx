@@ -104,14 +104,14 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
     };
     const fetchVendorList = useCallback(async () => {
         try {
-        const response = await ProductService.vendorList();
-        if (response.status === 200) {
+            const response = await ProductService.vendorList();
+            if (response.status === 200) {
 
-            setVendorList(response?.data?.data || []);
-        }
+                setVendorList(response?.data?.data || []);
+            }
         } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
-        console.error('Failed to fetch product list.', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to fetch product list.');
+            console.error('Failed to fetch product list.', error);
         }
     }, []);
     const addOn = async (product) => {
@@ -146,7 +146,7 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                         <th>Days to go</th>
                         <th>status</th>
                         <th>Stage</th>
-                        <th>Action</th>
+                        <th className='text-center'>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -212,7 +212,11 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                                 <td>{DateFormat(product.expiry_date)}</td>
                                 <td>{product.quantity}</td>
                                 <td>{product.identification_code}</td>
-                                <td>{calculateDaysBetween(product.start_date, product.expiry_date)} Days</td>
+                                <td>
+                                    <span className={`badge ${product?.days_to_go === null ? '' : product?.days_to_go <= 30 ? 'bg-danger' : 'bg-info'}`}>
+                                        {product?.days_to_go === null ? '--' : `${product?.days_to_go} Day(s)`}
+                                    </span>
+                                </td>
                                 <td>
                                     <span className={`badge ${product.status === 'inactive'
                                         ? 'bg-dark'

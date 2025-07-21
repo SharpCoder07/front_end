@@ -3,6 +3,7 @@ import AsyncSelect from 'react-select/async';
 import { Controller } from 'react-hook-form';
 import { Form } from 'react-bootstrap';
 import debounce from 'lodash.debounce';
+import { toProperCase } from '../utils/ProperCase';
 
 const AsyncSearchOrCreateField = ({
   name,
@@ -81,6 +82,13 @@ const loadOptions = useMemo(() => {
               message: 'Only letters, numbers, @ _ - . and spaces allowed'
             }
           })}
+          isInvalid={!!errors[name]}
+          value={typedText}
+          onChange={(e) => {
+            const value = toProperCase(e.target.value);
+            setTypedText(value);
+            setValue(name, value);
+          }}
         />
       ) : (
         <Controller

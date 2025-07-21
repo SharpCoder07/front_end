@@ -1,9 +1,9 @@
 import PageHeader from './PageHeader';
 import { DateTimeFormat } from '../utils/DateFormat';
-import { FaCheck, FaTimes, FaClock } from 'react-icons/fa';
+import { FaCheck, FaTimes, FaClock, FaRegEdit } from 'react-icons/fa';
+import { NavLink } from 'react-router-dom';
 
-
-const ListExpense = ({ expenses, handleApproval }) => {
+const ListExpense = ({ expenses, handleApproval, handleEdit }) => {
     return (
         <>
             <div className="row justify-content-center">
@@ -74,6 +74,11 @@ const ListExpense = ({ expenses, handleApproval }) => {
                                                         )}
                                                     </td>
                                                     <td>{DateTimeFormat(row?.createdAt) || 'N/A'}</td>
+                                                    <td><NavLink to="#" className="text-primary" onClick={(e) => { e.preventDefault(); handleEdit(row); }}>
+                                                        <FaRegEdit />
+                                                    </NavLink></td>
+
+
                                                 </tr>
 
                                             ))

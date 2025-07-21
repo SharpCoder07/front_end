@@ -21,9 +21,9 @@ import { DynamicFields } from '../../components/DynamicFields';
 const EditLead = () => {
     const { id } = useParams();
     const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
-            defaultValues: {
-                products: []
-            }
+        defaultValues: {
+            products: []
+        }
     });
     const [assigneeList, setAssigneeList] = useState([]);
     const [productList, setProductList] = useState([]);
@@ -86,18 +86,18 @@ const EditLead = () => {
                     ? leadData.products.map((product) => ({
                         product_id: product.id || product.product_id,
                         quantity: product?.LeadProduct?.quantity || product.quantity,
-                        }))
+                    }))
                     : leadData.product_id
-                    ? [
-                        {
-                            product_id: leadData.product_id,
-                            quantity: leadData.value,
-                        },
+                        ? [
+                            {
+                                product_id: leadData.product_id,
+                                quantity: leadData.value,
+                            },
                         ]
-                    : [{
-                        product_id: '',
-                        quantity: '',
-                    }];
+                        : [{
+                            product_id: '',
+                            quantity: '',
+                        }];
                 reset({
                     ...leadData,
                     assigned_to: assignedToData,
@@ -134,11 +134,11 @@ const EditLead = () => {
             if (error.errors) {
                 error.errors.forEach((fieldError) => {
                     setError(fieldError.field, {
-                    type: 'manual',
-                    message: fieldError.message.isNotEmpty
+                        type: 'manual',
+                        message: fieldError.message.isNotEmpty
                     })
                 });
-                } else {
+            } else {
                 console.log('Error in updating lead:', [error]);
                 toast.error(error?.response?.data?.message || 'An error occurred while updating lead');
             }
@@ -305,39 +305,41 @@ const EditLead = () => {
                                     </div>
                                     <div className="col-md-3">
                                         <Form.Group>
-                                        <Form.Label>Assigned Field Visit To</Form.Label>
-                                        <Controller
-                                            name="fv_assigned_to"
-                                            control={control}
-                                            defaultValue=""
-                                            render={({ field }) => (
-                                                <Select
-                                                    {...field}
-                                                    options={assigneeList}
-                                                    closeMenuOnSelect={true}
-                                                    isClearable={true}
-                                                    value={
-                                                        assigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
-                                                    }
-                                                    onChange={(selectedOption) => {
-                                                        field.onChange(selectedOption);
-                                                    }}
-                                                />
-                                            )}
-                                        />
+                                            <Form.Label>Assigned Field Visit To</Form.Label>
+                                            <Controller
+                                                name="fv_assigned_to"
+                                                control={control}
+                                                defaultValue=""
+                                                render={({ field }) => (
+                                                    <Select
+                                                        {...field}
+                                                        options={assigneeList}
+                                                        closeMenuOnSelect={true}
+                                                        isClearable={true}
+                                                        value={
+                                                            assigneeList?.find(option => option.value === field.value?.value || option.value === field.value) || null
+                                                        }
+                                                        onChange={(selectedOption) => {
+                                                            field.onChange(selectedOption);
+                                                        }}
+                                                    />
+                                                )}
+                                            />
                                         </Form.Group>
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            {...register('name', {
-                                                required: "The name field is required.",
-                                                minLength: { value: 2, message: "The name must be at least 2 characters." },
-                                            })}
-                                            placeholder='Enter contact person name'
+                                        <input type="text" className="form-control" {...register('company', { required: "The company field is required." })} placeholder='Enter company name' />
+                                        {errors?.company && <p className="text-danger">{errors?.company?.message}</p>}
+                                    </div>
+                                    <div className="col-12 col-md-6">
+                                        <SelectTag
+                                            name="company_type"
+                                            control={control}
+                                            label="Company Type"
+                                            options={companyTypeOptions}
+                                            isRequired={true}
+                                            placeholder="Select company type"
                                         />
-                                        {errors?.name && <p className="text-danger">{errors?.name?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <input
@@ -380,17 +382,15 @@ const EditLead = () => {
                                         {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <input type="text" className="form-control" {...register('company')} placeholder='Enter company' />
-                                    </div>
-                                    <div className="col-12 col-md-6">
                                         <SelectTag
-                                            name="company_type"
-                                            control={control}
-                                            label="Company Type"
-                                            options={companyTypeOptions}
+                                            name="employee_count"
                                             isRequired={true}
-                                            placeholder="Select company type"
+                                            control={control}
+                                            label="Employee Count"
+                                            options={empoyeeCountOptions}
+                                            placeholder="Select employee count"
                                         />
+                                        {errors?.employee_count && <small className="text-danger">{errors?.employee_count?.message}</small>}
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <input type="text" className="form-control" {...register('address')} placeholder='Enter address' />
@@ -432,7 +432,7 @@ const EditLead = () => {
                                         />
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <div className="form-group">
+                                        <div className="form-group mb-0">
                                             <input
                                                 maxLength={6}
                                                 type="text"
@@ -453,17 +453,17 @@ const EditLead = () => {
                                             {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                                         </div>
                                     </div>
-
                                     <div className="col-12 col-md-6">
-                                        <SelectTag
-                                            name="employee_count"
-                                            isRequired={true}
-                                            control={control}
-                                            label="Employee Count"
-                                            options={empoyeeCountOptions}
-                                            placeholder="Select employee count"
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            {...register('name', {
+                                                required: "The name field is required.",
+                                                minLength: { value: 2, message: "The name must be at least 2 characters." },
+                                            })}
+                                            placeholder='Enter contact person name'
                                         />
-                                        {errors?.employee_count && <small className="text-danger">{errors?.employee_count?.message}</small>}
+                                        {errors?.name && <p className="text-danger">{errors?.name?.message}</p>}
                                     </div>
 
                                     <div className="col-12 col-md-6">
@@ -482,19 +482,19 @@ const EditLead = () => {
                                         />
                                     </div>
                                     <div className="col-md-6">
-                                        <input type="text" className="form-control" {...register('website')} placeholder='Website url' />
+                                        <input type="text" className="form-control" {...register('website')} placeholder='Website' />
                                     </div>
                                     <div className="col-md-6">
-                                        <input type="text" className="form-control" {...register('tags')} placeholder='Input tags' />
+                                        <input type="text" className="form-control" {...register('tags')} placeholder='Tags' />
                                     </div>
-                                    <div className="col-12 col-md-12 mb-4">
+                                    <div className="col-12 col-md-12">
                                         <Form.Group>
-                                        <Form.Control type="text" {...register('bom')} placeholder='Enter BOM(Bill of material) value' />
+                                            <Form.Control type="text" {...register('bom')} placeholder='Enter BOM(Bill of material) value' />
                                         </Form.Group>
                                     </div>
-                                    <div className="col-12 col-md-12 mb-4">
+                                    <div className="col-12 col-md-12">
                                         <Form.Group>
-                                        <Form.Control as="textarea" {...register('description')} placeholder='Enter description' />
+                                            <Form.Control as="textarea" {...register('description')} placeholder='Enter description' />
                                         </Form.Group>
                                     </div>
 

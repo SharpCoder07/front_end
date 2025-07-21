@@ -196,9 +196,9 @@ const Tickets = () => {
                         updated[toStatus] = [updatedLead, ...(updated[toStatus] || [])];
                         return updated;
                     });
-                    toast.success('Status updated successfully');
+                    toast.success(response?.data?.message || 'Ticket status updated successfully');
                 } else {
-                    toast.error('Failed to update ticket status');
+                    toast.error(response?.data?.message || 'Failed to update ticket status');
                 }
             } catch (error) {
                 toast.error(
@@ -396,7 +396,8 @@ const Tickets = () => {
             const response = await service.changeStatusOrPriority(ticketId, { data }, columnType);
             if (response.status === 200) {
                 toast.success(response.data.message);
-                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType] } : row));
+                const responseData = response?.data?.data;
+                setRows(prevRows => prevRows.map(row => row.id === ticketId ? { ...row, [columnType]: data[columnType], duration: responseData.duration, closedAt: responseData.closedAt } : row));
                 handleClose();
                 reset();
             }

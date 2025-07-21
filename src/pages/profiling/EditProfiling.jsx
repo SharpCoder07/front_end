@@ -235,7 +235,7 @@ const EditProfiling = () => {
                             name="fv_assigned_to"
                             control={control}
                             options={assigneeList}
-                            label='Fiel visit assign to'
+                            label='Field visit assign to'
                           />
                         </Form.Group>
                       </div>
