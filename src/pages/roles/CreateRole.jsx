@@ -56,14 +56,11 @@ const CreateRole = () => {
         })
     };
     const onSubmit = async (data) => {
-        console.log(data);
         try {
-            console.log("Submitting Data:", JSON.stringify(data, null, 2));
             const formattedData = Object.entries(selectedPermissions).map(([moduleId, permissionIds]) => ({
                 module_id: Number(moduleId),
                 permission_id: permissionIds
             }));
-            console.log("Submitting Data:", JSON.stringify(formattedData, null, 2));
             await RolesService.create({
                 data: {
                     ...data,
