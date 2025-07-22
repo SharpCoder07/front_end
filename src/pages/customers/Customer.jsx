@@ -78,7 +78,7 @@ const Customer = () => {
       if (response.status === 200 && response.data.success) {
         const data = response?.data?.data;
         if (viewMode === 'kanban') {
-          setKanbanData(data || {});
+          setKanbanData(data?.customers || {});
         } else {
           setKanbanData({});
           setRows(data?.customers);
