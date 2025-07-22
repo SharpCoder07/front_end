@@ -349,7 +349,7 @@ const EditLead = () => {
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <MobileNumberInput
-                                            isRequired={false}
+                                            isRequired={true}
                                             name={'phone'}
                                             control={control}
                                             error={errors.phone}

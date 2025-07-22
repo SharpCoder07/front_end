@@ -12,6 +12,7 @@ import UploadFile from '../../components/UploadFile'
 import SelectTag from '../../components/SelectTag'
 import { fieldVisitOptions } from '../../utils/OptionUtils'
 import FieldVisitService from '../../services/FieldVisitService'
+import MobileNumberInput from '../../components/MobileNumberInput'
 
 const CreateFieldVisit = () => {
     const today = new Date().toISOString().split('T')[0]; // "YYYY-MM-DD"
@@ -160,17 +161,11 @@ const CreateFieldVisit = () => {
 
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number</label>
-                                                        <input
-                                                            type="tel"
-                                                            className="form-control"
-                                                            maxLength={10}
-                                                            {...register("contact_person_number", {
-                                                                required: "The contact person number field is required",
-                                                                pattern: {
-                                                                    value: /^[0-9]{10}$/,
-                                                                    message: "Phone number must be 10 digits"
-                                                                }
-                                                            })}
+                                                        <MobileNumberInput
+                                                            name="contact_person_number"
+                                                            control={control}
+                                                            isRequired={true}
+                                                            error={errors.contact_person_number}
                                                         />
                                                         {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>

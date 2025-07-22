@@ -24,7 +24,6 @@ const MobileNumberInput = ({ name, isRequired = false, error, control }) => {
               required: isRequired,
             }}
           />
-          {error && <div className="invalid-feedback d-block">{error.message}</div>}
         </>
       )}
     />

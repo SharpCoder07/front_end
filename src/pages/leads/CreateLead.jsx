@@ -484,6 +484,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     name="phone"
                     control={control}
                     error={errors?.phone}
+                    isRequired={true}
                   />
                   {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
                 </Form.Group>
