@@ -338,7 +338,7 @@ const ListFieldVisit = () => {
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                                module="field-visits"
+                                module="field_visit"
                                 extraButtons={Array.isArray(selectedRows) &&
                                     selectedRows.length >= 1 &&
                                     selectedRows.length <= rows.length && (
