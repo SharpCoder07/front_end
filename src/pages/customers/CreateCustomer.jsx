@@ -14,6 +14,8 @@ import SelectTag from '../../components/SelectTag';
 import DesignationService from '../../services/DesignationService';
 import AsyncSelect from 'react-select/async';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
+import MobileNumberInput from '../../components/MobileNumberInput';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -42,7 +44,7 @@ const CreateCustomer = () => {
         }, 1000);
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
+      handleApiError(error);
       console.error('Error creating customer', error);
     }
   };
@@ -200,26 +202,11 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="mb-1 form-label">Phone no</label>
-                          <input
-                            type="tel"
-                            maxLength={10}
-                            {...register('phone', {
-                              required: "The phone number field is required.",
-                              minLength: {
-                                value: 10,
-                                message: "The phone number must be 10 digits number"
-                              },
-                              maxLength: {
-                                value: 10,
-                                message: "The phone number must be 10 digits number"
-                              },
-                              pattern: {
-                                value: /^[0-9]+$/,
-                                message: "Phone number must contain only digits"
-                              }
-                            })}
-                            onInput={handleInputChange}
-                            className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                          <MobileNumberInput
+                          name={'phone'}
+                          error={errors?.phone}
+                          control={control}
+                          isRequired={true}
                           />
                           {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
 
@@ -448,18 +435,11 @@ const CreateCustomer = () => {
                             <div className="col-md-6">
                               <div className="form-group">
                                 <label className="form-label">Phone</label>
-                                <input
-                                  type="tel"
-                                  maxLength={10}
-                                  {...register('contact_person.phone', {
-                                    required: "Phone number is required",
-                                    pattern: {
-                                      value: /^[0-9]+$/,
-                                      message: "Phone number must contain only digits"
-                                    }
-                                  })}
-                                  onInput={handleInputChange}
-                                  className={`form-control ${errors.contact_person?.phone ? 'is-invalid' : ''}`}
+                                <MobileNumberInput
+                                  name="contact_person.phone"
+                                  control={control}
+                                  isRequired={true}
+                                  error={errors.contact_person?.phone}
                                 />
                                 {errors.contact_person?.phone && <div className="text-danger">{errors.contact_person.phone.message}</div>}
                               </div>

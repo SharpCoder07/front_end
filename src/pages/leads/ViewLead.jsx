@@ -313,11 +313,11 @@ function ViewLead() {
     };
 
     const handleConfirm = async (id) => {
-        const statusValue = { value: 'quotation-shared' };
+        const statusValue = { status: 'quotation-shared' };
 
         const isSuccess = await handleChangeLeadStatus(id, statusValue);
         if (isSuccess) {
-            setLead((prevLead) => ({ ...prevLead, status: statusValue.value }));
+            setLead((prevLead) => ({ ...prevLead, status: statusValue.status }));
             handleClose();
         }
     };

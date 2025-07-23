@@ -435,6 +435,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 superAdmin={superAdmin}
                 handleDeleteClick={handleDeleteClick}
                 handleView={handleView}
+                openStageModal={openStageModal}
               />
             ) : activeTab === 'all' && view === 'products' ? (
               <AllOrders

@@ -17,10 +17,12 @@ import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField'
 import DesignationService from '../../services/DesignationService';
 import { Form } from 'react-bootstrap';
 import { DynamicFields } from '../../components/DynamicFields';
+import MobileNumberInput from '../../components/MobileNumberInput';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditLead = () => {
     const { id } = useParams();
-    const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
+    const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setValue, watch } = useForm({
         defaultValues: {
             products: []
         }
@@ -131,18 +133,7 @@ const EditLead = () => {
                 toast.success(response?.data?.message || 'Lead updated successfully');
             }
         } catch (error) {
-            if (error.errors) {
-                error.errors.forEach((fieldError) => {
-                    setError(fieldError.field, {
-                        type: 'manual',
-                        message: fieldError.message.isNotEmpty
-                    })
-                });
-            } else {
-                console.log('Error in updating lead:', [error]);
-                toast.error(error?.response?.data?.message || 'An error occurred while updating lead');
-            }
-            toast.error(error?.response?.data?.message || error?.message || 'Failed to update lead');
+            handleApiError(error);
             console.error('Error in updating lead', error);
         }
     };
@@ -357,27 +348,12 @@ const EditLead = () => {
                                         {errors?.email && <p className="text-danger">{errors?.email?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <input
-                                            type="tel"
-                                            maxLength={10}
-                                            {...register('phone', {
-                                                required: "The phone number field is required.",
-                                                minLength: {
-                                                    value: 10,
-                                                    message: "The phone number must be a 10-digit number."
-                                                },
-                                                maxLength: {
-                                                    value: 10,
-                                                    message: "The phone number must be a 10-digit number."
-                                                },
-                                                pattern: {
-                                                    value: /^[0-9]{10}$/,
-                                                    message: 'Phone number must be exactly 10 digits.'
-                                                }
-                                            })}
-                                            onInput={(e) => handleInputChange(e, 10)}
-                                            className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
-                                            placeholder='Enter phone number'
+                                        <MobileNumberInput
+                                            isRequired={true}
+                                            name={'phone'}
+                                            control={control}
+                                            error={errors.phone}
+                                            register={register}
                                         />
                                         {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
                                     </div>

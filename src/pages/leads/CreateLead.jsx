@@ -15,6 +15,7 @@ import DesignationService from '../../services/DesignationService';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import { DynamicFields } from '../../components/DynamicFields';
 import { toProperCase } from '../../utils/ProperCase';
+import MobileNumberInput from '../../components/MobileNumberInput';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
@@ -479,27 +480,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               </div>
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Control
-                    type="tel"
-                    maxLength={10}
-                    {...register('phone', {
-                      required: 'The phone number field is required.',
-                      minLength: {
-                        value: 10,
-                        message: "The phone number must be 10 digits number"
-                      },
-                      maxLength: {
-                        value: 10,
-                        message: "The phone number must be 10 digits number"
-                      },
-                      pattern: {
-                        value: /^[0-9]+$/,
-                        message: "Phone number must contain only digits"
-                      }
-                    })}
-                    onInput={(e) => handleInputChange(e, 10)}
-                    className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
-                    placeholder="Enter phone number"
+                  <MobileNumberInput
+                    name="phone"
+                    control={control}
+                    error={errors?.phone}
+                    isRequired={true}
                   />
                   {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
                 </Form.Group>

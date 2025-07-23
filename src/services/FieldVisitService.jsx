@@ -77,6 +77,15 @@ const FieldVisitService = {
     }
   },
 
+   addCoworkers: async (id, coworker) => {
+    try{
+      return await api.post(`${BASE_URL}/field-visits/add/coworker/${id}`, coworker , axiosConfig);
+    }catch(error){
+      console.log("Error in adding coworker to field-visits.", [error]);
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
+
   changeStatus: async (id, data) => {
     try{
       const response =  await api.post(`${BASE_URL}/field-visits/change/status/${id}`, data, axiosConfig);
