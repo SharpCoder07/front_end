@@ -13,6 +13,7 @@ import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
+import MobileNumberInput from '../../components/MobileNumberInput';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -188,17 +189,11 @@ const EditCustomer = () => {
                     {/* Phone */}
                     <div className="col-md-6">
                       <label className="form-label">Phone Number</label>
-                      <input
-                        type="tel"
-                        maxLength={10}
-                        {...register('phone', {
-                          required: "The phone number field is required.",
-                          minLength: { value: 10, message: "Must be 10 digits" },
-                          maxLength: { value: 10, message: "Must be 10 digits" },
-                          pattern: { value: /^[0-9]+$/, message: "Digits only" }
-                        })}
-                        onInput={handleInputChange}
-                        className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                      <MobileNumberInput
+                        name="phone"
+                        control={control}
+                        isRequired={true}
+                        error={errors?.phone}
                       />
                       {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
                     </div>

@@ -4,9 +4,10 @@ import { Controller, useForm } from "react-hook-form";
 import DesignationService from "../../../../services/DesignationService";
 import { toast, ToastContainer } from "react-toastify";
 import AsyncCreatableSelect from 'react-select/async-creatable';
+import MobileNumberInput from "../../../../components/MobileNumberInput";
 
 const EmployeeForm = (props) => {
-    const { register, handleSubmit, control, setValue, reset, formState: { errors }, watch, setError } = useForm({
+    const { register, handleSubmit, control, setValue, reset, formState: { errors }, watch } = useForm({
         defaultValues: {
             first_name: '',
             last_name: '',
@@ -27,18 +28,6 @@ const EmployeeForm = (props) => {
             props.onSubmit(data);
             reset();
         } catch (error) {
-            if (error?.response?.status === 422) {
-                const errorData = error?.response?.data?.errors;
-                if (errorData) {
-                    Object.keys(errorData).forEach(key => {
-                        setError(key, {
-                            type: "manual",
-                            message: errorData[key][0]
-                        });
-                    });
-                }
-            }
-            toast.error(error?.response?.data?.message || error?.message || 'Error adding contact person');
             console.error('Error in add contact person', error);
         }
     };
@@ -135,9 +124,6 @@ const EmployeeForm = (props) => {
     //     setSelectedDesignations(selectedDepartment?.designations || []);
     // };
 
-    const handlePhoneInputChange = (e) => {
-        e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-    };
 
     const handleCancel = () => {
         props.toggleView(props.tab, 'card');
@@ -217,27 +203,12 @@ const EmployeeForm = (props) => {
                             <div className="col-12 col-xl-6">
                                 <div className="form-group">
                                     <label className="form-label">Phone no</label>
-                                    <input
-                                        type="tel"
-                                        maxLength={10}
-                                        {...register('phone', {
-                                            required: "The phone number field is required.",
-                                            minLength: {
-                                                value: 10,
-                                                message: "The phone number must be 10 digits number"
-                                            },
-                                            maxLength: {
-                                                value: 10,
-                                                message: "The phone number must be 10 digits number"
-                                            },
-                                            pattern: {
-                                                value: /^[0-9]+$/,
-                                                message: "Phone number must contain only digits"
-                                            }
-                                        })}
-                                        onInput={handlePhoneInputChange}
-                                        className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
-                                    />
+                                    <MobileNumberInput
+                                     name='phone'
+                                     control={control}
+                                     error={errors?.phone}
+                                     isRequired={true}
+                                     />
                                     {errors.phone && (
                                         <div className="text-danger">{errors.phone.message}</div>
                                     )}

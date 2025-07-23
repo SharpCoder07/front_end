@@ -11,6 +11,7 @@ const usePreservedFilters = (defaultPath = "") => {
   const [appliedFilters, setAppliedFilters] = useState(initialFilters || {});
   const [currentPage, setPageInternal] = useState(initialPage || Number(searchParams.get("page")) || 1);
   const [searchTerm, setSearchTerm] = useState((searchParams.get("search") || "").trim());
+  const [isReady, setIsReady] = useState(false);
 
   const setCurrentPage = useCallback((page) => {
     setPageInternal(page);
@@ -30,6 +31,10 @@ const usePreservedFilters = (defaultPath = "") => {
 
       // Clean up state after applying
       navigate(location.pathname, { replace: true });
+      setIsReady(true);
+
+    } else {
+      setIsReady(true);
     }
   }, [location.pathname, location.state, navigate, setCurrentPage]);
 
@@ -55,6 +60,7 @@ const usePreservedFilters = (defaultPath = "") => {
     handleFilterSubmit,
     searchParams,
     setSearchParams,
+    isReady
   };
 };
 
