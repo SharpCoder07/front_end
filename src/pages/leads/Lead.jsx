@@ -49,6 +49,8 @@ const Lead = () => {
   const { control: fvAssignController, handleSubmit: fvAssignHandleSubmit } = useForm();
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
+  const [defaultView, setDefaultView] = useState(localStorage.getItem('defaultView') || 'table');
+
   const statusColumn = [
     'open', 'call-done', 'in-progress', 'price-awaited', 'quotation-shared', 'follow-up', 'won',
     'loss',
@@ -108,18 +110,33 @@ const Lead = () => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+      const params = {
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+        filters: appliedFilters ?? {},
+      }
+      if (viewMode === 'kanban') {
+        params.groupBy = 'status';
+      }
       const response = await LeadsService.getAll({
-        page: currentPage ?? 1,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters ?? {},
       });
       if (response.status === 200 && response.data.success) {
-        setRows(response?.data?.data?.leads);
-        setTotalPages(response?.data?.data?.totalPages);
-        setCurrentPage(response?.data?.data?.currentPage);
-        await fetchAssignees();
+        const data = response?.data?.data;
+        if (viewMode === 'kanban') {
+          setKanbanData(data.leads);
+        } else {
+          setRows(data?.leads);
+          setTotalPages(response?.data?.data?.totalPages);
+          const backendPage = data?.currentPage;
+          if (typeof backendPage === 'number' && backendPage !== currentPage) {
+            setCurrentPage(backendPage);
+          }
+        }
       } else {
         toast.error(response?.data?.message || "Error in fetching leads data:");
       }
@@ -133,31 +150,13 @@ const Lead = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode, setCurrentPage]);
 
-  const fetchKanbanData = useCallback(async () => {
-    try {
-      const response = await LeadsService.getAll({
-        page: currentPage ?? 1,
-        limit: itemsPerPage,
-        search: debouncedSearchTerm,
-        offset: offset,
-        filters: appliedFilters ?? {},
-        groupBy: 'status'
-      });
-      setKanbanData(response.data.data.leads || {});
-    } catch (err) {
-        toast.error(err?.response?.data?.message || err?.message || 'Failed to load lead data');
-        console.error('Error fetching lead data:', err);
-      } finally {
-      setLoading(false);
-    }
-  },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
-    fetchKanbanData();
-  }, [appliedFilters, fetchData, fetchKanbanData]);
+    setViewMode(defaultView);
+  }, [defaultView, fetchData]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -337,6 +336,7 @@ const Lead = () => {
   };
 
   const handleShowAssignModal = (leadIds) => {
+    fetchAssignees();
     setSelectedRows(leadIds);
     setShowAssignModal(true);
   }
@@ -345,6 +345,7 @@ const Lead = () => {
     setSelectedRows([]);
   };
   const handleShowFvAssignModal = (leadIds) => {
+    fetchAssignees();
     setSelectedRows(leadIds);
     setShowFvAssignModal(true);
   }
@@ -496,6 +497,12 @@ const Lead = () => {
     setViewFieldDataModal(true);
     setLeadProducts(products);
   }
+
+  const handleViewChange = (view) => {
+    setViewMode(view);
+    setDefaultView(view);
+    localStorage.setItem('defaultView', view); // Persisting the preference
+  };
   return (
     <>
       <AppSidebar />
@@ -532,14 +539,14 @@ const Lead = () => {
                   <div className="d-flex align-items-center">
                     <button
                       className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('table')}
+                     onClick={() => handleViewChange('table')}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
                     </button>
                     <button
                       className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('kanban')}
+                     onClick={() => handleViewChange('kanban')}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />

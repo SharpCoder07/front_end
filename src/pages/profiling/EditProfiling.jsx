@@ -1,6 +1,6 @@
 import { useState, useEffect} from 'react';
 import { useParams } from 'react-router-dom';
-import { Controller, useForm} from 'react-hook-form';
+import {  useForm} from 'react-hook-form';
 import { ToastContainer, toast } from 'react-toastify';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -12,7 +12,7 @@ import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import { Form } from 'react-bootstrap';
-import Select from 'react-select';
+import MobileNumberInput from '../../components/MobileNumberInput';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -312,26 +312,13 @@ const EditProfiling = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <input
-                            type="text"
-                            {...register('mobile_no', {
-                              minLength: {
-                                value: 10,
-                                message: "The mobile number must be 10 digits long"
-                              },
-                              maxLength: {
-                                value: 10,
-                                message: "The mobile number must be 10 digits long"
-                              },
-                              pattern: {
-                                value: /^[0-9]{10}$/,
-                                message: 'Mobile number must be exactly 10 digits.'
-                              }
-                            })}
-                            onInput={(e) => handleInputChange(e, 10)}
-                            placeholder='Mobile no'
-                            className={`form-control ${errors?.mobile_no ? 'is-invalid' : ''}`}
-                          />
+                          <MobileNumberInput
+                          name="mobile_no"
+                          isRequired={false}
+                          control={control}
+                          error={errors.mobile_no}
+                          register={register}
+                        />
                           {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                         </div>
                       </div>

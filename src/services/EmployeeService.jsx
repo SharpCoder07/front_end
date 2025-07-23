@@ -28,8 +28,12 @@ const EmployeeService = {
     try {
       return await api.put(`${BASE_URL}/employee/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating user.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error.response.status === 422) {
+        throw error.response.data;
+      } else {
+        console.log("Error in updating user.", [error]);
+        throw new Error(error.response?.data?.message || error.message);
+      }
     }
   },
 

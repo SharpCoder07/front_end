@@ -8,8 +8,9 @@ import { useForm } from 'react-hook-form';
 import ConfirmModal from '../../modals/ConfirmModal';
 import ProductService from '../../services/ProductService';
 import { ToastContainer, toast } from 'react-toastify';
+import { customerOrderStageClasses } from '../../utils/OptionUtils';
 
-const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) => {
+const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, openStageChangeModal }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
@@ -73,6 +74,10 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
         console.error('Failed to fetch product list.', error);
         }
     }, []);
+
+    const handleColumnChange = (order, column) => {
+        openStageChangeModal(order, column);
+    }
     return (
         <>
             <table className="table table-sm table-nowrap">
@@ -91,6 +96,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                         <th>Qty</th>
                         <th>HSN/SAC</th>
                         <th>status</th>
+                         <th>Stage</th>
                         <th className='text-center'>Action</th>
                     </tr>
                 </thead>
@@ -121,6 +127,13 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset }) =>
                                 <td>
                                     <span className={`badge ${expiredOrder.expiry_date < today ? 'bg-danger' : 'bg-success'}`}>
                                         {expiredOrder.expiry_date < today ? 'Expired' : 'Active'} { }
+                                    </span>
+                                </td>
+                                <td>
+                                    <span className={`badge ${customerOrderStageClasses[expiredOrder?.stage]}`}
+                                        onClick={() => handleColumnChange(expiredOrder, 'stage')}
+                                    >
+                                        {expiredOrder?.stage || 'N/A'}
                                     </span>
                                 </td>
                                 <td>

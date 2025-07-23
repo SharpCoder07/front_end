@@ -23,7 +23,7 @@ const AuthService = {
         }
     },
 
-    resetPassword: async(id, data) => {
+    resetPassword: async(data) => {
         try{
             return await axios.post(`${API_BASE_URL}/auth/reset-password`, data, { withCredentials: true });
         }catch(error){

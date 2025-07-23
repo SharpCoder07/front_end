@@ -10,8 +10,9 @@ import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 import { useForm } from 'react-hook-form';
 import { TbTrash } from 'react-icons/tb';
 import ProductService from '../../../../services/ProductService';
+import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 
-const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDeleteClick, superAdmin, handleView }) => {
+const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDeleteClick, superAdmin, handleView, openStageModal }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, watch, reset } = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
@@ -101,7 +102,8 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                         <th>Expiry Date</th>
                         <th>Qty</th>
                         <th>ID Code</th>
-                        <th>status</th>
+                        <th>Status</th>
+                        <th>Stage</th>
                         <th className='text-center'>Action</th>
                     </tr>
                 </thead>
@@ -169,6 +171,11 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                                                 ? 'Expired'
                                                 : 'Active'}
                                     </span>
+                                </td>
+                                <td>
+                                    <span className={`ms-2 me-2 badge ${customerOrderStageClasses[product?.stage]}`}
+                                        onClick={() => openStageModal(product, 'stage')}
+                                    >{product?.stage}</span>
                                 </td>
                                 <td>
                                     {superAdmin && (

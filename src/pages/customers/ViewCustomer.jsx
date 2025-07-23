@@ -26,6 +26,7 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import Ticket from './components/tickets/Ticket';
 import { useNavigate, useLocation } from "react-router-dom";
 import Visit from './components/visit/Visit';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -278,15 +279,8 @@ const ViewCustomer = () => {
                 toggleView('contact', 'card');
             }
         } catch (error) {
-            if (error.errors) {
-                console.log("Error in creating contact", error);
-                error.errors.forEach((fieldError) => {
-                    toast.error(`${fieldError.message.isNotEmpty}`);
-                });
-            } else {
-                toast.error(error?.response?.data?.message || error?.message || 'Error in creating contact:');
-                console.error('Error in creating contact:', error);
-            }
+            handleApiError(error);
+            console.error('Error in creating contact:', error);
         }
     };
 

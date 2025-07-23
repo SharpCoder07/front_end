@@ -13,8 +13,12 @@ const ProfilingService = {
     try{
       return await api.post(`${BASE_URL}/profiling`, data, axiosConfig);
     }catch(error){
-      console.log("Error in creating profiling.", [error]);
-      throw error;
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in creating profiling.", [error]);
+        throw error;
+      }
     }
   },
   
@@ -22,8 +26,12 @@ const ProfilingService = {
     try{
       return await api.put(`${BASE_URL}/profiling/${id}`, data, axiosConfig);
     }catch(error){
-      console.log("Error in updating profiling.", [error]);
-      throw error;
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in updating profiling.", [error]);
+        throw error;
+      }
     }
   },
   

@@ -165,6 +165,7 @@ const ViewFieldVisit = () => {
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
+        { label: 'Coworker', key: 'coworker', render: (coworker) => coworker?.name || 'N/A' },
     ]
 
     return (
