@@ -33,6 +33,7 @@ const CommonTable = ({ loading,
   appliedFilters,
   currentPage,
   searchTerm,
+  handleShowCoworkerModal = () => { },
   getStatusBadgeClass = () => 'bg-transparent',
 }) => {
   const location = useLocation(); // Top of your component
@@ -87,6 +88,20 @@ const CommonTable = ({ loading,
         }}
       >
         {assignedUser}
+      </span>
+    );
+  };
+  const renderCoworker = (row) => {
+    const coworker = row.coworker?.name || 'Unassigned';
+    return (
+      <span
+        className={`badge ${row.coworker ? 'bg-success' : 'bg-danger'}`}
+        onClick={(e) => {
+          e.preventDefault();
+          handleShowCoworkerModal?.(row?.id);
+        }}
+      >
+        {coworker}
       </span>
     );
   };
@@ -369,6 +384,8 @@ const CommonTable = ({ loading,
                             return <span>{row.createdBy?.name ?? 'N/A'}</span>;
                           case 'assignedTo':
                             return renderAssign(row);
+                          case 'coworker':
+                            return renderCoworker(row);
                           case 'assignedBy':
                             return <span>{row.assignedBy?.name ?? 'N/A'}</span>;
                           case 'fvAssignedTo':

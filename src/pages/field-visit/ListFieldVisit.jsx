@@ -47,6 +47,7 @@ const ListFieldVisit = () => {
     const [fieldVisitIds, setFieldVisitIds] = useState([]);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
+    const [showCoworkerModal , setShowCoworkerModal] = useState(false);
     const statusColumn = [
         'in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'
     ];
@@ -199,22 +200,26 @@ const ListFieldVisit = () => {
 
     }
 
-    const handleShowAssignModal = async (fieldVisitIds) => {
-        setFieldVisitIds(fieldVisitIds);
+    const fetchUserList = async() => {
         try {
             const response = await UsersService.list();
             if (response.status === 200) {
-                const formattedAssigneeList = response.data.data.map(assignee => ({
+                const formattedAssigneeList = response?.data?.data.map(assignee => ({
                     value: assignee.id,
                     label: assignee.name + ' - ' + assignee.email,
                 }));
                 setAssigneeList(formattedAssigneeList);
-                setShowAssignModal(true);
             }
         } catch (error) {
             console.error(error?.response?.data?.message || error?.message);
             toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
         }
+    }
+
+    const handleShowAssignModal = async (fieldVisitIds) => {
+        setFieldVisitIds(fieldVisitIds);
+        await fetchUserList();
+        setShowAssignModal(true);
     }
 
     const handleShowStatusModal = (fieldVisitId) => {
@@ -226,6 +231,7 @@ const ListFieldVisit = () => {
         setSelectedRows([]);
         setShowStatusModal(false);
         setSelectedFieldVisitId(null);
+        setShowCoworkerModal(false);
     }
     const handleSelectAllChange = (e) => {
         const isChecked = e.target.checked;
@@ -325,10 +331,34 @@ const ListFieldVisit = () => {
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
         { Header: 'Purpose', accessor: 'purpose', sample: 'Sample Data' },
         { Header: 'Assigned To', accessor: 'assignedTo', sample: 'Sample Data' },
+        { Header: 'Co-Worker', accessor: 'coworker', sample: 'Sample Data' },
         { Header: 'Assigned By', accessor: 'assignedBy', sample: 'Sample Data' },
         { Header: 'Created By', accessor: 'createdBy', sample: 'Sample Data' },
         { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] },
     ];
+
+    const handleShowCoworkerModal = async(fieldVisitIds) => {
+        await fetchUserList();
+        setShowCoworkerModal(true);
+        setSelectedFieldVisitId(fieldVisitIds);
+    };
+    const onCoworkerSubmit = async (data) => {
+        try {
+            data.coworker_id = data.coworker?.value;
+            delete data.coworker;
+            const response = await FieldVisitService.addCoworkers(selectedFieldVisitId, { data });
+            if (response.status === 200) {
+                toast.success(response?.data?.message || 'Coworkers updated successfully.');
+                fetchAllFieldVisits();
+                setShowCoworkerModal(false);
+                setSelectedRows([]);
+            }
+        } catch (error) {
+            console.error('Error updating coworkers:', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Failed to update coworkers. Please try again later.');
+        }
+    }
+
     return (
         <>
             <AppSidebar />
@@ -435,6 +465,7 @@ const ListFieldVisit = () => {
                                                 appliedFilters={appliedFilters}
                                                 currentPage={currentPage}
                                                 searchTerm={debouncedSearchTerm}
+                                                handleShowCoworkerModal={handleShowCoworkerModal}
                                             />
                                         ) : (
                                             <Kanban
@@ -471,10 +502,24 @@ const ListFieldVisit = () => {
                     handleClose={handleClose}
                     handleSubmit={handleSubmit}
                     control={control}
-                    AssigneeList={assigneeList}
+                    assigneeList={assigneeList}
                     onSubmit={onAssigneeSubmit}
                     errors={errors}
                     isMulti={false}
+                />
+            )}
+            {showCoworkerModal && (
+                <Assign
+                    show={showCoworkerModal}
+                    handleClose={handleClose}
+                    handleSubmit={handleSubmit}
+                    control={control}
+                    assigneeList={assigneeList}
+                    onSubmit={onCoworkerSubmit}
+                    errors={errors}
+                    isMulti={false}
+                    title="Assign Co-Worker"
+                    fieldName="coworker"
                 />
             )}
 
