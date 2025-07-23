@@ -484,6 +484,7 @@ const ListRenewal = () => {
                           onSubmit={onSubmit}
                           offset={offset}
                           superAdmin={superAdmin}
+                          openStageChangeModal={openStageChangeModal}
                         />
 
                       }
