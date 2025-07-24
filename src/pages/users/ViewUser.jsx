@@ -47,6 +47,11 @@ const ViewUser = () => {
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email', mask: maskEmail },
         { label: 'Phone No', key: 'phone', mask: maskPhone },
+        { label: 'Company Phone No', key: 'company_phone', mask: maskPhone },
+        { label: 'Date Of Birth', key: 'dob' },
+        { label: 'Date Of Joining', key: 'doj' },
+        { label: 'Date Of Leaving', key: 'dol' },
+        { label: 'Phone Extension', key: 'phone_extension' },
         { label: 'Status', key: 'status' },
         {
             label: 'Department',

@@ -235,7 +235,7 @@ const CreateUser = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Phone Extension</label>
-                        <input type='text' className="form-control" {...register('phone_extension',
+                        <input type='text' className="form-control" {...register('phone_ex',
                           {
                             pattern: {
                               value: /^[0-9]*$/,
@@ -245,34 +245,34 @@ const CreateUser = () => {
                         )}
                           onChange={async (e) => {
                             const value = e.target.value;
-                            setValue('phone_extension', value);
-                            await trigger('phone_extension');
+                            setValue('phone_ex', value);
+                            await trigger('phone_ex');
                           }}
                         />
-                        {errors.phone_extension && <div className="text-danger">{errors.phone_extension.message}</div>}
+                        {errors.phone_ex && <div className="text-danger">{errors.phone_ex.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Joining Date</label>
-                        <input type='date' className="form-control" {...register('joining_date')} />
-                        {errors.joining_date && <div className="text-danger">{errors.joining_date.message}</div>}
+                        <input type='date' className="form-control" {...register('doj')} />
+                        {errors.doj && <div className="text-danger">{errors.doj.message}</div>}
 
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Date of Birth</label>
-                        <input type='date' className="form-control" {...register('date_of_birth')} />
-                        {errors.date_of_birth && <div className="text-danger">{errors.date_of_birth.message}</div>}
+                        <input type='date' className="form-control" {...register('dob')} max={new Date().toISOString().split('T')[0]} />
+                        {errors.dob && <div className="text-danger">{errors.dob.message}</div>}
 
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Date of Leaving</label>
-                        <input type='date' className="form-control" {...register('date_of_leaving')} />
-                        {errors.date_of_leaving && <div className="text-danger">{errors.date_of_leaving.message}</div>}
+                        <input type='date' className="form-control" {...register('dol')} />
+                        {errors.dol && <div className="text-danger">{errors.dol.message}</div>}
 
                       </div>
                     </div>
