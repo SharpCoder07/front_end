@@ -16,7 +16,7 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditUser = () => {
-    const { register, handleSubmit, control, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, control, reset, formState: { errors }, trigger, setValue } = useForm();
     const { id: userId } = useParams();
     const [selectedCompany, setSelectedCompany] = useState(null);
     const [selectedRole, setSelectedRole] = useState(null);
@@ -179,7 +179,7 @@ const EditUser = () => {
                             <div className="card row p-4">
                                 <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
-                                        <div className="col-12 col-md-6 mb-4">
+                                        <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="form-label">Company</label>
                                                 <Controller
@@ -203,7 +203,7 @@ const EditUser = () => {
                                                 {errors.company_id && <div className="text-danger">{errors.company_id.message}</div>}
                                             </div>
                                         </div>
-                                        <div className="col-12 col-md-6 mb-4">
+                                        <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="form-label">Name</label>
                                                 <input
@@ -219,7 +219,7 @@ const EditUser = () => {
                                         </div>
                                         <div className="col-12 col-md-6">
                                             <div className="form-group">
-                                                <label className="mb-1 form-label">Email address</label>
+                                                <label className="mb-1 form-label">Email Address</label>
                                                 <input
                                                     type="email"
                                                     {...register('email', {
@@ -234,9 +234,9 @@ const EditUser = () => {
                                                 {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
                                             </div>
                                         </div>
-                                        <div className="col-12 col-md-6 mb-4">
+                                        <div className="col-12 col-md-6">
                                             <div className="form-group">
-                                                <label className="mb-1 form-label">Phone no</label>
+                                                <label className="mb-1 form-label">Phone No</label>
                                                 <MobileNumberInput
                                                     name="phone"
                                                     control={control}
@@ -247,7 +247,63 @@ const EditUser = () => {
 
                                             </div>
                                         </div>
-                                        <div className="col-12 col-md-6 mb-3">
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
+                                                <label className="mb-1 form-label">Company Phone No</label>
+                                                <MobileNumberInput
+                                                    name="company_phone"
+                                                    control={control}
+                                                    error={errors?.company_phone}
+                                                    isRequired={false}
+                                                />
+                                                {errors.company_phone && <div className="text-danger">{errors.company_phone.message}</div>}
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
+                                                <label className="mb-1 form-label">Phone Extension</label>
+                                                <input type='text' className="form-control" {...register('phone_extension',
+                                                    {
+                                                        pattern: {
+                                                            value: /^[0-9]*$/,
+                                                            message: "Phone extension must be a number"
+                                                        }
+                                                    }
+                                                )}
+                                                    onChange={async (e) => {
+                                                        const value = e.target.value;
+                                                        setValue('phone_extension', value);
+                                                        await trigger('phone_extension');
+                                                    }}
+                                                />
+                                                {errors.phone_extension && <div className="text-danger">{errors.phone_extension.message}</div>}
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
+                                                <label className="mb-1 form-label">Joining Date</label>
+                                                <input type='date' className="form-control" {...register('joining_date')} />
+                                                {errors.joining_date && <div className="text-danger">{errors.joining_date.message}</div>}
+
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
+                                                <label className="mb-1 form-label">Date of Birth</label>
+                                                <input type='date' className="form-control" {...register('date_of_birth')} />
+                                                {errors.date_of_birth && <div className="text-danger">{errors.date_of_birth.message}</div>}
+
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
+                                                <label className="mb-1 form-label">Date of Leaving</label>
+                                                <input type='date' className="form-control" {...register('date_of_leaving')} />
+                                                {errors.date_of_leaving && <div className="text-danger">{errors.date_of_leaving.message}</div>}
+
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="form-label">Department</label>
                                                 <Controller
@@ -272,7 +328,7 @@ const EditUser = () => {
                                                 {errors.department_id && <div className="text-danger">{errors.department_id.message}</div>}
                                             </div>
                                         </div>
-                                        <div className="col-12 col-md-6 mb-3">
+                                        <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="form-label">Designation</label>
                                                 <Controller
@@ -294,8 +350,8 @@ const EditUser = () => {
                                                 {errors.designation_id && <div className="text-danger">{errors.designation_id.message}</div>}
                                             </div>
                                         </div>
-                                        <div className="col-12 col-md-6 mb-3">
-                                            <div className="form-group pb-4">
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
                                                 <label className="mb-1 form-label">Role</label>
                                                 <Controller
                                                     name="roles"
@@ -319,8 +375,8 @@ const EditUser = () => {
                                                 {errors.roles && <div className="text-danger">{errors.roles.message}</div>}
                                             </div>
                                         </div>
-                                        <div className="col-12 col-md-6 mb-3">
-                                            <div className="form-group pb-4">
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
                                                 <label className="mb-1 form-label">Status</label>
                                                 <select {...register('status')}
                                                     className="form-select">

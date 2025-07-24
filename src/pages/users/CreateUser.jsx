@@ -16,7 +16,7 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateUser = () => {
-  const { register, handleSubmit, control, formState: { errors }, setValue } = useForm({
+  const { register, handleSubmit, control, formState: { errors }, setValue, trigger } = useForm({
     defaultValues: {
       password: 'Qwaszx@123',
       status: 'active',
@@ -152,7 +152,7 @@ const CreateUser = () => {
               <div className="card row p-4">
                 <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
-                    <div className="col-12 col-md-6 mb-4">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company</label>
                         <Controller
@@ -176,7 +176,7 @@ const CreateUser = () => {
                         {errors.company_id && <div className="text-danger">{errors.company_id.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-6 mb-4">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Name</label>
                         <input
@@ -191,8 +191,8 @@ const CreateUser = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
-                        <label className="mb-1 form-label">Email address</label>
+                      <div className="form-group">
+                        <label className="form-label">Email Address</label>
                         <input
                           type="email"
                           {...register('email', {
@@ -208,8 +208,8 @@ const CreateUser = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
-                        <label className="mb-1 form-label">Phone no</label>
+                      <div className="form-group">
+                        <label className="form-label">Phone no</label>
                         <MobileNumberInput
                           name="phone"
                           control={control}
@@ -221,8 +221,64 @@ const CreateUser = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
-                      <div className="form-group pb-4">
-                        <label className="mb-1 form-label">Password</label>
+                      <div className="form-group">
+                        <label className="form-label">Company Phone No</label>
+                        <MobileNumberInput
+                          name="company_phone"
+                          control={control}
+                          error={errors?.company_phone}
+                          isRequired={false}
+                        />
+                        {errors.company_phone && <div className="text-danger">{errors.company_phone.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Phone Extension</label>
+                        <input type='text' className="form-control" {...register('phone_extension',
+                          {
+                            pattern: {
+                              value: /^[0-9]*$/,
+                              message: "Phone extension must be a number"
+                            }
+                          }
+                        )}
+                          onChange={async (e) => {
+                            const value = e.target.value;
+                            setValue('phone_extension', value);
+                            await trigger('phone_extension');
+                          }}
+                        />
+                        {errors.phone_extension && <div className="text-danger">{errors.phone_extension.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Joining Date</label>
+                        <input type='date' className="form-control" {...register('joining_date')} />
+                        {errors.joining_date && <div className="text-danger">{errors.joining_date.message}</div>}
+
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Date of Birth</label>
+                        <input type='date' className="form-control" {...register('date_of_birth')} />
+                        {errors.date_of_birth && <div className="text-danger">{errors.date_of_birth.message}</div>}
+
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Date of Leaving</label>
+                        <input type='date' className="form-control" {...register('date_of_leaving')} />
+                        {errors.date_of_leaving && <div className="text-danger">{errors.date_of_leaving.message}</div>}
+
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Password</label>
                         <input
                           type="password"
                           maxLength={30}
@@ -238,7 +294,7 @@ const CreateUser = () => {
                         {errors.password && <div className="text-danger">{errors.password.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-6 mb-3">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Department</label>
                         <Controller
@@ -263,7 +319,7 @@ const CreateUser = () => {
                         {errors.department_id && <div className="text-danger">{errors.department_id.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-6 mb-3">
+                    <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Designation</label>
                         <Controller
@@ -286,8 +342,8 @@ const CreateUser = () => {
                       </div>
                     </div>
                     <div className="col-12 col-md-6 ">
-                      <div className="form-group pb-4">
-                        <label className="mb-1 form-label">Role</label>
+                      <div className="form-group">
+                        <label className="form-label">Role</label>
                         <Controller
                           name="roles"
                           control={control}
@@ -310,9 +366,9 @@ const CreateUser = () => {
                         {errors.roles && <div className="text-danger">{errors.roles.message}</div>}
                       </div>
                     </div>
-                    <div className="col-12 col-md-12 mb-4">
-                      <div className="form-group pb-4">
-                        <label className="mb-1 form-label">Status</label>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Status</label>
                         <select {...register('status', { required: 'Status is required' })}
                           className={`form-select ${errors.status ? 'is-invalid' : ''}`}>
                           <option value="">Select</option>
