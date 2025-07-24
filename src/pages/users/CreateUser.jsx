@@ -235,7 +235,7 @@ const CreateUser = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Phone Extension</label>
-                        <input type='text' className="form-control" {...register('phone_ex',
+                        <input type='text' className="form-control" {...register('ext',
                           {
                             pattern: {
                               value: /^[0-9]*$/,
@@ -245,11 +245,11 @@ const CreateUser = () => {
                         )}
                           onChange={async (e) => {
                             const value = e.target.value;
-                            setValue('phone_ex', value);
-                            await trigger('phone_ex');
+                            setValue('ext', value);
+                            await trigger('ext');
                           }}
                         />
-                        {errors.phone_ex && <div className="text-danger">{errors.phone_ex.message}</div>}
+                        {errors.ext && <div className="text-danger">{errors.ext.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

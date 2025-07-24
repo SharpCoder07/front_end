@@ -7,7 +7,7 @@ import AsyncCreatableSelect from 'react-select/async-creatable';
 import MobileNumberInput from "../../../../components/MobileNumberInput";
 
 const EmployeeForm = (props) => {
-    const { register, handleSubmit, control, setValue, reset, formState: { errors }, watch } = useForm({
+    const { register, handleSubmit, control, setValue, reset, formState: { errors }, watch, setError, clearErrors } = useForm({
         defaultValues: {
             first_name: '',
             last_name: '',
@@ -25,6 +25,11 @@ const EmployeeForm = (props) => {
 
     const onSubmit = async (data) => {
         try {
+            console.log('Form data before validation:', data);
+            const isValid = validateAtLeastOneField(data, setError, clearErrors);
+            if (!isValid) {
+                return; // If validation fails, do not proceed
+            }
             props.onSubmit(data);
             reset();
         } catch (error) {
@@ -69,7 +74,7 @@ const EmployeeForm = (props) => {
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while creating new designation');
-           console.error('Error in creating new designation', error);
+            console.error('Error in creating new designation', error);
         }
     };
 
@@ -129,6 +134,27 @@ const EmployeeForm = (props) => {
         props.toggleView(props.tab, 'card');
     };
 
+    const validateAtLeastOneField = (data, setError, clearErrors) => {
+        const { first_name, email, phone } = data;
+
+        if (!first_name && !email && !phone) {
+            setError("first_name", {
+                message: "At least one of First Name, Email or Phone is required",
+            });
+            setError("email", {
+                message: "At least one of First Name, Email or Phone is required",
+            });
+            setError("phone", {
+                message: "At least one of First Name, Email or Phone is required",
+            });
+            return false;
+        }
+
+        clearErrors(["first_name", "email", "phone"]);
+        return true;
+    };
+
+
     return (
         <>
             <div className="card row p-4">
@@ -151,7 +177,6 @@ const EmployeeForm = (props) => {
                                     <input
                                         type="text"
                                         {...register('first_name', {
-                                            required: 'First name field is required.',
                                             validate: value => typeof value === 'string' || 'First Name must be a string'
                                         })}
                                         className={`form-control ${errors.first_name ? 'is-invalid' : ''}`}
@@ -186,7 +211,6 @@ const EmployeeForm = (props) => {
                                     <input
                                         type="email"
                                         {...register('email', {
-                                            required: "The email field is required.",
                                             pattern: {
                                                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                                                 message: "Email must be a valid email address"
@@ -204,11 +228,11 @@ const EmployeeForm = (props) => {
                                 <div className="form-group">
                                     <label className="form-label">Phone no</label>
                                     <MobileNumberInput
-                                     name='phone'
-                                     control={control}
-                                     error={errors?.phone}
-                                     isRequired={true}
-                                     />
+                                        name='phone'
+                                        control={control}
+                                        error={errors?.phone}
+                                        isRequired={false}
+                                    />
                                     {errors.phone && (
                                         <div className="text-danger">{errors.phone.message}</div>
                                     )}
