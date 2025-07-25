@@ -244,6 +244,9 @@ const CommonTable = ({ loading,
                             >
                               Assign
                             </NavLink>
+                            <NavLink to={`/field-visits/create?source=${basePath}&id=${row.id}`} className="dropdown-item">
+                              Add Field Visit
+                            </NavLink>
                           </>
                         )}
                         <NavLink
