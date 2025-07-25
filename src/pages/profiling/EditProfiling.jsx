@@ -111,15 +111,14 @@ const EditProfiling = () => {
 
   const onSubmit = async (data) => {
     try {
-      console.log('Form data:', data);
+      const { assigned_by, assignedBy, fv_assigned_by, fvAssignedBy, ...formData } = data;
       const requestBody = {
           data: {
-              ...data,
+              ...formData,
               assigned_to: data?.assigned_to || null,
               fv_assigned_to: data?.fv_assigned_to || null,
           }
       };
-      console.log('Request body:', requestBody);
       const response = await ProfilingService.updateProfiling(id, requestBody);
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Profiling data updated successfully');
