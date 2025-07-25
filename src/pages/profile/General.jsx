@@ -1,4 +1,35 @@
-const General = () => {
+import { useForm } from "react-hook-form";
+import MobileNumberInput from "../../components/MobileNumberInput";
+import { useEffect, useState } from 'react';
+import Loader from "../../components/Loader";
+import { ConvertToInputDate } from "../../utils/DateFormat";
+
+const General = ({ authUserProfile }) => {
+  const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
+  const [loading, setLoading] = useState(true);
+
+ useEffect(() => {
+    if (authUserProfile) {
+      setLoading(false);
+
+      // Convert and reset form values when authUserProfile is available
+      reset({
+        name: authUserProfile?.user?.name || "",
+        email: authUserProfile?.user?.email || "",
+        phone: authUserProfile?.user?.phone || "",
+        dob: ConvertToInputDate(authUserProfile?.dob) || "",
+        doj: ConvertToInputDate(authUserProfile?.doj) || "",
+        dol: ConvertToInputDate(authUserProfile?.dol) || "",
+      });
+    }
+  }, [authUserProfile, reset]);
+
+  if (loading) {
+    return <Loader />;
+  }
+  const onSubmit = async (data) => {
+    console.log("Form submitted with data:", data);
+  };
   return (
     <div className="container">
       <div className="row">
@@ -6,7 +37,7 @@ const General = () => {
           <div className="card-body">
             <h2 className="mb-4">General</h2>
 
-            <form>
+            <form onSubmit={handleSubmit(onSubmit)}>
               {/* Avatar Upload Section */}
               <div className="row justify-content-between align-items-center mb-4">
                 <div className="col">
@@ -28,11 +59,11 @@ const General = () => {
                     </div>
                   </div>
                 </div>
-                <div className="col-auto">
+                {/* <div className="col-auto">
                   <button type="button" className="btn btn-sm btn-primary">
                     Upload
                   </button>
-                </div>
+                </div> */}
               </div>
 
               <hr className="my-5" />
@@ -41,127 +72,45 @@ const General = () => {
               <div className="row">
                 <div className="col-12 col-md-6">
                   <div className="form-group">
-                    <label className="form-label">First name</label>
-                    <input type="text" className="form-control" />
+                    <label className="form-label">Name</label>
+                    <input type="text" className="form-control" {...register("name")} readOnly/>
                   </div>
                 </div>
 
                 <div className="col-12 col-md-6">
                   <div className="form-group">
-                    <label className="form-label">Last name</label>
-                    <input type="text" className="form-control" />
-                  </div>
-                </div>
-
-                <div className="col-12">
-                  <div className="form-group">
                     <label className="mb-1">Email address</label>
-                    <small className="form-text text-body-secondary">
-                      This contact will be shown to others publicly, so choose it carefully.
-                    </small>
-                    <input type="email" className="form-control" />
+                    <input type="email" className="form-control"  {...register("email")} readOnly />
                   </div>
                 </div>
 
                 <div className="col-12 col-md-6">
                   <div className="form-group">
                     <label className="form-label">Phone</label>
-                    <input
-                      type="text"
-                      className="form-control mb-3"
-                      placeholder="(___)___-____"
-                      inputMode="text"
+                    <MobileNumberInput
+                      name="phone"
+                      control={control}
+                      isRequired={true}
+                      error={errors?.phone}
                     />
                   </div>
                 </div>
 
                 <div className="col-12 col-md-6">
                   <div className="form-group">
-                    <label className="form-label">Birthday</label>
-                    <input
-                      type="text"
-                      className="form-control flatpickr-input"
-                      readOnly
-                    />
+                    <label className="form-label">Date of Birth</label>
+                     <input type='date' className="form-control" {...register('dob')}  max={new Date().toISOString().split('T')[0]} readOnly/>
                   </div>
                 </div>
               </div>
 
               {/* Save Button */}
-              <button type="submit" className="btn btn-primary mt-3">
+              {/* <button type="submit" className="btn btn-primary mt-3">
                 Save changes
-              </button>
-
-              <hr className="my-5" />
-
-              {/* Switches */}
-              <div className="row">
-                <div className="col-12 col-md-6">
-                  <div className="form-group">
-                    <label className="mb-1">Public profile</label>
-                    <small className="form-text text-body-secondary">
-                      Making your profile public means that anyone on the Dashkit network will be able to find you.
-                    </small>
-
-                    <div className="row">
-                      <div className="col-auto">
-                        <div className="form-check form-switch">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            id="switchOne"
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor="switchOne"
-                          ></label>
-                        </div>
-                      </div>
-                      <div className="col ms-n2">
-                        <small className="text-body-secondary">
-                          You're currently invisible
-                        </small>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="col-12 col-md-6">
-                  <div className="form-group">
-                    <label className="mb-1">Allow for additional Bookings</label>
-                    <small className="form-text text-body-secondary">
-                      If you are available for hire outside of the current situation, you can encourage others to hire you.
-                    </small>
-
-                    <div className="row">
-                      <div className="col-auto">
-                        <div className="form-check form-switch">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            id="switchTwo"
-                            defaultChecked
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor="switchTwo"
-                          ></label>
-                        </div>
-                      </div>
-                      <div className="col ms-n2">
-                        <small className="text-body-secondary">
-                          You're currently available
-                        </small>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <hr className="mt-4 mb-5" />
+              </button> */}
 
               {/* Delete Account */}
-              <div className="row justify-content-between">
+              {/* <div className="row justify-content-between">
                 <div className="col-12 col-md-6">
                   <h4>Delete your account</h4>
                   <p className="small text-body-secondary mb-md-0">
@@ -173,7 +122,7 @@ const General = () => {
                     Delete
                   </button>
                 </div>
-              </div>
+              </div> */}
             </form>
           </div>
         </div>

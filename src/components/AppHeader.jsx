@@ -32,7 +32,9 @@ export default function AppHeader({userData}) {
     }, [user?.id]);
 
     useEffect(() => {
-        userData(user);
+       if (typeof userData === 'function') {
+            userData(user);
+        }
     }, [userData, user]);
 
     useEffect(() => {
