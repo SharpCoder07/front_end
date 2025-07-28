@@ -1,4 +1,4 @@
-import{ useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
@@ -7,18 +7,45 @@ import General from './General'
 // import Members from './Members'
 import Security from './Security'
 import Notifiactions from './Notifiactions'
+import ProfileService from '../../services/ProfileService'
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState('general');
+  const [authUserProfile, setAuthUserProfile] = useState(null);
+  const [user, setUser] = useState({});
+  const handleUserData = (user) => {
+    setUser(user);
+  }
+  const fetchAuthUserProfile = useCallback(async () => {
+    try {
+      console.log("Fetching user profile...");
+      console.log("User ID:", user.id);
+      const userId = user?.id;
+      if (!userId) return;
+      const response = await ProfileService.getByUserId(userId);
+      if (response?.status === 200) {
+        setAuthUserProfile(response?.data?.data);
+      } else {
+        console.error("Failed to fetch user profile:", response);
+      }
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+
+    }
+  }, [user.id]);
+
+  useEffect(() => {
+    fetchAuthUserProfile();
+  }, [fetchAuthUserProfile]);
   return (
     <>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader title='Account' />
+        <AppHeader title='Account' userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Account" />
+              <PageHeader title="Account" user={user} module='lead' />
               <div className="row align-items-center">
                 <div className="col">
 
@@ -32,15 +59,20 @@ const Profile = () => {
                     <li className="nav-item">
                       <button className={`nav-link ${activeTab === 'members' ? 'active' : ''}`} onClick={() => setActiveTab('members')}>Members</button>
                     </li> */}
-                    <li className="nav-item">
+                    {/* <li className="nav-item">
                       <button className={`nav-link ${activeTab === 'security' ? 'active' : ''}`} onClick={() => setActiveTab('security')}>Security</button>
                     </li>
                     <li className="nav-item">
                       <button className={`nav-link ${activeTab === 'notifications' ? 'active' : ''}`} onClick={() => setActiveTab('notifications')}>Notifications</button>
-                    </li>
+                    </li> */}
                   </ul>
                   <div className="mt-4">
-                    {activeTab === 'general' && <General />}
+                    {activeTab === 'general' && (
+                      <General
+                        authUserProfile={authUserProfile}
+
+                      />
+                    )}
                     {/* {activeTab === 'billing' && <Billing />}
                     {activeTab === 'members' && <Members />} */}
                     {activeTab === 'security' && <Security />}

@@ -14,6 +14,7 @@ const MobileNumberInput = ({ name, isRequired = false, error, control }) => {
           <PhoneInput
             {...field}
             country="in"
+            value={field.value || ''}
             enableSearch
             preferredCountries={['in', 'ae']}
             onChange={(value) => field.onChange(value)} // ensure it updates RHF

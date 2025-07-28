@@ -256,6 +256,18 @@ export const customerOrderStageClasses = {
     'payment-received': 'bg-success',
 }
 
+export const travelByOptions = [
+    { value: 'auto', label: 'Auto' },
+    { value: 'ola-ubar-rapido', label: 'Ola/Ubar/Rapido' },
+    { value: 'personal_car', label: 'Personal Car' },
+    { value: 'personal_bike', label: 'Personal Bike' },
+    { value: 'company_car', label: 'Company Car' },
+    { value: 'bus', label: 'Bus' },
+    { value: 'train', label: 'Train' },
+    { value: 'flight', label: 'Flight' },
+    { value: 'other', label: 'Other' },
+];
+
 export const renderAssign = (row, handleFunctionAssign) => {
     const assignedUser = row.assignedTo?.name || 'Unassigned';
     return (
