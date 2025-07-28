@@ -73,7 +73,7 @@ const ViewUser = () => {
             key: 'profile',
             render: (profile) => profile?.dob ? new Date(profile.dob).toLocaleDateString() : 'N/A'
         },
-        { label: 'Status', key: 'status' },
+        {  
             label: 'Status',
             key: 'status',
             render: (status) => {
