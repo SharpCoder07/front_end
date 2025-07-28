@@ -101,7 +101,7 @@ const EditCustomer = () => {
     try {
       const response = await CustomersService.update(id, { data });
       if (response.status === 200) {
-        toast.success(response?.data?.message ||'Customer data updated successfully');
+        toast.success(response?.data?.message || 'Customer data updated successfully');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error while updating customer data');
@@ -171,12 +171,12 @@ const EditCustomer = () => {
                     <div className="col-md-6">
                       <label className="form-label">Company Type</label>
                       <SelectTag
-                            name="company_type"
-                            control={control}
-                            label="company type"
-                            isRequired={true}
-                            options={companyTypeOptions}
-                          />
+                        name="company_type"
+                        control={control}
+                        label="company type"
+                        isRequired={true}
+                        options={companyTypeOptions}
+                      />
                       {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
                     </div>
 
@@ -347,8 +347,34 @@ const EditCustomer = () => {
                       {errors.official_email && <div className="text-danger">{errors.official_email.message}</div>}
                     </div>
 
+                     <div className="col-12 col-md-6">
+                    <div className="form-group">
+                      <label className="form-label">Anniversary</label>
+                      <input
+                        type="date"
+                        {...register('anniversary', {
+                        })}
+                        className={`form-control ${errors.anniversary ? 'is-invalid' : ''}`}
+                      />
+                      {errors.anniversary && <span className="text-danger">{errors.anniversary.message}</span>}
+
+                    </div>
+                  </div>
+                  <div className="col-12 col-md-6">
+                    <div className="form-group">
+                      <label className="form-label">LinkedIn URL</label>
+                      <input
+                        type="text"
+                        {...register('linkedin_url', {
+                        })}
+                        className={`form-control ${errors.linkedin_url ? 'is-invalid' : ''}`}
+                      />
+                      {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
+                    </div>
+                  </div>
+
                     {/* Status */}
-                    <div className="col-md-6">
+                    <div className="col-12 col-md-6">
                       <label className="form-label">Status</label>
                       <Controller
                         name="status"

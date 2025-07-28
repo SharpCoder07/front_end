@@ -241,6 +241,61 @@ const EmployeeForm = (props) => {
 
                             <div className="col-12 col-xl-6">
                                 <div className="form-group">
+                                    <label className="form-label">Date of Birth</label>
+                                    <input
+                                        type="date"
+                                        {...register('dob', {
+                                        })}
+                                        className={`form-control ${errors.dob ? 'is-invalid' : ''}`}
+                                    />
+                                    {errors.dob && <span className="text-danger">{errors.dob.message}</span>}
+
+                                </div>
+                            </div>
+
+                             <div className="col-12 col-xl-6">
+                                <div className="form-group">
+                                    <label className="form-label">Designation</label>
+                                    <Controller
+                                        name="designation_id"
+                                        rules={{ required: "Please select a designation" }}
+                                        control={control}
+                                        render={({ field }) => (
+                                            <AsyncCreatableSelect
+                                                {...field}
+                                                cacheOptions
+                                                defaultOptions
+                                                loadOptions={(inputValue) =>
+                                                    fetchDesignationOptions(
+                                                        watch("department_id") || "",
+                                                        inputValue
+                                                    )
+                                                }
+                                                onChange={(selectedOption) => {
+                                                    setSelectedDesignations(selectedOption);
+                                                    field.onChange(selectedOption ? selectedOption.value : null);
+                                                }}
+                                                onCreateOption={async (inputValue) => {
+                                                    const newOption = await createNewDesignation(inputValue);
+                                                    if (newOption) {
+                                                        setSelectedDesignations(newOption);
+                                                        field.onChange(newOption ? newOption.value : null);
+                                                    }
+                                                }}
+                                                value={selectedDesignations || null}
+                                                placeholder="Select Designation"
+                                                isClearable
+                                            />
+                                        )}
+                                    />
+                                    {errors.designation_id && (
+                                        <span className="text-danger">{errors.designation_id.message}</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="col-12 col-xl-6">
+                                <div className="form-group">
                                     <label className="form-label">Gender</label>
                                     <Controller
                                         name="gender"
@@ -303,47 +358,6 @@ const EmployeeForm = (props) => {
                                         )}
                                     </div>
                                 </div> */}
-
-                            <div className="col-12 col-xl-6">
-                                <div className="form-group">
-                                    <label className="form-label">Designation</label>
-                                    <Controller
-                                        name="designation_id"
-                                        rules={{ required: "Please select a designation" }}
-                                        control={control}
-                                        render={({ field }) => (
-                                            <AsyncCreatableSelect
-                                                {...field}
-                                                cacheOptions
-                                                defaultOptions
-                                                loadOptions={(inputValue) =>
-                                                    fetchDesignationOptions(
-                                                        watch("department_id") || "",
-                                                        inputValue
-                                                    )
-                                                }
-                                                onChange={(selectedOption) => {
-                                                    setSelectedDesignations(selectedOption);
-                                                    field.onChange(selectedOption ? selectedOption.value : null);
-                                                }}
-                                                onCreateOption={async (inputValue) => {
-                                                    const newOption = await createNewDesignation(inputValue);
-                                                    if (newOption) {
-                                                        setSelectedDesignations(newOption);
-                                                        field.onChange(newOption ? newOption.value : null);
-                                                    }
-                                                }}
-                                                value={selectedDesignations || null}
-                                                placeholder="Select Designation"
-                                                isClearable
-                                            />
-                                        )}
-                                    />
-                                    {errors.designation_id && (
-                                        <span className="text-danger">{errors.designation_id.message}</span>
-                                    )}
-                                </div>
-                            </div>
 
                             <div className="col-12 col-xl-6">
                                 <div className="form-group">

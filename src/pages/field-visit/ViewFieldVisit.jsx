@@ -161,6 +161,7 @@ const ViewFieldVisit = () => {
         { label: 'Contact Person Name', key: 'contact_person_name' },
         { label: 'Contact Person Number', key: 'contact_person_number' },
         { label: 'Contact Person Email', key: 'contact_person_email' },
+        { label: 'Remark', key: 'remarks' },
         { label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },

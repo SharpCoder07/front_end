@@ -181,7 +181,7 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="mb-1 form-label">GST Number</label>
+                          <label className="form-label">GST Number</label>
                           <input
                             type="text"
                             {...register('gst_no', {
@@ -201,12 +201,12 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="mb-1 form-label">Phone no</label>
+                          <label className="form-label">Phone no</label>
                           <MobileNumberInput
-                          name={'phone'}
-                          error={errors?.phone}
-                          control={control}
-                          isRequired={true}
+                            name={'phone'}
+                            error={errors?.phone}
+                            control={control}
+                            isRequired={true}
                           />
                           {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
 
@@ -214,7 +214,7 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="mb-1 form-label">Website</label>
+                          <label className="form-label">Website</label>
                           <input
                             type="text"
                             {...register('website')}
@@ -359,7 +359,7 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="mb-1 form-label">Qty</label>
+                          <label className="form-label">Qty</label>
                           <input
                             type="text"
                             {...register('quantity', {
@@ -371,13 +371,13 @@ const CreateCustomer = () => {
                             })}
                             className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
                           />
-                          {errors.quantity && <span className="text-danger">Quantity is required</span>}
+                          {errors.quantity && <span className="text-danger">{errors.quantity.message}</span>}
 
                         </div>
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="mb-1 form-label">Official Email</label>
+                          <label className="form-label">Official Email</label>
                           <input
                             type="text"
                             {...register('official_email', {
@@ -389,8 +389,33 @@ const CreateCustomer = () => {
                             })}
                             className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
                           />
-                          {errors.official_email && <span className="text-danger">Official email is required</span>}
+                          {errors.official_email && <span className="text-danger">{errors.official_email.message}</span>}
 
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <label className="form-label">Anniversary</label>
+                          <input
+                            type="date"
+                            {...register('anniversary', {
+                            })}
+                            className={`form-control ${errors.anniversary ? 'is-invalid' : ''}`}
+                          />
+                          {errors.anniversary && <span className="text-danger">{errors.anniversary.message}</span>}
+
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <label className="form-label">LinkedIn URL</label>
+                          <input
+                            type="text"
+                            {...register('linkedin_url', {
+                            })}
+                            className={`form-control ${errors.linkedin_url ? 'is-invalid' : ''}`}
+                          />
+                          {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
                         </div>
                       </div>
 
