@@ -7,6 +7,7 @@ import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import DepartmentService from '../../../services/DepartmentService';
+import { DepartmentDesignationStatusOptions } from '../../../utils/OptionUtils';
 
 const Departments = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -188,6 +189,7 @@ const Departments = () => {
                       showLimitedOptions={true}
                       handleDelete={handleDeleteClick}
                       superAdmin={superAdmin}
+                      statusOptions={DepartmentDesignationStatusOptions}
                     />
                     <ToastContainer />
 

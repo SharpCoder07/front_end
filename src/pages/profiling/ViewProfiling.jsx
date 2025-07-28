@@ -90,20 +90,14 @@ function ViewProfiling() {
             label: 'Status',
             key: 'status',
             render: (status) => {
-                const badgeClass =
-                    status === 'verified' ? 'bg-success' :
-                        status === 'pending' ? 'bg-warning' :
-                            status === 'unverified' ? 'bg-danger' :
-                                status === 'convert' ? 'bg-primary' :
-                                    'bg-primary';
-                const statusText =
-                    status === 'verified' ? 'Verified' :
-                        status === 'pending' ? 'Pending' :
-                            status === 'unverified' ? 'Unverified' :
-                                'converted';
+                const statusOption = profilingStatusOptions.find(option => option.value === status);
+                const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
+                const statusText = statusOption ? statusOption.label : 'Unknown';
+
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
         }
+
     ];
 
     const today = new Date().toISOString().split('T')[0];

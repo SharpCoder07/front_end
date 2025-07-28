@@ -1,4 +1,4 @@
-import { useState, useEffect,useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import AppSidebar from '../../components/AppSidebar';
@@ -9,6 +9,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
+import ChangePriorityModal from './TaskModals/ChangePriority';
 import CommonTable from '../../components/CommonTable';
 import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
@@ -16,9 +17,9 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import { taskStatusOptions } from '../../utils/OptionUtils';
+import { priorityOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
-
 
 const Tasks = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/tasks");
@@ -28,16 +29,18 @@ const Tasks = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100)
   const [showStatusModal, setShowStatusModal] = useState(false);
+  const [showPriorityModal, setShowPriorityModal] = useState(false);
   const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
+  const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const handleUserData = (user) => {
-        setUser(user);
-        setSuperAdmin(user?.is_super_admin || false);
-    }
-  
+  const handleUserData = (user) => {
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
+  }
+
   const columns = [
     { Header: '', accessor: '' },
     { Header: '#', accessor: 'id' },
@@ -51,7 +54,7 @@ const Tasks = () => {
     { Header: 'Type', accessor: 'type' },
     { Header: 'Tags', accessor: 'tags' },
     { Header: 'Created By', accessor: 'createdBy' },
-    { Header: 'Action', accessor: 'action', buttons: [ 'delete'] },
+    { Header: 'Action', accessor: 'action', buttons: ['delete'] },
 
   ];
   const [selectedRows, setSelectedRows] = useState([]);
@@ -87,7 +90,7 @@ const Tasks = () => {
         setCurrentPage(response?.data?.data?.currentPage);
         await fetchAssignees();
       } else {
-        toast.error(response?.data?.message ||'Error in fetching Tasks data');
+        toast.error(response?.data?.message || 'Error in fetching Tasks data');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching tasks');
@@ -100,7 +103,7 @@ const Tasks = () => {
 
   useEffect(() => {
     fetchData();
-  }, [appliedFilters,fetchData]);
+  }, [appliedFilters, fetchData]);
 
   const fetchAssignees = async () => {
     try {
@@ -138,7 +141,7 @@ const Tasks = () => {
         toast.success(taskResponse?.data?.message || 'Task assigned to user successfully');
         handleCloseAssignModal();
       } else {
-        toast.error(response?.data?.message ||'Failed to assign task');
+        toast.error(response?.data?.message || 'Failed to assign task');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Failed to assign task');
@@ -157,11 +160,35 @@ const Tasks = () => {
         toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();
       } else {
-        toast.error(response?.data?.message ||'Failed to update task status');
+        toast.error(response?.data?.message || 'Failed to update task status');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task status');
       console.error('Error updating task', error);
+    }
+  };
+
+  const onSubmitPriority = async (data) => {
+    try {
+      const requestBody = {
+        data: {
+          priority: data.priority ? data.priority.value : null
+        }
+      };
+
+      const response = await TasksService.changeTaskPriority(selectedTaskId, requestBody);
+      if (response.status === 200) {
+        setRows(prevTask => prevTask.map(row =>
+          row.id === selectedTaskId ? { ...row, priority: data.priority.value } : row
+        ));
+        toast.success(response?.data?.message || 'Task priority updated successfully');
+        handleClosePriorityModal();
+      } else {
+        toast.error(response?.data?.message || 'Failed to update task priority');
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task priority');
+      console.error('Error updating the task priority', error);
     }
   };
 
@@ -175,22 +202,16 @@ const Tasks = () => {
     setSelectedTaskId(null);
   };
 
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case 'not_started':
-        return 'badge bg-primary';
-      case 'in_progress':
-        return 'badge bg-warning';
-      case 'completed':
-        return 'badge bg-success';
-      case 'on_hold':
-        return 'badge bg-danger';
-      case 'testing':
-        return 'badge bg-secondary';
-      default:
-        return 'badge bg-info';
-    }
+  const handleShowPriorityModal = (taskId) => {
+    setSelectedTaskId(taskId);
+    setShowPriorityModal(true);
   };
+
+  const handleClosePriorityModal = () => {
+    setShowPriorityModal(false);
+    setSelectedTaskId(null);
+  };
+
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -221,7 +242,7 @@ const Tasks = () => {
     setSelectedTaskId(taskId);
     setShowConfirmModal(true);
   }
-  const onDelete = async ({id}) => {
+  const onDelete = async ({ id }) => {
     try {
       if (!id) return;
       const response = await TasksService.deleteTask(id);
@@ -240,24 +261,24 @@ const Tasks = () => {
     }
   };
   const filterFields = [
-    { name: 'subject', placeholder: 'Subject', Dropdown : "yes" },
-    { name: 'priority', placeholder: 'Priority', Dropdown : "yes" },
-    { name: 'type', placeholder: 'Type', Dropdown : "yes" },
-    { name: 'status', placeholder: 'Status', Dropdown : "yes" },
-    { name: 'created_by', placeholder: 'Created By', Dropdown : "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+    { name: 'subject', placeholder: 'Subject', Dropdown: "yes" },
+    { name: 'priority', placeholder: 'Priority', Dropdown: "yes" },
+    { name: 'type', placeholder: 'Type', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+    { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
   ];
 
   return (
     <div>
       <AppSidebar />
       <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className='row justify-content-center'>
             <div className="col-12">
-              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary"  user={user}
+              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
                 module="tasks" />
               <TaskCounts taskCounts={taskCounts} />
               <div className="tab-content">
@@ -311,24 +332,26 @@ const Tasks = () => {
                       setSelectedRows={setSelectedRows}
                       basePath="tasks"
                       handleShowStatusModal={handleShowStatusModal}
-                      getStatusBadgeClass={getStatusBadgeClass}
-                      offset = {offset}
-                      showCheckboxes = {false}
+                      handleShowPriorityModal={handleShowPriorityModal}
+                      offset={offset}
+                      showCheckboxes={false}
                       superAdmin={superAdmin}
                       handleDelete={handleDelete}
                       appliedFilters={appliedFilters}
                       currentPage={currentPage}
                       searchTerm={debouncedSearchTerm}
+                      statusOptions={taskStatusOptions}
+                      priorityOptions={priorityOptions}
                     />
                     <ToastContainer />
-                    
+
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
                       setCurrentPage={setCurrentPage}
                     />
-                    
+
                     {/* Assign Task Modal */}
                     <Assign
                       show={showAssignModal}
@@ -350,6 +373,17 @@ const Tasks = () => {
                       onSubmit={onSubmitStatus}
                       errors={statusErrors}
                       register={statusRegister}
+                    />
+
+                    {/* Change Status Modal */}
+                    <ChangePriorityModal
+                      show={showPriorityModal}
+                      handleClose={handleClosePriorityModal}
+                      handleSubmit={handlePrioritySubmit}
+                      control={priorityControl}
+                      priority={priorityOptions}
+                      onSubmit={onSubmitPriority}
+                      errors={errors}
                     />
 
                     {/* Confirmation Modal for Delete */}
