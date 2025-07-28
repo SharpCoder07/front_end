@@ -25,7 +25,7 @@ import usePreservedFilters from '../../hooks/usePreservedFilters';
 import FvAssign from '../../modals/FvAssign';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight} from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
@@ -141,12 +141,12 @@ const Lead = () => {
         toast.error(response?.data?.message || "Error in fetching leads data:");
       }
     } catch (error) {
-        if (error?.response?.status === 403) {
-            setTableError(error?.response?.data?.message || 'You do not have permission to view this module.');
-        } else {
-          toast.error(error?.response?.data?.message || error?.message || 'Failed to load lead data');
-          console.error('Error fetching lead data:', error);
-        }
+      if (error?.response?.status === 403) {
+        setTableError(error?.response?.data?.message || 'You do not have permission to view this module.');
+      } else {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load lead data');
+        console.error('Error fetching lead data:', error);
+      }
     } finally {
       setLoading(false);
     }
@@ -252,13 +252,7 @@ const Lead = () => {
     }
   };
 
-  /**
-   * Description placeholder
-   *
-   * @async
-   * @param {*} data 
-   * @returns {*} 
-   */
+
   const onSubmitFvAssignee = async (data) => {
     const fvAssigneeId = data?.fvAssignee?.value;
     try {
@@ -387,35 +381,6 @@ const Lead = () => {
     }
   };
 
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case 'won':
-        return 'badge bg-success';
-      case 'call-done':
-        return 'badge bg-secondary';
-      case 'follow-up':
-        return 'badge bg-warning';
-      case 'in-progress':
-        return 'badge bg-info';
-      case 'invalid':
-        return 'badge bg-primary';
-      case 'loss':
-        return 'badge bg-primary';
-      case 'mail-done':
-        return 'badge bg-warning';
-      case 'no-action':
-        return 'badge bg-primary';
-      case 'on-hold':
-        return 'badge bg-primary';
-      case 'price-awaited':
-        return 'badge bg-primary';
-      case 'open':
-        return 'badge bg-primary';
-      default:
-        return 'badge bg-dark';
-    }
-  };
-
   const updateLeadInRows = (updatedProfile) => {
     setRows(prevRows =>
       prevRows.map(row => (row.id === updatedProfile.id ? updatedProfile : row))
@@ -539,14 +504,14 @@ const Lead = () => {
                   <div className="d-flex align-items-center">
                     <button
                       className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                     onClick={() => handleViewChange('table')}
+                      onClick={() => handleViewChange('table')}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
                     </button>
                     <button
                       className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                     onClick={() => handleViewChange('kanban')}
+                      onClick={() => handleViewChange('kanban')}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />
@@ -601,45 +566,45 @@ const Lead = () => {
 
                     {
                       hasModulePermission(user, 'lead', 'view') ? (
-                      viewMode === 'table' ? (
-                        <CommonTable
-                          loading={loading}
-                          rows={rows}
-                          columns={columns}
-                          onSelectAllChange={handleSelectAllChange}
-                          onCheckboxChange={handleCheckboxChange}
-                          selectedRows={selectedRows}
-                          handleFieldView={handleViewProducts}
-                          handleShowAssignModal={handleShowAssignModal}
-                          handleShowFvAssignModal={handleShowFvAssignModal}
-                          setSelectedRows={setSelectedRows}
-                          basePath="leads"
-                          showLimitedOptions={false}
-                          handleShowStatusModal={handleShowStatusModal}
-                          getStatusBadgeClass={getStatusBadgeClass}
-                          offset={offset}
-                          handleDelete={handleDelete}
-                          superAdmin={superAdmin}
-                          appliedFilters={appliedFilters}
-                          currentPage={currentPage}
-                          searchTerm={debouncedSearchTerm}
-                        />
-                      ) : (
-                        <Kanban
-                          columnsOrder={statusColumn}
-                          groupedItems={kanbanData}
-                          loading={loading}
-                          onStatusChange={handleStatusChange}
-                          maskEmail={maskEmail}
-                          maskPhone={maskPhone}
-                          renderCard={renderCard}
-                        />
-                      )
-                    ):
-                    <div className="text-center p-5">
-                      <h5 className="text-danger">{tableError || 'You do not have permission to view this module.'}</h5>
-                      <p className="text-muted">Please contact your administrator for access.</p>
-                    </div>
+                        viewMode === 'table' ? (
+                          <CommonTable
+                            loading={loading}
+                            rows={rows}
+                            columns={columns}
+                            onSelectAllChange={handleSelectAllChange}
+                            onCheckboxChange={handleCheckboxChange}
+                            selectedRows={selectedRows}
+                            handleFieldView={handleViewProducts}
+                            handleShowAssignModal={handleShowAssignModal}
+                            handleShowFvAssignModal={handleShowFvAssignModal}
+                            setSelectedRows={setSelectedRows}
+                            basePath="leads"
+                            showLimitedOptions={false}
+                            handleShowStatusModal={handleShowStatusModal}
+                            offset={offset}
+                            handleDelete={handleDelete}
+                            superAdmin={superAdmin}
+                            appliedFilters={appliedFilters}
+                            currentPage={currentPage}
+                            searchTerm={debouncedSearchTerm}
+                            statusOptions={leadStatusOptions}
+                          />
+                        ) : (
+                          <Kanban
+                            columnsOrder={statusColumn}
+                            groupedItems={kanbanData}
+                            loading={loading}
+                            onStatusChange={handleStatusChange}
+                            maskEmail={maskEmail}
+                            maskPhone={maskPhone}
+                            renderCard={renderCard}
+                          />
+                        )
+                      ) :
+                        <div className="text-center p-5">
+                          <h5 className="text-danger">{tableError || 'You do not have permission to view this module.'}</h5>
+                          <p className="text-muted">Please contact your administrator for access.</p>
+                        </div>
                     }
                     <ToastContainer containerId={'toast-container'} />
 

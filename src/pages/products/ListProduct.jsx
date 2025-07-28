@@ -17,6 +17,7 @@ import ChangeCategory from "../../modals/ChangeCategory"
 import { useForm } from "react-hook-form"
 import CategoryService from "../../services/CategoryService"
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import { productStatusOptions } from '../../utils/OptionUtils';
 
 const ListProduct = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
@@ -32,7 +33,7 @@ const ListProduct = () => {
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
-        { Header: 'Name', accessor: 'name', sample: 'Sample Data' , redirect: 'toEdit' },
+        { Header: 'Name', accessor: 'name', sample: 'Sample Data', redirect: 'toEdit' },
         { Header: 'Category', accessor: 'category.name', sample: 'Sample Data' },
         { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
         { Header: 'HSN/SAC', accessor: 'identification_code', sample: 'Sample Data' },
@@ -139,17 +140,7 @@ const ListProduct = () => {
         }
     }
 
-    const getStatusBadgeClass = (status) => {
-        switch (status) {
-            case 'published':
-                return 'badge bg-success';
-            case 'drafted':
-                return 'badge bg-danger';
-            default:
-                return 'badge bg-dark';
-        }
-    };
-
+    
     const filterFields = [
         { name: 'name', placeholder: 'Name', Dropdown: "yes" },
         { name: 'category_id', placeholder: 'Category', Dropdown: "yes" },
@@ -161,8 +152,8 @@ const ListProduct = () => {
         { name: 'selling_price', placeholder: 'Selling Price', Dropdown: "yes" },
         { name: 'weight', placeholder: 'Weight', Dropdown: "yes" },
         { name: 'status', placeholder: 'Status', Dropdown: "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     ];
 
     const handleDelete = async (product) => {
@@ -195,7 +186,7 @@ const ListProduct = () => {
         );
     };
     const onSubmit = async (data) => {
-       
+
         try {
             if (selectedRows.length > 0) {
                 const requestBody = {
@@ -218,12 +209,12 @@ const ListProduct = () => {
                 toast.error('Please select at least one product to change category');
             }
 
-        }catch (error) {
+        } catch (error) {
             console.error("Error in changing category", error);
             toast.error(error?.response?.data?.message || error?.message);
         }
     };
-    const handleViewClick = async(product) => {
+    const handleViewClick = async (product) => {
         try {
             if (!product.id) return;
             const response = await ProductService.get(product.id);
@@ -239,12 +230,12 @@ const ListProduct = () => {
 
     const fetchCategoryList = async () => {
         try {
-        const response = await CategoryService.listAll();
-        const formattedList = response.data.data.map(category => ({
-            value: category.id,
-            label: category.name + ' - ' + category.type,
-        }));
-        setCategoryList(formattedList);
+            const response = await CategoryService.listAll();
+            const formattedList = response.data.data.map(category => ({
+                value: category.id,
+                label: category.name + ' - ' + category.type,
+            }));
+            setCategoryList(formattedList);
         } catch (err) {
             console.error('Failed to load category list:', err);
             toast.error(err?.response?.data?.message || err?.message || 'Failed to load category list');
@@ -253,9 +244,9 @@ const ListProduct = () => {
 
     const handleCheckboxChange = (rowId) => {
         setSelectedRows(prevSelectedRows =>
-        prevSelectedRows.includes(rowId)
-            ? prevSelectedRows.filter(id => id !== rowId)
-            : [...prevSelectedRows, rowId]
+            prevSelectedRows.includes(rowId)
+                ? prevSelectedRows.filter(id => id !== rowId)
+                : [...prevSelectedRows, rowId]
         );
 
         if (!selectedRows.includes(rowId)) {
@@ -264,7 +255,7 @@ const ListProduct = () => {
 
         }
     };
-    const handleSelectAllChange = async(e) => {
+    const handleSelectAllChange = async (e) => {
         const isChecked = e.target.checked;
         if (isChecked && rows.length > 0) {
             setSelectedRows(rows.map(row => row.id));
@@ -272,14 +263,14 @@ const ListProduct = () => {
             setSelectedRows([]);
         }
     };
-  const handleShowCateogoryModal = (leadIds) => {
-    setSelectedRows(leadIds);
-    setShowCategoryModal(true);
-  }
-  const handleCloseCategoryModal = () => {
-    setShowCategoryModal(false);
-    setSelectedRows([]);
-  };
+    const handleShowCateogoryModal = (leadIds) => {
+        setSelectedRows(leadIds);
+        setShowCategoryModal(true);
+    }
+    const handleCloseCategoryModal = () => {
+        setShowCategoryModal(false);
+        setSelectedRows([]);
+    };
 
     return (
         <>
@@ -300,19 +291,19 @@ const ListProduct = () => {
                                 user={user}
                                 module="product"
                                 extraButtons={Array.isArray(selectedRows) &&
-                                selectedRows.length >= 1 &&
-                                selectedRows.length <= rows.length && (
-                                    <button
-                                        className="btn btn-sm btn-danger me-2"
-                                        onClick={() => {
-                                            if (handleShowCateogoryModal) {
-                                                handleShowCateogoryModal(selectedRows);
-                                            }
-                                        }}
+                                    selectedRows.length >= 1 &&
+                                    selectedRows.length <= rows.length && (
+                                        <button
+                                            className="btn btn-sm btn-danger me-2"
+                                            onClick={() => {
+                                                if (handleShowCateogoryModal) {
+                                                    handleShowCateogoryModal(selectedRows);
+                                                }
+                                            }}
                                         >
-                                         Change Category
+                                            Change Category
                                         </button>
-                                    )} 
+                                    )}
                             />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -367,7 +358,6 @@ const ListProduct = () => {
                                             basePath="products"
                                             showLimitedOptions={true}
                                             offset={offset}
-                                            getStatusBadgeClass={getStatusBadgeClass}
                                             showCheckboxes={true}
                                             handleDelete={handleDelete}
                                             handleView={handleViewClick}
@@ -375,6 +365,7 @@ const ListProduct = () => {
                                             appliedFilters={appliedFilters}
                                             currentPage={currentPage}
                                             searchTerm={debouncedSearchTerm}
+                                            statusOptions={productStatusOptions}
                                         />
                                         <ToastContainer />
 
@@ -384,7 +375,7 @@ const ListProduct = () => {
                                             totalPages={totalPages}
                                             setCurrentPage={setCurrentPage}
                                         />
-                                        <ChangeCategory 
+                                        <ChangeCategory
                                             show={showCategoryModal}
                                             handleClose={handleCloseCategoryModal}
                                             handleSubmit={handleSubmit}

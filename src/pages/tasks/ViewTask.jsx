@@ -14,7 +14,8 @@ import ChangePriorityModal from './TaskModals/ChangePriority';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
 import { useNavigate, useLocation } from "react-router-dom";
-
+import { taskStatusOptions } from '../../utils/OptionUtils';
+import { priorityOptions } from '../../utils/OptionUtils';
 
 function ViewTask() {
   const { id } = useParams();
@@ -24,41 +25,27 @@ function ViewTask() {
   const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
   const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
-      const navigate = useNavigate();
-      const location = useLocation();
-  const status = [
-    { value: 'not_started', label: 'Not Started' },
-    { value: 'in_progress', label: 'In Progress' },
-    { value: 'completed', label: 'Completed' },
-    { value: 'on_hold', label: 'On Hold' },
-    { value: 'awaiting_feedback', label: 'Awaiting Feedback' },
-    { value: 'testing', label: 'Testing' },
-  ];
-  const priority = [
-    { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'high', label: 'High' },
-    { value: 'urgent', label: 'Urgent' }
-  ];
+  const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
   }
 
-   const handleBack = () => {
-        const filters = location.state?.filters || {};
-        const page = location.state?.page || 1;
-        const search = location.state?.search || '';
-        const from = location.state?.from || '/tasks'; // default if no state
-        navigate(from, {
-            state: {
-                filters,
-                page,
-                search,
-            },
-        });
-        console.log("Back button clicked, navigating to:", from);
-    };
+  const handleBack = () => {
+    const filters = location.state?.filters || {};
+    const page = location.state?.page || 1;
+    const search = location.state?.search || '';
+    const from = location.state?.from || '/tasks'; // default if no state
+    navigate(from, {
+      state: {
+        filters,
+        page,
+        search,
+      },
+    });
+    console.log("Back button clicked, navigating to:", from);
+  };
   const renderTags = (tags) => {
     try {
       const parsedTags = JSON.parse(tags);
@@ -81,38 +68,20 @@ function ViewTask() {
       label: 'Priority',
       key: 'priority',
       render: (priority) => {
-        const badgeClass =
-          priority === 'low' ? 'bg-primary' :
-            priority === 'medium' ? 'bg-warning' :
-              priority === 'high' ? 'bg-success' :
-                'bg-danger';
-        const statusText =
-          priority === 'low' ? 'Low' :
-            priority === 'medium' ? 'Medium' :
-              priority === 'high' ? 'High' :
-                'Urgent';
+        const priorityOption = priorityOptions.find(option => option.value === priority);
+        const badgeClass = priorityOption ? priorityOption.badgeClass : 'badge bg-secondary';
+        const priorityText = priorityOption ? priorityOption.label : 'Unknown';
 
-        return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+        return <span className={`badge ${badgeClass}`}>{priorityText}</span>;
       }
     },
     {
       label: 'Status',
       key: 'status',
       render: (status) => {
-        const badgeClass =
-          status === 'not_started' ? 'bg-primary' :
-            status === 'in_progress' ? 'bg-warning' :
-              status === 'completed' ? 'bg-success' :
-                status === 'on_hold' ? 'bg-danger' :
-                  status === 'testing' ? 'bg-secondary' :
-                    'bg-info';
-        const statusText =
-          status === 'not_started' ? 'Not Started' :
-            status === 'in_progress' ? 'In Progress' :
-              status === 'completed' ? 'Completed' :
-                status === 'on_hold' ? 'On Hold' :
-                  status === 'testing' ? 'Testing' :
-                    'Awaiting Feedback';
+        const statusOption = taskStatusOptions.find(option => option.value === status);
+        const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
+        const statusText = statusOption ? statusOption.label : 'Unknown';
 
         return <span className={`badge ${badgeClass}`}>{statusText}</span>;
       }
@@ -207,9 +176,9 @@ function ViewTask() {
 
   const onSubmitStatus = async (data) => {
     try {
-      const response = await TasksService.changeTaskStatus(id, {data});
+      const response = await TasksService.changeTaskStatus(id, { data });
       if (response.status === 200) {
-        setTask(prevTask => ({ ...prevTask, status: data.status}));
+        setTask(prevTask => ({ ...prevTask, status: data.status }));
         toast.success(response?.data?.message || 'Task status updated successfully');
         handleCloseStatusModal();
       } else {
@@ -319,7 +288,7 @@ function ViewTask() {
           handleClose={handleCloseStatusModal}
           handleSubmit={handleStatusSubmit}
           control={statusControl}
-          status={status}
+          status={taskStatusOptions}
           onSubmit={onSubmitStatus}
           errors={errors}
         />
@@ -330,7 +299,7 @@ function ViewTask() {
           handleClose={handleClosePriorityModal}
           handleSubmit={handlePrioritySubmit}
           control={priorityControl}
-          priority={priority}
+          priority={priorityOptions}
           onSubmit={onSubmitPriority}
           errors={errors}
         />

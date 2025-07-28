@@ -81,7 +81,7 @@ const CreateFieldVisit = () => {
                 });
             }
         }
-    }, [preFilledData, reset, sourceType]);
+    }, [preFilledData, reset, sourceType, today]);
 
     const fetchCustomerOptions = async (inputValue) => {
         try {
