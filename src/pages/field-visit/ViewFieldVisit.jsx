@@ -23,7 +23,7 @@ const ViewFieldVisit = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const [fieldVisitData, setFieldVisitData] = useState({});
     const type = "field_visit";
-    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue } = useForm();
+    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue, control: addExpenseControl } = useForm();
     const [showAddExpenseModal, setShowAddExpenseModal] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
@@ -230,6 +230,7 @@ const ViewFieldVisit = () => {
                     reset={addExpenseReset}
                     setValue={addExpenseSetValue}
                     addExpenseData={addExpenseData}
+                    control={addExpenseControl}
                 />
             </div>
         </>
