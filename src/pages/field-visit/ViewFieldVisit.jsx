@@ -14,6 +14,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import ListExpense from '../../components/ListExpense';
 import AddExpenseModal from '../tickets/model/AddExpenseModal';
 import VisitExpenseService from '../../services/VisitExpenseService';
+import { fieldVisitStatusOptions } from '../../utils/OptionUtils';
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -157,7 +158,6 @@ const ViewFieldVisit = () => {
         { label: 'Origin', key: 'origin' },
         { label: 'Purpose', key: 'purpose' },
         { label: 'Destination', key: 'destination' },
-        { label: 'Status', key: 'status' },
         { label: 'Contact Person Name', key: 'contact_person_name' },
         { label: 'Contact Person Number', key: 'contact_person_number' },
         { label: 'Contact Person Email', key: 'contact_person_email' },
@@ -167,6 +167,17 @@ const ViewFieldVisit = () => {
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
         { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         { label: 'Coworker', key: 'coworker', render: (coworker) => coworker?.name || 'N/A' },
+        {
+            label: 'Status',
+            key: 'status',
+            render: (status) => {
+                const statusOption = fieldVisitStatusOptions.find(option => option.value === status);
+                const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
+                const statusText = statusOption ? statusOption.label : 'Unknown';
+
+                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+            }
+        }
     ]
 
     return (

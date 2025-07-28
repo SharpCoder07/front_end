@@ -12,6 +12,7 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import ChangePassword from '../../modals/ChangePassword';
 import { useForm } from 'react-hook-form';
+import { userStatusOptions } from '../../utils/OptionUtils';
 
 const ListUser = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -118,17 +119,7 @@ const ListUser = () => {
     setAppliedFilters(newFilters);
   };
 
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case 'active':
-        return 'badge bg-success';
-      case 'inactive':
-        return 'badge bg-danger';
-      default:
-        return 'badge bg-dark';
-    }
-  };
-
+  
   const filterFields = [
     { name: 'company', placeholder: 'Company Name' },
     { name: 'name', placeholder: 'Name' },
@@ -198,9 +189,9 @@ const ListUser = () => {
                       basePath="user"
                       showLimitedOptions={true}
                       offset={offset}
-                      getStatusBadgeClass={getStatusBadgeClass}
                       showCheckboxes={false}
                       handleShowResetPasswordModal={handleShowResetPasswordModal}
+                      statusOptions={userStatusOptions}
                     />
                     <ToastContainer />
 
