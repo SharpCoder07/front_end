@@ -27,6 +27,8 @@ import Ticket from './components/tickets/Ticket';
 import { useNavigate, useLocation } from "react-router-dom";
 import Visit from './components/visit/Visit';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import { customerStatusOptions } from '../../utils/OptionUtils';
+
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -357,7 +359,17 @@ const ViewCustomer = () => {
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
         { label: 'Employee Count', key: 'employee_count' },
-        { label: 'Status', key: 'status' },
+        {
+            label: 'Status',
+            key: 'status',
+            render: (status) => {
+                const statusOption = customerStatusOptions.find(option => option.value === status);
+                const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
+                const statusText = statusOption ? statusOption.label : 'Unknown';
+
+                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+            }
+        }
     ]
 
     const renderCustomer = (customer) => {

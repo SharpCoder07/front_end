@@ -19,6 +19,7 @@ import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-i
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
+import { customerStatusOptions } from '../../utils/OptionUtils';
 
 const Customer = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit, isReady } = usePreservedFilters("/customers");
@@ -185,17 +186,7 @@ const Customer = () => {
     setPageLimit(e.target.value);
   };
 
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case 'active':
-        return 'badge bg-success';
-      case 'inactive':
-        return 'badge bg-danger';
-      default:
-        return 'badge bg-dark';
-    }
-  };
-
+  
   const filterFields = [
     { name: 'company', placeholder: 'Company Name', Dropdown: "yes" },
     { name: 'gst_no', placeholder: 'GST No', Dropdown: "yes" },
@@ -326,13 +317,13 @@ const Customer = () => {
                         basePath="customers"
                         showLimitedOptions={false}
                         offset={offset}
-                        getStatusBadgeClass={getStatusBadgeClass}
                         showCheckboxes={false}
                         handleDelete={handleDelete}
                         superAdmin={superAdmin}
                         appliedFilters={appliedFilters}
                         currentPage={currentPage}
                         searchTerm={debouncedSearchTerm}
+                        statusOptions={customerStatusOptions}
                       />
                     ) : (
                       <Kanban

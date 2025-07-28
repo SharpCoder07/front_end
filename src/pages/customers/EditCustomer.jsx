@@ -14,6 +14,7 @@ import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import MobileNumberInput from '../../components/MobileNumberInput';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -104,8 +105,8 @@ const EditCustomer = () => {
         toast.success(response?.data?.message ||'Customer data updated successfully');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error while updating customer data');
-      console.error('Error updating customer data', error);
+      handleApiError(error);
+      console.error('Error while updating customer data', error);
     }
   };
 

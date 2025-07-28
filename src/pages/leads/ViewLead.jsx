@@ -91,35 +91,9 @@ function ViewLead() {
             label: 'Status',
             key: 'status',
             render: (status) => {
-                const badgeClass = {
-                    'call-done': 'bg-success',
-                    'follow-up': 'bg-warning',
-                    'in-progress': 'bg-info',
-                    'invalid': 'bg-danger',
-                    'loss': 'bg-secondary',
-                    'mail-done': 'bg-success',
-                    'no-action': 'bg-dark',
-                    'on-hold': 'bg-warning',
-                    'price-awaited': 'bg-primary',
-                    'quotation-shared': 'bg-info',
-                    'won': 'bg-success',
-                    'open': 'bg-primary',
-                }[status] || 'bg-secondary';
-
-                const statusText = {
-                    'call-done': 'Call Done',
-                    'follow-up': 'Follow Up',
-                    'in-progress': 'In Progress',
-                    'invalid': 'Invalid',
-                    'loss': 'Loss',
-                    'mail-done': 'Mail Done',
-                    'no-action': 'No Action',
-                    'on-hold': 'On Hold',
-                    'price-awaited': 'Price Awaited',
-                    'quotation-shared': 'Quotation Shared',
-                    'won': 'Won',
-                    'open': 'Open',
-                }[status] || 'Unverified';
+                const statusOption = leadStatusOptions.find(option => option.value === status);
+                const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
+                const statusText = statusOption ? statusOption.label : 'Unknown';
 
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
@@ -250,14 +224,7 @@ function ViewLead() {
             setLoading(false);
         }
     };
-    
-    /**
-     * Description placeholder
-     *
-     * @async
-     * @param {*} data 
-     * @returns {*} 
-     */
+
     const onSubmitFvAssignee = async (data) => {
         setLoading(true);
         const fvAssigneeId = data.assignee.map((fvAssignee) => fvAssignee.value);
@@ -291,7 +258,7 @@ function ViewLead() {
     const handleChangeLeadStatus = async (id, data) => {
         setLoading(true);
         try {
-            const response = await LeadsService.changeLeadStatus(id, {data});
+            const response = await LeadsService.changeLeadStatus(id, { data });
             if (response.status === 200) {
                 const responseData = response?.data?.data;
                 setLead((prevLead) => ({ ...prevLead, responseData }));

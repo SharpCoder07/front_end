@@ -325,19 +325,6 @@ const Profiling = ({ type, removeCreateButton }) => {
     setSelectedProfileId(null);
   };
 
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case 'verified':
-        return 'badge bg-success';
-      case 'unverified':
-        return 'badge bg-danger';
-      case 'pending':
-        return 'badge bg-warning';
-      default:
-        return 'badge bg-secondary';
-    }
-  };
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
@@ -545,13 +532,13 @@ const Profiling = ({ type, removeCreateButton }) => {
                         basePath="profiling"
                         showLimitedOptions={false}
                         handleShowStatusModal={handleShowStatusModal}
-                        getStatusBadgeClass={getStatusBadgeClass}
                         offset={offset}
                         handleDelete={handleDelete}
                         superAdmin={superAdmin}
                         appliedFilters={appliedFilters}
                         currentPage={currentPage}
                         searchTerm={debouncedSearchTerm}
+                        statusOptions={profilingStatusOptions}
                       />
                     ) : (
                       <Kanban

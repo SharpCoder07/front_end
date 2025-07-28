@@ -9,6 +9,7 @@ import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
 import { FaRegEdit } from "react-icons/fa";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { userStatusOptions } from '../../utils/OptionUtils';
 
 const ViewUser = () => {
 
@@ -47,7 +48,17 @@ const ViewUser = () => {
         { label: 'Name', key: 'name' },
         { label: 'Email', key: 'email', mask: maskEmail },
         { label: 'Phone No', key: 'phone', mask: maskPhone },
-        { label: 'Status', key: 'status' },
+        {
+            label: 'Status',
+            key: 'status',
+            render: (status) => {
+                const statusOption = userStatusOptions.find(option => option.value === status);
+                const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
+                const statusText = statusOption ? statusOption.label : 'Unknown';
+
+                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
+            }
+        },
         {
             label: 'Department',
             key: 'department',
