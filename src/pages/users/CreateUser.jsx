@@ -224,18 +224,18 @@ const CreateUser = () => {
                       <div className="form-group">
                         <label className="form-label">Company Phone No</label>
                         <MobileNumberInput
-                          name="company_phone"
+                          name="profile.company_phone"
                           control={control}
-                          error={errors?.company_phone}
+                          error={errors?.profile?.company_phone}
                           isRequired={false}
                         />
-                        {errors.company_phone && <div className="text-danger">{errors.company_phone.message}</div>}
+                        {errors.profile?.company_phone && <div className="text-danger">{errors.profile.company_phone.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Phone Extension</label>
-                        <input type='text' className="form-control" {...register('ext',
+                        <input type='text' className="form-control" {...register('profile.ext',
                           {
                             pattern: {
                               value: /^[0-9]*$/,
@@ -249,30 +249,30 @@ const CreateUser = () => {
                             await trigger('ext');
                           }}
                         />
-                        {errors.ext && <div className="text-danger">{errors.ext.message}</div>}
+                        {errors.profile?.ext && <div className="text-danger">{errors.profile.ext.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Joining Date</label>
-                        <input type='date' className="form-control" {...register('doj')} />
-                        {errors.doj && <div className="text-danger">{errors.doj.message}</div>}
+                        <input type='date' className="form-control" {...register('profile.doj')} />
+                        {errors.profile?.doj && <div className="text-danger">{errors.profile.doj.message}</div>}
 
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Date of Birth</label>
-                        <input type='date' className="form-control" {...register('dob')} max={new Date().toISOString().split('T')[0]} />
-                        {errors.dob && <div className="text-danger">{errors.dob.message}</div>}
+                        <input type='date' className="form-control" {...register('profile.dob')} max={new Date().toISOString().split('T')[0]} />
+                        {errors.profile?.dob && <div className="text-danger">{errors.profile.dob.message}</div>}
 
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Date of Leaving</label>
-                        <input type='date' className="form-control" {...register('dol')} />
-                        {errors.dol && <div className="text-danger">{errors.dol.message}</div>}
+                        <input type='date' className="form-control" {...register('profile.dol')} />
+                        {errors.profile?.dol && <div className="text-danger">{errors.profile.dol.message}</div>}
 
                       </div>
                     </div>
