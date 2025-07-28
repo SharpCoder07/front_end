@@ -120,13 +120,15 @@ const EditLead = () => {
     }, [fetchData]);
 
     const onSubmit = async (data) => {
+        const { assigned_by, assignedBy, fv_assigned_by, fvAssignedBy, ...formData } = data;
         const requestBody = {
             data: {
-                ...data,
-                assigned_to: data.assigned_to?.value || null,
-                fv_assigned_to: data.fv_assigned_to?.value || null,
+                ...formData,
+                assigned_to: formData.assigned_to?.value || null,
+                fv_assigned_to: formData.fv_assigned_to?.value || null,
             }
         };
+        console.log("Request Body in EditLead", requestBody);
         try {
             const response = await LeadsService.update(id, requestBody);
             if (response.status === 200) {
