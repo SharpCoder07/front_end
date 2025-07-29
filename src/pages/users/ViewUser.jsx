@@ -49,6 +49,31 @@ const ViewUser = () => {
         { label: 'Email', key: 'email', mask: maskEmail },
         { label: 'Phone No', key: 'phone', mask: maskPhone },
         {
+            label: 'Date Of Joining',
+            key: 'profile',
+            render: (profile) => profile?.doj ? new Date(profile.doj).toLocaleDateString() : 'N/A'
+        },
+        {
+            label: 'Date Of Leaving',
+            key: 'profile',
+            render: (profile) => profile?.dol ? new Date(profile.dol).toLocaleDateString() : 'N/A'
+        },
+        {
+            label: 'Phone Extension',
+            key: 'profile',
+            render: (profile) => profile?.ext || 'N/A',
+        },
+        {
+            label: 'Company Phone No',
+            key: 'profile',
+            render: (profile) => profile?.company_phone || 'N/A',
+        },
+        {
+            label: 'Date Of Birth',
+            key: 'profile',
+            render: (profile) => profile?.dob ? new Date(profile.dob).toLocaleDateString() : 'N/A'
+        },
+        {  
             label: 'Status',
             key: 'status',
             render: (status) => {
