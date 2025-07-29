@@ -263,6 +263,9 @@ function ViewLead() {
                 const responseData = response?.data?.data;
                 setLead((prevLead) => ({ ...prevLead, responseData }));
                 toast.success(response?.data?.message || "Lead status updated successfully");
+                if (responseData.customer_id) {
+                    navigate(`/customers/${responseData.customer_id}/edit`);
+                }
                 return true;
             } else {
                 toast.error(response?.data?.message || "An error occurred while updating lead status");

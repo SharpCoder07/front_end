@@ -15,6 +15,7 @@ import { customerStatusOptions } from '../../utils/OptionUtils';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import { useNavigate } from 'react-router-dom';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -25,6 +26,7 @@ const EditCustomer = () => {
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
+  const navigate = useNavigate();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -103,6 +105,8 @@ const EditCustomer = () => {
       const response = await CustomersService.update(id, { data });
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Customer data updated successfully');
+        reset(response.data.data);
+        navigate(-1); // Go back to the previous page
       }
     } catch (error) {
       handleApiError(error);
