@@ -8,7 +8,6 @@ import CustomersService from '../../services/CustomersService';
 import ViewCustomer from './modals/ViewCustomer';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { TbTrash, TbPhoneCall, TbEye } from "react-icons/tb";
-import { Badge } from 'react-bootstrap';
 import { MdAutorenew, MdCheckCircle } from "react-icons/md";
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
@@ -16,7 +15,7 @@ import { useForm } from 'react-hook-form';
 import ProductService from '../../services/ProductService';
 
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays = 30, onDelete, superAdmin, handleView, openAddonRenewalModal, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit }) => {
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays = 30, onDelete, superAdmin, handleView, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit }) => {
     const { register, handleSubmit, formState: { errors }, reset, setValue, watch, control } = useForm();
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
@@ -206,18 +205,6 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                                                 </li>
                                             ))}
                                         </ul>
-                                    )}
-
-                                    {order?.renewals?.length > 0 && (
-                                        <Badge
-                                            bg="warning"
-                                            className="me-2"
-                                            style={{ cursor: 'pointer' }}
-                                            onClick={() => openAddonRenewalModal(order, 'renewals')}
-                                        >
-                                            Renewals ({order?.renewals.length})
-                                        </Badge>
-
                                     )}
                                 </td>
                                 <td>{order?.product?.name}</td>

@@ -23,7 +23,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     mode: "onSubmit",
     defaultValues: {
       products: [{ product_id: '', quantity: '' }],
-      status: 'in-progress',
+      status: 'enquiry-received',
     }
   });
   const [assigneeList, setAssigneeList] = useState([]);
@@ -76,14 +76,15 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
   const onSubmit = async (data) => {
     setLoading(true);
+    const { assigned_by, assignedBy, fv_assigned_by, fvAssignedBy, ...formData } = data;
     const requestBody = {
       data: {
-        ...data,
-        assigned_to: data.assigned_to?.value || null,
-        fv_assigned_to: data.fv_assigned_to?.value || null,
+        ...formData,
+        assigned_to: formData.assigned_to?.value || null,
+        fv_assigned_to: formData.fv_assigned_to?.value || null,
       }
     };
-
+console.log("request Body", requestBody)
     try {
       const response = await LeadsService.create(requestBody);
       if (response.status === 201) {
@@ -294,7 +295,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   >
                     <option value="">Select Status</option>
                     {leadStatusOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
+                      <option key={option.value} value={option.value} disabled={option.value !== 'enquiry-received'}>
                         {option.label}
                       </option>
                     ))}
