@@ -23,7 +23,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     mode: "onSubmit",
     defaultValues: {
       products: [{ product_id: '', quantity: '' }],
-      status: 'in-progress',
+      status: 'enquiry-received',
     }
   });
   const [assigneeList, setAssigneeList] = useState([]);
@@ -294,7 +294,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   >
                     <option value="">Select Status</option>
                     {leadStatusOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
+                      <option key={option.value} value={option.value} disabled={option.value !== 'enquiry-received'}>
                         {option.label}
                       </option>
                     ))}
