@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import UploadFile from '../../../components/UploadFile';
+import SelectTag from '../../../components/SelectTag';
+import { travelByOptions } from '../../../utils/OptionUtils';
 
 const AddExpenseModal = ({
     show,
@@ -11,6 +13,7 @@ const AddExpenseModal = ({
     errors,
     setValue,
     addExpenseData,
+    control
 }) => {
     const [uploadedUrls, setUploadedUrls] = useState([]);
 
@@ -62,21 +65,6 @@ const AddExpenseModal = ({
                         />
                         {errors?.amount?.message && <small className="text-danger">{errors.amount.message}</small>}
                     </div>
-                    <div className="mb-3">
-                        <label className="form-label">Travelled By</label>
-                        <input
-                            type="text"
-                            className="form-control"
-                            {...register('travelled_by', {
-                                required: 'Travelled By is required',
-                                maxLength: {
-                                    value: 255,
-                                    message: 'Travelled By must be less than 255 characters',
-                                }
-                            })}
-                        />
-                        {errors?.travelled_by?.message && <small className="text-danger">{errors.travelled_by.message}</small>}
-                    </div>
 
                     <div className="mb-3 form-check">
                         <input
@@ -97,6 +85,17 @@ const AddExpenseModal = ({
                             onFileUpload={handleFileUpload}
                             defaultFiles={uploadedUrls} // support showing old file
                         />
+                    </div>
+                     <div className="mb-3">
+                        <label className="form-label">Travelled By</label>
+                        <SelectTag
+                            name="travelled_by"
+                            control={control}
+                            label="Travelled By"
+                            isRequired={true}
+                            options={travelByOptions}
+                        />
+                        {errors?.travelled_by?.message && <small className="text-danger">{errors.travelled_by.message}</small>}
                     </div>
 
                     <button type="submit" className="btn btn-primary w-100">

@@ -10,6 +10,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils';
 import ConfirmModal from "../../modals/ConfirmModal";
+import { categoryStatusOptions } from '../../utils/OptionUtils';
 
 const ListCategory = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -25,7 +26,7 @@ const ListCategory = () => {
     const columns = [
         { Header: '', accessor: '', sample: 'Sample Data' },
         { Header: '#', accessor: 'id', sample: 'Sample Data' },
-        { Header: 'Name', accessor: 'name', sample: 'Sample Data' , redirect: 'toEdit'},
+        { Header: 'Name', accessor: 'name', sample: 'Sample Data', redirect: 'toEdit' },
         { Header: 'Description', accessor: 'description', sample: 'Sample Data' },
         { Header: 'Type', accessor: 'type', sample: 'Sample Data' },
         { Header: 'Status', accessor: 'status', sample: 'Sample Data' },
@@ -81,23 +82,13 @@ const ListCategory = () => {
         setAppliedFilters(newFilters);
     };
 
-    const getStatusBadgeClass = (status) => {
-        switch (status) {
-            case 'active':
-                return 'badge bg-success';
-            case 'inactive':
-                return 'badge bg-danger';
-            default:
-                return 'badge bg-dark';
-        }
-    };
 
     const filterFields = [
-        { name: 'name', placeholder: 'Name' , Dropdown : "yes"  },
-        { name: 'status', placeholder: 'Status' , Dropdown : "yes"  },
-        { name: 'type', placeholder: 'Type' , Dropdown : "yes"  },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+        { name: 'name', placeholder: 'Name', Dropdown: "yes" },
+        { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+        { name: 'type', placeholder: 'Type', Dropdown: "yes" },
+        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
 
     ];
     const handleDelete = (category) => {
@@ -182,10 +173,10 @@ const ListCategory = () => {
                                             basePath="categories"
                                             showLimitedOptions={true}
                                             offset={offset}
-                                            getStatusBadgeClass={getStatusBadgeClass}
                                             showCheckboxes={false}
                                             handleDelete={handleDelete}
                                             superAdmin={superAdmin}
+                                            statusOptions={categoryStatusOptions}
                                         />
                                         <ToastContainer />
                                         {/* Pagination Component */}

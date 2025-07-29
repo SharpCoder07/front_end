@@ -22,7 +22,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState(null);
     const expiredOrders = products.filter(product =>
-        product?.expiry_date && product.expiry_date.split('T')[0] <= today
+        product?.expiry_date && product.expiry_date.split('T')[0] < today
     );
 
     const sendEmail = async (id) => {
@@ -161,13 +161,13 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                                 <td>
                                     <span className={`badge ${product?.status === 'renewed'
                                             ? 'bg-info'
-                                            : product.expiry_date < today
+                                            : product.expiry_date.split('T')[0] < today
                                                 ? 'bg-danger'
                                                 : 'bg-success'
                                         }`}>
                                         {product.status === 'renewed'
                                             ? product?.status.charAt(0).toUpperCase() + product.status.slice(1) // Show status from backend, capitalized
-                                            : product.expiry_date < today
+                                            : product.expiry_date.split('T')[0] < today
                                                 ? 'Expired'
                                                 : 'Active'}
                                     </span>

@@ -8,7 +8,7 @@ import MaskedField from './MaskedField';
 import { maskEmail, maskPhone } from '../utils/MaskUtils';
 import { TbTrash } from "react-icons/tb";
 import { useLocation } from 'react-router-dom';
-
+import { priorityOptions } from '../utils/OptionUtils';
 
 const CommonTable = ({ loading,
   rows,
@@ -26,6 +26,7 @@ const CommonTable = ({ loading,
   handleView = () => { },
   handleFieldView = () => { },
   handleShowStatusModal,
+  handleShowPriorityModal,
   offset = 0,
   handleShowResetPasswordModal,
   handleDelete,
@@ -34,9 +35,9 @@ const CommonTable = ({ loading,
   currentPage,
   searchTerm,
   handleShowCoworkerModal = () => { },
-  getStatusBadgeClass = () => 'bg-transparent',
+  statusOptions
 }) => {
-  const location = useLocation(); // Top of your component
+  const location = useLocation();
   const [unmaskedField, setUnmaskedField] = useState({ rowId: null, field: null });
   const toggleMask = (rowId, field) => {
     setUnmaskedField((prev) =>
@@ -52,16 +53,12 @@ const CommonTable = ({ loading,
     }
   };
 
-  const formatStatus = (status) =>
-    status
-      .split('_')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-
   const renderStatus = (row) => {
-    const statusClass = getStatusBadgeClass(row.status);
-    const statusText = formatStatus(row.status);
-
+    // Find the status option based on the row's status value
+    const statusOption = statusOptions.find(option => option.value === row.status);
+    // Set default values if no matching status is found
+    const statusClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
+    const statusText = statusOption ? statusOption.label : 'Unknown';
     return statusClass === 'bg-transparent' ? (
       <span>{statusText}</span>
     ) : (
@@ -73,6 +70,27 @@ const CommonTable = ({ loading,
         }}
       >
         {statusText}
+      </span>
+    );
+  };
+
+   const renderPriority = (row) => {
+    // Find the status option based on the row's status value
+    const priorityOption = priorityOptions.find(option => option.value === row.priority);
+    // Set default values if no matching status is found
+    const priorityClass = priorityOption ? priorityOption.badgeClass : 'badge bg-secondary';
+    const priorityText = priorityOption ? priorityOption.label : 'Unknown';
+    return priorityClass === 'bg-transparent' ? (
+      <span>{priorityText}</span>
+    ) : (
+      <span
+        className={priorityClass}
+        onClick={(e) => {
+          e.preventDefault();
+          handleShowPriorityModal?.(row.id);
+        }}
+      >
+        {priorityText}
       </span>
     );
   };
@@ -412,6 +430,8 @@ const CommonTable = ({ loading,
                             return <span>{renderTags(row[column.accessor])}</span>;
                           case 'status':
                             return renderStatus(row);
+                          case 'priority':
+                            return renderPriority(row);
                           case 'department.name':
                             return <span>{row.department?.name ?? 'N/A'}</span>;
                           case 'category.name':

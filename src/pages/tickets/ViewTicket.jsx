@@ -29,7 +29,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler'
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const { register: techVisitRegister, handleSubmit: techVisitHandleSubmit, formState: { errors: techVisitErrors }, reset: techVisitReset, setValue: techVisitSetValue } = useForm();
-    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue } = useForm();
+    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue, control: addExpenseControl } = useForm();
     const referenceForm = useForm();
     const { id, service } = useParams();
     const [ticket, setTicket] = useState([]);
@@ -801,6 +801,7 @@ const ViewTicket = () => {
                     reset={addExpenseReset}
                     setValue={addExpenseSetValue}
                     addExpenseData={addExpenseData}
+                    control={addExpenseControl}
                 />
             )}
             <ToastContainer containerId={'ticket-toast-container'} />

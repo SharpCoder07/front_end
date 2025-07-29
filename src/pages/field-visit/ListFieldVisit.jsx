@@ -286,22 +286,6 @@ const ListFieldVisit = () => {
         }
     }
 
-    const getStatusBadgeClass = (status) => {
-        switch (status) {
-            case 'cancelled':
-                return 'badge bg-danger';
-            case 'not-available':
-                return 'badge bg-secondary';
-            case 'in-progress':
-                return 'badge bg-info';
-            case 'meeting-done':
-                return 'badge bg-primary';
-            case 'lead-generated':
-                return 'badge bg-success';
-            default:
-                return 'badge bg-dark';
-        }
-    };
     const filterFields = [
         { name: 'customer_id', placeholder: 'Company', Dropdown: "yes" },
         { name: 'status', placeholder: 'Status', Dropdown: "yes" },
@@ -458,7 +442,6 @@ const ListFieldVisit = () => {
                                                 basePath="field-visits"
                                                 showLimitedOptions={false}
                                                 handleShowStatusModal={handleShowStatusModal}
-                                                getStatusBadgeClass={getStatusBadgeClass}
                                                 offset={offset}
                                                 handleDelete={handleDeleteClick}
                                                 superAdmin={superAdmin}
@@ -466,6 +449,7 @@ const ListFieldVisit = () => {
                                                 currentPage={currentPage}
                                                 searchTerm={debouncedSearchTerm}
                                                 handleShowCoworkerModal={handleShowCoworkerModal}
+                                                statusOptions={fieldVisitStatusOptions}
                                             />
                                         ) : (
                                             <Kanban

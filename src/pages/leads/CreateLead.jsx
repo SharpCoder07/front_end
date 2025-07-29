@@ -20,7 +20,8 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
     defaultValues: {
-      products: [{ product_id: '', quantity: '' }]
+      products: [{ product_id: '', quantity: '' }],
+      status: 'in-progress',
     }
   });
   const [assigneeList, setAssigneeList] = useState([]);
