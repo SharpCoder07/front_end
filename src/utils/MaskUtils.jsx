@@ -4,7 +4,7 @@ export const maskEmail = (email) => {
   const [name, domain] = email.split('@');
   if (!name || !domain) return email;
 
-  const maskedEmail = `${name[0]}******@${domain}`;
+  const maskedEmail = `${name[0]}******@******`;
   return maskedEmail;
 };
 

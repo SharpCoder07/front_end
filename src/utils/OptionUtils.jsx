@@ -108,6 +108,7 @@ export const empoyeeCountOptions = [
 ]
 
 export const leadStatusOptions = [
+    { value: 'enquiry-received', label: 'Enquiry Received', badgeClass: 'badge bg-info' },
     { value: 'in-progress', label: 'In Progress', badgeClass: 'badge bg-info' },
     { value: 'call-done', label: 'Call Done', badgeClass: 'badge bg-secondary' },
     { value: 'follow-up', label: 'Follow Up', badgeClass: 'badge bg-warning' },
