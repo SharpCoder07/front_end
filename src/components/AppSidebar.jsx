@@ -42,6 +42,7 @@ import {
 import {
   LuRefreshCw
 } from "react-icons/lu";
+import { PiMoneyWavy } from "react-icons/pi";
 
 import { navigation } from '../utils/Navigation';
 import { useSelector } from 'react-redux';
@@ -56,7 +57,7 @@ const iconMap = {
   VscFileSubmodule, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,
   MdSupportAgent, MdGroupWork, VscChecklist, IoPaperPlaneOutline, BsClipboard2,
   RiOrganizationChart, RiUserStarLine, MdHistory, MdOutlineFeedback, FaLink,
-  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure
+  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy
 };
 
 export default function AppSidebar() {

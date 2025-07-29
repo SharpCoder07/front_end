@@ -232,6 +232,13 @@ export const navigation = [
     "isDefault": false
   },
   {
+    "label": "Expenses",
+    "link": "/expenses",
+    "name": "expense",
+    "icon": "PiMoneyWavy",
+    "isDefault": false
+  },
+  {
     "label": "Renewals",
     "link": "/renewals",
     "name": "renewal",
