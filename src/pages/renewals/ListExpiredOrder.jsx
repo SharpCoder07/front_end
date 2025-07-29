@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MdOutlineMail } from "react-icons/md";
+import { MdCheckCircle, MdOutlineMail } from "react-icons/md";
 import { DateFormat } from '../../utils/DateFormat';
 import { MdAutorenew } from "react-icons/md";
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
@@ -9,6 +9,7 @@ import ConfirmModal from '../../modals/ConfirmModal';
 import ProductService from '../../services/ProductService';
 import { toast } from 'react-toastify';
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
+import { DaysInRenewed } from '../../utils/ConstantUtils';
 
 const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, openStageChangeModal }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch} = useForm();
@@ -145,9 +146,20 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, open
                                         </Link>
                                     )}
                                     {' | '}
-                                    <Link to="#" onClick={() => renew(expiredOrder)}>
-                                        <MdAutorenew title="Renew" />
-                                    </Link>
+
+                                    {expiredOrder.days_to_go !== null && expiredOrder.days_to_go <= DaysInRenewed ? (
+                                        <>
+                                        {expiredOrder.can_be_renewed ? (
+                                            <Link to="#" className="ms-2" onClick={() => renew(expiredOrder)}>
+                                            <MdAutorenew title="Renew" />
+                                            </Link>
+                                        ) : (
+                                            <span className="ms-2 text-success" title="Already Renewed">
+                                            <MdCheckCircle />
+                                            </span>
+                                        )}
+                                        </>
+                                    ) : null}
                                 </td>
 
                             </tr>
