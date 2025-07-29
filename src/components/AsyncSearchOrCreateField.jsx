@@ -97,6 +97,7 @@ const loadOptions = useMemo(() => {
           render={({ field }) => (
             <AsyncSelect
               {...field}
+              inputRef={null}
               value={selected}
               loadOptions={loadOptions}
               onChange={option => {
