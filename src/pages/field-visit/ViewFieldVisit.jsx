@@ -24,7 +24,7 @@ const ViewFieldVisit = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const [fieldVisitData, setFieldVisitData] = useState({});
     const type = "field_visit";
-    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue } = useForm();
+    const { register: addExpenseRegister, handleSubmit: addExpenseHandleSubmit, formState: { errors: addExpenseErrors }, reset: addExpenseReset, setValue: addExpenseSetValue, control: addExpenseControl } = useForm();
     const [showAddExpenseModal, setShowAddExpenseModal] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
@@ -161,6 +161,7 @@ const ViewFieldVisit = () => {
         { label: 'Contact Person Name', key: 'contact_person_name' },
         { label: 'Contact Person Number', key: 'contact_person_number' },
         { label: 'Contact Person Email', key: 'contact_person_email' },
+        { label: 'Remark', key: 'remarks' },
         { label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
         { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
@@ -240,6 +241,7 @@ const ViewFieldVisit = () => {
                     reset={addExpenseReset}
                     setValue={addExpenseSetValue}
                     addExpenseData={addExpenseData}
+                    control={addExpenseControl}
                 />
             </div>
         </>

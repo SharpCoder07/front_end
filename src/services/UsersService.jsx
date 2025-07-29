@@ -28,8 +28,12 @@ const UsersService = {
     try {
       return await api.put(`${BASE_URL}/user/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating user.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if(error.response.status === 422){
+        throw error.response.data;
+      } else {
+        console.log("Error in updating user.", [error]);
+        throw new Error(error.response?.data?.message || error.message);
+      }
     }
   },
 
@@ -89,9 +93,15 @@ const UsersService = {
       try{
           return await api.post(`${BASE_URL}/user/change-password/`, data, { withCredentials: true });
       }catch(error){
-          console.log("Error in reset password.", [error]);
-          const errorMessage = error.response?.data?.message || "An unknown error occurred during password reset";
-          throw new Error(errorMessage);
+          if(error.response.status === 422){
+              throw error.response.data;
+          } else if(error.response.status === 403){
+              throw new Error("You are not allowed to change password.");
+          } else {
+              console.log("Error in changing password.", [error]);
+              const errorMessage = error.response?.data?.message || "An unknown error occurred during password change";
+              throw new Error(errorMessage);
+      }
       }
   },
 };
