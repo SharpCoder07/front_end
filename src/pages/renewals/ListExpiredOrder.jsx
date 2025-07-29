@@ -7,7 +7,7 @@ import CreateUpdateProductModal from '../customers/components/modals/CreateUpdat
 import { useForm } from 'react-hook-form';
 import ConfirmModal from '../../modals/ConfirmModal';
 import ProductService from '../../services/ProductService';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
 
 const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, openStageChangeModal }) => {
@@ -32,8 +32,8 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, open
             setEmailLoadingId(null)
         }
     }
-    const renew = async(id, name, customerId='') => {
-        const productData = { value: id, label: name };
+    const renew = async(order) => {
+        const productData = { value: order.product_id, label: order?.product?.name, renewal_id: order?.id, categoryType: order?.product?.category?.type, customer_id: order?.customer_id };
         setProduct(productData);
         setCustomerId(customerId);
         setShowRenewalModal(true);
@@ -145,7 +145,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, open
                                         </Link>
                                     )}
                                     {' | '}
-                                    <Link to="#" onClick={() => renew(expiredOrder.product_id, expiredOrder?.product?.name, expiredOrder.customer_id)}>
+                                    <Link to="#" onClick={() => renew(expiredOrder)}>
                                         <MdAutorenew title="Renew" />
                                     </Link>
                                 </td>
@@ -159,7 +159,6 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, open
                     )}
                 </tbody>
             </table>
-            <ToastContainer  />
 
              {/* Confirmation Modal */}
             {showConfirmModal && (
