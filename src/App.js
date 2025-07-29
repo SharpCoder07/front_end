@@ -94,6 +94,7 @@ import { useNavigate } from 'react-router-dom';
 import { setGlobalNavigate } from './api';
 import ListVendor from './pages/purchase/vendor/ListVendor';
 import Expenses from './pages/Expenses/Expenses';
+import { ToastContainer } from 'react-toastify';
 
 function App() {
   const navigate = useNavigate();
@@ -103,7 +104,8 @@ function App() {
   }, [navigate]);
 
   return (
-    // <AuthProvider>
+    <>
+      <ToastContainer />
       <Routes>
         <Route index path="/" name="Login" element={<Login />} />
         <Route index path="/forget-password" name="Forget Password" element={<ForgetPassword />} />
@@ -258,7 +260,7 @@ function App() {
 
         <Route path="*" element={<NoMatch />} />
       </Routes>
-    // </AuthProvider> 
+    </>
   )
 }
 

@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import LeadsService from '../../services/LeadsService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import UsersService from '../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -19,6 +19,8 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
+    shouldFocusError: false,
+    mode: "onSubmit",
     defaultValues: {
       products: [{ product_id: '', quantity: '' }],
       status: 'enquiry-received',
@@ -32,7 +34,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [showTextField, setShowTextField] = useState(false);
-  const companyTextInputRef = useRef(null);
   const [typedValue, setTypedValue] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -54,14 +55,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
 
     fetchAssignees();
     fetchProducts();
-
   }, []);
 
   const fetchProducts = async () => {
     try {
-      const response = await ProductService.list({
-        search: "",
-      });
+      const response = await ProductService.list({ search: "" });
       if (response.status === 200) {
         const productData = response?.data?.data;
         const options = productData.map((product) => ({
@@ -74,7 +72,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       toast.error(error?.response?.data?.message || error?.message || 'Error fetching products');
       console.error('Error fetching products', error);
     }
-  }
+  };
 
   const onSubmit = async (data) => {
     setLoading(true);
@@ -95,7 +93,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         refreshData();
         handleClose();
       }
-
     } catch (error) {
       setLoading(false);
       if (error.errors) {
@@ -106,13 +103,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
           })
         });
       } else {
-        console.log('Error in creating new lead:', [error]);
         toast.error(error?.response?.data?.message || 'An error occurred while creating lead');
       }
     }
   };
 
-  // Function to only allow numbers
+  // Only allow numbers
   const handleInputChange = (e, maxLength) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, maxLength);
   };
@@ -123,25 +119,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       label: country.name,
     }));
     setCountryList(countries);
-
-    // const india = countries.find(c => c.label.toLowerCase() === 'india');
-    // if (india) {
-    //   setTimeout(() => {
-    //     setValue('country', india);
-    //     setSelectedCountry(india);
-    //   }, 0);
-
-    //   const states = State.getStatesOfCountry(india.value).map(state => ({
-    //     value: state.isoCode,
-    //     label: state.name
-    //   }));
-    //   setStateList(states);
-    // }
   }, []);
 
   useEffect(() => {
     fetchCountries();
-  }, [fetchCountries])
+  }, [fetchCountries]);
 
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
@@ -172,32 +154,34 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
-  const fetchCustomerOptions = async (inputValue) => {
-    const wordCount = inputValue.length;
-    try {
-      const response = await CustomersService.listAll(inputValue);
-      const customers = response?.data?.data;
+  // Use useMemo to prevent recreation on every render
+  const fetchCustomerOptions = useMemo(() =>
+    async (inputValue) => {
+      const wordCount = inputValue.length;
+      try {
+        const response = await CustomersService.listAll(inputValue);
+        const customers = response?.data?.data;
 
-      const formattedOptions = customers.map(customer => ({
-        value: customer.id,
-        label: customer.company,
-      }));
+        const formattedOptions = customers.map(customer => ({
+          value: customer.id,
+          label: customer.company,
+        }));
 
-      if (formattedOptions.length === 0 && wordCount > 2) {
-        setShowTextField(true);
-        setTypedValue(inputValue);
-        setValue('company', inputValue);
+        if (formattedOptions.length === 0 && wordCount > 2) {
+          setShowTextField(true);
+          setTypedValue(inputValue);
+          setValue('company', inputValue);
+          return [];
+        } else {
+          setShowTextField(false);
+          return formattedOptions;
+        }
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Failed to load customers');
         return [];
-      } else {
-        setShowTextField(false);
-        return formattedOptions;
       }
-    } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to load customers');
-      console.error('Error in loading customers', error);
-      return [];
-    }
-  };
+    }, [setValue]
+  );
 
   const handleCompanyChange = async (selectedOption) => {
     if (!selectedOption.value) {
@@ -208,8 +192,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       const response = await CustomersService.getDetailsById(selectedOption.value);
       if (response.status === 200 && response.data.success) {
         const customer = response?.data?.data;
-
-        // Set basic company information
         setValue("company", customer.company);
         setValue("company_type", customer.company_type);
         setValue("email", customer.official_email);
@@ -253,7 +235,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer details:');
-      console.error('Error fetching customer details:', error);
     }
   };
 
@@ -288,14 +269,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
-      console.error('Error in fetching designations', error);
     }
   };
 
-
   return (
     <>
-      <ToastContainer />
       <Modal show={show} onHide={handleClose} size="lg" centered>
         <Modal.Header closeButton>
           <Modal.Title>Create Lead</Modal.Title>
@@ -347,7 +325,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
                 </Form.Group>
               </div>
-
               <div className="col-md-3">
                 <Form.Group>
                   <Form.Label>Assigned To</Form.Label>
@@ -358,6 +335,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     render={({ field }) => (
                       <Select
                         {...field}
+                        ref={null}
                         options={assigneeList}
                         closeMenuOnSelect={true}
                         isClearable={true}
@@ -366,7 +344,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   />
                 </Form.Group>
               </div>
-
               <div className="col-md-3">
                 <Form.Group>
                   <Form.Label>Assigned Field Visit To</Form.Label>
@@ -377,6 +354,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     render={({ field }) => (
                       <Select
                         {...field}
+                        ref={null}
                         options={assigneeList}
                         closeMenuOnSelect={true}
                         isClearable={true}
@@ -392,13 +370,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
               </div>
             </div>
-
             <div className="row mt-4">
               {showTextField ? (
                 <div className="col-12 col-md-6 mb-4">
                   <Form.Group>
                     <Form.Control
-                      ref={companyTextInputRef}
                       type="text"
                       {...register('company', {
                         required: "The company field is required."
@@ -425,6 +401,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                         <>
                           <AsyncSelect
                             {...field}
+                            ref={null}
                             closeMenuOnSelect={true}
                             isClearable={true}
                             loadOptions={fetchCustomerOptions}
@@ -444,7 +421,8 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                               {errors.company.message}
                             </div>
                           )}
-                        </>)}
+                        </>
+                      )}
                     />
                   </Form.Group>
                 </div>
@@ -485,12 +463,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     name="phone"
                     control={control}
                     error={errors?.phone}
-                    isRequired={true}
+                    isRequired={false}
                   />
                   {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <SelectTag
@@ -503,13 +480,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 </Form.Group>
                 {errors?.employee_count && <div className="invalid-feedback">{errors?.employee_count?.message}</div>}
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <Form.Control type="text" {...register('address')} placeholder='Enter the address' />
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <Controller
@@ -518,6 +493,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     render={({ field }) => (
                       <Select
                         {...field}
+                        ref={null}
                         options={countryList}
                         placeholder="Select country"
                         onChange={(seletedOption) => {
@@ -533,7 +509,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   />
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <SelectTag
@@ -542,13 +517,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     label="state"
                     options={stateList}
                     onChange={(selectedState) => {
-                      handleStateChange(selectedState); // Fetch cities based on selected state
+                      handleStateChange(selectedState);
                       setValue("city", null);
                     }}
                   />
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <SelectTag
@@ -559,7 +533,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   />
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <Form.Control
@@ -582,7 +555,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <Form.Control
@@ -616,7 +588,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   />
                 </Form.Group>
               </div>
-
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <Form.Control type="text" {...register('website')} placeholder='Website' />
@@ -637,7 +608,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   <Form.Control as="textarea" {...register('description')} placeholder='Enter description' />
                 </Form.Group>
               </div>
-
               <DynamicFields
                 name='products'
                 control={control}
@@ -651,23 +621,18 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                   { type: 'select', name: 'product_id', value: '', options: productList, placeholder: 'Select Product', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-6' },
                   { type: 'number', name: 'quantity', value: '', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-4' },
                 ]}
-                onChange={(value) => {
-                  console.log('custom_fields', value);
-                }}
+                onChange={(value) => { }}
               />
-
             </div>
+            <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
+            <Button variant="primary" size="sm" type="submit" className="ms-2">
+              {isSubmitting ? 'Creating...' : 'Create'}
+            </Button>
           </Form>
         </Modal.Body>
-        <Modal.Footer>
-          <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
-          <Button variant="primary" size="sm" disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
-            {isSubmitting ? 'Creating...' : 'Create'}
-          </Button>
-        </Modal.Footer>
       </Modal>
     </>
   );
-}
+};
 
 export default CreateLead;

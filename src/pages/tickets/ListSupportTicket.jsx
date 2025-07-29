@@ -1,11 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ToastContainer } from "react-toastify";
 import { Link } from 'react-router-dom';
 import { DateTimeFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
 import { renderAssign } from '../../utils/OptionUtils';
+import { formatElapsedTime } from '../../utils/ElapsedTime';
 
 const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], statusClasses = {}, priorityClasses = {}, selectedTickets, onSelectTicket, onSelectAll, offset, handleDeleteClick, superAdmin }) => {
+      const [tick, setTick] = useState(0); // triggers rerender
 
     const handleSupportColumnChange = useCallback((row, type) => {
         handleColumnChange(row.id, type, 'support');
@@ -15,6 +17,14 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
         if (!id) return;
         handleAssign(id, 'support');
     }, [handleAssign]);
+
+      useEffect(() => {
+    const interval = setInterval(() => {
+      setTick(t => t + 1); // cause rerender every second
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
     const allSelected = rows.length > 0 && rows.every(row => selectedTickets.includes(row.id));
 
@@ -72,10 +82,15 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                                     {renderAssign(row, handleSupportAssign)}
                                 </td>
                                 <td>{DateTimeFormat(row.createdAt || '')}</td>
-                                <td className='text-center'>
+                                {/* <td className='text-center'>
                                     {row.duration !== undefined && row.duration !== null
                                         ? `${row.duration} Day${row.duration === 1 ? '' : 's'}`
                                         : '--'}
+                                </td> */}
+                                <td>
+                                    {row.status !== 'closed'
+                                ? formatElapsedTime(row.createdAt)
+                                : ''}
                                 </td>
                                 <td className='text-center'>{DateTimeFormat(row.closedAt || '')}</td>
                                 <td>
@@ -107,6 +122,8 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                     ) : (
                         <tr>
                             <td colSpan="10" className="text-center">No data found</td>
+                            <span style={{ display: 'none' }}>{tick}</span>
+
                         </tr>
                     )
                     }
