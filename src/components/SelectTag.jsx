@@ -12,6 +12,8 @@ const SelectTag = React.memo(({ name, control, options, label, onChange, isRequi
         {...field}
         ref={null}
         options={options}
+        classNamePrefix="react-select"
+        className={`react-select-container ${field?.error ? 'is-invalid' : ''}`}
         isClearable
         isSearchable
         value={options?.find(option => option?.value === field?.value) || null}

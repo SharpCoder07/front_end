@@ -5,6 +5,7 @@ import Select from 'react-select';
 import AsyncSelect from 'react-select/async';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
 import SelectTag from '../../../../components/SelectTag';
+import { paymentTermsOptions } from '../../../../utils/OptionUtils';
 
 const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, vendorList, control, register, setValue, reset, initialValues = {}, watch, flag, product = {} }) => {
     const initialized = useRef(false);
@@ -298,6 +299,18 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             )}
                             />
                          {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
+                        </div>
+                    </div>
+                     <div className="row mt-3">
+                        <div className="col-12 col-md-12">
+                            <SelectTag
+                                name="payment_terms"
+                                control={control}
+                                options={paymentTermsOptions}
+                                label={'Payment Terms'}
+                                isRequired={true}
+                            />
+                            {errors.payment_terms && <span className="text-danger mt-2">{errors.payment_terms.message}</span>}
                         </div>
                     </div>
                     <div className="row mt-3">
