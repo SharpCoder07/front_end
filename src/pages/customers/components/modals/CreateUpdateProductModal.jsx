@@ -100,10 +100,9 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         setCategoryHasSubscription(selectedCategoryType === 'subscription' ? true : false);
     };
 
-    const getExpiryDatePlusOneMonthAndDay = (dateStr) => {
+    const getExpiryDate = (dateStr) => {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    date.setMonth(date.getMonth() + 1);
     date.setDate(date.getDate() + 1);
     return date.toISOString().split('T')[0]; // format to YYYY-MM-DD
 };
@@ -191,6 +190,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                             return true;
                                         },
                                     })}
+                                    min={ConvertToInputDate(new Date())}
                                     className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
                                 />
                                 {errors.start_date && <span className="text-danger mt-2">{errors.start_date.message}</span>}
@@ -204,7 +204,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                             return !startDate || value > startDate || "Expiry date must be after start date";
                                         },
                                     })}
-                                    min={getExpiryDatePlusOneMonthAndDay(startDate)}
+                                    min={getExpiryDate(startDate)}
                                     readOnly={product?.categoryType === 'subscription' && flag === 'addon' ? true : false}
                                     className={`form-control ${errors.expiry_date ? 'is-invalid' : ''}`}
                                 />
