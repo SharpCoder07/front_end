@@ -243,7 +243,7 @@ const CommonTable = ({ loading,
                     <div className="d-flex align-items-center">
                       {column.Header}
                       {column.sortable && (
-                        <span className="ms-1">
+                        <span className="ms-1" role="button">
                           {sortConfig.sortBy === (column.sortBy || column.accessor) ? (
                             sortConfig.sortOrder === 'asc' ? (
                               <LiaSortAmountUpAltSolid />
