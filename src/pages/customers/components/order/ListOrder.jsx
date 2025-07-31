@@ -545,6 +545,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           errors={errors}
           options={customerOrderStageOptions}
           type={columnType}
+          register={register}
         />
       )}
 

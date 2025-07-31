@@ -435,6 +435,19 @@ const EditProfiling = () => {
                           />
                         </div>
                       </div>
+                       <div className="col-12 col-md-6 mb-4">
+                        <Form.Group>
+                          <Form.Control type="text"
+                            className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
+                            {...register('linkedin_url', {
+                            maxLength: {
+                              value: 255,
+                              message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
+                            }
+                          })} placeholder='LinkedIn profile URL' />
+                          {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
+                        </Form.Group>
+                      </div>
                     </div>
                   </div>
                   <div className="text-end">

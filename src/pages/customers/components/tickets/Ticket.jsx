@@ -510,6 +510,7 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={columnType === 'priority' ? priorityControl.register : statusControl.register}
                 />
             )}
 

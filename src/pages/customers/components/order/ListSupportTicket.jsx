@@ -20,7 +20,7 @@ const ListSupportTicket = ({
     changeStatusOrPriority,
     submitAssign,
 }) => {
-    const { formState: { errors }, control, handleSubmit, reset } = useForm();
+    const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [columnType, setColumnType] = useState(null);
     const [ticketId, setTicketId] = useState('');
     const [usersList, setUsersList] = useState([]);
@@ -137,6 +137,7 @@ const ListSupportTicket = ({
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={register}
                 />
             )}
             {showAssignModal && (

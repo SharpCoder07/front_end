@@ -36,6 +36,8 @@ const Customer = () => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState({});
+  const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
+
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -59,9 +61,14 @@ const Customer = () => {
     { Header: 'Country', accessor: 'country' },
     { Header: 'Status', accessor: 'status' },
     { Header: 'Created By', accessor: 'createdBy' },
+    { Header: 'Created At', accessor: 'createdAt', sortBy: 'createdAt', sortable: true, },
     { Header: 'Action', accessor: 'action', buttons: ['delete'] },
 
   ];
+
+const handleSortChange = (newSortConfig) => {
+    setSortConfig(newSortConfig);
+  };
 
   const fetchData = useCallback(async () => {
     try {
@@ -71,6 +78,8 @@ const Customer = () => {
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters,
+        sortBy: sortConfig.sortBy,
+        sortOrder: sortConfig.sortOrder,
       }
       if (viewMode === 'kanban') {
         params.groupBy = 'status';
@@ -96,7 +105,7 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode, setCurrentPage]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, sortConfig.sortBy, sortConfig.sortOrder, viewMode, currentPage, setCurrentPage]);
 
   useEffect(() => {
     if (isReady) {
@@ -324,6 +333,8 @@ const Customer = () => {
                         currentPage={currentPage}
                         searchTerm={debouncedSearchTerm}
                         statusOptions={customerStatusOptions}
+                        sortConfig={sortConfig}
+                        onSortChange={handleSortChange}
                       />
                     ) : (
                       <Kanban
