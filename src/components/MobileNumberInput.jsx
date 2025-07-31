@@ -13,6 +13,7 @@ const MobileNumberInput = ({ name, isRequired = false, error, control }) => {
         <>
           <PhoneInput
             {...field}
+            ref={null}
             country="in"
             value={field.value || ''}
             enableSearch

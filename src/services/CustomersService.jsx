@@ -63,13 +63,15 @@ const CustomersService = {
     }
   },
 
-  getAll: async ({ page, limit, search, offset, filters, products, groupBy } = {}) => {
+  getAll: async ({ page, limit, search, offset, filters, products, groupBy, sortBy, sortOrder } = {}) => {
     try {
       let queryParams = [];
 
       if (page !== undefined) queryParams.push(`page=${page}`);
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (sortBy !== undefined) queryParams.push(`sortBy=${sortBy}`);
+      if (sortOrder !== undefined) queryParams.push(`sortOrder=${sortOrder}`);
       if (products !== undefined) queryParams.push(`products=${products}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
       if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);

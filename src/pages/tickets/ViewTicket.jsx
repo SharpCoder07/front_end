@@ -757,6 +757,7 @@ const ViewTicket = () => {
                     errors={statusPriorityForm.formState.errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={statusPriorityForm.register}
                 />
             )}
             {showCallLogModal && (

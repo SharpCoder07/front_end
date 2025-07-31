@@ -907,6 +907,7 @@ const Tickets = () => {
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={register}
                 />
             )}
             {showCreateProductTicket && (

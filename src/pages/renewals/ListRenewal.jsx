@@ -62,6 +62,7 @@ const ListRenewal = () => {
   const [addonProducts, setAddonProducts] = useState([]);
   const [renewalProducts, setRenewalProducts] = useState([]);
   const [tab, setTab] = useState('');
+  const [stage, setStage] = useState('');
 
 
 
@@ -326,6 +327,7 @@ const ListRenewal = () => {
   const openStageChangeModal = async (record, type) => {
     setOrderId(record.id);
     setColumnType(type);
+    setStage(record);
     reset({ [type]: record[type] });
     setShowStageChangeModal(true);
   }
@@ -576,6 +578,9 @@ const ListRenewal = () => {
           errors={errors}
           options={customerOrderStageOptions}
           type={columnType}
+          register={register}
+          stage={stage}
+          setValue={setValue}
         />
       )}
 
