@@ -1,5 +1,6 @@
 import Sidebar from '../components/AppSidebar'
 import AppHeader from '../components/AppHeader'
+import SidebarContainer from "../components/SidebarContainer"
 import { useState } from 'react';
 export default function Dashboard() {
   const [user, setUser] = useState({});
@@ -9,7 +10,7 @@ export default function Dashboard() {
   }    
   return (
         <>
-            <Sidebar />
+            <SidebarContainer />
             <div className="main-content">
                 <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">

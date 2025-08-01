@@ -162,21 +162,32 @@ span.badge{
     opacity: 1;
 }
 
-
-@media (max-width: 600px) {
-    .custom-card-border {
-      border-right: none; 
-      border-left: none;
-    }
+.main-content {
+  transition: margin-left 0.3s !important;
 }
 
-#sidebar::-webkit-scrollbar {
+.main-content.expanded {
+  margin-left: 100px !important;
+}
+
+.navbar-vertical-sm {
+  --bs-navbar-vertical-width: 100px !important;
+}
+
+
+#sidebar::-webkit-scrollbar,
+#sidebarSmall::-webkit-scrollbar {
     width: 9px;
 }
   
-#sidebar::-webkit-scrollbar-thumb {
-    background-color: #cacaca; 
+#sidebar::-webkit-scrollbar-thumb,
+#sidebarSmall::-webkit-scrollbar-thumb {
+    background-color: #cacaca;
 }
+
+.navbar-vertical.navbar-expand-md .navbar-brand-img {
+        max-height: 3rem !important;
+    }
 
 .table-responsive::-webkit-scrollbar {
     height: 9px !important;
@@ -214,4 +225,19 @@ th.sticky-left {
 }
 .c-pd-2{
     padding: 0.2rem !important;
+}
+
+@media (max-width: 600px) {
+    .custom-card-border {
+      border-right: none; 
+      border-left: none;
+    }
+
+}
+@media (max-width: 480px) {
+
+    .btn.toggle-mobile-icon{
+
+        display: none !important;
+    }
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import logo from "./logo.png";
+import logo from "../Images/logo.png";
 import {
   AiOutlineProfile, AiFillLock
 } from "react-icons/ai";
@@ -10,7 +10,7 @@ import {
 import {
   MdDashboard, MdOutlineLeaderboard, MdOutlineLanguage, MdTaskAlt, MdOutlineShoppingBag, MdCategory,
   MdOutlineInventory, MdSupportAgent, MdGroupWork, MdOutlinePendingActions, MdOutlineVerifiedUser,
-  MdHistory, MdOutlineFeedback, MdLocationPin, MdCardMembership, MdCabin
+  MdHistory, MdOutlineFeedback, MdLocationPin, MdCardMembership, MdCabin,MdOutlineKeyboardDoubleArrowLeft, MdOutlineKeyboardDoubleArrowRight
 } from "react-icons/md";
 import {
   IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline
@@ -49,7 +49,6 @@ import { useSelector } from 'react-redux';
 import { hasModuleAccess } from '../utils/UserAccess';
 import { GrConfigure } from "react-icons/gr";
 
-
 const iconMap = {
   MdDashboard, AiOutlineProfile, AiFillLock, MdOutlinePendingActions, MdOutlineVerifiedUser,
   GoUnverified, MdOutlineLeaderboard, LiaSellsy, FaUsers, FaRegUser, RiShieldUserFill,
@@ -60,7 +59,7 @@ const iconMap = {
   PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy
 };
 
-export default function AppSidebar() {
+export default function AppSidebar({ onToggle , showFirstSidebar }) {
   const location = useLocation();
   const [navItems, setNavItems] = useState([]);
   const [collapsed, setCollapsed] = useState({});
@@ -150,7 +149,7 @@ export default function AppSidebar() {
   };
 
   return (
-    <div data-bs-theme="">
+    <div data-bs-theme="light">
       <nav className="navbar navbar-vertical fixed-start navbar-expand-md" id="sidebar">
         <button
           className="navbar-toggler"
@@ -163,10 +162,25 @@ export default function AppSidebar() {
         >
           <span className="navbar-toggler-icon"></span>
         </button>
+       
+        <div className="d-flex align-items-center">
+  <NavLink className="navbar-brand" to="/dashboard">
+    <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
+  </NavLink>
 
-        <NavLink className="navbar-brand" to="/dashboard">
-          <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
-        </NavLink>
+  {/* Sidebar Toggle Button */}
+  <button
+    className="btn border border-1 p-0 ms-5 mb-2"
+    onClick={onToggle}
+  >
+    {showFirstSidebar ? (
+      <MdOutlineKeyboardDoubleArrowLeft size={30} />
+    ) : (
+      <MdOutlineKeyboardDoubleArrowRight size={30} />
+    )}
+  </button>
+</div>
+
 
         <div className="collapse navbar-collapse" id="sidebarCollapse">
           <ul className="navbar-nav">
