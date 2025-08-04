@@ -231,7 +231,7 @@ const CommonTable = ({ loading,
                   if (col.accessor === 'action') {
                     return col.buttons?.includes('delete') && superAdmin;
                   }
-                  return col.accessor !== ''; // Keep other columns as before
+                  return col.accessor !== '' && col.visible !== false; // Keep other columns as before
                 })
                 .map((column) => (
                   <th
@@ -243,7 +243,7 @@ const CommonTable = ({ loading,
                     <div className="d-flex align-items-center">
                       {column.Header}
                       {column.sortable && (
-                        <span className="ms-1">
+                        <span className="ms-1" role="button">
                           {sortConfig.sortBy === (column.sortBy || column.accessor) ? (
                             sortConfig.sortOrder === 'asc' ? (
                               <LiaSortAmountUpAltSolid />
@@ -329,7 +329,7 @@ const CommonTable = ({ loading,
                 )}
 
                 {columns
-                  .filter((col) => col.accessor !== '')
+                  .filter((col) => col.accessor !== '' && col.visible !== false)
                   .map((column) => (
                     <td key={column.accessor} className={column.freeze ? 'sticky-left' : ''}>
                       {(() => {

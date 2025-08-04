@@ -92,19 +92,29 @@ const Profiling = ({ type, removeCreateButton }) => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await ProfilingService.getAllProfiling({
-        page: currentPage,
+      const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        filters: appliedFilters,
+        filters: appliedFilters ?? {},
         type: type
-      });
+      }
+      if (viewMode === 'kanban') {
+        params.groupBy = 'status';
+      }
+      const response = await ProfilingService.getAllProfiling(params);
       if (response.status === 200 && response.data.success) {
-        setRows(response?.data?.data?.data);
-        setTotalPages(response?.data?.data?.totalPages);
-        setCurrentPage(response?.data?.data?.currentPage);
-        await fetchAssignees();
+        const profilingData = response?.data?.data;
+        if (viewMode === 'kanban') {
+          setKanbanData(profilingData?.data);
+        } else {
+          setRows(profilingData?.data);
+          setTotalPages(profilingData?.totalPages);
+         const backendPage = profilingData?.currentPage;
+          if (typeof backendPage === 'number' && backendPage !== currentPage) {
+            setCurrentPage(backendPage);
+          }
+        }
       } else {
         toast.error(response?.data?.message || 'Error in fetching profilings data:');
       }
@@ -114,31 +124,13 @@ const Profiling = ({ type, removeCreateButton }) => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, setCurrentPage]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, viewMode, currentPage, setCurrentPage]);
 
-  const fetchKanbanData = useCallback(async () => {
-    try {
-      const response = await ProfilingService.getAllProfiling({
-        page: currentPage,
-        limit: itemsPerPage,
-        search: debouncedSearchTerm,
-        offset: offset,
-        filters: appliedFilters,
-        groupBy: 'status'
-      });
-      setKanbanData(response.data.data.data || {});
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
-    fetchKanbanData();
     setViewMode(defaultView);
-  }, [appliedFilters, fetchData, fetchKanbanData,defaultView]);
+  }, [appliedFilters, fetchData,defaultView]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -335,12 +327,14 @@ const Profiling = ({ type, removeCreateButton }) => {
     setPageLimit(e.target.value);
   };
 
-  const handleShowAssignModal = (profileIds) => {
+  const handleShowAssignModal = async(profileIds) => {
     setSelectedRows(profileIds);
+     await fetchAssignees();
     setShowAssignModal(true);
   }
-  const handleShowFvAssignModal = (profileIds) => {
+  const handleShowFvAssignModal = async(profileIds) => {
     setSelectedRows(profileIds);
+    await fetchAssignees();
     setShowFvAssignModal(true);
   }
   const handleCloseAssignModal = () => {
