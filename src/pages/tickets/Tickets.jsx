@@ -86,13 +86,16 @@ const Tickets = () => {
         }
         try {
             setLoading(true);
-            const response = await service.getAll({
-                page: currentPage,
+            let params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
                 filters: appliedFilters,
-            });
+            }
+            if (viewMode === 'kanban') {
+                params.groupBy = 'status';
+            }
+            const response = await service.getAll(params);
             if (response.status === 200) {
                 setRows(response?.data?.data?.tickets);
                 setTotalPages(response?.data?.data?.totalPages);
@@ -104,6 +107,7 @@ const Tickets = () => {
                 } else if (activeTab === 'anonymous') {
                     setUnassignCountAnonymous(response?.data?.data?.unAssignedCount || 0);
                 }
+                setKanbanData(response?.data?.data?.tickets || {});
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
@@ -113,56 +117,11 @@ const Tickets = () => {
             setLoading(false);
         }
 
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
-
-    const fetchTicketsByStatus = useCallback(async () => {
-        let fetchMethod;
-
-        switch (activeTab) {
-            case 'support':
-                fetchMethod = ProductTicketService.getAll;
-                break;
-            case 'subscription':
-                fetchMethod = SubscriptionTicketService.getAll;
-                break;
-            case 'anonymous':
-                fetchMethod = AnonymousTicketService.getAll;
-                break;
-            default:
-                toast.error('Invalid tab selected');
-                return;
-        }
-        try {
-            setLoading(true);
-
-            const response = await fetchMethod({
-                page: currentPage,
-                limit: itemsPerPage,
-                search: debouncedSearchTerm,
-                offset: offset,
-                filters: appliedFilters,
-                groupBy: 'status'
-            });
-            if (response?.status === 200) {
-                const tickets = response?.data?.data?.tickets;
-                setKanbanData(tickets);
-            } else {
-                toast.error('Failed to fetch tickets');
-            }
-        } catch (error) {
-            toast.error(
-                error?.response?.data?.message || error?.message || 'Error in getting tickets data by status'
-            );
-            console.error('Error in getting ticket data', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
+    }, [activeTab, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode]);
 
     useEffect(() => {
         fetchTickets();
-        fetchTicketsByStatus();
-    }, [appliedFilters, fetchTickets, fetchTicketsByStatus]);
+    }, [appliedFilters, fetchTickets]);
 
     const handleStatusChange = useCallback(
         async (tickets, fromStatus, toStatus) => {
