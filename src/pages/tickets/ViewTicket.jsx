@@ -1,9 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
 import RecentActivity from '../../components/RecentActivity';
 import LogsTable from '../../components/LogsTable';
@@ -25,6 +24,8 @@ import VisitExpenseService from '../../services/VisitExpenseService';
 import TechVisitCard from './TechVisitCard';
 import AddExpenseModal from './model/AddExpenseModal';
 import { handleApiError } from '../../handlers/ValidationErrorHandler'
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -58,6 +59,7 @@ const ViewTicket = () => {
     const [addExpenseData, setAddExpenseData] = useState({});
     const [hoveredVisitIndex, setHoveredVisitIndex] = useState(null);
     const [visitId, setVisitId] = useState(null);
+    const { showFirstSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -454,8 +456,8 @@ const ViewTicket = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                 <SidebarContainer />
+                 <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -805,7 +807,6 @@ const ViewTicket = () => {
                     control={addExpenseControl}
                 />
             )}
-            <ToastContainer containerId={'ticket-toast-container'} />
         </>
     );
 }

@@ -3,7 +3,6 @@ import { NavLink, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import FieldVisitService from '../../services/FieldVisitService';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import { FaRegEdit } from 'react-icons/fa';
@@ -15,6 +14,8 @@ import ListExpense from '../../components/ListExpense';
 import AddExpenseModal from '../tickets/model/AddExpenseModal';
 import VisitExpenseService from '../../services/VisitExpenseService';
 import { fieldVisitStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -29,6 +30,7 @@ const ViewFieldVisit = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [addExpenseData, setAddExpenseData] = useState({});
+    const { showFirstSidebar } = useSidebar();
 
     const handleBack = () => {
         const filters = location.state?.filters || {};
@@ -182,8 +184,8 @@ const ViewFieldVisit = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">

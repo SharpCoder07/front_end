@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import TasksService from '../../services/TasksService';
 import TaskCounts from './TaskComponents/TaskCounts';
 import UsersService from '../../services/UsersService';
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
@@ -20,6 +19,8 @@ import { taskStatusOptions } from '../../utils/OptionUtils';
 import { priorityOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Tasks = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/tasks");
@@ -36,6 +37,7 @@ const Tasks = () => {
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const { showFirstSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -272,8 +274,8 @@ const Tasks = () => {
 
   return (
     <div>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className='row justify-content-center'>
@@ -343,8 +345,6 @@ const Tasks = () => {
                       statusOptions={taskStatusOptions}
                       priorityOptions={priorityOptions}
                     />
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}

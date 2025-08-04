@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 // import FieldVisitService from '../../services/FieldVisitService'
 import CustomersService from '../../services/CustomersService'
-import { toast, ToastContainer } from 'react-toastify'
+import {toast} from 'react-toastify'
 import { Controller, useForm } from 'react-hook-form'
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import CreateCustomer from './modal/CreateCustomer'
@@ -16,6 +15,8 @@ import { useLocation } from 'react-router-dom';
 import ProfilingService from '../../services/ProfilingService';
 import LeadsService from '../../services/LeadsService';
 import MobileNumberInput from '../../components/MobileNumberInput'
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateFieldVisit = () => {
 
@@ -27,6 +28,7 @@ const CreateFieldVisit = () => {
     const sourceType = queryParams.get('source');
     const sourceId = queryParams.get('id');
     const [preFilledData, setPreFilledData] = useState(null);
+    const { showFirstSidebar } = useSidebar();
     const today = new Date().toISOString().split('T')[0];
     const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm();
 
@@ -142,8 +144,8 @@ const CreateFieldVisit = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -284,8 +286,6 @@ const CreateFieldVisit = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
-
             {showCustomerModal &&
                 <CreateCustomer
                     show={showCustomerModal}

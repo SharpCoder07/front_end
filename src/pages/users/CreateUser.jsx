@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import Select from 'react-select'
@@ -14,6 +13,8 @@ import DepartmentService from '../../services/DepartmentService';
 import DesignationService from '../../services/DesignationService';
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateUser = () => {
   const { register, handleSubmit, control, formState: { errors }, setValue, trigger } = useForm({
@@ -27,6 +28,7 @@ const CreateUser = () => {
   const navigate = useNavigate();
   const [departmentOptions, setDepartmentOptions] = useState([]);
   const [designationOptions, setDesignationOptions] = useState([]);
+  const { showFirstSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -135,8 +137,8 @@ const CreateUser = () => {
   }
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -390,7 +392,6 @@ const CreateUser = () => {
           </div>
         </div>
       </div>
-      <ToastContainer />
     </>
   )
 }

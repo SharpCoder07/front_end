@@ -1,19 +1,21 @@
 import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import PlanService from "../../services/PlanService";
 import GroupService from "../../services/GroupService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import {useParams } from "react-router-dom";
 import GroupChecklist from "../../components/GroupChecklist";
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditPlan = () => {
     const { register, handleSubmit, reset, formState: { errors }, control } = useForm();
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
+    const { showFirstSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -127,8 +129,8 @@ const EditPlan = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -326,7 +328,6 @@ const EditPlan = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

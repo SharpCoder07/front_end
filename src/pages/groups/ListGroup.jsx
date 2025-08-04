@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import GroupService from '../../services/GroupService';
 import ConfirmModal from "../../modals/ConfirmModal";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import ViewGroupModal from './ViewGroupModal';
 import Pagination from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
@@ -14,6 +13,8 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
 import { TbTrash } from "react-icons/tb";
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListGroup = () => {
     const [rows, setRows] = useState([]);
@@ -33,6 +34,7 @@ const ListGroup = () => {
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [user, setUser] = useState({});
     const [superAdmin, setSuperAdmin] = useState(false);
+    const { showFirstSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -127,8 +129,8 @@ const ListGroup = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -239,7 +241,6 @@ const ListGroup = () => {
                 />
             )
             }
-            <ToastContainer />
         </>
     )
 }

@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import SelectTag from "../../components/SelectTag";
 import { categoryTypeOptions, statusOptionsForSelect } from "../../utils/OptionUtils";
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateCategory = () => {
     const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
@@ -18,6 +19,7 @@ const CreateCategory = () => {
     });
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { showFirstSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -47,8 +49,8 @@ const CreateCategory = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -153,7 +155,6 @@ const CreateCategory = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

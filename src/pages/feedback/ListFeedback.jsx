@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { ToastContainer,toast } from 'react-toastify';
+import {toast} from 'react-toastify';
 import  FeedbackService  from '../../services/FeedbackService';
 import { NavLink } from 'react-router-dom';
 import Pagination from '../../components/Pagination';
@@ -10,6 +9,8 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListFeedback = () => {
     const [loading, setLoading] = useState(false);
@@ -22,6 +23,7 @@ const ListFeedback = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const { showFirstSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -76,8 +78,8 @@ const ListFeedback = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -176,7 +178,6 @@ const ListFeedback = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

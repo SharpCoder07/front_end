@@ -227,6 +227,10 @@ th.sticky-left {
     padding: 0.2rem !important;
 }
 
+nav#sidebarSmall\ padding-left-custom {
+    --bs-navbar-vertical-padding-x: 0rem !important
+}
+
 @media (max-width: 600px) {
     .custom-card-border {
       border-right: none; 

@@ -1,19 +1,22 @@
 import { useEffect, useState, useCallback } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 import { useForm } from "react-hook-form";
 import ConfigurationService from '../../services/ConfigurationsServices'
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import { FiInfo } from "react-icons/fi";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { RenewalSettings } from '../../utils/ConstantUtils';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+
 
 const RenewalReminder = () => {
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
   const [loading, setLoading] = useState(false);
   const [id, setId] = useState('');
   const settingName = RenewalSettings;
+  const { showFirstSidebar } = useSidebar();
   const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -75,8 +78,8 @@ const RenewalReminder = () => {
   }, [fetchConfiguration]);
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -200,7 +203,6 @@ const RenewalReminder = () => {
           </div>
         </div>
       </div>
-      <ToastContainer />
     </>
 
   )

@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
 import { FaRegEdit } from "react-icons/fa";
-import { ToastContainer, toast } from 'react-toastify';
+import {toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import LogsTable from '../../components/LogsTable';
 import CallLogService from '../../services/CallLogService';
@@ -21,6 +20,8 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 function ViewLead() {
     const { id } = useParams();
@@ -50,6 +51,7 @@ function ViewLead() {
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
     const navigate = useNavigate();
+    const { showFirstSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -327,8 +329,8 @@ function ViewLead() {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
@@ -434,7 +436,6 @@ function ViewLead() {
                         type="lead"
                     />
                 )}
-                <ToastContainer containerId={'main'} />
             </div>
         </>
     );

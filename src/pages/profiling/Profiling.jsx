@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import { useForm } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
 import UsersService from '../../services/UsersService';
@@ -21,10 +20,12 @@ import usePreservedFilters from '../../hooks/usePreservedFilters';
 import FvAssign from '../../modals/FvAssign';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted,MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Profiling = ({ type, removeCreateButton }) => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -88,6 +89,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [user, setUser] = useState({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [superAdmin, setSuperAdmin] = useState(false);
+  const { showFirstSidebar } = useSidebar();
 
   const fetchData = useCallback(async () => {
     try {
@@ -138,7 +140,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     fetchData();
     fetchKanbanData();
     setViewMode(defaultView);
-  }, [appliedFilters, fetchData, fetchKanbanData,defaultView]);
+  }, [appliedFilters, fetchData, fetchKanbanData, defaultView]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -189,7 +191,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     );
   };
 
-   const handleStatusChange = async (profile, fromStatus, toStatus) => {
+  const handleStatusChange = async (profile, fromStatus, toStatus) => {
     try {
       await ProfilingService.changeProfilingStatus(profile.id, {
         data: { status: toStatus }
@@ -206,11 +208,11 @@ const Profiling = ({ type, removeCreateButton }) => {
       console.error('Failed to update status', err);
     }
   };
-  
+
   const handleViewChange = (view) => {
-  setViewMode(view);
-  setDefaultView(view);
-  localStorage.setItem('defaultView', view); // Persisting the preference
+    setViewMode(view);
+    setDefaultView(view);
+    localStorage.setItem('defaultView', view); // Persisting the preference
   };
 
   const fetchAssignees = async () => {
@@ -259,7 +261,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   };
 
-  
+
   const onSubmitFvAssignee = async (data) => {
     try {
       console.log("data is ", data.fv)
@@ -428,8 +430,8 @@ const Profiling = ({ type, removeCreateButton }) => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -551,8 +553,6 @@ const Profiling = ({ type, removeCreateButton }) => {
                         renderCard={renderCard}
                       />
                     )}
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
                       <Pagination

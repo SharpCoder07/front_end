@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -15,6 +14,8 @@ import { Form } from 'react-bootstrap';
 import { toProperCase } from "../../utils/ProperCase";
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -37,6 +38,7 @@ const CreateProfiling = () => {
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
+  const { showFirstSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -188,8 +190,8 @@ const CreateProfiling = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -554,7 +556,6 @@ const CreateProfiling = () => {
                     </button>
                   </div>
                 </form>
-                <ToastContainer />
               </div>
             </div>
           </div>

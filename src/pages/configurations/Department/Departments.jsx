@@ -1,13 +1,14 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import DepartmentService from '../../../services/DepartmentService';
 import { DepartmentDesignationStatusOptions } from '../../../utils/OptionUtils';
+import SidebarContainer from '../../../components/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const Departments = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -25,6 +26,7 @@ const Departments = () => {
     { Header: 'Status', accessor: 'status' },
     { Header: 'Action', accessor: 'action', buttons: ['delete'] },
   ];
+  const { showFirstSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -129,8 +131,8 @@ const Departments = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -191,8 +193,6 @@ const Departments = () => {
                       superAdmin={superAdmin}
                       statusOptions={DepartmentDesignationStatusOptions}
                     />
-                    <ToastContainer />
-
                     {/* Confirm Modal */}
                     {showConfirmModal && (
                       <ConfirmModal

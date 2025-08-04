@@ -1,11 +1,10 @@
 import { useEffect, useState, useCallback } from 'react'
-import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import ConfigurationService from '../../../services/ConfigurationsServices';
 import { BsPencil } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast} from 'react-toastify';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import UpdateFeedbackSettings from './UpdateFeedbackSettings';
 import Pagination from '../../../components/Pagination';
@@ -13,6 +12,8 @@ import UseDebounce from '../../../hooks/UseDebounce';
 import { PageLimit } from '../../../utils/ConstantUtils';
 import { DebounceDelay } from '../../../utils/ConstantUtils';
 import Filters from '../../../components/Filters';
+import SidebarContainer from '../../../components/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const FeedbackSettings = () => {
     const [rows, setRows] = useState([]);
@@ -30,6 +31,7 @@ const FeedbackSettings = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const { showFirstSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -139,8 +141,8 @@ const FeedbackSettings = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -232,7 +234,6 @@ const FeedbackSettings = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
             {showConfirmModal && (
                 <ConfirmModal show={showConfirmModal}
                     onCancel={handleCancel}

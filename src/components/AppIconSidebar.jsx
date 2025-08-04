@@ -196,7 +196,7 @@ export default function AppIconSidebar({ onToggle, showFirstSidebar }) {
     <div data-bs-theme="light">
       <nav
         className="navbar navbar-vertical navbar-vertical-sm fixed-start navbar-expand-md overflow-scroll"
-        id="sidebarSmall"
+        id="sidebarSmall padding-left-custom"
       >
         {/* Sidebar Toggle Button */}
         <button className="btn border border-1 p-0 ms-4 toggle-mobile-icon" onClick={onToggle}>

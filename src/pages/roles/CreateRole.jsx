@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import { useForm } from "react-hook-form";
 import RolesService from "../../services/RolesService";
 import { useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import ModulesService from "../../services/ModuleService";
 import PermissionService from "../../services/PermissionService";
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateRole = () => {
     const [error, setError] = useState('');
@@ -17,6 +18,7 @@ const CreateRole = () => {
     const [modules, setModules] = useState([]);
     const [permissions, setPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState([]);
+    const { showFirstSidebar } = useSidebar();
     const [user, setUser] = useState({});
 
     useEffect(() => {
@@ -83,8 +85,8 @@ const CreateRole = () => {
     }
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -218,7 +220,6 @@ const CreateRole = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

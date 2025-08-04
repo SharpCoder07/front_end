@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import AppHeader from "../../components/AppHeader";
 import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
@@ -12,6 +12,8 @@ import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import debounce from 'lodash.debounce';
 import SelectTag from "../../components/SelectTag";
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditProduct = () => {
     const [loading, setLoading] = useState(false);
@@ -31,6 +33,7 @@ const EditProduct = () => {
     const [isChecking, setIsChecking] = useState(false);
     const sku = watch("sku");
     const { id } = useParams();
+    const { showFirstSidebar } = useSidebar();
     const selectedProductType = watch("type") || "goods";
     const gstSearchUrl = "https://services.gst.gov.in/services/searchhsnsac";
 
@@ -165,8 +168,8 @@ const EditProduct = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <PageHeader title='Edit Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" user={user}
@@ -399,7 +402,6 @@ const EditProduct = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

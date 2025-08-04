@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 import { PageLimit } from '../../utils/ConstantUtils'
@@ -10,6 +9,8 @@ import Pagination from '../../components/Pagination'
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { NavLink } from 'react-router-dom'
 import { toast} from 'react-toastify'
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListConfiguration = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -22,6 +23,7 @@ const ListConfiguration = () => {
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [rows, setRows] = useState([]);
     const [totalPages, setTotalPages] = useState(1);
+    const { showFirstSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -73,8 +75,8 @@ const ListConfiguration = () => {
     }, [fetchAllConfigurations]);
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} title="Configuration"/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
-import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import RolesService from "../../services/RolesService";
 import { useNavigate } from "react-router-dom";
 import EditRoleModal from "./EditRoleModal";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListRole = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -39,6 +40,7 @@ const ListRole = () => {
   const [selectedRole, setSelectedRole] = useState({ name: "", label: "" });
   const [user, setUser] = useState({});
   const navigate = useNavigate();
+  const { showFirstSidebar } = useSidebar();
 
   const fetchRoles = useCallback( async () => {
     setLoading(true);
@@ -125,8 +127,8 @@ const ListRole = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -206,7 +208,6 @@ const ListRole = () => {
         </div>
       </div>
       <EditRoleModal data={selectedRole} show={showEditModal} handleSave={handleSave} handleClose={handleClose} />
-      <ToastContainer />
     </>
   )
 }

@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import { FaRegEdit } from "react-icons/fa";
-import { ToastContainer, toast } from 'react-toastify';
+import {toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
 import Assign from '../../modals/Assign';
@@ -19,6 +18,8 @@ import { profilingStatusOptions } from '../../utils/OptionUtils';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate, useLocation } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 function ViewProfiling() {
     const { id } = useParams();
@@ -48,6 +49,7 @@ function ViewProfiling() {
     const [user, setUser] = useState({});
     const navigate = useNavigate();
     const location = useLocation();
+    const { showFirstSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -286,8 +288,8 @@ function ViewProfiling() {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
@@ -378,7 +380,6 @@ function ViewProfiling() {
                     onSubmit={onSubmitStatus}
                     errors={errors}
                 />
-                <ToastContainer containerId={'main'} />
             </div>
         </>
     );

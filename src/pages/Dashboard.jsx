@@ -1,8 +1,9 @@
-import Sidebar from '../components/AppSidebar'
-import AppHeader from '../components/AppHeader'
-import SidebarContainer from "../components/SidebarContainer"
 import { useState } from 'react';
+import AppHeader from '../components/AppHeader'
+import SidebarContainer from '../components/SidebarContainer';
+import { useSidebar } from '../contexts/SidebarContext';
 export default function Dashboard() {
+  const { showFirstSidebar } = useSidebar();
   const [user, setUser] = useState({});
   
   const handleUserData = (user) => {
@@ -11,7 +12,7 @@ export default function Dashboard() {
   return (
         <>
             <SidebarContainer />
-            <div className="main-content">
+            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row mt-3">

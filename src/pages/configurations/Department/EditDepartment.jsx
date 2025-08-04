@@ -1,16 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import DepartmentService from '../../../services/DepartmentService';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast} from 'react-toastify';
+import SidebarContainer from '../../../components/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const EditDepartment = () => {
     const { id } = useParams();
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
+    const { showFirstSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -55,8 +57,8 @@ const EditDepartment = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -123,7 +125,6 @@ const EditDepartment = () => {
                                         </button>
                                     </div>
                                 </form>
-                                <ToastContainer />
                             </div>
                         </div>
                     </div>

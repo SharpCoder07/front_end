@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { ToastContainer, toast } from 'react-toastify';
-import AppSidebar from '../../components/AppSidebar';
+import {toast} from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
-import 'react-toastify/dist/ReactToastify.css';
 import Select from 'react-select'
 import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions, genderOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
@@ -16,6 +14,8 @@ import AsyncSelect from 'react-select/async';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -28,6 +28,7 @@ const CreateCustomer = () => {
   const [user, setUser] = useState({});
   const [showContactForm, setShowContactForm] = useState(false);
   const [selectedDesignation, setSelectedDesignation] = useState(null);
+  const { showFirstSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -125,8 +126,8 @@ const CreateCustomer = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -555,7 +556,6 @@ const CreateCustomer = () => {
           </div>
         </div>
       </div>
-      <ToastContainer />
     </>
   );
 };
