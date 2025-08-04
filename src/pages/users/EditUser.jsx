@@ -57,7 +57,7 @@ const EditUser = () => {
                         reset({
                             ...userData,
                             roles: userData.roles.map(role => role.id),
-                           profile: {
+                            profile: {
                                 ...userData.profile,
                                 doj: userData?.profile?.doj ? userData?.profile?.doj.split('T')[0] : '',
                                 dob: userData?.profile?.dob ? userData?.profile?.dob.split('T')[0] : '',
@@ -227,6 +227,21 @@ const EditUser = () => {
                                         </div>
                                         <div className="col-12 col-md-6">
                                             <div className="form-group">
+                                                <label className="form-label">Employee Id</label>
+                                                <input
+                                                    type="text"
+                                                    {...register('profile.emp_id', {
+                                                        maxLength: {
+                                                            value: 14,
+                                                            message: 'Employee ID must be at most 14 characters'
+                                                        }})}
+                                                    className={`form-control ${errors.emp_id ? 'is-invalid' : ''}`}
+                                                />
+                                                {errors.emp_id && <div classemp_id="text-danger">{errors.emp_id.message}</div>}
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
                                                 <label className="mb-1 form-label">Email Address</label>
                                                 <input
                                                     type="email"
@@ -280,8 +295,8 @@ const EditUser = () => {
                                                 )}
                                                     onChange={async (e) => {
                                                         const value = e.target.value;
-                                                        setValue('ext', value);
-                                                        await trigger('ext');
+                                                        setValue('profile.ext', value);
+                                                        await trigger('profile.ext');
                                                     }}
                                                 />
                                                 {errors?.profile?.ext && <div className="text-danger">{errors.profile.ext.message}</div>}
@@ -298,7 +313,7 @@ const EditUser = () => {
                                         <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="mb-1 form-label">Date of Birth</label>
-                                                <input type='date' className="form-control" {...register('profile.dob')}  max={new Date().toISOString().split('T')[0]}/>
+                                                <input type='date' className="form-control" {...register('profile.dob')} max={new Date().toISOString().split('T')[0]} />
                                                 {errors?.profile?.dob && <div className="text-danger">{errors.profile.dob.message}</div>}
                                             </div>
                                         </div>

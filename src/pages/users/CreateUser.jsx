@@ -192,6 +192,22 @@ const CreateUser = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
+                        <label className="form-label">Employee Id</label>
+                        <input
+                          type="text"
+                          {...register('profile.emp_id', {
+                            maxLength: {
+                              value: 16,
+                              message: 'Employee ID must be 16 characters long'
+                            }
+                          })}
+                          className={`form-control ${errors?.emp_id ? 'is-invalid' : ''}`}
+                        />
+                        {errors?.profile?.emp_id && <div id="empIdError" className="text-danger">{errors?.profile?.emp_id?.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
                         <label className="form-label">Email Address</label>
                         <input
                           type="email"
@@ -245,8 +261,8 @@ const CreateUser = () => {
                         )}
                           onChange={async (e) => {
                             const value = e.target.value;
-                            setValue('ext', value);
-                            await trigger('ext');
+                            setValue('profile.ext', value);
+                            await trigger('profile.ext');
                           }}
                         />
                         {errors.profile?.ext && <div className="text-danger">{errors.profile.ext.message}</div>}
