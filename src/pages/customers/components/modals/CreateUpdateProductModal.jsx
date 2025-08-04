@@ -309,6 +309,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                 options={paymentTermsOptions}
                                 label={'Payment Terms'}
                                 isRequired={true}
+                                defaultValue={paymentTermsOptions[0]?.value}
                             />
                             {errors.payment_terms && <span className="text-danger mt-2">{errors.payment_terms.message}</span>}
                         </div>

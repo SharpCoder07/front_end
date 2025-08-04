@@ -5,7 +5,7 @@ import PageHeader from "../../components/PageHeader";
 import RolesService from "../../services/RolesService";
 import { useNavigate } from "react-router-dom";
 import EditRoleModal from "./EditRoleModal";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
@@ -206,7 +206,6 @@ const ListRole = () => {
         </div>
       </div>
       <EditRoleModal data={selectedRole} show={showEditModal} handleSave={handleSave} handleClose={handleClose} />
-      <ToastContainer />
     </>
   )
 }
