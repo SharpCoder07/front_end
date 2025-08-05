@@ -319,7 +319,6 @@ const handleSortChange = (newSortConfig) => {
                         </div>
                         <div className="col-auto me-n3 position-relative">
                             <ColumnSelector
-                              columns={columns}
                               visibleColumns={visibleColumns}
                               setVisibleColumns={setVisibleColumns}
                             />

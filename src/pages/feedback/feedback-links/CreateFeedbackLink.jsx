@@ -13,7 +13,7 @@ import ProductService from '../../../services/ProductService';
 import EmployeeFormModal from '../../customers/components/modals/EmployeeFormModal'
 
 const CreateFeedbackLink = () => {
-    const { control, handleSubmit, formState: { errors }, reset, register } = useForm();
+    const { control, handleSubmit, formState: { errors }, reset, register, watch } = useForm();
     const [customerOptions, setCustomerOptions] = useState([]);
     const [link, setLink] = useState(null);
     const [productOptions, setProductOptions] = useState([]);
@@ -363,6 +363,7 @@ const CreateFeedbackLink = () => {
                 productList={productList}
                 setValue={productForm.setValue}
                 initialValues={editingProduct}
+                watch={productForm.watch}
             />
             <EmployeeFormModal
                 show={showEmployeeFormModal}
