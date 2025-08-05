@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Button, Form, Table } from 'react-bootstrap';
 import PageHeader from '../components/PageHeader';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast} from 'react-toastify';
 import { FaDownload } from "react-icons/fa";
 
 
@@ -122,7 +122,6 @@ const Import = ({ show, handleClose, refreshData , modalTitle, pageHeaderTitle, 
           </div>
         </Modal.Body>
       </Modal>
-      <ToastContainer containerId="toast-container" position="bottom-right" />
     </>
   );
 };

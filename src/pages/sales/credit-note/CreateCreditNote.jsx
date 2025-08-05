@@ -5,7 +5,7 @@ import PageHeader from '../../../components/PageHeader'
 import { currencyOptions, discountTypeOptions } from '../../../utils/OptionUtils'
 import DocumentForm from '../../../components/DocumentForm'
 import CustomersService from '../../../services/CustomersService'
-import { toast, ToastContainer } from 'react-toastify'
+import {toast} from 'react-toastify'
 import SelectTag from '../../../components/SelectTag'
 import { useForm } from 'react-hook-form'
 
@@ -137,7 +137,6 @@ const CreateCreditNote = () => {
           </div>
         </div>
       </div>
-      <ToastContainer />
     </>
   )
 }

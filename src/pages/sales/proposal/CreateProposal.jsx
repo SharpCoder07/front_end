@@ -12,7 +12,7 @@ import UsersService from '../../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
 import SelectTag from "../../../components/SelectTag";
 import {Countries} from "../../../utils/Countries"
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 
 const CreateProposal = () => {
   const { register, handleSubmit, setValue, control, getValues, watch, formState: { errors } } = useForm();
@@ -89,7 +89,6 @@ const CreateProposal = () => {
 
   return (
     <>
-    <ToastContainer />
       <AppSidebar />
       <div className="main-content">
         <AppHeader />

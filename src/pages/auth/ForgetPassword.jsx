@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import AuthService from "../../services/AuthService";
-import { toast, ToastContainer } from "react-toastify";
+import {toast} from "react-toastify";
 
 export default function ForgetPassword() {
     const { register, handleSubmit, formState: { errors } } = useForm();
@@ -34,7 +34,6 @@ export default function ForgetPassword() {
                     </form>
                 </div>
             </div>
-            <ToastContainer/>
         </div>
     );
 }

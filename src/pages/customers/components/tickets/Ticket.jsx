@@ -11,7 +11,7 @@ import { DebounceDelay } from '../../../../utils/ConstantUtils'
 import Pagination from '../../../../components/Pagination';
 import Filters from '../../../../components/Filters';
 import ConfirmModal from '../../../../modals/ConfirmModal';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast} from 'react-toastify';
 import EditTicketModal from '../modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
@@ -580,7 +580,6 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
                     planData={plan}
                 />
             )}
-            <ToastContainer containerId={"main"} />
         </>
     )
 }

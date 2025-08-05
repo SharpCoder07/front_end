@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import CompanyService from '../../services/CompanyService';
 import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
@@ -65,8 +65,6 @@ const ViewCompany = () => {
                     </div>
                 </div>
             </div>
-
-            <ToastContainer />
         </>
     )
 }

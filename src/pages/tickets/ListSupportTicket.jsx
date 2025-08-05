@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ToastContainer } from "react-toastify";
 import { Link } from 'react-router-dom';
 import { DateTimeFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
@@ -129,7 +128,6 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                     }
                 </tbody>
             </table>
-            <ToastContainer />
         </>
     );
 };
