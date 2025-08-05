@@ -19,6 +19,7 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { customerStatusOptions } from '../../utils/OptionUtils';
+import ColumnSelector from '../../components/ColumnSelector';
 import SidebarContainer from '../../components/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -39,18 +40,7 @@ const Customer = () => {
   const { showFirstSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
-
-  const handleUserData = (user) => {
-    setUser(user);
-    setSuperAdmin(user?.is_super_admin || false);
-  }
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
-  const [kanbanData, setKanbanData] = useState({});
-  const statusColumn = [
-    'active', 'inactive', 'blacklisted',
-  ];
-
-  const columns = [
+   const columns = [
     { Header: '', accessor: '' },
     { Header: '#', accessor: 'id' },
     { Header: 'Company', accessor: 'company', freeze: true },
@@ -67,6 +57,21 @@ const Customer = () => {
     { Header: 'Action', accessor: 'action', buttons: ['delete'] },
 
   ];
+  const [visibleColumns, setVisibleColumns] = useState(columns.map(col => ({ ...col, visible: col.visible ?? true })));
+
+
+  const handleUserData = (user) => {
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
+  }
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
+  const [kanbanData, setKanbanData] = useState({});
+  const statusColumn = [
+    'active', 'inactive', 'blacklisted',
+  ];
+
+ 
+
 
 const handleSortChange = (newSortConfig) => {
     setSortConfig(newSortConfig);
@@ -314,6 +319,13 @@ const handleSortChange = (newSortConfig) => {
                           {/* Use the Filters component here */}
                           <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomersService.getCustomersFilter} />
                         </div>
+                        <div className="col-auto me-n3 position-relative">
+                            <ColumnSelector
+                              columns={columns}
+                              visibleColumns={visibleColumns}
+                              setVisibleColumns={setVisibleColumns}
+                            />
+                        </div>
                       </div>
                     </div>
 
@@ -322,7 +334,7 @@ const handleSortChange = (newSortConfig) => {
                       <CommonTable
                         loading={loading}
                         rows={rows}
-                        columns={columns}
+                        columns={visibleColumns}
                         selectedRows={selectedRows}
                         setSelectedRows={setSelectedRows}
                         basePath="customers"

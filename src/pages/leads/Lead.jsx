@@ -121,12 +121,7 @@ const Lead = () => {
       if (viewMode === 'kanban') {
         params.groupBy = 'status';
       }
-      const response = await LeadsService.getAll({
-        limit: itemsPerPage,
-        search: debouncedSearchTerm,
-        offset: offset,
-        filters: appliedFilters ?? {},
-      });
+      const response = await LeadsService.getAll(params);
       if (response.status === 200 && response.data.success) {
         const data = response?.data?.data;
         if (viewMode === 'kanban') {
