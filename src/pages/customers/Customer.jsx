@@ -20,7 +20,7 @@ import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { customerStatusOptions } from '../../utils/OptionUtils';
 import ColumnSelector from '../../components/ColumnSelector';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const Customer = () => {
@@ -37,7 +37,7 @@ const Customer = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
    const columns = [
@@ -254,7 +254,7 @@ const handleSortChange = (newSortConfig) => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

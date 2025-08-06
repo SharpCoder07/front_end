@@ -5,14 +5,14 @@ import PageHeader from "../../components/PageHeader";
 import GroupService from "../../services/GroupService";
 import CheckListService from "../../services/CheckListService";
 import { toast} from "react-toastify";
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateChecklist = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [groups, setGroups] = useState([]);
     const [loading, setLoading] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -61,7 +61,7 @@ const CreateChecklist = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

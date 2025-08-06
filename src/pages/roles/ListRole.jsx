@@ -11,7 +11,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListRole = () => {
@@ -40,7 +40,7 @@ const ListRole = () => {
   const [selectedRole, setSelectedRole] = useState({ name: "", label: "" });
   const [user, setUser] = useState({});
   const navigate = useNavigate();
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
 
   const fetchRoles = useCallback( async () => {
     setLoading(true);
@@ -128,7 +128,7 @@ const ListRole = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">

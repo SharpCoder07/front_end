@@ -9,7 +9,7 @@ import UseDebounce from '../../../hooks/UseDebounce';
 import { PageLimit } from '../../../utils/ConstantUtils';
 import { DebounceDelay } from '../../../utils/ConstantUtils';
 import Filters from '../../../components/Filters';
-import SidebarContainer from '../../../components/SidebarContainer';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
 
@@ -24,7 +24,7 @@ const ListFeedbackLinks = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -90,7 +90,7 @@ const ListFeedbackLinks = () => {
     return (
         <>
             <SidebarContainer />
-            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

@@ -9,7 +9,7 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { FaRegEdit } from "react-icons/fa";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { userStatusOptions } from '../../utils/OptionUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewUser = () => {
@@ -17,7 +17,7 @@ const ViewUser = () => {
     const { id } = useParams();
     const [user, setUser] = useState({});
     const [selectedUser, setSelectedUser] = useState(null);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -126,7 +126,7 @@ const ViewUser = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">

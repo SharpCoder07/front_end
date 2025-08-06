@@ -5,14 +5,14 @@ import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
 import {toast} from 'react-toastify';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const GeneralSettings = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [image, setImage] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -57,7 +57,7 @@ const GeneralSettings = () => {
     return (
         <>
             <SidebarContainer />
-            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

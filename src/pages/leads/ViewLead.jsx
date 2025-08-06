@@ -20,7 +20,7 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 function ViewLead() {
@@ -51,7 +51,7 @@ function ViewLead() {
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const [user, setUser] = useState({});
     const navigate = useNavigate();
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -330,7 +330,7 @@ function ViewLead() {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">

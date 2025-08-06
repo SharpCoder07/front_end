@@ -13,7 +13,7 @@ import DesignationService from '../../services/DesignationService';
 import Select from 'react-select'
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditUser = () => {
@@ -24,7 +24,7 @@ const EditUser = () => {
     const navigate = useNavigate();
     const [departmentOptions, setDepartmentOptions] = useState([]);
     const [designationOptions, setDesignationOptions] = useState([]);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -171,7 +171,7 @@ const EditUser = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

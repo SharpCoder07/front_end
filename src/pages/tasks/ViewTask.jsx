@@ -15,7 +15,7 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { useNavigate, useLocation } from "react-router-dom";
 import { taskStatusOptions } from '../../utils/OptionUtils';
 import { priorityOptions } from '../../utils/OptionUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 function ViewTask() {
@@ -28,7 +28,7 @@ function ViewTask() {
   const [AssigneeList, setAssigneeList] = useState([]);
   const navigate = useNavigate();
   const location = useLocation();
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -230,7 +230,7 @@ function ViewTask() {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row">

@@ -14,7 +14,7 @@ import AsyncSelect from 'react-select/async';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateCustomer = () => {
@@ -28,7 +28,7 @@ const CreateCustomer = () => {
   const [user, setUser] = useState({});
   const [showContactForm, setShowContactForm] = useState(false);
   const [selectedDesignation, setSelectedDesignation] = useState(null);
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -127,7 +127,7 @@ const CreateCustomer = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

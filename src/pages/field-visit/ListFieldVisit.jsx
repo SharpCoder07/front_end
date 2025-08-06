@@ -23,7 +23,7 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { DateFormat } from '../../utils/DateFormat';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListFieldVisit = () => {
@@ -49,7 +49,7 @@ const ListFieldVisit = () => {
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
     const [showCoworkerModal , setShowCoworkerModal] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const statusColumn = [
         'in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'
     ];
@@ -348,7 +348,7 @@ const ListFieldVisit = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

@@ -7,7 +7,7 @@ import { toast} from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import SelectTag from "../../components/SelectTag";
 import { categoryTypeOptions, statusOptionsForSelect } from "../../utils/OptionUtils";
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateCategory = () => {
@@ -19,7 +19,7 @@ const CreateCategory = () => {
     });
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -50,7 +50,7 @@ const CreateCategory = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

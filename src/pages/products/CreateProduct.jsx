@@ -9,7 +9,7 @@ import AsyncSelect from 'react-select/async';
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import SelectTag from "../../components/SelectTag";
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateProduct = () => {
@@ -24,7 +24,7 @@ const CreateProduct = () => {
     const [tags, setTags] = useState([]);
     const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const name = watch("name");
     const selectedProductType = watch("type") || "goods";
     const gstSearchUrl = "https://services.gst.gov.in/services/searchhsnsac";
@@ -127,7 +127,7 @@ const CreateProduct = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <PageHeader title='Create Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" user={user}

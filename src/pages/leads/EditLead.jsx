@@ -17,7 +17,7 @@ import { Form } from 'react-bootstrap';
 import { DynamicFields } from '../../components/DynamicFields';
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditLead = () => {
@@ -33,7 +33,7 @@ const EditLead = () => {
     const [stateList, setStateList] = useState([]);
     const [cityList, setCityList] = useState([]);
     const [selectedCountry, setSelectedCountry] = useState(null);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -224,7 +224,7 @@ const EditLead = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

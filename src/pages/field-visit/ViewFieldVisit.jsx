@@ -14,7 +14,7 @@ import ListExpense from '../../components/ListExpense';
 import AddExpenseModal from '../tickets/model/AddExpenseModal';
 import VisitExpenseService from '../../services/VisitExpenseService';
 import { fieldVisitStatusOptions } from '../../utils/OptionUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewFieldVisit = () => {
@@ -30,7 +30,7 @@ const ViewFieldVisit = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [addExpenseData, setAddExpenseData] = useState({});
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
 
     const handleBack = () => {
         const filters = location.state?.filters || {};
@@ -185,7 +185,7 @@ const ViewFieldVisit = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">

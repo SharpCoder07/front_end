@@ -14,7 +14,7 @@ import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField'
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { useNavigate } from 'react-router-dom';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditCustomer = () => {
@@ -27,7 +27,7 @@ const EditCustomer = () => {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
   const navigate = useNavigate();
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -139,7 +139,7 @@ const EditCustomer = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

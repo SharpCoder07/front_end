@@ -15,7 +15,7 @@ import { useLocation } from 'react-router-dom';
 import ProfilingService from '../../services/ProfilingService';
 import LeadsService from '../../services/LeadsService';
 import MobileNumberInput from '../../components/MobileNumberInput'
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateFieldVisit = () => {
@@ -28,7 +28,7 @@ const CreateFieldVisit = () => {
     const sourceType = queryParams.get('source');
     const sourceId = queryParams.get('id');
     const [preFilledData, setPreFilledData] = useState(null);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const today = new Date().toISOString().split('T')[0];
     const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm();
 
@@ -145,7 +145,7 @@ const CreateFieldVisit = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

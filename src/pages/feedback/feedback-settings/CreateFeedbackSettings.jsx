@@ -4,12 +4,12 @@ import PageHeader from '../../../components/PageHeader'
 import {toast} from 'react-toastify'
 import { useForm } from 'react-hook-form'
 import ConfigurationService from '../../../services/ConfigurationsServices';
-import SidebarContainer from '../../../components/SidebarContainer';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateFeedbackSettings = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -36,7 +36,7 @@ const CreateFeedbackSettings = () => {
     return (
         <>
            <SidebarContainer />
-           <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

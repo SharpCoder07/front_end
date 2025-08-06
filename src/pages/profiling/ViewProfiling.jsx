@@ -18,7 +18,7 @@ import { profilingStatusOptions } from '../../utils/OptionUtils';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { useNavigate, useLocation } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 function ViewProfiling() {
@@ -49,7 +49,7 @@ function ViewProfiling() {
     const [user, setUser] = useState({});
     const navigate = useNavigate();
     const location = useLocation();
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -289,7 +289,7 @@ function ViewProfiling() {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">

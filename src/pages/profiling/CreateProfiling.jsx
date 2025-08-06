@@ -14,7 +14,7 @@ import { Form } from 'react-bootstrap';
 import { toProperCase } from "../../utils/ProperCase";
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateProfiling = () => {
@@ -38,7 +38,7 @@ const CreateProfiling = () => {
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -191,7 +191,7 @@ const CreateProfiling = () => {
   return (
     <>
       <SidebarContainer />
-      <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

@@ -7,7 +7,7 @@ import DepartmentService from '../../../services/DepartmentService';
 import {toast} from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
-import SidebarContainer from '../../../components/SidebarContainer';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateDesignation = () => {
@@ -15,7 +15,7 @@ const CreateDesignation = () => {
     const { register, handleSubmit, control, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
     const [departmentList, setDepartmentList] = useState([]);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -68,7 +68,7 @@ const CreateDesignation = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react'
-import AppSidebar from '../../../components/AppSidebar'
+import { useEffect, useState } from 'react'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import { currencyOptions } from '../../../utils/OptionUtils'
@@ -12,7 +11,8 @@ import { useForm } from 'react-hook-form'
 import { discountTypeOptions } from '../../../../src/utils/OptionUtils';
 import UsersService from '../../../services/UsersService'
 import { recurringOptions } from '../../../../src/utils/OptionUtils';
-
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateInvoice = () => {
     const { control } = useForm();
@@ -20,6 +20,7 @@ const CreateInvoice = () => {
     const [tags, setTags] = useState([]);
     const [customerOptions, setCustomerOptions] = useState([]);
     const [userOptions, setUserOptions] = useState([]);
+    const { showFullSidebar } = useSidebar();
     const handleCheckboxChange = (e) => {
         setIsInfinite((prev) => !prev);
     };
@@ -55,8 +56,8 @@ const CreateInvoice = () => {
     }, []);
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader />
                 <div className="container-fluid">
                     <PageHeader title="Create Invoice" className="btn btn-sm btn-primary" link_to="/invoices" button_label="Back" />

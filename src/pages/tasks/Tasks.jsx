@@ -19,7 +19,7 @@ import { taskStatusOptions } from '../../utils/OptionUtils';
 import { priorityOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const Tasks = () => {
@@ -37,7 +37,7 @@ const Tasks = () => {
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -275,7 +275,7 @@ const Tasks = () => {
   return (
     <div>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className='row justify-content-center'>

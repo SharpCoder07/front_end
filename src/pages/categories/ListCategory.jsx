@@ -10,7 +10,7 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils';
 import ConfirmModal from "../../modals/ConfirmModal";
 import { categoryStatusOptions } from '../../utils/OptionUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListCategory = () => {
@@ -39,7 +39,7 @@ const ListCategory = () => {
     const [selectedRows, setSelectedRows] = useState([]);
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [customerId, setCustomerId] = useState('');
     const handleUserData = (user) => {
         setUser(user);
@@ -117,7 +117,7 @@ const ListCategory = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

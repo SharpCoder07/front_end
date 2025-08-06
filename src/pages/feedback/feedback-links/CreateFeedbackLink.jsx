@@ -10,7 +10,7 @@ import { IoMdAdd } from "react-icons/io";
 import CreateUpdateProductModal from '../../customers/components/modals/CreateUpdateProductModal';
 import ProductService from '../../../services/ProductService';
 import EmployeeFormModal from '../../customers/components/modals/EmployeeFormModal'
-import SidebarContainer from '../../../components/SidebarContainer';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateFeedbackLink = () => {
@@ -31,7 +31,7 @@ const CreateFeedbackLink = () => {
     const [selectedCustomer, setSelectedCustomer] = useState({});
     const [submitType, setSubmitType] = useState('create');
     const [isLoading, setIsLoading] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -192,7 +192,7 @@ const CreateFeedbackLink = () => {
     return (
         <>
             <SidebarContainer />
-            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

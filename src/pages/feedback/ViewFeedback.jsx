@@ -9,7 +9,7 @@ import CallLogService from "../../services/CallLogService";
 import CallLog from "../../modals/CallLog";
 import { useForm } from 'react-hook-form';
 import {toast} from "react-toastify";
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewFeedback = () => {
@@ -27,7 +27,7 @@ const ViewFeedback = () => {
     const [showRecentActivity, setShowRecentActivity] = useState(false);
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -164,7 +164,7 @@ const ViewFeedback = () => {
     return (
         <>
            <SidebarContainer />
-           <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

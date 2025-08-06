@@ -10,7 +10,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateTask = () => {
@@ -20,7 +20,7 @@ const CreateTask = () => {
   const [loading, setLoading] = useState(false);
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const today = new Date().toISOString().split('T')[0];
   const startDate = watch('start_date')
   const options = [
@@ -108,7 +108,7 @@ const CreateTask = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

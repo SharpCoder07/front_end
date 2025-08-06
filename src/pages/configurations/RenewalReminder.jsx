@@ -7,7 +7,7 @@ import {toast} from 'react-toastify';
 import { FiInfo } from "react-icons/fi";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { RenewalSettings } from '../../utils/ConstantUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 
@@ -16,7 +16,7 @@ const RenewalReminder = () => {
   const [loading, setLoading] = useState(false);
   const [id, setId] = useState('');
   const settingName = RenewalSettings;
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -79,7 +79,7 @@ const RenewalReminder = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">

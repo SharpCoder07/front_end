@@ -94,7 +94,6 @@ import { useNavigate } from "react-router-dom";
 import { setGlobalNavigate } from "./api";
 import ListVendor from "./pages/purchase/vendor/ListVendor";
 import Expenses from "./pages/Expenses/Expenses";
-import SampleSidebar from "./components/SampleSidebar";
 import { ToastContainer } from "react-toastify";
 import { SidebarProvider } from "./contexts/SidebarContext";
 
@@ -274,8 +273,7 @@ function App() {
             <Route path="field-visits/:id" element={<ViewFieldVisit />} />
 
             {/* Expenses */}
-            {/* <Route path='expenses' element={<Expenses/>} /> */}
-            <Route path="expenses" element={<SampleSidebar />} />
+            <Route path='expenses' element={<Expenses/>} />
 
             {/* Renewal Routes */}
             <Route path="renewals" element={<ListRenewal />} />

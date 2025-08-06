@@ -24,7 +24,7 @@ import { customerOrderStageOptions } from '../../utils/OptionUtils'
 import ListIncomingOrder from './ListIncomingOrder'
 import ConfirmModal from '../../modals/ConfirmModal'
 import ViewAddonAndRenewalModal from '../customers/components/order/modal/ViewAddonAndRenewalModal'
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListRenewal = () => {
@@ -64,7 +64,7 @@ const ListRenewal = () => {
   const [renewalProducts, setRenewalProducts] = useState([]);
   const [tab, setTab] = useState('');
   const [stage, setStage] = useState('');
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -365,7 +365,7 @@ const ListRenewal = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

@@ -24,7 +24,7 @@ import VisitExpenseService from '../../services/VisitExpenseService';
 import TechVisitCard from './TechVisitCard';
 import AddExpenseModal from './model/AddExpenseModal';
 import { handleApiError } from '../../handlers/ValidationErrorHandler'
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewTicket = () => {
@@ -59,7 +59,7 @@ const ViewTicket = () => {
     const [addExpenseData, setAddExpenseData] = useState({});
     const [hoveredVisitIndex, setHoveredVisitIndex] = useState(null);
     const [visitId, setVisitId] = useState(null);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -457,7 +457,7 @@ const ViewTicket = () => {
     return (
         <>
                  <SidebarContainer />
-                 <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                 <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

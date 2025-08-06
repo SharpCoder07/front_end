@@ -5,14 +5,14 @@ import PageHeader from '../../../components/PageHeader';
 import DepartmentService from '../../../services/DepartmentService';
 import {toast} from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import SidebarContainer from '../../../components/SidebarContainer';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateDepartment = () => {
     const navigate = useNavigate();
     const { register, handleSubmit, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -39,7 +39,7 @@ const CreateDepartment = () => {
     return (
         <>
            <SidebarContainer />
-           <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

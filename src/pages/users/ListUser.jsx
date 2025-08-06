@@ -12,7 +12,7 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import ChangePassword from '../../modals/ChangePassword';
 import { useForm } from 'react-hook-form';
 import { userStatusOptions } from '../../utils/OptionUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListUser = () => {
@@ -30,7 +30,7 @@ const ListUser = () => {
   const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const { formState: { errors }, handleSubmit, register } = useForm();
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -133,7 +133,7 @@ const ListUser = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

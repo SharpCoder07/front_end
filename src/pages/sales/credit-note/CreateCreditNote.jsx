@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react'
-import AppSidebar from '../../../components/AppSidebar'
+import { useEffect, useState } from 'react'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import { currencyOptions, discountTypeOptions } from '../../../utils/OptionUtils'
@@ -8,10 +7,13 @@ import CustomersService from '../../../services/CustomersService'
 import {toast} from 'react-toastify'
 import SelectTag from '../../../components/SelectTag'
 import { useForm } from 'react-hook-form'
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateCreditNote = () => {
   const { control } = useForm();
   const [customerOptions, setCustomerOptions] = useState([]);
+  const { showFullSidebar } = useSidebar();
   const fetchCustomersList = async () => {
     try {
       const response = await CustomersService.listAll();
@@ -31,8 +33,8 @@ const CreateCreditNote = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}> 
         <AppHeader />
         <div className="container-fluid">
           <PageHeader title="Create Credit Note" className="btn btn-sm btn-primary" link_to="/credit-notes" button_label="Back" />

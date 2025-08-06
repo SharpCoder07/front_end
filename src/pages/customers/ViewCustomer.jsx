@@ -27,7 +27,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Visit from './components/visit/Visit';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { customerStatusOptions } from '../../utils/OptionUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewCustomer = () => {
@@ -49,7 +49,7 @@ const ViewCustomer = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
     const [superAdmin, setSuperAdmin] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -623,7 +623,7 @@ const ViewCustomer = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">

@@ -24,7 +24,7 @@ import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-i
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const Profiling = ({ type, removeCreateButton }) => {
@@ -89,7 +89,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [user, setUser] = useState({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [superAdmin, setSuperAdmin] = useState(false);
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
 
   const fetchData = useCallback(async () => {
     try {
@@ -425,7 +425,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   return (
     <>
       <SidebarContainer />
-      <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

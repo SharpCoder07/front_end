@@ -7,7 +7,7 @@ import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import DepartmentService from '../../../services/DepartmentService';
 import { DepartmentDesignationStatusOptions } from '../../../utils/OptionUtils';
-import SidebarContainer from '../../../components/SidebarContainer';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
 const Departments = () => {
@@ -26,7 +26,7 @@ const Departments = () => {
     { Header: 'Status', accessor: 'status' },
     { Header: 'Action', accessor: 'action', buttons: ['delete'] },
   ];
-  const { showFirstSidebar } = useSidebar();
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -132,7 +132,7 @@ const Departments = () => {
   return (
     <>
         <SidebarContainer />
-        <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

@@ -6,7 +6,7 @@ import CheckListService from "../../services/CheckListService";
 import GroupService from "../../services/GroupService";
 import { toast} from "react-toastify";
 import {useParams } from "react-router-dom";
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditCheckList = () => {
@@ -14,7 +14,7 @@ const EditCheckList = () => {
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
     const [groups, setGroups] = useState([]);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -77,7 +77,7 @@ const EditCheckList = () => {
     return (
         <>
             <SidebarContainer />
-            <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">

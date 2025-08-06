@@ -12,7 +12,7 @@ import CustomersService from '../../services/CustomersService'
 import { useParams } from 'react-router-dom';
 import FieldVisitService from '../../services/FieldVisitService';
 import MobileNumberInput from '../../components/MobileNumberInput';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const UpdateFieldVisit = () => {
@@ -21,7 +21,7 @@ const UpdateFieldVisit = () => {
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -98,7 +98,7 @@ const UpdateFieldVisit = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

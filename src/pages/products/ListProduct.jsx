@@ -17,7 +17,7 @@ import { useForm } from "react-hook-form"
 import CategoryService from "../../services/CategoryService"
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 import { productStatusOptions } from '../../utils/OptionUtils';
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListProduct = () => {
@@ -55,7 +55,7 @@ const ListProduct = () => {
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -277,7 +277,7 @@ const ListProduct = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

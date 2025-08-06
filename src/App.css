@@ -34,7 +34,8 @@ button.btn.btn-primary {
     flex: none;
 }
 
-.modal-lg, .modal-xl {
+.modal-lg,
+.modal-xl {
     --bs-modal-width: 1000px !important;
 }
 
@@ -55,7 +56,7 @@ button.btn.btn-primary {
     margin-bottom: 0px !important;
 } */
 
-.custom-font-color{
+.custom-font-color {
 
     color: #1F4B99;
 }
@@ -115,17 +116,21 @@ button.btn.btn-primary {
 }
 
 .editable-field:hover {
-    background-color: rgba(0, 0, 0, 0.1); /* Subtle highlight */
-    transform: scale(1.05); /* Slight zoom effect */
+    background-color: rgba(0, 0, 0, 0.1);
+    /* Subtle highlight */
+    transform: scale(1.05);
+    /* Slight zoom effect */
 }
 
 .editable-field:focus {
-    outline: 2px solid rgba(0, 0, 0, 0.2); /* Accessible focus ring */
+    outline: 2px solid rgba(0, 0, 0, 0.2);
+    /* Accessible focus ring */
 }
 
 
 .custom-card-border {
-    border-right: 2px dotted #ccc; /* Adding the vertical line */
+    border-right: 2px dotted #ccc;
+    /* Adding the vertical line */
     border-left: 2px dotted #ccc;
 }
 
@@ -138,15 +143,16 @@ button.ReactTags__remove {
 .modal-body {
     --bs-modal-padding: 0.4rem 1.5rem !important;
 }
-.modal-footer{
+
+.modal-footer {
     padding-top: 5px !important;
 }
 
-.table-nowrap td{
+.table-nowrap td {
     white-space: nowrap !important;
 }
 
-span.badge{
+span.badge {
 
     cursor: pointer !important;
 }
@@ -158,20 +164,20 @@ span.badge{
 }
 
 .custom-datepicker::placeholder {
-    color: #6c757d; 
+    color: #6c757d;
     opacity: 1;
 }
 
 .main-content {
-  transition: margin-left 0.3s !important;
+    transition: margin-left 0.3s !important;
 }
 
 .main-content.expanded {
-  margin-left: 100px !important;
+    margin-left: 100px !important;
 }
 
 .navbar-vertical-sm {
-  --bs-navbar-vertical-width: 100px !important;
+    --bs-navbar-vertical-width: 110px !important;
 }
 
 
@@ -179,51 +185,56 @@ span.badge{
 #sidebarSmall::-webkit-scrollbar {
     width: 9px;
 }
-  
+
 #sidebar::-webkit-scrollbar-thumb,
 #sidebarSmall::-webkit-scrollbar-thumb {
     background-color: #cacaca;
 }
 
 .navbar-vertical.navbar-expand-md .navbar-brand-img {
-        max-height: 3rem !important;
-    }
+    max-height: 3rem !important;
+}
 
 .table-responsive::-webkit-scrollbar {
     height: 9px !important;
 }
 
 .table-responsive::-webkit-scrollbar-thumb {
-    background-color: #cacaca;  
+    background-color: #cacaca;
 }
 
 .card-header-tabs .nav-link.active {
     background-color: transparent !important;
     border: none !important;
 }
+
 /* Sticky header cells */
 th.sticky-top {
     position: sticky;
-    background-color: #fff !important; /* or use your table bg */
+    background-color: #fff !important;
+    /* or use your table bg */
     z-index: 2;
 }
 
 /* Sticky first column (both th and td) */
 .sticky-left {
-  position: sticky;
-  left: 0;
-  background-color: #fff !important; /* same as your td background */
-  z-index: 1;
+    position: sticky;
+    left: 0;
+    background-color: #fff !important;
+    /* same as your td background */
+    z-index: 1;
 }
 
 th.sticky-left {
-  z-index: 3; /* Ensure it’s above normal cells */
+    z-index: 3;
+    /* Ensure it’s above normal cells */
 }
 
 .c-modal-xl {
     --bs-modal-width: 90% !important;
 }
-.c-pd-2{
+
+.c-pd-2 {
     padding: 0.2rem !important;
 }
 
@@ -231,16 +242,38 @@ nav#sidebarSmall\ padding-left-custom {
     --bs-navbar-vertical-padding-x: 0rem !important
 }
 
+/* Scrollable content area */
+.sidebar-scrollable {
+    height: 80%;
+    scrollbar-width: thin;
+}
+
+.submenu-tooltip {
+    z-index: 1050;
+    left: 100%;
+    top: 170px;
+}
+
+.submenu-item {
+    min-width: 130px;
+}
+
+.submenu-item:hover {
+    background-color: #1F4B99;
+    color: #fff !important;
+}
+
 @media (max-width: 600px) {
     .custom-card-border {
-      border-right: none; 
-      border-left: none;
+        border-right: none;
+        border-left: none;
     }
 
 }
+
 @media (max-width: 480px) {
 
-    .btn.toggle-mobile-icon{
+    .btn-hide {
 
         display: none !important;
     }

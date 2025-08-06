@@ -9,7 +9,7 @@ import Pagination from '../../components/Pagination'
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { NavLink } from 'react-router-dom'
 import { toast} from 'react-toastify'
-import SidebarContainer from '../../components/SidebarContainer';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListConfiguration = () => {
@@ -23,7 +23,7 @@ const ListConfiguration = () => {
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [rows, setRows] = useState([]);
     const [totalPages, setTotalPages] = useState(1);
-    const { showFirstSidebar } = useSidebar();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -76,7 +76,7 @@ const ListConfiguration = () => {
     return (
         <>
                 <SidebarContainer />
-                <div className={`main-content ${showFirstSidebar ? '' : 'expanded'}`}>
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} title="Configuration"/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
