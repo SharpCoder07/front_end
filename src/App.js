@@ -93,7 +93,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { setGlobalNavigate } from './api';
 import ListVendor from './pages/purchase/vendor/ListVendor';
-import Expenses from './pages/Expenses/Expenses';
+import Expenses from './pages/expenses/Expenses';
 import { ToastContainer } from 'react-toastify';
 
 function App() {
