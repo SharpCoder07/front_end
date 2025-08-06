@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 
 
 const ListCustomerLeads = ({ leads, loading, superAdmin, onSubmitStatus, handleClose, showStatusModal, setShowStatusModal, setSelectedLeadId, handleShowAssignModal, handleSelectAllChange,
-  onCheckboxChange, selectedRows, setSelectedRows, handleShowFvAssignModal }) => {
+  onCheckboxChange, selectedRows, setSelectedRows, handleShowFvAssignModal, handleDelete }) => {
   const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
   const [viewFieldDataModal, setViewFieldDataModal] = useState(false);
   const [leadProducts, setLeadProducts] = useState([]);
@@ -60,6 +60,7 @@ const ListCustomerLeads = ({ leads, loading, superAdmin, onSubmitStatus, handleC
         setSelectedRows={setSelectedRows}
         handleShowFvAssignModal={handleShowFvAssignModal}
         onCheckboxChange={onCheckboxChange}
+        handleDelete={handleDelete}
 
       />
       {viewFieldDataModal && (

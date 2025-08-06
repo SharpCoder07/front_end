@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form';
 import Assign from '../../../../modals/Assign';
 import { fetchFormattedUsers } from '../../../../utils/api/UserApiUtils';
 import FvAssign from '../../../../modals/FvAssign';
+import ConfirmModal from '../../../../modals/ConfirmModal';
 
 const CustomerLeads = ({ customerId, company, superAdmin }) => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/leads");
@@ -28,7 +29,7 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showAssignModal, setShowAssignModal] = useState(false);
-  // const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [assigneeList, setAssigneeList] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showFvAssignModal, setShowFvAssignModal] = useState(false);
@@ -215,6 +216,27 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
     setSelectedRows(leadIds);
     setShowFvAssignModal(true);
   }
+
+    const handleDelete = async (id) => {
+    setShowConfirmModal(true);
+    setSelectedLeadId(id);
+  }
+
+   const onDelete = async (id) => {
+    try {
+      const response = await LeadsService.delete(id);
+      if (response.status === 200) {
+        toast.success(response?.data?.message);
+        fetchCustomerLeads();
+        return true;
+      } else {
+        toast.error(response?.data?.message || 'Failed to delete lead.');
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Error in deleting lead');
+      console.error("Error in deleting lead", error);
+    }
+  };
   return (
     <>
       <div className="card row">
@@ -319,6 +341,7 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
               handleShowFvAssignModal={handleShowFvAssignModal}
+              handleDelete={handleDelete}
             />
             {/* )} */}
 
@@ -362,6 +385,21 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
           errors={errors}
         />
 
+      )}
+
+      {showConfirmModal && (
+        <ConfirmModal
+          show={showConfirmModal}
+                        onCancel={() => setShowConfirmModal(false)}
+                        onConfirm={async () => {
+                          const success = await onDelete(selectedLeadId);
+                          if (success) {
+                            setShowConfirmModal(false);
+                            setSelectedLeadId(null);
+                          }
+                        }}
+                        content="Are you sure you want to delete this lead?"
+                      />
       )}
 
     </>
