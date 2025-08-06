@@ -25,7 +25,7 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-  const [leads, setleads] = useState([]);
+  const [leads, setLeads] = useState([]);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showAssignModal, setShowAssignModal] = useState(false);
@@ -50,7 +50,7 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
       const response = await CustomersService.getCustomerLeads(params);
       if (response.status === 200) {
         setLoding(false);
-        setleads(response?.data?.data?.leads);
+        setLeads(response?.data?.data?.leads);
         setCurrentPage(response?.data?.data?.currentPage);
         setTotalPages(response?.data?.data?.totalPages);
       }
@@ -71,10 +71,6 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
     setPageLimit(event.target.value);
   }
 
-  const handleDeleteClick = (id) => {
-    console.log(id);
-  }
-
   const handleClose = () => {
     setShowStatusModal(false);
     setShowAssignModal(false);
@@ -88,7 +84,7 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
       if (response.status === 200) {
         const responseData = response?.data?.data;
         reset();
-        setleads(prevRows => prevRows.map(row =>
+        setLeads(prevRows => prevRows.map(row =>
           row.id === selectedLeadId ? { ...row, status: responseData.status } : row
         ));
         toast.success(response?.data?.message || "Lead status updated successfully");
@@ -116,7 +112,7 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
         if (response.status === 200) {
           const responseData = response?.data?.data;
           reset();
-          setleads(prevRows => prevRows.map(row =>
+          setLeads(prevRows => prevRows.map(row =>
             row.id === leadId ? {
               ...row,
               assigned_to: responseData.assigned_to, // The ID
@@ -191,7 +187,7 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
         if (response.status === 200) {
           const responseData = response?.data?.data;
           reset();
-          setleads(prevRows => prevRows.map(row =>
+          setLeads(prevRows => prevRows.map(row =>
             row.id === leadId ? {
               ...row,
               fv_assigned_to: responseData.fv_assigned_to, // The ID
@@ -217,17 +213,18 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
     setShowFvAssignModal(true);
   }
 
-    const handleDelete = async (id) => {
+    const handleDelete = async (row) => {
     setShowConfirmModal(true);
-    setSelectedLeadId(id);
+    setSelectedLeadId(row?.id);
   }
 
    const onDelete = async (id) => {
     try {
-      const response = await LeadsService.delete(id);
+      const response = await LeadsService.delete({id});
       if (response.status === 200) {
         toast.success(response?.data?.message);
-        fetchCustomerLeads();
+        setLeads(prevRows => prevRows.filter(row => row.id !== id));
+        // fetchCustomerLeads();
         return true;
       } else {
         toast.error(response?.data?.message || 'Failed to delete lead.');
@@ -327,7 +324,6 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
               loading={loading}
               leads={leads}
               superAdmin={superAdmin}
-              handleDeleteClick={handleDeleteClick}
               offset={offset}
               showStatusModal={showStatusModal}
               setShowStatusModal={setShowStatusModal}
@@ -390,16 +386,16 @@ const CustomerLeads = ({ customerId, company, superAdmin }) => {
       {showConfirmModal && (
         <ConfirmModal
           show={showConfirmModal}
-                        onCancel={() => setShowConfirmModal(false)}
-                        onConfirm={async () => {
-                          const success = await onDelete(selectedLeadId);
-                          if (success) {
-                            setShowConfirmModal(false);
-                            setSelectedLeadId(null);
-                          }
-                        }}
-                        content="Are you sure you want to delete this lead?"
-                      />
+          onCancel={() => setShowConfirmModal(false)}
+          onConfirm={async () => {
+            const success = await onDelete(selectedLeadId);
+            if (success) {
+              setShowConfirmModal(false);
+              setSelectedLeadId(null);
+            }
+          }}
+          content="Are you sure you want to delete this lead?"
+        />
       )}
 
     </>
