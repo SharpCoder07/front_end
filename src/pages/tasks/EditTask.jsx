@@ -1,17 +1,17 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import {toast} from 'react-toastify';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditTask = () => {
   const { id } = useParams();
@@ -20,6 +20,7 @@ const EditTask = () => {
   const [typeOptions, setTypeOptions] = useState([]);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
+  const { showFullSidebar } = useSidebar();
   const startDate = watch('start_date')
   const options = useMemo(() => [
     { value: 'low', label: 'Low' },
@@ -132,8 +133,8 @@ const EditTask = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData}/>
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -282,7 +283,6 @@ const EditTask = () => {
                     </button>
                   </div>
                 </form>
-                <ToastContainer />
               </div>
             </div>
           </div>

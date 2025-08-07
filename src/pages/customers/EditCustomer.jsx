@@ -1,12 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
-import AppSidebar from '../../components/AppSidebar';
+import {toast} from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
-import 'react-toastify/dist/ReactToastify.css';
 import Select from 'react-select'
 import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import SelectTag from '../../components/SelectTag';
@@ -16,6 +14,8 @@ import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField'
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { useNavigate } from 'react-router-dom';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -27,6 +27,7 @@ const EditCustomer = () => {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
   const navigate = useNavigate();
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -137,8 +138,8 @@ const EditCustomer = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -406,8 +407,6 @@ const EditCustomer = () => {
                     <button type="submit" className="btn btn-primary">Save</button>
                   </div>
                 </form>
-
-                <ToastContainer />
               </div>
             </div>
           </div>

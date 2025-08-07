@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 import General from './General'
@@ -8,10 +7,13 @@ import General from './General'
 import Security from './Security'
 import Notifiactions from './Notifiactions'
 import ProfileService from '../../services/ProfileService'
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState('general');
   const [authUserProfile, setAuthUserProfile] = useState(null);
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -39,8 +41,8 @@ const Profile = () => {
   }, [fetchAuthUserProfile]);
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader title='Account' userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">

@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
-import AppSidebar from "../../components/AppSidebar";
 import RecentActivity from "../../components/RecentActivity";
 import LogsTable from "../../components/LogsTable";
 import AppHeader from "../../components/AppHeader";
@@ -9,7 +8,9 @@ import FeedbackService from "../../services/FeedbackService";
 import CallLogService from "../../services/CallLogService";
 import CallLog from "../../modals/CallLog";
 import { useForm } from 'react-hook-form';
-import { toast, ToastContainer } from "react-toastify";
+import {toast} from "react-toastify";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewFeedback = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -26,6 +27,7 @@ const ViewFeedback = () => {
     const [showRecentActivity, setShowRecentActivity] = useState(false);
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -161,8 +163,8 @@ const ViewFeedback = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+           <SidebarContainer />
+           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -240,7 +242,6 @@ const ViewFeedback = () => {
                     today={today}
                 />
             )}
-            <ToastContainer />
         </>
     );
 };

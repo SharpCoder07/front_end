@@ -1,8 +1,7 @@
 import { useState, useEffect} from 'react';
 import { useParams } from 'react-router-dom';
 import {  useForm} from 'react-hook-form';
-import { ToastContainer, toast } from 'react-toastify';
-import AppSidebar from '../../components/AppSidebar';
+import {toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
@@ -13,6 +12,8 @@ import SelectTag from '../../components/SelectTag';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import { Form } from 'react-bootstrap';
 import MobileNumberInput from '../../components/MobileNumberInput';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -26,6 +27,7 @@ const EditProfiling = () => {
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
+  const { showFullSidebar } = useSidebar();
   const [user, setUser ] = useState({});
  
   const handleUserData = (user) => {
@@ -164,8 +166,8 @@ const EditProfiling = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -456,7 +458,6 @@ const EditProfiling = () => {
                     </button>
                   </div>
                 </form>
-                <ToastContainer />
               </div>
             </div>
           </div>

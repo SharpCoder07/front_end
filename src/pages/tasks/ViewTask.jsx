@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import { FaRegEdit } from "react-icons/fa";
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
@@ -16,6 +15,8 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { useNavigate, useLocation } from "react-router-dom";
 import { taskStatusOptions } from '../../utils/OptionUtils';
 import { priorityOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 function ViewTask() {
   const { id } = useParams();
@@ -27,6 +28,7 @@ function ViewTask() {
   const [AssigneeList, setAssigneeList] = useState([]);
   const navigate = useNavigate();
   const location = useLocation();
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -227,8 +229,8 @@ function ViewTask() {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row">
@@ -303,8 +305,6 @@ function ViewTask() {
           onSubmit={onSubmitPriority}
           errors={errors}
         />
-
-        <ToastContainer containerId={"toast-container"} />
       </div>
     </>
   );

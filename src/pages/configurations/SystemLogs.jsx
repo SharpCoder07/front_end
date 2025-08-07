@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import SystemLogsService from '../../services/SystemLogsService';
@@ -11,6 +10,8 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const SystemLogs = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -21,6 +22,7 @@ const SystemLogs = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -95,8 +97,8 @@ const SystemLogs = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -155,8 +157,6 @@ const SystemLogs = () => {
                       handleView={(logId) => handleShowViewModal(logId)}
                       offset={offset}
                     />
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}

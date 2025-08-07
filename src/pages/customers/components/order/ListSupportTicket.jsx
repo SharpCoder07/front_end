@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BsPencil, BsBookmarksFill } from 'react-icons/bs';
 import UsersService from '../../../../services/UsersService';
-import { toast, ToastContainer } from "react-toastify";
+import {toast} from "react-toastify";
 import Assign from '../../../../modals/Assign';
 import EditTicketModal from '../modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
@@ -125,7 +125,6 @@ const ListSupportTicket = ({
                     )}
                 </tbody>
             </table>
-            <ToastContainer />
             {showStatusPriorityModal && (
                 <EditTicketModal
                     show={showStatusPriorityModal}
