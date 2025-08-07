@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import CustomersService from "../../services/CustomersService";
 import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast} from 'react-toastify';
 import { FaRegEdit } from "react-icons/fa";
 import AddressFormComponent from './components/address/AddressFormComponent';
 import AddressCardComponent from './components/address/AddressCardComponent';
@@ -28,7 +27,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Visit from './components/visit/Visit';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { customerStatusOptions } from '../../utils/OptionUtils';
-
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -49,6 +49,7 @@ const ViewCustomer = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
     const [superAdmin, setSuperAdmin] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -621,9 +622,8 @@ const ViewCustomer = () => {
 
     return (
         <>
-            <ToastContainer />
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">

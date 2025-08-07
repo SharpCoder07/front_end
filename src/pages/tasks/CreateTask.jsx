@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import {toast} from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateTask = () => {
   const navigate = useNavigate();
@@ -20,6 +20,7 @@ const CreateTask = () => {
   const [loading, setLoading] = useState(false);
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
+  const { showFullSidebar } = useSidebar();
   const today = new Date().toISOString().split('T')[0];
   const startDate = watch('start_date')
   const options = [
@@ -106,8 +107,8 @@ const CreateTask = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -268,7 +269,6 @@ const CreateTask = () => {
                     )}
                   </div>
                 </form>
-                <ToastContainer />
               </div>
             </div>
           </div>

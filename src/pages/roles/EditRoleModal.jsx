@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Modal } from 'react-bootstrap';
 import ModulesService from '../../services/ModuleService';
 import PermissionService from '../../services/PermissionService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 
 const EditModal = ({ data, show, handleSave, handleClose }) => {
   const { register, handleSubmit, setValue, formState: { errors } } = useForm();
@@ -208,7 +208,6 @@ const EditModal = ({ data, show, handleSave, handleClose }) => {
           </Modal.Body>
         </Modal>
       )}
-      <ToastContainer containerId={"main"} />
     </>
   );
 };

@@ -1,16 +1,19 @@
-import React from 'react';
-import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import { proposalStatusOptions, currencyOptions } from '../../../../src/utils/OptionUtils';
 import DocumentForm from '../../../components/DocumentForm';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 
 const EditProposal = () => {
+
+    const { showFullSidebar } = useSidebar();
+
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader />
         <div className="container-fluid">
           <PageHeader title="WFZ/24-25/PR/000018" className="btn btn-sm btn-primary" link_to="/proposals" button_label="Back" />

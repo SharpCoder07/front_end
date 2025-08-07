@@ -9,6 +9,8 @@ import { maskEmail, maskPhone } from '../utils/MaskUtils';
 import { TbTrash } from "react-icons/tb";
 import { useLocation } from 'react-router-dom';
 import { priorityOptions } from '../utils/OptionUtils';
+import { LiaSortAmountUpAltSolid, LiaSortAmountDownSolid } from 'react-icons/lia';
+import { BiSort } from 'react-icons/bi';
 
 const CommonTable = ({ loading,
   rows,
@@ -35,10 +37,32 @@ const CommonTable = ({ loading,
   currentPage,
   searchTerm,
   handleShowCoworkerModal = () => { },
-  statusOptions
+  statusOptions,
+  sortConfig = {},
+  onSortChange
 }) => {
   const location = useLocation();
   const [unmaskedField, setUnmaskedField] = useState({ rowId: null, field: null });
+  const [sort, setSort] = useState({ field: '', direction: '' });
+
+
+  const handleSort = (column) => {
+    if (!column.sortable) return;
+
+    const isAsc = sort.field === column.sortBy && sort.direction === 'asc';
+    const newDirection = isAsc ? 'desc' : 'asc';
+
+    const newSort = {
+      field: column.sortBy || column.accessor,
+      direction: newDirection
+    };
+
+    setSort(newSort);
+    onSortChange?.({
+      sortBy: newSort.field,
+      sortOrder: newSort.direction
+    });
+  };
   const toggleMask = (rowId, field) => {
     setUnmaskedField((prev) =>
       prev.rowId === rowId && prev.field === field ? { rowId: null, field: null } : { rowId, field }
@@ -74,7 +98,7 @@ const CommonTable = ({ loading,
     );
   };
 
-   const renderPriority = (row) => {
+  const renderPriority = (row) => {
     // Find the status option based on the row's status value
     const priorityOption = priorityOptions.find(option => option.value === row.priority);
     // Set default values if no matching status is found
@@ -207,11 +231,31 @@ const CommonTable = ({ loading,
                   if (col.accessor === 'action') {
                     return col.buttons?.includes('delete') && superAdmin;
                   }
-                  return col.accessor !== ''; // Keep other columns as before
+                  return col.accessor !== '' && col.visible !== false; // Keep other columns as before
                 })
                 .map((column) => (
-                  <th key={column.accessor} scope="col" className={`sticky-top ${column.freeze ? 'sticky-left' : ''}`}>
-                    {column.Header}
+                  <th
+                    key={column.accessor}
+                    scope="col"
+                    className={`sticky-top ${column.freeze ? 'sticky-left' : ''} ${column.sortable ? 'sortable' : ''}`}
+                    onClick={() => column.sortable && handleSort(column)}
+                  >
+                    <div className="d-flex align-items-center">
+                      {column.Header}
+                      {column.sortable && (
+                        <span className="ms-1" role="button">
+                          {sortConfig.sortBy === (column.sortBy || column.accessor) ? (
+                            sortConfig.sortOrder === 'asc' ? (
+                              <LiaSortAmountUpAltSolid />
+                            ) : (
+                              <LiaSortAmountDownSolid />
+                            )
+                          ) : (
+                            <BiSort />
+                          )}
+                        </span>
+                      )}
+                    </div>
                   </th>
                 ))}
             </tr>
@@ -285,7 +329,7 @@ const CommonTable = ({ loading,
                 )}
 
                 {columns
-                  .filter((col) => col.accessor !== '')
+                  .filter((col) => col.accessor !== '' && col.visible !== false)
                   .map((column) => (
                     <td key={column.accessor} className={column.freeze ? 'sticky-left' : ''}>
                       {(() => {

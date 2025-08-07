@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import { useForm } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
 import UsersService from '../../services/UsersService';
@@ -21,10 +20,12 @@ import usePreservedFilters from '../../hooks/usePreservedFilters';
 import FvAssign from '../../modals/FvAssign';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted,MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Profiling = ({ type, removeCreateButton }) => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -88,23 +89,34 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [user, setUser] = useState({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [superAdmin, setSuperAdmin] = useState(false);
+  const { showFullSidebar } = useSidebar();
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await ProfilingService.getAllProfiling({
-        page: currentPage,
+      const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        filters: appliedFilters,
+        filters: appliedFilters ?? {},
         type: type
-      });
+      }
+      if (viewMode === 'kanban') {
+        params.groupBy = 'status';
+      }
+      const response = await ProfilingService.getAllProfiling(params);
       if (response.status === 200 && response.data.success) {
-        setRows(response?.data?.data?.data);
-        setTotalPages(response?.data?.data?.totalPages);
-        setCurrentPage(response?.data?.data?.currentPage);
-        await fetchAssignees();
+        const profilingData = response?.data?.data;
+        if (viewMode === 'kanban') {
+          setKanbanData(profilingData?.data);
+        } else {
+          setRows(profilingData?.data);
+          setTotalPages(profilingData?.totalPages);
+         const backendPage = profilingData?.currentPage;
+          if (typeof backendPage === 'number' && backendPage !== currentPage) {
+            setCurrentPage(backendPage);
+          }
+        }
       } else {
         toast.error(response?.data?.message || 'Error in fetching profilings data:');
       }
@@ -114,31 +126,13 @@ const Profiling = ({ type, removeCreateButton }) => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, setCurrentPage]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, viewMode, currentPage, setCurrentPage]);
 
-  const fetchKanbanData = useCallback(async () => {
-    try {
-      const response = await ProfilingService.getAllProfiling({
-        page: currentPage,
-        limit: itemsPerPage,
-        search: debouncedSearchTerm,
-        offset: offset,
-        filters: appliedFilters,
-        groupBy: 'status'
-      });
-      setKanbanData(response.data.data.data || {});
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
 
   useEffect(() => {
     fetchData();
-    fetchKanbanData();
     setViewMode(defaultView);
-  }, [appliedFilters, fetchData, fetchKanbanData,defaultView]);
+  }, [appliedFilters, fetchData,defaultView]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -189,7 +183,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     );
   };
 
-   const handleStatusChange = async (profile, fromStatus, toStatus) => {
+  const handleStatusChange = async (profile, fromStatus, toStatus) => {
     try {
       await ProfilingService.changeProfilingStatus(profile.id, {
         data: { status: toStatus }
@@ -206,11 +200,11 @@ const Profiling = ({ type, removeCreateButton }) => {
       console.error('Failed to update status', err);
     }
   };
-  
+
   const handleViewChange = (view) => {
-  setViewMode(view);
-  setDefaultView(view);
-  localStorage.setItem('defaultView', view); // Persisting the preference
+    setViewMode(view);
+    setDefaultView(view);
+    localStorage.setItem('defaultView', view); // Persisting the preference
   };
 
   const fetchAssignees = async () => {
@@ -259,7 +253,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   };
 
-  
+
   const onSubmitFvAssignee = async (data) => {
     try {
       console.log("data is ", data.fv)
@@ -335,12 +329,14 @@ const Profiling = ({ type, removeCreateButton }) => {
     setPageLimit(e.target.value);
   };
 
-  const handleShowAssignModal = (profileIds) => {
+  const handleShowAssignModal = async(profileIds) => {
     setSelectedRows(profileIds);
+     await fetchAssignees();
     setShowAssignModal(true);
   }
-  const handleShowFvAssignModal = (profileIds) => {
+  const handleShowFvAssignModal = async(profileIds) => {
     setSelectedRows(profileIds);
+    await fetchAssignees();
     setShowFvAssignModal(true);
   }
   const handleCloseAssignModal = () => {
@@ -428,8 +424,8 @@ const Profiling = ({ type, removeCreateButton }) => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -551,8 +547,6 @@ const Profiling = ({ type, removeCreateButton }) => {
                         renderCard={renderCard}
                       />
                     )}
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
                       <Pagination

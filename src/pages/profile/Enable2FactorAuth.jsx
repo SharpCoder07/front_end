@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TwoFactorAuthService from '../../services/TwoFactorAuthService';
 import { useForm } from 'react-hook-form';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Enable2FactorAuth = () => {
     const { handleSubmit, register, formState: { errors } } = useForm();
     const [qrCode, setQrCode] = useState('');
     const [token, setToken] = useState('');
+    const { showFullSidebar } = useSidebar();
 
     const generateSecret = async () => {
         try {
@@ -38,8 +40,8 @@ const Enable2FactorAuth = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader title="Two-Factor Authentication" />
                 <div className="container-fluid p-4">
                     <PageHeader title="Two-Factor Authentication" />

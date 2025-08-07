@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import logo from "./logo.png";
+import logo from "../../Images/logo.png";
 import {
   AiOutlineProfile, AiFillLock
 } from "react-icons/ai";
@@ -16,7 +16,7 @@ import {
   IoNewspaperOutline, IoSettingsOutline, IoPaperPlaneOutline
 } from "react-icons/io5";
 import {
-  FaUsers, FaRegUser, FaLink
+  FaUsers, FaRegUser, FaLink, FaBars
 } from "react-icons/fa";
 import {
   GrDocumentConfig, GrCurrency
@@ -44,11 +44,10 @@ import {
 } from "react-icons/lu";
 import { PiMoneyWavy } from "react-icons/pi";
 
-import { navigation } from '../utils/Navigation';
+import { navigation } from '../../utils/Navigation';
 import { useSelector } from 'react-redux';
-import { hasModuleAccess } from '../utils/UserAccess';
+import { hasModuleAccess } from '../../utils/UserAccess';
 import { GrConfigure } from "react-icons/gr";
-
 
 const iconMap = {
   MdDashboard, AiOutlineProfile, AiFillLock, MdOutlinePendingActions, MdOutlineVerifiedUser,
@@ -60,7 +59,7 @@ const iconMap = {
   PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy
 };
 
-export default function AppSidebar() {
+export default function AppSidebar({ onToggle }) {
   const location = useLocation();
   const [navItems, setNavItems] = useState([]);
   const [collapsed, setCollapsed] = useState({});
@@ -102,44 +101,44 @@ export default function AppSidebar() {
                 <>
                   {(hasModuleAccess(user, item.name) || item.isDefault) && (
                     <>
+                      <NavLink
+                        className={`nav-link ${isActive(item) ? 'active' : ''}`}
+                        to="#"
+                        role="button"
+                        data-bs-toggle="collapse"
+                        aria-expanded={collapsed[id] || isActive(item) ? "true" : "false"}
+                        aria-controls={id}
+                        onClick={() =>
+                          setCollapsed(prev => ({
+                            ...prev,
+                            [id]: !prev[id],
+                          }))
+                        }
+                      >
+                        {iconMap[item.icon] && React.createElement(iconMap[item.icon], {
+                          style: { fontSize: '20px', marginRight: '10px' }
+                        })}
+                        {item.label}
+                      </NavLink>
+                      <div className={`collapse ${collapsed[id] || isActive(item) ? 'show' : ''}`} id={id}>
+                        {renderMenuItems(item.subItems, parentKey + item.label)}
+                      </div>
+                    </>
+                  )}
+                </>
+              ) : (
+                (hasModuleAccess(user, item.name) || item.isDefault) && (
+                  <>
                     <NavLink
-                      className={`nav-link ${isActive(item) ? 'active' : ''}`}
-                      to="#"
-                      role="button"
-                      data-bs-toggle="collapse"
-                      aria-expanded={collapsed[id] || isActive(item) ? "true" : "false"}
-                      aria-controls={id}
-                      onClick={() =>
-                        setCollapsed(prev => ({
-                          ...prev,
-                          [id]: !prev[id],
-                        }))
-                      }
+                      className={`nav-link ${location.pathname === item.link ? 'active' : ''}`}
+                      to={item.link}
                     >
                       {iconMap[item.icon] && React.createElement(iconMap[item.icon], {
                         style: { fontSize: '20px', marginRight: '10px' }
                       })}
                       {item.label}
                     </NavLink>
-                    <div className={`collapse ${collapsed[id] || isActive(item) ? 'show' : ''}`} id={id}>
-                      {renderMenuItems(item.subItems, parentKey + item.label)}
-                    </div>
-                    </>
-                  )}
-                </>
-              ) : (
-                (hasModuleAccess(user, item.name) || item.isDefault) && (
-                <>
-                  <NavLink
-                    className={`nav-link ${location.pathname === item.link ? 'active' : ''}`}
-                    to={item.link}
-                  >
-                    {iconMap[item.icon] && React.createElement(iconMap[item.icon], {
-                      style: { fontSize: '20px', marginRight: '10px' }
-                    })}
-                    {item.label}
-                  </NavLink>
-                </>
+                  </>
                 )
               )}
             </li>
@@ -150,7 +149,7 @@ export default function AppSidebar() {
   };
 
   return (
-    <div data-bs-theme="">
+    <div data-bs-theme="light">
       <nav className="navbar navbar-vertical fixed-start navbar-expand-md" id="sidebar">
         <button
           className="navbar-toggler"
@@ -164,9 +163,20 @@ export default function AppSidebar() {
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        <NavLink className="navbar-brand" to="/dashboard">
-          <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
-        </NavLink>
+        <div className="d-flex align-items-center">
+          <NavLink className="navbar-brand" to="/dashboard">
+            <img src={logo} className="navbar-brand-img mx-auto" alt="Logo" />
+          </NavLink>
+
+          {/* Sidebar Toggle Button */}
+          <button
+            className="btn  p-0 ms-5 mb-2 text-secondary btn-hide"
+            onClick={onToggle}
+          >
+            <FaBars size={25} />
+          </button>
+        </div>
+
 
         <div className="collapse navbar-collapse" id="sidebarCollapse">
           <ul className="navbar-nav">
