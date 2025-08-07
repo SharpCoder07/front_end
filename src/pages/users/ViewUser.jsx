@@ -97,11 +97,6 @@ const ViewUser = () => {
             render: (designation) => designation?.name || 'N/A'
         },
         {
-            label: 'Company',
-            key: 'company',
-            render: (company) => company?.name || 'N/A'
-        },
-        {
             label: 'Role(s)',
             key: 'roles',
             render: (roles) =>

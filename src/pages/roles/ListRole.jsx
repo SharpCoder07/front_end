@@ -4,7 +4,8 @@ import PageHeader from "../../components/PageHeader";
 import RolesService from "../../services/RolesService";
 import { useNavigate } from "react-router-dom";
 import EditRoleModal from "./EditRoleModal";
-import { toast} from "react-toastify";
+import { toast } from "react-toastify";
+
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';

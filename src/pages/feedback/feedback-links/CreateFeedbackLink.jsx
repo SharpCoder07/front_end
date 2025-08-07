@@ -365,7 +365,8 @@ const CreateFeedbackLink = () => {
                 productList={productList}
                 setValue={productForm.setValue}
                 initialValues={editingProduct}
-                watch={watch}
+                watch={productForm.watch}
+
             />
             <EmployeeFormModal
                 show={showEmployeeFormModal}

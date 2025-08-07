@@ -39,7 +39,7 @@ const ListUser = () => {
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
     { Header: '#', accessor: 'id', sample: 'Sample Data' },
-    { Header: 'Company', accessor: 'company.name', sample: 'Sample Data' },
+    { Header: 'Company', accessor: 'company.name', sample: 'Sample Data', visible: false },
     { Header: 'Name', accessor: 'name', sample: 'Sample Data' },
     { Header: 'Email', accessor: 'email', sample: 'Sample Data' },
     { Header: 'Phone No', accessor: 'phone', sample: 'Sample Data' },

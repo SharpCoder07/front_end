@@ -92,13 +92,8 @@ const CreateUser = () => {
 
   useEffect(() => {
     if (user?.company_id) {
-      fetchCompanyOptions("").then(options => {
-        const matched = options.find(opt => opt.value === user.company_id);
-        if (matched) {
-          setSelectedCompany(matched);
-          setValue("company_id", matched.value); // ✅ Important
-        }
-      });
+      setSelectedCompany({ value: user.company_id, label: user.company.name });
+      setValue("company_id", user.company_id); // ✅ Important
     }
     fetchDepartmentOptions();
   }, [setValue, user]);
@@ -118,23 +113,6 @@ const CreateUser = () => {
     }
   }
 
-  const fetchCompanyOptions = async (inputValue) => {
-    try {
-      const companyList = await CompanyService.listAll(inputValue);
-      if (companyList && Array.isArray(companyList.data.data)) {
-        return companyList.data.data.map(company => ({
-          value: company.id,
-          label: company.name
-        }));
-      } else {
-        console.error('Expected an array in companyList.data.data, but got:', companyList.data);
-        return [];
-      }
-    } catch (error) {
-      console.error('Error fetching companies:', error);
-      return [];
-    }
-  }
   return (
     <>
         <SidebarContainer />
@@ -154,30 +132,16 @@ const CreateUser = () => {
               <div className="card row p-4">
                 <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <label className="form-label">Company</label>
-                        <Controller
-                          name="company_id"
-                          control={control}
-                          rules={{ required: "Company is required" }}
-                          render={({ field }) => (
-                            <AsyncSelect
-                              {...field}
-                              cacheOptions
-                              defaultOptions
-                              loadOptions={fetchCompanyOptions}
-                              onChange={(selectedOption) => {
-                                setSelectedCompany(selectedOption);
-                                field.onChange(selectedOption ? selectedOption.value : null);
-                              }}
-                              value={selectedCompany}
-                              placeholder="Select a company" />
-                          )}
-                        />
-                        {errors.company_id && <div className="text-danger">{errors.company_id.message}</div>}
-                      </div>
-                    </div>
+                    {/* <div className="col-12 col-md-6"> */}
+                    {/* <div className="form-group"> */}
+                    <input type="hidden" name="company_id" id="company_id"
+                      value={selectedCompany?.value}
+                      {...register('company_id')}
+                      className={`form-control ${errors.company_id ? 'is-invalid' : ''}`}
+                    />
+                    {errors.company_id && <div className="text-danger">{errors.company_id.message}</div>}
+                    {/* </div> */}
+                    {/* </div> */}
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Name</label>
@@ -190,6 +154,22 @@ const CreateUser = () => {
                           className={`form-control ${errors.name ? 'is-invalid' : ''}`}
                         />
                         {errors.name && <div className="text-danger">{errors.name.message}</div>}
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Employee Id</label>
+                        <input
+                          type="text"
+                          {...register('profile.emp_id', {
+                            maxLength: {
+                              value: 16,
+                              message: 'Employee ID must be 16 characters long'
+                            }
+                          })}
+                          className={`form-control ${errors?.emp_id ? 'is-invalid' : ''}`}
+                        />
+                        {errors?.profile?.emp_id && <div id="empIdError" className="text-danger">{errors?.profile?.emp_id?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -247,8 +227,8 @@ const CreateUser = () => {
                         )}
                           onChange={async (e) => {
                             const value = e.target.value;
-                            setValue('ext', value);
-                            await trigger('ext');
+                            setValue('profile.ext', value);
+                            await trigger('profile.ext');
                           }}
                         />
                         {errors.profile?.ext && <div className="text-danger">{errors.profile.ext.message}</div>}
