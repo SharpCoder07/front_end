@@ -1,9 +1,8 @@
-import AppSidebar from "../../components/AppSidebar"
 import AppHeader from "../../components/AppHeader"
 import PageHeader from "../../components/PageHeader"
 import ProductService from "../../services/ProductService"
 import { useEffect, useState, useCallback } from "react"
-import { ToastContainer, toast } from "react-toastify"
+import {toast } from "react-toastify"
 import ViewProductModal from "./ViewProductModal"
 import ImportFile from "../../modals/ImportFile"
 import Pagination from '../../components/Pagination';
@@ -18,6 +17,8 @@ import { useForm } from "react-hook-form"
 import CategoryService from "../../services/CategoryService"
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 import { productStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListProduct = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
@@ -54,6 +55,7 @@ const ListProduct = () => {
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -274,8 +276,8 @@ const ListProduct = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -367,8 +369,6 @@ const ListProduct = () => {
                                             searchTerm={debouncedSearchTerm}
                                             statusOptions={productStatusOptions}
                                         />
-                                        <ToastContainer />
-
                                         {/* Pagination Component */}
                                         <Pagination
                                             currentPage={currentPage}
@@ -418,7 +418,6 @@ const ListProduct = () => {
                     type={'product'}
                 />
             )}
-            <ToastContainer containerId={'main'} />
         </>
     )
 }

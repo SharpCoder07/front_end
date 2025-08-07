@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BsPencil, BsBookmarksFill } from 'react-icons/bs';
 import UsersService from '../../../../services/UsersService';
-import { toast, ToastContainer } from "react-toastify";
+import {toast} from "react-toastify";
 import Assign from '../../../../modals/Assign';
 import EditTicketModal from '../modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
@@ -20,7 +20,7 @@ const ListSupportTicket = ({
     changeStatusOrPriority,
     submitAssign,
 }) => {
-    const { formState: { errors }, control, handleSubmit, reset } = useForm();
+    const { formState: { errors }, control, handleSubmit, reset, register } = useForm();
     const [columnType, setColumnType] = useState(null);
     const [ticketId, setTicketId] = useState('');
     const [usersList, setUsersList] = useState([]);
@@ -125,7 +125,6 @@ const ListSupportTicket = ({
                     )}
                 </tbody>
             </table>
-            <ToastContainer />
             {showStatusPriorityModal && (
                 <EditTicketModal
                     show={showStatusPriorityModal}
@@ -137,6 +136,7 @@ const ListSupportTicket = ({
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={register}
                 />
             )}
             {showAssignModal && (

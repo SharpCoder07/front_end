@@ -1,22 +1,24 @@
 import { useState } from 'react'
 import AppHeader from '../../../components/AppHeader'
-import AppSidebar from '../../../components/AppSidebar'
 import PageHeader from '../../../components/PageHeader'
 import { Link } from 'react-router-dom'
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const ListCreditNote = () => {
     const openModal = () => {
         console.log('open modal')
     }
  const [user, setUser] = useState({});
-     const handleUserData = (user) => {
+ const { showFullSidebar } = useSidebar();
+ const handleUserData = (user) => {
          setUser(user);
      }  
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <PageHeader title="Credit Notes" className="btn btn-sm btn-primary" link_to="/credit-notes/create" button_title="Create" button_label="Create" />

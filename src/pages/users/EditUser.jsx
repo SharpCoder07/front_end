@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import { useNavigate, useParams } from 'react-router-dom/dist';
@@ -14,6 +13,8 @@ import DesignationService from '../../services/DesignationService';
 import Select from 'react-select'
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditUser = () => {
     const { register, handleSubmit, control, reset, formState: { errors }, trigger, setValue } = useForm();
@@ -23,8 +24,8 @@ const EditUser = () => {
     const navigate = useNavigate();
     const [departmentOptions, setDepartmentOptions] = useState([]);
     const [designationOptions, setDesignationOptions] = useState([]);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
-
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -57,7 +58,7 @@ const EditUser = () => {
                         reset({
                             ...userData,
                             roles: userData.roles.map(role => role.id),
-                           profile: {
+                            profile: {
                                 ...userData.profile,
                                 doj: userData?.profile?.doj ? userData?.profile?.doj.split('T')[0] : '',
                                 dob: userData?.profile?.dob ? userData?.profile?.dob.split('T')[0] : '',
@@ -88,24 +89,6 @@ const EditUser = () => {
         } catch (error) {
             handleApiError(error);
             console.log('Error in updating user:', [error]);
-        }
-    }
-
-    const fetchCompanyOptions = async (inputValue) => {
-        try {
-            const companyList = await CompanyService.listAll(inputValue);
-            if (companyList && Array.isArray(companyList.data.data)) {
-                return companyList.data.data.map(company => ({
-                    value: company.id,
-                    label: company.name
-                }));
-            } else {
-                console.error('Expected an array in companyList.data.data, but got:', companyList.data);
-                return [];
-            }
-        } catch (error) {
-            console.error('Error fetching companies:', error);
-            return [];
         }
     }
 
@@ -169,8 +152,8 @@ const EditUser = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -187,30 +170,16 @@ const EditUser = () => {
                             <div className="card row p-4">
                                 <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
-                                        <div className="col-12 col-md-6">
-                                            <div className="form-group">
-                                                <label className="form-label">Company</label>
-                                                <Controller
-                                                    name="company_id"
-                                                    control={control}
-                                                    rules={{ required: "Company is required" }}
-                                                    render={({ field }) => (
-                                                        <AsyncSelect
-                                                            {...field}
-                                                            cacheOptions
-                                                            defaultOptions
-                                                            loadOptions={fetchCompanyOptions}
-                                                            onChange={(selectedOption) => {
-                                                                setSelectedCompany(selectedOption);
-                                                                field.onChange(selectedOption ? selectedOption.value : null);
-                                                            }}
-                                                            value={selectedCompany}
-                                                            placeholder="Select a company" />
-                                                    )}
-                                                />
-                                                {errors.company_id && <div className="text-danger">{errors.company_id.message}</div>}
-                                            </div>
-                                        </div>
+                                        {/* <div className="col-12 col-md-6">
+                                            <div className="form-group"> */}
+                                        <input type="hidden" name="company_id" id="company_id"
+                                            value={selectedCompany?.value}
+                                            {...register('company_id')}
+                                            className={`form-control ${errors.company_id ? 'is-invalid' : ''}`}
+                                        />
+                                        {errors.company_id && <div className="text-danger">{errors.company_id.message}</div>}
+                                        {/* </div>
+                                        </div> */}
                                         <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="form-label">Name</label>
@@ -223,6 +192,22 @@ const EditUser = () => {
                                                     className={`form-control ${errors.name ? 'is-invalid' : ''}`}
                                                 />
                                                 {errors.name && <div className="text-danger">{errors.name.message}</div>}
+                                            </div>
+                                        </div>
+                                        <div className="col-12 col-md-6">
+                                            <div className="form-group">
+                                                <label className="form-label">Employee Id</label>
+                                                <input
+                                                    type="text"
+                                                    {...register('profile.emp_id', {
+                                                        maxLength: {
+                                                            value: 14,
+                                                            message: 'Employee ID must be at most 14 characters'
+                                                        }
+                                                    })}
+                                                    className={`form-control ${errors.emp_id ? 'is-invalid' : ''}`}
+                                                />
+                                                {errors.emp_id && <div classemp_id="text-danger">{errors.emp_id.message}</div>}
                                             </div>
                                         </div>
                                         <div className="col-12 col-md-6">
@@ -280,8 +265,8 @@ const EditUser = () => {
                                                 )}
                                                     onChange={async (e) => {
                                                         const value = e.target.value;
-                                                        setValue('ext', value);
-                                                        await trigger('ext');
+                                                        setValue('profile.ext', value);
+                                                        await trigger('profile.ext');
                                                     }}
                                                 />
                                                 {errors?.profile?.ext && <div className="text-danger">{errors.profile.ext.message}</div>}
@@ -298,7 +283,7 @@ const EditUser = () => {
                                         <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="mb-1 form-label">Date of Birth</label>
-                                                <input type='date' className="form-control" {...register('profile.dob')}  max={new Date().toISOString().split('T')[0]}/>
+                                                <input type='date' className="form-control" {...register('profile.dob')} max={new Date().toISOString().split('T')[0]} />
                                                 {errors?.profile?.dob && <div className="text-danger">{errors.profile.dob.message}</div>}
                                             </div>
                                         </div>
@@ -404,7 +389,6 @@ const EditUser = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

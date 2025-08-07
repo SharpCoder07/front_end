@@ -16,6 +16,7 @@ import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField'
 import { DynamicFields } from '../../components/DynamicFields';
 import { toProperCase } from '../../utils/ProperCase';
 import MobileNumberInput from '../../components/MobileNumberInput';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
@@ -84,7 +85,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         fv_assigned_to: formData.fv_assigned_to?.value || null,
       }
     };
-console.log("request Body", requestBody)
+    console.log("request Body", requestBody)
     try {
       const response = await LeadsService.create(requestBody);
       if (response.status === 201) {
@@ -96,6 +97,7 @@ console.log("request Body", requestBody)
       }
     } catch (error) {
       setLoading(false);
+      handleApiError(error);
       if (error.errors) {
         error.errors.forEach((fieldError) => {
           setError(fieldError.field, {
@@ -323,7 +325,7 @@ console.log("request Body", requestBody)
                       </option>
                     ))}
                   </Form.Control>
-                  {errors?.source && <div className="invalid-feedback">{errors?.source?.message}</div>}
+                  {errors?.source && <div className="text-danger">{errors?.source?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-md-3">
@@ -418,7 +420,7 @@ console.log("request Body", requestBody)
                             placeholder="Enter company name"
                           />
                           {errors.company && (
-                            <div className="invalid-feedback d-block">
+                            <div className="text-danger">
                               {errors.company.message}
                             </div>
                           )}
@@ -437,8 +439,9 @@ console.log("request Body", requestBody)
                     label="Company Type"
                     options={companyTypeOptions}
                     isRequired={true}
+                    errors={errors}
                   />
-                  {errors?.company_type && <div className="invalid-feedback">{errors?.company_type?.message}</div>}
+                  {errors?.company_type && <div className="text-danger">{errors?.company_type?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mb-4">
@@ -455,7 +458,7 @@ console.log("request Body", requestBody)
                     className={`form-control ${errors?.email ? 'is-invalid' : ''}`}
                     placeholder="Enter email address"
                   />
-                  {errors?.email && <div className="invalid-feedback">{errors?.email?.message}</div>}
+                  {errors?.email && <div className="text-danger">{errors?.email?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mb-4">
@@ -464,22 +467,22 @@ console.log("request Body", requestBody)
                     name="phone"
                     control={control}
                     error={errors?.phone}
-                    isRequired={false}
                   />
-                  {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
+                  {errors?.phone && <div className="text-danger">{errors?.phone?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <SelectTag
-                    name="employee_count"
+                   name="employee_count"
                     control={control}
-                    label="Employee Count"
-                    options={empoyeeCountOptions}
+                    label="employee count"
                     isRequired={true}
+                    options={empoyeeCountOptions}
+                    errors={errors}
                   />
                 </Form.Group>
-                {errors?.employee_count && <div className="invalid-feedback">{errors?.employee_count?.message}</div>}
+                {errors?.employee_count && <div className="text-danger">{errors?.employee_count?.message}</div>}
               </div>
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
@@ -553,7 +556,7 @@ console.log("request Body", requestBody)
                     className={`form-control ${errors?.zipcode ? 'is-invalid' : ''}`}
                     placeholder="Enter zipcode"
                   />
-                  {errors?.zipcode && <div className="invalid-feedback">{errors?.zipcode?.message}</div>}
+                  {errors?.zipcode && <div className="text-danger">{errors?.zipcode?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mb-4">
@@ -570,7 +573,7 @@ console.log("request Body", requestBody)
                     className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                     placeholder="Enter contact person name"
                   />
-                  {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
+                  {errors?.name && <div className="text-danger">{errors?.name?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mb-4">
@@ -599,14 +602,34 @@ console.log("request Body", requestBody)
                   <Form.Control type="text" {...register('tags')} placeholder='Tags' />
                 </Form.Group>
               </div>
-              <div className="col-12 col-md-12 mb-4">
+              <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <Form.Control type="text" {...register('bom')} placeholder='Enter BOM(Bill of material) value' />
                 </Form.Group>
               </div>
+              <div className="col-12 col-md-6 mb-4">
+                <Form.Group>
+                  <Form.Control type="text"
+                    className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
+                    {...register('linkedin_url', {
+                      maxLength: {
+                        value: 255,
+                        message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
+                      }
+                    })} placeholder='LinkedIn profile URL' />
+
+                  {errors?.linkedin_url && <div className="text-danger">{errors?.linkedin_url?.message}</div>}
+                </Form.Group>
+              </div>
               <div className="col-12 col-md-12 mb-4">
                 <Form.Group>
-                  <Form.Control as="textarea" {...register('description')} placeholder='Enter description' />
+                  <Form.Control as="textarea" {...register('description', {
+                      maxLength: {
+                        value: 255,
+                        message: "Description must be shorter than or equal to 255 characters."
+                      }
+                    }
+                  )} placeholder='Enter description' />
                 </Form.Group>
               </div>
               <DynamicFields
@@ -625,10 +648,12 @@ console.log("request Body", requestBody)
                 onChange={(value) => { }}
               />
             </div>
-            <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
-            <Button variant="primary" size="sm" type="submit" className="ms-2">
-              {isSubmitting ? 'Creating...' : 'Create'}
-            </Button>
+            <div className='text-end'>
+              <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
+              <Button variant="primary" size="sm" type="submit" className="ms-2">
+                {isSubmitting ? 'Creating...' : 'Create'}
+              </Button>
+            </div>
           </Form>
         </Modal.Body>
       </Modal>

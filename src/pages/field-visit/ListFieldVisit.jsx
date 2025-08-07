@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import AppHeader from '../../components/AppHeader'
-import AppSidebar from '../../components/AppSidebar'
 import PageHeader from '../../components/PageHeader'
-import { ToastContainer, toast } from 'react-toastify'
+import {toast} from 'react-toastify'
 import FieldVisitService from '../../services/FieldVisitService'
 import Filters from '../../components/Filters'
 import Pagination from '../../components/Pagination'
@@ -24,6 +23,8 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { DateFormat } from '../../utils/DateFormat';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListFieldVisit = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
@@ -48,6 +49,7 @@ const ListFieldVisit = () => {
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
     const [showCoworkerModal , setShowCoworkerModal] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const statusColumn = [
         'in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'
     ];
@@ -345,8 +347,8 @@ const ListFieldVisit = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -477,9 +479,6 @@ const ListFieldVisit = () => {
                     </div>
                 </div>
             </div>
-
-            <ToastContainer />
-
             {showAssignModal && (
                 <Assign
                     show={showAssignModal}

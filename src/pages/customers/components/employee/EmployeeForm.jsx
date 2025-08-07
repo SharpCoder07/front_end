@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 // import DepartmentService from "../../../../services/DepartmentService";
 import DesignationService from "../../../../services/DesignationService";
-import { toast, ToastContainer } from "react-toastify";
+import {toast} from "react-toastify";
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import MobileNumberInput from "../../../../components/MobileNumberInput";
 
@@ -402,7 +402,6 @@ const EmployeeForm = (props) => {
                     </form>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

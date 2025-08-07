@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import CustomersService from "../../services/CustomersService";
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import CommonTable from '../../components/CommonTable';
 import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
@@ -20,6 +19,9 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { customerStatusOptions } from '../../utils/OptionUtils';
+import ColumnSelector from '../../components/ColumnSelector';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Customer = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit, isReady } = usePreservedFilters("/customers");
@@ -35,18 +37,10 @@ const Customer = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
-  const handleUserData = (user) => {
-    setUser(user);
-    setSuperAdmin(user?.is_super_admin || false);
-  }
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
-  const [kanbanData, setKanbanData] = useState({});
-  const statusColumn = [
-    'active', 'inactive', 'blacklisted',
-  ];
-
-  const columns = [
+  const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
+   const columns = [
     { Header: '', accessor: '' },
     { Header: '#', accessor: 'id' },
     { Header: 'Company', accessor: 'company', freeze: true },
@@ -59,9 +53,29 @@ const Customer = () => {
     { Header: 'Country', accessor: 'country' },
     { Header: 'Status', accessor: 'status' },
     { Header: 'Created By', accessor: 'createdBy' },
+    { Header: 'Created At', accessor: 'createdAt', sortBy: 'createdAt', sortable: true, },
     { Header: 'Action', accessor: 'action', buttons: ['delete'] },
 
   ];
+  const [visibleColumns, setVisibleColumns] = useState(columns.map(col => ({ ...col, visible: col.visible ?? true })));
+
+
+  const handleUserData = (user) => {
+    setUser(user);
+    setSuperAdmin(user?.is_super_admin || false);
+  }
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
+  const [kanbanData, setKanbanData] = useState({});
+  const statusColumn = [
+    'active', 'inactive', 'blacklisted',
+  ];
+
+ 
+
+
+const handleSortChange = (newSortConfig) => {
+    setSortConfig(newSortConfig);
+  };
 
   const fetchData = useCallback(async () => {
     try {
@@ -71,6 +85,8 @@ const Customer = () => {
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters,
+        sortBy: sortConfig.sortBy,
+        sortOrder: sortConfig.sortOrder,
       }
       if (viewMode === 'kanban') {
         params.groupBy = 'status';
@@ -96,7 +112,7 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode, setCurrentPage]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, sortConfig.sortBy, sortConfig.sortOrder, viewMode, currentPage, setCurrentPage]);
 
   useEffect(() => {
     if (isReady) {
@@ -237,8 +253,8 @@ const Customer = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -303,6 +319,12 @@ const Customer = () => {
                           {/* Use the Filters component here */}
                           <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomersService.getCustomersFilter} />
                         </div>
+                        <div className="col-auto me-n3 position-relative">
+                            <ColumnSelector
+                              visibleColumns={visibleColumns}
+                              setVisibleColumns={setVisibleColumns}
+                            />
+                        </div>
                       </div>
                     </div>
 
@@ -311,7 +333,7 @@ const Customer = () => {
                       <CommonTable
                         loading={loading}
                         rows={rows}
-                        columns={columns}
+                        columns={visibleColumns}
                         selectedRows={selectedRows}
                         setSelectedRows={setSelectedRows}
                         basePath="customers"
@@ -324,6 +346,8 @@ const Customer = () => {
                         currentPage={currentPage}
                         searchTerm={debouncedSearchTerm}
                         statusOptions={customerStatusOptions}
+                        sortConfig={sortConfig}
+                        onSortChange={handleSortChange}
                       />
                     ) : (
                       <Kanban
@@ -336,8 +360,6 @@ const Customer = () => {
                         renderCard={renderCard}
                       />
                     )}
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
                       <Pagination

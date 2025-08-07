@@ -1,18 +1,19 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
-import AppSidebar from '../../components/AppSidebar';
+import {toast} from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import configurationService from '../../services/ConfigurationsServices';
 import { AllCurrency } from '../../utils/AllCurrency';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Currency = () => {
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
   const [loading, setLoading] = useState(false);
   const [id, setId] = useState('');
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
-
   const handleUserData = (userData) => {
     setUser(userData);
   };
@@ -86,8 +87,8 @@ const Currency = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -136,7 +137,6 @@ const Currency = () => {
           </div>
         </div>
       </div>
-      <ToastContainer />
     </>
   );
 };

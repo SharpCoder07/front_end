@@ -1,9 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import AppSidebar from '../../components/AppSidebar';
+import { toast} from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
@@ -19,13 +17,15 @@ import { Form } from 'react-bootstrap';
 import { DynamicFields } from '../../components/DynamicFields';
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditLead = () => {
     const { id } = useParams();
     const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setValue, watch } = useForm({
         defaultValues: {
             products: []
-        }
+        },
     });
     const [assigneeList, setAssigneeList] = useState([]);
     const [productList, setProductList] = useState([]);
@@ -33,6 +33,7 @@ const EditLead = () => {
     const [stateList, setStateList] = useState([]);
     const [cityList, setCityList] = useState([]);
     const [selectedCountry, setSelectedCountry] = useState(null);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -222,9 +223,8 @@ const EditLead = () => {
 
     return (
         <>
-            <ToastContainer />
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -465,9 +465,22 @@ const EditLead = () => {
                                     <div className="col-md-6">
                                         <input type="text" className="form-control" {...register('tags')} placeholder='Tags' />
                                     </div>
-                                    <div className="col-12 col-md-12">
+                                    <div className="col-12 col-md-6">
                                         <Form.Group>
                                             <Form.Control type="text" {...register('bom')} placeholder='Enter BOM(Bill of material) value' />
+                                        </Form.Group>
+                                    </div>
+                                    <div className="col-12 col-md-6 mb-4">
+                                        <Form.Group>
+                                            <Form.Control type="text"
+                                            className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
+                                            {...register('linkedin_url', {
+                                                maxLength: {
+                                                    value: 255,
+                                                    message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
+                                                }
+                                            })} placeholder='LinkedIn profile URL' />
+                                        {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
                                         </Form.Group>
                                     </div>
                                     <div className="col-12 col-md-12">

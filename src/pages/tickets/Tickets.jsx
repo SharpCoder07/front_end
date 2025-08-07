@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
 import ListSupportTicket from './ListSupportTicket';
 import ListSubscriptionPlanTicket from './ListSubscriptionPlanTicket';
@@ -28,6 +27,9 @@ import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
 import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { Link } from 'react-router-dom';
+import Loader from '../../components/Loader';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -65,6 +67,7 @@ const Tickets = () => {
     const [unassignCountAnonymous, setUnassignCountAnonymous] = useState(0);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
+    const { showFullSidebar } = useSidebar();
     const statusColumn = [
         'open', 'closed', 'reopened', 'disputed', 'observation',
         'archived'
@@ -85,13 +88,16 @@ const Tickets = () => {
         }
         try {
             setLoading(true);
-            const response = await service.getAll({
-                page: currentPage,
+            let params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
                 filters: appliedFilters,
-            });
+            }
+            if (viewMode === 'kanban') {
+                params.groupBy = 'status';
+            }
+            const response = await service.getAll(params);
             if (response.status === 200) {
                 setRows(response?.data?.data?.tickets);
                 setTotalPages(response?.data?.data?.totalPages);
@@ -103,6 +109,7 @@ const Tickets = () => {
                 } else if (activeTab === 'anonymous') {
                     setUnassignCountAnonymous(response?.data?.data?.unAssignedCount || 0);
                 }
+                setKanbanData(response?.data?.data?.tickets || {});
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
@@ -112,56 +119,11 @@ const Tickets = () => {
             setLoading(false);
         }
 
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
-
-    const fetchTicketsByStatus = useCallback(async () => {
-        let fetchMethod;
-
-        switch (activeTab) {
-            case 'support':
-                fetchMethod = ProductTicketService.getAll;
-                break;
-            case 'subscription':
-                fetchMethod = SubscriptionTicketService.getAll;
-                break;
-            case 'anonymous':
-                fetchMethod = AnonymousTicketService.getAll;
-                break;
-            default:
-                toast.error('Invalid tab selected');
-                return;
-        }
-        try {
-            setLoading(true);
-
-            const response = await fetchMethod({
-                page: currentPage,
-                limit: itemsPerPage,
-                search: debouncedSearchTerm,
-                offset: offset,
-                filters: appliedFilters,
-                groupBy: 'status'
-            });
-            if (response?.status === 200) {
-                const tickets = response?.data?.data?.tickets;
-                setKanbanData(tickets);
-            } else {
-                toast.error('Failed to fetch tickets');
-            }
-        } catch (error) {
-            toast.error(
-                error?.response?.data?.message || error?.message || 'Error in getting tickets data by status'
-            );
-            console.error('Error in getting ticket data', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
+    }, [activeTab, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode]);
 
     useEffect(() => {
         fetchTickets();
-        fetchTicketsByStatus();
-    }, [appliedFilters, fetchTickets, fetchTicketsByStatus]);
+    }, [appliedFilters, fetchTickets]);
 
     const handleStatusChange = useCallback(
         async (tickets, fromStatus, toStatus) => {
@@ -262,10 +224,10 @@ const Tickets = () => {
                         <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
                     </div>
 
-                     <div className='d-flex justify-content-between'>
+                    <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Assigned To :</h4>
                         <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
-                     </div>
+                    </div>
 
                     <div className="text-end py-2">
                         <Link to={`/tickets/${ticket.id}/premium`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
@@ -292,10 +254,10 @@ const Tickets = () => {
                         <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
                     </div>
 
-                     <div className='d-flex justify-content-between'>
+                    <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Assigned To :</h4>
                         <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
-                     </div>
+                    </div>
 
                     <div className="text-end py-2">
                         <Link to={`/tickets/${ticket.id}/anonymous`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
@@ -633,8 +595,8 @@ const Tickets = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -766,14 +728,11 @@ const Tickets = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="table-responsive">
-                                        {loading && (
-                                            <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
-                                                <div className="spinner-border text-primary" role="status">
-                                                    <span className="visually-hidden">Loading...</span>
-                                                </div>
-                                            </div>
-                                        )}
+                                    <div className="table-responsive position-relative">
+                                        {/* Overlay loader */}
+                                        { loading && <Loader /> }
+
+                                        {/* Content: optionally you can short-circuit to not render children while loading */}
                                         {activeTab === 'support' && (
                                             viewMode === 'table' ? (
                                                 <ListSupportTicket
@@ -791,6 +750,7 @@ const Tickets = () => {
                                                     superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
                                                     isSubmitting={isSubmitting}
+                                                    disabled={loading} // if the child supports disabling
                                                 />
                                             ) : (
                                                 <Kanban
@@ -802,6 +762,7 @@ const Tickets = () => {
                                                 />
                                             )
                                         )}
+
                                         {activeTab === 'subscription' && (
                                             viewMode === 'table' ? (
                                                 <ListSubscriptionPlanTicket
@@ -818,6 +779,7 @@ const Tickets = () => {
                                                     offset={offset}
                                                     superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
+                                                    disabled={loading}
                                                 />
                                             ) : (
                                                 <Kanban
@@ -829,6 +791,7 @@ const Tickets = () => {
                                                 />
                                             )
                                         )}
+
                                         {activeTab === 'anonymous' && (
                                             viewMode === 'table' ? (
                                                 <ListAnonymousTicket
@@ -845,6 +808,7 @@ const Tickets = () => {
                                                     offset={offset}
                                                     superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
+                                                    disabled={loading}
                                                 />
                                             ) : (
                                                 <Kanban
@@ -858,14 +822,15 @@ const Tickets = () => {
                                         )}
                                     </div>
 
+
                                     {viewMode === 'table' && (
-                                    <Pagination
-                                        currentPage={currentPage}
-                                        totalPages={totalPages}
-                                        setCurrentPage={setCurrentPage}
-                                    />
+                                        <Pagination
+                                            currentPage={currentPage}
+                                            totalPages={totalPages}
+                                            setCurrentPage={setCurrentPage}
+                                        />
                                     )}
-                                    
+
                                     {showConfrimModal && (
                                         <ConfirmModal
                                             show={showConfrimModal}
@@ -907,6 +872,7 @@ const Tickets = () => {
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={register}
                 />
             )}
             {showCreateProductTicket && (

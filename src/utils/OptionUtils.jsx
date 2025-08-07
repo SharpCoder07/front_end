@@ -269,6 +269,19 @@ export const travelByOptions = [
     { value: 'other', label: 'Other' },
 ];
 
+export const paymentTermsOptions = [
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
+    { value: 'monthly', label: 'Monthly' },
+    { value: 'monthly_with_annual_commitment', label: 'Monthly with Annual Commitment' },
+    { value: 'quarterly', label: 'Quarterly' },
+    { value: '6_months', label: '6 Months' },
+    { value: 'annual', label: 'Annual' },
+    { value: '2_years', label: '2 Years' },
+    { value: '3_years', label: '3 Years' },
+    { value: '5_years', label: '5 Years' },
+];
+
 export const renderAssign = (row, handleFunctionAssign) => {
     const assignedUser = row.assignedTo?.name || 'Unassigned';
     return (

@@ -1,16 +1,18 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import GroupService from "../../services/GroupService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import {useParams } from "react-router-dom";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditGroup = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -56,8 +58,8 @@ const EditGroup = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+           <SidebarContainer />
+           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -157,7 +159,6 @@ const EditGroup = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import PlanService from "../../services/PlanService";
 import GroupService from "../../services/GroupService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import GroupChecklist from "../../components/GroupChecklist";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreatePlan = () => {
     const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control } = useForm({
@@ -18,6 +19,7 @@ const CreatePlan = () => {
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -82,8 +84,8 @@ const CreatePlan = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -275,7 +277,6 @@ const CreatePlan = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

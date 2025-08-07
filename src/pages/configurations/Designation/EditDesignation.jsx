@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import DesignationService from '../../../services/DesignationService';
 import DepartmentService from '../../../services/DepartmentService';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast } from 'react-toastify';
 import Select from 'react-select';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const EditDesignation = () => {
     const { id } = useParams();
@@ -15,6 +16,7 @@ const EditDesignation = () => {
     const [loading, setLoading] = useState(false);
     const [departmentList, setDepartmentList] = useState([]);
     const navigate = useNavigate();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -91,8 +93,8 @@ const EditDesignation = () => {
     };
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -180,7 +182,6 @@ const EditDesignation = () => {
                                     </button>
                                     </div>
                                 </form>
-                                <ToastContainer />
                             </div>
                         </div>
                     </div>

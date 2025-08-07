@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
 import UsersService from '../../services/UsersService';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
 import { FaRegEdit } from "react-icons/fa";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { userStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewUser = () => {
 
     const { id } = useParams();
     const [user, setUser] = useState({});
     const [selectedUser, setSelectedUser] = useState(null);
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -95,11 +97,6 @@ const ViewUser = () => {
             render: (designation) => designation?.name || 'N/A'
         },
         {
-            label: 'Company',
-            key: 'company',
-            render: (company) => company?.name || 'N/A'
-        },
-        {
             label: 'Role(s)',
             key: 'roles',
             render: (roles) =>
@@ -123,8 +120,8 @@ const ViewUser = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
@@ -158,8 +155,6 @@ const ViewUser = () => {
                         </div>
                     </div>
                 </div>
-
-                <ToastContainer />
             </div>
         </>
     )

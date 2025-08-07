@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import CustomersService from "../../services/CustomersService";
 import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast} from 'react-toastify';
 import { FaRegEdit } from "react-icons/fa";
 import AddressFormComponent from './components/address/AddressFormComponent';
 import AddressCardComponent from './components/address/AddressCardComponent';
@@ -13,7 +12,6 @@ import EmployeeList from './components/employee/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/premium-support/Subscription';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
-// import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
 import ViewCard from '../../components/viewcard/ViewCard';
@@ -28,7 +26,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Visit from './components/visit/Visit';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { customerStatusOptions } from '../../utils/OptionUtils';
-
+import CustomerLeads from './components/leads/CustomerLeads';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -49,6 +49,7 @@ const ViewCustomer = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
     const [superAdmin, setSuperAdmin] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -60,7 +61,7 @@ const ViewCustomer = () => {
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const type = "customer";
-     const navigate = useNavigate();
+    const navigate = useNavigate();
     const location = useLocation();
 
     const handleBack = () => {
@@ -456,6 +457,15 @@ const ViewCustomer = () => {
                                     Visit
                                 </button>
                             </li>
+                            <li className="nav-item">
+                                <button
+                                    type='button'
+                                    className={`nav-link text-center ${activeTab === 'leads' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('leads')}
+                                >
+                                    Leads
+                                </button>
+                            </li>
                         </ul>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -602,6 +612,17 @@ const ViewCustomer = () => {
         return null;
     };
 
+    const renderLeads = (tab, leads) => {
+        return (
+            <CustomerLeads
+                company={customer.company}
+                customerId={customer.id}
+                type={tab}
+                superAdmin={superAdmin}
+            />
+        );
+    };
+
     const handleCallLog = (e) => {
         const value = e.target.value;
         setSelectedStatus(value);
@@ -621,9 +642,8 @@ const ViewCustomer = () => {
 
     return (
         <>
-            <ToastContainer />
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
@@ -638,7 +658,7 @@ const ViewCustomer = () => {
                                 className="btn btn-sm btn-primary me-2"
                                 className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
                                 className4="btn btn-sm btn-primary ms-2"
-                                // link_to4="/customers"
+                            // link_to4="/customers"
 
                             />
                             <div className=" row" style={{ marginTop: "-33px" }}>
@@ -652,6 +672,7 @@ const ViewCustomer = () => {
                                     {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
                                     {activeTab === 'order' && (renderListOrder('order', customer.products))}
                                     {activeTab === 'visit' && (renderVisit('visit', customer?.fieldVisits))}
+                                    {activeTab === 'leads' && (renderLeads('leads', []))}
                                     {activeTab === 'Recent Activity' && (
                                         <RecentActivity
                                             type={'customer'}

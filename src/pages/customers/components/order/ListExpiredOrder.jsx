@@ -126,7 +126,7 @@ const ListExpiredOrder = ({ products, loading, handleEdit, onSubmit, handleDelet
                                     {product.children?.length > 0 && (
                                         <ul className="mb-0 ps-3 small text-muted">
                                             {product.children.map((child, idx) => (
-                                                <li key={child.id} className="mb-2">
+                                                <li key={`${product.id}-${idx}`} className="mb-2">
                                                     <div>
                                                         {child.id &&
                                                             <div>
