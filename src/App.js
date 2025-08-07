@@ -95,6 +95,7 @@ import { setGlobalNavigate } from './api';
 import ListVendor from './pages/purchase/vendor/ListVendor';
 import Expenses from './pages/expenses/Expenses';
 import { ToastContainer } from 'react-toastify';
+import { SidebarProvider } from "./contexts/SidebarContext";
 
 function App() {
   const navigate = useNavigate();
@@ -106,162 +107,187 @@ function App() {
   return (
     <>
       <ToastContainer />
-      <Routes>
-        <Route index path="/" name="Login" element={<Login />} />
-        <Route index path="/forget-password" name="Forget Password" element={<ForgetPassword />} />
-        <Route index path="/reset-password" name="Reset Password" element={<ResetPassword />} />
-        <Route path='feedbacks/create' name="Create Feedback" element={<CreateFeedback />} />
+      <SidebarProvider>
+        <Routes>
+          <Route index path="/" name="Login" element={<Login />} />
+          <Route
+            index
+            path="/forget-password"
+            name="Forget Password"
+            element={<ForgetPassword />}
+          />
+          <Route
+            index
+            path="/reset-password"
+            name="Reset Password"
+            element={<ResetPassword />}
+          />
+          <Route
+            path="feedbacks/create"
+            name="Create Feedback"
+            element={<CreateFeedback />}
+          />
+          <Route element={<PrivateRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profiling" element={<Profiling />} />
+            <Route path="/verified-data" element={<VerifiedProfiling />} />
+            <Route path="/verified-data/create" element={<CreateProfiling />} />
+            <Route path="profiling/create" element={<CreateProfiling />} />
+            <Route path="profiling/:id/edit" element={<EditProfiling />} />
+            <Route path="profiling/:id" element={<ViewProfiling />} />
 
-        <Route element={<PrivateRoute />}>
-          <Route path='/dashboard' element={<Dashboard />} />
-          <Route path='/profiling' element={<Profiling />} />
-          <Route path='/verified-data' element={<VerifiedProfiling />} />
-          <Route path='/verified-data/create' element={<CreateProfiling />} />
-          <Route path='profiling/create' element={<CreateProfiling />} />
-          <Route path='profiling/:id/edit' element={<EditProfiling />} />
-          <Route path='profiling/:id' element={<ViewProfiling />} />
+            <Route path="leads" element={<Lead />} />
+            <Route path="leads/create" element={<CreateLead />} />
+            <Route path="leads/:id/edit" element={<EditLead />} />
+            <Route path="leads/:id" element={<ViewLead />} />
 
-          <Route path='leads' element={<Lead />} />
-          <Route path='leads/create' element={<CreateLead />} />
-          <Route path='leads/:id/edit' element={<EditLead />} />
-          <Route path='leads/:id' element={<ViewLead />} />
+            <Route path="customers" element={<Customer />} />
+            <Route path="customers/create" element={<CreateCustomer />} />
+            <Route path="customers/:id/edit" element={<EditCustomer />} />
+            <Route path="customers/:id" element={<ViewCustomer />} />
 
-          <Route path='customers' element={<Customer />} />
-          <Route path='customers/create' element={<CreateCustomer />} />
-          <Route path='customers/:id/edit' element={<EditCustomer />} />
-          <Route path='customers/:id' element={<ViewCustomer />} />
+            <Route path="user" element={<ListUser />} />
+            <Route path="user/create" element={<CreateUser />} />
+            <Route path="user/:id/edit" element={<EditUser />} />
+            <Route path="user/:id" element={<ViewUser />} />
 
-          <Route path='user' element={<ListUser />} />
-          <Route path='user/create' element={<CreateUser />} />
-          <Route path='user/:id/edit' element={<EditUser />} />
-          <Route path='user/:id' element={<ViewUser />} />
+            <Route path="role" element={<ListRole />} />
+            <Route path="role/create" element={<CreateRole />} />
 
-          <Route path='role' element={<ListRole />} />
-          <Route path='role/create' element={<CreateRole />} />
+            <Route path="sales" element={<Sale />} />
+            <Route path="sales/create" element={<Sale />} />
+            <Route path="sales/:id/edit" element={<Sale />} />
 
-          <Route path='sales' element={<Sale />} />
-          <Route path='sales/create' element={<Sale />} />
-          <Route path='sales/:id/edit' element={<Sale />} />
+            <Route path="tasks" element={<Tasks />} />
+            <Route path="tasks/create" element={<CreateTask />} />
+            <Route path="tasks/:id/edit" element={<EditTask />} />
+            <Route path="tasks/:id" element={<ViewTask />} />
 
-          <Route path='tasks' element={<Tasks />} />
-          <Route path='tasks/create' element={<CreateTask />} />
-          <Route path='tasks/:id/edit' element={<EditTask />} />
-          <Route path='tasks/:id' element={<ViewTask />} />
-          
-          <Route path='localization' element={<Localization />} />
-          <Route path='currency' element={<Currency />} />
-          <Route path='general-settings' element={<GeneralSettings />} />
-          <Route path='module-settings' element={<ModuleSettings />} />
-          <Route path='system-logs' element={<SystemLogs/>} />
-          <Route path='tax' element={<Tax/>} />
+            <Route path="localization" element={<Localization />} />
+            <Route path="currency" element={<Currency />} />
+            <Route path="general-settings" element={<GeneralSettings />} />
+            <Route path="module-settings" element={<ModuleSettings />} />
+            <Route path="system-logs" element={<SystemLogs />} />
+            <Route path="tax" element={<Tax />} />
 
-          {/* Department Routes */}
-          <Route path='departments/' element={<Departments/>} />
-          <Route path='departments/create' element={<CreateDepartment/>} />
-          <Route path='departments/:id/edit' element={<EditDepartment/>} />
+            {/* Department Routes */}
+            <Route path="departments/" element={<Departments />} />
+            <Route path="departments/create" element={<CreateDepartment />} />
+            <Route path="departments/:id/edit" element={<EditDepartment />} />
 
-          {/* Designation Routes */}
-          <Route path='designations/' element={<Designations/>} />
-          <Route path='designations/create' element={<CreateDesignation/>} />
-          <Route path='designations/:id/edit' element={<EditDesignation/>} />
+            {/* Designation Routes */}
+            <Route path="designations/" element={<Designations />} />
+            <Route path="designations/create" element={<CreateDesignation />} />
+            <Route path="designations/:id/edit" element={<EditDesignation />} />
 
-          {/* Product Routes */}
-          <Route path='products' element={<ListProduct />}/>
-          <Route path='products/create' element={<CreateProduct />}/>
-          <Route path='products/:id/edit' element={<EditProduct />}/>
+            {/* Product Routes */}
+            <Route path="products" element={<ListProduct />} />
+            <Route path="products/create" element={<CreateProduct />} />
+            <Route path="products/:id/edit" element={<EditProduct />} />
 
-           {/* Categories Routes */}
-           <Route path='categories' element={<ListCategory />}/>
-           <Route path='categories/create' element={<CreateCategory />}/>
-           <Route path='categories/:id/edit' element={<EditCategory />}/>
+            {/* Categories Routes */}
+            <Route path="categories" element={<ListCategory />} />
+            <Route path="categories/create" element={<CreateCategory />} />
+            <Route path="categories/:id/edit" element={<EditCategory />} />
 
-          {/* Group Routes */}
-          <Route path='groups' element={<ListGroup />} />
-          <Route path='groups/create' element={<CreateGroup />} />
-          <Route path='groups/:id/edit' element={<EditGroup />} />
+            {/* Group Routes */}
+            <Route path="groups" element={<ListGroup />} />
+            <Route path="groups/create" element={<CreateGroup />} />
+            <Route path="groups/:id/edit" element={<EditGroup />} />
 
-          {/* Checklist Routes */}
-          <Route path='checklists' element={<ListChecklist />} />
-          <Route path='checklists/create' element={<CreateChecklist />} />
-          <Route path='checklists/:id/edit' element={<EditChecklist />} />
+            {/* Checklist Routes */}
+            <Route path="checklists" element={<ListChecklist />} />
+            <Route path="checklists/create" element={<CreateChecklist />} />
+            <Route path="checklists/:id/edit" element={<EditChecklist />} />
 
-          {/* Plan Routes */}
-          <Route path='plans' element={<ListPlan />} />
-          <Route path='plans/create' element={<CreatePlan />} />
-          <Route path='plans/:id/edit' element={<EditPlan />} />
+            {/* Plan Routes */}
+            <Route path="plans" element={<ListPlan />} />
+            <Route path="plans/create" element={<CreatePlan />} />
+            <Route path="plans/:id/edit" element={<EditPlan />} />
 
-          {/* Tickets Routes */}
-          <Route path='tickets' element={<Tickets />} />
-          <Route path='tickets/:id/:service' element={<ViewTicket />} />
+            {/* Tickets Routes */}
+            <Route path="tickets" element={<Tickets />} />
+            <Route path="tickets/:id/:service" element={<ViewTicket />} />
 
-           {/* Feedback Routes */}
-           <Route path='feedbacks' element={<ListFeedback />} />
-           <Route path='feedbacks/:id/view' element={<ViewFeedback />} />
+            {/* Feedback Routes */}
+            <Route path="feedbacks" element={<ListFeedback />} />
+            <Route path="feedbacks/:id/view" element={<ViewFeedback />} />
 
             {/* Feedback Settings Routes */}
 
-           <Route path='feedback-settings' element={<FeedbackSettings />} />
-           <Route path='feedback-settings/create' element={<CreateFeedbackSettings />} />
+            <Route path="feedback-settings" element={<FeedbackSettings />} />
+            <Route
+              path="feedback-settings/create"
+              element={<CreateFeedbackSettings />}
+            />
 
             {/* Feedback Link Routes */}
-            <Route path='feedback-links' element={<ListFeedbackLinks />} />
-           <Route path='feedback-links/create' element={<CreateFeedbackLink />} />
+            <Route path="feedback-links" element={<ListFeedbackLinks />} />
+            <Route
+              path="feedback-links/create"
+              element={<CreateFeedbackLink />}
+            />
 
-           {/* Proposal Routes */}
-           <Route path='proposals' element={<ListProposal />} />
-           <Route path='proposals/create' element={<CreateProposal />} />
-           <Route path='proposals/:id/edit' element={<EditProposal />} />
-           <Route path='proposals/:id/view' element={<ViewProposal />} />
+            {/* Proposal Routes */}
+            <Route path="proposals" element={<ListProposal />} />
+            <Route path="proposals/create" element={<CreateProposal />} />
+            <Route path="proposals/:id/edit" element={<EditProposal />} />
+            <Route path="proposals/:id/view" element={<ViewProposal />} />
 
             {/* Invoice Routes */}
-            <Route path='invoices' element={<ListInvoice />} />
-            <Route path='invoices/create' element={<CreateInvoice />} />
+            <Route path="invoices" element={<ListInvoice />} />
+            <Route path="invoices/create" element={<CreateInvoice />} />
 
             {/* Credit Note Routes */}
-            <Route path='credit-notes' element={<ListCreditNote />} />
-            <Route path='credit-notes/create' element={<CreateCreditNote />} />
+            <Route path="credit-notes" element={<ListCreditNote />} />
+            <Route path="credit-notes/create" element={<CreateCreditNote />} />
 
             {/* Payment Routes */}
-            <Route path='payments' element={<ListInvoice />} />
-            <Route path='payments/create' element={<CreateInvoice />} />
+            <Route path="payments" element={<ListInvoice />} />
+            <Route path="payments/create" element={<CreateInvoice />} />
 
-             {/* Company Routes */}
-             <Route path='company/:id/view' element={<ViewCompany />} />
+            {/* Company Routes */}
+            <Route path="company/:id/view" element={<ViewCompany />} />
 
-             {/* Profile Routes */}
-             <Route path='profile' element={<Profile />} />
-             <Route path='profile/authenticator' element={<Enable2FactorAuth />} />
+            {/* Profile Routes */}
+            <Route path="profile" element={<Profile />} />
+            <Route
+              path="profile/authenticator"
+              element={<Enable2FactorAuth />}
+            />
 
-             {/* Purchase Routes */}
-             <Route path='purchase-invoices' element={<Invoices />} />
-             <Route path='purchase-credit-notes' element={<CreditNotes />} />
-             <Route path='purchase-orders' element={<Orders />} />
-             <Route path='purchase-payments' element={<Payments />} />
-             <Route path='purchase/vendor' element={<ListVendor />} />
-
+            {/* Purchase Routes */}
+            <Route path="purchase-invoices" element={<Invoices />} />
+            <Route path="purchase-credit-notes" element={<CreditNotes />} />
+            <Route path="purchase-orders" element={<Orders />} />
+            <Route path="purchase-payments" element={<Payments />} />
+            <Route path="purchase/vendor" element={<ListVendor />} />
 
             {/* Field Visit Routes */}
-              <Route path='field-visits' element={<ListFieldVisit />} />
-              <Route path='field-visits/create' element={<CreateFieldVisit />} />
-              <Route path='field-visits/:id/edit' element={<UpdateFieldVisit />} />
-              <Route path='field-visits/:id' element={<ViewFieldVisit />} />
+            <Route path="field-visits" element={<ListFieldVisit />} />
+            <Route path="field-visits/create" element={<CreateFieldVisit />} />
+            <Route
+              path="field-visits/:id/edit"
+              element={<UpdateFieldVisit />}
+            />
+            <Route path="field-visits/:id" element={<ViewFieldVisit />} />
 
-              {/* Expenses */}
-              <Route path='expenses' element={<Expenses/>} />
+            {/* Expenses */}
+            <Route path='expenses' element={<Expenses/>} />
 
             {/* Renewal Routes */}
-            <Route path='renewals' element={<ListRenewal />} />
+            <Route path="renewals" element={<ListRenewal />} />
 
             {/* Configuration Routes */}
-            <Route path='configurations' element={<ListConfiguration />} />
-            <Route path='renewal-settings' element={<RenewalReminder />} />
+            <Route path="configurations" element={<ListConfiguration />} />
+            <Route path="renewal-settings" element={<RenewalReminder />} />
+          </Route>
 
-        </Route>
-
-        <Route path="*" element={<NoMatch />} />
-      </Routes>
+          <Route path="*" element={<NoMatch />} />
+        </Routes>
+      </SidebarProvider>
     </>
-  )
+  );
 }
 
 export default App;

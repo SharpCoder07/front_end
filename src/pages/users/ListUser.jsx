@@ -1,9 +1,8 @@
 import { useEffect, useCallback, useState } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
@@ -13,6 +12,8 @@ import { DebounceDelay } from '../../utils/ConstantUtils'
 import ChangePassword from '../../modals/ChangePassword';
 import { useForm } from 'react-hook-form';
 import { userStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListUser = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -29,6 +30,7 @@ const ListUser = () => {
   const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const { formState: { errors }, handleSubmit, register } = useForm();
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -130,8 +132,8 @@ const ListUser = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -193,8 +195,6 @@ const ListUser = () => {
                       handleShowResetPasswordModal={handleShowResetPasswordModal}
                       statusOptions={userStatusOptions}
                     />
-                    <ToastContainer />
-
                     {/* Change Password Modal */}
                     <ChangePassword
                       handleSubmit={handleSubmit}

@@ -1,9 +1,8 @@
-import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import { useEffect, useState, useCallback } from "react";
 import CategoryService from "../../services/CategoryService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
@@ -11,6 +10,8 @@ import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils';
 import ConfirmModal from "../../modals/ConfirmModal";
 import { categoryStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListCategory = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -38,6 +39,7 @@ const ListCategory = () => {
     const [selectedRows, setSelectedRows] = useState([]);
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const [customerId, setCustomerId] = useState('');
     const handleUserData = (user) => {
         setUser(user);
@@ -114,8 +116,8 @@ const ListCategory = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -178,7 +180,6 @@ const ListCategory = () => {
                                             superAdmin={superAdmin}
                                             statusOptions={categoryStatusOptions}
                                         />
-                                        <ToastContainer />
                                         {/* Pagination Component */}
                                         <Pagination
                                             currentPage={currentPage}

@@ -4,7 +4,7 @@ import { GrCheckmark, GrClose } from 'react-icons/gr'
 import ProductService from '../services/ProductService'
 import Select from "react-select";
 import { MdAdd } from "react-icons/md";
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 
 
 const DocumentForm = (props) => {
@@ -343,7 +343,6 @@ const DocumentForm = (props) => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

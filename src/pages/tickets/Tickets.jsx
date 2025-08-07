@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
 import ListSupportTicket from './ListSupportTicket';
 import ListSubscriptionPlanTicket from './ListSubscriptionPlanTicket';
@@ -29,6 +28,8 @@ import { PiSquaresFour } from "react-icons/pi";
 import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { Link } from 'react-router-dom';
 import Loader from '../../components/Loader';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -66,6 +67,7 @@ const Tickets = () => {
     const [unassignCountAnonymous, setUnassignCountAnonymous] = useState(0);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
+    const { showFullSidebar } = useSidebar();
     const statusColumn = [
         'open', 'closed', 'reopened', 'disputed', 'observation',
         'archived'
@@ -593,8 +595,8 @@ const Tickets = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

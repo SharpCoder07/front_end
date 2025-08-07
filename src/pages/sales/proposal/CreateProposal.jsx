@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import AppSidebar from '../../../components/AppSidebar';
+import { useState, useEffect } from 'react';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import { proposalStatusOptions } from '../../../../src/utils/OptionUtils';
@@ -12,7 +11,9 @@ import UsersService from '../../../services/UsersService';
 import { useForm, Controller } from 'react-hook-form';
 import SelectTag from "../../../components/SelectTag";
 import {Countries} from "../../../utils/Countries"
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateProposal = () => {
   const { register, handleSubmit, setValue, control, getValues, watch, formState: { errors } } = useForm();
@@ -21,6 +22,7 @@ const CreateProposal = () => {
   const [userOptions, setUserOptions] = useState([]);
   const today = new Date().toISOString().split('T')[0];
   const startDate = watch('date')
+  const { showFullSidebar } = useSidebar();
   const handleChange = async (value) => {
     if (!value) {
       setSelectedValue(null);
@@ -89,9 +91,8 @@ const CreateProposal = () => {
 
   return (
     <>
-    <ToastContainer />
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader />
         <div className="container-fluid">
           <PageHeader title="Create Proposal" className="btn btn-sm btn-primary" link_to="/proposals" button_label="Back" />

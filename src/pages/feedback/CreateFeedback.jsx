@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { FaStar } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import axios from "axios";
  
 const API_BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
@@ -178,7 +178,6 @@ const CreateFeedback = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

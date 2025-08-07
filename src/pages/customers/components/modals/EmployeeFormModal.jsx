@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Modal, Button, Form } from 'react-bootstrap';
 import { useForm, Controller } from 'react-hook-form';
-import { toast, ToastContainer } from "react-toastify";
+import {toast} from "react-toastify";
 import DepartmentService from "../../../../services/DepartmentService";
 import EmployeeService from '../../../../services/EmployeeService';
 
@@ -234,7 +234,6 @@ const EmployeeFormModal = ({ show, handleClose, customer, refreshEmployeeList })
                     </Button>
                 </Modal.Footer>
             </Modal>
-            <ToastContainer />
         </>
     );
 };

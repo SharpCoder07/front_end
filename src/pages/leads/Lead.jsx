@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import CreateLead from './CreateLead';
 import Assign from '../../modals/Assign';
@@ -30,6 +29,8 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { hasModulePermission } from '../../utils/UserAccess';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/leads");
@@ -103,6 +104,7 @@ const Lead = () => {
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
   const [tableError, setTableError] = useState('');
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -465,8 +467,8 @@ const Lead = () => {
   };
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -601,7 +603,6 @@ const Lead = () => {
                           <p className="text-muted">Please contact your administrator for access.</p>
                         </div>
                     }
-                    <ToastContainer containerId={'toast-container'} />
 
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
