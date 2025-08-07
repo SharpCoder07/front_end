@@ -1,6 +1,6 @@
 import { useState } from "react"
 import AppHeader from "../../components/AppHeader"
-import AppSidebar from "../../components/AppSidebar"
+import AppSidebar from "../../components/Sidebars/AppSidebar"
 import Filters from "../../components/Filters"
 import PageHeader from "../../components/PageHeader"
 import UseDebounce from "../../hooks/UseDebounce"
@@ -9,7 +9,6 @@ import { DebounceDelay, PageLimit } from "../../utils/ConstantUtils"
 const Expenses = () => {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
