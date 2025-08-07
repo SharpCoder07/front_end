@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
 import { Link } from 'react-router-dom'
 import  ViewProposalModal  from './modals/ViewProposalModal'
 import { MdVisibility } from "react-icons/md";
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const ListProposal = () => {
     const [showViewProposalModal, setShowViewProposalModal] = useState(false)
@@ -15,14 +16,14 @@ const ListProposal = () => {
         setShowViewProposalModal(true)
     }
     const [user, setUser] = useState({});
-    
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+           <SidebarContainer />
+           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <PageHeader title="Proposals" className="btn btn-sm btn-primary" link_to="/proposals/create" button_title="Create" button_label="Create" />

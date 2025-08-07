@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import { ToastContainer } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { DateTimeFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
@@ -105,7 +104,6 @@ const ListAnonymousTicket = ({ statusClasses = {}, priorityClasses = {}, handleC
                     }
                 </tbody>
             </table>
-            <ToastContainer />
         </>
     );
 };

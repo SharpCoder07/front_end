@@ -1,8 +1,7 @@
-import React, { useEffect, useState, useCallback } from 'react'
-import AppSidebar from '../../components/AppSidebar';
+import { useEffect, useState, useCallback } from 'react'
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { toast, ToastContainer } from 'react-toastify'
+import {toast} from 'react-toastify'
 import { Controller, useForm } from 'react-hook-form'
 import SelectTag from '../../components/SelectTag';
 import { fieldVisitOptions } from '../../utils/OptionUtils';
@@ -13,7 +12,8 @@ import CustomersService from '../../services/CustomersService'
 import { useParams } from 'react-router-dom';
 import FieldVisitService from '../../services/FieldVisitService';
 import MobileNumberInput from '../../components/MobileNumberInput';
-
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const UpdateFieldVisit = () => {
     const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
@@ -21,6 +21,7 @@ const UpdateFieldVisit = () => {
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -96,8 +97,8 @@ const UpdateFieldVisit = () => {
     }
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -265,7 +266,6 @@ const UpdateFieldVisit = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

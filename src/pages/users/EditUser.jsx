@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
+import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import { useNavigate, useParams } from 'react-router-dom/dist';
 import RolesService from '../../services/RolesService';
@@ -13,6 +13,8 @@ import DesignationService from '../../services/DesignationService';
 import Select from 'react-select'
 import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditUser = () => {
     const { register, handleSubmit, control, reset, formState: { errors }, trigger, setValue } = useForm();
@@ -22,8 +24,8 @@ const EditUser = () => {
     const navigate = useNavigate();
     const [departmentOptions, setDepartmentOptions] = useState([]);
     const [designationOptions, setDesignationOptions] = useState([]);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
-
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -150,8 +152,8 @@ const EditUser = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -387,7 +389,6 @@ const EditUser = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Country, State, City } from "country-state-city";
 import Select from "react-select";
-import { ToastContainer } from "react-toastify";
 
 const AddressFormComponent = (props) => {
     const { register, handleSubmit, formState: { errors }, reset, watch, setValue } = useForm({
@@ -154,7 +153,6 @@ const AddressFormComponent = (props) => {
                         </form>
                     </div>
                 </div>
-            <ToastContainer />
         </>
     );
 };

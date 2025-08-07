@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ToastContainer } from "react-toastify";
 import { Link } from 'react-router-dom';
 import { DateTimeFormat } from '../../utils/DateFormat';
 import { TbTrash } from 'react-icons/tb';
@@ -82,11 +81,6 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                                     {renderAssign(row, handleSupportAssign)}
                                 </td>
                                 <td>{DateTimeFormat(row.createdAt || '')}</td>
-                                {/* <td className='text-center'>
-                                    {row.duration !== undefined && row.duration !== null
-                                        ? `${row.duration} Day${row.duration === 1 ? '' : 's'}`
-                                        : '--'}
-                                </td> */}
                                 <td>
                                     {row.status !== 'closed'
                                 ? formatElapsedTime(row.createdAt)
@@ -122,14 +116,12 @@ const ListSupportTicket = ({ handleColumnChange, handleAssign, rows = [], status
                     ) : (
                         <tr>
                             <td colSpan="10" className="text-center">No data found</td>
-                            <span style={{ display: 'none' }}>{tick}</span>
-
+                            <td><span style={{ display: 'none' }}>{tick}</span></td>
                         </tr>
                     )
                     }
                 </tbody>
             </table>
-            <ToastContainer />
         </>
     );
 };

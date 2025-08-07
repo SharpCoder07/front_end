@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthService from "../../services/AuthService";
-import { toast, ToastContainer } from "react-toastify";
+import {toast} from "react-toastify";
 
 const ResetPassword = () => {
     const { register, handleSubmit, setValue, formState: { errors } } = useForm();
@@ -50,7 +50,6 @@ const ResetPassword = () => {
                     </form>
                 </div>
             </div>
-            <ToastContainer/>
         </div>
     );
 }

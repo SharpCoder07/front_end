@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import CustomersService from "../../services/CustomersService";
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import CommonTable from '../../components/CommonTable';
 import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
@@ -21,6 +20,8 @@ import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { customerStatusOptions } from '../../utils/OptionUtils';
 import ColumnSelector from '../../components/ColumnSelector';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const Customer = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit, isReady } = usePreservedFilters("/customers");
@@ -36,6 +37,7 @@ const Customer = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
    const columns = [
@@ -253,8 +255,8 @@ const handleSortChange = (newSortConfig) => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -360,8 +362,6 @@ const handleSortChange = (newSortConfig) => {
                         renderCard={renderCard}
                       />
                     )}
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
                       <Pagination

@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 import Filters from '../../components/Filters'
@@ -8,7 +7,7 @@ import ListExpiredOrder from './ListExpiredOrder'
 import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
-import { toast, ToastContainer } from 'react-toastify'
+import {toast} from 'react-toastify'
 import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
@@ -25,6 +24,8 @@ import { customerOrderStageOptions } from '../../utils/OptionUtils'
 import ListIncomingOrder from './ListIncomingOrder'
 import ConfirmModal from '../../modals/ConfirmModal'
 import ViewAddonAndRenewalModal from '../customers/components/order/modal/ViewAddonAndRenewalModal'
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListRenewal = () => {
   const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch } = useForm();
@@ -63,8 +64,7 @@ const ListRenewal = () => {
   const [renewalProducts, setRenewalProducts] = useState([]);
   const [tab, setTab] = useState('');
   const [stage, setStage] = useState('');
-
-
+  const { showFullSidebar } = useSidebar();
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
@@ -364,8 +364,8 @@ const ListRenewal = () => {
   }
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -607,8 +607,6 @@ const ListRenewal = () => {
           handleEdit={handleEditOrder}
         />
       )}
-
-      <ToastContainer />
     </>
   )
 }
