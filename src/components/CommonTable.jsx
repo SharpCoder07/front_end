@@ -420,6 +420,8 @@ const CommonTable = ({ loading,
                               }
                               case 'role_name':
                                 return <span>{row.name ?? 'N/A'}</span>;
+                              case 'parent':
+                                return <span>{row?.parent?.name ?? 'N/A'}</span>;
                               case 'company':
                               case 'company.name':
                               case 'customer': {

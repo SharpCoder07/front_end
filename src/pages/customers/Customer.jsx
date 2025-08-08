@@ -42,7 +42,7 @@ const Customer = () => {
   const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
    const columns = [
     { Header: '', accessor: '' },
-    { Header: '#', accessor: 'id' },
+    { Header: 'S No.', accessor: 'id' },
     { Header: 'Company', accessor: 'company', freeze: true },
     { Header: 'Company Type', accessor: 'company_type' },
     { Header: 'Phone No', accessor: 'phone' },
