@@ -59,14 +59,17 @@ const ListCustomerCategory = () => {
       });
       setRows(response?.data?.data?.categories || []);
       setTotalPages(response?.data?.data?.totalPages || 1);
-      setCurrentPage(response?.data?.data?.currentPage || 1);
+      const backendPage = response?.data?.data?.currentPage;
+      if (typeof backendPage === 'number' && backendPage !== currentPage) {
+        setCurrentPage(backendPage);
+      }
       setLoading(false);
     } catch (error) {
       console.error("Error fetching customer categories", error);
       toast.error(error?.response?.data?.message || "Error fetching customer categories");
       setLoading(false);
     }
-  }, [offset, itemsPerPage, debouncedSearchTerm, appliedFilters, setCurrentPage]);
+  }, [offset, itemsPerPage, debouncedSearchTerm, appliedFilters, currentPage, setCurrentPage]);
 
   useEffect(() => {
     fetchCustomerCategories();
@@ -153,7 +156,7 @@ const ListCustomerCategory = () => {
                           </form>
                         </div>
                         <div className="col-auto">
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomerCategoryService.getCustomerCategoryFilter}/>
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomerCategoryService.getCustomerCategoryFilter} />
                         </div>
                       </div>
                     </div>
