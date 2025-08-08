@@ -142,7 +142,7 @@ export default function AppIconSidebar({ onToggle }) {
                   {(hasModuleAccess(user, item.name) || item.isDefault) && (
                     <>
                       <NavLink
-                        className={`nav-link ${isActive(item) ? "active" : ""}`}
+                        className={`nav-link pe-4 ${isActive(item) ? "active" : ""}`}
                         to="#"
                         role="button"
                         data-bs-toggle="collapse"
