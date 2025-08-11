@@ -152,7 +152,7 @@ button.ReactTags__remove {
     white-space: nowrap !important;
 }
 
-span.badge {
+span.badge,.custom-cursor-pointer {
 
     cursor: pointer !important;
 }

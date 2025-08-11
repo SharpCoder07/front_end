@@ -4,17 +4,23 @@ import moment from 'moment';
 import 'daterangepicker/daterangepicker.css';
 import 'daterangepicker';
 
-const DateRange = () => {
+const DateRange = ({ value, onDateChange }) => {
     const containerRef = useRef(null);
     const spanRef = useRef(null);
 
     useEffect(() => {
         const $container = $(containerRef.current);
         const $span = $(spanRef.current);
-        $span.html('Start Date To End Date').addClass('text-muted');
+        // Set the initial placeholder or selected range
+        if (value?.startDate && value?.endDate) {
+            $span.html(moment(value.startDate).format('DD-MM-YYYY') + ' To ' + moment(value.endDate).format('DD-MM-YYYY'))
+                .removeClass('text-muted');
+        } else {
+            $span.html('Start Date To End Date').addClass('text-muted');
+        }
 
-        const start = moment().subtract(29, 'days');
-        const end = moment();
+        const start = value?.startDate ? moment(value.startDate) : moment().subtract(29, 'days');
+        const end = value?.endDate ? moment(value.endDate) : moment();
 
         $container.daterangepicker(
             {
@@ -33,11 +39,19 @@ const DateRange = () => {
                 },
                 showDropdowns: true,
                 opens: 'right',
+                locale: {
+                    format: 'DD-MM-YYYY', // Date format that matches your requirement
+                },
             },
             function (start, end) {
                 $span.html(start.format('DD-MM-YYYY') + ' To ' + end.format('DD-MM-YYYY'))
                     .removeClass('text-muted');
                 console.log('Selected range:', start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD'));
+                // Inform the parent
+                onDateChange({
+                    startDate: start.format('YYYY-MM-DD'),
+                    endDate: end.format('YYYY-MM-DD'),
+                });
             }
         );
 
@@ -45,7 +59,7 @@ const DateRange = () => {
         return () => {
             $container.data('daterangepicker')?.remove();
         };
-    }, []);
+    }, [onDateChange, value]);
 
     return (
         <div
@@ -55,10 +69,8 @@ const DateRange = () => {
             style={{ cursor: 'pointer' }}
         >
             <div>
-                <i className="fa fa-calendar" /> &nbsp;
                 <span ref={spanRef}></span>
             </div>
-            <i className="fa fa-caret-down" />
         </div>
     );
 };

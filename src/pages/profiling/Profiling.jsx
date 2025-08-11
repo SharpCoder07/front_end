@@ -20,7 +20,7 @@ import usePreservedFilters from '../../hooks/usePreservedFilters';
 import FvAssign from '../../modals/FvAssign';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight, MdClose } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
@@ -91,49 +91,69 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [superAdmin, setSuperAdmin] = useState(false);
   const { showFullSidebar } = useSidebar();
+  const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+
       const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters ?? {},
-        type: type
+        type: type,
+      };
+
+      // If date range selected, merge it into filters
+      if (dateRange.startDate && dateRange.endDate) {
+        params.filters["filters[start_date]"] = dateRange.startDate;
+        params.filters["filters[end_date]"] = dateRange.endDate;
+      } else {
+        delete params.filters["filters[start_date]"];
+        delete params.filters["filters[end_date]"];
       }
-      if (viewMode === 'kanban') {
-        params.groupBy = 'status';
+
+      // For Kanban view
+      if (viewMode === "kanban") {
+        params.groupBy = "status";
       }
+
       const response = await ProfilingService.getAllProfiling(params);
+
       if (response.status === 200 && response.data.success) {
-        const profilingData = response?.data?.data;
-        if (viewMode === 'kanban') {
+        const profilingData = response.data.data;
+        if (viewMode === "kanban") {
           setKanbanData(profilingData?.data);
         } else {
           setRows(profilingData?.data);
           setTotalPages(profilingData?.totalPages);
           const backendPage = profilingData?.currentPage;
-          if (typeof backendPage === 'number' && backendPage !== currentPage) {
+          if (typeof backendPage === "number" && backendPage !== currentPage) {
             setCurrentPage(backendPage);
           }
         }
       } else {
-        toast.error(response?.data?.message || 'Error in fetching profilings data:');
+        toast.error(response?.data?.message || "Error fetching profilings data");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error fetching profilings data');
-      console.error('Error in fetching profilings data:', error);
+      toast.error(error?.response?.data?.message || error?.message || "Error fetching profilings data");
+      console.error("Error in fetching profilings data:", error);
     } finally {
       setLoading(false);
     }
-  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, viewMode, currentPage, setCurrentPage]);
-
+  }, [itemsPerPage,debouncedSearchTerm,offset,appliedFilters,type,viewMode,currentPage,setCurrentPage,dateRange.startDate,dateRange.endDate,
+  ]);
 
   useEffect(() => {
     fetchData();
     setViewMode(defaultView);
-  }, [appliedFilters, fetchData, defaultView]);
+  }, [appliedFilters, fetchData, defaultView, dateRange, setCurrentPage]);
+
+
+  const handleResetDateRange = () => {
+    setDateRange({ startDate: null, endDate: null });
+  };
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -398,8 +418,8 @@ const Profiling = ({ type, removeCreateButton }) => {
     { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
     { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
     { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
 
   ];
 
@@ -475,28 +495,44 @@ const Profiling = ({ type, removeCreateButton }) => {
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
-                    <div className="d-md-none mb-3">
-                      <DateRange />
+                    <div className="d-md-none mb-3 d-flex">
+                      <DateRange value={dateRange} onDateChange={setDateRange} />
+                      {dateRange?.startDate && dateRange?.endDate && (
+                      <MdClose
+                        size={30}
+                        className="text-danger custom-cursor-pointer"
+                        title="Reset Date Range"
+                        onClick={handleResetDateRange}
+                        />
+                        )}
                     </div>
                     <div className="card-header">
                       <div className="row align-items-center">
-                        <div className="col-12 col-md-5 d-none d-md-block">
-                        <div className="d-flex align-items-center">
-                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
-                        <DateRange />
-                        </div>
+                        <div className="col-12 col-md-4 d-none d-md-block">
+                          <div className="d-flex align-items-center">
+                            <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                            {dateRange?.startDate && dateRange?.endDate && (
+                            <MdClose
+                              size={30}
+                              className="text-danger custom-cursor-pointer"
+                              title="Reset Date Range"
+                              onClick={handleResetDateRange}
+                              />
+                              )}
+                          </div>
                         </div>
                         <div className="col">
                           <div className="input-group input-group-flush input-group-merge input-group-reverse">
                             <input
-                              className="form-control list-search"
+                              className="form-control list-search border border-light ps-2"
                               type="search"
-                              placeholder="Search"
+                              placeholder="Start typing to search"
                               value={searchTerm}
                               onChange={handleSearchChange}
                             />
-                            <span className="input-group-text">
-                              <i className="fe fe-search" />
+                            <span className="input-group-text bg-light">
+                              <i className="fe fe-search ps-3" />
                             </span>
                           </div>
                         </div>
