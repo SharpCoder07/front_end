@@ -1,12 +1,13 @@
 import { useState } from "react"
 import AppHeader from "../../components/AppHeader"
-import AppSidebar from "../../components/Sidebars/AppSidebar"
 import Filters from "../../components/Filters"
 import PageHeader from "../../components/PageHeader"
 import UseDebounce from "../../hooks/UseDebounce"
 import { DebounceDelay, PageLimit } from "../../utils/ConstantUtils"
+import SidebarContainer from "../../components/Sidebars/SidebarContainer"
+import { useSidebar } from '../../contexts/SidebarContext';
 
-const Expenses = () => {
+const Expense = () => {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,6 +16,7 @@ const Expenses = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const [appliedFilters, setAppliedFilters] = useState({});
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
     setUser(user);
@@ -38,8 +40,8 @@ const Expenses = () => {
   }
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+        <SidebarContainer />
+        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -120,4 +122,4 @@ const Expenses = () => {
   )
 }
 
-export default Expenses
+export default Expense;

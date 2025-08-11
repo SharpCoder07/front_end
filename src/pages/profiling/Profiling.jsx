@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
 import { useForm } from 'react-hook-form';
-import { toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
 import UsersService from '../../services/UsersService';
@@ -26,6 +26,7 @@ import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
 
 const Profiling = ({ type, removeCreateButton }) => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -112,7 +113,7 @@ const Profiling = ({ type, removeCreateButton }) => {
         } else {
           setRows(profilingData?.data);
           setTotalPages(profilingData?.totalPages);
-         const backendPage = profilingData?.currentPage;
+          const backendPage = profilingData?.currentPage;
           if (typeof backendPage === 'number' && backendPage !== currentPage) {
             setCurrentPage(backendPage);
           }
@@ -132,7 +133,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   useEffect(() => {
     fetchData();
     setViewMode(defaultView);
-  }, [appliedFilters, fetchData,defaultView]);
+  }, [appliedFilters, fetchData, defaultView]);
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -329,12 +330,12 @@ const Profiling = ({ type, removeCreateButton }) => {
     setPageLimit(e.target.value);
   };
 
-  const handleShowAssignModal = async(profileIds) => {
+  const handleShowAssignModal = async (profileIds) => {
     setSelectedRows(profileIds);
-     await fetchAssignees();
+    await fetchAssignees();
     setShowAssignModal(true);
   }
-  const handleShowFvAssignModal = async(profileIds) => {
+  const handleShowFvAssignModal = async (profileIds) => {
     setSelectedRows(profileIds);
     await fetchAssignees();
     setShowFvAssignModal(true);
@@ -474,37 +475,42 @@ const Profiling = ({ type, removeCreateButton }) => {
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
+                    <div className="d-md-none mb-3">
+                      <DateRange />
+                    </div>
                     <div className="card-header">
                       <div className="row align-items-center">
+                        <div className="col-12 col-md-5 d-none d-md-block">
+                        <div className="d-flex align-items-center">
+                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                        <DateRange />
+                        </div>
+                        </div>
                         <div className="col">
-                          <form>
-                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                              <input
-                                className="form-control list-search"
-                                type="search"
-                                placeholder="Search"
-                                value={searchTerm}
-                                onChange={handleSearchChange}
-                              />
-                              <span className="input-group-text">
-                                <i className="fe fe-search" />
-                              </span>
-                            </div>
-                          </form>
+                          <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                            <input
+                              className="form-control list-search"
+                              type="search"
+                              placeholder="Search"
+                              value={searchTerm}
+                              onChange={handleSearchChange}
+                            />
+                            <span className="input-group-text">
+                              <i className="fe fe-search" />
+                            </span>
+                          </div>
                         </div>
                         <div className="col-auto me-n3">
-                          <form>
-                            <select
-                              className="form-select form-select-sm form-control-flush"
-                              value={itemsPerPage}
-                              onChange={handleItemsPerPageChange}
-                            >
-                              <option value="20">20 per page</option>
-                              <option value="40">40 per page</option>
-                              <option value="60">60 per page</option>
-                              <option value="100">100 per page</option>
-                            </select>
-                          </form>
+                          <select
+                            className="form-select form-select-sm form-control-flush"
+                            value={itemsPerPage}
+                            onChange={handleItemsPerPageChange}
+                          >
+                            <option value="20">20 per page</option>
+                            <option value="40">40 per page</option>
+                            <option value="60">60 per page</option>
+                            <option value="100">100 per page</option>
+                          </select>
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}

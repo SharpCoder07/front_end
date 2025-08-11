@@ -173,11 +173,11 @@ span.badge {
 }
 
 .main-content.expanded {
-    margin-left: 100px !important;
+    margin-left: 90px !important;
 }
 
 .navbar-vertical-sm {
-    --bs-navbar-vertical-width: 110px !important;
+    --bs-navbar-vertical-width: 90px !important;
 }
 
 
