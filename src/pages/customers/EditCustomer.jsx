@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
@@ -16,6 +16,8 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { useNavigate } from 'react-router-dom';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import CustomerCategoryService from '../../services/CustomerCategoryService';
+import AsyncSelect from 'react-select/async';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -28,6 +30,8 @@ const EditCustomer = () => {
   const [user, setUser] = useState({});
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
+  const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
+
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -87,6 +91,12 @@ const EditCustomer = () => {
           }));
           setCityList(cities);
         }
+        if (customerData?.customerCategory) {
+          setSelectedCustomerCategory({
+            value: customerData.customerCategory.id,
+            label: customerData.customerCategory.name
+          });
+        }
         reset(customerData);
         if (customerData.industry_type === "other") {
           setShowOtherInput(true);
@@ -136,10 +146,30 @@ const EditCustomer = () => {
     return [];
   };
 
+  const fetchCustomerCategoriesOptions = async (inputValue) => {
+    try {
+      if (!inputValue) return [];
+      const response = await CustomerCategoryService.list({
+        search: inputValue
+      });
+      if (response.status === 200 && response.data.success) {
+        return response.data.data.map(customer => ({
+          value: customer.id,
+          label: customer.name,
+          // isDisabled: (customer.parent_id === null ? true: false),
+          // color: "#5243AA"
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching customer category options:", error);
+    }
+    return [];
+  };
+
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -353,31 +383,31 @@ const EditCustomer = () => {
                       {errors.official_email && <div className="text-danger">{errors.official_email.message}</div>}
                     </div>
 
-                     <div className="col-12 col-md-6">
-                    <div className="form-group">
-                      <label className="form-label">Anniversary</label>
-                      <input
-                        type="date"
-                        {...register('anniversary', {
-                        })}
-                        className={`form-control ${errors.anniversary ? 'is-invalid' : ''}`}
-                      />
-                      {errors.anniversary && <span className="text-danger">{errors.anniversary.message}</span>}
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Anniversary</label>
+                        <input
+                          type="date"
+                          {...register('anniversary', {
+                          })}
+                          className={`form-control ${errors.anniversary ? 'is-invalid' : ''}`}
+                        />
+                        {errors.anniversary && <span className="text-danger">{errors.anniversary.message}</span>}
 
+                      </div>
                     </div>
-                  </div>
-                  <div className="col-12 col-md-6">
-                    <div className="form-group">
-                      <label className="form-label">LinkedIn URL</label>
-                      <input
-                        type="text"
-                        {...register('linkedin_url', {
-                        })}
-                        className={`form-control ${errors.linkedin_url ? 'is-invalid' : ''}`}
-                      />
-                      {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">LinkedIn URL</label>
+                        <input
+                          type="text"
+                          {...register('linkedin_url', {
+                          })}
+                          className={`form-control ${errors.linkedin_url ? 'is-invalid' : ''}`}
+                        />
+                        {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
+                      </div>
                     </div>
-                  </div>
 
                     {/* Status */}
                     <div className="col-12 col-md-6">
@@ -400,6 +430,35 @@ const EditCustomer = () => {
                       />
                       {errors.status && <div className="text-danger">{errors.status.message}</div>}
                     </div>
+
+                    <div className="col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Category</label>
+                        <Controller
+                          name="cust_cat_id"
+                          control={control}
+                          rules={{ required: "Category is required" }}
+                          render={({ field }) => (
+                            <AsyncSelect
+                              {...field}
+                              loadOptions={fetchCustomerCategoriesOptions}
+                              classNamePrefix="react-select"
+                              className={`react-select-container ${errors.cust_cat_id ? 'is-invalid' : ''}`}
+                              isClearable
+                              isSearchable
+                              onChange={(selectedOption) => {
+                                setSelectedCustomerCategory(selectedOption);
+                                field.onChange(selectedOption ? selectedOption.value : null);
+                              }}
+                              value={selectedCustomerCategory}
+
+                            />
+                          )}
+                        />
+                        {errors.cust_cat_id && <div className="text-danger">{errors.cust_cat_id.message}</div>}
+                      </div>
+                    </div>
+
                   </div>
 
                   {/* Submit */}

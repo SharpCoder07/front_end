@@ -67,9 +67,12 @@ const CustomerCategoryService = {
             throw new Error(error?.response?.data?.message || error.message);
         }
     },
-    list: async () => {
+    list: async ({ search = ''}) => {
         try {
-            return await api.get(`${BASE_URL}/customer-categories/list`, axiosConfig);
+          let url = `${BASE_URL}/customer-categories/list`;
+          if (search) url += `?search=${search}`;
+
+          return await api.get(url, axiosConfig);
         } catch (error) {
             console.log("Error in getting category list.", [error]);
             throw new Error(error.response?.data?.message || error.message);
