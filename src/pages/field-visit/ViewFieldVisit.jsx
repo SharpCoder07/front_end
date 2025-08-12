@@ -16,6 +16,7 @@ import VisitExpenseService from '../../services/VisitExpenseService';
 import { fieldVisitStatusOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -161,8 +162,8 @@ const ViewFieldVisit = () => {
         { label: 'Purpose', key: 'purpose' },
         { label: 'Destination', key: 'destination' },
         { label: 'Contact Person Name', key: 'contact_person_name' },
-        { label: 'Contact Person Number', key: 'contact_person_number' },
-        { label: 'Contact Person Email', key: 'contact_person_email' },
+        { label: 'Contact Person Number', key: 'contact_person_number', mask: maskPhone},
+        { label: 'Contact Person Email', key: 'contact_person_email', mask: maskEmail },
         { label: 'Remark', key: 'remarks' },
         { label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
