@@ -216,7 +216,7 @@ const handleSortChange = (newSortConfig) => {
     { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
-    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
   ];
 
   const instructions = ["Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",

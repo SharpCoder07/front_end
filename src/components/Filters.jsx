@@ -3,6 +3,8 @@ import AsyncSelect from 'react-select/async';
 import { Dropdown } from 'bootstrap';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import Select from 'react-select';
+
 
 const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilterService, customerId = '' }) => {
     const [filters, setFilters] = useState({});
@@ -42,13 +44,13 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
         // const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
         const formateedFilters = {};
         for (const key in filters) {
-            if(key.startsWith('filters[')) {
+            if (key.startsWith('filters[')) {
                 formateedFilters[key] = filters[key] || '';
-            }else{
+            } else {
                 formateedFilters[`filters[${key}]`] = filters[key] || '';
             }
         }
-        setInputValues({}); 
+        setInputValues({});
         setSelectedOptions({});
         setFilters(formateedFilters);
         onApplyFilters(formateedFilters);
@@ -112,6 +114,30 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
 
     const renderField = (field) => {
         const matchedField = filterFields.find(f => f.name === field.name);
+        if (matchedField.options && matchedField.Dropdown === 'yes') {
+            return (
+                <div className="form-group mb-0">
+                    <Select
+                        className="basic-single"
+                        classNamePrefix="select"
+                        name={field.name}
+                        value={matchedField.options.find(option => option.value === (filters[field.name] || '')) || null}
+                        onChange={(selectedOption) => {
+                            handleInputChange({
+                                target: {
+                                    name: field.name,
+                                    value: selectedOption ? selectedOption.value : ''
+                                }
+                            });
+                        }}
+                        options={matchedField.options}
+                        placeholder={`Select ${field.name}`}
+                        isClearable
+                        cacheOptions
+                    />
+                </div>
+            );
+        }
 
         if (matchedField?.Dropdown === 'yes') {
             return (
