@@ -500,6 +500,7 @@ const CommonTable = ({ loading,
                               case 'in_stock':
                                 return <span>{row.in_stock ? 'Available' : 'Out of Stock'}</span>;
                               case 'email':
+                              case 'contact_person_email':
                               case 'official_email': {
                                 const accessor = column.accessor;
                                 const value = row[accessor] || row.official_email || row.email || 'N/A';
@@ -516,6 +517,7 @@ const CommonTable = ({ loading,
                                 );
                               }
                               case 'mobile_no':
+                              case 'contact_person_number':
                               case 'phone': {
                                 const accessor = column.accessor;
                                 const value = row[accessor] || 'N/A';
