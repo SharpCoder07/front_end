@@ -7,7 +7,7 @@ import ListExpiredOrder from './ListExpiredOrder'
 import CustomersService from '../../services/CustomersService'
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
 import UseDebounce from '../../hooks/UseDebounce'
-import {toast} from 'react-toastify'
+import { toast } from 'react-toastify'
 import Pagination from '../../components/Pagination'
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
 import { useForm } from 'react-hook-form';
@@ -26,6 +26,8 @@ import ConfirmModal from '../../modals/ConfirmModal'
 import ViewAddonAndRenewalModal from '../customers/components/order/modal/ViewAddonAndRenewalModal'
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
+import { MdClose } from "react-icons/md";
 
 const ListRenewal = () => {
   const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch } = useForm();
@@ -65,18 +67,28 @@ const ListRenewal = () => {
   const [tab, setTab] = useState('');
   const [stage, setStage] = useState('');
   const { showFullSidebar } = useSidebar();
+  const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
 
   const fetchAllProducts = useCallback(async () => {
     setLoading(true)
     try {
-      const response = await CustomerProductService.getAll({
+      const params = {
         products: activeTab,
-        page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters,
-      })
+      }
+      // If date range selected, merge it into filters
+      if (dateRange.startDate && dateRange.endDate) {
+        params.filters["filters[start_date]"] = dateRange.startDate;
+        params.filters["filters[end_date]"] = dateRange.endDate;
+      } else {
+        delete params.filters["filters[start_date]"];
+        delete params.filters["filters[end_date]"];
+      }
+
+      const response = await CustomerProductService.getAll(params)
       if (response.status === 200) {
         setLoading(false);
         setProducts(response?.data?.data?.customerProducts);
@@ -88,11 +100,16 @@ const ListRenewal = () => {
       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
       console.error('Error in fetching all customers products', error);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab, appliedFilters])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate])
 
   useEffect(() => {
     fetchAllProducts()
-  }, [fetchAllProducts])
+  }, [appliedFilters, fetchAllProducts, dateRange, setCurrentPage])
+
+  const handleResetDateRange = () => {
+    setDateRange({ startDate: null, endDate: null });
+  };
+
   const handleSearchChange = async e => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
@@ -205,8 +222,8 @@ const ListRenewal = () => {
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
     { name: 'quantity', placeholder: 'Quantity', Dropdown: "no" },
     { name: 'status', placeholder: 'Status', Dropdown: "no" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    { name: 'expiry_date', placeholder: 'Expiry Date', DateDropdown: "yes" },
+    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    // { name: 'expiry_date', placeholder: 'Expiry Date', DateDropdown: "yes" },
     { name: 'invoice_no', placeholder: 'Invoice No', Dropdown: "no" },
   ];
 
@@ -354,7 +371,7 @@ const ListRenewal = () => {
   }
 
   const openAddonRenewalModal = (renewalsOrder, tab) => {
-     setShowAddonRenewalModal(true);
+    setShowAddonRenewalModal(true);
     if (tab === 'addons') {
       setAddonProducts(renewalsOrder);
     } else if (tab === 'renewals') {
@@ -364,8 +381,8 @@ const ListRenewal = () => {
   }
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -378,23 +395,46 @@ const ListRenewal = () => {
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
+                    <div className="d-md-none mb-3 d-flex">
+                      <DateRange value={dateRange} onDateChange={setDateRange} />
+                      {dateRange?.startDate && dateRange?.endDate && (
+                        <MdClose
+                          size={30}
+                          className="text-danger custom-cursor-pointer"
+                          title="Reset Date Range"
+                          onClick={handleResetDateRange}
+                        />
+                      )}
+                    </div>
                     <div className="card-header">
                       <div className="row align-items-center">
-                        <div className="col">
-                          <form>
-                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                              <input
-                                className="form-control list-search"
-                                type="search"
-                                placeholder="Search"
-                                value={searchTerm}
-                                onChange={handleSearchChange}
+                        <div className="col-12 col-md-4 d-none d-md-block">
+                          <div className="d-flex align-items-center">
+                            <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                            {dateRange?.startDate && dateRange?.endDate && (
+                              <MdClose
+                                size={30}
+                                className="text-danger custom-cursor-pointer"
+                                title="Reset Date Range"
+                                onClick={handleResetDateRange}
                               />
-                              <span className="input-group-text">
-                                <i className="fe fe-search" />
-                              </span>
-                            </div>
-                          </form>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col">
+                          <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                            <input
+                              className="form-control list-search border border-light ps-2"
+                              type="search"
+                              placeholder="Start typing to search"
+                              value={searchTerm}
+                              onChange={handleSearchChange}
+                            />
+                            <span className="input-group-text bg-light">
+                              <i className="fe fe-search ps-3" />
+                            </span>
+                          </div>
                         </div>
                         <div className="col-auto me-n3">
                           <form>
@@ -492,13 +532,13 @@ const ListRenewal = () => {
                       }
                       {activeTab === 'incoming' &&
                         <ListIncomingOrder
-                        products={products}
-                        openStageChangeModal={openStageChangeModal}
-                        onDelete={onDelete}
-                        superAdmin={superAdmin}
-                        handleEditOrder={handleEditOrder}
-                        setShowConfirmModal={setShowConfirmModal}
-                        setSelectedOrderId={setSelectedOrderId}
+                          products={products}
+                          openStageChangeModal={openStageChangeModal}
+                          onDelete={onDelete}
+                          superAdmin={superAdmin}
+                          handleEditOrder={handleEditOrder}
+                          setShowConfirmModal={setShowConfirmModal}
+                          setSelectedOrderId={setSelectedOrderId}
                         />
                       }
                     </div>
@@ -588,7 +628,7 @@ const ListRenewal = () => {
         <ConfirmModal
           show={showConfirmModal}
           onCancel={() => setShowConfirmModal(false)}
-          onConfirm ={onDelete}
+          onConfirm={onDelete}
           heading="Delete Order"
           content="Are you sure you want to delete this order?
           This action cannot be undone."

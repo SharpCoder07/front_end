@@ -44,10 +44,6 @@ const Profiling = ({ type, removeCreateButton }) => {
   const statusColumn = [
     'pending', 'convert', 'verified', 'unverified',
   ];
-  const [visibleField, setVisibleField] = useState({
-    type: null,   // 'email' or 'phone'
-    id: null      // item id
-  });
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -94,9 +90,8 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
 
   const fetchData = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-
       const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
@@ -142,7 +137,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     } finally {
       setLoading(false);
     }
-  }, [itemsPerPage,debouncedSearchTerm,offset,appliedFilters,type,viewMode,currentPage,setCurrentPage,dateRange.startDate,dateRange.endDate,
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, viewMode, currentPage, setCurrentPage, dateRange.startDate, dateRange.endDate,
   ]);
 
   useEffect(() => {
@@ -154,6 +149,11 @@ const Profiling = ({ type, removeCreateButton }) => {
   const handleResetDateRange = () => {
     setDateRange({ startDate: null, endDate: null });
   };
+
+  const [visibleField, setVisibleField] = useState({
+    type: null,   // 'email' or 'phone'
+    id: null      // item id
+  });
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -498,13 +498,13 @@ const Profiling = ({ type, removeCreateButton }) => {
                     <div className="d-md-none mb-3 d-flex">
                       <DateRange value={dateRange} onDateChange={setDateRange} />
                       {dateRange?.startDate && dateRange?.endDate && (
-                      <MdClose
-                        size={30}
-                        className="text-danger custom-cursor-pointer"
-                        title="Reset Date Range"
-                        onClick={handleResetDateRange}
+                        <MdClose
+                          size={30}
+                          className="text-danger custom-cursor-pointer"
+                          title="Reset Date Range"
+                          onClick={handleResetDateRange}
                         />
-                        )}
+                      )}
                     </div>
                     <div className="card-header">
                       <div className="row align-items-center">
@@ -513,13 +513,13 @@ const Profiling = ({ type, removeCreateButton }) => {
                             <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
                             <DateRange value={dateRange} onDateChange={setDateRange} />
                             {dateRange?.startDate && dateRange?.endDate && (
-                            <MdClose
-                              size={30}
-                              className="text-danger custom-cursor-pointer"
-                              title="Reset Date Range"
-                              onClick={handleResetDateRange}
+                              <MdClose
+                                size={30}
+                                className="text-danger custom-cursor-pointer"
+                                title="Reset Date Range"
+                                onClick={handleResetDateRange}
                               />
-                              )}
+                            )}
                           </div>
                         </div>
                         <div className="col">
