@@ -64,7 +64,12 @@ const CustomerCategoryService = {
   },
   update: async (id, data) => {
     try {
-      return await api.put(`${BASE_URL}/customer-categories/${id}`, data, axiosConfig);
+      return await api.put(`${BASE_URL}/customer-categories/${id}`, data, {
+        ...axiosConfig,
+        headers: {
+          ...axiosConfig.headers,
+          'Content-Type': 'multipart/form-data',
+        }});
     } catch (error) {
       if (error.response.status === 422) {
         throw error.response.data;

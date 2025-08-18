@@ -66,6 +66,20 @@ const ViewCustomerCategory = () => {
                                     <FaRegEdit size={20} />
                                 </NavLink>
                             </div>
+                            {/* <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <img
+                                    src={`${process.env.REACT_APP_IMAGE_URL}/${category?.icon}`}
+                                    alt={category?.name || 'Category'}
+                                    style={{
+                                        width: 40,
+                                        height: 40,
+                                        borderRadius: '50%',
+                                        objectFit: 'cover'
+                                    }}
+                                />
+                                <span>{category?.name || 'Unknown Category'}</span>
+                            </div> */}
+
                             <div className="row">
                                 <ViewCard data={category}
                                     fields={fields} />

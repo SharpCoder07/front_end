@@ -9,6 +9,8 @@ import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import CustomerCategoryService from '../../../services/CustomerCategoryService';
 import { toast } from 'react-toastify';
+import { handleApiError } from '../../../handlers/ValidationErrorHandler';
+
 
 const EditCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
@@ -17,6 +19,8 @@ const EditCustomerCategory = () => {
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
     const [categoryOptions, setCategoryOptions] = useState([]);
+    const [image, setImage] = useState(null);
+    const [icon, setIcon] = useState(null);
 
     const fetchCustomerCategory = useCallback(async (id) => {
         setLoading(true);
@@ -26,6 +30,7 @@ const EditCustomerCategory = () => {
                 setLoading(false);
                 const { parent, ...filteredData } = res?.data?.data || [];
                 reset(filteredData);
+                setIcon(res?.data?.data?.icon);
             }
         } catch (error) {
             setLoading(false);
@@ -36,7 +41,9 @@ const EditCustomerCategory = () => {
     const fetchCustomerCategoryOptions = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await CustomerCategoryService.list();
+            const res = await CustomerCategoryService.list({
+                search: ''
+            });
             if (res.status === 200) {
                 const data = res?.data?.data || [];
                 const options = data.map(category => ({
@@ -61,15 +68,26 @@ const EditCustomerCategory = () => {
         setUser(data);
     };
 
-    const onSubmit = async(data) => {
-       try {
-        const res = await CustomerCategoryService.update(id, {data});
-        if (res.status === 200) {
-            toast.success(res?.data?.message);
+    const onSubmit = async (data) => {
+        try {
+            const formData = new FormData();
+            formData.append('name', data.name);
+            formData.append('parent_id', data.parent_id);
+
+            if (data.icon && data.icon.length > 0) {
+                formData.append('icon', image);
+            }
+            const res = await CustomerCategoryService.update(id, formData);
+            if (res.status === 200) {
+                const resData = res?.data?.data;
+                reset(resData);
+                setIcon(res?.data?.data?.icon);
+                toast.success(res?.data?.message);
+            }
+        } catch (error) {
+            handleApiError(error);
+            console.error("Error in updating customer category:", error);
         }
-       } catch (error) {
-        console.error("Error in updating customer category:", error);
-       }
     };
     return (
         <>
@@ -91,7 +109,7 @@ const EditCustomerCategory = () => {
                                 <div className="col-12 col-xl-12">
                                     <div className="card">
                                         <div className="card-body">
-                                            <form onSubmit={handleSubmit(onSubmit)}>
+                                            <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
                                                 <div className="mb-3">
                                                     <label className="form-label">Name</label>
                                                     <input
@@ -112,6 +130,48 @@ const EditCustomerCategory = () => {
                                                     )}
                                                 </div>
 
+                                                <div className="mb-3">
+                                                    <label htmlFor="icon" className="form-label">Icon</label>
+                                                    <input
+                                                        type="file"
+                                                        className={`form-control ${errors.name ? "is-invalid" : ""
+                                                            }`}
+                                                        {...register("icon")}
+                                                        accept="image/*"
+                                                        onChange={(e) => {
+                                                            setImage(e.target.files[0]);
+                                                        }}
+                                                    />
+                                                    {errors.icon && (
+                                                        <p className="text-danger">{errors.icon.message}</p>
+                                                    )}
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        {icon ? (
+                                                            <img
+                                                                src={`${process.env.REACT_APP_IMAGE_URL}/${icon}`}
+                                                                alt={icon}
+                                                                style={{
+                                                                    width: 40,
+                                                                    height: 40,
+                                                                    borderRadius: '50%',
+                                                                    objectFit: 'cover'
+                                                                }}
+                                                            />
+                                                        ) : (
+                                                            <img
+                                                                src={`/assets/img/no-picture-available.jpg`}
+                                                                alt="Default"
+                                                                style={{
+                                                                    width: 40,
+                                                                    height: 40,
+                                                                    borderRadius: '50%',
+                                                                    objectFit: 'cover'
+                                                                }}
+                                                            />
+                                                        )
+                                                        }
+                                                    </div>
+                                                </div>
                                                 <div className="mb-3">
                                                     <label className="mb-1 form-label">Category</label>
                                                     <SelectTag

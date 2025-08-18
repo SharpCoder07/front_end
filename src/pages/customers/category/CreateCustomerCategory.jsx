@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { useSidebar } from '../../../contexts/SidebarContext';
 import CustomerCategoryService from '../../../services/CustomerCategoryService';
 import { toast } from 'react-toastify';
+import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
@@ -14,11 +15,14 @@ const CreateCustomerCategory = () => {
     const { showFullSidebar } = useSidebar();
     const [loading, setLoading] = useState(false);
     const [categoryOptions, setCategoryOptions] = useState([]);
+    const [image, setImage] = useState(null);
 
-    const fetchCustomerCategoryOptions = useCallback(async () => {
+    const fetchCustomerCategoryOptions = useCallback(async (inputValue) => {
         setLoading(true);
         try {
-            const res = await CustomerCategoryService.list();
+            const res = await CustomerCategoryService.list({
+                search: inputValue || ''
+            });
             if (res.status === 200) {
                 const data = res?.data?.data || [];
                 const options = data.map(category => ({
@@ -42,16 +46,25 @@ const CreateCustomerCategory = () => {
         setUser(data);
     };
 
-    const onSubmit = async(data) => {
-      try {
-        const res = await CustomerCategoryService.create({data});
-        if (res.status === 201) {
-          toast.success(res?.data?.message);
-          reset()
+    const onSubmit = async (data) => {
+        try {
+            const formData = new FormData();
+            formData.append('name', data.name);
+            formData.append('parent_id', data.parent_id);
+
+            if (data.icon && data.icon.length > 0) {
+                formData.append('icon', image);
+            }
+
+            const res = await CustomerCategoryService.create(formData);
+            if (res.status === 201) {
+                toast.success(res?.data?.message);
+                reset()
+            }
+        } catch (error) {
+            handleApiError(error)
+            console.error("Error in creating customer category:", error);
         }
-      } catch (error) {
-        console.error("Error in creating customer category:", error);
-      }
     };
 
     return (
@@ -74,7 +87,7 @@ const CreateCustomerCategory = () => {
                                 <div className="col-12 col-xl-12">
                                     <div className="card">
                                         <div className="card-body">
-                                            <form onSubmit={handleSubmit(onSubmit)}>
+                                            <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
                                                 <div className="mb-3">
                                                     <label className="form-label">Name</label>
                                                     <input
@@ -92,6 +105,23 @@ const CreateCustomerCategory = () => {
                                                     />
                                                     {errors.name && (
                                                         <p className="text-danger">{errors.name.message}</p>
+                                                    )}
+                                                </div>
+
+                                                <div className="mb-3">
+                                                    <label htmlFor="icon" className="form-label">Icon</label>
+                                                    <input
+                                                        type="file"
+                                                        className={`form-control ${errors.icon ? "is-invalid" : ""
+                                                            }`}
+                                                        {...register("icon")}
+                                                        accept="image/*"
+                                                        onChange={(e) => {
+                                                            setImage(e.target.files[0]);
+                                                        }}
+                                                    />
+                                                    {errors.icon && (
+                                                        <p className="text-danger">{errors.icon.message}</p>
                                                     )}
                                                 </div>
 
