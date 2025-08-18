@@ -180,7 +180,7 @@ const Customer = () => {
           </h5>
         </div>
         <div className="text-end py-2">
-          <Link to={`/customers/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
+          <Link to={`/customer/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
             View More <MdOutlineKeyboardDoubleArrowRight />
           </Link>
         </div>
@@ -374,7 +374,7 @@ const Customer = () => {
                         columns={visibleColumns}
                         selectedRows={selectedRows}
                         setSelectedRows={setSelectedRows}
-                        basePath="customers"
+                        basePath="customer"
                         showLimitedOptions={false}
                         offset={offset}
                         showCheckboxes={false}

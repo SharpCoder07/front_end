@@ -25,8 +25,8 @@ const AddressCardComponent = ({ company, addresses, type, toggleView, onDelete }
 
     return (
         <>
-            <div className="col-12 col-lg-12 mb-4">
-                <div className="card">
+            <div className="col-12 col-lg-12 mb-4 mt-3">
+                <div className="card mx-5">
                     <div className="card-header">
                         <div className="card-title">
                             <div className="row align-items-end">

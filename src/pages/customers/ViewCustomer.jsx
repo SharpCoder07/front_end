@@ -3,8 +3,7 @@ import AppHeader from '../../components/AppHeader';
 import CustomersService from "../../services/CustomersService";
 import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink } from 'react-router-dom';
-import {toast} from 'react-toastify';
-import { FaRegEdit } from "react-icons/fa";
+import { toast } from 'react-toastify';
 import AddressFormComponent from './components/address/AddressFormComponent';
 import AddressCardComponent from './components/address/AddressCardComponent';
 import EmployeeForm from './components/employee/EmployeeForm';
@@ -14,7 +13,7 @@ import Subscription from './components/premium-support/Subscription';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
-import ViewCard from '../../components/viewcard/ViewCard';
+import CustomerViewCard from './CustomerViewCard';
 import PageHeader from '../../components/PageHeader';
 import LogsTable from '../../components/LogsTable'
 import CallLog from '../../modals/CallLog';
@@ -29,6 +28,14 @@ import { customerStatusOptions } from '../../utils/OptionUtils';
 import CustomerLeads from './components/leads/CustomerLeads';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { FaRegEdit } from "react-icons/fa";
+import { FiUser , FiActivity  } from "react-icons/fi";
+import { BsBox } from "react-icons/bs";
+import { IoLocationOutline, IoEyeOutline, IoCallOutline } from "react-icons/io5";
+import { MdOutlineLocalShipping, MdOutlineLeaderboard } from "react-icons/md";
+import { LuUsers, LuTicket } from "react-icons/lu";
+import { AiOutlineCustomerService } from "react-icons/ai";
+import { IoMdArrowBack } from "react-icons/io";
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -68,7 +75,7 @@ const ViewCustomer = () => {
         const filters = location.state?.filters || {};
         const page = location.state?.page || 1;
         const search = location.state?.search || '';
-        const from = location.state?.from || '/customers'; // default if no state
+        const from = location.state?.from || '/customer'; // default if no state
         navigate(from, {
             state: {
                 filters,
@@ -344,21 +351,24 @@ const ViewCustomer = () => {
         }
     };
 
-    const fields = [
-        { label: 'Company Name', key: 'company' },
-        { label: 'Company Type', key: 'company_type' },
-        { label: 'GST Number', key: 'gst_no' },
+    const contactFields = [
         { label: 'Phone', key: 'phone', mask: maskPhone },
         { label: 'Official Email', key: 'official_email', mask: maskEmail },
         { label: 'Website', key: 'website' },
-        { label: 'Industry Type', key: 'industry_type' },
-        { label: 'Specify Other', key: 'specify_other' },
-        { label: 'Currency', key: 'currency' },
         { label: 'Address', key: 'address' },
         { label: 'City', key: 'city' },
         { label: 'State', key: 'state' },
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
+    ];
+
+    const companyFields = [
+        { label: 'Company Name', key: 'company' },
+        { label: 'Company Type', key: 'company_type' },
+        { label: 'GST Number', key: 'gst_no' },
+        { label: 'Industry Type', key: 'industry_type' },
+        { label: 'Specify Other', key: 'specify_other' },
+        { label: 'Currency', key: 'currency' },
         { label: 'Employee Count', key: 'employee_count' },
         {
             label: 'Status',
@@ -371,113 +381,120 @@ const ViewCustomer = () => {
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
         }
-    ]
+    ];
+
 
     const renderCustomer = (customer) => {
-        return <>
-            <ViewCard data={customer}
-                fields={fields} />
-        </>
+        return <div className='mt-3'>
+            <CustomerViewCard data={customer}
+                companyFields={companyFields}
+                contactFields={contactFields}
+            />
+        </div>
     }
     const renderContentHeader = (activeTab) => {
-        return <header className="header">
-            <div className="header-body">
+        return <>
+            <div className="header-body bg-white mt-5 ps-4">
                 <div className="row align-items-end">
                     <div className="col-auto">
                         <ul className="nav nav-tabs header-tabs">
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'Customer' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'Customer' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('Customer')}
                                 >
-                                    Customer
+                                    <FiUser size={18} /><span>Customer</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'order' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'order' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('order')}
                                 >
-                                    Order
+                                    <BsBox size={18} /><span>Order</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'billing' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'billing' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('billing')}
                                 >
-                                    Billing Address
+                                    <IoLocationOutline size={18} /><span>Billing Address</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'shipping' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'shipping' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('shipping')}
                                 >
-                                    Shipping Address
+                                    <MdOutlineLocalShipping size={18} /><span>Shipping Address</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'contact' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'contact' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('contact')}
                                 >
-                                    Contacts
+                                    <LuUsers size={18} /><span>Contacts</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'subscription' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'subscription' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('subscription')}
                                 >
-                                    Premium Support
+                                    <AiOutlineCustomerService size={18} /><span>Premium Support</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'subscriptionTicket' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'subscriptionTicket' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('subscriptionTicket')}
                                 >
-                                    Ticket
+                                    <LuTicket size={18} /><span>Ticket</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'visit' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'visit' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('visit')}
                                 >
-                                    Visit
+                                    <IoEyeOutline size={18} /><span>Visit</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'leads' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'leads' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('leads')}
                                 >
-                                    Leads
+                                    <MdOutlineLeaderboard size={18} /><span>Leads</span>
                                 </button>
                             </li>
+                            <li className="nav-item">
+                                {activeTab === 'Customer' && (
+                                    <NavLink
+                                        className="nav-link d-flex align-items-center justify-content-end gap-2 py-2 ps-4"
+                                        to={`/customer/${id}/edit`}
+                                    >
+                                        <FaRegEdit size={18} />
+                                    </NavLink>
+                                )}
+                            </li>
+
                         </ul>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                        {activeTab === 'Customer' && (
-                            <NavLink className={"float-end"} to={`/customers/${id}/edit`}>
-                                <FaRegEdit size={20} />
-                            </NavLink>
-                        )}
                     </div>
                 </div>
             </div>
-        </header>
+        </>
     }
 
     const renderAddress = (tab, addresses, onSubmit) => {
@@ -642,22 +659,39 @@ const ViewCustomer = () => {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
-                        <div className="container-fluid">
+                        <div className="bg-light">
                             <PageHeader
-                                button_label="Log a Call"
-                                button_label1={hasAccess ? "Recent Activity" : null}
-                                button_label4="Back"
+                                button_label={
+                                    <span className="d-flex align-items-center gap-2">
+                                        <IoCallOutline size={15} />
+                                        Log a Call
+                                    </span>
+                                }
+                                button_label1={
+                                    hasAccess && (
+                                        <span className="d-flex align-items-center gap-2">
+                                            <FiActivity size={15} />
+                                            Recent Activity
+                                        </span>
+                                    )
+                                }
+                                button_label4={
+                                    <span className="d-flex align-items-center gap-2">
+                                        <IoMdArrowBack size={15} />
+                                        Back
+                                    </span>
+                                }
                                 buttonAttributes1={hasAccess ? { onClick: handleShowRecentActivity } : undefined}
                                 buttonAttributes4={{ onClick: handleBack }}
                                 buttonAttributes={{ onClick: handleShowCallLogModal }}
                                 className="btn btn-sm btn-primary me-2"
-                                className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                                className4="btn btn-sm btn-primary ms-2"
+                                className1={hasAccess ? "btn btn-sm ms-2 bg-recent-activity" : null}
+                                className4="btn btn-sm ms-2 bg-recent-activity border border-dark me-2"
                             // link_to4="/customers"
 
                             />
@@ -684,7 +718,8 @@ const ViewCustomer = () => {
                             </div>
 
                             {activeTab === 'Customer' &&
-                                <LogsTable allCallLogs={allCallLogs} />
+                                <LogsTable allCallLogs={allCallLogs}
+                                    dynamicClassName={"mx-4"} />
                             }
                         </div>
                     </div>

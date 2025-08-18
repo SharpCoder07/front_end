@@ -36,7 +36,7 @@ export const navigation = [
   },
   {
     "label": "Customers",
-    "link": "/customers",
+    "link": "/customer",
     "name": "customer",
     "icon": "FaUsers",
     "isDefault": false,

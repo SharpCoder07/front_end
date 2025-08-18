@@ -328,7 +328,7 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
 
     return (
         <>
-            <div className="tab-content">
+            <div className="tab-content mt-3 mx-5">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                     <div className="card">
                         <div className="card-header">

@@ -141,10 +141,10 @@ function App() {
             <Route path="leads/:id/edit" element={<EditLead />} />
             <Route path="leads/:id" element={<ViewLead />} />
 
-            <Route path="customers" element={<Customer />} />
-            <Route path="customers/create" element={<CreateCustomer />} />
-            <Route path="customers/:id/edit" element={<EditCustomer />} />
-            <Route path="customers/:id" element={<ViewCustomer />} />
+            <Route path="customer" element={<Customer />} />
+            <Route path="customer/create" element={<CreateCustomer />} />
+            <Route path="customer/:id/edit" element={<EditCustomer />} />
+            <Route path="customer/:id" element={<ViewCustomer />} />
 
             <Route path="user" element={<ListUser />} />
             <Route path="user/create" element={<CreateUser />} />

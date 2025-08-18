@@ -263,6 +263,11 @@ nav#sidebarSmall\ padding-left-custom {
     color: #fff !important;
 }
 
+.bg-recent-activity {
+    background-color: none !important;
+
+}
+
 @media (max-width: 600px) {
     .custom-card-border {
         border-right: none;

@@ -148,7 +148,7 @@ const Subscription = (props) => {
     }
     return (
         <>
-        <div className="tab-content">
+        <div className="tab-content mt-3 mx-5">
             <div
                 className="tab-pane fade show active"
                 id="subscriptionListPane"
