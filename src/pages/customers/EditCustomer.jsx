@@ -230,6 +230,7 @@ const EditCustomer = () => {
                         control={control}
                         isRequired={true}
                         error={errors?.phone}
+                        isEdit={true}
                       />
                       {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
                     </div>
