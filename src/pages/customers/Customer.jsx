@@ -327,17 +327,17 @@ const Customer = () => {
                             )}
                           </div>
                         </div>
-                        <div className="col">
+                         <div className="col">
                           <div className="input-group input-group-flush input-group-merge input-group-reverse">
                             <input
-                              className="form-control list-search"
+                              className="form-control list-search border border-light ps-2"
                               type="search"
-                              placeholder="Search"
+                              placeholder="Start typing to search"
                               value={searchTerm}
                               onChange={handleSearchChange}
                             />
-                            <span className="input-group-text">
-                              <i className="fe fe-search" />
+                            <span className="input-group-text bg-light">
+                              <i className="fe fe-search ps-3" />
                             </span>
                           </div>
                         </div>
