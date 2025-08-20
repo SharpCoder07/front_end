@@ -76,7 +76,7 @@ const AddressFormComponent = (props) => {
 
     return (
         <>
-                <div className="card row p-4">
+                <div className="card row p-4 mt-3 mx-5">
                     <div className="card-header">
                         <h2 className="header-title">{props.company}</h2>
                     </div>

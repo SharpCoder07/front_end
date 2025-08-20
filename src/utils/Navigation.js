@@ -36,7 +36,6 @@ export const navigation = [
   },
   {
     "label": "Customers",
-    "link": "",
     "name": "customer",
     "icon": "TbUsersGroup",
     "subItems": [

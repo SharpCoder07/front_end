@@ -43,7 +43,7 @@ const CreateCustomer = () => {
         toast.success(response?.data?.message || 'Customer created successfully');
         reset();
         setTimeout(() => {
-          navigate('/customers');
+          navigate('/customer');
         }, 1000);
       }
     } catch (error) {
@@ -159,7 +159,7 @@ const CreateCustomer = () => {
                 user={user}
                 module='customer'
                 button_label1="Back"
-                link_to1="/customers" className1="btn btn-primary btn-sm"
+                link_to1="/customer" className1="btn btn-primary btn-sm"
               />
               <div className="container-fluid">
                 <div className="card row p-4">

@@ -1,11 +1,11 @@
-import { useState, useEffect , useCallback} from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import AppHeader from "../../components/AppHeader"
 import PageHeader from '../../components/PageHeader'
 import { FaEye } from "react-icons/fa";
 import { Link, NavLink } from 'react-router-dom';
 import PlanService from '../../services/PlanService';
 import ConfirmModal from "../../modals/ConfirmModal";
-import {toast} from "react-toastify";
+import { toast } from "react-toastify";
 import ViewPlanModal from './ViewPlanModal';
 import Pagination from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
@@ -15,6 +15,8 @@ import Filters from '../../components/Filters';
 import { TbTrash } from "react-icons/tb";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
+import { MdClose } from "react-icons/md";
 
 const ListPlan = () => {
     const [rows, setRows] = useState([]);
@@ -35,21 +37,31 @@ const ListPlan = () => {
     const [user, setUser] = useState({});
     const [superAdmin, setSuperAdmin] = useState(false);
     const { showFullSidebar } = useSidebar();
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchPlans = useCallback(async () => {
+        setLoading(true);
         try {
-            setLoading(true);
-            const response = await PlanService.getAll({
-                page: currentPage,
+            const params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
-                filters: appliedFilters,
-            });
+                filters: appliedFilters
+            };
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+            const response = await PlanService.getAll(params);
             if (response.status === 200) {
                 setRows(response?.data?.data?.plans);
                 setTotalPages(response?.data?.data?.meta?.totalPages);
@@ -61,7 +73,15 @@ const ListPlan = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+
+    useEffect(() => {
+        fetchPlans();
+    }, [appliedFilters, fetchPlans, dateRange, setCurrentPage]);
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
 
     const handleCancel = () => {
         setShowConfirmModal(false);
@@ -69,11 +89,6 @@ const ListPlan = () => {
     const handleClose = () => {
         setShowViewModal(false);
     }
-
-    useEffect(() => {
-        fetchPlans();
-    }, [appliedFilters, fetchPlans])
-
     const handleEditClick = (row) => {
         setSelectedPlan(row);
         setShowViewModal(true);
@@ -111,15 +126,15 @@ const ListPlan = () => {
         setPageLimit(e.target.value);
     };
     const filterFields = [
-        { name: "name", placeholder: "Name" , Dropdown : "yes" },
-        { name: "label", placeholder: "Label" , Dropdown : "yes" },
-        { name: "price", placeholder: "Price" , Dropdown : "yes" },
-        { name: "duration", placeholder: "Duration" , Dropdown : "yes" },
-        { name: "no_of_tickets", placeholder: "No of Tickets" , Dropdown : "yes" },
-        { name: "level", placeholder: "Level" , Dropdown : "yes" },
-        { name: 'status', placeholder: 'status' , Dropdown : "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
+        { name: "name", placeholder: "Name", Dropdown: "yes" },
+        { name: "label", placeholder: "Label", Dropdown: "yes" },
+        { name: "price", placeholder: "Price", Dropdown: "yes" },
+        { name: "duration", placeholder: "Duration", Dropdown: "yes" },
+        { name: "no_of_tickets", placeholder: "No of Tickets", Dropdown: "yes" },
+        { name: "level", placeholder: "Level", Dropdown: "yes" },
+        { name: 'status', placeholder: 'status', Dropdown: "yes" },
+        // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes"},
+        // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes"},
 
     ];
     const handleApplyFilters = (filters) => {
@@ -129,8 +144,8 @@ const ListPlan = () => {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -140,37 +155,46 @@ const ListPlan = () => {
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
+                                        <div className="d-md-none mb-3 d-flex">
+                                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                                            {dateRange?.startDate && dateRange?.endDate && (
+                                                <MdClose
+                                                    size={30}
+                                                    className="text-danger custom-cursor-pointer"
+                                                    title="Reset Date Range"
+                                                    onClick={handleResetDateRange}
+                                                />
+                                            )}
+                                        </div>
                                         <div className="card-header">
                                             <div className="row align-items-center">
-                                                <div className="col">
-                                                    <form>
-                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                            <input
-                                                                className="form-control list-search"
-                                                                type="text"
-                                                                placeholder="Search"
-                                                                value={searchTerm}
-                                                                onChange={handleSearchChange}
+                                                <div className="col-12 col-md-4 d-none d-md-block">
+                                                    <div className="d-flex align-items-center">
+                                                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                        {dateRange?.startDate && dateRange?.endDate && (
+                                                            <MdClose
+                                                                size={30}
+                                                                className="text-danger custom-cursor-pointer"
+                                                                title="Reset Date Range"
+                                                                onClick={handleResetDateRange}
                                                             />
-                                                            <span className="input-group-text">
-                                                                <i className="fe fe-search" />
-                                                            </span>
-                                                        </div>
-                                                    </form>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                                <div className="col-auto me-n3">
-                                                    <form>
-                                                        <select
-                                                            className="form-select form-select-sm form-control-flush"
-                                                            value={itemsPerPage}
-                                                            onChange={handleItemsPerPageChange}
-                                                        >
-                                                            <option value="20">20 per page</option>
-                                                            <option value="40">40 per page</option>
-                                                            <option value="60">60 per page</option>
-                                                            <option value="100">100 Records</option>
-                                                        </select>
-                                                    </form>
+                                                <div className="col">
+                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                        <input
+                                                            className="form-control list-search border border-light ps-2"
+                                                            type="search"
+                                                            placeholder="Start typing to search"
+                                                            value={searchTerm}
+                                                            onChange={handleSearchChange}
+                                                        />
+                                                        <span className="input-group-text bg-light">
+                                                            <i className="fe fe-search ps-3" />
+                                                        </span>
+                                                    </div>
                                                 </div>
                                                 <div className="col-auto">
                                                     <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} getFilterService={PlanService.getPlansFilter} />
