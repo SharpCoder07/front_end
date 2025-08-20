@@ -157,7 +157,7 @@ const EmployeeForm = (props) => {
 
     return (
         <>
-            <div className="card row p-4">
+            <div className="card row p-4 mt-3 mx-5">
                 <div className="card-header">
                     <div className="card-title">
                         <div className="row align-items-end">

@@ -25,11 +25,12 @@ import CreateUpdateAnonymousTicket from './model/CreateUpdateAnonymousTicket';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight, MdClose } from "react-icons/md";
 import { Link } from 'react-router-dom';
 import Loader from '../../components/Loader';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -67,6 +68,7 @@ const Tickets = () => {
     const [unassignCountAnonymous, setUnassignCountAnonymous] = useState(0);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const { showFullSidebar } = useSidebar();
     const statusColumn = [
         'open', 'closed', 'reopened', 'disputed', 'observation',
@@ -94,6 +96,17 @@ const Tickets = () => {
                 offset: offset,
                 filters: appliedFilters,
             }
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+
+            // For Kanban view
             if (viewMode === 'kanban') {
                 params.groupBy = 'status';
             }
@@ -119,11 +132,15 @@ const Tickets = () => {
             setLoading(false);
         }
 
-    }, [activeTab, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode]);
+    }, [activeTab, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchTickets();
-    }, [appliedFilters, fetchTickets]);
+    }, [appliedFilters, fetchTickets, dateRange, setCurrentPage]);
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
 
     const handleStatusChange = useCallback(
         async (tickets, fromStatus, toStatus) => {
@@ -399,8 +416,8 @@ const Tickets = () => {
         { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
         { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
         { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+        // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     ];
 
     // Product-specific filters
@@ -595,8 +612,8 @@ const Tickets = () => {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -641,23 +658,46 @@ const Tickets = () => {
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                 <div className="card">
+                                    <div className="d-md-none mb-3 d-flex">
+                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                        {dateRange?.startDate && dateRange?.endDate && (
+                                            <MdClose
+                                                size={30}
+                                                className="text-danger custom-cursor-pointer"
+                                                title="Reset Date Range"
+                                                onClick={handleResetDateRange}
+                                            />
+                                        )}
+                                    </div>
                                     <div className="card-header">
                                         <div className="row align-items-center">
-                                            <div className="col">
-                                                <form>
-                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                        <input
-                                                            className="form-control list-search"
-                                                            type="search"
-                                                            placeholder="Search"
-                                                            value={searchTerm}
-                                                            onChange={handleSearchChange}
+                                            <div className="col-12 col-md-4 d-none d-md-block">
+                                                <div className="d-flex align-items-center">
+                                                    <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                    <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                    {dateRange?.startDate && dateRange?.endDate && (
+                                                        <MdClose
+                                                            size={30}
+                                                            className="text-danger custom-cursor-pointer"
+                                                            title="Reset Date Range"
+                                                            onClick={handleResetDateRange}
                                                         />
-                                                        <span className="input-group-text">
-                                                            <i className="fe fe-search" />
-                                                        </span>
-                                                    </div>
-                                                </form>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="col">
+                                                <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                    <input
+                                                        className="form-control list-search border border-light ps-2"
+                                                        type="search"
+                                                        placeholder="Start typing to search"
+                                                        value={searchTerm}
+                                                        onChange={handleSearchChange}
+                                                    />
+                                                    <span className="input-group-text bg-light">
+                                                        <i className="fe fe-search ps-3" />
+                                                    </span>
+                                                </div>
                                             </div>
                                             <div className="col-auto me-n3">
                                                 <form>
@@ -730,7 +770,7 @@ const Tickets = () => {
                                     </div>
                                     <div className="table-responsive position-relative">
                                         {/* Overlay loader */}
-                                        { loading && <Loader /> }
+                                        {loading && <Loader />}
 
                                         {/* Content: optionally you can short-circuit to not render children while loading */}
                                         {activeTab === 'support' && (

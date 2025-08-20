@@ -100,7 +100,7 @@ const Visit = ({ company, customerId, superAdmin }) => {
   }
   return (
     <>
-      <div className="card row">
+      <div className="card row mt-3 mx-5">
         <div className="card-header">
           <div className="row align-items-center">
             <div className="col">

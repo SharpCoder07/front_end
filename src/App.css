@@ -152,7 +152,7 @@ button.ReactTags__remove {
     white-space: nowrap !important;
 }
 
-span.badge {
+span.badge,.custom-cursor-pointer {
 
     cursor: pointer !important;
 }
@@ -261,6 +261,11 @@ nav#sidebarSmall\ padding-left-custom {
 .submenu-item:hover {
     background-color: #1F4B99;
     color: #fff !important;
+}
+
+.bg-recent-activity {
+    background-color: none !important;
+
 }
 
 @media (max-width: 600px) {

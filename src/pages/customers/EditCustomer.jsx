@@ -198,7 +198,7 @@ const EditCustomer = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader title="Edit Customer" user={user} module='customer' button_label1="Back"
-                link_to1="/customers" className1="btn btn-primary btn-sm" />
+                link_to1="/customer" className1="btn btn-primary btn-sm" />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row gy-3">

@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import {toast} from 'react-toastify';
-import  FeedbackService  from '../../services/FeedbackService';
+import { toast } from 'react-toastify';
+import FeedbackService from '../../services/FeedbackService';
 import { NavLink } from 'react-router-dom';
 import Pagination from '../../components/Pagination';
 import UseDebounce from '../../hooks/UseDebounce';
@@ -11,6 +11,8 @@ import { DebounceDelay } from '../../utils/ConstantUtils';
 import Filters from '../../components/Filters';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
+import { MdClose } from "react-icons/md";
 
 const ListFeedback = () => {
     const [loading, setLoading] = useState(false);
@@ -24,6 +26,7 @@ const ListFeedback = () => {
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const { showFullSidebar } = useSidebar();
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -32,13 +35,23 @@ const ListFeedback = () => {
     const fetchFeedbacks = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await FeedbackService.getAll({
-                page: currentPage,
+            const params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
-                filters: appliedFilters,
-            });
+                filters: appliedFilters
+            };
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+
+            const response = await FeedbackService.getAll(params);
             if (response.status === 200) {
                 setRows(response?.data?.data?.feedbacks);
                 setTotalPages(response?.data?.data?.meta?.totalPages);
@@ -50,11 +63,15 @@ const ListFeedback = () => {
         } finally {
             setLoading(false);
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchFeedbacks();
-    }, [appliedFilters, fetchFeedbacks]);
+    }, [appliedFilters, fetchFeedbacks, dateRange, setCurrentPage]);
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
 
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
@@ -80,32 +97,55 @@ const ListFeedback = () => {
         <>
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedbacks" className="btn btn-primary"  user={user}
-                             module="feedbacks"/>
+                            <PageHeader title="Feedbacks" className="btn btn-primary" user={user}
+                                module="feedbacks" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="feedbackListPane" role="tabpanel" aria-labelledby="feedbackListTab">
                                     <div className="card">
-                                    <div className="card-header">
+                                        <div className="d-md-none mb-3 d-flex">
+                                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                                            {dateRange?.startDate && dateRange?.endDate && (
+                                                <MdClose
+                                                    size={30}
+                                                    className="text-danger custom-cursor-pointer"
+                                                    title="Reset Date Range"
+                                                    onClick={handleResetDateRange}
+                                                />
+                                            )}
+                                        </div>
+                                        <div className="card-header">
                                             <div className="row align-items-center">
-                                                <div className="col">
-                                                    <form>
-                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                            <input
-                                                                className="form-control list-search"
-                                                                type="text"
-                                                                placeholder="Search"
-                                                                value={searchTerm}
-                                                                onChange={handleSearchChange}
+                                                <div className="col-12 col-md-4 d-none d-md-block">
+                                                    <div className="d-flex align-items-center">
+                                                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                        {dateRange?.startDate && dateRange?.endDate && (
+                                                            <MdClose
+                                                                size={30}
+                                                                className="text-danger custom-cursor-pointer"
+                                                                title="Reset Date Range"
+                                                                onClick={handleResetDateRange}
                                                             />
-                                                            <span className="input-group-text">
-                                                                <i className="fe fe-search" />
-                                                            </span>
-                                                        </div>
-                                                    </form>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="col">
+                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                        <input
+                                                            className="form-control list-search border border-light ps-2"
+                                                            type="search"
+                                                            placeholder="Start typing to search"
+                                                            value={searchTerm}
+                                                            onChange={handleSearchChange}
+                                                        />
+                                                        <span className="input-group-text bg-light">
+                                                            <i className="fe fe-search ps-3" />
+                                                        </span>
+                                                    </div>
                                                 </div>
                                                 <div className="col-auto me-n3">
                                                     <form>
@@ -122,7 +162,7 @@ const ListFeedback = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
                                                 </div>
                                             </div>
                                         </div>
@@ -170,7 +210,7 @@ const ListFeedback = () => {
                                                 </tbody>
                                             </table>
                                         </div>
-                                            <Pagination totalPages={totalPages} currentPage={currentPage} setCurrentPage={setCurrentPage}/>
+                                        <Pagination totalPages={totalPages} currentPage={currentPage} setCurrentPage={setCurrentPage} />
                                     </div>
                                 </div>
                             </div>
