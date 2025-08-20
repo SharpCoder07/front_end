@@ -110,7 +110,7 @@ function App() {
 
   return (
     <>
-      <ToastContainer />
+      <ToastContainer position="bottom-right" />
       <SidebarProvider>
         <Routes>
           <Route index path="/" name="Login" element={<Login />} />
@@ -282,7 +282,7 @@ function App() {
             <Route path="field-visits/:id" element={<ViewFieldVisit />} />
 
             {/* Expenses */}
-            <Route path='expenses' element={<Expense/>} />
+            <Route path='expenses' element={<Expense />} />
 
             {/* Renewal Routes */}
             <Route path="renewals" element={<ListRenewal />} />

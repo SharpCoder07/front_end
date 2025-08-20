@@ -17,6 +17,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomerCategoryService from '../../services/CustomerCategoryService';
+import TagsInput from '../../components/TagsInput';
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -31,6 +32,8 @@ const CreateCustomer = () => {
   const [selectedDesignation, setSelectedDesignation] = useState(null);
   const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
   const { showFullSidebar } = useSidebar();
+  const [tags, setTags] = useState([]);
+
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -456,6 +459,12 @@ const CreateCustomer = () => {
                             )}
                           />
                           {errors.cust_cat_id && <div className="text-danger">{errors.cust_cat_id.message}</div>}
+                        </div>
+                      </div>
+
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <TagsInput tags={tags} setTags={setTags} />
                         </div>
                       </div>
 
