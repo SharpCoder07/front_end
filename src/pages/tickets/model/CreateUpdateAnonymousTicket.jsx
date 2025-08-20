@@ -14,10 +14,10 @@ const CreateUpdateAnonymousTicket = ({ show, handleClose, control, register, err
     const [requiredProduct, setRequiredProduct] = useState(true);
     const [selectedProduct, setSelectedProduct] = useState(null);
 
-    const fetchAllProductOptions = async () => {
+    const fetchAllProductOptions = async (inputValue) => {
         try {
             const response = await ProductService.list({
-                search: '',
+                query: inputValue || '',
             });
             if (response?.status === 200) {
                 return response?.data?.data.map(product => ({

@@ -359,6 +359,7 @@ const ViewCustomer = () => {
         { label: 'State', key: 'state' },
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
+        { label: 'Customer Category', key: 'customerCategory', render: (customerCategory) => customerCategory?.name || 'N/A' },
         { label: 'Employee Count', key: 'employee_count' },
         {
             label: 'Status',
@@ -370,7 +371,7 @@ const ViewCustomer = () => {
 
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
-        }
+        },
     ]
 
     const renderCustomer = (customer) => {
