@@ -55,7 +55,10 @@ const ListRole = () => {
       });
       setRows(response.data?.data);
       setTotalPages(response?.data?.data?.totalPages);
-      setCurrentPage(response?.data?.data?.currentPage);
+      const backendPage = response?.data?.data?.currentPage;
+          if (typeof backendPage === 'number' && backendPage !== currentPage) {
+            setCurrentPage(backendPage);
+          }
     } catch (error) {
       console.error('Error in fetching roles:', error.message);
       setAlert(true)
@@ -78,8 +81,9 @@ const ListRole = () => {
   }
   const handleSave = async (data) => {
     try {
-      await RolesService.update(selectedRole.id, { data });
-      setShowEditModal(false);
+      const response = await RolesService.update(selectedRole.id, { data });
+      if (response.status === 200) {
+       setShowEditModal(false);
       setRows(prevRows => {
         const updatedRows = prevRows.map(role =>
           role.id === selectedRole.id ? {
@@ -92,10 +96,12 @@ const ListRole = () => {
         )
         return updatedRows;
       });
-      toast.success('Role updated successfully!');
+      toast.success(response?.data?.message || 'Role updated successfully!');
       setTimeout(() => {
         navigate('/role')
       }, 1000)
+      }
+      
     } catch (error) {
       console.error('Error in updating role', error);
       setAlert(true)

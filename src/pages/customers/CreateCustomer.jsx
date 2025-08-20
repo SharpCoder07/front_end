@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
@@ -16,6 +16,7 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import CustomerCategoryService from '../../services/CustomerCategoryService';
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -28,6 +29,7 @@ const CreateCustomer = () => {
   const [user, setUser] = useState({});
   const [showContactForm, setShowContactForm] = useState(false);
   const [selectedDesignation, setSelectedDesignation] = useState(null);
+  const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
   const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
@@ -124,10 +126,30 @@ const CreateCustomer = () => {
     return [];
   };
 
+  const fetchCustomerCategoriesOptions = async (inputValue) => {
+    try {
+      if (!inputValue) return [];
+      const response = await CustomerCategoryService.list({
+        search: inputValue
+      });
+      if (response.status === 200 && response.data.success) {
+        return response.data.data.map(customer => ({
+          value: customer.id,
+          label: customer.name,
+          // isDisabled: (customer.parent_id === null ? true: false),
+          // color: "#5243AA"
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching customer category options:", error);
+    }
+    return [];
+  };
+
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -146,14 +168,6 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Company Name</label>
-                          {/* <input
-                            type="text"
-                            {...register('company', {
-                              required: 'The company name field is required.',
-                              validate: value => typeof value === 'string' || 'Company must be a string'
-                            })}
-                            className={`form-control ${errors.company ? 'is-invalid' : ''}`}
-                          /> */}
                           <AsyncSearchOrCreateField
                             name="company"
                             label="company"
@@ -169,13 +183,13 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="form-label">Company Type</label>
+                          <label htmlFor="company_type" className="form-label">Company Type</label>
                           <SelectTag
                             name="company_type"
                             control={control}
-                            label="company type"
                             isRequired={true}
                             options={companyTypeOptions}
+                            label="company type"
                           />
                           {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
                         </div>
@@ -234,7 +248,7 @@ const CreateCustomer = () => {
                               <Select
                                 {...field}
                                 options={industryOptions}
-                                placeholder="Select an industry"
+                                placeholder="Select"
                                 isSearchable
                                 classNamePrefix="react-select"
                                 value={industryOptions.find(option => option.value === field.value) || null}
@@ -269,7 +283,7 @@ const CreateCustomer = () => {
                               <Select
                                 {...field}
                                 options={currencyOptions}
-                                placeholder="Select a currency"
+                                placeholder="Select"
                                 isSearchable
                                 classNamePrefix="react-select"
                                 value={currencyOptions.find(option => option.value === field.value) || null}
@@ -286,9 +300,9 @@ const CreateCustomer = () => {
                           <SelectTag
                             name="employee_count"
                             control={control}
-                            label="employee count"
                             isRequired={true}
                             options={empoyeeCountOptions}
+                            label="employee count"
                           />
                           {errors.employee_count && <div className="text-danger">{errors.employee_count.message}</div>}
                         </div>
@@ -322,7 +336,6 @@ const CreateCustomer = () => {
                           <SelectTag
                             name="country"
                             control={control}
-                            label="country"
                             options={countryList}
                             onChange={(selectedCountry) => {
                               handleCountryChange(selectedCountry);
@@ -338,7 +351,6 @@ const CreateCustomer = () => {
                           <SelectTag
                             name="state"
                             control={control}
-                            label="state"
                             options={stateList}
                             onChange={(selectedState) => {
                               handleStateChange(selectedState); // Fetch cities based on selected state
@@ -353,7 +365,6 @@ const CreateCustomer = () => {
                           <SelectTag
                             name="city"
                             control={control}
-                            label="city"
                             options={cityList}
                           />
                         </div>
@@ -417,6 +428,34 @@ const CreateCustomer = () => {
                             className={`form-control ${errors.linkedin_url ? 'is-invalid' : ''}`}
                           />
                           {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
+                        </div>
+                      </div>
+
+                      <div className="col-md-6">
+                        <div className="form-group">
+                          <label className="form-label">Category</label>
+                          <Controller
+                            name="cust_cat_id"
+                            control={control}
+                            rules={{ required: "Category is required" }}
+                            render={({ field }) => (
+                              <AsyncSelect
+                                {...field}
+                                loadOptions={fetchCustomerCategoriesOptions}
+                                classNamePrefix="react-select"
+                                className={`react-select-container ${errors.cust_cat_id ? 'is-invalid' : ''}`}
+                                isClearable
+                                isSearchable
+                                onChange={(selectedOption) => {
+                                  setSelectedCustomerCategory(selectedOption);
+                                  field.onChange(selectedOption ? selectedOption.value : null);
+                                }}
+                                value={selectedCustomerCategory}
+
+                              />
+                            )}
+                          />
+                          {errors.cust_cat_id && <div className="text-danger">{errors.cust_cat_id.message}</div>}
                         </div>
                       </div>
 

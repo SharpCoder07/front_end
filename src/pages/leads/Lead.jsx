@@ -15,7 +15,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
-import { leadStatusOptions } from '../../utils/OptionUtils';
+import { leadSourceOptions, leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Export from '../../modals/Export';
 import { downloadBlobFile } from '../../handlers/ExportResponseHandler';
@@ -413,8 +413,8 @@ const Lead = () => {
     { name: 'email', placeholder: 'Email', Dropdown: "yes" },
     { name: 'phone', placeholder: 'Phone no', Dropdown: "yes" },
     { name: 'designation', placeholder: 'Designation', Dropdown: "yes" },
-    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
-    { name: 'source', placeholder: 'Source', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', options: leadStatusOptions, Dropdown: "yes" },
+    { name: 'source', placeholder: 'Source', options: leadSourceOptions, Dropdown: "yes" },
     { name: 'website', placeholder: 'Website', Dropdown: "yes" },
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
@@ -595,7 +595,11 @@ const Lead = () => {
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={LeadsService.getLeadsFilter} />
+                          <Filters
+                          filterFields={filterFields}
+                          onApplyFilters={handleFilterSubmit}
+                          getFilterService={LeadsService.getLeadsFilter}
+                          />
                         </div>
                       </div>
                     </div>

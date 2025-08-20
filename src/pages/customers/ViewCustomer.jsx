@@ -369,6 +369,7 @@ const ViewCustomer = () => {
         { label: 'Industry Type', key: 'industry_type' },
         { label: 'Specify Other', key: 'specify_other' },
         { label: 'Currency', key: 'currency' },
+        { label: 'Customer Category', key: 'customerCategory', render: (customerCategory) => customerCategory?.name || 'N/A' },
         { label: 'Employee Count', key: 'employee_count' },
         {
             label: 'Status',
@@ -380,9 +381,8 @@ const ViewCustomer = () => {
 
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
-        }
-    ];
-
+        },
+    ]
 
     const renderCustomer = (customer) => {
         return <div className='mt-3'>
