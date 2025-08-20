@@ -16,6 +16,7 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import TagsInput from '../../components/TagsInput';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ const CreateProfiling = () => {
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
+  const [tags, setTags] = useState([]);
   const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
@@ -453,7 +455,7 @@ const CreateProfiling = () => {
                         <SelectTag
                           name="state"
                           control={control}
-                          label="Select state"
+                          label="state"
                           options={stateList}
                           onChange={(selectedState) => {
                             handleStateChange(selectedState); // Fetch cities based on selected state
@@ -468,7 +470,7 @@ const CreateProfiling = () => {
                         <SelectTag
                           name="city"
                           control={control}
-                          label="Select city"
+                          label="city"
                           options={cityList}
                         />
                       </div>
@@ -539,6 +541,11 @@ const CreateProfiling = () => {
                           })} placeholder='LinkedIn profile URL' />
                           {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
                         </Form.Group>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <TagsInput tags={tags} setTags={setTags} />
+                        </div>
                       </div>
                   </div>
                   <div className="text-end">

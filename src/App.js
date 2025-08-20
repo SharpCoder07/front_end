@@ -96,6 +96,10 @@ import ListVendor from './pages/purchase/vendor/ListVendor';
 import Expense from './pages/expenses/Expense';
 import { ToastContainer } from 'react-toastify';
 import { SidebarProvider } from "./contexts/SidebarContext";
+import ListCustomerCategory from './pages/customers/category/ListCustomerCategory';
+import CreateCustomerCategory from './pages/customers/category/CreateCustomerCategory';
+import EditCustomerCategory from './pages/customers/category/EditCustomerCategory';
+import ViewCustomerCategory from './pages/customers/category/ViewCustomerCategory';
 
 function App() {
   const navigate = useNavigate();
@@ -145,6 +149,11 @@ function App() {
             <Route path="customer/create" element={<CreateCustomer />} />
             <Route path="customer/:id/edit" element={<EditCustomer />} />
             <Route path="customer/:id" element={<ViewCustomer />} />
+
+            <Route path='customer-categories' element={<ListCustomerCategory />} />
+            <Route path='customer-categories/create' element={<CreateCustomerCategory />} />
+            <Route path='customer-categories/:id/edit' element={<EditCustomerCategory />} />
+            <Route path='customer-categories/:id' element={<ViewCustomerCategory />} />
 
             <Route path="user" element={<ListUser />} />
             <Route path="user/create" element={<CreateUser />} />

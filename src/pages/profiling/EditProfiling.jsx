@@ -1,7 +1,7 @@
-import { useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import {  useForm} from 'react-hook-form';
-import {toast } from 'react-toastify';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
@@ -14,6 +14,7 @@ import { Form } from 'react-bootstrap';
 import MobileNumberInput from '../../components/MobileNumberInput';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import TagsInput from '../../components/TagsInput';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -28,10 +29,11 @@ const EditProfiling = () => {
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const { showFullSidebar } = useSidebar();
-  const [user, setUser ] = useState({});
- 
+  const [user, setUser] = useState({});
+  const [tags, setTags] = useState([]);
+
   const handleUserData = (user) => {
-    setUser (user);
+    setUser(user);
   }
 
   useEffect(() => {
@@ -78,6 +80,8 @@ const EditProfiling = () => {
               setCityList(cities);
             }
           }
+          const tags = formattedTags(profiling?.tags);
+          setTags(tags);
 
           reset(profiling);
         } else {
@@ -86,27 +90,44 @@ const EditProfiling = () => {
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Error fetching data');
         console.error('Error fetching data', error);
-      } 
+      }
     };
 
     fetchData();
   }, [id, reset, setValue]);
 
+  const formattedTags = (tags) => {
+    if (typeof tags === "string") {
+      try {
+        tags = JSON.parse(tags);
+      } catch (error) {
+        console.error("Error parsing tags:", error);
+        tags = [];
+      }
+    }
+
+    const timestamp = new Date().getTime();
+    return tags?.map((tag, index) => ({
+      id: `${timestamp}-${index}`,
+      text: tag,
+    })) || [];
+  };
+
   const fetchCompanies = async (inputValue = '') => {
     try {
-        const response = await ProfilingService.getCompanies({
-            search: inputValue,
-        });
-        if (response.status === 200 && response.data.success) {
-            const companies = response?.data?.data;
-            return companies.map(company => ({
-                value: company.company,
-                label: company.company
-            }));
-        }
+      const response = await ProfilingService.getCompanies({
+        search: inputValue,
+      });
+      if (response.status === 200 && response.data.success) {
+        const companies = response?.data?.data;
+        return companies.map(company => ({
+          value: company.company,
+          label: company.company
+        }));
+      }
     } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
-        console.error('Error in fetching designations', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error while fetching designations');
+      console.error('Error in fetching designations', error);
     }
   };
 
@@ -115,11 +136,12 @@ const EditProfiling = () => {
     try {
       const { assigned_by, assignedBy, fv_assigned_by, fvAssignedBy, ...formData } = data;
       const requestBody = {
-          data: {
-              ...formData,
-              assigned_to: data?.assigned_to || null,
-              fv_assigned_to: data?.fv_assigned_to || null,
-          }
+        data: {
+          ...formData,
+          assigned_to: data?.assigned_to || null,
+          fv_assigned_to: data?.fv_assigned_to || null,
+          tags: (tags?.map(tag => tag.text) || []),
+        }
       };
       const response = await ProfilingService.updateProfiling(id, requestBody);
       if (response.status === 200) {
@@ -166,8 +188,8 @@ const EditProfiling = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -254,13 +276,13 @@ const EditProfiling = () => {
                             fetchOptions={(inputValue) => fetchCompanies(inputValue)}
                             defaultValue={watch("company")}
                             validateCompanySelection={(selectedOption, allOptions) => {
-                            const exists = allOptions.find(opt => opt.value === selectedOption.value);
-                            if (exists) {
-                              toast.error("This company already exists. You cannot create a profiling with the same company again.");
-                              return false;
-                            }
-                            return true;
-                          }}
+                              const exists = allOptions.find(opt => opt.value === selectedOption.value);
+                              if (exists) {
+                                toast.error("This company already exists. You cannot create a profiling with the same company again.");
+                                return false;
+                              }
+                              return true;
+                            }}
                           />
                         </div>
                       </div>
@@ -314,12 +336,12 @@ const EditProfiling = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <MobileNumberInput
-                          name="mobile_no"
-                          isRequired={false}
-                          control={control}
-                          error={errors.mobile_no}
-                          register={register}
-                        />
+                            name="mobile_no"
+                            isRequired={false}
+                            control={control}
+                            error={errors.mobile_no}
+                            register={register}
+                          />
                           {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                         </div>
                       </div>
@@ -437,18 +459,23 @@ const EditProfiling = () => {
                           />
                         </div>
                       </div>
-                       <div className="col-12 col-md-6 mb-4">
+                      <div className="col-12 col-md-6 mb-4">
                         <Form.Group>
                           <Form.Control type="text"
                             className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
                             {...register('linkedin_url', {
-                            maxLength: {
-                              value: 255,
-                              message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
-                            }
-                          })} placeholder='LinkedIn profile URL' />
+                              maxLength: {
+                                value: 255,
+                                message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
+                              }
+                            })} placeholder='LinkedIn profile URL' />
                           {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
                         </Form.Group>
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <TagsInput tags={tags} setTags={setTags} />
+                        </div>
                       </div>
                     </div>
                   </div>

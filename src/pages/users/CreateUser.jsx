@@ -4,7 +4,6 @@ import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
 import { toast} from 'react-toastify';
-import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import Select from 'react-select'
 import { useNavigate } from 'react-router-dom/dist';
