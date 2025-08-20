@@ -152,7 +152,8 @@ button.ReactTags__remove {
     white-space: nowrap !important;
 }
 
-span.badge,.custom-cursor-pointer {
+span.badge,
+.custom-cursor-pointer {
 
     cursor: pointer !important;
 }
@@ -266,6 +267,27 @@ nav#sidebarSmall\ padding-left-custom {
 .bg-recent-activity {
     background-color: none !important;
 
+}
+
+.custom-gradient {
+    background: rgb(209 225 255);
+}
+
+.custom-bg-active {
+
+    background-color: #d5f1d5 !important;
+}
+
+.custom-bg-inactive {
+    background-color: #fbeaea;
+}
+
+.custom-bg-blacklisted {
+    background-color: #f1f1f1;
+}
+
+.custom-body-color {
+    background-color: #F5F7FF !important;
 }
 
 @media (max-width: 600px) {

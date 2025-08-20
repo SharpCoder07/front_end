@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { FaRegEdit, FaEye, FaEyeSlash } from 'react-icons/fa';
-import { GoOrganization } from "react-icons/go";
 
 const CustomerViewCard = ({
   data,
@@ -63,11 +62,6 @@ const CustomerViewCard = ({
 
   return (
     <div className="row mt-5 mx-4">
-
-      <div className="d-flex align-items-center mb-4">
-        <GoOrganization size={25} />
-        <h2 className="ms-3 mb-0">{data.company}</h2>
-      </div>
 
       {/* Card 1: Company Info */}
       <div className="col-md-6">

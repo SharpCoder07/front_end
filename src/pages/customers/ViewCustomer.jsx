@@ -29,13 +29,15 @@ import CustomerLeads from './components/leads/CustomerLeads';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import { FaRegEdit } from "react-icons/fa";
-import { FiUser , FiActivity  } from "react-icons/fi";
+import { FiUser, FiActivity } from "react-icons/fi";
 import { BsBox } from "react-icons/bs";
 import { IoLocationOutline, IoEyeOutline, IoCallOutline } from "react-icons/io5";
 import { MdOutlineLocalShipping, MdOutlineLeaderboard } from "react-icons/md";
 import { LuUsers, LuTicket } from "react-icons/lu";
 import { AiOutlineCustomerService } from "react-icons/ai";
 import { IoMdArrowBack } from "react-icons/io";
+import { GoOrganization } from "react-icons/go";
+import { RxDotFilled } from "react-icons/rx";
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -664,8 +666,37 @@ const ViewCustomer = () => {
                 <AppHeader userData={handleUserData} />
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
-                        <div className="bg-light">
+                        <div className="custom-body-color">
                             <PageHeader
+                                title={<div className='d-flex justify-content-between align-items-center'>
+                                    <div className="d-flex align-items-center ms-3">
+                                        <GoOrganization size={50} className='text-primary custom-gradient p-3 rounded' />
+                                    </div>
+                                    <div>
+                                        <h2 className="ms-3 mb-2">{customer.company}</h2>
+                                        <span className='ms-3 d-flex align-items-center text-success'>
+                                            <span
+                                                className={`fs-5 border pe-3 rounded-5
+                                                ${customer.status === 'active' ? 'border-success text-success custom-bg-active' : ''}
+                                                ${customer.status === 'inactive' ? 'border-danger text-danger custom-bg-inactive' : ''}
+                                                ${customer.status === 'blacklisted' ? 'border-dark text-dark custom-bg-blacklisted' : ''}
+                                                `}
+                                            >
+                                                <RxDotFilled
+                                                    size={20}
+                                                    className={
+                                                        customer.status === 'active' ? 'text-success' :
+                                                            customer.status === 'inactive' ? 'text-danger' :
+                                                                customer.status === 'blacklisted' ? 'text-dark' : ''
+                                                    }
+                                                />
+                                                {customer.status.charAt(0).toUpperCase() + customer.status.slice(1)}
+                                            </span>
+                                            <p className='ms-3 pb-0 mb-0 text-secondary fs-5 fw-light'><RxDotFilled className='mb-1' /> {customer.employee_count} employees</p>
+                                        </span>
+                                    </div>
+                                </div>
+                                }
                                 button_label={
                                     <span className="d-flex align-items-center gap-2">
                                         <IoCallOutline size={15} />
