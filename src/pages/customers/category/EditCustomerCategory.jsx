@@ -55,7 +55,8 @@ const EditCustomerCategory = () => {
         setLoading(true);
         try {
             const res = await CustomerCategoryService.list({
-                search: ''
+                search: '',
+                type: 'customer'
             });
             if (res.status === 200) {
                 const data = res?.data?.data || [];
@@ -115,6 +116,12 @@ const EditCustomerCategory = () => {
             const res = await CustomerCategoryService.update(id, formData);
             if (res.status === 200) {
                 const resData = res?.data?.data;
+                if (resData.type) {
+                    resData.type = {
+                        label: resData.type,
+                        value: resData.type
+                    }
+                }
                 reset(resData);
                 setIcon(res?.data?.data?.icon);
                 toast.success(res?.data?.message);
@@ -232,7 +239,7 @@ const EditCustomerCategory = () => {
                                                 </div>
 
                                                 <div className="mb-3">
-                                                    <label className="mb-1 form-label">Category</label>
+                                                    <label className="mb-1 form-label">Parent Category</label>
                                                     <SelectTag
                                                         name="parent_id"
                                                         control={control}

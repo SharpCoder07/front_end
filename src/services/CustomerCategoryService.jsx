@@ -87,10 +87,12 @@ const CustomerCategoryService = {
       throw new Error(error?.response?.data?.message || error.message);
     }
   },
-  list: async ({ search = '' }) => {
+  list: async ({ search = '', type = '' }) => {
+    console.log('type', type);
     try {
       let url = `${BASE_URL}/customer-categories/list`;
       if (search) url += `?search=${search}`;
+      if (type) url += `?type=${type}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {

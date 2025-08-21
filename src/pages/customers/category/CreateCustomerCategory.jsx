@@ -25,7 +25,8 @@ const CreateCustomerCategory = () => {
         setLoading(true);
         try {
             const res = await CustomerCategoryService.list({
-                search: inputValue || ''
+                search: inputValue || '',
+                type: 'customer'
             });
             if (res.status === 200) {
                 const data = res?.data?.data || [];
@@ -180,7 +181,7 @@ const CreateCustomerCategory = () => {
                                                 </div>
 
                                                 <div className="mb-3">
-                                                    <label className="mb-1 form-label">Category</label>
+                                                    <label className="mb-1 form-label">Parent Category</label>
                                                     <SelectTag
                                                         name="parent_id"
                                                         control={control}
