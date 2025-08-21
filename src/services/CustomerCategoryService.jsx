@@ -32,7 +32,7 @@ const CustomerCategoryService = {
       return await api.get(url, axiosConfig);
     } catch (error) {
       console.log("Error in getting customer-categories", [error])
-      throw new Error(error.response?.data?.message || error.message);
+      throw error;
     }
   },
 

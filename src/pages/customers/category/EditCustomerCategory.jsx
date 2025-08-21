@@ -10,6 +10,10 @@ import { useParams } from 'react-router-dom';
 import CustomerCategoryService from '../../../services/CustomerCategoryService';
 import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
+import { Controller } from 'react-hook-form';
+import Select from 'react-select';
+import ModulesService from '../../../services/ModuleService';
+
 
 
 const EditCustomerCategory = () => {
@@ -21,6 +25,8 @@ const EditCustomerCategory = () => {
     const [categoryOptions, setCategoryOptions] = useState([]);
     const [image, setImage] = useState(null);
     const [icon, setIcon] = useState(null);
+    const [moduleOptions, setModuleOptions] = useState([]);
+
 
     const fetchCustomerCategory = useCallback(async (id) => {
         setLoading(true);
@@ -28,7 +34,14 @@ const EditCustomerCategory = () => {
             const res = await CustomerCategoryService.get(id);
             if (res.status === 200) {
                 setLoading(false);
-                const { parent, ...filteredData } = res?.data?.data || [];
+                const data = res?.data?.data || [];
+                const { parent, ...filteredData } = data;
+                if (data.type) {
+                    filteredData.type = {
+                        label: data.type,
+                        value: data.type
+                    }
+                }
                 reset(filteredData);
                 setIcon(res?.data?.data?.icon);
             }
@@ -58,12 +71,33 @@ const EditCustomerCategory = () => {
             setLoading(false);
         }
     }, [])
+
+    const fetchModuleOptions = useCallback(async (inputValue) => {
+        setLoading(true);
+        try {
+            const res = await ModulesService.list();
+            if (res.status === 200) {
+                const data = res?.data?.data || [];
+                const options = data.map(module => ({
+                    label: module.name,  // or `module.title` or whatever your field is
+                    value: module.name
+                }));
+                setModuleOptions(options);
+            }
+        } catch (error) {
+            console.error("Error in fetch module options in create-customer-category:", error);
+        } finally {
+            setLoading(false);
+        }
+    }, [])
+
     useEffect(() => {
         if (id) {
             fetchCustomerCategory(id);
+            fetchModuleOptions();
         }
         fetchCustomerCategoryOptions()
-    }, [fetchCustomerCategory, id, fetchCustomerCategoryOptions]);
+    }, [fetchCustomerCategory, id, fetchCustomerCategoryOptions, fetchModuleOptions]);
     const handleUserData = (data) => {
         setUser(data);
     };
@@ -73,6 +107,7 @@ const EditCustomerCategory = () => {
             const formData = new FormData();
             formData.append('name', data.name);
             formData.append('parent_id', data.parent_id);
+            formData.append('type', data?.type?.label);
 
             if (data.icon && data.icon.length > 0) {
                 formData.append('icon', image);
@@ -172,6 +207,30 @@ const EditCustomerCategory = () => {
                                                         }
                                                     </div>
                                                 </div>
+
+                                                <div className="mb-3">
+                                                    <label className="mb-1 form-label">Type</label>
+                                                    <Controller
+                                                        name="type"
+                                                        control={control}
+                                                        rules={{ required: 'Type is required.' }}
+                                                        render={({ field }) => (
+                                                            <Select
+                                                                {...field}
+                                                                options={moduleOptions}
+                                                                classNamePrefix="react-select"
+                                                                className={`react-select-container ${errors.type ? 'is-invalid' : ''}`}
+                                                                isClearable
+                                                                isSearchable
+                                                                value={field?.value || null}
+                                                                onChange={selectedOption => field.onChange(selectedOption)}
+                                                                placeholder="Select"
+                                                            />
+                                                        )}
+                                                    />
+                                                    {errors.type && <div className="text-danger">{errors.type.message}</div>}
+                                                </div>
+
                                                 <div className="mb-3">
                                                     <label className="mb-1 form-label">Category</label>
                                                     <SelectTag

@@ -9,6 +9,8 @@ import CustomerCategoryService from '../../../services/CustomerCategoryService';
 import ModulesService from '../../../services/ModuleService';
 import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
+import { Controller } from 'react-hook-form';
+import Select from 'react-select';
 
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
@@ -17,6 +19,7 @@ const CreateCustomerCategory = () => {
     const [loading, setLoading] = useState(false);
     const [categoryOptions, setCategoryOptions] = useState([]);
     const [image, setImage] = useState(null);
+    const [moduleOptions, setModuleOptions] = useState([]);
 
     const fetchCustomerCategoryOptions = useCallback(async (inputValue) => {
         setLoading(true);
@@ -39,22 +42,20 @@ const CreateCustomerCategory = () => {
         }
     }, [])
 
-     const fetchModuleOptions = useCallback(async (inputValue) => {
+    const fetchModuleOptions = useCallback(async (inputValue) => {
         setLoading(true);
         try {
-            const res = await ModulesService.list({
-                search: inputValue || ''
-            });
+            const res = await ModulesService.list();
             if (res.status === 200) {
                 const data = res?.data?.data || [];
-                const options = data.map(category => ({
-                    label: category.name,  // or `category.title` or whatever your field is
-                    value: category.id
+                const options = data.map(module => ({
+                    label: module.name,  // or `module.title` or whatever your field is
+                    value: module.name
                 }));
-                setCategoryOptions(options);
+                setModuleOptions(options);
             }
         } catch (error) {
-            console.error("Error in fetch customer category in create-customer-category:", error);
+            console.error("Error in fetch module options in create-customer-category:", error);
         } finally {
             setLoading(false);
         }
@@ -62,7 +63,8 @@ const CreateCustomerCategory = () => {
 
     useEffect(() => {
         fetchCustomerCategoryOptions()
-    }, [fetchCustomerCategoryOptions]);
+        fetchModuleOptions()
+    }, [fetchCustomerCategoryOptions, fetchModuleOptions]);
 
     const handleUserData = (data) => {
         setUser(data);
@@ -70,9 +72,11 @@ const CreateCustomerCategory = () => {
 
     const onSubmit = async (data) => {
         try {
+            console.log('Form submitted with data:', data);
             const formData = new FormData();
-            formData.append('name', data.name);
-            formData.append('parent_id', data.parent_id);
+            formData.append('name', data?.name);
+            formData.append('parent_id', data?.parent_id);
+            formData.append('type', data?.type?.label);
 
             if (data.icon && data.icon.length > 0) {
                 formData.append('icon', image);
@@ -88,6 +92,11 @@ const CreateCustomerCategory = () => {
             console.error("Error in creating customer category:", error);
         }
     };
+
+    const handleCategoryChange = (selectedOption) => {
+        const selectedValue = selectedOption ? selectedOption.value : null;
+        reset({ parent_id: selectedValue });
+    }
 
     return (
         <>
@@ -149,17 +158,25 @@ const CreateCustomerCategory = () => {
 
                                                 <div className="mb-3">
                                                     <label className="mb-1 form-label">Type</label>
-                                                    <SelectTag
+                                                    <Controller
                                                         name="type"
                                                         control={control}
-                                                        options={categoryOptions}
-                                                        label="category"
-                                                        onChange={(selectedOption) => {
-                                                            console.log("Selected Status:", selectedOption);
-                                                        }
-                                                        }
+                                                        rules={{ required: 'Type is required.' }}
+                                                        render={({ field }) => (
+                                                            <Select
+                                                                {...field}
+                                                                options={moduleOptions}
+                                                                classNamePrefix="react-select"
+                                                                className={`react-select-container ${errors.type ? 'is-invalid' : ''}`}
+                                                                isClearable
+                                                                isSearchable
+                                                                value={field?.value || null}
+                                                                onChange={selectedOption => field.onChange(selectedOption)}
+                                                                placeholder="Select"
+                                                            />
+                                                        )}
                                                     />
-                                                    {errors.parent_id && <div className="text-danger">{errors.parent_id.message}</div>}
+                                                    {errors.type && <div className="text-danger">{errors.type.message}</div>}
                                                 </div>
 
                                                 <div className="mb-3">
@@ -169,10 +186,9 @@ const CreateCustomerCategory = () => {
                                                         control={control}
                                                         options={categoryOptions}
                                                         label="category"
-                                                        onChange={(selectedOption) => {
-                                                            console.log("Selected Status:", selectedOption);
-                                                        }
-                                                        }
+                                                        onChange={handleCategoryChange}
+                                                        isRequired={false}
+
                                                     />
                                                     {errors.parent_id && <div className="text-danger">{errors.parent_id.message}</div>}
                                                 </div>
