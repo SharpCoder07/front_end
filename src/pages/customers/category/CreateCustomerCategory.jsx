@@ -6,6 +6,7 @@ import SelectTag from '../../../components/SelectTag';
 import { useForm } from 'react-hook-form';
 import { useSidebar } from '../../../contexts/SidebarContext';
 import CustomerCategoryService from '../../../services/CustomerCategoryService';
+import ModulesService from '../../../services/ModuleService';
 import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 
@@ -21,6 +22,27 @@ const CreateCustomerCategory = () => {
         setLoading(true);
         try {
             const res = await CustomerCategoryService.list({
+                search: inputValue || ''
+            });
+            if (res.status === 200) {
+                const data = res?.data?.data || [];
+                const options = data.map(category => ({
+                    label: category.name,  // or `category.title` or whatever your field is
+                    value: category.id
+                }));
+                setCategoryOptions(options);
+            }
+        } catch (error) {
+            console.error("Error in fetch customer category in create-customer-category:", error);
+        } finally {
+            setLoading(false);
+        }
+    }, [])
+
+     const fetchModuleOptions = useCallback(async (inputValue) => {
+        setLoading(true);
+        try {
+            const res = await ModulesService.list({
                 search: inputValue || ''
             });
             if (res.status === 200) {
@@ -123,6 +145,21 @@ const CreateCustomerCategory = () => {
                                                     {errors.icon && (
                                                         <p className="text-danger">{errors.icon.message}</p>
                                                     )}
+                                                </div>
+
+                                                <div className="mb-3">
+                                                    <label className="mb-1 form-label">Type</label>
+                                                    <SelectTag
+                                                        name="type"
+                                                        control={control}
+                                                        options={categoryOptions}
+                                                        label="category"
+                                                        onChange={(selectedOption) => {
+                                                            console.log("Selected Status:", selectedOption);
+                                                        }
+                                                        }
+                                                    />
+                                                    {errors.parent_id && <div className="text-danger">{errors.parent_id.message}</div>}
                                                 </div>
 
                                                 <div className="mb-3">

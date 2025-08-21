@@ -461,7 +461,6 @@ const EditCustomer = () => {
                         <Controller
                           name="cust_cat_id"
                           control={control}
-                          rules={{ required: "Category is required" }}
                           render={({ field }) => (
                             <AsyncSelect
                               {...field}
