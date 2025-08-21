@@ -41,7 +41,7 @@ export const navigation = [
     "subItems": [
       {
         "label": "List",
-        "link": "/customers",
+        "link": "/customer",
         "name": "customer",
         "icon": "PiNotebookLight"
       },

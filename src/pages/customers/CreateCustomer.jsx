@@ -320,18 +320,6 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="form-label">Zip Code</label>
-                          <input
-                            type="text"
-                            maxLength={6}
-                            {...register('zipcode')}
-                            onInput={handleInputChange}
-                            className={`form-control ${errors.zipcode ? 'is-invalid' : ''}`}
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-md-6">
-                        <div className="form-group">
                           <label className="form-label">Country</label>
                           <SelectTag
                             name="country"
@@ -371,20 +359,14 @@ const CreateCustomer = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <label className="form-label">Qty</label>
+                          <label className="form-label">Zip Code</label>
                           <input
                             type="text"
-                            {...register('quantity', {
-                              required: "Quantity is required",
-                              pattern: {
-                                value: /^[0-9]+$/,
-                                message: "Quantity must contain only digits"
-                              }
-                            })}
-                            className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                            maxLength={6}
+                            {...register('zipcode')}
+                            onInput={handleInputChange}
+                            className={`form-control ${errors.zipcode ? 'is-invalid' : ''}`}
                           />
-                          {errors.quantity && <span className="text-danger">{errors.quantity.message}</span>}
-
                         </div>
                       </div>
                       <div className="col-12 col-md-6">
@@ -430,7 +412,24 @@ const CreateCustomer = () => {
                           {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
                         </div>
                       </div>
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <label className="form-label">Qty</label>
+                          <input
+                            type="text"
+                            {...register('quantity', {
+                              required: "Quantity is required",
+                              pattern: {
+                                value: /^[0-9]+$/,
+                                message: "Quantity must contain only digits"
+                              }
+                            })}
+                            className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                          />
+                          {errors.quantity && <span className="text-danger">{errors.quantity.message}</span>}
 
+                        </div>
+                      </div>
                       <div className="col-md-6">
                         <div className="form-group">
                           <label className="form-label">Category</label>
