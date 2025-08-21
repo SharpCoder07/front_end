@@ -88,12 +88,14 @@ const CustomerCategoryService = {
     }
   },
   list: async ({ search = '', type = '' }) => {
-    console.log('type', type);
     try {
-      let url = `${BASE_URL}/customer-categories/list`;
-      if (search) url += `?search=${search}`;
-      if (type) url += `?type=${type}`;
+      const queryParams = [];
 
+      if (search!== undefined) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (type!== undefined) queryParams.push(`type=${encodeURIComponent(type)}`);
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/customer-categories/list${queryString}`;
       return await api.get(url, axiosConfig);
     } catch (error) {
       console.log("Error in getting category list.", [error]);

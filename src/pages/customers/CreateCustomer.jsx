@@ -133,7 +133,8 @@ const CreateCustomer = () => {
     try {
       if (!inputValue) return [];
       const response = await CustomerCategoryService.list({
-        search: inputValue
+        search: inputValue,
+        type: 'customer'
       });
       if (response.status === 200 && response.data.success) {
         return response.data.data.map(customer => ({
