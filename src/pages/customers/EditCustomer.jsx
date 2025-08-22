@@ -16,7 +16,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { useNavigate } from 'react-router-dom';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
-import CustomerCategoryService from '../../services/CustomerCategoryService';
+import CustomCategoryService from '../../services/CustomCategoryService';
 import AsyncSelect from 'react-select/async';
 import TagsInput from '../../components/TagsInput';
 
@@ -172,7 +172,7 @@ const EditCustomer = () => {
   const fetchCustomerCategoriesOptions = async (inputValue) => {
     try {
       if (!inputValue) return [];
-      const response = await CustomerCategoryService.list({
+      const response = await CustomCategoryService.list({
         search: inputValue
       });
       if (response.status === 200 && response.data.success) {

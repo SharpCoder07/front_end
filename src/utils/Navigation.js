@@ -47,8 +47,8 @@ export const navigation = [
       },
       {
         "label": "Categories",
-        "link": "/customer-categories",
-        "name": "customer-categories",
+        "link": "/custom-categories",
+        "name": "custom-categories",
         "icon": "TbCategoryPlus"
       },
     ],

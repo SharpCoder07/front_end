@@ -16,7 +16,7 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
-import CustomerCategoryService from '../../services/CustomerCategoryService';
+import CustomCategoryService from '../../services/CustomCategoryService';
 import TagsInput from '../../components/TagsInput';
 
 const CreateCustomer = () => {
@@ -132,7 +132,7 @@ const CreateCustomer = () => {
   const fetchCustomerCategoriesOptions = async (inputValue) => {
     try {
       if (!inputValue) return [];
-      const response = await CustomerCategoryService.list({
+      const response = await CustomCategoryService.list({
         search: inputValue,
         type: 'customer'
       });

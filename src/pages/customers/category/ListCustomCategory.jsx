@@ -8,7 +8,7 @@ import UseDebounce from '../../../hooks/UseDebounce';
 import { DebounceDelay } from '../../../utils/ConstantUtils';
 import { PageLimit } from '../../../utils/ConstantUtils';
 import { useSidebar } from '../../../contexts/SidebarContext';
-import CustomerCategoryService from '../../../services/CustomerCategoryService';
+import CustomCategoryService from '../../../services/CustomCategoryService';
 import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
 import { categoryStatusOptions } from '../../../utils/OptionUtils';
@@ -19,7 +19,7 @@ import usePreservedFilters from '../../../hooks/usePreservedFilters';
 
 
 const ListCustomerCategory = () => {
-  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/customer-categories");
+  const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/custom-categories");
   const [loading, setLoading] = useState(false);
   const [totalPages, setTotalPages] = useState(1);
   const pageLimit = PageLimit;
@@ -51,7 +51,7 @@ const ListCustomerCategory = () => {
   const fetchCustomerCategories = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await CustomerCategoryService.getAll({
+      const response = await CustomCategoryService.getAll({
         offset: offset,
         limit: itemsPerPage,
         search: debouncedSearchTerm,
@@ -65,8 +65,8 @@ const ListCustomerCategory = () => {
       }
       setLoading(false);
     } catch (error) {
-      console.error("Error fetching customer categories", error);
-      toast.error(error?.response?.data?.message || "Error fetching customer categories");
+      console.error("Error fetching custom categories", error);
+      toast.error(error?.response?.data?.message || "Error fetching custom categories");
       setLoading(false);
     }
   }, [offset, itemsPerPage, debouncedSearchTerm, appliedFilters, currentPage, setCurrentPage]);
@@ -89,7 +89,7 @@ const ListCustomerCategory = () => {
   ]
 
   const handleEditClick = (row) => {
-    navigate(`/customer-categories/${row.id}/edit`);
+    navigate(`/custom-categories/${row.id}/edit`);
   }
 
   const handleDelete = (row) => {
@@ -99,7 +99,7 @@ const ListCustomerCategory = () => {
 
   const onDelete = async () => {
     try {
-      const response = await CustomerCategoryService.delete(selectedId);
+      const response = await CustomCategoryService.delete(selectedId);
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Customer category deleted successfully.');
         setRows(prevRows => prevRows.filter(row => row.id !== selectedId));
@@ -118,7 +118,7 @@ const ListCustomerCategory = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customer Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+              <PageHeader title="Custom Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
                 module="customer-category" />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -156,7 +156,7 @@ const ListCustomerCategory = () => {
                           </form>
                         </div>
                         <div className="col-auto">
-                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomerCategoryService.getCustomerCategoryFilter} />
+                          <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomCategoryService.getCustomerCategoryFilter} />
                         </div>
                       </div>
                     </div>
@@ -168,7 +168,7 @@ const ListCustomerCategory = () => {
                       totalPages={totalPages}
                       columns={columns}
                       superAdmin={superAdmin}
-                      basePath={"customer-categories"}
+                      basePath={"custom-categories"}
                       handleEditClick={handleEditClick}
                       handleDelete={handleDelete}
                       showLimitedOptions={true}

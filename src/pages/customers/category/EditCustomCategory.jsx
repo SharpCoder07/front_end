@@ -1,31 +1,61 @@
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import SelectTag from '../../../components/SelectTag';
-import { useForm } from 'react-hook-form';
+import { categoryStatusOptions } from '../../../utils/OptionUtils';
 import { useSidebar } from '../../../contexts/SidebarContext';
-import CustomerCategoryService from '../../../services/CustomerCategoryService';
-import ModulesService from '../../../services/ModuleService';
+import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
+import CustomCategoryService from '../../../services/CustomCategoryService';
 import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
+import ModulesService from '../../../services/ModuleService';
 
-const CreateCustomerCategory = () => {
+
+
+const EditCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
     const [user, setUser] = useState(null);
     const { showFullSidebar } = useSidebar();
     const [loading, setLoading] = useState(false);
+    const { id } = useParams();
     const [categoryOptions, setCategoryOptions] = useState([]);
     const [image, setImage] = useState(null);
+    const [icon, setIcon] = useState(null);
     const [moduleOptions, setModuleOptions] = useState([]);
 
-    const fetchCustomerCategoryOptions = useCallback(async (inputValue) => {
+
+    const fetchCustomerCategory = useCallback(async (id) => {
         setLoading(true);
         try {
-            const res = await CustomerCategoryService.list({
-                search: inputValue || '',
+            const res = await CustomCategoryService.get(id);
+            if (res.status === 200) {
+                setLoading(false);
+                const data = res?.data?.data || [];
+                const { parent, ...filteredData } = data;
+                if (data.type) {
+                    filteredData.type = {
+                        label: data.type,
+                        value: data.type
+                    }
+                }
+                reset(filteredData);
+                setIcon(res?.data?.data?.icon);
+            }
+        } catch (error) {
+            setLoading(false);
+            console.error("Error in fetch custom category in view-custom-category:", error);
+        }
+    }, [reset])
+
+    const fetchCustomerCategoryOptions = useCallback(async () => {
+        setLoading(true);
+        try {
+            const res = await CustomCategoryService.list({
+                search: '',
                 type: 'customer'
             });
             if (res.status === 200) {
@@ -37,7 +67,7 @@ const CreateCustomerCategory = () => {
                 setCategoryOptions(options);
             }
         } catch (error) {
-            console.error("Error in fetch customer category in create-customer-category:", error);
+            console.error("Error in fetch custom category in view-custom-category:", error);
         } finally {
             setLoading(false);
         }
@@ -56,49 +86,51 @@ const CreateCustomerCategory = () => {
                 setModuleOptions(options);
             }
         } catch (error) {
-            console.error("Error in fetch module options in create-customer-category:", error);
+            console.error("Error in fetch module options in create-custom-category:", error);
         } finally {
             setLoading(false);
         }
     }, [])
 
     useEffect(() => {
+        if (id) {
+            fetchCustomerCategory(id);
+            fetchModuleOptions();
+        }
         fetchCustomerCategoryOptions()
-        fetchModuleOptions()
-    }, [fetchCustomerCategoryOptions, fetchModuleOptions]);
-
+    }, [fetchCustomerCategory, id, fetchCustomerCategoryOptions, fetchModuleOptions]);
     const handleUserData = (data) => {
         setUser(data);
     };
 
     const onSubmit = async (data) => {
         try {
-            console.log('Form submitted with data:', data);
             const formData = new FormData();
-            formData.append('name', data?.name);
-            formData.append('parent_id', data?.parent_id);
+            formData.append('name', data.name);
+            formData.append('parent_id', data.parent_id);
             formData.append('type', data?.type?.label);
 
             if (data.icon && data.icon.length > 0) {
                 formData.append('icon', image);
             }
-
-            const res = await CustomerCategoryService.create(formData);
-            if (res.status === 201) {
+            const res = await CustomCategoryService.update(id, formData);
+            if (res.status === 200) {
+                const resData = res?.data?.data;
+                if (resData.type) {
+                    resData.type = {
+                        label: resData.type,
+                        value: resData.type
+                    }
+                }
+                reset(resData);
+                setIcon(res?.data?.data?.icon);
                 toast.success(res?.data?.message);
-                reset()
             }
         } catch (error) {
-            handleApiError(error)
-            console.error("Error in creating customer category:", error);
+            handleApiError(error);
+            console.error("Error in updating custom category:", error);
         }
     };
-
-    const handleCategoryChange = (selectedOption) => {
-        const selectedValue = selectedOption ? selectedOption.value : null;
-        reset({ parent_id: selectedValue });
-    }
-
     return (
         <>
             <SidebarContainer />
@@ -108,12 +140,12 @@ const CreateCustomerCategory = () => {
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
-                                title="Create Customer Category"
+                                title="Edit Custom Category"
                                 button_label1="Back"
-                                link_to1="/customer-categories"
+                                link_to1="/custom-categories"
                                 className1="btn btn-sm btn-primary"
                                 user={user}
-                                module="customer-category"
+                                module="custom-category"
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">
@@ -144,7 +176,7 @@ const CreateCustomerCategory = () => {
                                                     <label htmlFor="icon" className="form-label">Icon</label>
                                                     <input
                                                         type="file"
-                                                        className={`form-control ${errors.icon ? "is-invalid" : ""
+                                                        className={`form-control ${errors.name ? "is-invalid" : ""
                                                             }`}
                                                         {...register("icon")}
                                                         accept="image/*"
@@ -155,6 +187,32 @@ const CreateCustomerCategory = () => {
                                                     {errors.icon && (
                                                         <p className="text-danger">{errors.icon.message}</p>
                                                     )}
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        {icon ? (
+                                                            <img
+                                                                src={`${process.env.REACT_APP_IMAGE_URL}/${icon}`}
+                                                                alt={icon}
+                                                                style={{
+                                                                    width: 40,
+                                                                    height: 40,
+                                                                    borderRadius: '50%',
+                                                                    objectFit: 'cover'
+                                                                }}
+                                                            />
+                                                        ) : (
+                                                            <img
+                                                                src={`/assets/img/no-picture-available.jpg`}
+                                                                alt="Default"
+                                                                style={{
+                                                                    width: 40,
+                                                                    height: 40,
+                                                                    borderRadius: '50%',
+                                                                    objectFit: 'cover'
+                                                                }}
+                                                            />
+                                                        )
+                                                        }
+                                                    </div>
                                                 </div>
 
                                                 <div className="mb-3">
@@ -187,16 +245,28 @@ const CreateCustomerCategory = () => {
                                                         control={control}
                                                         options={categoryOptions}
                                                         label="category"
-                                                        onChange={handleCategoryChange}
-                                                        isRequired={false}
-
                                                     />
                                                     {errors.parent_id && <div className="text-danger">{errors.parent_id.message}</div>}
                                                 </div>
 
+                                                <div className="mb-3">
+                                                    <label className="mb-1 form-label">Status</label>
+                                                    <SelectTag
+                                                        name="status"
+                                                        control={control}
+                                                        options={categoryStatusOptions}
+                                                        label="category"
+                                                        onChange={(selectedOption) => {
+                                                            console.log("Selected Status:", selectedOption);
+                                                        }
+                                                        }
+                                                    />
+                                                    {errors.status && <div className="text-danger">{errors.status.message}</div>}
+                                                </div>
+
                                                 <div className="text-end">
                                                     <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
-                                                        {loading ? 'Creating...' : 'Create'}
+                                                        {loading ? 'Saving...' : 'Save'}
                                                     </button>
                                                     {loading && (
                                                         <div className="mt-3">
@@ -216,7 +286,7 @@ const CreateCustomerCategory = () => {
                 </div>
             </div>
         </>
-    );
+    )
 }
 
-export default CreateCustomerCategory
+export default EditCustomerCategory
