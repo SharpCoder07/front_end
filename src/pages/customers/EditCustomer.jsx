@@ -16,8 +16,9 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { useNavigate } from 'react-router-dom';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
-import CustomerCategoryService from '../../services/CustomerCategoryService';
+import CustomCategoryService from '../../services/CustomCategoryService';
 import AsyncSelect from 'react-select/async';
+import TagsInput from '../../components/TagsInput';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -31,6 +32,7 @@ const EditCustomer = () => {
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
   const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
+  const [tags, setTags] = useState([]);
 
   const handleUserData = (user) => {
     setUser(user);
@@ -101,6 +103,9 @@ const EditCustomer = () => {
         if (customerData.industry_type === "other") {
           setShowOtherInput(true);
         }
+
+        const tags = formattedTags(customerData?.tags);
+          setTags(tags);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer data');
         console.error('Failed to load customer data', error);
@@ -110,6 +115,24 @@ const EditCustomer = () => {
     fetchCustomerData();
     fetchCountries();
   }, [id, reset, setValue, fetchCountries]);
+
+   const formattedTags = (tags) => {
+    if (typeof tags === "string") {
+      try {
+        tags = JSON.parse(tags);
+      } catch (error) {
+        console.error("Error parsing tags:", error);
+        tags = [];
+      }
+    }
+
+    const timestamp = new Date().getTime();
+    return tags?.map((tag, index) => ({
+      id: `${timestamp}-${index}`,
+      text: tag,
+    })) || [];
+  };
+
 
   const onSubmit = async (data) => {
     try {
@@ -149,7 +172,7 @@ const EditCustomer = () => {
   const fetchCustomerCategoriesOptions = async (inputValue) => {
     try {
       if (!inputValue) return [];
-      const response = await CustomerCategoryService.list({
+      const response = await CustomCategoryService.list({
         search: inputValue
       });
       if (response.status === 200 && response.data.success) {
@@ -438,7 +461,6 @@ const EditCustomer = () => {
                         <Controller
                           name="cust_cat_id"
                           control={control}
-                          rules={{ required: "Category is required" }}
                           render={({ field }) => (
                             <AsyncSelect
                               {...field}
@@ -460,6 +482,11 @@ const EditCustomer = () => {
                       </div>
                     </div>
 
+                    <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <TagsInput tags={tags} setTags={setTags} />
+                        </div>
+                      </div>
                   </div>
 
                   {/* Submit */}

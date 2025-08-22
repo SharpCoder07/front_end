@@ -9,7 +9,7 @@ const axiosConfig = {
 
 const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 
-const CustomerCategoryService = {
+const CustomCategoryService = {
 
   getAll: async ({ page, limit, search, offset, filters } = {}) => {
     try {
@@ -27,18 +27,18 @@ const CustomerCategoryService = {
       }
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-      const url = `${BASE_URL}/customer-categories${queryString}`;
+      const url = `${BASE_URL}/custom-categories${queryString}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting customer-categories", [error])
-      throw new Error(error.response?.data?.message || error.message);
+      console.log("Error in getting custom-categories", [error])
+      throw error;
     }
   },
 
   get: async (id) => {
     try {
-      return await api.get(`${BASE_URL}/customer-categories/${id}`, axiosConfig);
+      return await api.get(`${BASE_URL}/custom-categories/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in getting category details.", [error]);
       throw new Error(error.response?.data?.message || error.message);
@@ -46,7 +46,7 @@ const CustomerCategoryService = {
   },
   create: async (data) => {
     try {
-      return await api.post(`${BASE_URL}/customer-categories`, data, {
+      return await api.post(`${BASE_URL}/custom-categories`, data, {
         ...axiosConfig,
         headers: {
           ...axiosConfig.headers,
@@ -64,7 +64,7 @@ const CustomerCategoryService = {
   },
   update: async (id, data) => {
     try {
-      return await api.put(`${BASE_URL}/customer-categories/${id}`, data, {
+      return await api.put(`${BASE_URL}/custom-categories/${id}`, data, {
         ...axiosConfig,
         headers: {
           ...axiosConfig.headers,
@@ -81,17 +81,21 @@ const CustomerCategoryService = {
   },
   delete: async (id) => {
     try {
-      return await api.delete(`${BASE_URL}/customer-categories/${id}`, axiosConfig);
+      return await api.delete(`${BASE_URL}/custom-categories/${id}`, axiosConfig);
     } catch (error) {
       console.log("Error in deleting category.", [error]);
       throw new Error(error?.response?.data?.message || error.message);
     }
   },
-  list: async ({ search = '' }) => {
+  list: async ({ search = '', type = '' }) => {
     try {
-      let url = `${BASE_URL}/customer-categories/list`;
-      if (search) url += `?search=${search}`;
+      const queryParams = [];
 
+      if (search!== undefined) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (type!== undefined) queryParams.push(`type=${encodeURIComponent(type)}`);
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/custom-categories/list${queryString}`;
       return await api.get(url, axiosConfig);
     } catch (error) {
       console.log("Error in getting category list.", [error]);
@@ -113,13 +117,13 @@ const CustomerCategoryService = {
       }
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-      const url = `${BASE_URL}/customer-categories/dynamic/list${queryString}`;
+      const url = `${BASE_URL}/custom-categories/dynamic/list${queryString}`;
 
       return await api.get(url, axiosConfig);
     } catch (error) {
-      console.log("Error in getting customer-categories filters", [error])
+      console.log("Error in getting custom-categories filters", [error])
       throw new Error(error.response?.data?.message || error.message);
     }
   },
 };
-export default CustomerCategoryService;
+export default CustomCategoryService;

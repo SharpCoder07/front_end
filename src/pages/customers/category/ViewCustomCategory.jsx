@@ -6,7 +6,7 @@ import { NavLink, useParams } from 'react-router-dom'
 import { FaRegEdit } from 'react-icons/fa'
 import ViewCard from '../../../components/viewcard/ViewCard'
 import { useSidebar } from '../../../contexts/SidebarContext'
-import CustomerCategoryService from '../../../services/CustomerCategoryService'
+import CustomCategoryService from '../../../services/CustomCategoryService'
 import { useNavigate } from "react-router-dom";
 
 
@@ -20,12 +20,12 @@ const ViewCustomerCategory = () => {
 
     const fetchCustomerCategory = async (id) => {
         try {
-            const res = await CustomerCategoryService.get(id);
+            const res = await CustomCategoryService.get(id);
             if (res.status === 200) {
                 setCategory(res?.data?.data);
             }
         } catch (error) {
-            console.error("Error in fetch customer category in view-customer-category:", error);
+            console.error("Error in fetch custom category in view-custom-category:", error);
         }
     }
 
@@ -53,16 +53,16 @@ const ViewCustomerCategory = () => {
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
-                            title='Customer Category'
+                            title='Custom Category'
                             user={user}
-                            module='customer-category'
+                            module='custom-category'
                             button_label4="Back"
                             buttonAttributes4={{ onClick: handleBack }}
                             className4="btn btn-sm btn-primary ms-2"
                         />
                         <div className="container card p-3">
                             <div>
-                                <NavLink className='float-end pb-4' to={`/customer-categories/${id}/edit`}>
+                                <NavLink className='float-end pb-4' to={`/custom-categories/${id}/edit`}>
                                     <FaRegEdit size={20} />
                                 </NavLink>
                             </div>

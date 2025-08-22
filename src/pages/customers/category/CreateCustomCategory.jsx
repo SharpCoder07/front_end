@@ -5,9 +5,13 @@ import PageHeader from '../../../components/PageHeader';
 import SelectTag from '../../../components/SelectTag';
 import { useForm } from 'react-hook-form';
 import { useSidebar } from '../../../contexts/SidebarContext';
-import CustomerCategoryService from '../../../services/CustomerCategoryService';
+import CustomCategoryService from '../../../services/CustomCategoryService';
+import ModulesService from '../../../services/ModuleService';
 import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
+import { Controller } from 'react-hook-form';
+import Select from 'react-select';
+import CustomMobileNumberInput from '../../../components/CustomMobileNumberInput';
 
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
@@ -16,12 +20,14 @@ const CreateCustomerCategory = () => {
     const [loading, setLoading] = useState(false);
     const [categoryOptions, setCategoryOptions] = useState([]);
     const [image, setImage] = useState(null);
+    const [moduleOptions, setModuleOptions] = useState([]);
 
     const fetchCustomerCategoryOptions = useCallback(async (inputValue) => {
         setLoading(true);
         try {
-            const res = await CustomerCategoryService.list({
-                search: inputValue || ''
+            const res = await CustomCategoryService.list({
+                search: inputValue || '',
+                type: 'customer'
             });
             if (res.status === 200) {
                 const data = res?.data?.data || [];
@@ -32,7 +38,26 @@ const CreateCustomerCategory = () => {
                 setCategoryOptions(options);
             }
         } catch (error) {
-            console.error("Error in fetch customer category in create-customer-category:", error);
+            console.error("Error in fetch custom category in create-custom-category:", error);
+        } finally {
+            setLoading(false);
+        }
+    }, [])
+
+    const fetchModuleOptions = useCallback(async (inputValue) => {
+        setLoading(true);
+        try {
+            const res = await ModulesService.list();
+            if (res.status === 200) {
+                const data = res?.data?.data || [];
+                const options = data.map(module => ({
+                    label: module.name,  // or `module.title` or whatever your field is
+                    value: module.name
+                }));
+                setModuleOptions(options);
+            }
+        } catch (error) {
+            console.error("Error in fetch module options in create-custom-category:", error);
         } finally {
             setLoading(false);
         }
@@ -40,7 +65,8 @@ const CreateCustomerCategory = () => {
 
     useEffect(() => {
         fetchCustomerCategoryOptions()
-    }, [fetchCustomerCategoryOptions]);
+        fetchModuleOptions()
+    }, [fetchCustomerCategoryOptions, fetchModuleOptions]);
 
     const handleUserData = (data) => {
         setUser(data);
@@ -48,24 +74,31 @@ const CreateCustomerCategory = () => {
 
     const onSubmit = async (data) => {
         try {
+            console.log('Form submitted with data:', data);
             const formData = new FormData();
-            formData.append('name', data.name);
-            formData.append('parent_id', data.parent_id);
+            formData.append('name', data?.name);
+            formData.append('parent_id', data?.parent_id);
+            formData.append('type', data?.type?.label);
 
             if (data.icon && data.icon.length > 0) {
                 formData.append('icon', image);
             }
 
-            const res = await CustomerCategoryService.create(formData);
+            const res = await CustomCategoryService.create(formData);
             if (res.status === 201) {
                 toast.success(res?.data?.message);
                 reset()
             }
         } catch (error) {
             handleApiError(error)
-            console.error("Error in creating customer category:", error);
+            console.error("Error in creating custom category:", error);
         }
     };
+
+    const handleCategoryChange = (selectedOption) => {
+        const selectedValue = selectedOption ? selectedOption.value : null;
+        reset({ parent_id: selectedValue });
+    }
 
     return (
         <>
@@ -76,12 +109,12 @@ const CreateCustomerCategory = () => {
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
-                                title="Create Customer Category"
+                                title="Create Custom Category"
                                 button_label1="Back"
-                                link_to1="/customer-categories"
+                                link_to1="/custom-categories"
                                 className1="btn btn-sm btn-primary"
                                 user={user}
-                                module="customer-category"
+                                module="custom-category"
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">
@@ -126,18 +159,52 @@ const CreateCustomerCategory = () => {
                                                 </div>
 
                                                 <div className="mb-3">
-                                                    <label className="mb-1 form-label">Category</label>
+                                                    <label className="mb-1 form-label">Type</label>
+                                                    <Controller
+                                                        name="type"
+                                                        control={control}
+                                                        rules={{ required: 'Type is required.' }}
+                                                        render={({ field }) => (
+                                                            <Select
+                                                                {...field}
+                                                                options={moduleOptions}
+                                                                classNamePrefix="react-select"
+                                                                className={`react-select-container ${errors.type ? 'is-invalid' : ''}`}
+                                                                isClearable
+                                                                isSearchable
+                                                                value={field?.value || null}
+                                                                onChange={selectedOption => field.onChange(selectedOption)}
+                                                                placeholder="Select"
+                                                            />
+                                                        )}
+                                                    />
+                                                    {errors.type && <div className="text-danger">{errors.type.message}</div>}
+                                                </div>
+
+                                                <div className="mb-3">
+                                                    <label className="mb-1 form-label">Parent Category</label>
                                                     <SelectTag
                                                         name="parent_id"
                                                         control={control}
                                                         options={categoryOptions}
                                                         label="category"
-                                                        onChange={(selectedOption) => {
-                                                            console.log("Selected Status:", selectedOption);
-                                                        }
-                                                        }
+                                                        onChange={handleCategoryChange}
+                                                        isRequired={false}
+
                                                     />
                                                     {errors.parent_id && <div className="text-danger">{errors.parent_id.message}</div>}
+                                                </div>
+
+                                                <div className="mb-3">
+                                                    <label className="form-label">Phone</label>
+                                                    <CustomMobileNumberInput
+                                                        control={control}
+                                                        name="phone"
+                                                        placeholder="Enter description"
+                                                    />
+                                                    {errors.description && (
+                                                        <p className="text-danger">{errors.description.message}</p>
+                                                    )}
                                                 </div>
 
                                                 <div className="text-end">
