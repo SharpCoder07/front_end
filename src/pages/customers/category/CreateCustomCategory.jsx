@@ -11,7 +11,8 @@ import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
-import CustomMobileNumberInput from '../../../components/CustomMobileNumberInput';
+// import CustomMobileNumberInput from '../../../components/CustomMobileNumberInput';
+import MobileNumberInput from '../../../components/MobileNumberInput';
 
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
@@ -197,7 +198,7 @@ const CreateCustomerCategory = () => {
 
                                                 <div className="mb-3">
                                                     <label className="form-label">Phone</label>
-                                                    <CustomMobileNumberInput
+                                                    <MobileNumberInput
                                                         control={control}
                                                         name="phone"
                                                         placeholder="Enter description"
