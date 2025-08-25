@@ -136,6 +136,7 @@ const EditCustomer = () => {
 
   const onSubmit = async (data) => {
     try {
+      data.tags = tags?.map(tag => tag.text) || [];
       const response = await CustomersService.update(id, { data });
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Customer data updated successfully');

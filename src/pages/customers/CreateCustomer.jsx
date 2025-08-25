@@ -41,9 +41,11 @@ const CreateCustomer = () => {
   const onSubmit = async (data) => {
 
     try {
+      data.tags = tags?.map(tag => tag.text) || [];
       const response = await CustomersService.create({ data });
       if (response.status === 201) {
         toast.success(response?.data?.message || 'Customer created successfully');
+        setTags([]);
         reset();
         setTimeout(() => {
           navigate('/customer');

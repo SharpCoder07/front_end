@@ -227,11 +227,10 @@ const Customer = () => {
     { name: 'currency', placeholder: 'Currency', Dropdown: "yes" },
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
     { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
     { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "no" },
   ];
 
   const instructions = ["Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",

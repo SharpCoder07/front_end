@@ -423,8 +423,7 @@ const Lead = () => {
     { name: 'fv_assigned_to', placeholder: 'Fied Visit Assigned To', Dropdown: "yes" },
     { name: 'fv_assigned_by', placeholder: 'Fied Visit Assigned By', Dropdown: "yes" },
     { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
-    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "yes" },
   ];
 
   const handleDelete = async (id) => {
