@@ -11,7 +11,6 @@ import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
-
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
     const [user, setUser] = useState(null);
@@ -193,7 +192,6 @@ const CreateCustomerCategory = () => {
                                                     />
                                                     {errors.parent_id && <div className="text-danger">{errors.parent_id.message}</div>}
                                                 </div>
-
                                                 <div className="text-end">
                                                     <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
                                                         {loading ? 'Creating...' : 'Create'}

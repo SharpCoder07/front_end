@@ -44,6 +44,7 @@ import { navigation } from "../../utils/Navigation";
 import { useSelector } from "react-redux";
 import { hasModuleAccess } from "../../utils/UserAccess";
 import { GrConfigure } from "react-icons/gr";
+import { TbCategoryPlus, TbUsersGroup } from "react-icons/tb";
 
 const iconMap = {
   MdDashboard,
@@ -85,6 +86,8 @@ const iconMap = {
   LuRefreshCw,
   GrConfigure,
   PiMoneyWavy,
+  TbUsersGroup, 
+  TbCategoryPlus
 };
 
 export default function AppIconSidebar({ onToggle }) {
