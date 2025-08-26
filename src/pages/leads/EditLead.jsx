@@ -357,7 +357,6 @@ const EditLead = () => {
                                             control={control}
                                             errors={errors}
                                             register={register}
-                                             isRequired={true}
                                             />
                                     </div>
                                     <div className="col-12 col-md-6">

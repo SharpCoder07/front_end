@@ -11,7 +11,7 @@ import AsyncCreatableSelect from 'react-select/async-creatable';
 import CustomersService from '../../services/CustomersService'
 import { useParams } from 'react-router-dom';
 import FieldVisitService from '../../services/FieldVisitService';
-import MobileNumberInput from '../../components/MobileNumberInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -173,13 +173,13 @@ const UpdateFieldVisit = () => {
 
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number</label>
-                                                        <MobileNumberInput
+                                                        <CustomMobileNumberInput
                                                             name="contact_person_number"
                                                             control={control}
                                                             isRequired={true}
+                                                            register={register}
                                                             error={errors.contact_person_number}
                                                         />
-                                                        {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>
 
                                                 </div>

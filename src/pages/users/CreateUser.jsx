@@ -14,6 +14,7 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateUser = () => {
   const { register, handleSubmit, control, formState: { errors }, setValue, trigger } = useForm({
@@ -191,14 +192,13 @@ const CreateUser = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Phone no</label>
-                        <MobileNumberInput
-                          name="phone"
-                          control={control}
-                          error={errors?.phone}
-                          isRequired={true}
-                        />
-                        {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
-
+                          <CustomMobileNumberInput
+                              name="phone"
+                              control={control}
+                              error={errors?.phone}
+                              isRequired={true}
+                              register={register}
+                          />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

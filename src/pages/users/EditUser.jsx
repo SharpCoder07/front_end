@@ -4,7 +4,6 @@ import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
 import { toast} from 'react-toastify';
-import CompanyService from '../../services/CompanyService';
 import AsyncSelect from 'react-select/async';
 import { useNavigate, useParams } from 'react-router-dom/dist';
 import RolesService from '../../services/RolesService';
@@ -15,6 +14,7 @@ import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const EditUser = () => {
     const { register, handleSubmit, control, reset, formState: { errors }, trigger, setValue } = useForm();
@@ -230,14 +230,13 @@ const EditUser = () => {
                                         <div className="col-12 col-md-6">
                                             <div className="form-group">
                                                 <label className="mb-1 form-label">Phone No</label>
-                                                <MobileNumberInput
+                                                <CustomMobileNumberInput
                                                     name="phone"
                                                     control={control}
                                                     error={errors?.phone}
                                                     isRequired={true}
+                                                    register={register}
                                                 />
-                                                {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
-
                                             </div>
                                         </div>
                                         <div className="col-12 col-md-6">

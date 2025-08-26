@@ -131,7 +131,7 @@ const CustomMobileNumberInput = ({
             borderLeft: "none",
             borderRadius: "0 6px 6px 0",
           }}
-          placeholder={`Enter ${name.replace("_", " ")}`}
+          placeholder={`Enter ${name.replace(/_/g, " ")}`}
         />
       </div>
 

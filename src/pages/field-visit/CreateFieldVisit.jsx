@@ -14,7 +14,7 @@ import FieldVisitService from '../../services/FieldVisitService'
 import { useLocation } from 'react-router-dom';
 import ProfilingService from '../../services/ProfilingService';
 import LeadsService from '../../services/LeadsService';
-import MobileNumberInput from '../../components/MobileNumberInput'
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput'
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -214,13 +214,13 @@ const CreateFieldVisit = () => {
                                                     </div>
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number</label>
-                                                        <MobileNumberInput
+                                                        <CustomMobileNumberInput
                                                             name="contact_person_number"
                                                             control={control}
                                                             isRequired={true}
+                                                            register={register}
                                                             error={errors.contact_person_number}
                                                         />
-                                                        {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>
                                                 </div>
                                                 <div className="row mb-3">

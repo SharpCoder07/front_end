@@ -18,6 +18,7 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomCategoryService from '../../services/CustomCategoryService';
 import TagsInput from '../../components/TagsInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -223,14 +224,13 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Phone no</label>
-                          <MobileNumberInput
-                            name={'phone'}
-                            error={errors?.phone}
+                          <CustomMobileNumberInput
+                            name="phone"
                             control={control}
+                            errors={errors}
+                            register={register}
                             isRequired={true}
                           />
-                          {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
-
                         </div>
                       </div>
                       <div className="col-12 col-md-6">

@@ -11,7 +11,6 @@ import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
-import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { useNavigate } from 'react-router-dom';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
@@ -19,6 +18,7 @@ import { useSidebar } from '../../contexts/SidebarContext';
 import CustomCategoryService from '../../services/CustomCategoryService';
 import AsyncSelect from 'react-select/async';
 import TagsInput from '../../components/TagsInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -248,15 +248,14 @@ const EditCustomer = () => {
 
                     {/* Phone */}
                     <div className="col-md-6">
-                      <label className="form-label">Phone Number</label>
-                      <MobileNumberInput
-                        name="phone"
-                        control={control}
-                        isRequired={true}
-                        error={errors?.phone}
-                        isEdit={true}
-                      />
-                      {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
+                      <label className="form-label">Phone no</label>
+                          <CustomMobileNumberInput
+                            name="phone"
+                            control={control}
+                            errors={errors}
+                            register={register}
+                            isRequired={true}
+                          />
                     </div>
 
                     {/* Website */}

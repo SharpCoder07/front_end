@@ -27,6 +27,8 @@ export const statusOptions = [
     { value: 'disputed', label: 'Disputed' },
     { value: 'observation', label: 'Observation' },
     { value: 'archive', label: 'Archived' },
+    { value: 'in-progress', label: 'In Progress' },
+    { value: 'escalated-to-oem', label: 'Escalated To OEM' },
 ];
 
 export const proposalStatusOptions = [
