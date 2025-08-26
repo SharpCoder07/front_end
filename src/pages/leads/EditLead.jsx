@@ -15,10 +15,10 @@ import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField'
 import DesignationService from '../../services/DesignationService';
 import { Form } from 'react-bootstrap';
 import { DynamicFields } from '../../components/DynamicFields';
-import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const EditLead = () => {
     const { id } = useParams();
@@ -328,11 +328,13 @@ const EditLead = () => {
                                         <SelectTag
                                             name="company_type"
                                             control={control}
+                                            errors={errors}
                                             label="Company Type"
                                             options={companyTypeOptions}
                                             isRequired={true}
                                             placeholder="Select company type"
                                         />
+                                        {errors?.company_type && <small className="text-danger">{errors?.company_type?.message}</small>}
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <input
@@ -350,14 +352,13 @@ const EditLead = () => {
                                         {errors?.email && <p className="text-danger">{errors?.email?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <MobileNumberInput
-                                            isRequired={true}
-                                            name={'phone'}
+                                        <CustomMobileNumberInput
+                                            name="phone"
                                             control={control}
-                                            error={errors.phone}
+                                            errors={errors}
                                             register={register}
-                                        />
-                                        {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
+                                             isRequired={true}
+                                            />
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <SelectTag

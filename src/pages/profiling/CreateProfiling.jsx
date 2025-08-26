@@ -12,11 +12,11 @@ import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import { Form } from 'react-bootstrap';
 import { toProperCase } from "../../utils/ProperCase";
-import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import TagsInput from '../../components/TagsInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -359,7 +359,7 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <input
+                        {/* <input
                           type="tel"
                           maxLength={10}
                           {...register('phone', {
@@ -380,19 +380,13 @@ const CreateProfiling = () => {
                           placeholder='Phone no'
                           className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                         />
-                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <MobileNumberInput
-                          name="mobile_no"
-                          isRequired={false}
+                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>} */}
+                        <CustomMobileNumberInput
+                          name="phone"
                           control={control}
-                          error={errors.mobile_no}
+                          errors={errors}
                           register={register}
                         />
-                        {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

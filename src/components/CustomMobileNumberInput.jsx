@@ -10,7 +10,8 @@ const CustomMobileNumberInput = ({
   control,
   errors,
   defaultCountryCode = "IN", // ISO code fallback
-  defaultDialCode = "+91",   // dial code fallback
+  defaultDialCode = "+91",   // dial code fallback,
+  isRequired = false,
 }) => {
   // 🔹 Build country list once
   const countryList = useMemo(
@@ -85,7 +86,7 @@ const CustomMobileNumberInput = ({
           name="country_code"
           control={control}
           defaultValue={defaultDialCode}
-          rules={{ required: "Country code is required" }}
+          rules={{ required: isRequired ? "Country code is required" : false }}
           render={({ field }) => {
             const selectedOption =
               countryList.find((c) => c.dialCode === field.value) ||
@@ -117,13 +118,13 @@ const CustomMobileNumberInput = ({
         <input
           type="tel"
           {...register(name, {
-            required: "Mobile number is required",
+            required: isRequired ? "Mobile number is required" : false,
             pattern: {
               value: /^[0-9]{10}$/,
               message: "Please enter a valid 10-digit mobile number",
             },
           })}
-          maxLength="10"
+          maxLength="12"
           className="form-control"
           style={{
             height: 42,
