@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
@@ -131,15 +131,24 @@ const Departments = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Departments" button_label="Create" link_to="create"
-                className="btn btn-sm btn-primary me-2" user={user}
-                module="configuration" />
+              <PageHeader
+                title="Departments"
+                user={user}
+                module="departments"
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "/departments/create",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
