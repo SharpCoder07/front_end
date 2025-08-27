@@ -3,7 +3,7 @@ import AppHeader from '../../components/AppHeader';
 import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import AsyncSelect from 'react-select/async';
 import Select from 'react-select'
 import { useNavigate } from 'react-router-dom/dist';
@@ -115,20 +115,24 @@ const CreateUser = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
-                title='User'
+                title="User"
                 user={user}
-                module='user'
-                button_label1="Back"
-                link_to1="/user" className1="btn btn-primary btn-sm"
+                module="user"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/user",
+                    className: "btn btn-primary btn-sm"
+                  }
+                ]}
               />
-
               <div className="card row p-4">
                 <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -192,13 +196,13 @@ const CreateUser = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Phone no</label>
-                          <CustomMobileNumberInput
-                              name="phone"
-                              control={control}
-                              error={errors?.phone}
-                              isRequired={true}
-                              register={register}
-                          />
+                        <CustomMobileNumberInput
+                          name="phone"
+                          control={control}
+                          error={errors?.phone}
+                          isRequired={true}
+                          register={register}
+                        />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

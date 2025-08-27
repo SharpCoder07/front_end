@@ -4,7 +4,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
 import { FaRegEdit } from "react-icons/fa";
-import {toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import LogsTable from '../../components/LogsTable';
 import CallLogService from '../../services/CallLogService';
@@ -329,34 +329,49 @@ function ViewLead() {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
-                            title='Customer Lead'
+                            title="Customer Lead"
                             user={user}
-                            module='lead'
-                            button_label="Log a Call"
-                            button_label1="Assign"
-                            button_label2="Convert to Customer"
-                            button_label3={hasAccess ? "Recent Activity" : null}
-                            button_label4="Back"
-                            button_label5="Assign Field Visit"
-                            buttonAttributes={{ onClick: handleShowCallLogModal }}
-                            buttonAttributes1={{ onClick: handleShowAssignModal }}
-                            buttonAttributes2={{ onClick: handleShowConfirmModal }}
-                            buttonAttributes3={{ onClick: handleShowRecentActivity }}
-                            buttonAttributes4={{ onClick: handleBack }}
-                            buttonAttributes5={{ onClick: handleShowFvAssignModal }}
-                            className="btn btn-sm btn-primary me-2"
-                            className1="btn btn-sm btn-info"
-                            className2="btn btn-sm btn-success ms-2"
-                            className3={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                            className4="btn btn-sm btn-primary ms-2"
-                            className5="btn btn-sm btn-warning ms-2"
+                            module="lead"
+                            buttons={[
+                                {
+                                    label: "Log a Call",
+                                    className: "btn btn-sm btn-primary me-2",
+                                    attributes: { onClick: handleShowCallLogModal }
+                                },
+                                {
+                                    label: "Assign",
+                                    className: "btn btn-sm btn-info",
+                                    attributes: { onClick: handleShowAssignModal }
+                                },
+                                {
+                                    label: "Convert to Customer",
+                                    className: "btn btn-sm btn-success ms-2",
+                                    attributes: { onClick: handleShowConfirmModal }
+                                },
+                                hasAccess && {
+                                    label: "Recent Activity",
+                                    className: "btn btn-sm btn-secondary ms-2",
+                                    attributes: { onClick: handleShowRecentActivity }
+                                },
+                                {
+                                    label: "Back",
+                                    className: "btn btn-sm btn-primary ms-2",
+                                    attributes: { onClick: handleBack }
+                                },
+                                {
+                                    label: "Assign Field Visit",
+                                    className: "btn btn-sm btn-warning ms-2",
+                                    attributes: { onClick: handleShowFvAssignModal }
+                                }
+                            ].filter(Boolean)} // removes false/null buttons
                         />
+
                         <div className="container card p-3">
                             <div>
                                 <NavLink className='float-end pb-4' to={`/leads/${id}/edit`}>

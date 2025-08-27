@@ -108,11 +108,15 @@ const CreateCustomerCategory = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="Create Custom Category"
-                                button_label1="Back"
-                                link_to1="/custom-categories"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="custom-category"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/custom-categories",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">

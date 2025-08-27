@@ -105,7 +105,7 @@ const EditCustomer = () => {
         }
 
         const tags = formattedTags(customerData?.tags);
-          setTags(tags);
+        setTags(tags);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer data');
         console.error('Failed to load customer data', error);
@@ -116,7 +116,7 @@ const EditCustomer = () => {
     fetchCountries();
   }, [id, reset, setValue, fetchCountries]);
 
-   const formattedTags = (tags) => {
+  const formattedTags = (tags) => {
     if (typeof tags === "string") {
       try {
         tags = JSON.parse(tags);
@@ -198,8 +198,18 @@ const EditCustomer = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Customer" user={user} module='customer' button_label1="Back"
-                link_to1="/customer" className1="btn btn-primary btn-sm" />
+              <PageHeader
+                title="Edit Customer"
+                user={user}
+                module="customer"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/customer",
+                    className: "btn btn-primary btn-sm"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row gy-3">
@@ -249,13 +259,13 @@ const EditCustomer = () => {
                     {/* Phone */}
                     <div className="col-md-6">
                       <label className="form-label">Phone no</label>
-                          <CustomMobileNumberInput
-                            name="phone"
-                            control={control}
-                            errors={errors}
-                            register={register}
-                            isRequired={true}
-                          />
+                      <CustomMobileNumberInput
+                        name="phone"
+                        control={control}
+                        errors={errors}
+                        register={register}
+                        isRequired={true}
+                      />
                     </div>
 
                     {/* Website */}
@@ -483,10 +493,10 @@ const EditCustomer = () => {
                     </div>
 
                     <div className="col-12 col-md-6">
-                        <div className="form-group">
-                          <TagsInput tags={tags} setTags={setTags} />
-                        </div>
+                      <div className="form-group">
+                        <TagsInput tags={tags} setTags={setTags} />
                       </div>
+                    </div>
                   </div>
 
                   {/* Submit */}

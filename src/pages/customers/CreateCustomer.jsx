@@ -162,11 +162,16 @@ const CreateCustomer = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
-                title='Customer'
+                title="Customer"
                 user={user}
-                module='customer'
-                button_label1="Back"
-                link_to1="/customer" className1="btn btn-primary btn-sm"
+                module="customer"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/customer",
+                    className: "btn btn-primary btn-sm"
+                  }
+                ]}
               />
               <div className="container-fluid">
                 <div className="card row p-4">

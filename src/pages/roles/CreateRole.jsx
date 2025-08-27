@@ -4,7 +4,7 @@ import PageHeader from "../../components/PageHeader";
 import { useForm } from "react-hook-form";
 import RolesService from "../../services/RolesService";
 import { useNavigate } from "react-router-dom";
-import { toast} from "react-toastify";
+import { toast } from "react-toastify";
 import ModulesService from "../../services/ModuleService";
 import PermissionService from "../../services/PermissionService";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
@@ -85,13 +85,24 @@ const CreateRole = () => {
     }
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Role" module='role' user={user} button_label="Back" link_to="/role" className="btn btn-sm btn-primary" />
+                            <PageHeader
+                                title="Role"
+                                module="role"
+                                user={user}
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/role",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>

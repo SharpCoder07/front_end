@@ -118,8 +118,19 @@ const ListCustomerCategory = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Custom Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                module="customer-category" />
+              <PageHeader
+                title="Custom Categories"
+                user={user}
+                module="customer-category"
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "create",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
+
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
