@@ -29,7 +29,7 @@ const CustomMobileNumberInput = ({
     () => ({
       control: (provided, state) => ({
         ...provided,
-        minWidth: 120,
+        minWidth: 110,
         fontSize: 14,
         height: 42,
         borderColor: state.isFocused ? "#3b82f6" : "#d1d5db",
@@ -45,7 +45,7 @@ const CustomMobileNumberInput = ({
         display: "flex",
         alignItems: "center",
       }),
-      indicatorSeparator: () => ({ display: "none" }),
+      // indicatorSeparator: () => ({ display: "none" }),
       menu: (p) => ({ ...p, width: 300, zIndex: 10 }),
     }),
     []
