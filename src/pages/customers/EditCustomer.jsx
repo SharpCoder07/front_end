@@ -216,14 +216,6 @@ const EditCustomer = () => {
                     {/* Company Info */}
                     <div className="col-md-6">
                       <label className="form-label">Company Name</label>
-                      {/* <input
-                        type="text"
-                        {...register('company', {
-                          required: 'The company name field is required.',
-                          validate: value => typeof value === 'string' || 'Company must be a string.'
-                        })}
-                        className={`form-control ${errors.company ? 'is-invalid' : ''}`}
-                      /> */}
                       <AsyncSearchOrCreateField
                         name="company"
                         label="company"

@@ -162,7 +162,7 @@ const EmployeeForm = (props) => {
                     <div className="card-title">
                         <div className="row align-items-end">
                             <div className="col">
-                                <h2 className="header-title">{props.company}</h2>
+                                {/* <h2 className="header-title">{props.company}</h2> */}
                             </div>
                         </div>
                     </div>

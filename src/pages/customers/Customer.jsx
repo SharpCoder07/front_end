@@ -48,6 +48,7 @@ const Customer = () => {
     { Header: 'S No.', accessor: 'id' },
     { Header: 'Company', accessor: 'company', freeze: true },
     { Header: 'Company Type', accessor: 'company_type' },
+    { Header: 'Category', accessor: 'customCategory.name' },
     { Header: 'Phone No', accessor: 'phone' },
     { Header: 'Official Email', accessor: 'official_email' },
     { Header: 'Currency', accessor: 'currency' },
