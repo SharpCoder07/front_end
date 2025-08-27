@@ -6,7 +6,7 @@ import TasksService from '../../services/TasksService';
 import { FaRegEdit } from "react-icons/fa";
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
@@ -229,27 +229,34 @@ function ViewTask() {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row">
             <PageHeader
               title="Task"
-              button_label="Assign"
-              button_label1={hasAccess ? "Recent Activity" : null}
-              button_label4="Back"
-              // link_to2="/tasks"
-              buttonAttributes={{ onClick: handleShowAssignModal }}
-              buttonAttributes1={{ onClick: handleShowRecentActivity }}
-              buttonAttributes4={{ onClick: handleBack }}
-              className="btn btn-sm btn-info"
-              className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-              // className2="btn btn-primary btn-sm ms-2"
-              className4="btn btn-primary btn-sm ms-2"
               user={user}
               module="tasks"
+              buttons={[
+                {
+                  label: "Assign",
+                  className: "btn btn-sm btn-info",
+                  attributes: { onClick: handleShowAssignModal }
+                },
+                hasAccess && {
+                  label: "Recent Activity",
+                  className: "btn btn-sm btn-secondary ms-2",
+                  attributes: { onClick: handleShowRecentActivity }
+                },
+                {
+                  label: "Back",
+                  className: "btn btn-primary btn-sm ms-2",
+                  attributes: { onClick: handleBack }
+                }
+              ].filter(Boolean)}
             />
+
             <div className="container card p-5">
               <div>
                 <NavLink className="float-end pb-4" to={`/tasks/${id}/edit`}>

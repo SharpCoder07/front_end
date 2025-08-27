@@ -1,9 +1,9 @@
-import { useEffect, useState,useCallback } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import {toast} from 'react-toastify';
-import  FeedbackLinkService  from '../../../services/FeedbackLinkService';
-import  Pagination  from '../../../components/Pagination';
+import { toast } from 'react-toastify';
+import FeedbackLinkService from '../../../services/FeedbackLinkService';
+import Pagination from '../../../components/Pagination';
 import { FaRegCopy } from "react-icons/fa";
 import UseDebounce from '../../../hooks/UseDebounce';
 import { PageLimit } from '../../../utils/ConstantUtils';
@@ -35,7 +35,7 @@ const ListFeedbackLinks = () => {
     const fetchFeedbacks = useCallback(async () => {
         setLoading(true);
         try {
-             const params = {
+            const params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
@@ -63,11 +63,11 @@ const ListFeedbackLinks = () => {
         } finally {
             setLoading(false);
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters,setCurrentPage, dateRange.startDate, dateRange.endDate]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchFeedbacks();
-    }, [appliedFilters, fetchFeedbacks,dateRange, setCurrentPage]);
+    }, [appliedFilters, fetchFeedbacks, dateRange, setCurrentPage]);
 
     const handleResetDateRange = () => {
         setDateRange({ startDate: null, endDate: null });
@@ -100,19 +100,29 @@ const ListFeedbackLinks = () => {
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); 
+        console.log("Applied Filters:", filters);
     };
 
     return (
         <>
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedbacks" className="btn btn-primary btn-sm" button_label="Create" link_to="create" user={user}
-                            module="feedback" />
+                            <PageHeader
+                                title="Feedbacks"
+                                user={user}
+                                module="feedback"
+                                buttons={[
+                                    {
+                                        label: "Create Feedback Link",
+                                        to: "/feedback-links/create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="feedbackListPane" role="tabpanel" aria-labelledby="feedbackListTab">
                                     <div className="card">
@@ -172,7 +182,7 @@ const ListFeedbackLinks = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
                                                 </div>
                                             </div>
                                         </div>
@@ -207,7 +217,7 @@ const ListFeedbackLinks = () => {
                                                                     <span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span>
                                                                 </td>
                                                                 <td>
-                                                                    <button className="btn btn-sm btn-primary btn-sm" title='Copy Link'  onClick={() => handleCopyLink(row.link)}><FaRegCopy /></button>
+                                                                    <button className="btn btn-sm btn-primary btn-sm" title='Copy Link' onClick={() => handleCopyLink(row.link)}><FaRegCopy /></button>
                                                                 </td>
                                                             </tr>
                                                         ))
@@ -220,7 +230,7 @@ const ListFeedbackLinks = () => {
                                                 </tbody>
                                             </table>
                                         </div>
-                                            <Pagination totalPages={totalPages} currentPage={currentPage} setCurrentPage={setCurrentPage}/>
+                                        <Pagination totalPages={totalPages} currentPage={currentPage} setCurrentPage={setCurrentPage} />
                                     </div>
                                 </div>
                             </div>

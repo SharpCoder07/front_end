@@ -73,7 +73,7 @@ const ListPlan = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchPlans();
@@ -150,8 +150,18 @@ const ListPlan = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Plans" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                                module="plans" />
+                            <PageHeader
+                                title="Plans"
+                                user={user}
+                                module="plans"
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "/plans/create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">

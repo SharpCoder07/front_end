@@ -8,7 +8,7 @@ import FeedbackService from "../../services/FeedbackService";
 import CallLogService from "../../services/CallLogService";
 import CallLog from "../../modals/CallLog";
 import { useForm } from 'react-hook-form';
-import {toast} from "react-toastify";
+import { toast } from "react-toastify";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -39,8 +39,8 @@ const ViewFeedback = () => {
                 setFeedback(response?.data?.data);
             }
         } catch (error) {
-             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedback');
-             console.error('Error fetching feedback', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedback');
+            console.error('Error fetching feedback', error);
         }
     }, [id]);
 
@@ -54,11 +54,11 @@ const ViewFeedback = () => {
             if (response.status === 200) {
                 setAllCallLogs(response?.data?.data || []);
             } else {
-                 toast.error(response?.data?.message || "An error occurred fetching call logs");
+                toast.error(response?.data?.message || "An error occurred fetching call logs");
             }
         } catch (error) {
-             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call logs');
-             console.error('Error fetching call logs', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call logs');
+            console.error('Error fetching call logs', error);
         }
     }, [id]);
 
@@ -88,7 +88,7 @@ const ViewFeedback = () => {
                 setShowCallLogModal(false);
                 reset();
             } else {
-                 toast.error(response?.data?.message || "An error occurred creating call log");
+                toast.error(response?.data?.message || "An error occurred creating call log");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while creating call log');
@@ -159,29 +159,37 @@ const ViewFeedback = () => {
         }
     };
 
-   const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
     return (
         <>
-           <SidebarContainer />
-           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-           <AppHeader userData={handleUserData}/>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="View Feedback"
-                                button_label="Log a Call"
-                                button_label1={hasAccess ? "Recent Activity" : null}
-                                button_label2="Back"
-                                className="btn btn-sm btn-info"
-                                className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                                className2="btn btn-sm btn-primary ms-2"
-                                link_to2="/feedbacks"
-                                buttonAttributes={{ onClick: openCallLogModal }}
-                                buttonAttributes1={{onClick: handleShowRecentActivity}}
                                 user={user}
                                 module="feedback"
+                                buttons={[
+                                    {
+                                        label: "Log a Call",
+                                        className: "btn btn-sm btn-info",
+                                        attributes: { onClick: openCallLogModal }
+                                    },
+                                    hasAccess && {
+                                        label: "Recent Activity",
+                                        className: "btn btn-sm btn-secondary ms-2",
+                                        attributes: { onClick: handleShowRecentActivity }
+                                    },
+                                    {
+                                        label: "Back",
+                                        to: "/feedbacks",
+                                        className: "btn btn-sm btn-primary ms-2"
+                                    }
+                                ].filter(Boolean)}
                             />
                         </div>
                         <div className="col-12 col-md-12">
@@ -218,11 +226,11 @@ const ViewFeedback = () => {
                                 </div>
                             </div>
                         </div>
-                         <RecentActivity 
-                         type={type}
-                         show={showRecentActivity}
-                         onHide={handleClosRecentActivity}
-                         />
+                        <RecentActivity
+                            type={type}
+                            show={showRecentActivity}
+                            onHide={handleClosRecentActivity}
+                        />
                         <LogsTable allCallLogs={allCallLogs} />
                     </div>
                 </div>

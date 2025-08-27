@@ -14,7 +14,7 @@ import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateFeedbackLink = () => {
-    const { control, handleSubmit, formState: { errors }, reset, register , watch } = useForm();
+    const { control, handleSubmit, formState: { errors }, reset, register } = useForm();
     const [customerOptions, setCustomerOptions] = useState([]);
     const [link, setLink] = useState(null);
     const [productOptions, setProductOptions] = useState([]);
@@ -197,8 +197,18 @@ const CreateFeedbackLink = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
-                            <PageHeader title="Create Feedback Link" button_label1="Back" link_to1="/feedback-links" className1="btn btn-primary btn-sm me-2" user={user}
-                            module="feedback" />
+                            <PageHeader
+                                title="Create Feedback Link"
+                                user={user}
+                                module="feedback"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/feedback-links",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div
                                     className="tab-pane fade show active"

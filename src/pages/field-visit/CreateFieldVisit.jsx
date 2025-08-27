@@ -3,7 +3,7 @@ import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 // import FieldVisitService from '../../services/FieldVisitService'
 import CustomersService from '../../services/CustomersService'
-import {toast} from 'react-toastify'
+import { toast } from 'react-toastify'
 import { Controller, useForm } from 'react-hook-form'
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import CreateCustomer from './modal/CreateCustomer'
@@ -144,19 +144,23 @@ const CreateFieldVisit = () => {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Create Field Visit"
-                                button_label1="Back"
-                                link_to1="/field-visits"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="field-visits"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/field-visits",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">

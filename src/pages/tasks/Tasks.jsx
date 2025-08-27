@@ -114,7 +114,7 @@ const Tasks = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setTotalPages, setCurrentPage, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setTotalPages, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
   useEffect(() => {
     fetchData();
@@ -297,8 +297,18 @@ const Tasks = () => {
         <div className="container-fluid">
           <div className='row justify-content-center'>
             <div className="col-12">
-              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                module="tasks" />
+              <PageHeader
+                  title="Task Summary"
+                  user={user}
+                  module="tasks"
+                  buttons={[
+                      {
+                          label: "Create",
+                          to: "/tasks/create",
+                          className: "btn btn-sm btn-primary"
+                      }
+                  ]}
+              />
               <TaskCounts taskCounts={taskCounts} />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

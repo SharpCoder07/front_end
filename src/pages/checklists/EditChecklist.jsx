@@ -4,8 +4,8 @@ import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import CheckListService from "../../services/CheckListService";
 import GroupService from "../../services/GroupService";
-import { toast} from "react-toastify";
-import {useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useParams } from "react-router-dom";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -64,7 +64,7 @@ const EditCheckList = () => {
                 reset(response?.data?.data);
                 toast.success(response?.data?.message);
             } else {
-               toast.error(response?.data?.message || "An error occurred updating checklists");
+                toast.error(response?.data?.message || "An error occurred updating checklists");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while updating checklists');
@@ -78,17 +78,21 @@ const EditCheckList = () => {
         <>
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Edit CheckList"
-                                button_label1="Back"
-                                link_to1="/checklists"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="checklists"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/checklists",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -179,9 +183,9 @@ const EditCheckList = () => {
                                                     )}
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Saving...' : 'Save'}
-                                                </button>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                        {loading ? 'Saving...' : 'Save'}
+                                                    </button>
                                                 </div>
                                             </form>
                                         </div>

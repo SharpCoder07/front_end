@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -29,9 +29,9 @@ const EditTask = () => {
     { value: 'urgent', label: 'Urgent' }
   ], []);
   const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-    }
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
   const fetchData = useCallback(async () => {
     try {
@@ -121,7 +121,7 @@ const EditTask = () => {
     try {
       const response = await TasksService.updateTask(id, requestBody);
       if (response.status === 200) {
-        toast.success(response?.data?.message ||'Task updated successfully');
+        toast.success(response?.data?.message || 'Task updated successfully');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || "An error occurred while updating task");
@@ -133,15 +133,24 @@ const EditTask = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-        <AppHeader userData={handleUserData}/>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Task" button_label1="Back"
-                link_to1="/tasks" className1="btn btn-primary btn-sm" user={user}
-                module="tasks" />
+              <PageHeader
+                title="Edit Task"
+                user={user}
+                module="tasks"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/tasks",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
