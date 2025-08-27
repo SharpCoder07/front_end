@@ -24,7 +24,7 @@ const CreateRole = () => {
     useEffect(() => {
         async function getModules() {
             try {
-                const result = await ModulesService.getAll();
+                const result = await ModulesService.list();
                 setModules(result.data?.data);
             } catch (error) {
                 console.log("Error in get module", error)
@@ -144,7 +144,7 @@ const CreateRole = () => {
                                                                             <>
                                                                                 <th className="text-center c-pd-2 sticky-top">
                                                                                     <div className="form-check">
-                                                                                        <label className="form-check-label" htmlFor={`switch_${module.id}_all`}></label>
+                                                                                        <label className="form-check-label" htmlFor={`switch_all`}></label>
                                                                                         <small className="text-body-secondary">
                                                                                             {'all'}
                                                                                         </small>
@@ -153,7 +153,7 @@ const CreateRole = () => {
                                                                                 {permissions.map((permission) => (
                                                                                     <th className="text-center c-pd-2 sticky-top" key={`head_${permission.id}`} >
                                                                                         <div className="form-check">
-                                                                                            <label className="form-check-label" htmlFor={`switch_${module.id}_${permission.id}`}></label>
+                                                                                            <label className="form-check-label" htmlFor={`switch_${permission.id}_${permission.id}`}></label>
                                                                                             <small className="text-body-secondary">
                                                                                                 {permission.name || '-'}
                                                                                             </small>
