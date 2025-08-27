@@ -14,7 +14,7 @@ const EditModal = ({ data, show, handleSave, handleClose }) => {
   useEffect(() => {
     async function getModules() {
       try {
-        const result = await ModulesService.getAll();
+        const result = await ModulesService.list();
         setModules(result.data?.data);
       } catch (error) {
         console.log("Error in get module", error)
