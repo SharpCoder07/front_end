@@ -78,7 +78,7 @@ const loadOptions = useMemo(() => {
           placeholder={`Enter ${label}`}
           {...register(name, {
             pattern: {
-              value: /^[A-Za-z0-9@_\-.\s]*$/,
+               value: /^[A-Za-z0-9@_\-.\s&]*$/,
               message: 'Only letters, numbers, @ _ - . and spaces allowed'
             }
           })}

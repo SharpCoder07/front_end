@@ -235,7 +235,6 @@ const EditCustomer = () => {
                         placeholder="Start typing..."
                         defaultValue={watch('company')}
                       />
-                      {errors.company && <div className="text-danger">{errors.company.message}</div>}
                     </div>
 
                     <div className="col-md-6">
