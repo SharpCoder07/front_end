@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom/dist';
 import RolesService from '../../services/RolesService';
 import DepartmentService from '../../services/DepartmentService';
 import DesignationService from '../../services/DesignationService';
-import MobileNumberInput from '../../components/MobileNumberInput';
+// import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
@@ -208,13 +208,14 @@ const CreateUser = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company Phone No</label>
-                        <MobileNumberInput
+                        <CustomMobileNumberInput
+                          placeholder="company phone no"
                           name="profile.company_phone"
                           control={control}
                           error={errors?.profile?.company_phone}
-                          isRequired={false}
+                          register={register}
+                          module={'profile'}
                         />
-                        {errors.profile?.company_phone && <div className="text-danger">{errors.profile.company_phone.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

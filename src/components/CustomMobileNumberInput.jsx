@@ -12,6 +12,8 @@ const CustomMobileNumberInput = ({
   defaultCountryCode = "IN", // ISO code fallback
   defaultDialCode = "+91",   // dial code fallback,
   isRequired = false,
+  placeholder,
+  module=null,
 }) => {
   // 🔹 Build country list once
   const countryList = useMemo(
@@ -83,7 +85,7 @@ const CustomMobileNumberInput = ({
       <div style={{ display: "flex", alignItems: "stretch" }}>
         {/* Country selector */}
         <Controller
-          name="country_code"
+          name= {module ? `${module}.country_code` : "country_code"}
           control={control}
           defaultValue={defaultDialCode}
           rules={{ required: isRequired ? "Country code is required" : false }}
@@ -131,7 +133,7 @@ const CustomMobileNumberInput = ({
             borderLeft: "none",
             borderRadius: "0 6px 6px 0",
           }}
-          placeholder={`Enter ${name.replace(/_/g, " ")}`}
+          placeholder={`Enter ${placeholder || name.replace(/_/g, " ")}`}
         />
       </div>
 
