@@ -374,7 +374,7 @@ const ViewCustomer = () => {
         { label: 'Industry Type', key: 'industry_type' },
         { label: 'Specify Other', key: 'specify_other' },
         { label: 'Currency', key: 'currency' },
-        { label: 'Customer Category', key: 'customerCategory', render: (customerCategory) => customerCategory?.name || 'N/A' },
+        { label: 'Customer Category', key: 'customCategory', render: (customCategory) => customCategory?.name || 'N/A' },
         { label: 'Employee Count', key: 'employee_count' },
         {
             label: 'Status',
