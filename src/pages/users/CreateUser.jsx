@@ -199,7 +199,7 @@ const CreateUser = () => {
                         <CustomMobileNumberInput
                           name="phone"
                           control={control}
-                          error={errors?.phone}
+                          errors={errors?.phone}
                           isRequired={true}
                           register={register}
                         />
@@ -212,7 +212,7 @@ const CreateUser = () => {
                           placeholder="company phone no"
                           name="profile.company_phone"
                           control={control}
-                          error={errors?.profile?.company_phone}
+                          errors={errors?.profile?.company_phone}
                           register={register}
                           module={'profile'}
                         />

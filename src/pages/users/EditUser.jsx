@@ -28,7 +28,7 @@ const EditUser = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
-
+    console.log('errors', errors);
     useEffect(() => {
         const fetchUser = async () => {
             try {
@@ -235,7 +235,7 @@ const EditUser = () => {
                                                 <CustomMobileNumberInput
                                                     name="phone"
                                                     control={control}
-                                                    error={errors?.phone}
+                                                    errors={errors}
                                                     isRequired={true}
                                                     register={register}
                                                 />
@@ -243,16 +243,16 @@ const EditUser = () => {
                                         </div>
                                         <div className="col-12 col-md-6">
                                             <div className="form-group">
-                                                <label className="mb-1 form-label">Company Phone No</label>
+                                                <label className="form-label">Company Phone No</label>
                                                 <CustomMobileNumberInput
                                                     placeholder="company phone no"
                                                     name="profile.company_phone"
                                                     control={control}
-                                                    error={errors?.profile?.company_phone}
+                                                    errors={errors?.profile}
                                                     register={register}
                                                     module={'profile'}
                                                     />
-                                                {errors?.profile?.company_phone && <div className="text-danger">{errors.profile.company_phone.message}</div>}
+                                                {errors?.profile?.company_phone && <p className="text-danger">{errors.profile.company_phone.message}</p>}
                                             </div>
                                         </div>
                                         <div className="col-12 col-md-6">
