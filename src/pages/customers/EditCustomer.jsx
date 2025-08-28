@@ -22,7 +22,7 @@ import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const EditCustomer = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, formState: { errors }, setValue, watch } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors }, setValue, watch, getValues } = useForm();
   const [showOtherInput, setShowOtherInput] = useState(false);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
@@ -488,7 +488,41 @@ const EditCustomer = () => {
                         <TagsInput tags={tags} setTags={setTags} />
                       </div>
                     </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">CIN Number</label>
+                        <input
+                          type="text"
+                          {...register('cin_number', {
+                            pattern: {
+                              value: /^[A-Z0-9]{21}$/,
+                              message: "CIN Number must be 21 characters long and contain only uppercase letters and digits"
+                            },
+                            maxLength: {
+                              value: 25,
+                              message: "Maximum length is 25 characters"
+                            }
+                          })}
+                          className={`form-control ${errors.cin_number ? 'is-invalid' : ''}`}
+                          onBlur={() => {
+                            const cinValue = getValues('cin_number')?.trim();
+                            if (cinValue) {
+                              const formattedCIN = cinValue
+                                .toUpperCase()
+                                .replace(/[^A-Z0-9]/g, '')
+                                .slice(0, 21);
+
+                              setValue('cin', formattedCIN, { shouldValidate: true, shouldDirty: true });
+                            }
+                          }}
+
+                        />
+                        {errors.cin_number && <span className="text-danger">{errors.cin_number.message}</span>}
+                      </div>
+                    </div>
                   </div>
+
+
 
                   {/* Submit */}
                   <div className="text-end mt-4">

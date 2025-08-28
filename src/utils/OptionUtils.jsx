@@ -116,13 +116,14 @@ export const leadStatusOptions = [
     { value: 'follow-up', label: 'Follow Up', badgeClass: 'badge bg-warning' },
     { value: 'invalid', label: 'Invalid', badgeClass: 'badge bg-primary' },
     { value: 'loss', label: 'Loss', badgeClass: 'badge bg-primary' },
-    { value: 'mail-done', label: 'Mail Done', badgeClass: 'badge bg-warning' },
-    { value: 'no-action', label: 'No Action', badgeClass: 'badge bg-primary' },
-    { value: 'on-hold', label: 'On Hold', badgeClass: 'badge bg-primary' },
-    { value: 'price-awaited', label: 'Price Awaited', badgeClass: 'badge bg-primary' },
-    { value: 'quotation-shared', label: 'Quotation Shared', badgeClass: 'badge bg-primary' },
-    { value: 'won', label: 'Won', badgeClass: 'badge bg-primary' },
-    { value: 'open', label: 'Open', badgeClass: 'badge bg-dark' },
+    { value: 'mail-done', label: 'Mail Done', badgeClass: 'badge bg-success' },
+    { value: 'no-action', label: 'No Action', badgeClass: 'badge bg-danger' },
+    { value: 'on-hold', label: 'On Hold', badgeClass: 'badge bg-warning' },
+    { value: 'price-awaited', label: 'Price Awaited', badgeClass: 'badge bg-info' },
+    { value: 'quotation-shared', label: 'Quotation Shared', badgeClass: 'badge bg-dark' },
+    { value: 'won', label: 'Won', badgeClass: 'badge bg-success' },
+    { value: 'open', label: 'Open', badgeClass: 'badge bg-danger' },
+    { value: 'profiling', label: 'Profiling', badgeClass: 'badge bg-secondary' },
 ]
 
 export const leadSourceOptions = [

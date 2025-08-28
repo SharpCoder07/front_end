@@ -346,29 +346,29 @@ function ViewLead() {
                                 },
                                 {
                                     label: "Assign",
-                                    className: "btn btn-sm btn-info",
+                                    className: "btn btn-sm btn-primary",
                                     attributes: { onClick: handleShowAssignModal }
                                 },
                                 {
                                     label: "Convert to Customer",
-                                    className: "btn btn-sm btn-success ms-2",
+                                    className: "btn btn-sm btn-primary ms-2",
                                     attributes: { onClick: handleShowConfirmModal }
                                 },
                                 hasAccess && {
                                     label: "Recent Activity",
-                                    className: "btn btn-sm btn-secondary ms-2",
+                                    className: "btn btn-sm btn-primary ms-2",
                                     attributes: { onClick: handleShowRecentActivity }
                                 },
                                 {
-                                    label: "Back",
+                                    label: "Assign Field Visit",
                                     className: "btn btn-sm btn-primary ms-2",
-                                    attributes: { onClick: handleBack }
+                                    attributes: { onClick: handleShowFvAssignModal }
                                 },
                                 {
-                                    label: "Assign Field Visit",
-                                    className: "btn btn-sm btn-warning ms-2",
-                                    attributes: { onClick: handleShowFvAssignModal }
-                                }
+                                    label: "Back",
+                                    className: "btn btn-sm btn-danger ms-2",
+                                    attributes: { onClick: handleBack }
+                                },
                             ].filter(Boolean)} // removes false/null buttons
                         />
 

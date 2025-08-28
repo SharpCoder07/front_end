@@ -371,6 +371,7 @@ const ViewCustomer = () => {
         { label: 'Company Name', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
         { label: 'GST Number', key: 'gst_no' },
+        { label: 'CIN Number', key: 'cin_number' },
         { label: 'Industry Type', key: 'industry_type' },
         { label: 'Specify Other', key: 'specify_other' },
         { label: 'Currency', key: 'currency' },

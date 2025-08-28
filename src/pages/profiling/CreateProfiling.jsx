@@ -3,7 +3,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
-import {toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -198,8 +198,18 @@ const CreateProfiling = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title='Create Profiling' user={user} module='profiling' button_label1="Back"
-                link_to1="/profiling" className1="btn btn-primary btn-sm" />
+              <PageHeader
+                title="Create Profiling"
+                user={user}
+                module="profiling"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/profiling",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
@@ -523,24 +533,24 @@ const CreateProfiling = () => {
                         />
                       </div>
                     </div>
-                     <div className="col-12 col-md-6 mb-4">
-                        <Form.Group>
-                          <Form.Control type="text"
-                            className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
-                            {...register('linkedin_url', {
+                    <div className="col-12 col-md-6 mb-4">
+                      <Form.Group>
+                        <Form.Control type="text"
+                          className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
+                          {...register('linkedin_url', {
                             maxLength: {
                               value: 255,
                               message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
                             }
                           })} placeholder='LinkedIn profile URL' />
-                          {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
-                        </Form.Group>
+                        {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
+                      </Form.Group>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <TagsInput tags={tags} setTags={setTags} />
                       </div>
-                      <div className="col-12 col-md-6">
-                        <div className="form-group">
-                          <TagsInput tags={tags} setTags={setTags} />
-                        </div>
-                      </div>
+                    </div>
                   </div>
                   <div className="text-end">
                     <button
