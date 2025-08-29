@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import RecentActivity from "../../components/RecentActivity";
 import LogsTable from "../../components/LogsTable";
 import AppHeader from "../../components/AppHeader";
@@ -8,9 +8,14 @@ import FeedbackService from "../../services/FeedbackService";
 import CallLogService from "../../services/CallLogService";
 import CallLog from "../../modals/CallLog";
 import { useForm } from 'react-hook-form';
-import {toast} from "react-toastify";
+import { toast } from "react-toastify";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import ViewCard from '../../components/viewcard/ViewCard';
+import { FiEye } from 'react-icons/fi';
+import { FiActivity } from "react-icons/fi";
+import { FaArrowLeft } from 'react-icons/fa';
+import { FaRegMessage } from "react-icons/fa6";
 
 const ViewFeedback = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -28,6 +33,7 @@ const ViewFeedback = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const { showFullSidebar } = useSidebar();
+    const navigate = useNavigate();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -39,8 +45,8 @@ const ViewFeedback = () => {
                 setFeedback(response?.data?.data);
             }
         } catch (error) {
-             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedback');
-             console.error('Error fetching feedback', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching feedback');
+            console.error('Error fetching feedback', error);
         }
     }, [id]);
 
@@ -54,11 +60,11 @@ const ViewFeedback = () => {
             if (response.status === 200) {
                 setAllCallLogs(response?.data?.data || []);
             } else {
-                 toast.error(response?.data?.message || "An error occurred fetching call logs");
+                toast.error(response?.data?.message || "An error occurred fetching call logs");
             }
         } catch (error) {
-             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call logs');
-             console.error('Error fetching call logs', error);
+            toast.error(error?.response?.data?.message || error?.message || 'Error while fetching call logs');
+            console.error('Error fetching call logs', error);
         }
     }, [id]);
 
@@ -88,7 +94,7 @@ const ViewFeedback = () => {
                 setShowCallLogModal(false);
                 reset();
             } else {
-                 toast.error(response?.data?.message || "An error occurred creating call log");
+                toast.error(response?.data?.message || "An error occurred creating call log");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while creating call log');
@@ -159,70 +165,125 @@ const ViewFeedback = () => {
         }
     };
 
-   const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
+
+    const contactFields = [
+        {
+            label: 'Customer',
+            key: 'employee', render: (employee) => employee?.customer?.company || 'N/A'
+        },
+        {
+            label: 'Name',
+            key: 'employee',
+            render: (employee) =>
+                `${employee?.first_name || ""} ${employee?.last_name || ""}`.trim() || "N/A",
+        },
+        { label: 'Email', key: 'employee', render: (employee) => employee?.email || 'N/A' },
+    ];
+
+    const feedbackFields = [
+        {
+            label: 'Feedback',
+            key: 'feedback',
+        },
+        {
+            label: 'Ratings',
+            key: 'rating',
+        },
+        {
+            label: 'Feedback Link',
+            key: 'feedbackLink',
+            render: (feedbackLink) =>
+                feedbackLink?.link ? (
+                    <a
+                        href={feedbackLink.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-2"
+                    >
+                        <FiEye />
+                        View
+                    </a>
+                ) : (
+                    "N/A"
+                ),
+        },
+
+    ]
+
+    const productFields = [
+
+        {
+            label: 'Product',
+            key: 'product', render: (product) => product?.name || 'N/A'
+        },
+    ]
+
+    const handleBack = () => {
+        navigate(-1)
+    };
+
+    const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
     return (
         <>
-           <SidebarContainer />
-           <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-           <AppHeader userData={handleUserData}/>
-                <div className="container-fluid">
-                    <div className="row justify-content-center">
-                        <div className="col-12">
-                            <PageHeader
-                                title="View Feedback"
-                                button_label="Log a Call"
-                                button_label1={hasAccess ? "Recent Activity" : null}
-                                button_label2="Back"
-                                className="btn btn-sm btn-info"
-                                className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                                className2="btn btn-sm btn-primary ms-2"
-                                link_to2="/feedbacks"
-                                buttonAttributes={{ onClick: openCallLogModal }}
-                                buttonAttributes1={{onClick: handleShowRecentActivity}}
-                                user={user}
-                                module="feedback"
-                            />
-                        </div>
-                        <div className="col-12 col-md-12">
-                            <div className="card p-4">
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Name:</label>
-                                    <span>
-                                        {`${feedback?.employee?.first_name || ""} ${feedback?.employee?.last_name || ""}`.trim() || "N/A"}
-                                    </span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Email:</label>
-                                    <span>{feedback?.employee?.email || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Ratings:</label>
-                                    <span>{feedback?.rating || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Customer:</label>
-                                    <span>{feedback?.employee?.customer?.company || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Product:</label>
-                                    <span>{feedback?.product?.name || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Feedback Link:</label>
-                                    <span className="text-primary w-50">{feedback?.feedbackLink?.link || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Feedback:</label>
-                                    <span>{feedback?.feedback || "N/A"}</span>
-                                </div>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+                <AppHeader userData={handleUserData} />
+                <div className="container-fluid custom-body-color">
+                    <div>
+                        <div className="d-flex align-items-center ">
+                            <button
+                                className="btn btn-sm btn-light me-2"
+                                onClick={handleBack}
+                                title="Back"
+                            >
+                                <FaArrowLeft />
+                            </button>
+                            <div className='float-end w-100'>
+                                <PageHeader
+                                    title={
+                                        <div className="mb-1">
+                                            {feedback?.employee?.customer.company || 'N/A'}
+                                        </div>
+                                    }
+                                    button_label={
+                                        <span className="d-flex align-items-center gap-2">
+                                            <FaRegMessage size={15} />
+                                            Log a Call
+                                        </span>
+                                    }
+                                    button_label1={
+                                        hasAccess ? (
+                                            <span className="d-flex align-items-center gap-2">
+                                                <FiActivity size={15} />
+                                                Recent Activity
+                                            </span>
+                                        ) : null
+                                    }
+                                    className="btn btn-sm bg-recent-activity me-2"
+                                    className1={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
+                                    buttonAttributes={{ onClick: openCallLogModal }}
+                                    buttonAttributes1={{ onClick: handleShowRecentActivity }}
+                                    user={user}
+                                    module="feedback"
+                                />
                             </div>
                         </div>
-                         <RecentActivity 
-                         type={type}
-                         show={showRecentActivity}
-                         onHide={handleClosRecentActivity}
-                         />
+
+                        <ViewCard data={feedback}
+                            fieldBox1={contactFields}
+                            fieldBox1Heading="Contact Information"
+                            fieldBox2={productFields}
+                            fieldBox2Heading="Product Information"
+                            fieldBox3={feedbackFields}
+                            fieldBox3Heading="Feedback Information"
+
+                        />
+                        <RecentActivity
+                            type={type}
+                            show={showRecentActivity}
+                            onHide={handleClosRecentActivity}
+                        />
                         <LogsTable allCallLogs={allCallLogs} />
                     </div>
                 </div>

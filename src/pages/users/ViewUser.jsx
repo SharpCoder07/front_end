@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useParams } from 'react-router-dom';
+import { NavLink, useParams, useNavigate } from 'react-router-dom';
 import UsersService from '../../services/UsersService';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
-import { FaRegEdit } from "react-icons/fa";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { userStatusOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import {MdOutlineEdit} from "react-icons/md";
+import { FaArrowLeft } from 'react-icons/fa';
+import { FiActivity } from "react-icons/fi";
 
 const ViewUser = () => {
 
@@ -26,12 +28,15 @@ const ViewUser = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const type = "user";
+    const navigate = useNavigate();
+    const handleBack = () => navigate(-1);
 
     useEffect(() => {
         const fetchUser = async () => {
             try {
                 setLoading(true);
                 const response = await UsersService.get(id);
+                console.log('User data:', response?.data);
                 if (response.status === 200) {
                     setSelectedUser(response?.data?.data);
                 }
@@ -46,65 +51,73 @@ const ViewUser = () => {
         fetchUser();
     }, [id]);
 
-    const fields = [
-        { label: 'Name', key: 'name' },
-        { label: 'Email', key: 'email', mask: maskEmail },
-        { label: 'Phone No', key: 'phone', mask: maskPhone },
+    const AllFields = [
+        // Fields from main user data
+        { label: 'Name', key: 'name', source: 'data' },
+        { label: 'Email', key: 'email', source: 'data', mask: maskEmail },
+        { label: 'Phone No', key: 'phone', source: 'data', mask: maskPhone },
         {
-            label: 'Date Of Joining',
-            key: 'profile',
-            render: (profile) => profile?.doj ? new Date(profile.doj).toLocaleDateString() : 'N/A'
-        },
-        {
-            label: 'Date Of Leaving',
-            key: 'profile',
-            render: (profile) => profile?.dol ? new Date(profile.dol).toLocaleDateString() : 'N/A'
-        },
-        {
-            label: 'Phone Extension',
-            key: 'profile',
-            render: (profile) => profile?.ext || 'N/A',
-        },
-        {
-            label: 'Company Phone No',
-            key: 'profile',
-            render: (profile) => profile?.company_phone || 'N/A',
-        },
-        {
-            label: 'Date Of Birth',
-            key: 'profile',
-            render: (profile) => profile?.dob ? new Date(profile.dob).toLocaleDateString() : 'N/A'
-        },
-        {  
-            label: 'Status',
-            key: 'status',
-            render: (status) => {
-                const statusOption = userStatusOptions.find(option => option.value === status);
-                const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
-                const statusText = statusOption ? statusOption.label : 'Unknown';
-
-                return <span className={`badge ${badgeClass}`}>{statusText}</span>;
-            }
+            label: 'Company',
+            key: 'company',
+            source: 'data',
+            render: (val) => val?.name || 'N/A'
         },
         {
             label: 'Department',
             key: 'department',
-            render: (department) => department?.name || 'N/A'
+            source: 'data',
+            render: (val) => val?.name || 'N/A'
         },
         {
             label: 'Designation',
             key: 'designation',
-            render: (designation) => designation?.name || 'N/A'
+            source: 'data',
+            render: (val) => val?.name || 'N/A'
         },
         {
             label: 'Role(s)',
             key: 'roles',
-            render: (roles) =>
-                roles && roles.length > 0
-                    ? roles.map(role => role.name).join(', ')
-                    : 'N/A'
-        }
+            source: 'data',
+            render: (roles) => roles?.map(r => r.name).join(', ') || 'N/A'
+        },
+        {
+            label: 'Status',
+            key: 'status',
+            source: 'data',
+            render: (val) => {
+                const opt = userStatusOptions.find(o => o.value === val);
+                const badgeClass = opt ? opt.badgeClass : 'badge bg-secondary';
+                return <span className={`badge ${badgeClass}`}>{opt?.label || 'Unknown'}</span>;
+            }
+        },
+
     ];
+
+    const profileFields = [
+
+        { label: 'Employee ID', key: 'emp_id', source: 'profile' },
+        {
+            label: 'Date Of Joining',
+            key: 'doj',
+            source: 'profile',
+            render: (val) => val ? new Date(val).toLocaleDateString() : 'N/A'
+        },
+        {
+            label: 'Date Of Leaving',
+            key: 'dol',
+            source: 'profile',
+            render: (val) => val ? new Date(val).toLocaleDateString() : 'N/A'
+        },
+        { label: 'Phone Extension', key: 'ext', source: 'profile' },
+        { label: 'Company Phone No', key: 'company_phone', source: 'profile' },
+        {
+            label: 'Date Of Birth',
+            key: 'dob',
+            source: 'profile',
+            render: (val) => val ? new Date(val).toLocaleDateString() : 'N/A'
+        }
+
+    ]
 
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
@@ -120,39 +133,67 @@ const ViewUser = () => {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
-                <div className="container-fluid">
-                    <div className="row">
-                        <PageHeader
-                            title='Users'
-                            user={user}
-                            module='user'
-                            button_label2={hasAccess ? "Recent Activity" : null}
-                            button_label3="Back"
-                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                            className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                            className3="btn btn-sm btn-primary ms-2"
-                            link_to3="/user"
-                        />
-                        <div className="container card p-3">
-                            <div>
-                                <NavLink className='float-end pb-4' to={`/${type}/${id}/edit`}>
-                                    <FaRegEdit size={20} />
-                                </NavLink>
-                            </div>
-                            <div className="row">
-                                <ViewCard data={selectedUser}
-                                    fields={fields} />
-
-                                <RecentActivity
-                                    type={type}
-                                    show={showRecentActivity}
-                                    onHide={handleClosRecentActivity}
+                <div className="container-fluid custom-body-color">
+                    <div>
+                        <div className="d-flex align-items-center ">
+                            <button
+                                className="btn btn-sm btn-light me-2"
+                                onClick={handleBack}
+                                title="Back"
+                            >
+                                <FaArrowLeft />
+                            </button>
+                            <div className='float-end w-100'>
+                                <PageHeader
+                                    title={
+                                        <div className="mb-1">
+                                            {selectedUser.name || 'N/A'}
+                                        </div>
+                                    }
+                                    user={user}
+                                    module='user'
+                                    button_label={
+                                        hasAccess ? (
+                                            <span className="d-flex align-items-center gap-2">
+                                                <FiActivity size={15} />
+                                                Recent Activity
+                                            </span>
+                                        ) : null
+                                    }
+                                    button_label4={
+                                        <NavLink
+                                            to={`/${type}/${id}/edit`}
+                                            className="btn btn-sm bg-recent-activity border border-dark d-flex align-items-center gap-1"
+                                        >
+                                            <MdOutlineEdit size={15} />
+                                            <span>Edit</span>
+                                        </NavLink>
+                                    }
+                                    buttonAttributes={{ onClick: handleShowRecentActivity }}
+                                    className={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
+                                    className4="btn btn-sm"
                                 />
                             </div>
                         </div>
+
+                        <ViewCard data={selectedUser}
+                            profileData={selectedUser?.profile}
+                            fieldBox1={AllFields}
+                            fieldBox3={profileFields}
+                            fieldBox1Heading="All Information"
+                            fieldBox3Heading="Profile Information"
+                        />
+
+                        <RecentActivity
+                            type={type}
+                            show={showRecentActivity}
+                            onHide={handleClosRecentActivity}
+                        />
+
+
                     </div>
                 </div>
             </div>

@@ -6,7 +6,7 @@ import TasksService from '../../services/TasksService';
 import { FaRegEdit } from "react-icons/fa";
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
 import ChangePriorityModal from './TaskModals/ChangePriority';
@@ -17,6 +17,10 @@ import { taskStatusOptions } from '../../utils/OptionUtils';
 import { priorityOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { LuUserPlus } from "react-icons/lu";
+import { MdOutlineDateRange,MdOutlineEdit} from "react-icons/md";
+import { FiActivity } from "react-icons/fi";
+import { FaArrowLeft } from 'react-icons/fa';
 
 function ViewTask() {
   const { id } = useParams();
@@ -60,23 +64,18 @@ function ViewTask() {
     return tags;
   };
 
-  const fields = [
+  const taskFields = [
     { label: 'Subject', key: 'subject' },
     { label: 'Start Date', key: 'start_date' },
     { label: 'Due Date', key: 'due_date' },
     { label: 'Type', key: 'type' },
     { label: 'Tags', key: 'tags', render: renderTags },
-    {
-      label: 'Priority',
-      key: 'priority',
-      render: (priority) => {
-        const priorityOption = priorityOptions.find(option => option.value === priority);
-        const badgeClass = priorityOption ? priorityOption.badgeClass : 'badge bg-secondary';
-        const priorityText = priorityOption ? priorityOption.label : 'Unknown';
+    { label: 'Description', key: 'description' },
+  ];
 
-        return <span className={`badge ${badgeClass}`}>{priorityText}</span>;
-      }
-    },
+
+  const statusFields = [
+
     {
       label: 'Status',
       key: 'status',
@@ -88,13 +87,27 @@ function ViewTask() {
         return <span className={`badge ${badgeClass}`}>{statusText}</span>;
       }
     },
+
+    {
+      label: 'Priority',
+      key: 'priority',
+      render: (priority) => {
+        const priorityOption = priorityOptions.find(option => option.value === priority);
+        const badgeClass = priorityOption ? priorityOption.badgeClass : 'badge bg-secondary';
+        const priorityText = priorityOption ? priorityOption.label : 'Unknown';
+
+        return <span className={`badge ${badgeClass}`}>{priorityText}</span>;
+      }
+    },
+
     {
       label: 'Assignees', key: 'users', render: (users) => users && users.length > 0
         ? users.map(user => user.name).join(', ')
         : 'No Assignees'
     },
-    { label: 'Description', key: 'description' },
-  ];
+
+  ]
+
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showPriorityModal, setShowPriorityModal] = useState(false);
@@ -229,47 +242,74 @@ function ViewTask() {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
-        <div className="container-fluid">
-          <div className="row">
-            <PageHeader
-              title="Task"
-              button_label="Assign"
-              button_label1={hasAccess ? "Recent Activity" : null}
-              button_label4="Back"
-              // link_to2="/tasks"
-              buttonAttributes={{ onClick: handleShowAssignModal }}
-              buttonAttributes1={{ onClick: handleShowRecentActivity }}
-              buttonAttributes4={{ onClick: handleBack }}
-              className="btn btn-sm btn-info"
-              className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-              // className2="btn btn-primary btn-sm ms-2"
-              className4="btn btn-primary btn-sm ms-2"
-              user={user}
-              module="tasks"
-            />
-            <div className="container card p-5">
-              <div>
-                <NavLink className="float-end pb-4" to={`/tasks/${id}/edit`}>
-                  <FaRegEdit size={20} />
-                </NavLink>
-              </div>
-              <div className="row">
-                <ViewCard data={task}
-                  handleShowStatusModal={handleShowStatusModal}
-                  handleShowPriorityModal={handleShowPriorityModal}
-                  fields={fields} />
-
-                <RecentActivity
-                  type={type}
-                  show={showRecentActivity}
-                  onHide={handleClosRecentActivity}
+        <div className="container-fluid custom-body-color">
+          <div>
+            <div className="d-flex align-items-center ">
+              <button
+                className="btn btn-sm btn-light me-2"
+                onClick={handleBack}
+                title="Back"
+              >
+                <FaArrowLeft />
+              </button>
+              <div className='float-end w-100'>
+                <PageHeader
+                  title={
+                    <div className="mb-1">
+                      {task?.company?.name || 'N/A'}
+                    </div>
+                  }
+                  button_label={
+                    <span className="d-flex align-items-center gap-2">
+                      <LuUserPlus size={15} />
+                      Assign
+                    </span>
+                  }
+                  button_label1={
+                    hasAccess ? (
+                      <span className="d-flex align-items-center gap-2">
+                        <FiActivity size={15} />
+                        Recent Activity
+                      </span>
+                    ) : null
+                  }
+                  button_label4={
+                    <NavLink
+                      to={`/tasks/${id}/edit`}
+                      className="btn btn-sm bg-recent-activity border border-dark d-flex align-items-center gap-1"
+                    >
+                      <MdOutlineEdit size={15} />
+                      <span>Edit</span>
+                    </NavLink>
+                  }
+                  buttonAttributes={{ onClick: handleShowAssignModal }}
+                  buttonAttributes1={{ onClick: handleShowRecentActivity }}
+                  className="btn btn-sm bg-recent-activity"
+                  className1={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
+                  className4="btn btn-sm"
+                  user={user}
+                  module="tasks"
                 />
-
               </div>
             </div>
+
+            <ViewCard data={task}
+              handleShowStatusModal={handleShowStatusModal}
+              handleShowPriorityModal={handleShowPriorityModal}
+              fieldBox1={taskFields}
+              fieldBox1Heading="Task Information"
+              fieldBox3={statusFields}
+              fieldBox3Heading="Status Information"
+            />
+
+            <RecentActivity
+              type={type}
+              show={showRecentActivity}
+              onHide={handleClosRecentActivity}
+            />
           </div>
         </div>
 

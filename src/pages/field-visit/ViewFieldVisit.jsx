@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { NavLink, useParams } from 'react-router-dom';
+import { NavLink, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import FieldVisitService from '../../services/FieldVisitService';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { FaRegEdit } from 'react-icons/fa';
 import ViewCard from '../../components/viewcard/ViewCard';
 import RecentActivity from '../../components/RecentActivity';
 import { DateFormat } from '../../utils/DateFormat';
-import { useNavigate, useLocation } from "react-router-dom";
 import ListExpense from '../../components/ListExpense';
 import AddExpenseModal from '../tickets/model/AddExpenseModal';
 import VisitExpenseService from '../../services/VisitExpenseService';
@@ -17,6 +15,12 @@ import { fieldVisitStatusOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { FaRegMessage } from "react-icons/fa6";
+import { LuUserPlus } from "react-icons/lu";
+import {MdOutlineEdit} from "react-icons/md";
+import { FiActivity } from "react-icons/fi";
+import { FaArrowLeft } from 'react-icons/fa';
+import { IoWalletOutline } from "react-icons/io5";
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -136,7 +140,7 @@ const ViewFieldVisit = () => {
 
     const handleExpenseApproval = async (expenseId, is_approved) => {
         try {
-             const data = { is_approved };
+            const data = { is_approved };
             const response = await VisitExpenseService.approveOrReject(expenseId, { data });
             if (response.status === 200) {
                 const updatedExpense = response?.data?.data;
@@ -156,20 +160,21 @@ const ViewFieldVisit = () => {
         }
     };
 
-    const fields = [
+    const visitFields = [
         { label: 'Company', key: 'customer', render: (customer) => customer?.company || 'N/A' },
-        { label: 'Origin', key: 'origin' },
+        { label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
         { label: 'Purpose', key: 'purpose' },
+        { label: 'Origin', key: 'origin' },
         { label: 'Destination', key: 'destination' },
         { label: 'Contact Person Name', key: 'contact_person_name' },
-        { label: 'Contact Person Number', key: 'contact_person_number', mask: maskPhone},
+        { label: 'Contact Person Number', key: 'contact_person_number', mask: maskPhone },
         { label: 'Contact Person Email', key: 'contact_person_email', mask: maskEmail },
-        { label: 'Remark', key: 'remarks' },
-        { label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
-        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
-        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
-        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
         { label: 'Coworker', key: 'coworker', render: (coworker) => coworker?.name || 'N/A' },
+        { label: 'Remark', key: 'remarks' },
+    ]
+
+    const statusFields = [
+
         {
             label: 'Status',
             key: 'status',
@@ -177,60 +182,103 @@ const ViewFieldVisit = () => {
                 const statusOption = fieldVisitStatusOptions.find(option => option.value === status);
                 const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
                 const statusText = statusOption ? statusOption.label : 'Unknown';
-
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
-        }
+        },
+
+        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
+        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
+        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
     ]
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
-                    <div className="row">
-                        <PageHeader
-                            title='Field Visit'
-                            user={user}
-                            module='field_visit'
-                            button_label="Log a Call"
-                            button_label1="Assign"
-                            button_label2={hasAccess ? "Recent Activity" : null}
-                            button_label4="Back"
-                            button_label5="Add Expense"
-                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                            buttonAttributes4={{ onClick: handleBack }}
-                            buttonAttributes5={{ onClick: handleAddExpenseModal }}
-                            className="btn btn-sm btn-primary me-2"
-                            className1="btn btn-sm btn-info"
-                            className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                            className3="btn btn-sm btn-primary ms-2"
-                            className4="btn btn-sm btn-primary ms-2"
-                            className5="btn btn-sm btn-warning ms-2"
-                        />
-                        <div className="container card p-3">
-                            <div>
-                                <NavLink className='float-end pb-4' to={`/field-visits/${id}/edit`}>
-                                    <FaRegEdit size={20} />
-                                </NavLink>
-                            </div>
-                            <div className="row">
-                                <ViewCard data={fieldVisitData}
-                                    fields={fields} />
-
-                                <RecentActivity
-                                    type={type}
-                                    show={showRecentActivity}
-                                    onHide={() => setShowRecentActivity(false)}
+                    <div>
+                        <div className="d-flex align-items-center ">
+                            <button
+                                className="btn btn-sm btn-light me-2"
+                                onClick={handleBack}
+                                title="Back"
+                            >
+                                <FaArrowLeft />
+                            </button>
+                            <div className='float-end w-100'>
+                                <PageHeader
+                                    title={
+                                        <div className="mb-1">
+                                            {fieldVisitData?.customer?.company || 'N/A'}
+                                        </div>
+                                    }
+                                    user={user}
+                                    module='field_visit'
+                                    button_label={
+                                        <span className="d-flex align-items-center gap-2">
+                                            <FaRegMessage size={15} />
+                                            Log a Call
+                                        </span>
+                                    }
+                                    button_label1={
+                                        <span className="d-flex align-items-center gap-2">
+                                            <LuUserPlus size={15} />
+                                            Assign
+                                        </span>
+                                    }
+                                    button_label2={
+                                        hasAccess ? (
+                                            <span className="d-flex align-items-center gap-2">
+                                                <FiActivity size={15} />
+                                                Recent Activity
+                                            </span>
+                                        ) : null
+                                    }
+                                    button_label4={
+                                        <NavLink
+                                            to={`/field-visits/${id}/edit`}
+                                            className="btn btn-sm bg-recent-activity border border-dark d-flex align-items-center gap-1"
+                                        >
+                                            <MdOutlineEdit size={15} />
+                                            <span>Edit</span>
+                                        </NavLink>
+                                    }
+                                    button_label5={
+                                        <span className="d-flex align-items-center gap-2">
+                                            <IoWalletOutline size={15} />
+                                            Add Expense
+                                        </span>
+                                    }
+                                    buttonAttributes2={{ onClick: handleShowRecentActivity }}
+                                    buttonAttributes5={{ onClick: handleAddExpenseModal }}
+                                    className="btn btn-sm bg-recent-activity me-2"
+                                    className1="btn btn-sm bg-recent-activity"
+                                    className2={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
+                                    className4="btn btn-sm"
+                                    className5="btn btn-sm bg-recent-activity ms-2"
                                 />
                             </div>
-                            <ListExpense
+                        </div>
+                        <ViewCard data={fieldVisitData}
+                            fieldBox1={visitFields}
+                            fieldBox1Heading="Visit Information"
+                            fieldBox3={statusFields}
+                            fieldBox3Heading="Status Information"
+                        />
+
+                        <RecentActivity
+                            type={type}
+                            show={showRecentActivity}
+                            onHide={() => setShowRecentActivity(false)}
+                        />
+
+                        <ListExpense
                             expenses={fieldVisitData?.visitExpenses}
                             handleEdit={handleEditExpense}
                             handleApproval={handleExpenseApproval}
-                            />
-                        </div>
+                        />
+
                     </div>
                 </div>
 

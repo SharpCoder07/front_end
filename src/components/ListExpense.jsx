@@ -26,6 +26,7 @@ const ListExpense = ({ expenses, handleApproval, handleEdit }) => {
                                             <th scope="col">Image</th>
                                             <th scope="col">Status</th>
                                             <th scope="col">Created At</th>
+                                            <th scope="col">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="list fs-base">

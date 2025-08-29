@@ -26,7 +26,7 @@ const CustomAccordion = ({ ticket, onContactSubmit, type }) => {
   const otherContacts = employees.filter(emp => emp.id !== defaultContactId);
 
   return (
-    <div className="card border-0 shadow-sm">
+    <div className="card">
       <div className="card-header bg-white d-flex justify-content-between align-items-center p-3">
         <h3 className="mb-0 fs-5 d-flex align-items-center">
           <FiUser className="me-2" />

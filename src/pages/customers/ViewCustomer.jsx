@@ -695,7 +695,7 @@ const ViewCustomer = () => {
                                                                 customer.status === 'blacklisted' ? 'text-dark' : ''
                                                     }
                                                 />
-                                                {customer.status.charAt(0).toUpperCase() + customer.status.slice(1)}
+                                                {customer?.status?.charAt(0)?.toUpperCase() + customer?.status?.slice(1)}
                                             </div>
 
                                             {/* Employee Count */}
