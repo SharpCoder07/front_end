@@ -35,7 +35,7 @@ const CustomersService = {
     }
   },
 
-  delete: async ({id}) => {
+  delete: async ({ id }) => {
     try {
       return await api.delete(`${API_BASE_URL}/customers/${id}`, axiosConfig);
     } catch (error) {
@@ -63,13 +63,15 @@ const CustomersService = {
     }
   },
 
-  getAll: async ({ page, limit, search, offset, filters, products, groupBy } = {}) => {
+  getAll: async ({ page, limit, search, offset, filters, products, groupBy, sortBy, sortOrder } = {}) => {
     try {
       let queryParams = [];
 
       if (page !== undefined) queryParams.push(`page=${page}`);
       if (limit !== undefined) queryParams.push(`limit=${limit}`);
       if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (sortBy !== undefined) queryParams.push(`sortBy=${sortBy}`);
+      if (sortOrder !== undefined) queryParams.push(`sortOrder=${sortOrder}`);
       if (products !== undefined) queryParams.push(`products=${products}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
       if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);
@@ -99,10 +101,10 @@ const CustomersService = {
     }
   },
 
-   changeStatus: async (id, data) => {
-    try{
+  changeStatus: async (id, data) => {
+    try {
       return await api.post(`${API_BASE_URL}/customers/change/status/${id}`, data, axiosConfig);
-    }catch(error){
+    } catch (error) {
       console.log("Error in changing profiling status.", error);
       throw new Error(error?.response?.data?.message || "Internal server error");
     }
@@ -193,7 +195,7 @@ const CustomersService = {
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
-          queryParams.push(`filters[${encodeURIComponent(key)}]=${encodeURIComponent(value)}`);
+          queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
         });
       }
 
@@ -224,6 +226,30 @@ const CustomersService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
+
+  getCustomerLeads: async ({ page, limit, search, offset, filters, company }) => {
+    try {
+      let queryParams = [];
+      if (page !== undefined) queryParams.push(`page=${page}`);
+      if (limit !== undefined) queryParams.push(`limit=${limit}`);
+      if (offset !== undefined) queryParams.push(`offset=${offset}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+        });
+      }
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${API_BASE_URL}/customers/${company}/leads${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting field visit filters", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  }
 
 }
 export default CustomersService;

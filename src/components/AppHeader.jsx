@@ -7,7 +7,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../store/slices/AuthSlice';
 import { persistor } from '../store';
 
-
 export default function AppHeader({userData}) {
     const dropdownRef = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
@@ -103,8 +102,8 @@ export default function AppHeader({userData}) {
                             {/* <--Input --> */}
                             {/* <input type="search" className="form-control dropdown-toggle list-search" data-bs-toggle="dropdown" placeholder="Search" aria-label="Search" /> */}
                             {/* <--Prepend --> */}
-                            <div className="input-group-text">
-                                <i className="fe fe-search"></i>
+                            <div className="input-group-text pb-5">
+                                {/* <i className="fe fe-search"></i> */}
                             </div>
                         </div>
                     </form>

@@ -27,6 +27,8 @@ export const statusOptions = [
     { value: 'disputed', label: 'Disputed' },
     { value: 'observation', label: 'Observation' },
     { value: 'archive', label: 'Archived' },
+    { value: 'in-progress', label: 'In Progress' },
+    { value: 'escalated-to-oem', label: 'Escalated To OEM' },
 ];
 
 export const proposalStatusOptions = [
@@ -114,13 +116,14 @@ export const leadStatusOptions = [
     { value: 'follow-up', label: 'Follow Up', badgeClass: 'badge bg-warning' },
     { value: 'invalid', label: 'Invalid', badgeClass: 'badge bg-primary' },
     { value: 'loss', label: 'Loss', badgeClass: 'badge bg-primary' },
-    { value: 'mail-done', label: 'Mail Done', badgeClass: 'badge bg-warning' },
-    { value: 'no-action', label: 'No Action', badgeClass: 'badge bg-primary' },
-    { value: 'on-hold', label: 'On Hold', badgeClass: 'badge bg-primary' },
-    { value: 'price-awaited', label: 'Price Awaited', badgeClass: 'badge bg-primary' },
-    { value: 'quotation-shared', label: 'Quotation Shared', badgeClass: 'badge bg-primary' },
-    { value: 'won', label: 'Won', badgeClass: 'badge bg-primary' },
-    { value: 'open', label: 'Open', badgeClass: 'badge bg-dark' },
+    { value: 'mail-done', label: 'Mail Done', badgeClass: 'badge bg-success' },
+    { value: 'no-action', label: 'No Action', badgeClass: 'badge bg-danger' },
+    { value: 'on-hold', label: 'On Hold', badgeClass: 'badge bg-warning' },
+    { value: 'price-awaited', label: 'Price Awaited', badgeClass: 'badge bg-info' },
+    { value: 'quotation-shared', label: 'Quotation Shared', badgeClass: 'badge bg-dark' },
+    { value: 'won', label: 'Won', badgeClass: 'badge bg-success' },
+    { value: 'open', label: 'Open', badgeClass: 'badge bg-danger' },
+    { value: 'profiling', label: 'Profiling', badgeClass: 'badge bg-secondary' },
 ]
 
 export const leadSourceOptions = [
@@ -267,6 +270,19 @@ export const travelByOptions = [
     { value: 'train', label: 'Train' },
     { value: 'flight', label: 'Flight' },
     { value: 'other', label: 'Other' },
+];
+
+export const paymentTermsOptions = [
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
+    { value: 'monthly', label: 'Monthly' },
+    { value: 'monthly_with_annual_commitment', label: 'Monthly with Annual Commitment' },
+    { value: 'quarterly', label: 'Quarterly' },
+    { value: '6_months', label: '6 Months' },
+    { value: 'annual', label: 'Annual' },
+    { value: '2_years', label: '2 Years' },
+    { value: '3_years', label: '3 Years' },
+    { value: '5_years', label: '5 Years' },
 ];
 
 export const renderAssign = (row, handleFunctionAssign) => {

@@ -1,19 +1,20 @@
 import { useState } from "react"
 import AppHeader from "../../../components/AppHeader"
-import AppSidebar from "../../../components/AppSidebar"
 import PageHeader from "../../../components/PageHeader";
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const ListVendor = () => {
     const [user, setUser] = useState(null);
-    
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (data) => {
         setUser(data);
     }
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">

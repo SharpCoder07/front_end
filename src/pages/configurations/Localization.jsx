@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useForm } from 'react-hook-form';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RequestHandler from './RequestHandler';
 import configurationService from '../../services/ConfigurationsServices';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast } from 'react-toastify';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const TIMEZONE_API_URL = 'https://timeapi.io/api/timezone/availabletimezones';
 const Localization = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
     const [timezones, setTimezones] = useState([]);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -61,8 +63,8 @@ const Localization = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
             <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -159,7 +161,6 @@ const Localization = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

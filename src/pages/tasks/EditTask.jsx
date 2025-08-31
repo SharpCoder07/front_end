@@ -1,17 +1,17 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditTask = () => {
   const { id } = useParams();
@@ -20,6 +20,7 @@ const EditTask = () => {
   const [typeOptions, setTypeOptions] = useState([]);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(false);
+  const { showFullSidebar } = useSidebar();
   const startDate = watch('start_date')
   const options = useMemo(() => [
     { value: 'low', label: 'Low' },
@@ -28,9 +29,9 @@ const EditTask = () => {
     { value: 'urgent', label: 'Urgent' }
   ], []);
   const [user, setUser] = useState({});
-    const handleUserData = (user) => {
-        setUser(user);
-    }
+  const handleUserData = (user) => {
+    setUser(user);
+  }
 
   const fetchData = useCallback(async () => {
     try {
@@ -120,7 +121,7 @@ const EditTask = () => {
     try {
       const response = await TasksService.updateTask(id, requestBody);
       if (response.status === 200) {
-        toast.success(response?.data?.message ||'Task updated successfully');
+        toast.success(response?.data?.message || 'Task updated successfully');
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || "An error occurred while updating task");
@@ -132,15 +133,24 @@ const EditTask = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Task" button_label1="Back"
-                link_to1="/tasks" className1="btn btn-primary btn-sm" user={user}
-                module="tasks" />
+              <PageHeader
+                title="Edit Task"
+                user={user}
+                module="tasks"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/tasks",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -282,7 +292,6 @@ const EditTask = () => {
                     </button>
                   </div>
                 </form>
-                <ToastContainer />
               </div>
             </div>
           </div>

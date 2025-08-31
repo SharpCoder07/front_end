@@ -1,15 +1,16 @@
 import { useEffect, useState, useCallback } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
 import AsyncSelect from 'react-select/async';
 import UploadFile from "../../components/UploadFile";
 import TagsInput from "../../components/TagsInput";
 import SelectTag from "../../components/SelectTag";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateProduct = () => {
     const [loading, setLoading] = useState(false);
@@ -23,6 +24,7 @@ const CreateProduct = () => {
     const [tags, setTags] = useState([]);
     const [skuAvailable, setSkuAvailable] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const name = watch("name");
     const selectedProductType = watch("type") || "goods";
     const gstSearchUrl = "https://services.gst.gov.in/services/searchhsnsac";
@@ -124,12 +126,22 @@ const CreateProduct = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
-                    <PageHeader title='Create Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" user={user}
-                        module="product" />
+                    <PageHeader
+                        title="Create Product"
+                        user={user}
+                        module="product"
+                        buttons={[
+                            {
+                                label: "Back",
+                                to: "/products",
+                                className: "btn btn-sm btn-primary"
+                            }
+                        ]}
+                    />
                     <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
                         <div className="row mt-5">
                             <div className="col-12 col-xl-8">
@@ -362,7 +374,6 @@ const CreateProduct = () => {
                     </form>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

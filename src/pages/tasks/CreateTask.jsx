@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateTask = () => {
   const navigate = useNavigate();
@@ -20,6 +20,7 @@ const CreateTask = () => {
   const [loading, setLoading] = useState(false);
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
+  const { showFullSidebar } = useSidebar();
   const today = new Date().toISOString().split('T')[0];
   const startDate = watch('start_date')
   const options = [
@@ -47,7 +48,7 @@ const CreateTask = () => {
         setAssigneeList(formattedAssigneeList);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
-      console.error('Error loading assignees', error);
+        console.error('Error loading assignees', error);
       }
     };
 
@@ -106,15 +107,24 @@ const CreateTask = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Create Task" button_label1="Back"
-                link_to1="/tasks" className1="btn btn-primary btn-sm" user={user}
-                module="tasks" />
+              <PageHeader
+                title="Create Task"
+                user={user}
+                module="tasks"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/tasks",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -268,7 +278,6 @@ const CreateTask = () => {
                     )}
                   </div>
                 </form>
-                <ToastContainer />
               </div>
             </div>
           </div>

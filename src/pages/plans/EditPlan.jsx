@@ -1,19 +1,21 @@
 import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import PlanService from "../../services/PlanService";
 import GroupService from "../../services/GroupService";
-import { toast, ToastContainer } from "react-toastify";
-import {useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useParams } from "react-router-dom";
 import GroupChecklist from "../../components/GroupChecklist";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditPlan = () => {
     const { register, handleSubmit, reset, formState: { errors }, control } = useForm();
     const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -127,19 +129,23 @@ const EditPlan = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Edit Plan"
-                                button_label1="Back"
-                                link_to1="/plans"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="plans"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/plans",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -305,16 +311,16 @@ const EditPlan = () => {
                                                     <GroupChecklist control={control} data={groupChecklist} register={register} />
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Saving...' : 'Save'}
-                                                </button>
-                                                {loading && (
-                                                    <div className="mt-3">
-                                                        <div className="spinner-border text-primary" role="status">
-                                                            <span className="sr-only">Loading...</span>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                        {loading ? 'Saving...' : 'Save'}
+                                                    </button>
+                                                    {loading && (
+                                                        <div className="mt-3">
+                                                            <div className="spinner-border text-primary" role="status">
+                                                                <span className="sr-only">Loading...</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                )}
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>
@@ -326,7 +332,6 @@ const EditPlan = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

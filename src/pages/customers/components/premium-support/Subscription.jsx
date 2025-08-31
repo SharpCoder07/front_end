@@ -148,7 +148,7 @@ const Subscription = (props) => {
     }
     return (
         <>
-        <div className="tab-content">
+        <div className="tab-content mt-3 mx-5">
             <div
                 className="tab-pane fade show active"
                 id="subscriptionListPane"
@@ -160,7 +160,7 @@ const Subscription = (props) => {
                         <div className="card-title">
                             <div className="row align-items-end">
                                 <div className="col">
-                                    <h2 className="header-title">{props.company}</h2>
+                                    {/* <h2 className="header-title">{props.company}</h2> */}
                                 </div>
                                 <div className="col-auto">
                                     <button className={`btn ${subscriptionPlan.plan?.name ? "btn-success" : "btn-primary"} btn-sm`}  onClick={() => handleShowSubscriptionLogs()}>Active Plan: {subscriptionPlan.plan?.name || "No active plan"} | (Valid till: {subscriptionPlan.end_date || "N/A"})</button>

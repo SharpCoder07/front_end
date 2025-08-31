@@ -1,9 +1,8 @@
-import AppSidebar from "../../components/AppSidebar"
 import AppHeader from "../../components/AppHeader"
 import PageHeader from "../../components/PageHeader"
 import ProductService from "../../services/ProductService"
 import { useEffect, useState, useCallback } from "react"
-import { ToastContainer, toast } from "react-toastify"
+import { toast } from "react-toastify"
 import ViewProductModal from "./ViewProductModal"
 import ImportFile from "../../modals/ImportFile"
 import Pagination from '../../components/Pagination';
@@ -18,6 +17,10 @@ import { useForm } from "react-hook-form"
 import CategoryService from "../../services/CategoryService"
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 import { productStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
+import { MdClose } from "react-icons/md";
 
 const ListProduct = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
@@ -54,21 +57,33 @@ const ListProduct = () => {
     const [user, setUser] = useState({});
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
+    const { showFullSidebar } = useSidebar();
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
     }
 
     const fetchProducts = useCallback(async () => {
+        setLoading(true);
         try {
-            setLoading(true);
-            const products = await ProductService.getAll({
-                page: currentPage,
+            const params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
-                filters: appliedFilters,
-            });
+                filters: appliedFilters
+            };
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+
+            const products = await ProductService.getAll(params);
             if (products.status === 200 && products.data.success) {
                 await fetchCategoryList();
                 setRows(products?.data?.data?.products);
@@ -83,11 +98,15 @@ const ListProduct = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchProducts()
-    }, [appliedFilters, fetchProducts])
+    }, [appliedFilters, fetchProducts, dateRange, setCurrentPage])
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
 
     const handleClose = () => {
         setShowViewModal(false);
@@ -140,7 +159,7 @@ const ListProduct = () => {
         }
     }
 
-    
+
     const filterFields = [
         { name: 'name', placeholder: 'Name', Dropdown: "yes" },
         { name: 'category_id', placeholder: 'Category', Dropdown: "yes" },
@@ -152,8 +171,8 @@ const ListProduct = () => {
         { name: 'selling_price', placeholder: 'Selling Price', Dropdown: "yes" },
         { name: 'weight', placeholder: 'Weight', Dropdown: "yes" },
         { name: 'status', placeholder: 'Status', Dropdown: "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+        // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     ];
 
     const handleDelete = async (product) => {
@@ -274,23 +293,30 @@ const ListProduct = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
                             <PageHeader
                                 title="Product"
-                                button_label="Create"
-                                link_to="/products/create"
-                                className="btn btn-sm btn-primary me-2"
-                                button_label1="Import Data"
-                                buttonAttributes1={{ onClick: handleButtonClick }}
-                                className1="btn btn-sm btn-secondary"
                                 user={user}
                                 module="product"
-                                extraButtons={Array.isArray(selectedRows) &&
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "/products/create",
+                                        className: "btn btn-sm btn-primary me-2"
+                                    },
+                                    {
+                                        label: "Import Data",
+                                        className: "btn btn-sm btn-secondary",
+                                        attributes: { onClick: handleButtonClick }
+                                    }
+                                ]}
+                                extraButtons={
+                                    Array.isArray(selectedRows) &&
                                     selectedRows.length >= 1 &&
                                     selectedRows.length <= rows.length && (
                                         <button
@@ -303,28 +329,52 @@ const ListProduct = () => {
                                         >
                                             Change Category
                                         </button>
-                                    )}
+                                    )
+                                }
                             />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
+                                        <div className="d-md-none mb-3 d-flex">
+                                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                                            {dateRange?.startDate && dateRange?.endDate && (
+                                                <MdClose
+                                                    size={30}
+                                                    className="text-danger custom-cursor-pointer"
+                                                    title="Reset Date Range"
+                                                    onClick={handleResetDateRange}
+                                                />
+                                            )}
+                                        </div>
                                         <div className="card-header">
                                             <div className="row align-items-center">
-                                                <div className="col">
-                                                    <form>
-                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                            <input
-                                                                className="form-control list-search"
-                                                                type="search"
-                                                                placeholder="Search"
-                                                                value={searchTerm}
-                                                                onChange={handleSearchChange}
+                                                <div className="col-12 col-md-4 d-none d-md-block">
+                                                    <div className="d-flex align-items-center">
+                                                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                        {dateRange?.startDate && dateRange?.endDate && (
+                                                            <MdClose
+                                                                size={30}
+                                                                className="text-danger custom-cursor-pointer"
+                                                                title="Reset Date Range"
+                                                                onClick={handleResetDateRange}
                                                             />
-                                                            <span className="input-group-text">
-                                                                <i className="fe fe-search" />
-                                                            </span>
-                                                        </div>
-                                                    </form>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="col">
+                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                        <input
+                                                            className="form-control list-search border border-light ps-2"
+                                                            type="search"
+                                                            placeholder="Start typing to search"
+                                                            value={searchTerm}
+                                                            onChange={handleSearchChange}
+                                                        />
+                                                        <span className="input-group-text bg-light">
+                                                            <i className="fe fe-search ps-3" />
+                                                        </span>
+                                                    </div>
                                                 </div>
                                                 <div className="col-auto me-n3">
                                                     <form>
@@ -367,8 +417,6 @@ const ListProduct = () => {
                                             searchTerm={debouncedSearchTerm}
                                             statusOptions={productStatusOptions}
                                         />
-                                        <ToastContainer />
-
                                         {/* Pagination Component */}
                                         <Pagination
                                             currentPage={currentPage}
@@ -418,7 +466,6 @@ const ListProduct = () => {
                     type={'product'}
                 />
             )}
-            <ToastContainer containerId={'main'} />
         </>
     )
 }

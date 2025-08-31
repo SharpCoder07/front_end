@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import { useForm } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import Assign from '../../modals/Assign';
 import Import from '../../modals/Import';
 import UsersService from '../../services/UsersService';
@@ -21,10 +20,13 @@ import usePreservedFilters from '../../hooks/usePreservedFilters';
 import FvAssign from '../../modals/FvAssign';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted,MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight, MdClose } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
 
 const Profiling = ({ type, removeCreateButton }) => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -42,10 +44,6 @@ const Profiling = ({ type, removeCreateButton }) => {
   const statusColumn = [
     'pending', 'convert', 'verified', 'unverified',
   ];
-  const [visibleField, setVisibleField] = useState({
-    type: null,   // 'email' or 'phone'
-    id: null      // item id
-  });
 
   const columns = [
     { Header: '', accessor: '', sample: 'Sample Data' },
@@ -88,57 +86,74 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [user, setUser] = useState({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [superAdmin, setSuperAdmin] = useState(false);
+  const { showFullSidebar } = useSidebar();
+  const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
 
   const fetchData = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const response = await ProfilingService.getAllProfiling({
-        page: currentPage,
+      const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        filters: appliedFilters,
-        type: type
-      });
-      if (response.status === 200 && response.data.success) {
-        setRows(response?.data?.data?.data);
-        setTotalPages(response?.data?.data?.totalPages);
-        setCurrentPage(response?.data?.data?.currentPage);
-        await fetchAssignees();
+        filters: appliedFilters ?? {},
+        type: type,
+      };
+
+      // If date range selected, merge it into filters
+      if (dateRange.startDate && dateRange.endDate) {
+        params.filters["filters[start_date]"] = dateRange.startDate;
+        params.filters["filters[end_date]"] = dateRange.endDate;
       } else {
-        toast.error(response?.data?.message || 'Error in fetching profilings data:');
+        delete params.filters["filters[start_date]"];
+        delete params.filters["filters[end_date]"];
+      }
+
+      // For Kanban view
+      if (viewMode === "kanban") {
+        params.groupBy = "status";
+      }
+
+      const response = await ProfilingService.getAllProfiling(params);
+
+      if (response.status === 200 && response.data.success) {
+        const profilingData = response.data.data;
+        if (viewMode === "kanban") {
+          setKanbanData(profilingData?.data);
+        } else {
+          setRows(profilingData?.data);
+          setTotalPages(profilingData?.totalPages);
+          const backendPage = profilingData?.currentPage;
+          if (typeof backendPage === "number" && backendPage !== currentPage) {
+            setCurrentPage(backendPage);
+          }
+        }
+      } else {
+        toast.error(response?.data?.message || "Error fetching profilings data");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error fetching profilings data');
-      console.error('Error in fetching profilings data:', error);
+      toast.error(error?.response?.data?.message || error?.message || "Error fetching profilings data");
+      console.error("Error in fetching profilings data:", error);
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, setCurrentPage]);
-
-  const fetchKanbanData = useCallback(async () => {
-    try {
-      const response = await ProfilingService.getAllProfiling({
-        page: currentPage,
-        limit: itemsPerPage,
-        search: debouncedSearchTerm,
-        offset: offset,
-        filters: appliedFilters,
-        groupBy: 'status'
-      });
-      setKanbanData(response.data.data.data || {});
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, type, viewMode, currentPage, setCurrentPage, dateRange.startDate, dateRange.endDate,
+  ]);
 
   useEffect(() => {
     fetchData();
-    fetchKanbanData();
     setViewMode(defaultView);
-  }, [appliedFilters, fetchData, fetchKanbanData,defaultView]);
+  }, [appliedFilters, fetchData, defaultView, dateRange, setCurrentPage]);
+
+
+  const handleResetDateRange = () => {
+    setDateRange({ startDate: null, endDate: null });
+  };
+
+  const [visibleField, setVisibleField] = useState({
+    type: null,   // 'email' or 'phone'
+    id: null      // item id
+  });
 
   const toggleVisibility = (id, field) => {
     setVisibleField((prev) => {
@@ -189,7 +204,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     );
   };
 
-   const handleStatusChange = async (profile, fromStatus, toStatus) => {
+  const handleStatusChange = async (profile, fromStatus, toStatus) => {
     try {
       await ProfilingService.changeProfilingStatus(profile.id, {
         data: { status: toStatus }
@@ -206,11 +221,11 @@ const Profiling = ({ type, removeCreateButton }) => {
       console.error('Failed to update status', err);
     }
   };
-  
+
   const handleViewChange = (view) => {
-  setViewMode(view);
-  setDefaultView(view);
-  localStorage.setItem('defaultView', view); // Persisting the preference
+    setViewMode(view);
+    setDefaultView(view);
+    localStorage.setItem('defaultView', view); // Persisting the preference
   };
 
   const fetchAssignees = async () => {
@@ -259,7 +274,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     }
   };
 
-  
+
   const onSubmitFvAssignee = async (data) => {
     try {
       console.log("data is ", data.fv)
@@ -335,12 +350,14 @@ const Profiling = ({ type, removeCreateButton }) => {
     setPageLimit(e.target.value);
   };
 
-  const handleShowAssignModal = (profileIds) => {
+  const handleShowAssignModal = async (profileIds) => {
     setSelectedRows(profileIds);
+    await fetchAssignees();
     setShowAssignModal(true);
   }
-  const handleShowFvAssignModal = (profileIds) => {
+  const handleShowFvAssignModal = async (profileIds) => {
     setSelectedRows(profileIds);
+    await fetchAssignees();
     setShowFvAssignModal(true);
   }
   const handleCloseAssignModal = () => {
@@ -393,16 +410,16 @@ const Profiling = ({ type, removeCreateButton }) => {
     { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
     // { name: 'department', placeholder: 'Department' , Dropdown : "no" },
     { name: 'designation', placeholder: 'Designation', Dropdown: "no" },
-    { name: 'source', placeholder: 'Source', Dropdown: "yes" },
+    { name: 'source', placeholder: 'Source', Dropdown: "yes", },
     { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
-    { name: 'status', placeholder: 'Status', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes", options: profilingStatusOptions },
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
     { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
     { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
 
   ];
 
@@ -428,8 +445,8 @@ const Profiling = ({ type, removeCreateButton }) => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
@@ -438,12 +455,20 @@ const Profiling = ({ type, removeCreateButton }) => {
                 title={type ? "verified" : "Profiling"}
                 user={user}
                 module="profiling"
-                button_label={type === "verified" || removeCreateButton ? null : "Create"}
-                button_label1="Import Data"
-                link_to="create"
-                buttonAttributes1={{ onClick: handleShowImportModal }}
-                className={type === "verified" ? "" : "btn btn-sm btn-primary me-2"}
-                className1="btn btn-sm btn-secondary"
+                buttons={[
+                  type === "verified" || removeCreateButton
+                    ? null
+                    : {
+                      label: "Create",
+                      to: "create",
+                      className: "btn btn-sm btn-primary me-2"
+                    },
+                  {
+                    label: "Import Data",
+                    className: "btn btn-sm btn-secondary",
+                    attributes: { onClick: handleShowImportModal }
+                  }
+                ].filter(Boolean)}
                 extraButtons={
                   Array.isArray(selectedRows) &&
                   selectedRows.length >= 1 &&
@@ -454,19 +479,29 @@ const Profiling = ({ type, removeCreateButton }) => {
                     >
                       Assign Selected
                     </button>
-                  )}
+                  )
+                }
                 viewToggleButton={
                   <div className="d-flex align-items-center">
+                    {/* Table View Button */}
                     <button
-                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => handleViewChange('table')}
+                      className={`btn btn-sm me-1 ${viewMode === "table"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => handleViewChange("table")}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
                     </button>
+
+                    {/* Kanban View Button */}
                     <button
-                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => handleViewChange('kanban')}
+                      className={`btn btn-sm ${viewMode === "kanban"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => handleViewChange("kanban")}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />
@@ -474,41 +509,61 @@ const Profiling = ({ type, removeCreateButton }) => {
                   </div>
                 }
               />
-
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
+                    <div className="d-md-none mb-3 d-flex">
+                      <DateRange value={dateRange} onDateChange={setDateRange} />
+                      {dateRange?.startDate && dateRange?.endDate && (
+                        <MdClose
+                          size={30}
+                          className="text-danger custom-cursor-pointer"
+                          title="Reset Date Range"
+                          onClick={handleResetDateRange}
+                        />
+                      )}
+                    </div>
                     <div className="card-header">
                       <div className="row align-items-center">
-                        <div className="col">
-                          <form>
-                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                              <input
-                                className="form-control list-search"
-                                type="search"
-                                placeholder="Search"
-                                value={searchTerm}
-                                onChange={handleSearchChange}
+                        <div className="col-12 col-md-4 d-none d-md-block">
+                          <div className="d-flex align-items-center">
+                            <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                            {dateRange?.startDate && dateRange?.endDate && (
+                              <MdClose
+                                size={30}
+                                className="text-danger custom-cursor-pointer"
+                                title="Reset Date Range"
+                                onClick={handleResetDateRange}
                               />
-                              <span className="input-group-text">
-                                <i className="fe fe-search" />
-                              </span>
-                            </div>
-                          </form>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col">
+                          <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                            <input
+                              className="form-control list-search border border-light ps-2"
+                              type="search"
+                              placeholder="Start typing to search"
+                              value={searchTerm}
+                              onChange={handleSearchChange}
+                            />
+                            <span className="input-group-text bg-light">
+                              <i className="fe fe-search ps-3" />
+                            </span>
+                          </div>
                         </div>
                         <div className="col-auto me-n3">
-                          <form>
-                            <select
-                              className="form-select form-select-sm form-control-flush"
-                              value={itemsPerPage}
-                              onChange={handleItemsPerPageChange}
-                            >
-                              <option value="20">20 per page</option>
-                              <option value="40">40 per page</option>
-                              <option value="60">60 per page</option>
-                              <option value="100">100 per page</option>
-                            </select>
-                          </form>
+                          <select
+                            className="form-select form-select-sm form-control-flush"
+                            value={itemsPerPage}
+                            onChange={handleItemsPerPageChange}
+                          >
+                            <option value="20">20 per page</option>
+                            <option value="40">40 per page</option>
+                            <option value="60">60 per page</option>
+                            <option value="100">100 per page</option>
+                          </select>
                         </div>
                         <div className="col-auto">
                           {/* Use the Filters component here */}
@@ -551,8 +606,6 @@ const Profiling = ({ type, removeCreateButton }) => {
                         renderCard={renderCard}
                       />
                     )}
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
                       <Pagination

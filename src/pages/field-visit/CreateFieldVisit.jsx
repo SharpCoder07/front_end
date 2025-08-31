@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 // import FieldVisitService from '../../services/FieldVisitService'
 import CustomersService from '../../services/CustomersService'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import { Controller, useForm } from 'react-hook-form'
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import CreateCustomer from './modal/CreateCustomer'
@@ -15,7 +14,9 @@ import FieldVisitService from '../../services/FieldVisitService'
 import { useLocation } from 'react-router-dom';
 import ProfilingService from '../../services/ProfilingService';
 import LeadsService from '../../services/LeadsService';
-import MobileNumberInput from '../../components/MobileNumberInput'
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput'
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateFieldVisit = () => {
 
@@ -27,6 +28,7 @@ const CreateFieldVisit = () => {
     const sourceType = queryParams.get('source');
     const sourceId = queryParams.get('id');
     const [preFilledData, setPreFilledData] = useState(null);
+    const { showFullSidebar } = useSidebar();
     const today = new Date().toISOString().split('T')[0];
     const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm();
 
@@ -142,19 +144,23 @@ const CreateFieldVisit = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Create Field Visit"
-                                button_label1="Back"
-                                link_to1="/field-visits"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="field-visits"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/field-visits",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">
@@ -212,13 +218,13 @@ const CreateFieldVisit = () => {
                                                     </div>
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number</label>
-                                                        <MobileNumberInput
+                                                        <CustomMobileNumberInput
                                                             name="contact_person_number"
                                                             control={control}
                                                             isRequired={true}
+                                                            register={register}
                                                             error={errors.contact_person_number}
                                                         />
-                                                        {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>
                                                 </div>
                                                 <div className="row mb-3">
@@ -284,8 +290,6 @@ const CreateFieldVisit = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
-
             {showCustomerModal &&
                 <CreateCustomer
                     show={showCustomerModal}

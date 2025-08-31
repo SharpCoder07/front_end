@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import CustomersService from "../../services/CustomersService";
 import BillingShippingService from "../../services/BillingShippingService";
 import { useParams, NavLink } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
-import { FaRegEdit } from "react-icons/fa";
+import { toast } from 'react-toastify';
 import AddressFormComponent from './components/address/AddressFormComponent';
 import AddressCardComponent from './components/address/AddressCardComponent';
 import EmployeeForm from './components/employee/EmployeeForm';
@@ -13,10 +11,9 @@ import EmployeeList from './components/employee/EmployeeList';
 import EmployeeService from '../../services/EmployeeService';
 import Subscription from './components/premium-support/Subscription';
 import SubscriptionTicketService from '../../services/SubscriptionTicketService';
-// import { ListSubscriptionTicket } from './components/tickets/ListSubscriptionTicket';
 import RecentActivity from '../../components/RecentActivity';
 import ListOrder from './components/order/ListOrder';
-import ViewCard from '../../components/viewcard/ViewCard';
+import CustomerViewCard from './CustomerViewCard';
 import PageHeader from '../../components/PageHeader';
 import LogsTable from '../../components/LogsTable'
 import CallLog from '../../modals/CallLog';
@@ -28,7 +25,21 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Visit from './components/visit/Visit';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { customerStatusOptions } from '../../utils/OptionUtils';
-
+import CustomerLeads from './components/leads/CustomerLeads';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import { FaRegEdit } from "react-icons/fa";
+import { FiUser, FiActivity } from "react-icons/fi";
+import { BsBox } from "react-icons/bs";
+import { IoLocationOutline, IoEyeOutline, IoCallOutline } from "react-icons/io5";
+import { MdOutlineLocalShipping, MdOutlineLeaderboard } from "react-icons/md";
+import { LuUsers, LuTicket } from "react-icons/lu";
+import { AiOutlineCustomerService } from "react-icons/ai";
+import { IoMdArrowBack } from "react-icons/io";
+import { GoOrganization } from "react-icons/go";
+import { RxDotFilled } from "react-icons/rx";
+import { CiGlobe } from "react-icons/ci";
+import { CiLinkedin } from "react-icons/ci";
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -49,6 +60,7 @@ const ViewCustomer = () => {
     const [subscriptionId, setSubscriptionId] = useState(null);
     const [user, setUser] = useState({});
     const [superAdmin, setSuperAdmin] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
         setSuperAdmin(user?.is_super_admin || false);
@@ -60,14 +72,14 @@ const ViewCustomer = () => {
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
     const type = "customer";
-     const navigate = useNavigate();
+    const navigate = useNavigate();
     const location = useLocation();
 
     const handleBack = () => {
         const filters = location.state?.filters || {};
         const page = location.state?.page || 1;
         const search = location.state?.search || '';
-        const from = location.state?.from || '/customers'; // default if no state
+        const from = location.state?.from || '/customer'; // default if no state
         navigate(from, {
             state: {
                 filters,
@@ -343,21 +355,27 @@ const ViewCustomer = () => {
         }
     };
 
-    const fields = [
-        { label: 'Company Name', key: 'company' },
-        { label: 'Company Type', key: 'company_type' },
-        { label: 'GST Number', key: 'gst_no' },
+    const contactFields = [
         { label: 'Phone', key: 'phone', mask: maskPhone },
         { label: 'Official Email', key: 'official_email', mask: maskEmail },
         { label: 'Website', key: 'website' },
-        { label: 'Industry Type', key: 'industry_type' },
-        { label: 'Specify Other', key: 'specify_other' },
-        { label: 'Currency', key: 'currency' },
         { label: 'Address', key: 'address' },
         { label: 'City', key: 'city' },
         { label: 'State', key: 'state' },
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
+        { label: 'Anniversary', key: 'anniversary' },
+    ];
+
+    const companyFields = [
+        { label: 'Company Name', key: 'company' },
+        { label: 'Company Type', key: 'company_type' },
+        { label: 'GST Number', key: 'gst_no' },
+        { label: 'CIN Number', key: 'cin_number' },
+        { label: 'Industry Type', key: 'industry_type' },
+        { label: 'Specify Other', key: 'specify_other' },
+        { label: 'Currency', key: 'currency' },
+        { label: 'Customer Category', key: 'customCategory', render: (customCategory) => customCategory?.name || 'N/A' },
         { label: 'Employee Count', key: 'employee_count' },
         {
             label: 'Status',
@@ -369,105 +387,120 @@ const ViewCustomer = () => {
 
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
-        }
+        },
     ]
 
     const renderCustomer = (customer) => {
-        return <>
-            <ViewCard data={customer}
-                fields={fields} />
-        </>
+        return <div className='mt-3'>
+            <CustomerViewCard data={customer}
+                companyFields={companyFields}
+                contactFields={contactFields}
+            />
+        </div>
     }
     const renderContentHeader = (activeTab) => {
-        return <header className="header">
-            <div className="header-body">
+        return <>
+            <div className="header-body bg-white mt-5 ps-4">
                 <div className="row align-items-end">
                     <div className="col-auto">
                         <ul className="nav nav-tabs header-tabs">
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'Customer' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'Customer' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('Customer')}
                                 >
-                                    Customer
+                                    <FiUser size={18} /><span>Customer</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'order' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'order' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('order')}
                                 >
-                                    Order
+                                    <BsBox size={18} /><span>Order</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'billing' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'billing' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('billing')}
                                 >
-                                    Billing Address
+                                    <IoLocationOutline size={18} /><span>Billing Address</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'shipping' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'shipping' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('shipping')}
                                 >
-                                    Shipping Address
+                                    <MdOutlineLocalShipping size={18} /><span>Shipping Address</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'contact' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'contact' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('contact')}
                                 >
-                                    Contacts
+                                    <LuUsers size={18} /><span>Contacts</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'subscription' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'subscription' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('subscription')}
                                 >
-                                    Premium Support
+                                    <AiOutlineCustomerService size={18} /><span>Premium Support</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'subscriptionTicket' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'subscriptionTicket' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('subscriptionTicket')}
                                 >
-                                    Ticket
+                                    <LuTicket size={18} /><span>Ticket</span>
                                 </button>
                             </li>
                             <li className="nav-item">
                                 <button
                                     type='button'
-                                    className={`nav-link text-center ${activeTab === 'visit' ? 'active' : ''}`}
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'visit' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('visit')}
                                 >
-                                    Visit
+                                    <IoEyeOutline size={18} /><span>Visit</span>
                                 </button>
                             </li>
+                            <li className="nav-item">
+                                <button
+                                    type='button'
+                                    className={`nav-link d-flex align-items-center justify-content-center gap-2 py-2 ${activeTab === 'leads' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('leads')}
+                                >
+                                    <MdOutlineLeaderboard size={18} /><span>Leads</span>
+                                </button>
+                            </li>
+                            <li className="nav-item">
+                                {activeTab === 'Customer' && (
+                                    <NavLink
+                                        className="nav-link d-flex align-items-center justify-content-end gap-2 py-2 ps-4"
+                                        to={`/customer/${id}/edit`}
+                                    >
+                                        <FaRegEdit size={18} />
+                                    </NavLink>
+                                )}
+                            </li>
+
                         </ul>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                        {activeTab === 'Customer' && (
-                            <NavLink className={"float-end"} to={`/customers/${id}/edit`}>
-                                <FaRegEdit size={20} />
-                            </NavLink>
-                        )}
                     </div>
                 </div>
             </div>
-        </header>
+        </>
     }
 
     const renderAddress = (tab, addresses, onSubmit) => {
@@ -602,6 +635,17 @@ const ViewCustomer = () => {
         return null;
     };
 
+    const renderLeads = (tab, leads) => {
+        return (
+            <CustomerLeads
+                company={customer.company}
+                customerId={customer.id}
+                type={tab}
+                superAdmin={superAdmin}
+            />
+        );
+    };
+
     const handleCallLog = (e) => {
         const value = e.target.value;
         setSelectedStatus(value);
@@ -621,26 +665,118 @@ const ViewCustomer = () => {
 
     return (
         <>
-            <ToastContainer />
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="row justify-content-center">
                     <div className="col-12 col-lg-10 col-xl-12">
-                        <div className="container-fluid">
+                        <div className="custom-body-color">
                             <PageHeader
-                                button_label="Log a Call"
-                                button_label1={hasAccess ? "Recent Activity" : null}
-                                button_label4="Back"
-                                buttonAttributes1={hasAccess ? { onClick: handleShowRecentActivity } : undefined}
-                                buttonAttributes4={{ onClick: handleBack }}
-                                buttonAttributes={{ onClick: handleShowCallLogModal }}
-                                className="btn btn-sm btn-primary me-2"
-                                className1={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                                className4="btn btn-sm btn-primary ms-2"
-                                // link_to4="/customers"
+                                title={
+                                    <div className="d-flex justify-content-between align-items-center">
+                                        <div className="d-flex align-items-center ms-3">
+                                            <GoOrganization size={50} className="text-primary custom-gradient p-3 rounded" />
+                                        </div>
+                                        <div>
+                                            <h2 className="ms-3 mb-2">{customer.company}</h2>
 
+                                            <div className="ms-3 d-flex align-items-center">
+                                                {/* Status Badge */}
+                                                <div
+                                                    className={`fs-5 border pe-3 rounded-5 d-flex align-items-center
+              ${customer.status === "active" ? "border-success text-success custom-bg-active" : ""}
+              ${customer.status === "inactive" ? "border-danger text-danger custom-bg-inactive" : ""}
+              ${customer.status === "blacklisted" ? "border-dark text-dark custom-bg-blacklisted" : ""}
+            `}
+                                                >
+                                                    <RxDotFilled
+                                                        size={20}
+                                                        className={
+                                                            customer.status === "active"
+                                                                ? "text-success"
+                                                                : customer.status === "inactive"
+                                                                    ? "text-danger"
+                                                                    : customer.status === "blacklisted"
+                                                                        ? "text-dark"
+                                                                        : ""
+                                                        }
+                                                    />
+                                                    {customer?.status?.charAt(0).toUpperCase() + customer?.status?.slice(1)}
+                                                </div>
+
+                                                {/* Employee Count */}
+                                                <p className="ms-3 mb-0 text-secondary fs-5 fw-light d-flex align-items-center">
+                                                    <RxDotFilled className="me-1 mb-1" />
+                                                    {customer.employee_count} employees
+                                                </p>
+
+                                                {/* Social Icons */}
+                                                {customer.website && (
+                                                    <a
+                                                        href={customer.website}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-secondary ms-3"
+                                                        aria-label="Visit company website"
+                                                        title="Company Website"
+                                                    >
+                                                        <CiGlobe />
+                                                    </a>
+                                                )}
+
+                                                {customer.linkedin_url && (
+                                                    <a
+                                                        href={customer.linkedin_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-secondary ms-2"
+                                                        aria-label="Visit company LinkedIn profile"
+                                                        title="LinkedIn Profile"
+                                                    >
+                                                        <CiLinkedin />
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                user={user}
+                                module="customer"
+                                buttons={[
+                                    {
+                                        label: (
+                                            <span className="d-flex align-items-center gap-2">
+                                                <IoCallOutline size={15} />
+                                                Log a Call
+                                            </span>
+                                        ),
+                                        className: "btn btn-sm btn-primary me-2",
+                                        attributes: { onClick: handleShowCallLogModal }
+                                    },
+                                    hasAccess && {
+                                        label: (
+                                            <span className="d-flex align-items-center gap-2">
+                                                <FiActivity size={15} />
+                                                Recent Activity
+                                            </span>
+                                        ),
+                                        className: "btn btn-sm ms-2 bg-recent-activity border border-dark me-2",
+                                        attributes: { onClick: handleShowRecentActivity }
+                                    },
+                                    {
+                                        label: (
+                                            <span className="d-flex align-items-center gap-2">
+                                                <IoMdArrowBack size={15} />
+                                                Back
+                                            </span>
+                                        ),
+                                        className: "btn btn-sm ms-2 bg-recent-activity border border-dark me-2",
+                                        attributes: { onClick: handleBack }
+                                        // to: "/customers" // if you want it as a link instead of onClick
+                                    }
+                                ].filter(Boolean)} // removes false if hasAccess = false
                             />
+
                             <div className=" row" style={{ marginTop: "-33px" }}>
                                 {renderContentHeader(activeTab)}
                                 <div className="tab-content">
@@ -652,6 +788,7 @@ const ViewCustomer = () => {
                                     {activeTab === 'subscriptionTicket' && (renderSubscriptionTicket('subscriptionTicket', customer.subscriptions?.flatMap(sub => sub.subscriptionTickets), onTicketSubmit))}
                                     {activeTab === 'order' && (renderListOrder('order', customer.products))}
                                     {activeTab === 'visit' && (renderVisit('visit', customer?.fieldVisits))}
+                                    {activeTab === 'leads' && (renderLeads('leads', []))}
                                     {activeTab === 'Recent Activity' && (
                                         <RecentActivity
                                             type={'customer'}
@@ -663,7 +800,8 @@ const ViewCustomer = () => {
                             </div>
 
                             {activeTab === 'Customer' &&
-                                <LogsTable allCallLogs={allCallLogs} />
+                                <LogsTable allCallLogs={allCallLogs}
+                                    dynamicClassName={"mx-4"} />
                             }
                         </div>
                     </div>

@@ -36,16 +36,16 @@ const EmployeeList = (props) => {
   }
   return (
       <>
-        <div className="tab-content">
+        <div className="tab-content mt-3 mx-5">
           <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
               <div className="card">
                   <div className="card-header">
                       <div className="card-title">
                           <div className="row align-items-end">
                               <div className="col">
-                                  <h2 className="header-title">
+                                  {/* <h2 className="header-title">
                                       {props.company}
-                                  </h2>
+                                  </h2> */}
                               </div>
                               <div className="col-auto">
                                   <button 
@@ -98,6 +98,9 @@ const EmployeeList = (props) => {
                             <Link className="list-sort text-body-secondary">Is Contact Person?</Link>
                           </th> 
                           <th scope="col">
+                            <Link className="list-sort text-body-secondary">Designation</Link>
+                          </th>
+                          <th scope="col">
                             <Link className="list-sort text-body-secondary">Action</Link>
                           </th>
                         </tr>
@@ -121,6 +124,9 @@ const EmployeeList = (props) => {
                             <span className={`tables-is_contact_person badge ${row.is_contact_person ? 'bg-success' : 'bg-danger'}`}>
                               {row.is_contact_person ? 'Yes' : 'No'}
                             </span>
+                            </td>
+                            <td>
+                                <span className="tables-designation">{row?.designation?.name || 'N/A'}</span>
                             </td>
                             <td>
                                 <span className="tables-action">

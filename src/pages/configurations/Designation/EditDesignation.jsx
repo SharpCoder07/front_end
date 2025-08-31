@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import DesignationService from '../../../services/DesignationService';
 import DepartmentService from '../../../services/DepartmentService';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import Select from 'react-select';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const EditDesignation = () => {
     const { id } = useParams();
@@ -15,6 +16,7 @@ const EditDesignation = () => {
     const [loading, setLoading] = useState(false);
     const [departmentList, setDepartmentList] = useState([]);
     const navigate = useNavigate();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -91,15 +93,24 @@ const EditDesignation = () => {
     };
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Edit Designation' button_label1="Back"
-                                link_to1="/designations" className1="btn btn-primary btn-sm" user={user}
-                                module="configuration" />
+                            <PageHeader
+                                title="Edit Designation"
+                                user={user}
+                                module="designations"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/designations",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -175,12 +186,11 @@ const EditDesignation = () => {
                                         </div>
                                     </div>
                                     <div className='text-end'>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Saving...' : 'Save'}
-                                    </button>
+                                        <button type="submit" className="btn btn-primary" disabled={loading}>
+                                            {loading ? 'Saving...' : 'Save'}
+                                        </button>
                                     </div>
                                 </form>
-                                <ToastContainer />
                             </div>
                         </div>
                     </div>

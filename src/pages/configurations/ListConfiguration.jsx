@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from 'react'
-import AppSidebar from '../../components/AppSidebar'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
 import { PageLimit } from '../../utils/ConstantUtils'
@@ -9,7 +8,11 @@ import UseDebounce from '../../hooks/UseDebounce'
 import Pagination from '../../components/Pagination'
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import { NavLink } from 'react-router-dom'
-import { toast} from 'react-toastify'
+import { toast } from 'react-toastify'
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
+import { MdClose } from "react-icons/md";
 
 const ListConfiguration = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -22,7 +25,9 @@ const ListConfiguration = () => {
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
     const [rows, setRows] = useState([]);
     const [totalPages, setTotalPages] = useState(1);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -50,12 +55,22 @@ const ListConfiguration = () => {
     const fetchAllConfigurations = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await ConfigurationService.getAllConfiguration({
+            const params = {
                 limit: itemsPerPage,
                 offset: offset,
                 search: debouncedSearchTerm,
-                ...appliedFilters
-            });
+                filters: appliedFilters
+            }
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+            const response = await ConfigurationService.getAllConfiguration(params);
             if (response.status === 200) {
                 setRows(response?.data?.data?.configuration);
                 setTotalPages(response?.data?.data?.totalPages);
@@ -63,63 +78,90 @@ const ListConfiguration = () => {
             }
         } catch (error) {
             setLoading(false);
-             toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
+            toast.error(error?.response?.data?.message || error?.message || 'Error while getting configurations.');
             console.error('Error in getting configurations.', error);
         }
-    }, [itemsPerPage, offset, debouncedSearchTerm, appliedFilters]);
+    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchAllConfigurations();
-    }, [fetchAllConfigurations]);
+    }, [appliedFilters, fetchAllConfigurations, dateRange, setCurrentPage]);
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
+
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
-                <AppHeader userData={handleUserData} title="Configuration"/>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+                <AppHeader userData={handleUserData} title="Configuration" />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader title="Configurations" user={user}
-                            module="configuration"/>
+                                module="configuration" />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
+                                        <div className="d-md-none mb-3 d-flex">
+                                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                                            {dateRange?.startDate && dateRange?.endDate && (
+                                                <MdClose
+                                                    size={30}
+                                                    className="text-danger custom-cursor-pointer"
+                                                    title="Reset Date Range"
+                                                    onClick={handleResetDateRange}
+                                                />
+                                            )}
+                                        </div>
                                         <div className="card-header">
                                             <div className="row align-items-center">
-                                                <div className="col">
-                                                    <form>
-                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                            <input
-                                                                className="form-control list-search"
-                                                                type="search"
-                                                                placeholder="Search"
-                                                                value={searchTerm}
-                                                                onChange={handleSearchChange}
+                                                <div className="col-12 col-md-4 d-none d-md-block">
+                                                    <div className="d-flex align-items-center">
+                                                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                        {dateRange?.startDate && dateRange?.endDate && (
+                                                            <MdClose
+                                                                size={30}
+                                                                className="text-danger custom-cursor-pointer"
+                                                                title="Reset Date Range"
+                                                                onClick={handleResetDateRange}
                                                             />
-                                                            <span className="input-group-text">
-                                                                <i className="fe fe-search" />
-                                                            </span>
-                                                        </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="col">
+                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                        <input
+                                                            className="form-control list-search border border-light ps-2"
+                                                            type="search"
+                                                            placeholder="Start typing to search"
+                                                            value={searchTerm}
+                                                            onChange={handleSearchChange}
+                                                        />
+                                                        <span className="input-group-text bg-light">
+                                                            <i className="fe fe-search ps-3" />
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div className="col-auto me-n3">
+                                                    <form>
+                                                        <select
+                                                            className="form-select form-select-sm form-control-flush"
+                                                            value={itemsPerPage}
+                                                            onChange={handleItemsPerPageChange}
+                                                        >
+                                                            <option value="20">20 per page</option>
+                                                            <option value="40">40 per page</option>
+                                                            <option value="60">60 per page</option>
+                                                            <option value="100">100 per page</option>
+                                                        </select>
                                                     </form>
                                                 </div>
-                                            </div>
-                                            <div className="col-auto">
-                                                <form>
-                                                    <select
-                                                        className="form-select form-select-sm form-control-flush"
-                                                        value={itemsPerPage}
-                                                        onChange={handleItemsPerPageChange}
-                                                    >
-                                                        <option value="20">20 per page</option>
-                                                        <option value="40">40 per page</option>
-                                                        <option value="60">60 per page</option>
-                                                        <option value="100">100 per page</option>
-
-                                                    </select>
-                                                </form>
-                                            </div>
-                                            <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={ConfigurationService.getCustomerProductsFilter} />
+                                                <div className="col-auto">
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={ConfigurationService.getCustomerProductsFilter} />
+                                                </div>
                                             </div>
                                         </div>
                                         <div className="table-responsive">
@@ -154,17 +196,15 @@ const ListConfiguration = () => {
                                                             <td colSpan="7" className="text-center">No records found</td>
                                                         </tr>
                                                     )}
-
                                                 </tbody>
                                             </table>
                                         </div>
                                     </div>
-
                                     <Pagination
-                                     currentPage={currentPage}
-                                    totalPages={totalPages}
-                                    setCurrentPage={setCurrentPage}
-                                     />
+                                        currentPage={currentPage}
+                                        totalPages={totalPages}
+                                        setCurrentPage={setCurrentPage}
+                                    />
                                 </div>
                             </div>
                         </div>

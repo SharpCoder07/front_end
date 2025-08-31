@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import AppHeader from '../../components/AppHeader'
-import AppSidebar from '../../components/AppSidebar'
 import PageHeader from '../../components/PageHeader'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 import FieldVisitService from '../../services/FieldVisitService'
 import Filters from '../../components/Filters'
 import Pagination from '../../components/Pagination'
@@ -19,11 +18,14 @@ import { fieldVisitStatusOptions } from '../../utils/OptionUtils'
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight, MdClose } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { DateFormat } from '../../utils/DateFormat';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
 
 const ListFieldVisit = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
@@ -47,7 +49,9 @@ const ListFieldVisit = () => {
     const [fieldVisitIds, setFieldVisitIds] = useState([]);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
-    const [showCoworkerModal , setShowCoworkerModal] = useState(false);
+    const [showCoworkerModal, setShowCoworkerModal] = useState(false);
+    const { showFullSidebar } = useSidebar();
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const statusColumn = [
         'in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'
     ];
@@ -57,8 +61,8 @@ const ListFieldVisit = () => {
     });
 
     const fetchAllFieldVisits = useCallback(async () => {
+        setLoading(true)
         try {
-            setLoading(true)
             const params = {
                 page: currentPage,
                 limit: itemsPerPage,
@@ -66,6 +70,17 @@ const ListFieldVisit = () => {
                 search: debouncedSearchTerm,
                 filters: appliedFilters
             };
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+
+            // For Kanban view
             if (viewMode === 'kanban') {
                 params.groupBy = 'status';
             }
@@ -86,11 +101,15 @@ const ListFieldVisit = () => {
             toast.error(error?.response?.data?.message || error?.message || "Error in fetching field visits")
             setLoading(false)
         }
-    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, viewMode, setCurrentPage]);
+    }, [currentPage, itemsPerPage, offset, debouncedSearchTerm, appliedFilters, viewMode, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchAllFieldVisits();
-    }, [fetchAllFieldVisits]);
+    }, [appliedFilters, fetchAllFieldVisits, dateRange, setCurrentPage]);
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
 
     const toggleVisibility = (id, field) => {
         setVisibleField((prev) => {
@@ -200,7 +219,7 @@ const ListFieldVisit = () => {
 
     }
 
-    const fetchUserList = async() => {
+    const fetchUserList = async () => {
         try {
             const response = await UsersService.list();
             if (response.status === 200) {
@@ -321,7 +340,7 @@ const ListFieldVisit = () => {
         { Header: 'Action', accessor: 'action', sample: 'Sample Data', buttons: ['delete'] },
     ];
 
-    const handleShowCoworkerModal = async(fieldVisitIds) => {
+    const handleShowCoworkerModal = async (fieldVisitIds) => {
         await fetchUserList();
         setShowCoworkerModal(true);
         setSelectedFieldVisitId(fieldVisitIds);
@@ -345,15 +364,25 @@ const ListFieldVisit = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+                            <PageHeader
+                                title="Field Visits"
+                                user={user}
                                 module="field_visit"
-                                extraButtons={Array.isArray(selectedRows) &&
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                                extraButtons={
+                                    Array.isArray(selectedRows) &&
                                     selectedRows.length >= 1 &&
                                     selectedRows.length <= rows.length && (
                                         <button
@@ -366,19 +395,22 @@ const ListFieldVisit = () => {
                                         >
                                             Assign Selected
                                         </button>
-                                    )}
+                                    )
+                                }
                                 viewToggleButton={
                                     <div className="d-flex align-items-center">
                                         <button
-                                            className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('table')}
+                                            className={`btn btn-sm me-1 ${viewMode === "table" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("table")}
                                             title="Table View"
                                         >
                                             <MdFormatListBulleted size={20} />
                                         </button>
                                         <button
-                                            className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('kanban')}
+                                            className={`btn btn-sm ${viewMode === "kanban" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("kanban")}
                                             title="Kanban View"
                                         >
                                             <PiSquaresFour size={20} />
@@ -386,27 +418,49 @@ const ListFieldVisit = () => {
                                     </div>
                                 }
                             />
-
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">
+                                        <div className="d-md-none mb-3 d-flex">
+                                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                                            {dateRange?.startDate && dateRange?.endDate && (
+                                                <MdClose
+                                                    size={30}
+                                                    className="text-danger custom-cursor-pointer"
+                                                    title="Reset Date Range"
+                                                    onClick={handleResetDateRange}
+                                                />
+                                            )}
+                                        </div>
                                         <div className="card-header">
                                             <div className="row align-items-center">
-                                                <div className="col">
-                                                    <form>
-                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                            <input
-                                                                className="form-control list-search"
-                                                                type="text"
-                                                                placeholder="Search"
-                                                                value={searchTerm}
-                                                                onChange={handleSearchChange}
+                                                <div className="col-12 col-md-4 d-none d-md-block">
+                                                    <div className="d-flex align-items-center">
+                                                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                        {dateRange?.startDate && dateRange?.endDate && (
+                                                            <MdClose
+                                                                size={30}
+                                                                className="text-danger custom-cursor-pointer"
+                                                                title="Reset Date Range"
+                                                                onClick={handleResetDateRange}
                                                             />
-                                                            <span className="input-group-text">
-                                                                <i className="fe fe-search" />
-                                                            </span>
-                                                        </div>
-                                                    </form>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="col">
+                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                        <input
+                                                            className="form-control list-search border border-light ps-2"
+                                                            type="search"
+                                                            placeholder="Start typing to search"
+                                                            value={searchTerm}
+                                                            onChange={handleSearchChange}
+                                                        />
+                                                        <span className="input-group-text bg-light">
+                                                            <i className="fe fe-search ps-3" />
+                                                        </span>
+                                                    </div>
                                                 </div>
                                                 <div className="col-auto me-n3">
                                                     <form>
@@ -477,9 +531,6 @@ const ListFieldVisit = () => {
                     </div>
                 </div>
             </div>
-
-            <ToastContainer />
-
             {showAssignModal && (
                 <Assign
                     show={showAssignModal}

@@ -36,9 +36,22 @@ export const navigation = [
   },
   {
     "label": "Customers",
-    "link": "/customers",
     "name": "customer",
-    "icon": "FaUsers",
+    "icon": "TbUsersGroup",
+    "subItems": [
+      {
+        "label": "List",
+        "link": "/customer",
+        "name": "customer",
+        "icon": "PiNotebookLight"
+      },
+      {
+        "label": "Categories",
+        "link": "/custom-categories",
+        "name": "custom-categories",
+        "icon": "TbCategoryPlus"
+      },
+    ],
     "isDefault": false,
   },
   {

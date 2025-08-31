@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { useForm, } from 'react-hook-form';
-import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import DepartmentService from '../../../services/DepartmentService';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateDepartment = () => {
     const navigate = useNavigate();
     const { register, handleSubmit, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -36,15 +38,24 @@ const CreateDepartment = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
-           <AppHeader userData={handleUserData}/>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title='Create Department' button_label1="Back"
-                             link_to1="/departments" className1="btn btn-primary btn-sm" user={user}
-                             module="configuration" />
+                            <PageHeader
+                                title="Create Department"
+                                user={user}
+                                module="departments"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/departments",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
@@ -82,12 +93,11 @@ const CreateDepartment = () => {
                                         </div>
                                     </div>
                                     <div className='text-end'>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Creating...' : 'Create'}
-                                    </button>
+                                        <button type="submit" className="btn btn-primary" disabled={loading}>
+                                            {loading ? 'Creating...' : 'Create'}
+                                        </button>
                                     </div>
                                 </form>
-                                <ToastContainer />
                             </div>
                         </div>
                     </div>

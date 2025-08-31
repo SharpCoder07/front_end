@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Invoices = () => {
   return (
     <div className='d-flex justify-content-center align-items-center text-center vh-100'>
@@ -7,5 +5,5 @@ const Invoices = () => {
     </div>
   )
 }
-
+ 
 export default Invoices ;

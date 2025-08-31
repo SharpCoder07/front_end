@@ -1,18 +1,20 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CheckListService from "../../services/CheckListService";
 import GroupService from "../../services/GroupService";
-import { toast, ToastContainer } from "react-toastify";
-import {useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useParams } from "react-router-dom";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const EditCheckList = () => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
     const [loading, setLoading] = useState(false);
     const { id } = useParams();
     const [groups, setGroups] = useState([]);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -62,7 +64,7 @@ const EditCheckList = () => {
                 reset(response?.data?.data);
                 toast.success(response?.data?.message);
             } else {
-               toast.error(response?.data?.message || "An error occurred updating checklists");
+                toast.error(response?.data?.message || "An error occurred updating checklists");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while updating checklists');
@@ -74,19 +76,23 @@ const EditCheckList = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Edit CheckList"
-                                button_label1="Back"
-                                link_to1="/checklists"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="checklists"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/checklists",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -177,9 +183,9 @@ const EditCheckList = () => {
                                                     )}
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                    {loading ? 'Saving...' : 'Save'}
-                                                </button>
+                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                                                        {loading ? 'Saving...' : 'Save'}
+                                                    </button>
                                                 </div>
                                             </form>
                                         </div>
@@ -190,7 +196,6 @@ const EditCheckList = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

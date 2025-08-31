@@ -25,15 +25,15 @@ const AddressCardComponent = ({ company, addresses, type, toggleView, onDelete }
 
     return (
         <>
-            <div className="col-12 col-lg-12 mb-4">
-                <div className="card">
+            <div className="col-12 col-lg-12 mb-4 mt-3">
+                <div className="card mx-5">
                     <div className="card-header">
                         <div className="card-title">
                             <div className="row align-items-end">
                                 <div className="col">
-                                    <h2 className="header-title">
+                                    {/* <h2 className="header-title">
                                         {company}
-                                    </h2>
+                                    </h2> */}
                                 </div>
                                 <div className="col-auto">
                                     <button

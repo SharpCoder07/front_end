@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import { useForm } from "react-hook-form";
 import RolesService from "../../services/RolesService";
 import { useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import ModulesService from "../../services/ModuleService";
 import PermissionService from "../../services/PermissionService";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateRole = () => {
     const [error, setError] = useState('');
@@ -17,12 +18,13 @@ const CreateRole = () => {
     const [modules, setModules] = useState([]);
     const [permissions, setPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState([]);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
 
     useEffect(() => {
         async function getModules() {
             try {
-                const result = await ModulesService.getAll();
+                const result = await ModulesService.list();
                 setModules(result.data?.data);
             } catch (error) {
                 console.log("Error in get module", error)
@@ -83,13 +85,24 @@ const CreateRole = () => {
     }
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Role" module='role' user={user} button_label="Back" link_to="/role" className="btn btn-sm btn-primary" />
+                            <PageHeader
+                                title="Role"
+                                module="role"
+                                user={user}
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/role",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             {alert && (
                                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                                     <strong> {error}!</strong>
@@ -131,7 +144,7 @@ const CreateRole = () => {
                                                                             <>
                                                                                 <th className="text-center c-pd-2 sticky-top">
                                                                                     <div className="form-check">
-                                                                                        <label className="form-check-label" htmlFor={`switch_${module.id}_all`}></label>
+                                                                                        <label className="form-check-label" htmlFor={`switch_all`}></label>
                                                                                         <small className="text-body-secondary">
                                                                                             {'all'}
                                                                                         </small>
@@ -140,7 +153,7 @@ const CreateRole = () => {
                                                                                 {permissions.map((permission) => (
                                                                                     <th className="text-center c-pd-2 sticky-top" key={`head_${permission.id}`} >
                                                                                         <div className="form-check">
-                                                                                            <label className="form-check-label" htmlFor={`switch_${module.id}_${permission.id}`}></label>
+                                                                                            <label className="form-check-label" htmlFor={`switch_${permission.id}_${permission.id}`}></label>
                                                                                             <small className="text-body-secondary">
                                                                                                 {permission.name || '-'}
                                                                                             </small>
@@ -218,7 +231,6 @@ const CreateRole = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Country, State, City } from "country-state-city";
 import Select from "react-select";
-import { ToastContainer } from "react-toastify";
 
 const AddressFormComponent = (props) => {
     const { register, handleSubmit, formState: { errors }, reset, watch, setValue } = useForm({
@@ -77,9 +76,9 @@ const AddressFormComponent = (props) => {
 
     return (
         <>
-                <div className="card row p-4">
+                <div className="card row p-4 mt-3 mx-5">
                     <div className="card-header">
-                        <h2 className="header-title">{props.company}</h2>
+                        {/* <h2 className="header-title">{props.company}</h2> */}
                     </div>
                     <div className="card-body">
                         <form onSubmit={handleSubmit(onFormSubmit)}>
@@ -154,7 +153,6 @@ const AddressFormComponent = (props) => {
                         </form>
                     </div>
                 </div>
-            <ToastContainer />
         </>
     );
 };

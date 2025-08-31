@@ -1,15 +1,18 @@
-import { useEffect, useState,useCallback } from 'react'
-import AppSidebar from '../../../components/AppSidebar';
+import { useEffect, useState, useCallback } from 'react'
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import { ToastContainer, toast } from 'react-toastify';
-import  FeedbackLinkService  from '../../../services/FeedbackLinkService';
-import  Pagination  from '../../../components/Pagination';
+import { toast } from 'react-toastify';
+import FeedbackLinkService from '../../../services/FeedbackLinkService';
+import Pagination from '../../../components/Pagination';
 import { FaRegCopy } from "react-icons/fa";
 import UseDebounce from '../../../hooks/UseDebounce';
 import { PageLimit } from '../../../utils/ConstantUtils';
 import { DebounceDelay } from '../../../utils/ConstantUtils';
 import Filters from '../../../components/Filters';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
+import DateRange from '../../../components/DateRange';
+import { MdClose } from "react-icons/md";
 
 const ListFeedbackLinks = () => {
     const [loading, setLoading] = useState(false);
@@ -22,6 +25,8 @@ const ListFeedbackLinks = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
+    const { showFullSidebar } = useSidebar();
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -30,13 +35,23 @@ const ListFeedbackLinks = () => {
     const fetchFeedbacks = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await FeedbackLinkService.getAll({
-                page: currentPage,
+            const params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
-                filters: appliedFilters,
-            });
+                filters: appliedFilters
+            };
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+
+            const response = await FeedbackLinkService.getAll(params);
             if (response.status === 200) {
                 setRows(response?.data?.data?.feedbackLinks);
                 setTotalPages(response?.data?.data?.meta?.totalPages);
@@ -48,11 +63,15 @@ const ListFeedbackLinks = () => {
         } finally {
             setLoading(false);
         }
-    },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchFeedbacks();
-    }, [appliedFilters, fetchFeedbacks]);
+    }, [appliedFilters, fetchFeedbacks, dateRange, setCurrentPage]);
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
 
     const handleCopyLink = async (link) => {
         if (!link) {
@@ -81,39 +100,72 @@ const ListFeedbackLinks = () => {
     ];
     const handleApplyFilters = (filters) => {
         setAppliedFilters(filters);
-        console.log("Applied Filters:", filters); 
+        console.log("Applied Filters:", filters);
     };
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
-            <AppHeader userData={handleUserData}/>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedbacks" className="btn btn-primary btn-sm" button_label="Create" link_to="create" user={user}
-                            module="feedback" />
+                            <PageHeader
+                                title="Feedbacks"
+                                user={user}
+                                module="feedback"
+                                buttons={[
+                                    {
+                                        label: "Create Feedback Link",
+                                        to: "/feedback-links/create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="feedbackListPane" role="tabpanel" aria-labelledby="feedbackListTab">
                                     <div className="card">
+                                        <div className="d-md-none mb-3 d-flex">
+                                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                                            {dateRange?.startDate && dateRange?.endDate && (
+                                                <MdClose
+                                                    size={30}
+                                                    className="text-danger custom-cursor-pointer"
+                                                    title="Reset Date Range"
+                                                    onClick={handleResetDateRange}
+                                                />
+                                            )}
+                                        </div>
                                         <div className="card-header">
                                             <div className="row align-items-center">
-                                                <div className="col">
-                                                    <form>
-                                                        <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                            <input
-                                                                className="form-control list-search"
-                                                                type="text"
-                                                                placeholder="Search"
-                                                                value={searchTerm}
-                                                                onChange={handleSearchChange}
+                                                <div className="col-12 col-md-4 d-none d-md-block">
+                                                    <div className="d-flex align-items-center">
+                                                        <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                        {dateRange?.startDate && dateRange?.endDate && (
+                                                            <MdClose
+                                                                size={30}
+                                                                className="text-danger custom-cursor-pointer"
+                                                                title="Reset Date Range"
+                                                                onClick={handleResetDateRange}
                                                             />
-                                                            <span className="input-group-text">
-                                                                <i className="fe fe-search" />
-                                                            </span>
-                                                        </div>
-                                                    </form>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="col">
+                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                        <input
+                                                            className="form-control list-search border border-light ps-2"
+                                                            type="search"
+                                                            placeholder="Start typing to search"
+                                                            value={searchTerm}
+                                                            onChange={handleSearchChange}
+                                                        />
+                                                        <span className="input-group-text bg-light">
+                                                            <i className="fe fe-search ps-3" />
+                                                        </span>
+                                                    </div>
                                                 </div>
                                                 <div className="col-auto me-n3">
                                                     <form>
@@ -130,7 +182,7 @@ const ListFeedbackLinks = () => {
                                                     </form>
                                                 </div>
                                                 <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
+                                                    <Filters filterFields={filterFields} onApplyFilters={handleApplyFilters} />
                                                 </div>
                                             </div>
                                         </div>
@@ -165,7 +217,7 @@ const ListFeedbackLinks = () => {
                                                                     <span className={`badge bg-${row.status === 'active' ? 'success' : 'danger'}`}>{row.status}</span>
                                                                 </td>
                                                                 <td>
-                                                                    <button className="btn btn-sm btn-primary btn-sm" title='Copy Link'  onClick={() => handleCopyLink(row.link)}><FaRegCopy /></button>
+                                                                    <button className="btn btn-sm btn-primary btn-sm" title='Copy Link' onClick={() => handleCopyLink(row.link)}><FaRegCopy /></button>
                                                                 </td>
                                                             </tr>
                                                         ))
@@ -178,7 +230,7 @@ const ListFeedbackLinks = () => {
                                                 </tbody>
                                             </table>
                                         </div>
-                                            <Pagination totalPages={totalPages} currentPage={currentPage} setCurrentPage={setCurrentPage}/>
+                                        <Pagination totalPages={totalPages} currentPage={currentPage} setCurrentPage={setCurrentPage} />
                                     </div>
                                 </div>
                             </div>
@@ -186,7 +238,6 @@ const ListFeedbackLinks = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     )
 }

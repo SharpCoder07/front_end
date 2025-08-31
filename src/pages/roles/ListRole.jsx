@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import AppSidebar from "../../components/AppSidebar";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import RolesService from "../../services/RolesService";
 import { useNavigate } from "react-router-dom";
 import EditRoleModal from "./EditRoleModal";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
+
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ListRole = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -39,8 +41,9 @@ const ListRole = () => {
   const [selectedRole, setSelectedRole] = useState({ name: "", label: "" });
   const [user, setUser] = useState({});
   const navigate = useNavigate();
+  const { showFullSidebar } = useSidebar();
 
-  const fetchRoles = useCallback( async () => {
+  const fetchRoles = useCallback(async () => {
     setLoading(true);
     try {
       const response = await RolesService.getAll({
@@ -52,7 +55,10 @@ const ListRole = () => {
       });
       setRows(response.data?.data);
       setTotalPages(response?.data?.data?.totalPages);
-      setCurrentPage(response?.data?.data?.currentPage);
+      const backendPage = response?.data?.data?.currentPage;
+      if (typeof backendPage === 'number' && backendPage !== currentPage) {
+        setCurrentPage(backendPage);
+      }
     } catch (error) {
       console.error('Error in fetching roles:', error.message);
       setAlert(true)
@@ -60,11 +66,11 @@ const ListRole = () => {
     } finally {
       setLoading(false)
     }
-  },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
 
   useEffect(() => {
     fetchRoles();
-  }, [appliedFilters,fetchRoles]);
+  }, [appliedFilters, fetchRoles]);
 
   const handleUserData = (user) => {
     setUser(user);
@@ -75,24 +81,27 @@ const ListRole = () => {
   }
   const handleSave = async (data) => {
     try {
-      await RolesService.update(selectedRole.id, { data });
-      setShowEditModal(false);
-      setRows(prevRows => {
-        const updatedRows = prevRows.map(role =>
-          role.id === selectedRole.id ? {
-            ...role,
-            name: data?.name,
-            label: data?.label,
-            permissions: data?.permissions,
-            modules: data?.modules
-          } : role
-        )
-        return updatedRows;
-      });
-      toast.success('Role updated successfully!');
-      setTimeout(() => {
-        navigate('/role')
-      }, 1000)
+      const response = await RolesService.update(selectedRole.id, { data });
+      if (response.status === 200) {
+        setShowEditModal(false);
+        setRows(prevRows => {
+          const updatedRows = prevRows.map(role =>
+            role.id === selectedRole.id ? {
+              ...role,
+              name: data?.name,
+              label: data?.label,
+              permissions: data?.permissions,
+              modules: data?.modules
+            } : role
+          )
+          return updatedRows;
+        });
+        toast.success(response?.data?.message || 'Role updated successfully!');
+        setTimeout(() => {
+          navigate('/role')
+        }, 1000)
+      }
+
     } catch (error) {
       console.error('Error in updating role', error);
       setAlert(true)
@@ -125,13 +134,24 @@ const ListRole = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
-        <AppHeader userData={handleUserData}/>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Role" module='role' user={user} button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+              <PageHeader
+                title="Role"
+                module="role"
+                user={user}
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "create",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               {alert && (
                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                   <strong> {errors ?? ''}!</strong>
@@ -190,7 +210,7 @@ const ListRole = () => {
                       basePath="role"
                       showLimitedOptions={true}
                       offset={0}
-                      showCheckboxes = {false}
+                      showCheckboxes={false}
                     />
                     {/* Pagination Component */}
                     <Pagination
@@ -206,7 +226,6 @@ const ListRole = () => {
         </div>
       </div>
       <EditRoleModal data={selectedRole} show={showEditModal} handleSave={handleSave} handleClose={handleClose} />
-      <ToastContainer />
     </>
   )
 }

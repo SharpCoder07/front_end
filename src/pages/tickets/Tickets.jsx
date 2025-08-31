@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
 import ListSupportTicket from './ListSupportTicket';
 import ListSubscriptionPlanTicket from './ListSubscriptionPlanTicket';
@@ -26,8 +25,12 @@ import CreateUpdateAnonymousTicket from './model/CreateUpdateAnonymousTicket';
 import ConfirmModal from '../../modals/ConfirmModal';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight, MdClose } from "react-icons/md";
 import { Link } from 'react-router-dom';
+import Loader from '../../components/Loader';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
 
 const Tickets = () => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -65,6 +68,8 @@ const Tickets = () => {
     const [unassignCountAnonymous, setUnassignCountAnonymous] = useState(0);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
     const [kanbanData, setKanbanData] = useState({});
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
+    const { showFullSidebar } = useSidebar();
     const statusColumn = [
         'open', 'closed', 'reopened', 'disputed', 'observation',
         'archived'
@@ -85,13 +90,27 @@ const Tickets = () => {
         }
         try {
             setLoading(true);
-            const response = await service.getAll({
-                page: currentPage,
+            let params = {
                 limit: itemsPerPage,
                 search: debouncedSearchTerm,
                 offset: offset,
                 filters: appliedFilters,
-            });
+            }
+
+            // If date range selected, merge it into filters
+            if (dateRange.startDate && dateRange.endDate) {
+                params.filters["filters[start_date]"] = dateRange.startDate;
+                params.filters["filters[end_date]"] = dateRange.endDate;
+            } else {
+                delete params.filters["filters[start_date]"];
+                delete params.filters["filters[end_date]"];
+            }
+
+            // For Kanban view
+            if (viewMode === 'kanban') {
+                params.groupBy = 'status';
+            }
+            const response = await service.getAll(params);
             if (response.status === 200) {
                 setRows(response?.data?.data?.tickets);
                 setTotalPages(response?.data?.data?.totalPages);
@@ -103,6 +122,7 @@ const Tickets = () => {
                 } else if (activeTab === 'anonymous') {
                     setUnassignCountAnonymous(response?.data?.data?.unAssignedCount || 0);
                 }
+                setKanbanData(response?.data?.data?.tickets || {});
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error in creating customer');
@@ -112,56 +132,15 @@ const Tickets = () => {
             setLoading(false);
         }
 
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
-
-    const fetchTicketsByStatus = useCallback(async () => {
-        let fetchMethod;
-
-        switch (activeTab) {
-            case 'support':
-                fetchMethod = ProductTicketService.getAll;
-                break;
-            case 'subscription':
-                fetchMethod = SubscriptionTicketService.getAll;
-                break;
-            case 'anonymous':
-                fetchMethod = AnonymousTicketService.getAll;
-                break;
-            default:
-                toast.error('Invalid tab selected');
-                return;
-        }
-        try {
-            setLoading(true);
-
-            const response = await fetchMethod({
-                page: currentPage,
-                limit: itemsPerPage,
-                search: debouncedSearchTerm,
-                offset: offset,
-                filters: appliedFilters,
-                groupBy: 'status'
-            });
-            if (response?.status === 200) {
-                const tickets = response?.data?.data?.tickets;
-                setKanbanData(tickets);
-            } else {
-                toast.error('Failed to fetch tickets');
-            }
-        } catch (error) {
-            toast.error(
-                error?.response?.data?.message || error?.message || 'Error in getting tickets data by status'
-            );
-            console.error('Error in getting ticket data', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, activeTab]);
+    }, [activeTab, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchTickets();
-        fetchTicketsByStatus();
-    }, [appliedFilters, fetchTickets, fetchTicketsByStatus]);
+    }, [appliedFilters, fetchTickets, dateRange, setCurrentPage]);
+
+    const handleResetDateRange = () => {
+        setDateRange({ startDate: null, endDate: null });
+    };
 
     const handleStatusChange = useCallback(
         async (tickets, fromStatus, toStatus) => {
@@ -262,10 +241,10 @@ const Tickets = () => {
                         <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
                     </div>
 
-                     <div className='d-flex justify-content-between'>
+                    <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Assigned To :</h4>
                         <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
-                     </div>
+                    </div>
 
                     <div className="text-end py-2">
                         <Link to={`/tickets/${ticket.id}/premium`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
@@ -292,10 +271,10 @@ const Tickets = () => {
                         <h5 className="mb-1 text-secondary fw-normal">{ticket.priority || 'N/A'}</h5>
                     </div>
 
-                     <div className='d-flex justify-content-between'>
+                    <div className='d-flex justify-content-between'>
                         <h4 className="mb-1 fs-5 ">Assigned To :</h4>
                         <h5 className="mb-1 text-secondary fw-normal">{ticket?.assignedTo?.name || 'N/A'}</h5>
-                     </div>
+                    </div>
 
                     <div className="text-end py-2">
                         <Link to={`/tickets/${ticket.id}/anonymous`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
@@ -437,8 +416,8 @@ const Tickets = () => {
         { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
         { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
         { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
-        { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-        { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+        // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+        // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     ];
 
     // Product-specific filters
@@ -633,8 +612,8 @@ const Tickets = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
@@ -642,11 +621,16 @@ const Tickets = () => {
                             <PageHeader
                                 title="Tickets"
                                 user={user}
-                                module='product_ticket'
-                                button_label="Create"
-                                buttonAttributes={{ onClick: handleCreateTicket }}
-                                className="btn btn-sm btn-primary"
-                                extraButtons={Array.isArray(selectedTickets) &&
+                                module="product_ticket"
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        className: "btn btn-sm btn-primary",
+                                        attributes: { onClick: handleCreateTicket }
+                                    }
+                                ]}
+                                extraButtons={
+                                    Array.isArray(selectedTickets) &&
                                     selectedTickets.length >= 1 &&
                                     selectedTickets.length <= rows.length && (
                                         <button
@@ -655,19 +639,22 @@ const Tickets = () => {
                                         >
                                             Assign Selected
                                         </button>
-                                    )}
+                                    )
+                                }
                                 viewToggleButton={
                                     <div className="d-flex align-items-center">
                                         <button
-                                            className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('table')}
+                                            className={`btn btn-sm me-1 ${viewMode === "table" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("table")}
                                             title="Table View"
                                         >
                                             <MdFormatListBulleted size={20} />
                                         </button>
                                         <button
-                                            className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('kanban')}
+                                            className={`btn btn-sm ${viewMode === "kanban" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("kanban")}
                                             title="Kanban View"
                                         >
                                             <PiSquaresFour size={20} />
@@ -675,27 +662,51 @@ const Tickets = () => {
                                     </div>
                                 }
                             />
+
                         </div>
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                 <div className="card">
+                                    <div className="d-md-none mb-3 d-flex">
+                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                        {dateRange?.startDate && dateRange?.endDate && (
+                                            <MdClose
+                                                size={30}
+                                                className="text-danger custom-cursor-pointer"
+                                                title="Reset Date Range"
+                                                onClick={handleResetDateRange}
+                                            />
+                                        )}
+                                    </div>
                                     <div className="card-header">
                                         <div className="row align-items-center">
-                                            <div className="col">
-                                                <form>
-                                                    <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                        <input
-                                                            className="form-control list-search"
-                                                            type="search"
-                                                            placeholder="Search"
-                                                            value={searchTerm}
-                                                            onChange={handleSearchChange}
+                                            <div className="col-12 col-md-4 d-none d-md-block">
+                                                <div className="d-flex align-items-center">
+                                                    <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                                                    <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                    {dateRange?.startDate && dateRange?.endDate && (
+                                                        <MdClose
+                                                            size={30}
+                                                            className="text-danger custom-cursor-pointer"
+                                                            title="Reset Date Range"
+                                                            onClick={handleResetDateRange}
                                                         />
-                                                        <span className="input-group-text">
-                                                            <i className="fe fe-search" />
-                                                        </span>
-                                                    </div>
-                                                </form>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="col">
+                                                <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                    <input
+                                                        className="form-control list-search border border-light ps-2"
+                                                        type="search"
+                                                        placeholder="Start typing to search"
+                                                        value={searchTerm}
+                                                        onChange={handleSearchChange}
+                                                    />
+                                                    <span className="input-group-text bg-light">
+                                                        <i className="fe fe-search ps-3" />
+                                                    </span>
+                                                </div>
                                             </div>
                                             <div className="col-auto me-n3">
                                                 <form>
@@ -766,14 +777,11 @@ const Tickets = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="table-responsive">
-                                        {loading && (
-                                            <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
-                                                <div className="spinner-border text-primary" role="status">
-                                                    <span className="visually-hidden">Loading...</span>
-                                                </div>
-                                            </div>
-                                        )}
+                                    <div className="table-responsive position-relative">
+                                        {/* Overlay loader */}
+                                        {loading && <Loader />}
+
+                                        {/* Content: optionally you can short-circuit to not render children while loading */}
                                         {activeTab === 'support' && (
                                             viewMode === 'table' ? (
                                                 <ListSupportTicket
@@ -791,6 +799,7 @@ const Tickets = () => {
                                                     superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
                                                     isSubmitting={isSubmitting}
+                                                    disabled={loading} // if the child supports disabling
                                                 />
                                             ) : (
                                                 <Kanban
@@ -802,6 +811,7 @@ const Tickets = () => {
                                                 />
                                             )
                                         )}
+
                                         {activeTab === 'subscription' && (
                                             viewMode === 'table' ? (
                                                 <ListSubscriptionPlanTicket
@@ -818,6 +828,7 @@ const Tickets = () => {
                                                     offset={offset}
                                                     superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
+                                                    disabled={loading}
                                                 />
                                             ) : (
                                                 <Kanban
@@ -829,6 +840,7 @@ const Tickets = () => {
                                                 />
                                             )
                                         )}
+
                                         {activeTab === 'anonymous' && (
                                             viewMode === 'table' ? (
                                                 <ListAnonymousTicket
@@ -845,6 +857,7 @@ const Tickets = () => {
                                                     offset={offset}
                                                     superAdmin={superAdmin}
                                                     handleDeleteClick={handleDeleteClick}
+                                                    disabled={loading}
                                                 />
                                             ) : (
                                                 <Kanban
@@ -858,14 +871,15 @@ const Tickets = () => {
                                         )}
                                     </div>
 
+
                                     {viewMode === 'table' && (
-                                    <Pagination
-                                        currentPage={currentPage}
-                                        totalPages={totalPages}
-                                        setCurrentPage={setCurrentPage}
-                                    />
+                                        <Pagination
+                                            currentPage={currentPage}
+                                            totalPages={totalPages}
+                                            setCurrentPage={setCurrentPage}
+                                        />
                                     )}
-                                    
+
                                     {showConfrimModal && (
                                         <ConfirmModal
                                             show={showConfrimModal}
@@ -907,6 +921,7 @@ const Tickets = () => {
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={register}
                 />
             )}
             {showCreateProductTicket && (

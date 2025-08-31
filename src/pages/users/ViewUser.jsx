@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
 import UsersService from '../../services/UsersService';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
 import { FaRegEdit } from "react-icons/fa";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { userStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewUser = () => {
 
     const { id } = useParams();
     const [user, setUser] = useState({});
     const [selectedUser, setSelectedUser] = useState(null);
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -73,7 +75,7 @@ const ViewUser = () => {
             key: 'profile',
             render: (profile) => profile?.dob ? new Date(profile.dob).toLocaleDateString() : 'N/A'
         },
-        {  
+        {
             label: 'Status',
             key: 'status',
             render: (status) => {
@@ -93,11 +95,6 @@ const ViewUser = () => {
             label: 'Designation',
             key: 'designation',
             render: (designation) => designation?.name || 'N/A'
-        },
-        {
-            label: 'Company',
-            key: 'company',
-            render: (company) => company?.name || 'N/A'
         },
         {
             label: 'Role(s)',
@@ -123,21 +120,27 @@ const ViewUser = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
-                            title='Users'
+                            title="Users"
                             user={user}
-                            module='user'
-                            button_label2={hasAccess ? "Recent Activity" : null}
-                            button_label3="Back"
-                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                            className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                            className3="btn btn-sm btn-primary ms-2"
-                            link_to3="/user"
+                            module="user"
+                            buttons={[
+                                hasAccess && {
+                                    label: "Recent Activity",
+                                    className: "btn btn-sm btn-secondary ms-2",
+                                    attributes: { onClick: handleShowRecentActivity }
+                                },
+                                {
+                                    label: "Back",
+                                    to: "/user",
+                                    className: "btn btn-sm btn-primary ms-2"
+                                }
+                            ].filter(Boolean)}
                         />
                         <div className="container card p-3">
                             <div>
@@ -158,8 +161,6 @@ const ViewUser = () => {
                         </div>
                     </div>
                 </div>
-
-                <ToastContainer />
             </div>
         </>
     )

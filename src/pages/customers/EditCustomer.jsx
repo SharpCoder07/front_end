@@ -1,25 +1,28 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
-import AppSidebar from '../../components/AppSidebar';
+import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
-import 'react-toastify/dist/ReactToastify.css';
 import Select from 'react-select'
 import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
-import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import { useNavigate } from 'react-router-dom';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import CustomCategoryService from '../../services/CustomCategoryService';
+import AsyncSelect from 'react-select/async';
+import TagsInput from '../../components/TagsInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const EditCustomer = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, formState: { errors }, setValue, watch } = useForm();
+  const { register, handleSubmit, reset, control, formState: { errors }, setValue, watch, getValues } = useForm();
   const [showOtherInput, setShowOtherInput] = useState(false);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
@@ -27,6 +30,10 @@ const EditCustomer = () => {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [user, setUser] = useState({});
   const navigate = useNavigate();
+  const { showFullSidebar } = useSidebar();
+  const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
+  const [tags, setTags] = useState([]);
+
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -86,10 +93,19 @@ const EditCustomer = () => {
           }));
           setCityList(cities);
         }
+        if (customerData?.customerCategory) {
+          setSelectedCustomerCategory({
+            value: customerData.customerCategory.id,
+            label: customerData.customerCategory.name
+          });
+        }
         reset(customerData);
         if (customerData.industry_type === "other") {
           setShowOtherInput(true);
         }
+
+        const tags = formattedTags(customerData?.tags);
+        setTags(tags);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer data');
         console.error('Failed to load customer data', error);
@@ -100,8 +116,27 @@ const EditCustomer = () => {
     fetchCountries();
   }, [id, reset, setValue, fetchCountries]);
 
+  const formattedTags = (tags) => {
+    if (typeof tags === "string") {
+      try {
+        tags = JSON.parse(tags);
+      } catch (error) {
+        console.error("Error parsing tags:", error);
+        tags = [];
+      }
+    }
+
+    const timestamp = new Date().getTime();
+    return tags?.map((tag, index) => ({
+      id: `${timestamp}-${index}`,
+      text: tag,
+    })) || [];
+  };
+
+
   const onSubmit = async (data) => {
     try {
+      data.tags = tags?.map(tag => tag.text) || [];
       const response = await CustomersService.update(id, { data });
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Customer data updated successfully');
@@ -135,30 +170,52 @@ const EditCustomer = () => {
     return [];
   };
 
+  const fetchCustomerCategoriesOptions = async (inputValue) => {
+    try {
+      if (!inputValue) return [];
+      const response = await CustomCategoryService.list({
+        search: inputValue
+      });
+      if (response.status === 200 && response.data.success) {
+        return response.data.data.map(customer => ({
+          value: customer.id,
+          label: customer.name,
+          // isDisabled: (customer.parent_id === null ? true: false),
+          // color: "#5243AA"
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching customer category options:", error);
+    }
+    return [];
+  };
+
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Edit Customer" user={user} module='customer' button_label1="Back"
-                link_to1="/customers" className1="btn btn-primary btn-sm" />
+              <PageHeader
+                title="Edit Customer"
+                user={user}
+                module="customer"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/customer",
+                    className: "btn btn-primary btn-sm"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row gy-3">
                     {/* Company Info */}
                     <div className="col-md-6">
                       <label className="form-label">Company Name</label>
-                      {/* <input
-                        type="text"
-                        {...register('company', {
-                          required: 'The company name field is required.',
-                          validate: value => typeof value === 'string' || 'Company must be a string.'
-                        })}
-                        className={`form-control ${errors.company ? 'is-invalid' : ''}`}
-                      /> */}
                       <AsyncSearchOrCreateField
                         name="company"
                         label="company"
@@ -170,7 +227,6 @@ const EditCustomer = () => {
                         placeholder="Start typing..."
                         defaultValue={watch('company')}
                       />
-                      {errors.company && <div className="text-danger">{errors.company.message}</div>}
                     </div>
 
                     <div className="col-md-6">
@@ -193,14 +249,14 @@ const EditCustomer = () => {
 
                     {/* Phone */}
                     <div className="col-md-6">
-                      <label className="form-label">Phone Number</label>
-                      <MobileNumberInput
+                      <label className="form-label">Phone no</label>
+                      <CustomMobileNumberInput
                         name="phone"
                         control={control}
+                        errors={errors}
+                        register={register}
                         isRequired={true}
-                        error={errors?.phone}
                       />
-                      {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
                     </div>
 
                     {/* Website */}
@@ -352,31 +408,31 @@ const EditCustomer = () => {
                       {errors.official_email && <div className="text-danger">{errors.official_email.message}</div>}
                     </div>
 
-                     <div className="col-12 col-md-6">
-                    <div className="form-group">
-                      <label className="form-label">Anniversary</label>
-                      <input
-                        type="date"
-                        {...register('anniversary', {
-                        })}
-                        className={`form-control ${errors.anniversary ? 'is-invalid' : ''}`}
-                      />
-                      {errors.anniversary && <span className="text-danger">{errors.anniversary.message}</span>}
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Anniversary</label>
+                        <input
+                          type="date"
+                          {...register('anniversary', {
+                          })}
+                          className={`form-control ${errors.anniversary ? 'is-invalid' : ''}`}
+                        />
+                        {errors.anniversary && <span className="text-danger">{errors.anniversary.message}</span>}
 
+                      </div>
                     </div>
-                  </div>
-                  <div className="col-12 col-md-6">
-                    <div className="form-group">
-                      <label className="form-label">LinkedIn URL</label>
-                      <input
-                        type="text"
-                        {...register('linkedin_url', {
-                        })}
-                        className={`form-control ${errors.linkedin_url ? 'is-invalid' : ''}`}
-                      />
-                      {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">LinkedIn URL</label>
+                        <input
+                          type="text"
+                          {...register('linkedin_url', {
+                          })}
+                          className={`form-control ${errors.linkedin_url ? 'is-invalid' : ''}`}
+                        />
+                        {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
+                      </div>
                     </div>
-                  </div>
 
                     {/* Status */}
                     <div className="col-12 col-md-6">
@@ -399,15 +455,80 @@ const EditCustomer = () => {
                       />
                       {errors.status && <div className="text-danger">{errors.status.message}</div>}
                     </div>
+
+                    <div className="col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Category</label>
+                        <Controller
+                          name="cust_cat_id"
+                          control={control}
+                          render={({ field }) => (
+                            <AsyncSelect
+                              {...field}
+                              loadOptions={fetchCustomerCategoriesOptions}
+                              classNamePrefix="react-select"
+                              className={`react-select-container ${errors.cust_cat_id ? 'is-invalid' : ''}`}
+                              isClearable
+                              isSearchable
+                              onChange={(selectedOption) => {
+                                setSelectedCustomerCategory(selectedOption);
+                                field.onChange(selectedOption ? selectedOption.value : null);
+                              }}
+                              value={selectedCustomerCategory}
+
+                            />
+                          )}
+                        />
+                        {errors.cust_cat_id && <div className="text-danger">{errors.cust_cat_id.message}</div>}
+                      </div>
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <TagsInput tags={tags} setTags={setTags} />
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">CIN Number</label>
+                        <input
+                          type="text"
+                          {...register('cin_number', {
+                            pattern: {
+                              value: /^[A-Z0-9]{21}$/,
+                              message: "CIN Number must be 21 characters long and contain only uppercase letters and digits"
+                            },
+                            maxLength: {
+                              value: 25,
+                              message: "Maximum length is 25 characters"
+                            }
+                          })}
+                          className={`form-control ${errors.cin_number ? 'is-invalid' : ''}`}
+                          onBlur={() => {
+                            const cinValue = getValues('cin_number')?.trim();
+                            if (cinValue) {
+                              const formattedCIN = cinValue
+                                .toUpperCase()
+                                .replace(/[^A-Z0-9]/g, '')
+                                .slice(0, 21);
+
+                              setValue('cin', formattedCIN, { shouldValidate: true, shouldDirty: true });
+                            }
+                          }}
+
+                        />
+                        {errors.cin_number && <span className="text-danger">{errors.cin_number.message}</span>}
+                      </div>
+                    </div>
                   </div>
+
+
 
                   {/* Submit */}
                   <div className="text-end mt-4">
                     <button type="submit" className="btn btn-primary">Save</button>
                   </div>
                 </form>
-
-                <ToastContainer />
               </div>
             </div>
           </div>

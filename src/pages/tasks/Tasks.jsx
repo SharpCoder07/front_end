@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import TasksService from '../../services/TasksService';
 import TaskCounts from './TaskComponents/TaskCounts';
 import UsersService from '../../services/UsersService';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import Assign from '../../modals/Assign';
 import ChangeStatusModal from '../../modals/ChangeStatus';
@@ -20,6 +19,10 @@ import { taskStatusOptions } from '../../utils/OptionUtils';
 import { priorityOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
+import { MdClose } from "react-icons/md";
 
 const Tasks = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/tasks");
@@ -36,6 +39,8 @@ const Tasks = () => {
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const { showFullSidebar } = useSidebar();
+  const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -74,15 +79,25 @@ const Tasks = () => {
   })
 
   const fetchData = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const response = await TasksService.getAllTasks({
-        page: currentPage,
+      const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
-        filters: appliedFilters,
-      });
+        filters: appliedFilters
+      };
+
+      // If date range selected, merge it into filters
+      if (dateRange.startDate && dateRange.endDate) {
+        params.filters["filters[start_date]"] = dateRange.startDate;
+        params.filters["filters[end_date]"] = dateRange.endDate;
+      } else {
+        delete params.filters["filters[start_date]"];
+        delete params.filters["filters[end_date]"];
+      }
+
+      const response = await TasksService.getAllTasks(params);
       if (response.status === 200 && response.data.success) {
         setRows(response.data.data.task || []);
         setTaskCounts(response?.data?.data?.counts);
@@ -99,11 +114,15 @@ const Tasks = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setTotalPages, setCurrentPage]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setTotalPages, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
   useEffect(() => {
     fetchData();
-  }, [appliedFilters, fetchData]);
+  }, [appliedFilters, fetchData, dateRange, setCurrentPage]);
+
+  const handleResetDateRange = () => {
+    setDateRange({ startDate: null, endDate: null });
+  };
 
   const fetchAssignees = async () => {
     try {
@@ -266,41 +285,74 @@ const Tasks = () => {
     { name: 'type', placeholder: 'Type', Dropdown: "yes" },
     { name: 'status', placeholder: 'Status', Dropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
+    // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
   ];
 
   return (
     <div>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className='row justify-content-center'>
             <div className="col-12">
-              <PageHeader title="Task Summary" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                module="tasks" />
+              <PageHeader
+                  title="Task Summary"
+                  user={user}
+                  module="tasks"
+                  buttons={[
+                      {
+                          label: "Create",
+                          to: "/tasks/create",
+                          className: "btn btn-sm btn-primary"
+                      }
+                  ]}
+              />
               <TaskCounts taskCounts={taskCounts} />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
+                    <div className="d-md-none mb-3 d-flex">
+                      <DateRange value={dateRange} onDateChange={setDateRange} />
+                      {dateRange?.startDate && dateRange?.endDate && (
+                        <MdClose
+                          size={30}
+                          className="text-danger custom-cursor-pointer"
+                          title="Reset Date Range"
+                          onClick={handleResetDateRange}
+                        />
+                      )}
+                    </div>
                     <div className="card-header">
                       <div className="row align-items-center">
-                        <div className="col">
-                          <form>
-                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                              <input
-                                className="form-control list-search"
-                                type="search"
-                                placeholder="Search"
-                                value={searchTerm}
-                                onChange={handleSearchChange}
+                        <div className="col-12 col-md-4 d-none d-md-block">
+                          <div className="d-flex align-items-center">
+                            <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                            {dateRange?.startDate && dateRange?.endDate && (
+                              <MdClose
+                                size={30}
+                                className="text-danger custom-cursor-pointer"
+                                title="Reset Date Range"
+                                onClick={handleResetDateRange}
                               />
-                              <span className="input-group-text">
-                                <i className="fe fe-search" />
-                              </span>
-                            </div>
-                          </form>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col">
+                          <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                            <input
+                              className="form-control list-search border border-light ps-2"
+                              type="search"
+                              placeholder="Start typing to search"
+                              value={searchTerm}
+                              onChange={handleSearchChange}
+                            />
+                            <span className="input-group-text bg-light">
+                              <i className="fe fe-search ps-3" />
+                            </span>
+                          </div>
                         </div>
                         <div className="col-auto me-n3">
                           <form>
@@ -343,8 +395,6 @@ const Tasks = () => {
                       statusOptions={taskStatusOptions}
                       priorityOptions={priorityOptions}
                     />
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     <Pagination
                       currentPage={currentPage}

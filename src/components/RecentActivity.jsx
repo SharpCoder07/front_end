@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import SystemLogsService from '../services/SystemLogsService';
 import { useParams } from 'react-router-dom';
 import { FaEye } from "react-icons/fa";
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import { Offcanvas } from 'react-bootstrap';
 import { LuHistory } from "react-icons/lu";
 import ViewData from '../modals/ViewData';
@@ -89,8 +89,6 @@ const RecentActivity = ({ type, show, onHide }) => {
                 systemLogs={systemLogs}
                 currentLogIndex={currentLogIndex}
             />
-
-            <ToastContainer />
         </>
     );
 };

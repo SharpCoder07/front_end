@@ -1,15 +1,17 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
-import { toast, ToastContainer } from 'react-toastify';
+import {toast} from 'react-toastify';
 import CompanyService from '../../services/CompanyService';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RecentActivity from '../../components/RecentActivity';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewCompany = () => {
     const { id } = useParams();
     const [companyData, setCompanyData] = useState({});
+    const { showFullSidebar } = useSidebar();
     const type = "company";
 
     const fetchCompanyDetails = useCallback(async () => {
@@ -29,8 +31,8 @@ const ViewCompany = () => {
     }, [fetchCompanyDetails]);
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+                <SidebarContainer />
+                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader />
                 <div className="container-fluid">
                     <div className="row">
@@ -65,8 +67,6 @@ const ViewCompany = () => {
                     </div>
                 </div>
             </div>
-
-            <ToastContainer />
         </>
     )
 }

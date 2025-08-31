@@ -3,7 +3,6 @@ import { NavLink, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import FieldVisitService from '../../services/FieldVisitService';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import { FaRegEdit } from 'react-icons/fa';
@@ -15,6 +14,9 @@ import ListExpense from '../../components/ListExpense';
 import AddExpenseModal from '../tickets/model/AddExpenseModal';
 import VisitExpenseService from '../../services/VisitExpenseService';
 import { fieldVisitStatusOptions } from '../../utils/OptionUtils';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 
 const ViewFieldVisit = () => {
     const { id } = useParams();
@@ -29,6 +31,7 @@ const ViewFieldVisit = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [addExpenseData, setAddExpenseData] = useState({});
+    const { showFullSidebar } = useSidebar();
 
     const handleBack = () => {
         const filters = location.state?.filters || {};
@@ -133,7 +136,7 @@ const ViewFieldVisit = () => {
 
     const handleExpenseApproval = async (expenseId, is_approved) => {
         try {
-             const data = { is_approved };
+            const data = { is_approved };
             const response = await VisitExpenseService.approveOrReject(expenseId, { data });
             if (response.status === 200) {
                 const updatedExpense = response?.data?.data;
@@ -159,8 +162,8 @@ const ViewFieldVisit = () => {
         { label: 'Purpose', key: 'purpose' },
         { label: 'Destination', key: 'destination' },
         { label: 'Contact Person Name', key: 'contact_person_name' },
-        { label: 'Contact Person Number', key: 'contact_person_number' },
-        { label: 'Contact Person Email', key: 'contact_person_email' },
+        { label: 'Contact Person Number', key: 'contact_person_number', mask: maskPhone },
+        { label: 'Contact Person Email', key: 'contact_person_email', mask: maskEmail },
         { label: 'Remark', key: 'remarks' },
         { label: 'Visit Date', key: 'visit_date', render: (visit_date) => DateFormat(visit_date) },
         { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
@@ -182,29 +185,40 @@ const ViewFieldVisit = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
-                            title='Field Visit'
+                            title="Field Visit"
                             user={user}
-                            module='field_visit'
-                            button_label="Log a Call"
-                            button_label1="Assign"
-                            button_label2={hasAccess ? "Recent Activity" : null}
-                            button_label4="Back"
-                            button_label5="Add Expense"
-                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                            buttonAttributes4={{ onClick: handleBack }}
-                            buttonAttributes5={{ onClick: handleAddExpenseModal }}
-                            className="btn btn-sm btn-primary me-2"
-                            className1="btn btn-sm btn-info"
-                            className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                            className3="btn btn-sm btn-primary ms-2"
-                            className4="btn btn-sm btn-primary ms-2"
-                            className5="btn btn-sm btn-warning ms-2"
+                            module="field_visit"
+                            buttons={[
+                                {
+                                    label: "Log a Call",
+                                    className: "btn btn-sm btn-primary me-2"
+                                },
+                                {
+                                    label: "Assign",
+                                    className: "btn btn-sm btn-info"
+                                },
+                                hasAccess && {
+                                    label: "Recent Activity",
+                                    className: "btn btn-sm btn-secondary ms-2",
+                                    attributes: { onClick: handleShowRecentActivity }
+                                },
+                                {
+                                    label: "Back",
+                                    className: "btn btn-sm btn-primary ms-2",
+                                    attributes: { onClick: handleBack }
+                                },
+                                {
+                                    label: "Add Expense",
+                                    className: "btn btn-sm btn-warning ms-2",
+                                    attributes: { onClick: handleAddExpenseModal }
+                                }
+                            ].filter(Boolean)}
                         />
                         <div className="container card p-3">
                             <div>
@@ -223,9 +237,9 @@ const ViewFieldVisit = () => {
                                 />
                             </div>
                             <ListExpense
-                            expenses={fieldVisitData?.visitExpenses}
-                            handleEdit={handleEditExpense}
-                            handleApproval={handleExpenseApproval}
+                                expenses={fieldVisitData?.visitExpenses}
+                                handleEdit={handleEditExpense}
+                                handleApproval={handleExpenseApproval}
                             />
                         </div>
                     </div>

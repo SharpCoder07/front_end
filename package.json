@@ -10,12 +10,16 @@
     "@testing-library/user-event": "^13.5.0",
     "axios": "^1.7.7",
     "bootstrap": "^5.3.3",
+    "country-codes-flags-phone-codes": "^1.1.1",
     "country-state-city": "^3.2.1",
+    "date-fns": "^3.0.6",
+    "daterangepicker": "^3.1.0",
     "jwt-decode": "^4.0.0",
     "lodash.debounce": "^4.0.8",
-    "react": "^18.2.0",
     "react-beautiful-dnd": "^13.1.1",
     "react-bootstrap": "^2.10.4",
+    "react-country-flag": "^3.1.0",
+    "react-date-range": "^2.0.1",
     "react-datepicker": "^8.3.0",
     "react-dom": "^18.2.0",
     "react-dropzone": "^14.3.5",
@@ -62,7 +66,8 @@
     ]
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@babel/core": "^7.22",
+    "@babel/preset-env": "^7.22",
     "cross-env": "^7.0.3",
     "eslint-plugin-react": "^7.37.2"
   }

@@ -10,7 +10,7 @@ const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 const ModulesService = {
     getAll: async() => {
         try{
-            return await api.get(`${BASE_URL}/modules`, axiosConfig);
+            return await api.get(`${BASE_URL}/modules/list`, axiosConfig);
         }catch(error){
             console.log("Error in get module", error)
             throw new Error(error.response?.data?.message || error.message);
@@ -53,6 +53,14 @@ const ModulesService = {
             return await api.delete(`${BASE_URL}/modules/${id}`, axiosConfig);
         } catch (error) {
             console.log("Error in delete module.", [error]);
+            throw new Error(error.response?.data?.message || error.message);
+        }
+    },
+    list: async () => {
+        try {
+            return await api.get(`${BASE_URL}/modules/list`, axiosConfig);
+        } catch (error) {
+            console.log("Error in list module.", [error]);
             throw new Error(error.response?.data?.message || error.message);
         }
     },

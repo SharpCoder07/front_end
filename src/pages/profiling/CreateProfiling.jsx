@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import AppSidebar from '../../components/AppSidebar';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -13,8 +12,11 @@ import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import { Form } from 'react-bootstrap';
 import { toProperCase } from "../../utils/ProperCase";
-import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import TagsInput from '../../components/TagsInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -37,6 +39,8 @@ const CreateProfiling = () => {
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
+  const [tags, setTags] = useState([]);
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
   }
@@ -188,14 +192,24 @@ const CreateProfiling = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title='Create Profiling' user={user} module='profiling' button_label1="Back"
-                link_to1="/profiling" className1="btn btn-primary btn-sm" />
+              <PageHeader
+                title="Create Profiling"
+                user={user}
+                module="profiling"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/profiling",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row justify-content-between align-items-center">
@@ -355,7 +369,7 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <input
+                        {/* <input
                           type="tel"
                           maxLength={10}
                           {...register('phone', {
@@ -376,19 +390,13 @@ const CreateProfiling = () => {
                           placeholder='Phone no'
                           className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
                         />
-                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>}
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <div className="form-group">
-                        <MobileNumberInput
-                          name="mobile_no"
-                          isRequired={false}
+                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>} */}
+                        <CustomMobileNumberInput
+                          name="phone"
                           control={control}
-                          error={errors.mobile_no}
+                          errors={errors}
                           register={register}
                         />
-                        {errors?.mobile_no && <div className="invalid-feedback">{errors?.mobile_no?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -451,7 +459,7 @@ const CreateProfiling = () => {
                         <SelectTag
                           name="state"
                           control={control}
-                          label="Select state"
+                          label="state"
                           options={stateList}
                           onChange={(selectedState) => {
                             handleStateChange(selectedState); // Fetch cities based on selected state
@@ -466,7 +474,7 @@ const CreateProfiling = () => {
                         <SelectTag
                           name="city"
                           control={control}
-                          label="Select city"
+                          label="city"
                           options={cityList}
                         />
                       </div>
@@ -525,6 +533,24 @@ const CreateProfiling = () => {
                         />
                       </div>
                     </div>
+                    <div className="col-12 col-md-6 mb-4">
+                      <Form.Group>
+                        <Form.Control type="text"
+                          className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
+                          {...register('linkedin_url', {
+                            maxLength: {
+                              value: 255,
+                              message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
+                            }
+                          })} placeholder='LinkedIn profile URL' />
+                        {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
+                      </Form.Group>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <TagsInput tags={tags} setTags={setTags} />
+                      </div>
+                    </div>
                   </div>
                   <div className="text-end">
                     <button
@@ -541,7 +567,6 @@ const CreateProfiling = () => {
                     </button>
                   </div>
                 </form>
-                <ToastContainer />
               </div>
             </div>
           </div>

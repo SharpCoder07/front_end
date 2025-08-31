@@ -1,167 +1,157 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { hasModulePermission } from '../utils/UserAccess';
- 
+
+// Button type constants
+const BUTTON_TYPES = {
+  ANCHOR: 'anchor',
+  LINK: 'link',
+  BUTTON: 'button'
+};
+
+// Permission check helper
+const requiresWritePermission = (label) =>
+  ['Create', 'Import Data'].includes(label);
+
+const requiresImportPermission = (label) =>
+  label === 'Import Data';
+
+const requiresSuperAdmin = (label) =>
+  label === 'Export';
+
+// Button configuration factory
+const createButtonConfig = (button, user, module) => {
+  if (!button.label) return null;
+
+  const config = {
+    label: button.label,
+    to: button.to,
+    href: button.href,
+    download: button.download,
+    className: button.className || '',
+    attributes: button.attributes || {},
+    type: button.href ? BUTTON_TYPES.ANCHOR : (button.to ? BUTTON_TYPES.LINK : BUTTON_TYPES.BUTTON)
+  };
+
+  // Determine visibility based on permissions
+  if (requiresWritePermission(button.label)) {
+    config.show = hasModulePermission(user, module, 'write');
+  } else if (requiresImportPermission(button.label)) {
+    config.show = hasModulePermission(user, module, 'import');
+  } else if (requiresSuperAdmin(button.label)) {
+    config.show = user?.is_super_admin;
+  } else {
+    config.show = true;
+  }
+
+  return config;
+};
+
+// Button renderer
+const renderButton = (button, index) => {
+  const key = `btn-${index}`;
+
+  switch (button.type) {
+    case BUTTON_TYPES.ANCHOR:
+      return (
+        <a
+          key={key}
+          href={button.href}
+          download={button.download}
+          className={button.className}
+          {...button.attributes}
+        >
+          {button.label}
+        </a>
+      );
+
+    case BUTTON_TYPES.LINK:
+      return (
+        <NavLink
+          key={key}
+          to={button.to}
+          className={button.className}
+          {...button.attributes}
+        >
+          {button.label}
+        </NavLink>
+      );
+
+    case BUTTON_TYPES.BUTTON:
+    default:
+      return (
+        <button
+          key={key}
+          type="button"
+          className={button.className}
+          {...button.attributes}
+        >
+          {button.label}
+        </button>
+      );
+  }
+};
+
 export default function PageHeader({
-    title,
-    user,
-    module,
-    href,
-    download,
-    button_label,
-    button_label1,
-    button_label2,
-    button_label3,
-    button_label4,
-    button_label5,
-    link_to,
-    link_to1,
-    link_to2,
-    link_to3,
-    link_to4,
-    link_to5,
-    className,
-    className1,
-    className2,
-    className3,
-    className4,
-    className5,
-    buttonAttributes = {},
-    buttonAttributes1 = {},
-    buttonAttributes2 = {},
-    buttonAttributes3 = {},
-    buttonAttributes4 = {},
-    buttonAttributes5 = {},
-    extraButtons,
-    viewToggleButton
+  title,
+  user,
+  module,
+  buttons = [], // New prop to replace all individual button props
+  extraButtons,
+  viewToggleButton,
+  hideButtonsOnVerifiedData = true // Make this configurable
 }) {
-    const location = useLocation();
-    const showButton = location.pathname !== '/verified-data';
- 
-    // Config array for all buttons
-    const headerBtns = [
-        {
-            label: button_label,
-            to: link_to,
-            className: className,
-            attributes: buttonAttributes,
-            show: () =>
-                button_label && (
-                    button_label === 'Create' || button_label === 'Import Data'
-                        ? hasModulePermission(user, module, 'write')
-                        : true
-                ),
-            type: href ? 'anchor' : 'link',
-            href,
-            download
-        },
-        {
-            label: button_label1,
-            to: link_to1,
-            className: className1,
-            attributes: buttonAttributes1,
-            show: () =>
-                button_label1 && (
-                    button_label1 === 'Create' || button_label1 === 'Import Data'
-                        ? hasModulePermission(user, module, 'import')
-                        : true
-                ),
-            type: 'link'
-        },
-        {
-            label: button_label2,
-            to: link_to2,
-            className: className2,
-            attributes: buttonAttributes2,
-            show: () => button_label2 !== undefined && button_label2 !== '',
-            type: 'link'
-        },
-        {
-            label: button_label3,
-            to: link_to3,
-            className: className3,
-            attributes: buttonAttributes3,
-            show: () => button_label3 !== undefined && button_label3 !== '',
-            type: 'link'
-        },
-        {
-            label: button_label5,
-            to: link_to5,
-            className: className5,
-            attributes: buttonAttributes5,
-            show: () => button_label5 !== undefined && button_label5 !== '',
-            type: 'link'
-        },
-        {
-            label: button_label4,
-            className: className4,
-            attributes: buttonAttributes4,
-            show: () =>
-                button_label4 &&
-                (button_label4 === 'Export'
-                    ? user?.is_super_admin
-                    : true),
-            type: 'button'
-        },
-    ];
- 
-    // Render logic for header buttons
-    const renderHeaderButtons = buttons =>
-        buttons
-            .filter(btn => btn.show?.())
-            .map((btn, idx) => {
-                if (btn.type === 'anchor') {
-                    return (
-                        <a
-                            key={idx}
-                            href={btn.href}
-                            download={btn.download}
-                            className={btn.className}
-                            {...btn.attributes}
-                        >
-                            {btn.label}
-                        </a>
-                    );
-                } else if (btn.type === 'link') {
-                    return (
-                        <NavLink
-                            key={idx}
-                            to={btn.to}
-                            className={btn.className}
-                            {...btn.attributes}
-                        >
-                            {btn.label}
-                        </NavLink>
-                    );
-                } else {
-                    return (
-                        <button
-                            key={idx}
-                            type="button"
-                            className={btn.className}
-                            {...btn.attributes}
-                        >
-                            {btn.label}
-                        </button>
-                    );
-                }
-            });
- 
-    return (
-        <div className="header">
-            <div className="header-body">
-                <div className="row align-items-end justify-content-between">
-                    <div className="col d-flex align-items-center">
-                        <h2 className="header-title me-3 mb-0">{title}</h2>
-                        {viewToggleButton && <div>{viewToggleButton}</div>}
-                    </div>
-                    <div className="col-auto">
-                        {extraButtons}
-                        {showButton && renderHeaderButtons(headerBtns)}
-                    </div>
-                </div>
-            </div>
+  const location = useLocation();
+  const shouldShowButtons = !hideButtonsOnVerifiedData || location.pathname !== '/verified-data';
+
+  // Process button configurations
+  const buttonConfigs = buttons
+    .map(button => createButtonConfig(button, user, module))
+    .filter(config => config && config.show);
+
+  return (
+    <div className="header">
+      <div className="header-body">
+        <div className="row align-items-end justify-content-between">
+          <div className="col d-flex align-items-center">
+            <h2 className="header-title me-3 mb-0">{title}</h2>
+            {viewToggleButton && <div>{viewToggleButton}</div>}
+          </div>
+
+          <div className="col-auto">
+            {extraButtons}
+            {shouldShowButtons && buttonConfigs.map(renderButton)}
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 }
- 
- 
+
+// Usage example:
+/*
+<PageHeader
+  title="My Page"
+  user={currentUser}
+  module="users"
+  buttons={[
+    {
+      label: "Create",
+      to: "/create",
+      className: "btn btn-primary"
+    },
+    {
+      label: "Export",
+      className: "btn btn-secondary",
+      attributes: { onClick: handleExport }
+    },
+    {
+      label: "Download PDF",
+      href: "/download/file.pdf",
+      download: true,
+      className: "btn btn-outline-primary"
+    }
+  ]}
+  extraButtons={<SomeCustomButton />}
+  viewToggleButton={<ToggleComponent />}
+/>
+*/

@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
-import AppSidebar from "../../components/AppSidebar";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import SelectTag from "../../components/SelectTag";
 import { categoryTypeOptions, statusOptionsForSelect } from "../../utils/OptionUtils";
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const CreateCategory = () => {
     const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
@@ -18,6 +19,7 @@ const CreateCategory = () => {
     });
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -47,19 +49,23 @@ const CreateCategory = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Create Category"
-                                button_label1="Back"
-                                link_to1="/categories"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="category"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/categories",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -111,8 +117,8 @@ const CreateCategory = () => {
                                                         options={categoryTypeOptions}
                                                         label="Type"
                                                         onChange={(selectedOption) => {
-                                                                console.log("Selected Type:", selectedOption);
-                                                            }
+                                                            console.log("Selected Type:", selectedOption);
+                                                        }
                                                         }
                                                         isRequired={true}
                                                     />
@@ -120,14 +126,14 @@ const CreateCategory = () => {
                                                 </div>
                                                 <div className="mb-3">
                                                     <label className="mb-1 form-label">Status</label>
-                                                    <SelectTag 
+                                                    <SelectTag
                                                         name="status"
                                                         control={control}
                                                         options={statusOptionsForSelect}
                                                         label="Status"
                                                         onChange={(selectedOption) => {
-                                                                console.log("Selected Status:", selectedOption);
-                                                            }
+                                                            console.log("Selected Status:", selectedOption);
+                                                        }
                                                         }
                                                     />
                                                     {errors.status && <div className="text-danger">{errors.status.message}</div>}
@@ -153,7 +159,6 @@ const CreateCategory = () => {
                     </div>
                 </div>
             </div>
-            <ToastContainer />
         </>
     );
 };

@@ -336,11 +336,11 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
 
   return (
     <>
-      <div className="card row">
+      <div className="card row mt-3 mx-5">
         <div className="card-header">
           <div className="row align-items-center">
             <div className="col">
-              <h2 className="header-title">{company}</h2>
+              {/* <h2 className="header-title">{company}</h2> */}
             </div>
             <div className="col-auto">
               <button
@@ -545,6 +545,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           errors={errors}
           options={customerOrderStageOptions}
           type={columnType}
+          register={register}
         />
       )}
 

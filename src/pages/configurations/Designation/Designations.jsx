@@ -1,13 +1,14 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import AppSidebar from '../../../components/AppSidebar';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import DesignationService from '../../../services/DesignationService';
 import { DepartmentDesignationStatusOptions } from '../../../utils/OptionUtils';
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const Designations = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -19,13 +20,14 @@ const Designations = () => {
   const [rows, setRows] = useState([]);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
+  const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
   }
   const columns = [
     { Header: '', accessor: '' },
-    { Header: 'Name', accessor: 'name' , redirect: 'toEdit' },
+    { Header: 'Name', accessor: 'name', redirect: 'toEdit' },
     { Header: 'Description', accessor: 'description' },
     { Header: 'Department', accessor: 'department.name' },
     { Header: 'Status', accessor: 'status' },
@@ -130,15 +132,24 @@ const Designations = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Designations" button_label="Create" link_to="create"
-                className="btn btn-sm btn-primary me-2" user={user}
-                module="configuration" />
+              <PageHeader
+                title="Designations"
+                user={user}
+                module="designations"
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "/designations/create",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
@@ -192,8 +203,6 @@ const Designations = () => {
                       superAdmin={superAdmin}
                       statusOptions={DepartmentDesignationStatusOptions}
                     />
-                    <ToastContainer />
-
                     {/* Confirm Modal */}
                     {showConfirmModal && (
                       <ConfirmModal

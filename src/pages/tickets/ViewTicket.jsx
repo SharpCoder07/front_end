@@ -1,9 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import PageHeader from '../../components/PageHeader';
 import RecentActivity from '../../components/RecentActivity';
 import LogsTable from '../../components/LogsTable';
@@ -25,6 +24,8 @@ import VisitExpenseService from '../../services/VisitExpenseService';
 import TechVisitCard from './TechVisitCard';
 import AddExpenseModal from './model/AddExpenseModal';
 import { handleApiError } from '../../handlers/ValidationErrorHandler'
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
 
 const ViewTicket = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -58,6 +59,7 @@ const ViewTicket = () => {
     const [addExpenseData, setAddExpenseData] = useState({});
     const [hoveredVisitIndex, setHoveredVisitIndex] = useState(null);
     const [visitId, setVisitId] = useState(null);
+    const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
@@ -387,7 +389,7 @@ const ViewTicket = () => {
         });
     };
 
-     const handleAddExpenseModal = () => {
+    const handleAddExpenseModal = () => {
         setAddExpenseData(null); // reset when adding
         setShowAddExpenseModal(true);
     };
@@ -454,26 +456,33 @@ const ViewTicket = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="View Ticket"
-                                link_to="/tickets"
-                                button_label1="Log a Call"
-                                button_label2={hasAccess ? "Recent Activity" : null}
-                                button_label3="Back"
-                                buttonAttributes1={{ onClick: handleButtonClick }}
-                                buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                                buttonAttributes3={{ onClick: () => navigate(-1) }}
-                                className1="btn btn-sm btn-info"
-                                className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                                className3="btn btn-sm btn-primary ms-2"
                                 user={user}
                                 module="tickets"
+                                buttons={[
+                                    {
+                                        label: "Log a Call",
+                                        className: "btn btn-sm btn-info",
+                                        attributes: { onClick: handleButtonClick }
+                                    },
+                                    hasAccess && {
+                                        label: "Recent Activity",
+                                        className: "btn btn-sm btn-secondary ms-2",
+                                        attributes: { onClick: handleShowRecentActivity }
+                                    },
+                                    {
+                                        label: "Back",
+                                        className: "btn btn-sm btn-primary ms-2",
+                                        attributes: { onClick: () => navigate(-1) }
+                                    }
+                                ].filter(Boolean)}
                             />
                             <div className="row">
                                 <RecentActivity
@@ -757,6 +766,7 @@ const ViewTicket = () => {
                     errors={statusPriorityForm.formState.errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={statusPriorityForm.register}
                 />
             )}
             {showCallLogModal && (
@@ -804,7 +814,6 @@ const ViewTicket = () => {
                     control={addExpenseControl}
                 />
             )}
-            <ToastContainer containerId={'ticket-toast-container'} />
         </>
     );
 }

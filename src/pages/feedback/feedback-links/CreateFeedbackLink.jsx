@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import AppSidebar from '../../../components/AppSidebar'
 import AppHeader from '../../../components/AppHeader'
 import PageHeader from '../../../components/PageHeader'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast} from 'react-toastify'
 import CustomerService from '../../../services/CustomersService'
 import { useForm, Controller } from 'react-hook-form';
 import EmployeeService from '../../../services/EmployeeService';
@@ -11,6 +10,8 @@ import { IoMdAdd } from "react-icons/io";
 import CreateUpdateProductModal from '../../customers/components/modals/CreateUpdateProductModal';
 import ProductService from '../../../services/ProductService';
 import EmployeeFormModal from '../../customers/components/modals/EmployeeFormModal'
+import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../../contexts/SidebarContext';
 
 const CreateFeedbackLink = () => {
     const { control, handleSubmit, formState: { errors }, reset, register } = useForm();
@@ -30,6 +31,7 @@ const CreateFeedbackLink = () => {
     const [selectedCustomer, setSelectedCustomer] = useState({});
     const [submitType, setSubmitType] = useState('create');
     const [isLoading, setIsLoading] = useState(false);
+    const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -189,14 +191,24 @@ const CreateFeedbackLink = () => {
 
     return (
         <>
-            <AppSidebar />
-            <div className="main-content">
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
            <AppHeader userData={handleUserData}/>
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
-                            <PageHeader title="Create Feedback Link" button_label1="Back" link_to1="/feedback-links" className1="btn btn-primary btn-sm me-2" user={user}
-                            module="feedback" />
+                            <PageHeader
+                                title="Create Feedback Link"
+                                user={user}
+                                module="feedback"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/feedback-links",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div
                                     className="tab-pane fade show active"
@@ -363,6 +375,8 @@ const CreateFeedbackLink = () => {
                 productList={productList}
                 setValue={productForm.setValue}
                 initialValues={editingProduct}
+                watch={productForm.watch}
+
             />
             <EmployeeFormModal
                 show={showEmployeeFormModal}
@@ -370,7 +384,6 @@ const CreateFeedbackLink = () => {
                 customer={selectedCustomer}
                 refreshEmployeeList={() => employeeList(customerId)}
             />
-            <ToastContainer containerId={"toast-container"} />
         </>
     )
 }

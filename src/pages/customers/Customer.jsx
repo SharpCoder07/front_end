@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/PageHeader';
 import AppHeader from '../../components/AppHeader';
-import AppSidebar from '../../components/AppSidebar';
 import CustomersService from "../../services/CustomersService";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import CommonTable from '../../components/CommonTable';
 import Pagination from '../../components/Pagination';
 import Filters from '../../components/Filters';
@@ -15,11 +14,15 @@ import ConfirmModal from '../../modals/ConfirmModal';
 import usePreservedFilters from '../../hooks/usePreservedFilters';
 import Kanban from '../../components/kanban';
 import { PiSquaresFour } from "react-icons/pi";
-import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdFormatListBulleted, MdOutlineKeyboardDoubleArrowRight, MdClose } from "react-icons/md";
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { Link } from 'react-router-dom';
 import MaskedField from '../../components/MaskedField';
 import { customerStatusOptions } from '../../utils/OptionUtils';
+import ColumnSelector from '../../components/ColumnSelector';
+import SidebarContainer from '../../components/Sidebars/SidebarContainer';
+import { useSidebar } from '../../contexts/SidebarContext';
+import DateRange from '../../components/DateRange';
 
 const Customer = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit, isReady } = usePreservedFilters("/customers");
@@ -35,7 +38,32 @@ const Customer = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
+  const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
+  const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
+
+  const columns = [
+    { Header: '', accessor: '' },
+    { Header: 'S No.', accessor: 'id' },
+    { Header: 'Company', accessor: 'company', freeze: true },
+    { Header: 'Company Type', accessor: 'company_type' },
+    { Header: 'Category', accessor: 'customCategory.name' },
+    { Header: 'Phone No', accessor: 'phone' },
+    { Header: 'Official Email', accessor: 'official_email' },
+    { Header: 'Currency', accessor: 'currency' },
+    { Header: 'City', accessor: 'city' },
+    { Header: 'State', accessor: 'state' },
+    { Header: 'Country', accessor: 'country' },
+    { Header: 'Status', accessor: 'status' },
+    { Header: 'Created By', accessor: 'createdBy' },
+    { Header: 'Created At', accessor: 'createdAt', sortBy: 'createdAt', sortable: true, },
+    { Header: 'Action', accessor: 'action', buttons: ['delete'] },
+
+  ];
+  const [visibleColumns, setVisibleColumns] = useState(columns.map(col => ({ ...col, visible: col.visible ?? true })));
+
+
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -46,32 +74,32 @@ const Customer = () => {
     'active', 'inactive', 'blacklisted',
   ];
 
-  const columns = [
-    { Header: '', accessor: '' },
-    { Header: '#', accessor: 'id' },
-    { Header: 'Company', accessor: 'company', freeze: true },
-    { Header: 'Company Type', accessor: 'company_type' },
-    { Header: 'Phone No', accessor: 'phone' },
-    { Header: 'Official Email', accessor: 'official_email' },
-    { Header: 'Currency', accessor: 'currency' },
-    { Header: 'City', accessor: 'city' },
-    { Header: 'State', accessor: 'state' },
-    { Header: 'Country', accessor: 'country' },
-    { Header: 'Status', accessor: 'status' },
-    { Header: 'Created By', accessor: 'createdBy' },
-    { Header: 'Action', accessor: 'action', buttons: ['delete'] },
-
-  ];
+  const handleSortChange = (newSortConfig) => {
+    setSortConfig(newSortConfig);
+  };
 
   const fetchData = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
       const params = {
         limit: itemsPerPage,
         search: debouncedSearchTerm,
         offset: offset,
         filters: appliedFilters,
+        sortBy: sortConfig.sortBy,
+        sortOrder: sortConfig.sortOrder,
       }
+
+      // If date range selected, merge it into filters
+      if (dateRange.startDate && dateRange.endDate) {
+        params.filters["filters[start_date]"] = dateRange.startDate;
+        params.filters["filters[end_date]"] = dateRange.endDate;
+      } else {
+        delete params.filters["filters[start_date]"];
+        delete params.filters["filters[end_date]"];
+      }
+
+      // For Kanban view
       if (viewMode === 'kanban') {
         params.groupBy = 'status';
       }
@@ -96,13 +124,17 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, viewMode, setCurrentPage]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, sortConfig.sortBy, sortConfig.sortOrder, viewMode, currentPage, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
   useEffect(() => {
     if (isReady) {
       fetchData();
     }
-  }, [fetchData, isReady]);
+  }, [fetchData, isReady, dateRange, setCurrentPage]);
+
+  const handleResetDateRange = () => {
+    setDateRange({ startDate: null, endDate: null });
+  };
 
   const [visibleField, setVisibleField] = useState({
     type: null,   // 'email' or 'phone'
@@ -149,7 +181,7 @@ const Customer = () => {
           </h5>
         </div>
         <div className="text-end py-2">
-          <Link to={`/customers/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
+          <Link to={`/customer/${item.id}`} className="btn btn-sm btn-outline-primary rounded-pill border-0 fs-6">
             View More <MdOutlineKeyboardDoubleArrowRight />
           </Link>
         </div>
@@ -186,7 +218,7 @@ const Customer = () => {
     setPageLimit(e.target.value);
   };
 
-  
+
   const filterFields = [
     { name: 'company', placeholder: 'Company Name', Dropdown: "yes" },
     { name: 'gst_no', placeholder: 'GST No', Dropdown: "yes" },
@@ -197,8 +229,9 @@ const Customer = () => {
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
     { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
+    { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "no" },
   ];
 
   const instructions = ["Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -237,53 +270,99 @@ const Customer = () => {
 
   return (
     <>
-      <AppSidebar />
-      <div className="main-content">
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customers" user={user} module='customer' button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2" button_label1="Import Data" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary"
+              <PageHeader
+                title="Customers"
+                user={user}
+                module="customer"
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "create",
+                    className: "btn btn-sm btn-primary me-2"
+                  },
+                  {
+                    label: "Import Data",
+                    className: "btn btn-sm btn-secondary",
+                    attributes: { onClick: handleButtonClick }
+                  }
+                ]}
                 viewToggleButton={
                   <div className="d-flex align-items-center">
+                    {/* Table View Button */}
                     <button
-                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('table')}
+                      className={`btn btn-sm me-1 ${viewMode === "table"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => setViewMode("table")}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
                     </button>
+
+                    {/* Kanban View Button */}
                     <button
-                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('kanban')}
+                      className={`btn btn-sm ${viewMode === "kanban"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => setViewMode("kanban")}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />
                     </button>
                   </div>
                 }
-
               />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
+                    <div className="d-md-none mb-3 d-flex">
+                      <DateRange value={dateRange} onDateChange={setDateRange} />
+                      {dateRange?.startDate && dateRange?.endDate && (
+                        <MdClose
+                          size={30}
+                          className="text-danger custom-cursor-pointer"
+                          title="Reset Date Range"
+                          onClick={handleResetDateRange}
+                        />
+                      )}
+                    </div>
                     <div className="card-header">
                       <div className="row align-items-center">
-                        <div className="col">
-                          <form>
-                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                              <input
-                                className="form-control list-search"
-                                type="search"
-                                placeholder="Search"
-                                value={searchTerm}
-                                onChange={handleSearchChange}
+                        <div className="col-12 col-md-4 d-none d-md-block">
+                          <div className="d-flex align-items-center">
+                            <label className="me-2 mb-0 fw-bold text-secondary">Duration </label>
+                            <DateRange value={dateRange} onDateChange={setDateRange} />
+                            {dateRange?.startDate && dateRange?.endDate && (
+                              <MdClose
+                                size={30}
+                                className="text-danger custom-cursor-pointer"
+                                title="Reset Date Range"
+                                onClick={handleResetDateRange}
                               />
-                              <span className="input-group-text">
-                                <i className="fe fe-search" />
-                              </span>
-                            </div>
-                          </form>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col">
+                          <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                            <input
+                              className="form-control list-search border border-light ps-2"
+                              type="search"
+                              placeholder="Start typing to search"
+                              value={searchTerm}
+                              onChange={handleSearchChange}
+                            />
+                            <span className="input-group-text bg-light">
+                              <i className="fe fe-search ps-3" />
+                            </span>
+                          </div>
                         </div>
                         <div className="col-auto me-n3">
                           <form>
@@ -303,6 +382,12 @@ const Customer = () => {
                           {/* Use the Filters component here */}
                           <Filters filterFields={filterFields} onApplyFilters={handleFilterSubmit} getFilterService={CustomersService.getCustomersFilter} />
                         </div>
+                        <div className="col-auto me-n3 position-relative">
+                          <ColumnSelector
+                            visibleColumns={visibleColumns}
+                            setVisibleColumns={setVisibleColumns}
+                          />
+                        </div>
                       </div>
                     </div>
 
@@ -311,10 +396,10 @@ const Customer = () => {
                       <CommonTable
                         loading={loading}
                         rows={rows}
-                        columns={columns}
+                        columns={visibleColumns}
                         selectedRows={selectedRows}
                         setSelectedRows={setSelectedRows}
-                        basePath="customers"
+                        basePath="customer"
                         showLimitedOptions={false}
                         offset={offset}
                         showCheckboxes={false}
@@ -324,6 +409,8 @@ const Customer = () => {
                         currentPage={currentPage}
                         searchTerm={debouncedSearchTerm}
                         statusOptions={customerStatusOptions}
+                        sortConfig={sortConfig}
+                        onSortChange={handleSortChange}
                       />
                     ) : (
                       <Kanban
@@ -336,8 +423,6 @@ const Customer = () => {
                         renderCard={renderCard}
                       />
                     )}
-                    <ToastContainer />
-
                     {/* Pagination Component */}
                     {viewMode === 'table' && (
                       <Pagination

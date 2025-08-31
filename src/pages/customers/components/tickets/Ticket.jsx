@@ -11,7 +11,7 @@ import { DebounceDelay } from '../../../../utils/ConstantUtils'
 import Pagination from '../../../../components/Pagination';
 import Filters from '../../../../components/Filters';
 import ConfirmModal from '../../../../modals/ConfirmModal';
-import { ToastContainer, toast } from 'react-toastify';
+import {toast} from 'react-toastify';
 import EditTicketModal from '../modals/EditTicketModal';
 import { useForm } from 'react-hook-form';
 import { priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
@@ -328,7 +328,7 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
 
     return (
         <>
-            <div className="tab-content">
+            <div className="tab-content mt-3 mx-5">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                     <div className="card">
                         <div className="card-header">
@@ -389,9 +389,9 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
                             <div className="card-title">
                                 <div className="row align-items-end">
                                     <div className="col">
-                                        <h2 className="header-title">
+                                        {/* <h2 className="header-title">
                                             {company}
-                                        </h2>
+                                        </h2> */}
                                     </div>
                                     <div className="col-auto">
                                         <button
@@ -510,6 +510,7 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
                     errors={errors}
                     options={columnType === 'priority' ? priorityOptions : statusOptions}
                     type={columnType}
+                    register={columnType === 'priority' ? priorityControl.register : statusControl.register}
                 />
             )}
 
@@ -579,7 +580,6 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
                     planData={plan}
                 />
             )}
-            <ToastContainer containerId={"main"} />
         </>
     )
 }
