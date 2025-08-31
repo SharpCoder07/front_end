@@ -75,7 +75,7 @@ const ListCheckList = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchCheckLists();
@@ -146,8 +146,18 @@ const ListCheckList = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="CheckLists" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                                module="checklists" />
+                            <PageHeader
+                                title="CheckLists"
+                                user={user}
+                                module="checklists"
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "/checklists/create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">

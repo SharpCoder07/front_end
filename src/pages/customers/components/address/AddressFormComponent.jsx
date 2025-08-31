@@ -78,7 +78,7 @@ const AddressFormComponent = (props) => {
         <>
                 <div className="card row p-4 mt-3 mx-5">
                     <div className="card-header">
-                        <h2 className="header-title">{props.company}</h2>
+                        {/* <h2 className="header-title">{props.company}</h2> */}
                     </div>
                     <div className="card-body">
                         <form onSubmit={handleSubmit(onFormSubmit)}>

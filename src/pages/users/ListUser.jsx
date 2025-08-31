@@ -2,7 +2,7 @@ import { useEffect, useCallback, useState } from 'react'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import Pagination from '../../components/Pagination';
 import CommonTable from '../../components/CommonTable';
 import Filters from '../../components/Filters';
@@ -121,7 +121,7 @@ const ListUser = () => {
     setAppliedFilters(newFilters);
   };
 
-  
+
   const filterFields = [
     { name: 'company', placeholder: 'Company Name' },
     { name: 'name', placeholder: 'Name' },
@@ -132,13 +132,24 @@ const ListUser = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Users" user={user} module='user' button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+              <PageHeader
+                title="Users"
+                user={user}
+                module="user"
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "create",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">

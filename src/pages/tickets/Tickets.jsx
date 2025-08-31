@@ -621,11 +621,16 @@ const Tickets = () => {
                             <PageHeader
                                 title="Tickets"
                                 user={user}
-                                module='product_ticket'
-                                button_label="Create"
-                                buttonAttributes={{ onClick: handleCreateTicket }}
-                                className="btn btn-sm btn-primary"
-                                extraButtons={Array.isArray(selectedTickets) &&
+                                module="product_ticket"
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        className: "btn btn-sm btn-primary",
+                                        attributes: { onClick: handleCreateTicket }
+                                    }
+                                ]}
+                                extraButtons={
+                                    Array.isArray(selectedTickets) &&
                                     selectedTickets.length >= 1 &&
                                     selectedTickets.length <= rows.length && (
                                         <button
@@ -634,19 +639,22 @@ const Tickets = () => {
                                         >
                                             Assign Selected
                                         </button>
-                                    )}
+                                    )
+                                }
                                 viewToggleButton={
                                     <div className="d-flex align-items-center">
                                         <button
-                                            className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('table')}
+                                            className={`btn btn-sm me-1 ${viewMode === "table" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("table")}
                                             title="Table View"
                                         >
                                             <MdFormatListBulleted size={20} />
                                         </button>
                                         <button
-                                            className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('kanban')}
+                                            className={`btn btn-sm ${viewMode === "kanban" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("kanban")}
                                             title="Kanban View"
                                         >
                                             <PiSquaresFour size={20} />
@@ -654,6 +662,7 @@ const Tickets = () => {
                                     </div>
                                 }
                             />
+
                         </div>
                         <div className="tab-content">
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

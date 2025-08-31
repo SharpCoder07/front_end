@@ -4,7 +4,7 @@ import { Controller, useForm } from "react-hook-form";
 import DesignationService from "../../../../services/DesignationService";
 import {toast} from "react-toastify";
 import AsyncCreatableSelect from 'react-select/async-creatable';
-import MobileNumberInput from "../../../../components/MobileNumberInput";
+import CustomMobileNumberInput from "../../../../components/CustomMobileNumberInput";
 
 const EmployeeForm = (props) => {
     const { register, handleSubmit, control, setValue, reset, formState: { errors }, watch, setError, clearErrors } = useForm({
@@ -162,7 +162,7 @@ const EmployeeForm = (props) => {
                     <div className="card-title">
                         <div className="row align-items-end">
                             <div className="col">
-                                <h2 className="header-title">{props.company}</h2>
+                                {/* <h2 className="header-title">{props.company}</h2> */}
                             </div>
                         </div>
                     </div>
@@ -227,15 +227,13 @@ const EmployeeForm = (props) => {
                             <div className="col-12 col-xl-6">
                                 <div className="form-group">
                                     <label className="form-label">Phone no</label>
-                                    <MobileNumberInput
+                                    <CustomMobileNumberInput
                                         name='phone'
                                         control={control}
                                         error={errors?.phone}
                                         isRequired={false}
+                                        register={register}
                                     />
-                                    {errors.phone && (
-                                        <div className="text-danger">{errors.phone.message}</div>
-                                    )}
                                 </div>
                             </div>
 

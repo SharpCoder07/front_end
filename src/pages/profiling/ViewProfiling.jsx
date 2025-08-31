@@ -4,7 +4,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import { FaRegEdit } from "react-icons/fa";
-import {toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
 import Assign from '../../modals/Assign';
@@ -191,8 +191,8 @@ function ViewProfiling() {
             console.error('Error saving call log data', error);
         }
     };
-        
-   
+
+
     const onSubmitFvAssignee = async (data) => {
         const fvAssigneeId = data.fvAssignee.map((fvAssignee) => fvAssignee.value);
         const requestBody = {
@@ -288,32 +288,44 @@ function ViewProfiling() {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
-                            title='Customer Profiling'
+                            title="Profiling"
                             user={user}
-                            module='profiling'
-                            button_label="Log a Call"
-                            button_label1="Assign"
-                            button_label2={hasAccess ? "Recent Activity" : null}
-                            button_label4="Back"
-                            button_label5="Assign Field Visit"
-                            buttonAttributes={{ onClick: handleShowCallLogModal }}
-                            buttonAttributes1={{ onClick: handleShowAssignModal }}
-                            buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                            buttonAttributes4={{ onClick: handleBack }}
-                            buttonAttributes5={{ onClick: handleShowFvAssignModal }}
-                            className="btn btn-sm btn-primary me-2"
-                            className1="btn btn-sm btn-info"
-                            className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                            className3="btn btn-sm btn-primary ms-2"
-                            className4="btn btn-sm btn-primary ms-2"
-                            className5="btn btn-sm btn-warning ms-2"
+                            module="profiling"
+                            buttons={[
+                                {
+                                    label: "Log a Call",
+                                    className: "btn btn-sm btn-primary me-2",
+                                    attributes: { onClick: handleShowCallLogModal }
+                                },
+                                {
+                                    label: "Assign",
+                                    className: "btn btn-sm btn-primary",
+                                    attributes: { onClick: handleShowAssignModal }
+                                },
+                                hasAccess && {
+                                    label: "Recent Activity",
+                                    className: "btn btn-sm btn-primary ms-2",
+                                    attributes: { onClick: handleShowRecentActivity }
+                                },
+                                {
+                                    label: "Assign Field Visit",
+                                    className: "btn btn-sm btn-primary ms-2",
+                                    attributes: { onClick: handleShowFvAssignModal }
+                                },
+                                {
+                                    label: "Back",
+                                    className: "btn btn-sm btn-danger ms-2",
+                                    attributes: { onClick: handleBack }
+                                },
+                            ].filter(Boolean)}
                         />
+
                         <div className="container card p-3">
                             <div>
                                 <NavLink className='float-end pb-4' to={`/${type}/${id}/edit`}>

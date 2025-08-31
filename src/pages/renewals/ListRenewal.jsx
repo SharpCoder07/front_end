@@ -100,7 +100,7 @@ const ListRenewal = () => {
       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
       console.error('Error in fetching all customers products', error);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, activeTab, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate])
+  }, [itemsPerPage, debouncedSearchTerm, offset, activeTab, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate])
 
   useEffect(() => {
     fetchAllProducts()

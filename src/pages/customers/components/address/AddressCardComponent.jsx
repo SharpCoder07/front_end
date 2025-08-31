@@ -31,9 +31,9 @@ const AddressCardComponent = ({ company, addresses, type, toggleView, onDelete }
                         <div className="card-title">
                             <div className="row align-items-end">
                                 <div className="col">
-                                    <h2 className="header-title">
+                                    {/* <h2 className="header-title">
                                         {company}
-                                    </h2>
+                                    </h2> */}
                                 </div>
                                 <div className="col-auto">
                                     <button

@@ -410,7 +410,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
     // { name: 'department', placeholder: 'Department' , Dropdown : "no" },
     { name: 'designation', placeholder: 'Designation', Dropdown: "no" },
-    { name: 'source', placeholder: 'Source', Dropdown: "yes",  },
+    { name: 'source', placeholder: 'Source', Dropdown: "yes", },
     { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
     { name: 'status', placeholder: 'Status', Dropdown: "yes", options: profilingStatusOptions },
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
@@ -455,12 +455,20 @@ const Profiling = ({ type, removeCreateButton }) => {
                 title={type ? "verified" : "Profiling"}
                 user={user}
                 module="profiling"
-                button_label={type === "verified" || removeCreateButton ? null : "Create"}
-                button_label1="Import Data"
-                link_to="create"
-                buttonAttributes1={{ onClick: handleShowImportModal }}
-                className={type === "verified" ? "" : "btn btn-sm btn-primary me-2"}
-                className1="btn btn-sm btn-secondary"
+                buttons={[
+                  type === "verified" || removeCreateButton
+                    ? null
+                    : {
+                      label: "Create",
+                      to: "create",
+                      className: "btn btn-sm btn-primary me-2"
+                    },
+                  {
+                    label: "Import Data",
+                    className: "btn btn-sm btn-secondary",
+                    attributes: { onClick: handleShowImportModal }
+                  }
+                ].filter(Boolean)}
                 extraButtons={
                   Array.isArray(selectedRows) &&
                   selectedRows.length >= 1 &&
@@ -471,19 +479,29 @@ const Profiling = ({ type, removeCreateButton }) => {
                     >
                       Assign Selected
                     </button>
-                  )}
+                  )
+                }
                 viewToggleButton={
                   <div className="d-flex align-items-center">
+                    {/* Table View Button */}
                     <button
-                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => handleViewChange('table')}
+                      className={`btn btn-sm me-1 ${viewMode === "table"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => handleViewChange("table")}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
                     </button>
+
+                    {/* Kanban View Button */}
                     <button
-                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => handleViewChange('kanban')}
+                      className={`btn btn-sm ${viewMode === "kanban"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => handleViewChange("kanban")}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />
@@ -491,7 +509,6 @@ const Profiling = ({ type, removeCreateButton }) => {
                   </div>
                 }
               />
-
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">

@@ -42,8 +42,8 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         if (!initialValues) {
             reset();
             setValue('product_id', []);
-            setValue('parent_id', '');
-            setValue('renewal_id', '');
+            setValue('parent_id', null);
+            setValue('renewal_id', null);
             setValue('product_type', '');
             setValue('vendor', '');
             setValue('domain_tenant', '');

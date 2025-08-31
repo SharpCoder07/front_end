@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
-import {toast} from 'react-toastify'
+import { toast } from 'react-toastify'
 import { Controller, useForm } from 'react-hook-form'
 import SelectTag from '../../components/SelectTag';
 import { fieldVisitOptions } from '../../utils/OptionUtils';
@@ -11,7 +11,7 @@ import AsyncCreatableSelect from 'react-select/async-creatable';
 import CustomersService from '../../services/CustomersService'
 import { useParams } from 'react-router-dom';
 import FieldVisitService from '../../services/FieldVisitService';
-import MobileNumberInput from '../../components/MobileNumberInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -97,19 +97,23 @@ const UpdateFieldVisit = () => {
     }
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Update Field Visit"
-                                button_label1="Back"
-                                link_to1="/field-visits"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="field-visits"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/field-visits",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">
@@ -173,13 +177,13 @@ const UpdateFieldVisit = () => {
 
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Number</label>
-                                                        <MobileNumberInput
+                                                        <CustomMobileNumberInput
                                                             name="contact_person_number"
                                                             control={control}
                                                             isRequired={true}
+                                                            register={register}
                                                             error={errors.contact_person_number}
                                                         />
-                                                        {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>
 
                                                 </div>

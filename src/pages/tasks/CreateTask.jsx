@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
 import UsersService from '../../services/UsersService';
 import ConfigurationsService from '../../services/ConfigurationsServices';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
@@ -48,7 +48,7 @@ const CreateTask = () => {
         setAssigneeList(formattedAssigneeList);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Failed to load assignees');
-      console.error('Error loading assignees', error);
+        console.error('Error loading assignees', error);
       }
     };
 
@@ -107,15 +107,24 @@ const CreateTask = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
-              <PageHeader title="Create Task" button_label1="Back"
-                link_to1="/tasks" className1="btn btn-primary btn-sm" user={user}
-                module="tasks" />
+              <PageHeader
+                title="Create Task"
+                user={user}
+                module="tasks"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/tasks",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="card p-4">
                 <form onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">

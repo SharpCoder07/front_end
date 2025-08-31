@@ -340,7 +340,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         <div className="card-header">
           <div className="row align-items-center">
             <div className="col">
-              <h2 className="header-title">{company}</h2>
+              {/* <h2 className="header-title">{company}</h2> */}
             </div>
             <div className="col-auto">
               <button

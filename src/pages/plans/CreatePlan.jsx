@@ -4,7 +4,7 @@ import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import PlanService from "../../services/PlanService";
 import GroupService from "../../services/GroupService";
-import { toast} from "react-toastify";
+import { toast } from "react-toastify";
 import GroupChecklist from "../../components/GroupChecklist";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
@@ -84,19 +84,23 @@ const CreatePlan = () => {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Create Plan"
-                                button_label1="Back"
-                                link_to1="/plans"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="plans"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/plans",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">

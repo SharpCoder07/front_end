@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams, useNavigate } from 'react-router-dom';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import RecentActivity from '../../components/RecentActivity';
@@ -389,7 +389,7 @@ const ViewTicket = () => {
         });
     };
 
-     const handleAddExpenseModal = () => {
+    const handleAddExpenseModal = () => {
         setAddExpenseData(null); // reset when adding
         setShowAddExpenseModal(true);
     };
@@ -456,26 +456,33 @@ const ViewTicket = () => {
 
     return (
         <>
-                 <SidebarContainer />
-                 <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="View Ticket"
-                                link_to="/tickets"
-                                button_label1="Log a Call"
-                                button_label2={hasAccess ? "Recent Activity" : null}
-                                button_label3="Back"
-                                buttonAttributes1={{ onClick: handleButtonClick }}
-                                buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                                buttonAttributes3={{ onClick: () => navigate(-1) }}
-                                className1="btn btn-sm btn-info"
-                                className2={hasAccess ? "btn btn-sm btn-secondary ms-2" : null}
-                                className3="btn btn-sm btn-primary ms-2"
                                 user={user}
                                 module="tickets"
+                                buttons={[
+                                    {
+                                        label: "Log a Call",
+                                        className: "btn btn-sm btn-info",
+                                        attributes: { onClick: handleButtonClick }
+                                    },
+                                    hasAccess && {
+                                        label: "Recent Activity",
+                                        className: "btn btn-sm btn-secondary ms-2",
+                                        attributes: { onClick: handleShowRecentActivity }
+                                    },
+                                    {
+                                        label: "Back",
+                                        className: "btn btn-sm btn-primary ms-2",
+                                        attributes: { onClick: () => navigate(-1) }
+                                    }
+                                ].filter(Boolean)}
                             />
                             <div className="row">
                                 <RecentActivity
