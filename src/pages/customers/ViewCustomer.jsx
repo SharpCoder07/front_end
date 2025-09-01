@@ -672,7 +672,7 @@ const ViewCustomer = () => {
                     <div className="col-12 col-lg-10 col-xl-12">
                         <div className="custom-body-color">
                             <PageHeader
-                                title={
+                               title={
                                     <div className="d-flex justify-content-between align-items-center">
                                         <div className="d-flex align-items-center ms-3">
                                             <GoOrganization size={50} className="text-primary custom-gradient p-3 rounded" />
@@ -684,10 +684,10 @@ const ViewCustomer = () => {
                                                 {/* Status Badge */}
                                                 <div
                                                     className={`fs-5 border pe-3 rounded-5 d-flex align-items-center
-              ${customer.status === "active" ? "border-success text-success custom-bg-active" : ""}
-              ${customer.status === "inactive" ? "border-danger text-danger custom-bg-inactive" : ""}
-              ${customer.status === "blacklisted" ? "border-dark text-dark custom-bg-blacklisted" : ""}
-            `}
+                                                    ${customer.status === "active" ? "border-success text-success custom-bg-active" : ""}
+                                                    ${customer.status === "inactive" ? "border-danger text-danger custom-bg-inactive" : ""}
+                                                    ${customer.status === "blacklisted" ? "border-dark text-dark custom-bg-blacklisted" : ""}
+                                                  `}
                                                 >
                                                     <RxDotFilled
                                                         size={20}

@@ -148,15 +148,6 @@ const Visit = ({ company, customerId, superAdmin }) => {
             </div>
           </div>
         </div>
-        {/* <div className="card-header">
-          <div className="row align-items-center">
-            <div className="col">
-              <h2 className="header-title">{company}</h2>
-            </div> */}
-            {/* Removed the Add More and Back buttons */}
-          {/* </div>
-        </div> */}
-
         {/* New Tabs */}
         <div className="row align-items-center">
           <div className="col">

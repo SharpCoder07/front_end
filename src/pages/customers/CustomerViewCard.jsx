@@ -2,15 +2,9 @@ import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { FaRegEdit, FaEye, FaEyeSlash } from 'react-icons/fa';
 
-const CustomerViewCard = ({
-  data,
-  contactFields,
-  companyFields,
-  handleShowStatusModal,
-  handleShowPriorityModal,
-}) => {
-  const [isUnmasked, setIsUnmasked] = useState(null);
+const CustomerViewCard = ({data,contactFields,companyFields,handleShowStatusModal,handleShowPriorityModal}) => {
 
+  const [isUnmasked, setIsUnmasked] = useState(null);
   const toggleMask = (key) => {
     setIsUnmasked((prev) => (prev === key ? null : key));
   };

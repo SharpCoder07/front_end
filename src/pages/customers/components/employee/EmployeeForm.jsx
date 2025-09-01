@@ -158,16 +158,6 @@ const EmployeeForm = (props) => {
     return (
         <>
             <div className="card row p-4 mt-3 mx-5">
-                <div className="card-header">
-                    <div className="card-title">
-                        <div className="row align-items-end">
-                            <div className="col">
-                                {/* <h2 className="header-title">{props.company}</h2> */}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <div className="card-body">
                     <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                         <div className="row">
