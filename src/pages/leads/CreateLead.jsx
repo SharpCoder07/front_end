@@ -15,8 +15,9 @@ import DesignationService from '../../services/DesignationService';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import { DynamicFields } from '../../components/DynamicFields';
 import { toProperCase } from '../../utils/ProperCase';
-import MobileNumberInput from '../../components/MobileNumberInput';
+// import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
@@ -463,12 +464,12 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               </div>
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <MobileNumberInput
+                  <CustomMobileNumberInput
                     name="phone"
                     control={control}
-                    error={errors?.phone}
+                    errors={errors}
+                    register={register}
                   />
-                  {errors?.phone && <div className="text-danger">{errors?.phone?.message}</div>}
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mb-4">

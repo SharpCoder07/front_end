@@ -78,7 +78,7 @@ const ListCategory = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchCategories();
@@ -140,8 +140,18 @@ const ListCategory = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Categories" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
-                                module="categories" />
+                            <PageHeader
+                                title="Categories"
+                                user={user}
+                                module="category"
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "/categories/create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import { toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
@@ -15,10 +15,10 @@ import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField'
 import DesignationService from '../../services/DesignationService';
 import { Form } from 'react-bootstrap';
 import { DynamicFields } from '../../components/DynamicFields';
-import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const EditLead = () => {
     const { id } = useParams();
@@ -223,14 +223,24 @@ const EditLead = () => {
 
     return (
         <>
-                <SidebarContainer />
-                <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+            <SidebarContainer />
+            <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 col-lg-10 col-xl-12">
-                            <PageHeader title="Edit Lead" user={user} module='lead' button_label1="Back"
-                                link_to1="/leads" className1="btn btn-primary btn-sm" />
+                            <PageHeader
+                                title="Edit Lead"
+                                user={user}
+                                module="lead"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/leads",
+                                        className: "btn btn-primary btn-sm"
+                                    }
+                                ]}
+                            />
                             <div className="card p-4">
                                 <form className="row g-3" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="col-md-3">
@@ -328,11 +338,13 @@ const EditLead = () => {
                                         <SelectTag
                                             name="company_type"
                                             control={control}
+                                            errors={errors}
                                             label="Company Type"
                                             options={companyTypeOptions}
                                             isRequired={true}
                                             placeholder="Select company type"
                                         />
+                                        {errors?.company_type && <small className="text-danger">{errors?.company_type?.message}</small>}
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <input
@@ -350,14 +362,12 @@ const EditLead = () => {
                                         {errors?.email && <p className="text-danger">{errors?.email?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
-                                        <MobileNumberInput
-                                            isRequired={true}
-                                            name={'phone'}
+                                        <CustomMobileNumberInput
+                                            name="phone"
                                             control={control}
-                                            error={errors.phone}
+                                            errors={errors}
                                             register={register}
                                         />
-                                        {errors?.phone && <p className="text-danger">{errors?.phone?.message}</p>}
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <SelectTag
@@ -473,14 +483,14 @@ const EditLead = () => {
                                     <div className="col-12 col-md-6 mb-4">
                                         <Form.Group>
                                             <Form.Control type="text"
-                                            className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
-                                            {...register('linkedin_url', {
-                                                maxLength: {
-                                                    value: 255,
-                                                    message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
-                                                }
-                                            })} placeholder='LinkedIn profile URL' />
-                                        {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
+                                                className={`form-control ${errors?.linkedin_url ? 'is-invalid' : ''}`}
+                                                {...register('linkedin_url', {
+                                                    maxLength: {
+                                                        value: 255,
+                                                        message: "LinkedIn profile URL must be shorter than or equal to 255 characters."
+                                                    }
+                                                })} placeholder='LinkedIn profile URL' />
+                                            {errors?.linkedin_url && <div className="invalid-feedback">{errors?.linkedin_url?.message}</div>}
                                         </Form.Group>
                                     </div>
                                     <div className="col-12 col-md-12">

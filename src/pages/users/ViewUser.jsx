@@ -81,6 +81,11 @@ const ViewUser = () => {
             render: (roles) => roles?.map(r => r.name).join(', ') || 'N/A'
         },
         {
+            label: 'Date Of Birth',
+            key: 'profile',
+            render: (profile) => profile?.dob ? new Date(profile.dob).toLocaleDateString() : 'N/A'
+        },
+        {
             label: 'Status',
             key: 'status',
             source: 'data',
@@ -175,6 +180,7 @@ const ViewUser = () => {
                                     buttonAttributes={{ onClick: handleShowRecentActivity }}
                                     className={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
                                     className4="btn btn-sm"
+
                                 />
                             </div>
                         </div>

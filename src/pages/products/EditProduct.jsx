@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
-import { toast} from "react-toastify";
+import { toast } from "react-toastify";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import CategoryService from "../../services/CategoryService";
@@ -169,10 +169,20 @@ const EditProduct = () => {
         <>
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-            <AppHeader userData={handleUserData}/>
+                <AppHeader userData={handleUserData} />
                 <div className="container-fluid">
-                    <PageHeader title='Edit Product' button_label1="Back" link_to1="/products" className1="btn btn-sm btn-primary" user={user}
-                    module="product" />
+                    <PageHeader
+                        title="Edit Product"
+                        user={user}
+                        module="product"
+                        buttons={[
+                            {
+                                label: "Back",
+                                to: "/products",
+                                className: "btn btn-sm btn-primary"
+                            }
+                        ]}
+                    />
                     <div className="row mt-5">
                         <div className="col-12 col-xl-8">
                             <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">

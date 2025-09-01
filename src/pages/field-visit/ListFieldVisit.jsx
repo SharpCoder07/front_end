@@ -370,9 +370,19 @@ const ListFieldVisit = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Field Visits" button_label="Create" link_to="create" className="btn btn-sm btn-primary" user={user}
+                            <PageHeader
+                                title="Field Visits"
+                                user={user}
                                 module="field_visit"
-                                extraButtons={Array.isArray(selectedRows) &&
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                                extraButtons={
+                                    Array.isArray(selectedRows) &&
                                     selectedRows.length >= 1 &&
                                     selectedRows.length <= rows.length && (
                                         <button
@@ -385,19 +395,22 @@ const ListFieldVisit = () => {
                                         >
                                             Assign Selected
                                         </button>
-                                    )}
+                                    )
+                                }
                                 viewToggleButton={
                                     <div className="d-flex align-items-center">
                                         <button
-                                            className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('table')}
+                                            className={`btn btn-sm me-1 ${viewMode === "table" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("table")}
                                             title="Table View"
                                         >
                                             <MdFormatListBulleted size={20} />
                                         </button>
                                         <button
-                                            className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                                            onClick={() => setViewMode('kanban')}
+                                            className={`btn btn-sm ${viewMode === "kanban" ? "btn-outline-primary active" : "btn-outline-secondary"
+                                                }`}
+                                            onClick={() => setViewMode("kanban")}
                                             title="Kanban View"
                                         >
                                             <PiSquaresFour size={20} />
@@ -405,7 +418,6 @@ const ListFieldVisit = () => {
                                     </div>
                                 }
                             />
-
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                     <div className="card">

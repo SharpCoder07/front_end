@@ -43,7 +43,7 @@ const ListRole = () => {
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
 
-  const fetchRoles = useCallback( async () => {
+  const fetchRoles = useCallback(async () => {
     setLoading(true);
     try {
       const response = await RolesService.getAll({
@@ -56,9 +56,9 @@ const ListRole = () => {
       setRows(response.data?.data);
       setTotalPages(response?.data?.data?.totalPages);
       const backendPage = response?.data?.data?.currentPage;
-          if (typeof backendPage === 'number' && backendPage !== currentPage) {
-            setCurrentPage(backendPage);
-          }
+      if (typeof backendPage === 'number' && backendPage !== currentPage) {
+        setCurrentPage(backendPage);
+      }
     } catch (error) {
       console.error('Error in fetching roles:', error.message);
       setAlert(true)
@@ -66,11 +66,11 @@ const ListRole = () => {
     } finally {
       setLoading(false)
     }
-  },[currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
+  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters])
 
   useEffect(() => {
     fetchRoles();
-  }, [appliedFilters,fetchRoles]);
+  }, [appliedFilters, fetchRoles]);
 
   const handleUserData = (user) => {
     setUser(user);
@@ -83,25 +83,25 @@ const ListRole = () => {
     try {
       const response = await RolesService.update(selectedRole.id, { data });
       if (response.status === 200) {
-       setShowEditModal(false);
-      setRows(prevRows => {
-        const updatedRows = prevRows.map(role =>
-          role.id === selectedRole.id ? {
-            ...role,
-            name: data?.name,
-            label: data?.label,
-            permissions: data?.permissions,
-            modules: data?.modules
-          } : role
-        )
-        return updatedRows;
-      });
-      toast.success(response?.data?.message || 'Role updated successfully!');
-      setTimeout(() => {
-        navigate('/role')
-      }, 1000)
+        setShowEditModal(false);
+        setRows(prevRows => {
+          const updatedRows = prevRows.map(role =>
+            role.id === selectedRole.id ? {
+              ...role,
+              name: data?.name,
+              label: data?.label,
+              permissions: data?.permissions,
+              modules: data?.modules
+            } : role
+          )
+          return updatedRows;
+        });
+        toast.success(response?.data?.message || 'Role updated successfully!');
+        setTimeout(() => {
+          navigate('/role')
+        }, 1000)
       }
-      
+
     } catch (error) {
       console.error('Error in updating role', error);
       setAlert(true)
@@ -134,13 +134,24 @@ const ListRole = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-        <AppHeader userData={handleUserData}/>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+        <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Role" module='role' user={user} button_label="Create" link_to="create" className="btn btn-sm btn-primary" />
+              <PageHeader
+                title="Role"
+                module="role"
+                user={user}
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "create",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               {alert && (
                 <div className="alert alert-danger alert-dismissible fade show" role="alert">
                   <strong> {errors ?? ''}!</strong>
@@ -199,7 +210,7 @@ const ListRole = () => {
                       basePath="role"
                       showLimitedOptions={true}
                       offset={0}
-                      showCheckboxes = {false}
+                      showCheckboxes={false}
                     />
                     {/* Pagination Component */}
                     <Pagination

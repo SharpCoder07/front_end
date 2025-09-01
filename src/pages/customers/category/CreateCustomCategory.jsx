@@ -11,9 +11,6 @@ import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
-// import CustomMobileNumberInput from '../../../components/CustomMobileNumberInput';
-import MobileNumberInput from '../../../components/MobileNumberInput';
-
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
     const [user, setUser] = useState(null);
@@ -111,11 +108,15 @@ const CreateCustomerCategory = () => {
                         <div className="col-12">
                             <PageHeader
                                 title="Create Custom Category"
-                                button_label1="Back"
-                                link_to1="/custom-categories"
-                                className1="btn btn-sm btn-primary"
                                 user={user}
                                 module="custom-category"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/custom-categories",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row">
                                 <div className="col-12 col-xl-12">
@@ -195,19 +196,6 @@ const CreateCustomerCategory = () => {
                                                     />
                                                     {errors.parent_id && <div className="text-danger">{errors.parent_id.message}</div>}
                                                 </div>
-
-                                                <div className="mb-3">
-                                                    <label className="form-label">Phone</label>
-                                                    <MobileNumberInput
-                                                        control={control}
-                                                        name="phone"
-                                                        placeholder="Enter description"
-                                                    />
-                                                    {errors.description && (
-                                                        <p className="text-danger">{errors.description.message}</p>
-                                                    )}
-                                                </div>
-
                                                 <div className="text-end">
                                                     <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
                                                         {loading ? 'Creating...' : 'Create'}

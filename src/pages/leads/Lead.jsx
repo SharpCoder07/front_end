@@ -423,8 +423,7 @@ const Lead = () => {
     { name: 'fv_assigned_to', placeholder: 'Fied Visit Assigned To', Dropdown: "yes" },
     { name: 'fv_assigned_by', placeholder: 'Fied Visit Assigned By', Dropdown: "yes" },
     { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
-    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "yes" },
   ];
 
   const handleDelete = async (id) => {
@@ -491,16 +490,27 @@ const Lead = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Leads" user={user} module='lead'
-                button_label="Create"
-                button_label1="Import Data"
-                button_label4="Export"
-                buttonAttributes={{ onClick: handleShowCreateModal }}
-                buttonAttributes1={{ onClick: handleShowImportModal }}
-                buttonAttributes4={{ onClick: handleExportModal }}
-                className="btn btn-sm btn-primary me-2"
-                className1="btn btn-sm btn-secondary  me-2"
-                className4="btn btn-sm btn-warning me-2"
+              <PageHeader
+                title="Leads"
+                user={user}
+                module="lead"
+                buttons={[
+                  {
+                    label: "Create",
+                    className: "btn btn-sm btn-primary me-2",
+                    attributes: { onClick: handleShowCreateModal }
+                  },
+                  {
+                    label: "Import Data",
+                    className: "btn btn-sm btn-secondary me-2",
+                    attributes: { onClick: handleShowImportModal }
+                  },
+                  {
+                    label: "Export",
+                    className: "btn btn-sm btn-warning me-2",
+                    attributes: { onClick: handleExportModal }
+                  }
+                ]}
                 extraButtons={Array.isArray(selectedRows) &&
                   selectedRows.length >= 1 &&
                   selectedRows.length <= rows.length && (
@@ -596,9 +606,9 @@ const Lead = () => {
                         <div className="col-auto">
                           {/* Use the Filters component here */}
                           <Filters
-                          filterFields={filterFields}
-                          onApplyFilters={handleFilterSubmit}
-                          getFilterService={LeadsService.getLeadsFilter}
+                            filterFields={filterFields}
+                            onApplyFilters={handleFilterSubmit}
+                            getFilterService={LeadsService.getLeadsFilter}
                           />
                         </div>
                       </div>

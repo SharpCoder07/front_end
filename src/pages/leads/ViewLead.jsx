@@ -424,6 +424,7 @@ function ViewLead() {
                             </div>
                         </div>
                         {/* <div>
+
                                 <NavLink className='float-end pb-4' to={`/leads/${id}/edit`}>
                                     <FaRegEdit size={20} />
                                 </NavLink>

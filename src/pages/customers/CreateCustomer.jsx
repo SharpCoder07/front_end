@@ -18,11 +18,12 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomCategoryService from '../../services/CustomCategoryService';
 import TagsInput from '../../components/TagsInput';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm();
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset, getValues } = useForm();
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -41,9 +42,11 @@ const CreateCustomer = () => {
   const onSubmit = async (data) => {
 
     try {
+      data.tags = tags?.map(tag => tag.text) || [];
       const response = await CustomersService.create({ data });
       if (response.status === 201) {
         toast.success(response?.data?.message || 'Customer created successfully');
+        setTags([]);
         reset();
         setTimeout(() => {
           navigate('/customer');
@@ -159,11 +162,16 @@ const CreateCustomer = () => {
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
-                title='Customer'
+                title="Customer"
                 user={user}
-                module='customer'
-                button_label1="Back"
-                link_to1="/customer" className1="btn btn-primary btn-sm"
+                module="customer"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/customer",
+                    className: "btn btn-primary btn-sm"
+                  }
+                ]}
               />
               <div className="container-fluid">
                 <div className="card row p-4">
@@ -221,14 +229,13 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Phone no</label>
-                          <MobileNumberInput
-                            name={'phone'}
-                            error={errors?.phone}
+                          <CustomMobileNumberInput
+                            name="phone"
                             control={control}
+                            errors={errors}
+                            register={register}
                             isRequired={true}
                           />
-                          {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
-
                         </div>
                       </div>
                       <div className="col-12 col-md-6">
@@ -464,7 +471,41 @@ const CreateCustomer = () => {
 
                       <div className="col-12 col-md-6">
                         <div className="form-group">
+                          <label className="form-label">Tags</label>
                           <TagsInput tags={tags} setTags={setTags} />
+                        </div>
+                      </div>
+
+                      <div className="col-12 col-md-6">
+                        <div className="form-group">
+                          <label className="form-label">CIN Number</label>
+                          <input
+                            type="text"
+                            {...register('cin_number', {
+                              pattern: {
+                                value: /^[A-Z0-9]{21}$/,
+                                message: "CIN Number must be 21 characters long and contain only uppercase letters and digits"
+                              },
+                              maxLength: {
+                                value: 25,
+                                message: "Maximum length is 25 characters"
+                              }
+                            })}
+                            className={`form-control ${errors.cin_number ? 'is-invalid' : ''}`}
+                            onBlur={() => {
+                              const cinValue = getValues('cin_number')?.trim();
+                              if (cinValue) {
+                                const formattedCIN = cinValue
+                                  .toUpperCase()
+                                  .replace(/[^A-Z0-9]/g, '')
+                                  .slice(0, 21);
+
+                                setValue('cin_number', formattedCIN, { shouldValidate: true, shouldDirty: true });
+                              }
+                            }}
+
+                          />
+                          {errors.cin_number && <span className="text-danger">{errors.cin_number.message}</span>}
                         </div>
                       </div>
 

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import AppHeader from "../../components/AppHeader";
 import PageHeader from "../../components/PageHeader";
 import GroupService from "../../services/GroupService";
-import { toast} from "react-toastify";
+import { toast } from "react-toastify";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -39,18 +39,21 @@ const CreateGroup = () => {
         <>
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
-            <AppHeader userData={handleUserData}/>
-                 <div className="container-fluid">
+                <AppHeader userData={handleUserData} />
+                <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <PageHeader
                                 title="Create Group"
-                                button_label1="Back"
-                                link_to1="/groups"
-                                className1= "btn btn-sm btn-primary"
-                                 user={user}
-                                 module="groups"
-                                
+                                user={user}
+                                module="groups"
+                                buttons={[
+                                    {
+                                        label: "Back",
+                                        to: "/groups",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
                             />
                             <div className="row mt-5">
                                 <div className="col-12 col-xl-12">
@@ -110,16 +113,16 @@ const CreateGroup = () => {
                                                     ></textarea>
                                                 </div>
                                                 <div className="text-end">
-                                                <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-                                                    {isSubmitting ? 'Creating...' : 'Create'}
-                                                </button>
-                                                {loading && (
-                                                    <div className="mt-3">
-                                                        <div className="spinner-border text-primary" role="status">
-                                                            <span className="sr-only">Loading...</span>
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Creating...' : 'Create'}
+                                                    </button>
+                                                    {loading && (
+                                                        <div className="mt-3">
+                                                            <div className="spinner-border text-primary" role="status">
+                                                                <span className="sr-only">Loading...</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                )}
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>

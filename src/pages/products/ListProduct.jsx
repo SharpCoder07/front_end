@@ -98,7 +98,7 @@ const ListProduct = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchProducts()
@@ -301,15 +301,22 @@ const ListProduct = () => {
                         <div className="col-12 ">
                             <PageHeader
                                 title="Product"
-                                button_label="Create"
-                                link_to="/products/create"
-                                className="btn btn-sm btn-primary me-2"
-                                button_label1="Import Data"
-                                buttonAttributes1={{ onClick: handleButtonClick }}
-                                className1="btn btn-sm btn-secondary"
                                 user={user}
                                 module="product"
-                                extraButtons={Array.isArray(selectedRows) &&
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "/products/create",
+                                        className: "btn btn-sm btn-primary me-2"
+                                    },
+                                    {
+                                        label: "Import Data",
+                                        className: "btn btn-sm btn-secondary",
+                                        attributes: { onClick: handleButtonClick }
+                                    }
+                                ]}
+                                extraButtons={
+                                    Array.isArray(selectedRows) &&
                                     selectedRows.length >= 1 &&
                                     selectedRows.length <= rows.length && (
                                         <button
@@ -322,7 +329,8 @@ const ListProduct = () => {
                                         >
                                             Change Category
                                         </button>
-                                    )}
+                                    )
+                                }
                             />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">

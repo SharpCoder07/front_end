@@ -63,7 +63,7 @@ const ListFeedback = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+    }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, setCurrentPage, dateRange.startDate, dateRange.endDate]);
 
     useEffect(() => {
         fetchFeedbacks();
@@ -101,8 +101,18 @@ const ListFeedback = () => {
                 <div className="container-fluid">
                     <div className="row justify-content-center">
                         <div className="col-12 ">
-                            <PageHeader title="Feedbacks" className="btn btn-primary" user={user}
-                                module="feedbacks" />
+                            <PageHeader
+                                title="Feedbacks"
+                                user={user}
+                                module="feedbacks"
+                                buttons={[
+                                    {
+                                        label: "Create",
+                                        to: "/feedbacks/create",
+                                        className: "btn btn-sm btn-primary"
+                                    }
+                                ]}
+                            />
                             <div className="tab-content">
                                 <div className="tab-pane fade show active" id="feedbackListPane" role="tabpanel" aria-labelledby="feedbackListTab">
                                     <div className="card">

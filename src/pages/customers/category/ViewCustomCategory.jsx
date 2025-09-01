@@ -53,12 +53,16 @@ const ViewCustomerCategory = () => {
                 <div className="container-fluid">
                     <div className="row">
                         <PageHeader
-                            title='Custom Category'
+                            title="Custom Category"
                             user={user}
-                            module='custom-category'
-                            button_label4="Back"
-                            buttonAttributes4={{ onClick: handleBack }}
-                            className4="btn btn-sm btn-primary ms-2"
+                            module="custom-category"
+                            buttons={[
+                                {
+                                    label: "Back",
+                                    className: "btn btn-sm btn-primary ms-2",
+                                    attributes: { onClick: handleBack }
+                                }
+                            ]}
                         />
                         <div className="container card p-3">
                             <div>

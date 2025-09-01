@@ -3,17 +3,18 @@ import AppHeader from '../../components/AppHeader';
 import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../../components/PageHeader';
 import UsersService from '../../services/UsersService';
-import { toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import AsyncSelect from 'react-select/async';
 import Select from 'react-select'
 import { useNavigate } from 'react-router-dom/dist';
 import RolesService from '../../services/RolesService';
 import DepartmentService from '../../services/DepartmentService';
 import DesignationService from '../../services/DesignationService';
-import MobileNumberInput from '../../components/MobileNumberInput';
+// import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateUser = () => {
   const { register, handleSubmit, control, formState: { errors }, setValue, trigger } = useForm({
@@ -114,20 +115,24 @@ const CreateUser = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 col-lg-10 col-xl-12">
               <PageHeader
-                title='User'
+                title="User"
                 user={user}
-                module='user'
-                button_label1="Back"
-                link_to1="/user" className1="btn btn-primary btn-sm"
+                module="user"
+                buttons={[
+                  {
+                    label: "Back",
+                    to: "/user",
+                    className: "btn btn-primary btn-sm"
+                  }
+                ]}
               />
-
               <div className="card row p-4">
                 <form id="customer-form" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
@@ -191,26 +196,26 @@ const CreateUser = () => {
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Phone no</label>
-                        <MobileNumberInput
+                        <CustomMobileNumberInput
                           name="phone"
                           control={control}
-                          error={errors?.phone}
+                          errors={errors?.phone}
                           isRequired={true}
+                          register={register}
                         />
-                        {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
-
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Company Phone No</label>
-                        <MobileNumberInput
+                        <CustomMobileNumberInput
+                          placeholder="company phone no"
                           name="profile.company_phone"
                           control={control}
-                          error={errors?.profile?.company_phone}
-                          isRequired={false}
+                          errors={errors?.profile?.company_phone}
+                          register={register}
+                          module={'profile'}
                         />
-                        {errors.profile?.company_phone && <div className="text-danger">{errors.profile.company_phone.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

@@ -48,6 +48,7 @@ const Customer = () => {
     { Header: 'S No.', accessor: 'id' },
     { Header: 'Company', accessor: 'company', freeze: true },
     { Header: 'Company Type', accessor: 'company_type' },
+    { Header: 'Category', accessor: 'customCategory.name' },
     { Header: 'Phone No', accessor: 'phone' },
     { Header: 'Official Email', accessor: 'official_email' },
     { Header: 'Currency', accessor: 'currency' },
@@ -227,11 +228,10 @@ const Customer = () => {
     { name: 'currency', placeholder: 'Currency', Dropdown: "yes" },
     { name: 'city', placeholder: 'City', Dropdown: "yes" },
     { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
-    { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
     { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "no" },
   ];
 
   const instructions = ["Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",
@@ -276,26 +276,49 @@ const Customer = () => {
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Customers" user={user} module='customer' button_label="Create" link_to="create" className="btn btn-sm btn-primary me-2" button_label1="Import Data" buttonAttributes1={{ onClick: handleButtonClick }} className1="btn btn-sm btn-secondary"
+              <PageHeader
+                title="Customers"
+                user={user}
+                module="customer"
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "create",
+                    className: "btn btn-sm btn-primary me-2"
+                  },
+                  {
+                    label: "Import Data",
+                    className: "btn btn-sm btn-secondary",
+                    attributes: { onClick: handleButtonClick }
+                  }
+                ]}
                 viewToggleButton={
                   <div className="d-flex align-items-center">
+                    {/* Table View Button */}
                     <button
-                      className={`btn btn-sm me-1 ${viewMode === 'table' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('table')}
+                      className={`btn btn-sm me-1 ${viewMode === "table"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => setViewMode("table")}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
                     </button>
+
+                    {/* Kanban View Button */}
                     <button
-                      className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-outline-primary active' : 'btn-outline-secondary'}`}
-                      onClick={() => setViewMode('kanban')}
+                      className={`btn btn-sm ${viewMode === "kanban"
+                          ? "btn-outline-primary active"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => setViewMode("kanban")}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />
                     </button>
                   </div>
                 }
-
               />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
@@ -327,7 +350,7 @@ const Customer = () => {
                             )}
                           </div>
                         </div>
-                         <div className="col">
+                        <div className="col">
                           <div className="input-group input-group-flush input-group-merge input-group-reverse">
                             <input
                               className="form-control list-search border border-light ps-2"

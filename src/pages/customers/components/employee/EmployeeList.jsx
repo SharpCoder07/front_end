@@ -42,6 +42,7 @@ const EmployeeList = (props) => {
                   <div className="card-header">
                       <div className="card-title">
                           <div className="row align-items-end justify-content-end">
+
                               <div className="col-auto">
                                   <button 
                                       className="btn btn-primary btn-sm" 

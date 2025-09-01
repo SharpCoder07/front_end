@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
@@ -27,7 +27,7 @@ const Designations = () => {
   }
   const columns = [
     { Header: '', accessor: '' },
-    { Header: 'Name', accessor: 'name' , redirect: 'toEdit' },
+    { Header: 'Name', accessor: 'name', redirect: 'toEdit' },
     { Header: 'Description', accessor: 'description' },
     { Header: 'Department', accessor: 'department.name' },
     { Header: 'Status', accessor: 'status' },
@@ -132,15 +132,24 @@ const Designations = () => {
 
   return (
     <>
-        <SidebarContainer />
-        <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
         <AppHeader userData={handleUserData} />
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12 ">
-              <PageHeader title="Designations" button_label="Create" link_to="create"
-                className="btn btn-sm btn-primary me-2" user={user}
-                module="configuration" />
+              <PageHeader
+                title="Designations"
+                user={user}
+                module="designations"
+                buttons={[
+                  {
+                    label: "Create",
+                    to: "/designations/create",
+                    className: "btn btn-sm btn-primary"
+                  }
+                ]}
+              />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                   <div className="card">
