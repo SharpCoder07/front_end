@@ -49,8 +49,8 @@ const CreateCustomerCategory = () => {
             if (res.status === 200) {
                 const data = res?.data?.data || [];
                 const options = data.map(module => ({
-                    label: module.name,  // or `module.title` or whatever your field is
-                    value: module.name
+                    label: module.label,  // or `module.title` or whatever your field is
+                    value: module.label
                 }));
                 setModuleOptions(options);
             }
