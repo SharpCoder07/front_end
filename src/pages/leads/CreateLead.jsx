@@ -20,7 +20,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
-  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch } = useForm({
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch, clearErrors } = useForm({
     shouldFocusError: false,
     mode: "onSubmit",
     defaultValues: {
@@ -276,9 +276,14 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
+  const handleCloseCreateModal= () => {
+    handleClose();
+    clearErrors();
+  };
+
   return (
     <>
-      <Modal show={show} onHide={handleClose} size="lg" centered>
+      <Modal show={show} onHide={handleCloseCreateModal} size="lg" centered>
         <Modal.Header closeButton>
           <Modal.Title>Create Lead</Modal.Title>
         </Modal.Header>
@@ -632,6 +637,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                     }
                   )} placeholder='Enter description' />
                 </Form.Group>
+                {errors?.description && <div className="text-danger">{errors?.description?.message}</div>}
               </div>
               <DynamicFields
                 name='products'
@@ -644,13 +650,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
                 }}
                 attributes={[
                   { type: 'select', name: 'product_id', value: '', options: productList, placeholder: 'Select Product', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-6' },
-                  { type: 'number', name: 'quantity', value: '', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-4', colClass: 'col-12 col-md-4' },
+                  { type: 'number', name: 'quantity', value: '', placeholder: 'Enter Quantity / Licenses', required: true, validationRules: {}, className: 'mb-0', colClass: 'col-12 col-md-4' },
                 ]}
                 onChange={(value) => { }}
               />
             </div>
             <div className='text-end'>
-              <Button variant="danger" size="sm" onClick={handleClose}>Cancel</Button>
+              <Button variant="danger" size="sm" onClick={handleCloseCreateModal}>Cancel</Button>
               <Button variant="primary" size="sm" type="submit" className="ms-2">
                 {isSubmitting ? 'Creating...' : 'Create'}
               </Button>
