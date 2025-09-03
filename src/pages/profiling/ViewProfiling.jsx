@@ -22,7 +22,7 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import { FaRegMessage } from "react-icons/fa6";
 import { LuUserPlus } from "react-icons/lu";
-import { MdOutlineDateRange,MdOutlineEdit } from "react-icons/md";
+import { MdOutlineDateRange, MdOutlineEdit } from "react-icons/md";
 import { FiActivity } from "react-icons/fi";
 import { FaArrowLeft } from 'react-icons/fa';
 
@@ -327,50 +327,54 @@ function ViewProfiling() {
                                     }
                                     user={user}
                                     module='profiling'
-                                    button_label={
-                                        <span className="d-flex align-items-center gap-2">
-                                            <FaRegMessage size={15} />
-                                            Log a Call
-                                        </span>
-                                    }
-                                    button_label1={
-                                        <span className="d-flex align-items-center gap-2">
-                                            <LuUserPlus size={15} />
-                                            Assign
-                                        </span>
-                                    }
-                                    button_label2={
-                                        hasAccess ? (
-                                            <span className="d-flex align-items-center gap-2">
-                                                <FiActivity size={15} />
-                                                Recent Activity
-                                            </span>
-                                        ) : null
-                                    }
-                                    button_label4={
-                                        <NavLink
-                                            to={`/${type}/${id}/edit`}
-                                            className="btn btn-sm bg-recent-activity border border-dark d-flex align-items-center gap-1"
-                                        >
-                                            <MdOutlineEdit size={15} />
-                                            <span>Edit</span>
-                                        </NavLink>
-                                    }
-                                    button_label5={
-                                        <span className="d-flex align-items-center gap-2">
-                                            <MdOutlineDateRange size={15} />
-                                            Assign Field Visit
-                                        </span>
-                                    }
-                                    buttonAttributes={{ onClick: handleShowCallLogModal }}
-                                    buttonAttributes1={{ onClick: handleShowAssignModal }}
-                                    buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                                    buttonAttributes5={{ onClick: handleShowFvAssignModal }}
-                                    className="btn btn-sm bg-recent-activity me-2"
-                                    className1="btn btn-sm bg-recent-activity"
-                                    className2={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
-                                    className4="btn btn-sm"
-                                    className5="btn btn-sm bg-recent-activity ms-2"
+                                    buttons={[
+                                        {
+                                            label: (<span className="d-flex align-items-center gap-2">
+                                                <FaRegMessage size={15} />
+                                                Log a Call
+                                            </span>),
+                                            className: "btn btn-sm me-2 border border-dark",
+                                            attributes: { onClick: handleShowCallLogModal }
+                                        },
+                                        {
+                                            label: (<span className="d-flex align-items-center gap-2">
+                                                <LuUserPlus size={15} />
+                                                Assign
+                                            </span>),
+                                            className: "btn btn-sm border border-dark",
+                                            attributes: { onClick: handleShowAssignModal }
+                                        },
+                                        hasAccess ? {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <FiActivity size={15} />
+                                                    Recent Activity
+                                                </span>
+                                            ),
+                                            className: hasAccess ? "btn btn-sm border border-dark ms-2" : null,
+                                            attributes: { onClick: handleShowRecentActivity }
+                                        } : null,
+
+                                        {
+                                            label: (<span className="d-flex align-items-center gap-2">
+                                                <MdOutlineEdit size={15} />
+                                                Edit
+                                            </span>),
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            to: `/${type}/${id}/edit`
+                                        },
+
+                                        {
+                                            label: <span className="d-flex align-items-center gap-2">
+                                                <MdOutlineDateRange size={15} />
+                                                Assign Field Visit
+                                            </span>,
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            attributes: { onClick: handleShowFvAssignModal }
+                                        }
+
+
+                                    ].filter(Boolean)}
                                 />
                             </div>
                         </div>

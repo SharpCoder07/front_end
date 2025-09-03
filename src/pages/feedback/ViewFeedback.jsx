@@ -245,30 +245,35 @@ const ViewFeedback = () => {
                                             {feedback?.employee?.customer.company || 'N/A'}
                                         </div>
                                     }
-                                    button_label={
-                                        <span className="d-flex align-items-center gap-2">
-                                            <FaRegMessage size={15} />
-                                            Log a Call
-                                        </span>
-                                    }
-                                    button_label1={
-                                        hasAccess ? (
-                                            <span className="d-flex align-items-center gap-2">
-                                                <FiActivity size={15} />
-                                                Recent Activity
-                                            </span>
-                                        ) : null
-                                    }
-                                    className="btn btn-sm bg-recent-activity me-2"
-                                    className1={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
-                                    buttonAttributes={{ onClick: openCallLogModal }}
-                                    buttonAttributes1={{ onClick: handleShowRecentActivity }}
                                     user={user}
                                     module="feedback"
+                                    buttons={[
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <FaRegMessage size={15} />
+                                                    Log a Call
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark me-2",
+                                            attributes: { onClick: openCallLogModal }
+                                        },
+                                        hasAccess
+                                            ? {
+                                                label: (
+                                                    <span className="d-flex align-items-center gap-2">
+                                                        <FiActivity size={15} />
+                                                        Recent Activity
+                                                    </span>
+                                                ),
+                                                className: hasAccess ? "btn btn-sm border border-dark ms-2" : null,
+                                                attributes: { onClick: handleShowRecentActivity }
+                                            }
+                                            : null
+                                    ].filter(Boolean)}
                                 />
                             </div>
                         </div>
-
                         <ViewCard data={feedback}
                             fieldBox1={contactFields}
                             fieldBox1Heading="Contact Information"
@@ -276,7 +281,6 @@ const ViewFeedback = () => {
                             fieldBox2Heading="Product Information"
                             fieldBox3={feedbackFields}
                             fieldBox3Heading="Feedback Information"
-
                         />
                         <RecentActivity
                             type={type}

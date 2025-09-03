@@ -10,7 +10,7 @@ import { maskEmail, maskPhone } from '../../utils/MaskUtils';
 import { userStatusOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
-import {MdOutlineEdit} from "react-icons/md";
+import { MdOutlineEdit } from "react-icons/md";
 import { FaArrowLeft } from 'react-icons/fa';
 import { FiActivity } from "react-icons/fi";
 
@@ -160,26 +160,32 @@ const ViewUser = () => {
                                     }
                                     user={user}
                                     module='user'
-                                    button_label={
-                                        hasAccess ? (
-                                            <span className="d-flex align-items-center gap-2">
-                                                <FiActivity size={15} />
-                                                Recent Activity
-                                            </span>
-                                        ) : null
-                                    }
-                                    button_label4={
-                                        <NavLink
-                                            to={`/${type}/${id}/edit`}
-                                            className="btn btn-sm bg-recent-activity border border-dark d-flex align-items-center gap-1"
-                                        >
-                                            <MdOutlineEdit size={15} />
-                                            <span>Edit</span>
-                                        </NavLink>
-                                    }
-                                    buttonAttributes={{ onClick: handleShowRecentActivity }}
-                                    className={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
-                                    className4="btn btn-sm"
+
+
+                                    buttons={[
+                                        hasAccess
+                                            ? {
+                                                label: (
+                                                    <span className="d-flex align-items-center gap-2">
+                                                        <FiActivity size={15} />
+                                                        Recent Activity
+                                                    </span>
+                                                ),
+                                                className: hasAccess ? "btn btn-sm border border-dark ms-2" : null,
+                                                attributes: { onClick: handleShowRecentActivity }
+                                            }
+                                            : null,
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <MdOutlineEdit size={15} />
+                                                    Edit
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            to: `/${type}/${id}/edit`
+                                        }
+                                    ].filter(Boolean)}
 
                                 />
                             </div>
