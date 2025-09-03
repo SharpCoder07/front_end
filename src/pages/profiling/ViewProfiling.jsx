@@ -194,7 +194,7 @@ function ViewProfiling() {
 
 
     const onSubmitFvAssignee = async (data) => {
-        const fvAssigneeId = data.fvAssignee.map((fvAssignee) => fvAssignee.value);
+        const fvAssigneeId = data?.fvAssignee?.value || data?.fvAssignee.map((fvAssignee) => fvAssignee.value) || [];
         const requestBody = {
             data: {
                 fv_assigned_to: fvAssigneeId
