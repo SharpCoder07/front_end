@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import RecentActivity from "../../components/RecentActivity";
 import LogsTable from "../../components/LogsTable";
 import AppHeader from "../../components/AppHeader";
@@ -11,6 +11,11 @@ import { useForm } from 'react-hook-form';
 import { toast } from "react-toastify";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import ViewCard from '../../components/viewcard/ViewCard';
+import { FiEye } from 'react-icons/fi';
+import { FiActivity } from "react-icons/fi";
+import { FaArrowLeft } from 'react-icons/fa';
+import { FaRegMessage } from "react-icons/fa6";
 
 const ViewFeedback = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -28,6 +33,7 @@ const ViewFeedback = () => {
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
     const { showFullSidebar } = useSidebar();
+    const navigate = useNavigate();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
@@ -159,6 +165,62 @@ const ViewFeedback = () => {
         }
     };
 
+    const contactFields = [
+        {
+            label: 'Customer',
+            key: 'employee', render: (employee) => employee?.customer?.company || 'N/A'
+        },
+        {
+            label: 'Name',
+            key: 'employee',
+            render: (employee) =>
+                `${employee?.first_name || ""} ${employee?.last_name || ""}`.trim() || "N/A",
+        },
+        { label: 'Email', key: 'employee', render: (employee) => employee?.email || 'N/A' },
+    ];
+
+    const feedbackFields = [
+        {
+            label: 'Feedback',
+            key: 'feedback',
+        },
+        {
+            label: 'Ratings',
+            key: 'rating',
+        },
+        {
+            label: 'Feedback Link',
+            key: 'feedbackLink',
+            render: (feedbackLink) =>
+                feedbackLink?.link ? (
+                    <a
+                        href={feedbackLink.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-2"
+                    >
+                        <FiEye />
+                        View
+                    </a>
+                ) : (
+                    "N/A"
+                ),
+        },
+
+    ]
+
+    const productFields = [
+
+        {
+            label: 'Product',
+            key: 'product', render: (product) => product?.name || 'N/A'
+        },
+    ]
+
+    const handleBack = () => {
+        navigate(-1)
+    };
+
     const hasAccess = user?.is_super_admin || (user?.roles?.some(role => role.name.toLowerCase().trim() === "admin"));
 
     return (
@@ -166,66 +228,60 @@ const ViewFeedback = () => {
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
-                <div className="container-fluid">
-                    <div className="row justify-content-center">
-                        <div className="col-12">
-                            <PageHeader
-                                title="View Feedback"
-                                user={user}
-                                module="feedback"
-                                buttons={[
-                                    {
-                                        label: "Log a Call",
-                                        className: "btn btn-sm btn-info",
-                                        attributes: { onClick: openCallLogModal }
-                                    },
-                                    hasAccess && {
-                                        label: "Recent Activity",
-                                        className: "btn btn-sm btn-secondary ms-2",
-                                        attributes: { onClick: handleShowRecentActivity }
-                                    },
-                                    {
-                                        label: "Back",
-                                        to: "/feedbacks",
-                                        className: "btn btn-sm btn-primary ms-2"
+                <div className="container-fluid custom-body-color">
+                    <div>
+                        <div className="d-flex align-items-center ">
+                            <button
+                                className="btn btn-sm btn-light me-2"
+                                onClick={handleBack}
+                                title="Back"
+                            >
+                                <FaArrowLeft />
+                            </button>
+                            <div className='float-end w-100'>
+                                <PageHeader
+                                    title={
+                                        <div className="mb-1">
+                                            {feedback?.employee?.customer.company || 'N/A'}
+                                        </div>
                                     }
-                                ].filter(Boolean)}
-                            />
-                        </div>
-                        <div className="col-12 col-md-12">
-                            <div className="card p-4">
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Name:</label>
-                                    <span>
-                                        {`${feedback?.employee?.first_name || ""} ${feedback?.employee?.last_name || ""}`.trim() || "N/A"}
-                                    </span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Email:</label>
-                                    <span>{feedback?.employee?.email || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Ratings:</label>
-                                    <span>{feedback?.rating || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Customer:</label>
-                                    <span>{feedback?.employee?.customer?.company || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Product:</label>
-                                    <span>{feedback?.product?.name || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Feedback Link:</label>
-                                    <span className="text-primary w-50">{feedback?.feedbackLink?.link || "N/A"}</span>
-                                </div>
-                                <div className="form-group d-flex justify-content-between mb-3">
-                                    <label className="form-label">Feedback:</label>
-                                    <span>{feedback?.feedback || "N/A"}</span>
-                                </div>
+                                    user={user}
+                                    module="feedback"
+                                    buttons={[
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <FaRegMessage size={15} />
+                                                    Log a Call
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark me-2",
+                                            attributes: { onClick: openCallLogModal }
+                                        },
+                                        hasAccess
+                                            ? {
+                                                label: (
+                                                    <span className="d-flex align-items-center gap-2">
+                                                        <FiActivity size={15} />
+                                                        Recent Activity
+                                                    </span>
+                                                ),
+                                                className: hasAccess ? "btn btn-sm border border-dark ms-2" : null,
+                                                attributes: { onClick: handleShowRecentActivity }
+                                            }
+                                            : null
+                                    ].filter(Boolean)}
+                                />
                             </div>
                         </div>
+                        <ViewCard data={feedback}
+                            fieldBox1={contactFields}
+                            fieldBox1Heading="Contact Information"
+                            fieldBox2={productFields}
+                            fieldBox2Heading="Product Information"
+                            fieldBox3={feedbackFields}
+                            fieldBox3Heading="Feedback Information"
+                        />
                         <RecentActivity
                             type={type}
                             show={showRecentActivity}

@@ -387,12 +387,7 @@ const Ticket = ({ customerId, company, planId, superAdmin, customerProducts, sub
                         </div>
                         <div className="card-header">
                             <div className="card-title">
-                                <div className="row align-items-end">
-                                    <div className="col">
-                                        {/* <h2 className="header-title">
-                                            {company}
-                                        </h2> */}
-                                    </div>
+                                <div className="row align-items-end justify-content-end">
                                     <div className="col-auto">
                                         <button
                                         className={`btn btn-sm ${blocked ? "btn-danger" : "btn-primary"}`}

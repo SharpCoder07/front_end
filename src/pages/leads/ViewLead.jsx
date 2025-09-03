@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useParams, NavLink } from 'react-router-dom';
+import { useParams, NavLink, useNavigate } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import LeadsService from '../../services/LeadsService';
-import { FaRegEdit } from "react-icons/fa";
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import LogsTable from '../../components/LogsTable';
@@ -17,11 +16,15 @@ import ViewCard from '../../components/viewcard/ViewCard';
 import { leadStatusOptions } from '../../utils/OptionUtils';
 import ConfirmModal from '../../modals/ConfirmModal';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
-import { useNavigate } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { FaRegMessage } from "react-icons/fa6";
+import { LuUserPlus } from "react-icons/lu";
+import { MdOutlineDateRange, MdTurnRight, MdOutlineEdit } from "react-icons/md";
+import { FiActivity } from "react-icons/fi";
+import { FaArrowLeft } from 'react-icons/fa';
 
 function ViewLead() {
     const { id } = useParams();
@@ -56,10 +59,7 @@ function ViewLead() {
         setUser(user);
     }
 
-    const fields = [
-        { label: 'Contact Person Name', key: 'name' },
-        { label: 'Email', key: 'email', mask: maskEmail },
-        { label: 'Phone', key: 'phone', mask: maskPhone },
+    const leadFields = [
         { label: 'Company', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
         { label: 'Address', key: 'address' },
@@ -67,28 +67,24 @@ function ViewLead() {
         { label: 'State', key: 'state' },
         { label: 'Country', key: 'country' },
         { label: 'Zip Code', key: 'zipcode' },
+        { label: 'Website', key: 'website' },
         { label: 'No. of users/Licence', key: 'value' },
         { label: 'Tags', key: 'tags' },
         { label: 'Source', key: 'source' },
-        { label: 'Designation', key: 'designation' },
         { label: 'Reason', key: 'reason' },
-        { label: 'No. of employees', key: 'employee_count' },
         { label: 'BOM (Bill of material) size', key: 'bom' },
-        { label: 'Website', key: 'website' },
-        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
-        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
-        { label: 'Field Visit Assigned To', key: 'fvAssignedTo', render: (fvAssignedTo) => fvAssignedTo?.name || 'N/A' },
-        { label: 'Field Visit Assigned By', key: 'fvAssignedBy', render: (fvAssignedBy) => fvAssignedBy?.name || 'N/A' },
-        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
-        { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
-        {
-            label: 'Products', key: 'products', render: (products) => {
-                if (!products || products.length === 0) return 'N/A';
-                return products.map((product, index) => (
-                    <span key={index} className="badge bg-primary me-1">{product.name} <span className="badge bg-danger me-1">QTY: {product.LeadProduct?.quantity} </span></span>
-                ));
-            }
-        },
+        { label: 'No. of employees', key: 'employee_count' },
+        { label: 'Linkedin Url', key: 'linkedin_url' },
+    ];
+    const contactFields = [
+        { label: 'Contact Person Name', key: 'name' },
+        { label: 'Email', key: 'email', mask: maskEmail },
+        { label: 'Phone', key: 'phone', mask: maskPhone },
+        { label: 'Designation', key: 'designation' },
+        { label: 'Department', key: 'department' },
+    ];
+
+    const statusFields = [
         {
             label: 'Status',
             key: 'status',
@@ -99,9 +95,30 @@ function ViewLead() {
 
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
-        }
+        },
 
+        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
+        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
+        { label: 'Field Visit Assigned To', key: 'fvAssignedTo', render: (fvAssignedTo) => fvAssignedTo?.name || 'N/A' },
+        { label: 'Field Visit Assigned By', key: 'fvAssignedBy', render: (fvAssignedBy) => fvAssignedBy?.name || 'N/A' },
+        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
+        { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
+
+    ]
+
+    const productFields = [
+        {
+            label: 'Products', key: 'products', render: (products) => {
+                if (!products || products.length === 0) return 'N/A';
+                return products.map((product, index) => (
+                    <span key={index} className="badge bg-primary me-1">
+                        {product.name} <span className="badge bg-danger me-1">QTY: {product.LeadProduct?.quantity}</span>
+                    </span>
+                ));
+            }
+        },
     ];
+
 
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
@@ -332,65 +349,118 @@ function ViewLead() {
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
-                <div className="container-fluid">
-                    <div className="row">
-                        <PageHeader
-                            title="Customer Lead"
-                            user={user}
-                            module="lead"
-                            buttons={[
-                                {
-                                    label: "Log a Call",
-                                    className: "btn btn-sm btn-primary me-2",
-                                    attributes: { onClick: handleShowCallLogModal }
-                                },
-                                {
-                                    label: "Assign",
-                                    className: "btn btn-sm btn-primary",
-                                    attributes: { onClick: handleShowAssignModal }
-                                },
-                                {
-                                    label: "Convert to Customer",
-                                    className: "btn btn-sm btn-primary ms-2",
-                                    attributes: { onClick: handleShowConfirmModal }
-                                },
-                                hasAccess && {
-                                    label: "Recent Activity",
-                                    className: "btn btn-sm btn-primary ms-2",
-                                    attributes: { onClick: handleShowRecentActivity }
-                                },
-                                {
-                                    label: "Assign Field Visit",
-                                    className: "btn btn-sm btn-primary ms-2",
-                                    attributes: { onClick: handleShowFvAssignModal }
-                                },
-                                {
-                                    label: "Back",
-                                    className: "btn btn-sm btn-danger ms-2",
-                                    attributes: { onClick: handleBack }
-                                },
-                            ].filter(Boolean)} // removes false/null buttons
-                        />
+                <div className="container-fluid custom-body-color">
+                    <div>
+                        <div className="d-flex align-items-center ">
+                            <button
+                                className="btn btn-sm btn-light me-2"
+                                onClick={handleBack}
+                                title="Back"
+                            >
+                                <FaArrowLeft />
+                            </button>
+                            <div className='float-end w-100'>
+                                <PageHeader
+                                    title={
+                                        <div className="mb-1">
+                                            {lead?.company || 'N/A'}
+                                        </div>
+                                    }
+                                    user={user}
+                                    module='lead'
+                                    buttons={[
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <FaRegMessage size={15} />
+                                                    Log a Call
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark me-2",
+                                            attributes: { onClick: handleShowCallLogModal }
+                                        },
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <LuUserPlus size={15} />
+                                                    Assign
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark",
+                                            attributes: { onClick: handleShowAssignModal }
+                                        },
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <MdTurnRight size={15} />
+                                                    Make Customer
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            attributes: { onClick: handleShowConfirmModal }
+                                        },
+                                        hasAccess
+                                            ? {
+                                                label: (
+                                                    <span className="d-flex align-items-center gap-2">
+                                                        <FiActivity size={15} />
+                                                        Recent Activity
+                                                    </span>
+                                                ),
+                                                className: "btn btn-sm border border-dark ms-2",
+                                                attributes: { onClick: handleShowRecentActivity }
+                                            }
+                                            : null,
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <MdOutlineEdit size={15} />
+                                                    Edit
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            to: `/leads/${id}/edit`
+                                        },
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <MdOutlineDateRange size={15} />
+                                                    Assign Field Visit
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            attributes: { onClick: handleShowFvAssignModal }
+                                        }
+                                    ].filter(Boolean)}
 
-                        <div className="container card p-3">
-                            <div>
+                                />
+                            </div>
+                        </div>
+                        {/* <div>
+
                                 <NavLink className='float-end pb-4' to={`/leads/${id}/edit`}>
                                     <FaRegEdit size={20} />
                                 </NavLink>
-                            </div>
-                            <div className="row">
-                                <ViewCard data={lead}
-                                    handleShowStatusModal={handleShowStatusModal}
-                                    fields={fields} />
+                            </div> */}
+                        <ViewCard data={lead}
+                            handleShowStatusModal={handleShowStatusModal}
+                            fieldBox1={contactFields}
+                            fieldBox1Heading="Contact Information"
+                            fieldBox2={statusFields}
+                            fieldBox2Heading="Status Information"
+                            fieldBox3={leadFields}
+                            fieldBox3Heading="lead Information"
+                            fieldBox4={productFields}
+                            fieldBox4Heading="Product Information"
+                        />
 
-                                <RecentActivity
-                                    type={type}
-                                    show={showRecentActivity}
-                                    onHide={handleClosRecentActivity}
-                                />
-                            </div>
-                            <LogsTable allCallLogs={allCallLogs} />
-                        </div>
+                        <RecentActivity
+                            type={type}
+                            show={showRecentActivity}
+                            onHide={handleClosRecentActivity}
+                        />
+
+                        <LogsTable allCallLogs={allCallLogs} />
                     </div>
                 </div>
                 {/* Call Logs Modal */}

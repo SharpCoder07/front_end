@@ -3,7 +3,7 @@ import { useParams, NavLink } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
-import { FaRegEdit } from "react-icons/fa";
+
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
@@ -20,6 +20,11 @@ import { useNavigate, useLocation } from "react-router-dom";
 import FvAssign from '../../modals/FvAssign';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { FaRegMessage } from "react-icons/fa6";
+import { LuUserPlus } from "react-icons/lu";
+import { MdOutlineDateRange, MdOutlineEdit } from "react-icons/md";
+import { FiActivity } from "react-icons/fi";
+import { FaArrowLeft } from 'react-icons/fa';
 
 function ViewProfiling() {
     const { id } = useParams();
@@ -66,28 +71,31 @@ function ViewProfiling() {
             },
         });
     };
-    const fields = [
-        { label: 'Name', key: 'name' },
-        { label: 'Email', key: 'email', mask: maskEmail },
-        { label: 'Phone No', key: 'phone', mask: maskPhone },
-        { label: 'Mobile No', key: 'mobile_no', mask: maskPhone },
+    const profilingFields = [
+        { label: 'Company', key: 'company' },
+        { label: 'Company Type', key: 'company_type' },
+        { label: 'Source', key: 'source' },
+        { label: 'Industry Type', key: 'industry_type' },
+        { label: 'Employee Count', key: 'employee_count' },
+        { label: 'Linkedin Url', key: 'linkedin_url' },
         { label: 'Address', key: 'address' },
         { label: 'City', key: 'city' },
         { label: 'State', key: 'state' },
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
-        { label: 'Company', key: 'company' },
-        { label: 'Company Type', key: 'company_type' },
+
+    ];
+
+    const contactFields = [
+        { label: 'Name', key: 'name' },
+        { label: 'Email', key: 'email', mask: maskEmail },
+        { label: 'Phone No', key: 'phone', mask: maskPhone },
+        { label: 'Mobile No', key: 'mobile_no', mask: maskPhone },
         { label: 'Designation', key: 'designation' },
-        { label: 'Source', key: 'source' },
-        { label: 'Industry Type', key: 'industry_type' },
-        { label: 'Employee Count', key: 'employee_count' },
-        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
-        { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
-        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
-        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
-        { label: 'Field Visit Assigned To', key: 'fvAssignedTo', render: (fvAssignedTo) => fvAssignedTo?.name || 'N/A' },
-        { label: 'Field Visit Assigned By', key: 'fvAssignedBy', render: (fvAssignedBy) => fvAssignedBy?.name || 'N/A' },
+        { label: 'Department', key: 'department' },
+    ];
+
+    const statusFields = [
         {
             label: 'Status',
             key: 'status',
@@ -95,12 +103,21 @@ function ViewProfiling() {
                 const statusOption = profilingStatusOptions.find(option => option.value === status);
                 const badgeClass = statusOption ? statusOption.badgeClass : 'badge bg-secondary';
                 const statusText = statusOption ? statusOption.label : 'Unknown';
-
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
-        }
-
+        },
+        { label: 'Assigned To', key: 'assignedTo', render: (assignedTo) => assignedTo?.name || 'N/A' },
+        { label: 'Assigned By', key: 'assignedBy', render: (assignedBy) => assignedBy?.name || 'N/A' },
+        { label: 'Field Visit Assigned To', key: 'fvAssignedTo', render: (fvAssignedTo) => fvAssignedTo?.name || 'N/A' },
+        { label: 'Field Visit Assigned By', key: 'fvAssignedBy', render: (fvAssignedBy) => fvAssignedBy?.name || 'N/A' },
+        { label: 'Created By', key: 'createdBy', render: (createdBy) => createdBy?.name || 'N/A' },
+        { label: 'Created At', key: 'createdAt', render: (createdAt) => new Date(createdAt).toLocaleString() },
     ];
+
+    const productFields = [
+        { label: 'Products', key: 'product', render: (product) => product?.name || 'N/A' },
+    ];
+
 
     const today = new Date().toISOString().split('T')[0];
     const [allCallLogs, setAllCallLogs] = useState([]);
@@ -291,60 +308,96 @@ function ViewProfiling() {
             <SidebarContainer />
             <div className={`main-content ${showFullSidebar ? '' : 'expanded'}`}>
                 <AppHeader userData={handleUserData} />
-                <div className="container-fluid">
-                    <div className="row">
-                        <PageHeader
-                            title="Profiling"
-                            user={user}
-                            module="profiling"
-                            buttons={[
-                                {
-                                    label: "Log a Call",
-                                    className: "btn btn-sm btn-primary me-2",
-                                    attributes: { onClick: handleShowCallLogModal }
-                                },
-                                {
-                                    label: "Assign",
-                                    className: "btn btn-sm btn-primary",
-                                    attributes: { onClick: handleShowAssignModal }
-                                },
-                                hasAccess && {
-                                    label: "Recent Activity",
-                                    className: "btn btn-sm btn-primary ms-2",
-                                    attributes: { onClick: handleShowRecentActivity }
-                                },
-                                {
-                                    label: "Assign Field Visit",
-                                    className: "btn btn-sm btn-primary ms-2",
-                                    attributes: { onClick: handleShowFvAssignModal }
-                                },
-                                {
-                                    label: "Back",
-                                    className: "btn btn-sm btn-danger ms-2",
-                                    attributes: { onClick: handleBack }
-                                },
-                            ].filter(Boolean)}
-                        />
+                <div className="container-fluid custom-body-color">
+                    <div>
+                        <div className="d-flex align-items-center ">
+                            <button
+                                className="btn btn-sm btn-light me-2"
+                                onClick={handleBack}
+                                title="Back"
+                            >
+                                <FaArrowLeft />
+                            </button>
+                            <div className='float-end w-100'>
+                                <PageHeader
+                                    title={
+                                        <div className="mb-1">
+                                            {profile?.company || 'N/A'}
+                                        </div>
+                                    }
+                                    user={user}
+                                    module='profiling'
+                                    buttons={[
+                                        {
+                                            label: (<span className="d-flex align-items-center gap-2">
+                                                <FaRegMessage size={15} />
+                                                Log a Call
+                                            </span>),
+                                            className: "btn btn-sm me-2 border border-dark",
+                                            attributes: { onClick: handleShowCallLogModal }
+                                        },
+                                        {
+                                            label: (<span className="d-flex align-items-center gap-2">
+                                                <LuUserPlus size={15} />
+                                                Assign
+                                            </span>),
+                                            className: "btn btn-sm border border-dark",
+                                            attributes: { onClick: handleShowAssignModal }
+                                        },
+                                        hasAccess ? {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <FiActivity size={15} />
+                                                    Recent Activity
+                                                </span>
+                                            ),
+                                            className: hasAccess ? "btn btn-sm border border-dark ms-2" : null,
+                                            attributes: { onClick: handleShowRecentActivity }
+                                        } : null,
 
-                        <div className="container card p-3">
-                            <div>
-                                <NavLink className='float-end pb-4' to={`/${type}/${id}/edit`}>
-                                    <FaRegEdit size={20} />
-                                </NavLink>
-                            </div>
-                            <div className="row">
-                                <ViewCard data={profile}
-                                    handleShowStatusModal={handleShowStatusModal}
-                                    fields={fields} />
+                                        {
+                                            label: (<span className="d-flex align-items-center gap-2">
+                                                <MdOutlineEdit size={15} />
+                                                Edit
+                                            </span>),
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            to: `/${type}/${id}/edit`
+                                        },
 
-                                <RecentActivity
-                                    type={type}
-                                    show={showRecentActivity}
-                                    onHide={handleClosRecentActivity}
+                                        {
+                                            label: <span className="d-flex align-items-center gap-2">
+                                                <MdOutlineDateRange size={15} />
+                                                Assign Field Visit
+                                            </span>,
+                                            className: "btn btn-sm border border-dark ms-2",
+                                            attributes: { onClick: handleShowFvAssignModal }
+                                        }
+
+
+                                    ].filter(Boolean)}
                                 />
                             </div>
-                            <LogsTable allCallLogs={allCallLogs} />
                         </div>
+
+                        <ViewCard data={profile}
+                            handleShowStatusModal={handleShowStatusModal}
+                            fieldBox1={contactFields}
+                            fieldBox1Heading="Contact Information"
+                            fieldBox2={statusFields}
+                            fieldBox2Heading="Status Information"
+                            fieldBox3={profilingFields}
+                            fieldBox3Heading="Profiling Information"
+                            fieldBox4={productFields}
+                            fieldBox4Heading="Product Information"
+                        />
+
+                        <RecentActivity
+                            type={type}
+                            show={showRecentActivity}
+                            onHide={handleClosRecentActivity}
+                        />
+                        <LogsTable allCallLogs={allCallLogs} />
+
                     </div>
                 </div>
 

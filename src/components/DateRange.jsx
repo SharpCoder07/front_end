@@ -65,7 +65,7 @@ const DateRange = ({ value, onDateChange }) => {
         <div
             id="reportrange"
             ref={containerRef}
-            className="bg-white p-2 d-flex align-items-center justify-content-between w-100"
+            className="bg-white p-2 d-flex align-items-center justify-content-between w-100 border border-1 rounded"
             style={{ cursor: 'pointer' }}
         >
             <div>
