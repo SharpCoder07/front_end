@@ -23,8 +23,6 @@ import ColumnSelector from '../../components/ColumnSelector';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
-import { RiPassExpiredLine } from "react-icons/ri";
-import { FaShoppingCart, FaBan} from "react-icons/fa";
 
 
 
@@ -46,7 +44,7 @@ const Customer = () => {
   const [user, setUser] = useState({});
   const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
   const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
-  const [tab, setTab] = useState('all');
+  const [activeTab, setActiveTab] = useState('all');
 
   const columns = [
     { Header: '', accessor: '' },
@@ -93,7 +91,7 @@ const Customer = () => {
         filters: appliedFilters,
         sortBy: sortConfig.sortBy,
         sortOrder: sortConfig.sortOrder,
-        order: tab,
+        order: activeTab,
       }
 
       // If date range selected, merge it into filters
@@ -130,7 +128,7 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, sortConfig.sortBy, sortConfig.sortOrder, tab, dateRange.startDate, dateRange.endDate, viewMode, currentPage, setCurrentPage]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, sortConfig.sortBy, sortConfig.sortOrder, activeTab, dateRange.startDate, dateRange.endDate, viewMode, currentPage, setCurrentPage]);
 
   useEffect(() => {
     if (isReady) {
@@ -237,6 +235,7 @@ const Customer = () => {
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
     { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
+    { name: 'cust_cat_id', placeholder: 'Custom Category', Dropdown: "yes" },
     { name: 'tags', placeholder: 'Tags', Dropdown: "no" },
   ];
 
@@ -274,6 +273,13 @@ const Customer = () => {
     }
   }
 
+  const headerTabs = [
+    { label: 'All Customers', tab: 'all' },
+    { label: 'Active Orders', tab: 'active' },
+    { label: 'Expired Orders', tab: 'expired' },
+    { label: 'Inactive Orders', tab: 'inactive' }
+  ];
+
   return (
     <>
       <SidebarContainer />
@@ -285,6 +291,9 @@ const Customer = () => {
               <PageHeader
                 title="Customers"
                 user={user}
+                headerTabs={headerTabs}
+                setActiveTab={setActiveTab}
+                activeTab={activeTab}
                 module="customer"
                 buttons={[
                   {
@@ -303,13 +312,10 @@ const Customer = () => {
                     {/* Table View Button */}
                     <button
                       className={`btn btn-sm me-1 ${viewMode === "table"
-                          ? "btn-outline-primary active"
-                          : "btn-outline-secondary"
+                        ? "btn-outline-primary active"
+                        : "btn-outline-secondary"
                         }`}
-                      onClick={() => {
-                        setViewMode("table");
-                        setTab("all");
-                      }}
+                      onClick={() => setViewMode("table")}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
@@ -318,50 +324,17 @@ const Customer = () => {
                     {/* Kanban View Button */}
                     <button
                       className={`btn btn-sm me-1 ${viewMode === "kanban"
-                          ? "btn-outline-primary active"
-                          : "btn-outline-secondary"
+                        ? "btn-outline-primary active"
+                        : "btn-outline-secondary"
                         }`}
                       onClick={() => setViewMode("kanban")}
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />
                     </button>
-
-                    {/* All Customers Button */}
-                    <button
-                      className={`btn btn-sm me-1 ${tab === "active"
-                          ? "btn-outline-primary"
-                          : "btn-outline-secondary"
-                        }`}
-                      onClick={() => setTab("active")}
-                      title="Customers With Active Orders"
-                    >
-                      <FaShoppingCart size={20} />
-                    </button>
-
-                    <button
-                      className={`btn btn-sm  me-1 ${tab === "expired"
-                          ? "btn-outline-primary"
-                          : "btn-outline-secondary"
-                        }`}
-                      onClick={() => setTab("expired")}
-                      title="With Expired Orders"
-                    >
-                      <RiPassExpiredLine size={20} />
-                    </button>
-
-                    <button
-                      className={`btn btn-sm  me-1 ${tab === "inactive"
-                          ? "btn-outline-primary"
-                          : "btn-outline-secondary"
-                        }`}
-                      onClick={() => setTab("inactive")}
-                      title="Not Active"
-                    >
-                      <FaBan size={20} />
-                    </button>
                   </div>
                 }
+
               />
               <div className="tab-content">
                 <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
