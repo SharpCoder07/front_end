@@ -191,7 +191,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                                             return true;
                                         },
                                     })}
-                                    min={ConvertToInputDate(new Date())}
+                                    // min={ConvertToInputDate(new Date())}
                                     className={`form-control ${errors.start_date ? 'is-invalid' : ''}`}
                                 />
                                 {errors.start_date && <span className="text-danger mt-2">{errors.start_date.message}</span>}

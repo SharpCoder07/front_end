@@ -74,7 +74,6 @@ const CreateCustomerCategory = () => {
 
     const onSubmit = async (data) => {
         try {
-            console.log('Form submitted with data:', data);
             const formData = new FormData();
             formData.append('name', data?.name);
             formData.append('parent_id', data?.parent_id ?? null);
@@ -82,7 +81,7 @@ const CreateCustomerCategory = () => {
             //For future image use
             // if (data.icon && data.icon.length > 0) {
             //     formData.append('icon', image);
-            // }
+            // }    
 
             const res = await CustomCategoryService.create(formData);
             if (res.status === 201) {
