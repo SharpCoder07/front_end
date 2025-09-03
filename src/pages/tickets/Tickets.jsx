@@ -42,7 +42,7 @@ const Tickets = () => {
     const offset = (currentPage - 1) * itemsPerPage;
     const [appliedFilters, setAppliedFilters] = useState({});
     const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
-    const { formState: { errors, isSubmitting }, control, handleSubmit, reset, register, setValue } = useForm();
+    const { formState: { errors, isSubmitting }, control, handleSubmit, reset, register, setValue, clearErrors } = useForm();
     const [activeTab, setActiveTab] = useState('support');
     const [showStatusPriorityModal, setShowStatusPriorityModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -294,6 +294,7 @@ const Tickets = () => {
         setShowSubscriptionTicket(false);
         setShowCreateAnonymousTicket(false);
         setSelectedTickets([]);
+        clearErrors();
     };
     const handleAssign = async (id, type) => {
         if (id && !Array.isArray(id)) {

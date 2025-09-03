@@ -100,7 +100,7 @@ const Lead = () => {
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const handleCloseCreateModal = () => setShowCreateModal(false);
+
   const handleShowCreateModal = () => setShowCreateModal(true);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
@@ -348,10 +348,12 @@ const Lead = () => {
     fetchAssignees();
     setSelectedRows(leadIds);
     setShowAssignModal(true);
+    reset();
   }
   const handleCloseAssignModal = () => {
     setShowAssignModal(false);
     setSelectedRows([]);
+    reset();
   };
   const handleShowFvAssignModal = (leadIds) => {
     fetchAssignees();
@@ -361,6 +363,7 @@ const Lead = () => {
   const handleCloseFvAssignModal = () => {
     setShowFvAssignModal(false);
     setSelectedRows([]);
+    reset();
   };
   const handleShowStatusModal = (leadId) => {
     setSelectedLeadId(leadId);
@@ -370,6 +373,11 @@ const Lead = () => {
   const handleCloseStatusModal = () => {
     setShowStatusModal(false);
     setSelectedLeadId(null);
+    reset();
+  };
+  const handleCloseCreateModal = () => {
+    setShowCreateModal(false);
+    reset();
   };
 
   const handleSelectAllChange = (e) => {
