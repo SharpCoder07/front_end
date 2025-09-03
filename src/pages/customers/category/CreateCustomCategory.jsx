@@ -11,15 +11,17 @@ import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
+import { Nav } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
     const [user, setUser] = useState(null);
     const { showFullSidebar } = useSidebar();
     const [loading, setLoading] = useState(false);
     const [categoryOptions, setCategoryOptions] = useState([]);
-    const [image, setImage] = useState(null);
+    // const [image, setImage] = useState(null);
     const [moduleOptions, setModuleOptions] = useState([]);
-
+    const navigate = useNavigate();
     const fetchCustomerCategoryOptions = useCallback(async (inputValue) => {
         setLoading(true);
         try {
@@ -49,7 +51,7 @@ const CreateCustomerCategory = () => {
             if (res.status === 200) {
                 const data = res?.data?.data || [];
                 const options = data.map(module => ({
-                    label: module.name,  // or `module.title` or whatever your field is
+                    label: module.label,  // or `module.title` or whatever your field is
                     value: module.name
                 }));
                 setModuleOptions(options);
@@ -75,17 +77,20 @@ const CreateCustomerCategory = () => {
             console.log('Form submitted with data:', data);
             const formData = new FormData();
             formData.append('name', data?.name);
-            formData.append('parent_id', data?.parent_id);
-            formData.append('type', data?.type?.label);
-
-            if (data.icon && data.icon.length > 0) {
-                formData.append('icon', image);
-            }
+            formData.append('parent_id', data?.parent_id ?? null);
+            formData.append('type', data?.type?.value ?? '');
+            //For future image use
+            // if (data.icon && data.icon.length > 0) {
+            //     formData.append('icon', image);
+            // }
 
             const res = await CustomCategoryService.create(formData);
             if (res.status === 201) {
                 toast.success(res?.data?.message);
                 reset()
+                setTimeout(() => {
+                    window.location.href = '/custom-categories';
+                }, 1000);
             }
         } catch (error) {
             handleApiError(error)
@@ -152,7 +157,7 @@ const CreateCustomerCategory = () => {
                                                         {...register("icon")}
                                                         accept="image/*"
                                                         onChange={(e) => {
-                                                            setImage(e.target.files[0]);
+                                                            // setImage(e.target.files[0]);
                                                         }}
                                                     />
                                                     {errors.icon && (
