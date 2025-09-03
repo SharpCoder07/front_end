@@ -336,7 +336,7 @@ const Customer = () => {
                       onClick={() => setTab("active")}
                       title="Customers With Active Orders"
                     >
-                      <FaShoppingCart color="green" size={20} />
+                      <FaShoppingCart size={20} />
                     </button>
 
                     <button
@@ -347,7 +347,7 @@ const Customer = () => {
                       onClick={() => setTab("expired")}
                       title="With Expired Orders"
                     >
-                      <RiPassExpiredLine color="red" size={20} />
+                      <RiPassExpiredLine size={20} />
                     </button>
 
                     <button
@@ -358,7 +358,7 @@ const Customer = () => {
                       onClick={() => setTab("inactive")}
                       title="Not Active"
                     >
-                      <FaBan  color="red" size={20} />
+                      <FaBan size={20} />
                     </button>
                   </div>
                 }
