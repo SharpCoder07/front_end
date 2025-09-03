@@ -3,7 +3,6 @@ import { useParams, NavLink } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import TasksService from '../../services/TasksService';
-import { FaRegEdit } from "react-icons/fa";
 import { useForm } from 'react-hook-form';
 import UsersService from '../../services/UsersService';
 import { toast } from 'react-toastify';
@@ -18,7 +17,7 @@ import { priorityOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import { LuUserPlus } from "react-icons/lu";
-import { MdOutlineDateRange,MdOutlineEdit} from "react-icons/md";
+import { MdOutlineEdit } from "react-icons/md";
 import { FiActivity } from "react-icons/fi";
 import { FaArrowLeft } from 'react-icons/fa';
 
@@ -262,36 +261,43 @@ function ViewTask() {
                       {task?.company?.name || 'N/A'}
                     </div>
                   }
-                  button_label={
-                    <span className="d-flex align-items-center gap-2">
-                      <LuUserPlus size={15} />
-                      Assign
-                    </span>
-                  }
-                  button_label1={
-                    hasAccess ? (
-                      <span className="d-flex align-items-center gap-2">
-                        <FiActivity size={15} />
-                        Recent Activity
-                      </span>
-                    ) : null
-                  }
-                  button_label4={
-                    <NavLink
-                      to={`/tasks/${id}/edit`}
-                      className="btn btn-sm bg-recent-activity border border-dark d-flex align-items-center gap-1"
-                    >
-                      <MdOutlineEdit size={15} />
-                      <span>Edit</span>
-                    </NavLink>
-                  }
-                  buttonAttributes={{ onClick: handleShowAssignModal }}
-                  buttonAttributes1={{ onClick: handleShowRecentActivity }}
-                  className="btn btn-sm bg-recent-activity"
-                  className1={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
-                  className4="btn btn-sm"
                   user={user}
                   module="tasks"
+                  buttons={[
+                    {
+                      label: (
+                        <span className="d-flex align-items-center gap-2">
+                          <LuUserPlus size={15} />
+                          Assign
+                        </span>
+                      ),
+                      className: "btn btn-sm border border-dark",
+                      attributes: { onClick: handleShowAssignModal }
+                    },
+                    hasAccess ? {
+                      label: (
+                        <span className="d-flex align-items-center gap-2">
+                          <FiActivity size={15} />
+                          Recent Activity
+                        </span>
+                      ),
+                      className: hasAccess ? "btn btn-sm border border-dark ms-2" : null,
+                      attributes: { onClick: handleShowRecentActivity }
+                    } : null,
+
+                    {
+                      label: (
+                        <span className="d-flex align-items-center gap-2">
+                          <MdOutlineEdit size={15} />
+                          Edit
+                        </span>
+                      ),
+                      className: "btn btn-sm border border-dark ms-2",
+                      to: `/tasks/${id}/edit`
+                    },
+
+                  ].filter(Boolean)}
+
                 />
               </div>
             </div>

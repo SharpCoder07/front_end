@@ -177,7 +177,7 @@ const Profiling = ({ type, removeCreateButton }) => {
           <h4 className="mb-1 fs-5">Phone :</h4>
           <h5 className="mb-1 text-secondary fw-normal">
             <MaskedField
-              value={item.phone || item.mobile_no || 'N/A'}
+              value={item.phone || 'N/A'}
               isUnmasked={visibleField.id === item.id && visibleField.type === 'phone'}
               onToggle={() => toggleVisibility(item.id, 'phone')}
               maskFn={maskPhone}
@@ -407,7 +407,7 @@ const Profiling = ({ type, removeCreateButton }) => {
     { name: 'name', placeholder: 'Name', Dropdown: "yes" },
     { name: 'email', placeholder: 'Email', Dropdown: "yes" },
     { name: 'phone', placeholder: 'Phone No', Dropdown: "yes" },
-    { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
+    // { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
     // { name: 'department', placeholder: 'Department' , Dropdown : "no" },
     { name: 'designation', placeholder: 'Designation', Dropdown: "no" },
     { name: 'source', placeholder: 'Source', Dropdown: "yes", },
