@@ -23,6 +23,10 @@ import ColumnSelector from '../../components/ColumnSelector';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
+import { RiPassExpiredLine } from "react-icons/ri";
+import { FaShoppingCart, FaBan} from "react-icons/fa";
+
+
 
 const Customer = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit, isReady } = usePreservedFilters("/customers");
@@ -42,6 +46,7 @@ const Customer = () => {
   const [user, setUser] = useState({});
   const [sortConfig, setSortConfig] = useState({ sortBy: '', sortOrder: '' });
   const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
+  const [tab, setTab] = useState('all');
 
   const columns = [
     { Header: '', accessor: '' },
@@ -88,6 +93,7 @@ const Customer = () => {
         filters: appliedFilters,
         sortBy: sortConfig.sortBy,
         sortOrder: sortConfig.sortOrder,
+        order: tab,
       }
 
       // If date range selected, merge it into filters
@@ -124,7 +130,7 @@ const Customer = () => {
     } finally {
       setLoading(false);
     }
-  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, sortConfig.sortBy, sortConfig.sortOrder, viewMode, currentPage, setCurrentPage, dateRange.startDate, dateRange.endDate]);
+  }, [itemsPerPage, debouncedSearchTerm, offset, appliedFilters, sortConfig.sortBy, sortConfig.sortOrder, tab, dateRange.startDate, dateRange.endDate, viewMode, currentPage, setCurrentPage]);
 
   useEffect(() => {
     if (isReady) {
@@ -300,7 +306,10 @@ const Customer = () => {
                           ? "btn-outline-primary active"
                           : "btn-outline-secondary"
                         }`}
-                      onClick={() => setViewMode("table")}
+                      onClick={() => {
+                        setViewMode("table");
+                        setTab("all");
+                      }}
                       title="Table View"
                     >
                       <MdFormatListBulleted size={20} />
@@ -308,7 +317,7 @@ const Customer = () => {
 
                     {/* Kanban View Button */}
                     <button
-                      className={`btn btn-sm ${viewMode === "kanban"
+                      className={`btn btn-sm me-1 ${viewMode === "kanban"
                           ? "btn-outline-primary active"
                           : "btn-outline-secondary"
                         }`}
@@ -316,6 +325,40 @@ const Customer = () => {
                       title="Kanban View"
                     >
                       <PiSquaresFour size={20} />
+                    </button>
+
+                    {/* All Customers Button */}
+                    <button
+                      className={`btn btn-sm me-1 ${tab === "active"
+                          ? "btn-outline-primary"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => setTab("active")}
+                      title="Customers With Active Orders"
+                    >
+                      <FaShoppingCart color="green" size={20} />
+                    </button>
+
+                    <button
+                      className={`btn btn-sm  me-1 ${tab === "expired"
+                          ? "btn-outline-primary"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => setTab("expired")}
+                      title="With Expired Orders"
+                    >
+                      <RiPassExpiredLine color="red" size={20} />
+                    </button>
+
+                    <button
+                      className={`btn btn-sm  me-1 ${tab === "inactive"
+                          ? "btn-outline-primary"
+                          : "btn-outline-secondary"
+                        }`}
+                      onClick={() => setTab("inactive")}
+                      title="Not Active"
+                    >
+                      <FaBan  color="red" size={20} />
                     </button>
                   </div>
                 }
