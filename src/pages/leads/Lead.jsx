@@ -416,7 +416,6 @@ const Lead = () => {
   const assignUnAssignOptions = [
     { label: 'Assign', value: 'assign' },
     { label: 'Unassign', value: 'unassign' },
-    { label: 'Rescheduled', value: 'rescheduled' },
   ];
   const filterFields = [
     { name: 'company', placeholder: 'Company', Dropdown: "yes" },
@@ -434,8 +433,9 @@ const Lead = () => {
     { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
     { name: 'fv_assigned_to', placeholder: 'Fied Visit Assigned To', Dropdown: "yes" },
     { name: 'fv_assigned_by', placeholder: 'Fied Visit Assigned By', Dropdown: "yes" },
-    { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes", options: assignUnAssignOptions },
+    { name: 'assignment_status', placeholder: 'Assignment', Dropdown: "yes", options: assignUnAssignOptions },
     { name: 'tags', placeholder: 'Tags', Dropdown: "yes" },
+    { name: 'rescheduled_at', placeholder: 'Rescheduled At', Checkbox: "yes" },
   ];
 
   const handleDelete = async (id) => {
