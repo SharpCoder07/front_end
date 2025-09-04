@@ -81,10 +81,6 @@ const EmployeeForm = (props) => {
     useEffect(() => {
         const fetchDepartments = async () => {
             try {
-                // const response = await DepartmentService.listAll();
-                // const departmentData = response.data.data;
-                // setDepartments(departmentData);
-
                 if (props.editData) {
                     const designationObject = props.editData?.designation
                         ? { value: props.editData.designation.id, label: props.editData.designation.name }
@@ -97,10 +93,6 @@ const EmployeeForm = (props) => {
                     };
                     reset(formData);
                     setSelectedDesignations(designationObject);
-
-
-                    // const selectedDepartment = departmentData.find(dept => dept.id === formData.department_id);
-                    // setSelectedDesignations(selectedDepartment?.designations || []);
                 }
             } catch (error) {
                 toast.error(error?.response?.data?.message || error?.message || 'Error while fetching departments');
@@ -116,19 +108,6 @@ const EmployeeForm = (props) => {
             setValue('customer_id', props.customerId);
         }
     }, [props.customerId, setValue]);
-
-    // commented out for the future use if needed
-
-    // const handleDepartmentChange = (department_id) => {
-    //     setValue('designation_id', '');
-    //     if (!department_id) {
-    //         setSelectedDesignations([]);
-    //         return;
-    //     }
-    //     const selectedDepartment = departments.find(department => department.id === parseInt(department_id, 10));
-    //     setSelectedDesignations(selectedDepartment?.designations || []);
-    // };
-
 
     const handleCancel = () => {
         props.toggleView(props.tab, 'card');
