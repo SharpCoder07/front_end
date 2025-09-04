@@ -598,8 +598,8 @@ const ViewTicket = () => {
             console.error("Error in creating/updating field visit", error);
         }
     };
-    
-     const handleBack = () => {
+
+    const handleBack = () => {
         navigate(-1)
     };
 
@@ -626,26 +626,32 @@ const ViewTicket = () => {
                                 <PageHeader
                                     title="View Ticket"
                                     link_to="/tickets"
-                                    button_label1={
-                                        <span className="d-flex align-items-center gap-2">
-                                            <FaRegMessage size={15} />
-                                            Log a Call
-                                        </span>
-                                    }
-                                    button_label2={
-                                        hasAccess ? (
-                                            <span className="d-flex align-items-center gap-2">
-                                                <FiActivity size={15} />
-                                                Recent Activity
-                                            </span>
-                                        ) : null
-                                    }
-                                    buttonAttributes1={{ onClick: handleButtonClick }}
-                                    buttonAttributes2={{ onClick: handleShowRecentActivity }}
-                                    className1="btn btn-sm bg-recent-activity me-2"
-                                    className2={hasAccess ? "btn btn-sm bg-recent-activity ms-2" : null}
                                     user={user}
                                     module="tickets"
+                                    buttons={[
+                                        {
+                                            label: (
+                                                <span className="d-flex align-items-center gap-2">
+                                                    <FaRegMessage size={15} />
+                                                    Log a Call
+                                                </span>
+                                            ),
+                                            className: "btn btn-sm border border-dark me-2",
+                                            attributes: { onClick: handleButtonClick },
+                                        },
+                                        hasAccess
+                                            ? {
+                                                label: (
+                                                    <span className="d-flex align-items-center gap-2">
+                                                        <FiActivity size={15} />
+                                                        Recent Activity
+                                                    </span>
+                                                ),
+                                                className: "btn btn-sm border border-dark me-2",
+                                                attributes: { onClick: handleShowRecentActivity },
+                                            }
+                                            : null,
+                                    ].filter(Boolean)}
                                 />
                             </div>
                         </div>
@@ -887,9 +893,9 @@ const ViewTicket = () => {
                                                                         </label>
                                                                         <span
                                                                             className={`badge mb-auto ${ticket?.subscription?.status ===
-                                                                                    "active"
-                                                                                    ? "bg-success"
-                                                                                    : "bg-danger"
+                                                                                "active"
+                                                                                ? "bg-success"
+                                                                                : "bg-danger"
                                                                                 }`}
                                                                         >
                                                                             {ticket?.subscription?.status}

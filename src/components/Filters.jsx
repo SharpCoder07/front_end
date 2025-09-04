@@ -18,6 +18,14 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
             [name]: value,
         }));
     }, []);
+
+    const handleCheckboxChange = (event) => {
+        const { name, checked } = event.target;
+        setFilters((prevFilters) => ({
+            ...prevFilters,
+            [name]: checked ? 'yes' : 'no',
+        }));
+    };
     const handleFieldChange = useCallback((fieldName, selectedOption) => {
         setFilters((prev) => ({
             ...prev,
@@ -131,10 +139,28 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
                             });
                         }}
                         options={matchedField.options}
-                        placeholder={`Select ${field.name}`}
+                        placeholder={`Select ${field.placeholder}`}
                         isClearable
                         cacheOptions
                     />
+                </div>
+            );
+        }
+
+        if (matchedField?.Checkbox === 'yes') {
+            return (
+                <div className="form-check">
+                    <input
+                        type="checkbox"
+                        className="form-check-input"
+                        id={`checkbox-${field.name}`}
+                        name={field.name}
+                        checked={filters[field.name] === 'yes'}
+                        onChange={handleCheckboxChange}
+                    />
+                    <label className="form-check-label" htmlFor={`checkbox-${field.name}`}>
+                        {field.placeholder}
+                    </label>
                 </div>
             );
         }

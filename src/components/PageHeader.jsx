@@ -94,6 +94,9 @@ const renderButton = (button, index) => {
 export default function PageHeader({
   title,
   user,
+  headerTabs = [],
+  setActiveTab = () => {},
+  activeTab = '',
   module,
   buttons = [], // New prop to replace all individual button props
   extraButtons,
@@ -117,11 +120,36 @@ export default function PageHeader({
             {viewToggleButton && <div>{viewToggleButton}</div>}
           </div>
 
+
           <div className="col-auto">
             {extraButtons}
             {shouldShowButtons && buttonConfigs.map(renderButton)}
           </div>
         </div>
+
+        {/* Conditionally Render Header Tabs */}
+        {headerTabs.length > 0 && (
+          <div className="row align-items-center">
+            <div className="col">
+              <ul className="nav nav-tabs nav-overflow header-tabs">
+                {headerTabs.map(({ tab, label, count }) => (
+                  <li className="nav-item" key={label}>
+                    <a
+                      href="#!"
+                      className={`nav-link text-nowrap ${activeTab === tab ? 'active' : ''}`}
+                      onClick={() => setActiveTab(tab)} // Set active tab on click
+                    >
+                      {label}
+                      {count !== undefined && count !== null && (
+                        <span className="badge rounded-pill text-bg-secondary-subtle">{count}</span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -63,7 +63,7 @@ const CustomersService = {
     }
   },
 
-  getAll: async ({ page, limit, search, offset, filters, products, groupBy, sortBy, sortOrder } = {}) => {
+  getAll: async ({ page, limit, search, offset, filters, products, groupBy, sortBy, sortOrder, order } = {}) => {
     try {
       let queryParams = [];
 
@@ -75,6 +75,7 @@ const CustomersService = {
       if (products !== undefined) queryParams.push(`products=${products}`);
       if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
       if (groupBy) queryParams.push(`groupBy=${encodeURIComponent(groupBy)}`);
+      if (order) queryParams.push(`order=${encodeURIComponent(order)}`);
 
       if (filters && typeof filters === 'object') {
         Object.entries(filters).forEach(([key, value]) => {
