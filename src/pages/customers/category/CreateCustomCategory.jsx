@@ -11,8 +11,6 @@ import { toast } from 'react-toastify';
 import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { Nav } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
 const CreateCustomerCategory = () => {
     const { register, handleSubmit, formState: { errors }, control, reset } = useForm();
     const [user, setUser] = useState(null);
@@ -21,7 +19,6 @@ const CreateCustomerCategory = () => {
     const [categoryOptions, setCategoryOptions] = useState([]);
     // const [image, setImage] = useState(null);
     const [moduleOptions, setModuleOptions] = useState([]);
-    const navigate = useNavigate();
     const fetchCustomerCategoryOptions = useCallback(async (inputValue) => {
         setLoading(true);
         try {
