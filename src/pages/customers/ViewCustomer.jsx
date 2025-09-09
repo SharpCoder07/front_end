@@ -388,6 +388,18 @@ const ViewCustomer = () => {
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
         },
+        {
+            label: 'Tags', key: 'entityTags',
+            render: (entityTags) => {
+                const tagNames = entityTags
+                    ?.map((item) => item.tags?.name)
+                    .filter(Boolean);
+
+                return tagNames && tagNames.length > 0
+                    ? tagNames.join(', ')
+                    : 'N/A';  // Placeholder when no tags
+            }
+        }
     ]
 
     const renderCustomer = (customer) => {
@@ -672,7 +684,7 @@ const ViewCustomer = () => {
                     <div className="col-12 col-lg-10 col-xl-12">
                         <div className="custom-body-color">
                             <PageHeader
-                               title={
+                                title={
                                     <div className="d-flex justify-content-between align-items-center">
                                         <div className="d-flex align-items-center ms-3">
                                             <GoOrganization size={50} className="text-primary custom-gradient p-3 rounded" />
