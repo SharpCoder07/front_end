@@ -434,7 +434,7 @@ const Lead = () => {
     { name: 'fv_assigned_to', placeholder: 'Fied Visit Assigned To', Dropdown: "yes" },
     { name: 'fv_assigned_by', placeholder: 'Fied Visit Assigned By', Dropdown: "yes" },
     { name: 'assignment_status', placeholder: 'Assignment', Dropdown: "yes", options: assignUnAssignOptions },
-    { name: 'tags', placeholder: 'Tags', Dropdown: "yes" },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "yes", isMulti: true },
     { name: 'rescheduled_at', placeholder: 'Rescheduled At', Checkbox: "yes" },
   ];
 

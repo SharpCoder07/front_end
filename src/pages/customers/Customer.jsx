@@ -236,7 +236,7 @@ const Customer = () => {
     { name: 'product_id', placeholder: 'Product Name', Dropdown: "yes" },
     { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
     { name: 'cust_cat_id', placeholder: 'Custom Category', Dropdown: "yes" },
-    { name: 'tags', placeholder: 'Tags', Dropdown: "no" },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "yes", isMulti: true },
   ];
 
   const instructions = ["Your file data should be in the format below. The first line of your file should be the column headers as in the table example. Also make sure that your file is UTF-8 to avoid unnecessary encoding problems.",

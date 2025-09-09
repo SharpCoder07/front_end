@@ -19,6 +19,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
+import Tags from '../../components/Tags';
 
 const EditLead = () => {
     const { id } = useParams();
@@ -473,7 +474,13 @@ const EditLead = () => {
                                         <input type="text" className="form-control" {...register('website')} placeholder='Website' />
                                     </div>
                                     <div className="col-md-6">
-                                        <input type="text" className="form-control" {...register('tags')} placeholder='Tags' />
+                                        <Tags
+                                            name="tags"
+                                            control={control}
+                                            label="Tags"
+                                            errors={errors}
+                                            hasError={!!errors.tags}
+                                        />
                                     </div>
                                     <div className="col-12 col-md-6">
                                         <Form.Group>

@@ -6,7 +6,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import Select from 'react-select';
 
 
-const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilterService, customerId = '' }) => {
+const Filters = ({ filterFields, onApplyFilters, getFilterService, customerId = '' }) => {
     const [filters, setFilters] = useState({});
     const [selectedOptions, setSelectedOptions] = useState({});
     const [inputValues, setInputValues] = useState({});
@@ -26,17 +26,29 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
             [name]: checked ? 'yes' : 'no',
         }));
     };
-    const handleFieldChange = useCallback((fieldName, selectedOption) => {
-        setFilters((prev) => ({
-            ...prev,
-            [fieldName]: selectedOption ? selectedOption.value : '',
-        }));
+  const handleFieldChange = useCallback((fieldName, selectedOption) => {
+    const fieldMeta = filterFields.find(f => f.name === fieldName);
+    const isMulti = fieldMeta?.isMulti || false;
 
-        setSelectedOptions((prev) => ({
-            ...prev,
-            [fieldName]: selectedOption || null,
-        }));
-    }, []);
+    const value = isMulti
+        ? Array.isArray(selectedOption)
+            ? selectedOption.map(option => option.value)
+            : []
+        : selectedOption
+            ? selectedOption.value
+            : '';
+
+    setFilters(prev => ({
+        ...prev,
+        [fieldName]: value,
+    }));
+
+    setSelectedOptions(prev => ({
+        ...prev,
+        [fieldName]: selectedOption || (isMulti ? [] : null),
+    }));
+}, [filterFields]);
+
 
     const closeDropdown = () => {
         if (dropdownRef.current) {
@@ -51,6 +63,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
         e.preventDefault();
         // const dateFields = filterFields.filter(field => field.DateDropdown === 'yes');
         const formateedFilters = {};
+        console.log(filters);
         for (const key in filters) {
             if (key.startsWith('filters[')) {
                 formateedFilters[key] = filters[key] || '';
@@ -166,6 +179,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
         }
 
         if (matchedField?.Dropdown === 'yes') {
+            const isMulti = field.isMulti || false;
             return (
                 <AsyncSelect
                     isClearable
@@ -174,6 +188,10 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, getDateFilter
                     loadOptions={(inputValue, callback) =>
                         loadOptions(field.name, inputValue, callback, getFilterService)
                     }
+                    cacheOptions
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    isMulti={isMulti}
                     onInputChange={(newValue) => {
                         setInputValues((prev) => ({
                             ...prev,
