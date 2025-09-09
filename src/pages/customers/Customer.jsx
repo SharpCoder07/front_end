@@ -274,10 +274,12 @@ const Customer = () => {
   }
 
   const headerTabs = [
-    { label: 'All Customers', tab: 'all' },
+    { label: 'All', tab: 'all' },
     { label: 'Active Orders', tab: 'active' },
     { label: 'Expired Orders', tab: 'expired' },
-    { label: 'Inactive Orders', tab: 'inactive' }
+    { label: 'No Orders', tab: 'no_orders' },
+    { label: 'Subscriptions', tab: 'subscriptions'},
+    { label: 'No Subscriptions', tab: 'no_subscriptions'},
   ];
 
   return (
