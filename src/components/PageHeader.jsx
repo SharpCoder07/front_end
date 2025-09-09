@@ -135,8 +135,8 @@ export default function PageHeader({
                 {headerTabs.map(({ tab, label, count }) => (
                   <li className="nav-item" key={label}>
                     <a
-                      href="#!"
-                      className={`nav-link text-nowrap ${activeTab === tab ? 'active' : ''}`}
+                      href="#"
+                      className={`nav-link text-nowrap pb-3 mb-4 ${activeTab === tab ? 'active' : ''}`}
                       onClick={() => setActiveTab(tab)} // Set active tab on click
                     >
                       {label}
