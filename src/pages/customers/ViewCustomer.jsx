@@ -36,10 +36,7 @@ import { MdOutlineLocalShipping, MdOutlineLeaderboard } from "react-icons/md";
 import { LuUsers, LuTicket } from "react-icons/lu";
 import { AiOutlineCustomerService } from "react-icons/ai";
 import { IoMdArrowBack } from "react-icons/io";
-import { GoOrganization } from "react-icons/go";
-import { RxDotFilled } from "react-icons/rx";
-import { CiGlobe } from "react-icons/ci";
-import { CiLinkedin } from "react-icons/ci";
+import CustomerTitle from './CustomerTitle';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -355,18 +352,6 @@ const ViewCustomer = () => {
         }
     };
 
-    const contactFields = [
-        { label: 'Phone', key: 'phone', mask: maskPhone },
-        { label: 'Official Email', key: 'official_email', mask: maskEmail },
-        { label: 'Website', key: 'website' },
-        { label: 'Address', key: 'address' },
-        { label: 'City', key: 'city' },
-        { label: 'State', key: 'state' },
-        { label: 'Zipcode', key: 'zipcode' },
-        { label: 'Country', key: 'country' },
-        { label: 'Anniversary', key: 'anniversary' },
-    ];
-
     const companyFields = [
         { label: 'Company Name', key: 'company' },
         { label: 'Company Type', key: 'company_type' },
@@ -401,6 +386,19 @@ const ViewCustomer = () => {
             }
         }
     ]
+
+     const contactFields = [
+        { label: 'Phone', key: 'phone', mask: maskPhone },
+        { label: 'Official Email', key: 'official_email', mask: maskEmail },
+        { label: 'Website', key: 'website' },
+        { label: 'Address', key: 'address' },
+        { label: 'City', key: 'city' },
+        { label: 'State', key: 'state' },
+        { label: 'Zipcode', key: 'zipcode' },
+        { label: 'Country', key: 'country' },
+        { label: 'Anniversary', key: 'anniversary' },
+        { label: 'Linkedin', key: 'linkedin_url' },
+    ];
 
     const renderCustomer = (customer) => {
         return <div className='mt-3'>
@@ -684,74 +682,7 @@ const ViewCustomer = () => {
                     <div className="col-12 col-lg-10 col-xl-12">
                         <div className="custom-body-color">
                             <PageHeader
-                                title={
-                                    <div className="d-flex justify-content-between align-items-center">
-                                        <div className="d-flex align-items-center ms-3">
-                                            <GoOrganization size={50} className="text-primary custom-gradient p-3 rounded" />
-                                        </div>
-                                        <div>
-                                            <h2 className="ms-3 mb-2">{customer.company}</h2>
-
-                                            <div className="ms-3 d-flex align-items-center">
-                                                {/* Status Badge */}
-                                                <div
-                                                    className={`fs-5 border pe-3 rounded-5 d-flex align-items-center
-                                                    ${customer.status === "active" ? "border-success text-success custom-bg-active" : ""}
-                                                    ${customer.status === "inactive" ? "border-danger text-danger custom-bg-inactive" : ""}
-                                                    ${customer.status === "blacklisted" ? "border-dark text-dark custom-bg-blacklisted" : ""}
-                                                  `}
-                                                >
-                                                    <RxDotFilled
-                                                        size={20}
-                                                        className={
-                                                            customer.status === "active"
-                                                                ? "text-success"
-                                                                : customer.status === "inactive"
-                                                                    ? "text-danger"
-                                                                    : customer.status === "blacklisted"
-                                                                        ? "text-dark"
-                                                                        : ""
-                                                        }
-                                                    />
-                                                    {customer?.status?.charAt(0).toUpperCase() + customer?.status?.slice(1)}
-                                                </div>
-
-                                                {/* Employee Count */}
-                                                <p className="ms-3 mb-0 text-secondary fs-5 fw-light d-flex align-items-center">
-                                                    <RxDotFilled className="me-1 mb-1" />
-                                                    {customer.employee_count} employees
-                                                </p>
-
-                                                {/* Social Icons */}
-                                                {customer.website && (
-                                                    <a
-                                                        href={customer.website}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="text-secondary ms-3"
-                                                        aria-label="Visit company website"
-                                                        title="Company Website"
-                                                    >
-                                                        <CiGlobe />
-                                                    </a>
-                                                )}
-
-                                                {customer.linkedin_url && (
-                                                    <a
-                                                        href={customer.linkedin_url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="text-secondary ms-2"
-                                                        aria-label="Visit company LinkedIn profile"
-                                                        title="LinkedIn Profile"
-                                                    >
-                                                        <CiLinkedin />
-                                                    </a>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                }
+                                title={<CustomerTitle customer={customer} />}
                                 user={user}
                                 module="customer"
                                 buttons={[
@@ -786,7 +717,7 @@ const ViewCustomer = () => {
                                         attributes: { onClick: handleBack }
                                         // to: "/customers" // if you want it as a link instead of onClick
                                     }
-                                ].filter(Boolean)} // removes false if hasAccess = false
+                                ].filter(Boolean)}
                             />
 
                             <div className=" row" style={{ marginTop: "-33px" }}>
