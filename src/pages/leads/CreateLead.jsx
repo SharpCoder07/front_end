@@ -18,6 +18,7 @@ import { toProperCase } from '../../utils/ProperCase';
 // import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
+import Tags from '../../components/Tags';
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch, clearErrors } = useForm({
@@ -276,7 +277,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     }
   };
 
-  const handleCloseCreateModal= () => {
+  const handleCloseCreateModal = () => {
     handleClose();
     clearErrors();
   };
@@ -480,7 +481,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
                   <SelectTag
-                   name="employee_count"
+                    name="employee_count"
                     control={control}
                     label="employee count"
                     isRequired={true}
@@ -605,7 +606,13 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               </div>
               <div className="col-12 col-md-6 mb-4">
                 <Form.Group>
-                  <Form.Control type="text" {...register('tags')} placeholder='Tags' />
+                  <Tags
+                    name="tags"
+                    control={control}
+                    label="Tags"
+                    errors={errors}
+                    hasError={!!errors.tags}
+                  />
                 </Form.Group>
               </div>
               <div className="col-12 col-md-6 mb-4">
@@ -630,11 +637,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
               <div className="col-12 col-md-12 mb-4">
                 <Form.Group>
                   <Form.Control as="textarea" {...register('description', {
-                      maxLength: {
-                        value: 255,
-                        message: "Description must be shorter than or equal to 255 characters."
-                      }
+                    maxLength: {
+                      value: 255,
+                      message: "Description must be shorter than or equal to 255 characters."
                     }
+                  }
                   )} placeholder='Enter description' />
                 </Form.Group>
                 {errors?.description && <div className="text-danger">{errors?.description?.message}</div>}
