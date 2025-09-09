@@ -15,8 +15,8 @@ import { toProperCase } from "../../utils/ProperCase";
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
-import TagsInput from '../../components/TagsInput';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
+import Tags from '../../components/Tags';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -39,7 +39,6 @@ const CreateProfiling = () => {
   const [showCompanyInput, setShowCompanyInput] = useState(false);
   const inputRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [tags, setTags] = useState([]);
   const { showFullSidebar } = useSidebar();
   const handleUserData = (user) => {
     setUser(user);
@@ -154,7 +153,6 @@ const CreateProfiling = () => {
       setLoading(false);
     }
   };
-
 
   // Function to only allow numbers
   const handleInputChange = (e, maxLength) => {
@@ -548,7 +546,13 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <TagsInput tags={tags} setTags={setTags} />
+                       <Tags
+                          name="tags"
+                          control={control}
+                          label="Tags"
+                          errors={errors}
+                          hasError={!!errors.tags}
+                        />
                       </div>
                     </div>
                   </div>

@@ -285,6 +285,11 @@ export const paymentTermsOptions = [
     { value: '5_years', label: '5 Years' },
 ];
 
+export const assignUnAssignOptions = [
+    { label: 'Assign', value: 'assign' },
+    { label: 'Unassign', value: 'unassign' },
+  ];
+
 export const renderAssign = (row, handleFunctionAssign) => {
     const assignedUser = row.assignedTo?.name || 'Unassigned';
     return (

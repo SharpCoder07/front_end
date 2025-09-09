@@ -17,8 +17,8 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomCategoryService from '../../services/CustomCategoryService';
 import AsyncSelect from 'react-select/async';
-import TagsInput from '../../components/TagsInput';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
+import Tags from '../../components/Tags';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -32,7 +32,6 @@ const EditCustomer = () => {
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
   const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
-  const [tags, setTags] = useState([]);
 
   const handleUserData = (user) => {
     setUser(user);
@@ -104,8 +103,6 @@ const EditCustomer = () => {
           setShowOtherInput(true);
         }
 
-        const tags = formattedTags(customerData?.tags);
-        setTags(tags);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer data');
         console.error('Failed to load customer data', error);
@@ -116,27 +113,8 @@ const EditCustomer = () => {
     fetchCountries();
   }, [id, reset, setValue, fetchCountries]);
 
-  const formattedTags = (tags) => {
-    if (typeof tags === "string") {
-      try {
-        tags = JSON.parse(tags);
-      } catch (error) {
-        console.error("Error parsing tags:", error);
-        tags = [];
-      }
-    }
-
-    const timestamp = new Date().getTime();
-    return tags?.map((tag, index) => ({
-      id: `${timestamp}-${index}`,
-      text: tag,
-    })) || [];
-  };
-
-
   const onSubmit = async (data) => {
     try {
-      data.tags = tags?.map(tag => tag.text) || [];
       const response = await CustomersService.update(id, { data });
       if (response.status === 200) {
         toast.success(response?.data?.message || 'Customer data updated successfully');
@@ -485,7 +463,14 @@ const EditCustomer = () => {
 
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <TagsInput tags={tags} setTags={setTags} />
+                        <label className="form-label">Tags</label>
+                        <Tags
+                            name="tags"
+                            control={control}
+                            label="Tags"
+                            errors={errors}
+                            hasError={!!errors.tags}
+                          />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
