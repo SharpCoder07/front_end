@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, NavLink } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
@@ -83,7 +83,18 @@ function ViewProfiling() {
         { label: 'State', key: 'state' },
         { label: 'Zipcode', key: 'zipcode' },
         { label: 'Country', key: 'country' },
+        {
+            label: 'Tags', key: 'entityTags',
+            render: (entityTags) => {
+                const tagNames = entityTags
+                    ?.map((item) => item.tags?.name)
+                    .filter(Boolean);
 
+                return tagNames && tagNames.length > 0
+                    ? tagNames.join(', ')
+                    : 'N/A';
+            }
+        }
     ];
 
     const contactFields = [

@@ -13,8 +13,9 @@ import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField'
 import { Form } from 'react-bootstrap';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
-import TagsInput from '../../components/TagsInput';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
+import Tags from '../../components/Tags';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -30,7 +31,6 @@ const EditProfiling = () => {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
-  const [tags, setTags] = useState([]);
 
   const handleUserData = (user) => {
     setUser(user);
@@ -80,9 +80,6 @@ const EditProfiling = () => {
               setCityList(cities);
             }
           }
-          const tags = formattedTags(profiling?.tags);
-          setTags(tags);
-
           reset(profiling);
         } else {
           toast.error(profileRes?.data?.message || 'Profile data is empty or undefined');
@@ -95,23 +92,6 @@ const EditProfiling = () => {
 
     fetchData();
   }, [id, reset, setValue]);
-
-  const formattedTags = (tags) => {
-    if (typeof tags === "string") {
-      try {
-        tags = JSON.parse(tags);
-      } catch (error) {
-        console.error("Error parsing tags:", error);
-        tags = [];
-      }
-    }
-
-    const timestamp = new Date().getTime();
-    return tags?.map((tag, index) => ({
-      id: `${timestamp}-${index}`,
-      text: tag,
-    })) || [];
-  };
 
   const fetchCompanies = async (inputValue = '') => {
     try {
@@ -140,7 +120,6 @@ const EditProfiling = () => {
           ...formData,
           assigned_to: data?.assigned_to || null,
           fv_assigned_to: data?.fv_assigned_to || null,
-          tags: (tags?.map(tag => tag.text) || []),
         }
       };
       const response = await ProfilingService.updateProfiling(id, requestBody);
@@ -148,7 +127,7 @@ const EditProfiling = () => {
         toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to update profiling data');
+      handleApiError(error);
       console.error('Error updating profiling data:', error);
     }
   };
@@ -457,7 +436,13 @@ const EditProfiling = () => {
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <TagsInput tags={tags} setTags={setTags} />
+                          <Tags
+                            name="tags"
+                            control={control}
+                            label="Tags"
+                            errors={errors}
+                            hasError={!!errors.tags}
+                          />
                         </div>
                       </div>
                     </div>

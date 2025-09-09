@@ -373,6 +373,18 @@ const ViewCustomer = () => {
                 return <span className={`badge ${badgeClass}`}>{statusText}</span>;
             }
         },
+        {
+            label: 'Tags', key: 'entityTags',
+            render: (entityTags) => {
+                const tagNames = entityTags
+                    ?.map((item) => item.tags?.name)
+                    .filter(Boolean);
+
+                return tagNames && tagNames.length > 0
+                    ? tagNames.join(', ')
+                    : 'N/A';  // Placeholder when no tags
+            }
+        }
     ]
 
      const contactFields = [

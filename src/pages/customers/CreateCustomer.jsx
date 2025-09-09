@@ -17,7 +17,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomCategoryService from '../../services/CustomCategoryService';
-import TagsInput from '../../components/TagsInput';
+import Tags from '../../components/Tags';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateCustomer = () => {
@@ -33,7 +33,6 @@ const CreateCustomer = () => {
   const [selectedDesignation, setSelectedDesignation] = useState(null);
   const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
   const { showFullSidebar } = useSidebar();
-  const [tags, setTags] = useState([]);
 
   const handleUserData = (user) => {
     setUser(user);
@@ -42,11 +41,9 @@ const CreateCustomer = () => {
   const onSubmit = async (data) => {
 
     try {
-      data.tags = tags?.map(tag => tag.text) || [];
       const response = await CustomersService.create({ data });
       if (response.status === 201) {
         toast.success(response?.data?.message || 'Customer created successfully');
-        setTags([]);
         reset();
         setTimeout(() => {
           navigate('/customer');
@@ -472,7 +469,13 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Tags</label>
-                          <TagsInput tags={tags} setTags={setTags} />
+                          <Tags
+                            name="tags"
+                            control={control}
+                            label="Tags"
+                            errors={errors}
+                            hasError={!!errors.tags}
+                          />
                         </div>
                       </div>
 

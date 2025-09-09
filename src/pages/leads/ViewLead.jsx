@@ -75,6 +75,18 @@ function ViewLead() {
         { label: 'BOM (Bill of material) size', key: 'bom' },
         { label: 'No. of employees', key: 'employee_count' },
         { label: 'Linkedin Url', key: 'linkedin_url' },
+        {
+            label: 'Tags', key: 'entityTags',
+            render: (entityTags) => {
+                const tagNames = entityTags
+                    ?.map((item) => item.tags?.name)
+                    .filter(Boolean);
+
+                return tagNames && tagNames.length > 0
+                    ? tagNames.join(', ')
+                    : 'N/A';
+            }
+        }
     ];
     const contactFields = [
         { label: 'Contact Person Name', key: 'name' },
