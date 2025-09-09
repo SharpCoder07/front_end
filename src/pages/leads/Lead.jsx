@@ -32,6 +32,7 @@ import { hasModulePermission } from '../../utils/UserAccess';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
+import { assignUnAssignOptions } from '../../utils/OptionUtils';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/leads");
@@ -413,10 +414,7 @@ const Lead = () => {
   const refreshData = () => {
     fetchData();
   };
-  const assignUnAssignOptions = [
-    { label: 'Assign', value: 'assign' },
-    { label: 'Unassign', value: 'unassign' },
-  ];
+
   const filterFields = [
     { name: 'company', placeholder: 'Company', Dropdown: "yes" },
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },

@@ -27,6 +27,7 @@ import MaskedField from '../../components/MaskedField';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
+import { assignUnAssignOptions } from '../../utils/OptionUtils';
 
 const Profiling = ({ type, removeCreateButton }) => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -407,8 +408,6 @@ const Profiling = ({ type, removeCreateButton }) => {
     { name: 'name', placeholder: 'Name', Dropdown: "yes" },
     { name: 'email', placeholder: 'Email', Dropdown: "yes" },
     { name: 'phone', placeholder: 'Phone No', Dropdown: "yes" },
-    // { name: 'mobile_no', placeholder: 'Mobile No', Dropdown: "yes" },
-    // { name: 'department', placeholder: 'Department' , Dropdown : "no" },
     { name: 'designation', placeholder: 'Designation', Dropdown: "no" },
     { name: 'source', placeholder: 'Source', Dropdown: "yes", },
     { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
@@ -417,9 +416,8 @@ const Profiling = ({ type, removeCreateButton }) => {
     { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
     { name: 'assigned_to', placeholder: 'Assigned To', Dropdown: "yes" },
     { name: 'assigned_by', placeholder: 'Assigned By', Dropdown: "yes" },
-    { name: 'unassigned', placeholder: 'Check Unassigned', Dropdown: "yes" },
-    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    // { name: 'end_date', placeholder: 'End Date', DateDropdown: "yes" },
+    { name: 'assignment_status', placeholder: 'Assignment', Dropdown: "yes", options: assignUnAssignOptions },
+    { name: 'tags', placeholder: 'Tags', Dropdown: "yes", isMulti: true },
 
   ];
 
