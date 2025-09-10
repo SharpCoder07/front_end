@@ -285,6 +285,10 @@ nav#sidebarSmall\ padding-left-custom {
     background-color: #F5F7FF !important;
 }
 
+.css-1kwymcz {
+    display: -webkit-inline-box !important;
+}
+
 @media (max-width: 600px) {
     .custom-card-border {
         border-right: none;
