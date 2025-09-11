@@ -95,7 +95,7 @@ export default function PageHeader({
   title,
   user,
   headerTabs = [],
-  setActiveTab = () => {},
+  setActiveTab = () => { },
   activeTab = '',
   module,
   buttons = [], // New prop to replace all individual button props
@@ -134,16 +134,16 @@ export default function PageHeader({
               <ul className="nav nav-tabs nav-overflow header-tabs">
                 {headerTabs.map(({ tab, label, count }) => (
                   <li className="nav-item" key={label}>
-                    <a
-                      href="#"
+                    <button
+                      type="button"
                       className={`nav-link text-nowrap pb-3 mb-4 ${activeTab === tab ? 'active' : ''}`}
-                      onClick={() => setActiveTab(tab)} // Set active tab on click
+                      onClick={() => setActiveTab(tab)}
                     >
                       {label}
                       {count !== undefined && count !== null && (
                         <span className="badge rounded-pill text-bg-secondary-subtle">{count}</span>
                       )}
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>
