@@ -1,10 +1,10 @@
-// ColumnSelector.jsx
 import { IoSettingsOutline } from 'react-icons/io5';
 import { useState, useRef } from 'react';
 import { Dropdown } from 'bootstrap';
 
 const ColumnSelector = ({ visibleColumns, setVisibleColumns }) => {
   const [tempCols, setTempCols] = useState(visibleColumns);
+  const [selectAll, setSelectAll] = useState(false); // State for Select All checkbox
   const dropdownRef = useRef(null);
 
   const toggleColumn = (accessor) => {
@@ -12,6 +12,13 @@ const ColumnSelector = ({ visibleColumns, setVisibleColumns }) => {
       prev.map((col) =>
         col.accessor === accessor ? { ...col, visible: !col.visible } : col
       )
+    );
+  };
+
+  const toggleSelectAll = () => {
+    setSelectAll(!selectAll);
+    setTempCols((prev) =>
+      prev.map((col) => ({ ...col, visible: !selectAll }))
     );
   };
 
@@ -38,7 +45,19 @@ const ColumnSelector = ({ visibleColumns, setVisibleColumns }) => {
           <h4 className="card-header-title">Select Columns</h4>
         </div>
         <div className="card-body">
-          <div className="row">
+          <div className="form-check">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="select-all"
+              checked={selectAll}
+              onChange={toggleSelectAll}
+            />
+            <label className="form-check-label" htmlFor="select-all">
+              Select All
+            </label>
+          </div>
+          <div className="row mt-2">
             {tempCols.map((col) =>
               col.accessor && col.Header ? (
                 <div
