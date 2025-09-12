@@ -36,7 +36,6 @@ import { MdOutlineLocalShipping, MdOutlineLeaderboard } from "react-icons/md";
 import { LuUsers, LuTicket } from "react-icons/lu";
 import { AiOutlineCustomerService } from "react-icons/ai";
 import { IoMdArrowBack } from "react-icons/io";
-import CustomerTitle from './CustomerTitle';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -387,7 +386,7 @@ const ViewCustomer = () => {
         }
     ]
 
-     const contactFields = [
+    const contactFields = [
         { label: 'Phone', key: 'phone', mask: maskPhone },
         { label: 'Official Email', key: 'official_email', mask: maskEmail },
         { label: 'Website', key: 'website' },
@@ -682,7 +681,14 @@ const ViewCustomer = () => {
                     <div className="col-12 col-lg-10 col-xl-12">
                         <div className="custom-body-color">
                             <PageHeader
-                                title={<CustomerTitle customer={customer} />}
+                                titleCard={{
+                                    company: customer.company,
+                                    status: customer.status,
+                                    website: customer.website,
+                                    linkedin_url: customer.linkedin_url,
+                                    employee_count: customer.employee_count,
+                                }}
+                                showPageHeaderTitle={true}
                                 user={user}
                                 module="customer"
                                 buttons={[
