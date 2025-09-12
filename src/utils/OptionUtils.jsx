@@ -286,8 +286,8 @@ export const paymentTermsOptions = [
 ];
 
 export const assignUnAssignOptions = [
-    { label: 'Assign', value: 'assign' },
-    { label: 'Unassign', value: 'unassign' },
+    { label: 'Assign', value: 'assigned' },
+    { label: 'Unassign', value: 'unassigned' },
   ];
 
 export const renderAssign = (row, handleFunctionAssign) => {

@@ -164,7 +164,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     async (inputValue) => {
       const wordCount = inputValue.length;
       try {
-        const response = await CustomersService.listAll(inputValue);
+        const response = await LeadsService.companyList(inputValue);
         const customers = response?.data?.data;
 
         const formattedOptions = customers.map(customer => ({
