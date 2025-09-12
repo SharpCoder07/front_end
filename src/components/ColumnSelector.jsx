@@ -4,7 +4,7 @@ import { Dropdown } from 'bootstrap';
 
 const ColumnSelector = ({ visibleColumns, setVisibleColumns }) => {
   const [tempCols, setTempCols] = useState(visibleColumns);
-  const [selectAll, setSelectAll] = useState(false); // State for Select All checkbox
+  const [selectAll, setSelectAll] = useState(true); // State for Select All checkbox
   const dropdownRef = useRef(null);
 
   const toggleColumn = (accessor) => {
