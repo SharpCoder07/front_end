@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { hasModulePermission } from '../utils/UserAccess';
+import PageHeaderTitle from '../pages/customers/PageHeaderTitle';
 
 // Button type constants
 const BUTTON_TYPES = {
@@ -95,13 +96,15 @@ export default function PageHeader({
   title,
   user,
   headerTabs = [],
-  setActiveTab = () => {},
+  setActiveTab = () => { },
   activeTab = '',
   module,
   buttons = [], // New prop to replace all individual button props
   extraButtons,
   viewToggleButton,
-  hideButtonsOnVerifiedData = true // Make this configurable
+  hideButtonsOnVerifiedData = true, // Make this configurable
+  showPageHeaderTitle = false,
+  titleCard
 }) {
   const location = useLocation();
   const shouldShowButtons = !hideButtonsOnVerifiedData || location.pathname !== '/verified-data';
@@ -116,10 +119,9 @@ export default function PageHeader({
       <div className="header-body">
         <div className="row align-items-end justify-content-between">
           <div className="col d-flex align-items-center">
-            <h2 className="header-title me-3 mb-0">{title}</h2>
+            <h2 className="header-title me-3 mb-0">{showPageHeaderTitle ? <PageHeaderTitle titleCard={titleCard} /> : title}</h2>
             {viewToggleButton && <div>{viewToggleButton}</div>}
           </div>
-
 
           <div className="col-auto">
             {extraButtons}
@@ -134,16 +136,16 @@ export default function PageHeader({
               <ul className="nav nav-tabs nav-overflow header-tabs">
                 {headerTabs.map(({ tab, label, count }) => (
                   <li className="nav-item" key={label}>
-                    <a
-                      href="#"
+                    <button
+                      type="button"
                       className={`nav-link text-nowrap pb-3 mb-4 ${activeTab === tab ? 'active' : ''}`}
-                      onClick={() => setActiveTab(tab)} // Set active tab on click
+                      onClick={() => setActiveTab(tab)}
                     >
                       {label}
                       {count !== undefined && count !== null && (
                         <span className="badge rounded-pill text-bg-secondary-subtle">{count}</span>
                       )}
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -154,32 +156,3 @@ export default function PageHeader({
     </div>
   );
 }
-
-// Usage example:
-/*
-<PageHeader
-  title="My Page"
-  user={currentUser}
-  module="users"
-  buttons={[
-    {
-      label: "Create",
-      to: "/create",
-      className: "btn btn-primary"
-    },
-    {
-      label: "Export",
-      className: "btn btn-secondary",
-      attributes: { onClick: handleExport }
-    },
-    {
-      label: "Download PDF",
-      href: "/download/file.pdf",
-      download: true,
-      className: "btn btn-outline-primary"
-    }
-  ]}
-  extraButtons={<SomeCustomButton />}
-  viewToggleButton={<ToggleComponent />}
-/>
-*/

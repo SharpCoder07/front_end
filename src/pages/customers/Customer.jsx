@@ -277,9 +277,9 @@ const Customer = () => {
     { label: 'All', tab: 'all' },
     { label: 'Active Orders', tab: 'active' },
     { label: 'Expired Orders', tab: 'expired' },
-    { label: 'No Orders', tab: 'no_orders' },
-    { label: 'Subscriptions', tab: 'subscriptions'},
-    { label: 'No Subscriptions', tab: 'no_subscriptions'},
+    { label: 'Unpurchased', tab: 'unpurchased' },
+    { label: 'Subscription', tab: 'subscription'},
+    { label: 'Perpetual', tab: 'perpetual' },
   ];
 
   return (

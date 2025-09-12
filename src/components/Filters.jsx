@@ -71,9 +71,6 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, customerId = 
                 formateedFilters[`filters[${key}]`] = filters[key] || '';
             }
         }
-        setInputValues({});
-        setSelectedOptions({});
-        setFilters(formateedFilters);
         onApplyFilters(formateedFilters);
         closeDropdown();
     }, [filters, onApplyFilters,]);
