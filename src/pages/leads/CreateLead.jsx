@@ -39,6 +39,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const [showTextField, setShowTextField] = useState(false);
   const [typedValue, setTypedValue] = useState('');
   const [loading, setLoading] = useState(false);
+  const [customerData, setCustomerData] = useState([]);
 
   useEffect(() => {
     const fetchAssignees = async () => {
@@ -165,6 +166,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       const wordCount = inputValue.length;
       try {
         const response = await LeadsService.companyList(inputValue);
+        setCustomerData(response?.data?.data || []);
         const customers = response?.data?.data;
 
         const formattedOptions = customers.map(customer => ({
@@ -194,9 +196,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
       return;
     };
     try {
-      const response = await CustomersService.getDetailsById(selectedOption.value);
-      if (response.status === 200 && response.data.success) {
-        const customer = response?.data?.data;
+        const customer = customerData.find(c => c.id === selectedOption.value);
         setValue("company", customer.company);
         setValue("company_type", customer.company_type);
         setValue("email", customer.official_email);
@@ -237,7 +237,6 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
             }
           }
         }
-      }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer details:');
     }
