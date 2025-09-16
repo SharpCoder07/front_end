@@ -115,7 +115,9 @@ const ListSubscriptionPlanTicket = ({ handleColumnChange, handleAssign, rows = [
                     ) : (
                         <tr>
                             <td colSpan="10" className="text-center">No data found</td>
-                            <span style={{ display: 'none' }}>{tick}</span>
+                            <td>
+                                <span style={{ display: 'none' }}>{tick}</span>
+                            </td>
                         </tr>
                     )}
                 </tbody>
