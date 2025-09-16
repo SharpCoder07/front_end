@@ -16,16 +16,17 @@ const Assign = ({ show, handleClose, handleSubmit, control, assigneeList, onSubm
                 name={fieldName}
                 control={control}
                 defaultValue={[]}
-                rules={{ required: "At least one assignee is required" }}
+                rules={{ required: `${fieldName} field is required` }}
                 render={({ field }) => (
                   <Select
                     {...field}
                     isMulti={isMulti}
                     options={assigneeList}
+                    className={errors.assignee ? 'is-invalid' : ''}
                   />
                 )}
               />
-              {errors.assignee && <div className="invalid-feedback">{errors.assignee.message}</div>}
+              {errors.assignee && <div className="invalid-feedback d-block">{errors.assignee.message}</div>}
             </div>
           </div>
           <div className="modal-footer">

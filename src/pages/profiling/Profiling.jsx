@@ -28,6 +28,7 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
 import { assignUnAssignOptions } from '../../utils/OptionUtils';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const Profiling = ({ type, removeCreateButton }) => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/profiling");
@@ -37,7 +38,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors }, setError: setStatusError } = useForm();
   const [selectedProfileId, setSelectedProfileId] = useState(null);
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
@@ -78,8 +79,8 @@ const Profiling = ({ type, removeCreateButton }) => {
   const [loading, setLoading] = useState(true);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showFvAssignModal, setShowFvAssignModal] = useState(false);
-  const { formState: { errors }, control, handleSubmit } = useForm();
-  const { control: fvAssignController, handleSubmit: fvAssignHandleSubmit } = useForm();
+  const { formState: { errors }, control, handleSubmit, setError } = useForm();
+  const { formState: { errors: fvAssigneeErrors }, control: fvAssignController, handleSubmit: fvAssignHandleSubmit, setError: setFvAssigneeError } = useForm();
   const [assigneeList, setAssigneeList] = useState([]);
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
@@ -244,9 +245,7 @@ const Profiling = ({ type, removeCreateButton }) => {
   };
 
   const onSubmit = async (data) => {
-    console.log("Data is ", data)
     const assigneeIds = data?.assignee.map((assignee) => assignee.value);
-
     try {
       for (let profileId of selectedRows) {
         const requestBody = {
@@ -270,7 +269,9 @@ const Profiling = ({ type, removeCreateButton }) => {
 
       handleCloseAssignModal();
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || "An error occurred while assigning profiles.");
+      handleApiError(error, setError, 'Failed to assign profile', {
+        assigned_to: 'assignee',
+      });
       console.error('Error assigning profiles:', error);
     }
   };
@@ -278,7 +279,6 @@ const Profiling = ({ type, removeCreateButton }) => {
 
   const onSubmitFvAssignee = async (data) => {
     try {
-      console.log("data is ", data.fv)
       const fvAssigneeId = data?.fvAssignee?.value;
       for (let profileId of selectedRows) {
         const requestBody = {
@@ -300,10 +300,13 @@ const Profiling = ({ type, removeCreateButton }) => {
 
       handleCloseFvAssignModal();
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || "An error occurred while field visit assigning profiles.");
+      handleApiError(error, setFvAssigneeError, 'Failed to assign field visit', {
+        fv_assigned_to: 'fvAssignee',
+      });
       console.error('Error in field visit assigning profiles:', error);
     }
   };
+
   const handleUserData = (user) => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
@@ -325,7 +328,7 @@ const Profiling = ({ type, removeCreateButton }) => {
       }
 
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error in updating profile status');
+      handleApiError(error, setStatusError);
       console.error('Error updating profile status', error);
 
     }
@@ -484,8 +487,8 @@ const Profiling = ({ type, removeCreateButton }) => {
                     {/* Table View Button */}
                     <button
                       className={`btn btn-sm me-1 ${viewMode === "table"
-                          ? "btn-outline-primary active"
-                          : "btn-outline-secondary"
+                        ? "btn-outline-primary active"
+                        : "btn-outline-secondary"
                         }`}
                       onClick={() => handleViewChange("table")}
                       title="Table View"
@@ -496,8 +499,8 @@ const Profiling = ({ type, removeCreateButton }) => {
                     {/* Kanban View Button */}
                     <button
                       className={`btn btn-sm ${viewMode === "kanban"
-                          ? "btn-outline-primary active"
-                          : "btn-outline-secondary"
+                        ? "btn-outline-primary active"
+                        : "btn-outline-secondary"
                         }`}
                       onClick={() => handleViewChange("kanban")}
                       title="Kanban View"
@@ -630,7 +633,7 @@ const Profiling = ({ type, removeCreateButton }) => {
                       control={fvAssignController}
                       fvAssigneeList={assigneeList}
                       onSubmit={onSubmitFvAssignee}
-                      errors={errors}
+                      errors={fvAssigneeErrors}
                     />
                     {/* Change Status Modal */}
                     <ChangeStatusModal

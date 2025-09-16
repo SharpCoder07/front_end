@@ -20,7 +20,7 @@ import Tags from '../../components/Tags';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset , setError } = useForm({
     defaultValues: {
       source: 'Profiling',
       status: 'pending'
@@ -147,7 +147,7 @@ const CreateProfiling = () => {
         throw new Error('Unexpected response');
       }
     } catch (error) {
-      handleApiError(error);
+      handleApiError(error, setError);
       console.error('Create profiling error:', error);
     } finally {
       setLoading(false);

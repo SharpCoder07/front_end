@@ -77,6 +77,7 @@ const loadOptions = useMemo(() => {
           type="text"
           placeholder={`Enter ${label}`}
           {...register(name, {
+            required: `${label} field is required`,
             pattern: {
                value: /^[A-Za-z0-9@_\-.\s&]*$/,
               message: 'Only letters, numbers, @ _ - . and spaces allowed'
@@ -94,6 +95,7 @@ const loadOptions = useMemo(() => {
         <Controller
           name={name}
           control={control}
+          rules={{ required: `${label} field is required` }}
           render={({ field }) => (
             <AsyncSelect
               {...field}

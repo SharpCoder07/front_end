@@ -19,7 +19,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditProfiling = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, setValue, formState: { errors }, watch } = useForm({
+  const { register, handleSubmit, reset, control, setValue, formState: { errors }, setError, watch } = useForm({
     defaultValues: {
       source: "Profiling"
     }
@@ -127,7 +127,7 @@ const EditProfiling = () => {
         toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
     } catch (error) {
-      handleApiError(error);
+      handleApiError(error , setError);
       console.error('Error updating profiling data:', error);
     }
   };
