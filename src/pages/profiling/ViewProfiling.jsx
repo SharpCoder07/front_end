@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
-
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import CallLogService from '../../services/CallLogService';
@@ -25,15 +24,16 @@ import { LuUserPlus } from "react-icons/lu";
 import { MdOutlineDateRange, MdOutlineEdit } from "react-icons/md";
 import { FiActivity } from "react-icons/fi";
 import { FaArrowLeft } from 'react-icons/fa';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 function ViewProfiling() {
     const { id } = useParams();
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [selectedStatus, setSelectedStatus] = useState('');
-    const { register, handleSubmit, formState: { errors }, reset } = useForm();
-    const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
-    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset, setError } = useForm();
+    const { handleSubmit: handleAssigneeSubmit, control: assigneeControl, setError: setAssigneeError, formState: { errors: assigneeErrors } } = useForm();
+    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl, setError: setFvAssigneeError, formState: { errors: FvAssigneeErrors } } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const [assigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -215,14 +215,14 @@ function ViewProfiling() {
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Something went wrong while saving the data');
+            handleApiError(error, setError);
             console.error('Error saving call log data', error);
         }
     };
 
 
     const onSubmitFvAssignee = async (data) => {
-        const fvAssigneeId = data?.fvAssignee?.value || data?.fvAssignee.map((fvAssignee) => fvAssignee.value) || [];
+        const fvAssigneeId = data?.fvAssignee?.value;
         const requestBody = {
             data: {
                 fv_assigned_to: fvAssigneeId
@@ -245,12 +245,16 @@ function ViewProfiling() {
                 toast.error(response?.data?.message || 'Failed to field visit assign profiling');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error field visit assigning profiling');
+            handleApiError(error, setFvAssigneeError, 'Failed to assign field visit', {
+                fv_assigned_to: 'fvAssignee',
+            });
             console.error('Error field visit assigning profiling:', error);
         }
     };
+
     const onSubmitAssignee = async (data) => {
-        const assigneeId = data.assignee.map((assignee) => assignee.value);
+        const assigneeId = [data?.assignee?.value] || data?.assignee?.map((assignee) => assignee.value);
+
         const requestBody = {
             data: {
                 assigned_to: assigneeId
@@ -273,10 +277,13 @@ function ViewProfiling() {
                 toast.error(response?.data?.message || 'Failed to assign profile');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error assigning profile');
+            handleApiError(error, setAssigneeError, 'Failed to assign profile', {
+                assigned_to: 'assignee',
+            });
             console.error('Error assigning profile:', error);
         }
     };
+
     const onSubmitStatus = async (data) => {
         try {
             const response = await ProfilingService.changeProfilingStatus(id, { data });
@@ -435,7 +442,8 @@ function ViewProfiling() {
                     control={assigneeControl}
                     assigneeList={assigneeList}
                     onSubmit={onSubmitAssignee}
-                    errors={errors}
+                    errors={assigneeErrors}
+                    isMulti={false}
                 />
                 <FvAssign
                     show={showFvAssignModal}
@@ -444,7 +452,7 @@ function ViewProfiling() {
                     control={fvAssigneeControl}
                     fvAssigneeList={assigneeList}
                     onSubmit={onSubmitFvAssignee}
-                    errors={errors}
+                    errors={FvAssigneeErrors}
                 />
                 {/* Change Status Modal */}
                 <ChangeStatusModal

@@ -13,8 +13,12 @@ const CallLogService = {
     try{
       return await api.post(`${BASE_URL}/call-logs`, data, axiosConfig);
     }catch(error){
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
       console.log("Error in creating call-logs.", [error]);
       throw error;
+      }
     }
   },
   

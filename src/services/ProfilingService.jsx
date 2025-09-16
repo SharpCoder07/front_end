@@ -10,9 +10,9 @@ const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 
 const ProfilingService = {
   createProfiling: async (data) => {
-    try{
+    try {
       return await api.post(`${BASE_URL}/profiling`, data, axiosConfig);
-    }catch(error){
+    } catch (error) {
       if (error?.response?.status === 422) {
         throw error?.response?.data;
       } else {
@@ -21,11 +21,11 @@ const ProfilingService = {
       }
     }
   },
-  
+
   updateProfiling: async (id, data) => {
-    try{
+    try {
       return await api.put(`${BASE_URL}/profiling/${id}`, data, axiosConfig);
-    }catch(error){
+    } catch (error) {
       if (error?.response?.status === 422) {
         throw error?.response?.data;
       } else {
@@ -34,26 +34,26 @@ const ProfilingService = {
       }
     }
   },
-  
-  deleteProfiling: async ({id}) => {
-    try{
+
+  deleteProfiling: async ({ id }) => {
+    try {
       return await api.delete(`${BASE_URL}/profiling/${id}`, axiosConfig);
-    }catch(error){
+    } catch (error) {
       console.log("Error in deleting profiling.", [error]);
       throw error;
     }
   },
 
   getProfiling: async (id) => {
-    try{
+    try {
       return await api.get(`${BASE_URL}/profiling/${id}`, axiosConfig);
-    }catch(error){
+    } catch (error) {
       console.log("Error in getting profiling data.", [error]);
       return error;
     }
   },
-  
-  getAllProfiling: async ({page, limit, search, offset, filters,type, groupBy} = {}) => {
+
+  getAllProfiling: async ({ page, limit, search, offset, filters, type, groupBy } = {}) => {
     try {
       let queryParams = [];
 
@@ -81,38 +81,50 @@ const ProfilingService = {
   },
 
   profilingAssignToUser: async (id, assignees) => {
-    try{
-      return await api.post(`${BASE_URL}/profiling/assign/${id}`, assignees , axiosConfig); 
-    }catch(error){
+    try {
+      return await api.post(`${BASE_URL}/profiling/assign/${id}`, assignees, axiosConfig);
+    } catch (error) {
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
       console.log("Error in assigning profiling.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      throw error;
+      }
     }
-  },  
-  
+  },
+
   profilingFvAssignToUser: async (id, fv_assignees) => {
-    try{
-      return await api.post(`${BASE_URL}/profiling/fv_assign/${id}`, fv_assignees , axiosConfig); 
-    }catch(error){
+    try {
+      return await api.post(`${BASE_URL}/profiling/fv_assign/${id}`, fv_assignees, axiosConfig);
+    } catch (error) {
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
       console.log("Error in field visit assigning profiling.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      throw error;
+      }
     }
   },
 
   changeProfilingStatus: async (id, data) => {
-    try{
+    try {
       return await api.post(`${BASE_URL}/profiling/change-status/${id}`, data, axiosConfig);
-    }catch(error){
-      console.log("Error in changing profiling status.", error);
-      throw new Error(error?.response?.data?.message || "Internal server error");
+    } catch (error) {
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in changing profiling status.", error);
+        throw error;
+      }
     }
   },
 
   uploadFile: async (formData) => {
     try {
       return await api.post(`${BASE_URL}/profiling/import`, formData, {
-        ...axiosConfig, 
+        ...axiosConfig,
         headers: {
-          ...axiosConfig.headers, 
+          ...axiosConfig.headers,
           'Content-Type': 'multipart/form-data',
         },
       });
@@ -122,7 +134,7 @@ const ProfilingService = {
     }
   },
 
-  getProfilingFilter: async ({field, search, filters} = {}) => {
+  getProfilingFilter: async ({ field, search, filters } = {}) => {
     try {
       let queryParams = [];
 
@@ -145,7 +157,7 @@ const ProfilingService = {
     }
   },
 
-    getCompanies: async ({field, search} = {}) => {
+  getCompanies: async ({ field, search } = {}) => {
     try {
       let queryParams = [];
 

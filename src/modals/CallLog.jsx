@@ -20,7 +20,7 @@ const CallLog = ({ show, handleClose, handleSubmit, onSubmit, register, errors, 
                     <div className="mb-3">
                         <select
                             className="form-select"
-                            {...register('status', { required: 'Status is required' })}
+                            {...register('status', { required: 'Call Status field is required' })}
                             onChange={handleCallLog}
                         >
                             <option value="">-- Select Call Status --</option>

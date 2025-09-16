@@ -19,7 +19,7 @@ const ChangeStatusModal = ({ show, handleClose, handleSubmit, control, status, o
                 <Controller
                   name="status"
                   control={control}
-                  rules={{ required: "Status is required" }}
+                  rules={{ required: "Status field is required" }}
                   render={({ field }) => (
                     <Select
                       {...field}
