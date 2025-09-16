@@ -57,6 +57,7 @@ const EditUser = () => {
                         reset({
                             ...userData,
                             roles: userData.roles.map(role => role.id),
+                            country_code: userData?.country_code || '+91',
                             profile: {
                                 ...userData.profile,
                                 doj: userData?.profile?.doj ? userData?.profile?.doj.split('T')[0] : '',

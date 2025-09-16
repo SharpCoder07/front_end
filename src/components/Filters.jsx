@@ -23,7 +23,7 @@ const Filters = ({ filterFields, onApplyFilters, getFilterService, customerId = 
         const { name, checked } = event.target;
         setFilters((prevFilters) => ({
             ...prevFilters,
-            [name]: checked ? 'yes' : 'no',
+            [name]: checked ? 'yes' : null,
         }));
     };
   const handleFieldChange = useCallback((fieldName, selectedOption) => {
