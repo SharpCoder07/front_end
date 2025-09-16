@@ -94,16 +94,24 @@ const LeadsService = {
     try{
       return await api.post(`${BASE_URL}/lead/assign/${id}`, assignees , axiosConfig); 
     }catch(error){
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
       console.log("Error in assigning lead.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      throw error;
+      }
     }
   },
   leadFvAssignToUser: async (id, assignees) => {
     try{
       return await api.post(`${BASE_URL}/lead/fv_assign/${id}`, assignees , axiosConfig); 
     }catch(error){
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
       console.log("Error in field visit assigning lead.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      throw error;
+      }
     }
   },
   changeLeadStatus: async (id, data) => {
