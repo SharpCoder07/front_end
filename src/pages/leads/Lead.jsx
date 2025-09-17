@@ -33,6 +33,7 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
 import { assignUnAssignOptions } from '../../utils/OptionUtils';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const Lead = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/leads");
@@ -42,14 +43,14 @@ const Lead = () => {
   const offset = (currentPage - 1) * itemsPerPage;
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [showStatusModal, setShowStatusModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } , setError : setStatusError } = useForm();
   const { control: exportControl, handleSubmit: handleSubmitExport, setValue, watch, reset } = useForm();
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [viewFieldDataModal, setViewFieldDataModal] = useState(false);
   const [leadProducts, setLeadProducts] = useState([]);
-  const { control: fvAssignController, handleSubmit: fvAssignHandleSubmit } = useForm();
+  const { control: fvAssignController, handleSubmit: fvAssignHandleSubmit , formState: { errors: fvAssigneeErrors } , setError : setFvAssigneeError } = useForm();
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'kanban'
   const [kanbanData, setKanbanData] = useState({});
   const [defaultView, setDefaultView] = useState(localStorage.getItem('defaultView') || 'table');
@@ -95,13 +96,12 @@ const Lead = () => {
   const [loading, setLoading] = useState(true);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showFvAssignModal, setShowFvAssignModal] = useState(false);
-  const { formState: { errors }, control, handleSubmit } = useForm();
+  const { formState: { errors }, control, handleSubmit , setError } = useForm();
   const [assigneeList, setAssigneeList] = useState([]);
   const [showImportModal, setShowImportModal] = useState(false);
   const handleCloseImportModal = () => setShowImportModal(false);
   const handleShowImportModal = () => setShowImportModal(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
-
   const handleShowCreateModal = () => setShowCreateModal(true);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
@@ -240,6 +240,8 @@ const Lead = () => {
   const onSubmit = async (data) => {
     const assigneeIds = data.assignee.map((assignee) => assignee.value);
 
+    console.log('Assigning leads to user IDs:', assigneeIds,);
+
     try {
       for (let leadId of selectedRows) {
         const requestBody = {
@@ -263,7 +265,9 @@ const Lead = () => {
       }
       handleCloseAssignModal();
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error in assigning lead');
+       handleApiError(error, setError, 'Failed to assign lead', {
+        assigned_to: 'assignee',
+      });
       console.error('Error in assigning lead', error);
     }
   };
@@ -291,7 +295,9 @@ const Lead = () => {
       }
       handleCloseFvAssignModal();
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || "An error occurred while field visit assigning lead.");
+      handleApiError(error, setFvAssigneeError, 'Failed to assign field visit', {
+        fv_assigned_to: 'fvAssignee',
+      });
       console.error('Error in field visit assigning lead:', error);
     }
   };
@@ -312,7 +318,7 @@ const Lead = () => {
         toast.error(response?.data?.message || "An error occurred while updating lead status");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error updating lead status');
+      handleApiError(error, setStatusError);
       console.error('Error in updating lead status', error);
     }
   };
@@ -695,7 +701,7 @@ const Lead = () => {
                       control={fvAssignController}
                       fvAssigneeList={assigneeList}
                       onSubmit={onSubmitFvAssignee}
-                      errors={errors}
+                      errors={fvAssigneeErrors}
                     />
                     {/* Change Status Modal */}
                     <ChangeStatusModal

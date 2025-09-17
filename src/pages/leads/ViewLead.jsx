@@ -31,10 +31,10 @@ function ViewLead() {
     const [lead, setLead] = useState(null);
     const [loading, setLoading] = useState(true);
     const [selectedStatus, setSelectedStatus] = useState('');
-    const { register, handleSubmit, formState: { errors }, reset } = useForm();
-    const { handleSubmit: handleAssigneeSubmit, control: assigneeControl } = useForm();
-    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl } = useForm();
-    const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset, setError } = useForm();
+    const { handleSubmit: handleAssigneeSubmit, control: assigneeControl, formState: { errors: assigneeErrors }, setError: setAssigneeError } = useForm();
+    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl, formState: { errors: fvAssigneeErrors }, setError: setFvAssigneeError } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors }, setError: setStatusError } = useForm();
     const [assigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
     const [showFvAssignModal, setShowFvAssignModal] = useState(false);
@@ -193,8 +193,6 @@ function ViewLead() {
     }, [id]);
 
     const onSubmit = async (data) => {
-        console.log('Form data:', data);
-        setLoading(true);
         try {
             const requestBody = {
                 data: {
@@ -217,16 +215,12 @@ function ViewLead() {
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while creating log data');
+            handleApiError(error, setError);
             console.error('Error creating log data', error);
-        }
-        finally {
-            setLoading(false);
         }
     };
 
     const onSubmitAssignee = async (data) => {
-        setLoading(true);
         const assigneeId = data.assignee.map((assignee) => assignee.value);
         const requestBody = {
             data: {
@@ -248,17 +242,15 @@ function ViewLead() {
                 toast.error(response?.data?.message || 'Failed to assign lead');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Failed to assign lead');
+            handleApiError(error, setAssigneeError, 'Failed to assign profile', {
+                assigned_to: 'assignee',
+            });
             console.error('Error in assigning lead', error);
-        }
-        finally {
-            setLoading(false);
         }
     };
 
     const onSubmitFvAssignee = async (data) => {
-        setLoading(true);
-        const fvAssigneeId = data.assignee.map((fvAssignee) => fvAssignee.value);
+        const fvAssigneeId = data?.fvAssignee?.value;
         const requestBody = {
             data: {
                 fv_assigned_to: fvAssigneeId
@@ -279,15 +271,13 @@ function ViewLead() {
                 toast.error(response?.data?.message || 'Failed to field visit assign to lead');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Failed to field visit assign lead');
+            handleApiError(error, setFvAssigneeError, 'Failed to assign field visit', {
+                fv_assigned_to: 'fvAssignee',
+            });
             console.error('Error in field visit assigning lead', error);
-        }
-        finally {
-            setLoading(false);
         }
     };
     const handleChangeLeadStatus = async (id, data) => {
-        setLoading(true);
         try {
             const response = await LeadsService.changeLeadStatus(id, { data });
             if (response.status === 200) {
@@ -303,13 +293,9 @@ function ViewLead() {
                 return false;
             }
         } catch (error) {
-            setLoading(false);
-            handleApiError(error);
+            handleApiError(error, setStatusError);
             console.error('Error in updating lead status', error);
             return false;
-        }
-        finally {
-            setLoading(false);
         }
     };
 
@@ -496,7 +482,8 @@ function ViewLead() {
                     control={assigneeControl}
                     assigneeList={assigneeList}
                     onSubmit={onSubmitAssignee}
-                    errors={errors}
+                    errors={assigneeErrors}
+                    isMulti={false}
                 />
                 <FvAssign
                     show={showFvAssignModal}
@@ -505,7 +492,7 @@ function ViewLead() {
                     control={fvAssigneeControl}
                     fvAssigneeList={assigneeList}
                     onSubmit={onSubmitFvAssignee}
-                    errors={errors}
+                    errors={fvAssigneeErrors}
                 />
                 {/* Change Status Modal */}
                 {showStatusModal && (
