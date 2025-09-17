@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, set } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
@@ -23,7 +23,7 @@ import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 const CreateCustomer = () => {
   const [showOtherInput, setShowOtherInput] = useState(false);
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset, getValues } = useForm();
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset, getValues, setError } = useForm();
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -39,7 +39,6 @@ const CreateCustomer = () => {
   }
 
   const onSubmit = async (data) => {
-
     try {
       const response = await CustomersService.create({ data });
       if (response.status === 201) {
@@ -50,7 +49,7 @@ const CreateCustomer = () => {
         }, 1000);
       }
     } catch (error) {
-      handleApiError(error);
+      handleApiError(error, setError);
       console.error('Error creating customer', error);
     }
   };
@@ -187,7 +186,6 @@ const CreateCustomer = () => {
                             fetchOptions={(inputValue) => fetchCustomerOptions(inputValue)}
                             placeholder="Start typing..."
                           />
-                          {errors.company && <div className="text-danger">{errors.company.message}</div>}
                         </div>
                       </div>
                       <div className="col-12 col-md-6">
@@ -251,7 +249,7 @@ const CreateCustomer = () => {
                           <Controller
                             name="industry_type"
                             control={control}
-                            rules={{ required: "The industry field is required" }}
+                            rules={{ required: "The industry type field is required" }}
                             render={({ field }) => (
                               <Select
                                 {...field}
@@ -420,31 +418,12 @@ const CreateCustomer = () => {
                           {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
                         </div>
                       </div>
-                      <div className="col-12 col-md-6">
-                        <div className="form-group">
-                          <label className="form-label">Qty</label>
-                          <input
-                            type="text"
-                            {...register('quantity', {
-                              required: "Quantity is required",
-                              pattern: {
-                                value: /^[0-9]+$/,
-                                message: "Quantity must contain only digits"
-                              }
-                            })}
-                            className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
-                          />
-                          {errors.quantity && <span className="text-danger">{errors.quantity.message}</span>}
-
-                        </div>
-                      </div>
                       <div className="col-md-6">
                         <div className="form-group">
                           <label className="form-label">Category</label>
                           <Controller
                             name="cust_cat_id"
                             control={control}
-                            rules={{ required: "Category is required" }}
                             render={({ field }) => (
                               <AsyncSelect
                                 {...field}
