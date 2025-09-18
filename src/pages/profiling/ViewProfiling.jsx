@@ -33,7 +33,7 @@ function ViewProfiling() {
     const [selectedStatus, setSelectedStatus] = useState('');
     const { register, handleSubmit, formState: { errors }, reset, setError } = useForm();
     const { handleSubmit: handleAssigneeSubmit, control: assigneeControl, setError: setAssigneeError, formState: { errors: assigneeErrors } } = useForm();
-    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl, setError: setFvAssigneeError, formState: { errors: FvAssigneeErrors } } = useForm();
+    const { handleSubmit: handleFvAssigneeSubmit, control: fvAssigneeControl, setError: setFvAssigneeError, formState: { errors: fvAssigneeErrors } } = useForm();
     const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
     const [assigneeList, setAssigneeList] = useState([]);
     const [showAssignModal, setShowAssignModal] = useState(false);
@@ -452,7 +452,7 @@ function ViewProfiling() {
                     control={fvAssigneeControl}
                     fvAssigneeList={assigneeList}
                     onSubmit={onSubmitFvAssignee}
-                    errors={FvAssigneeErrors}
+                    errors={fvAssigneeErrors}
                 />
                 {/* Change Status Modal */}
                 <ChangeStatusModal
