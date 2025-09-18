@@ -80,7 +80,6 @@ const EditCustomer = () => {
         const customerData = response?.data?.data;
         if (customerData.country && customerData.state) {
           setSelectedCountry(customerData.country);
-
           const states = State.getStatesOfCountry(customerData.country).map((state) => ({
             value: state.isoCode,
             label: state.name,
@@ -98,7 +97,7 @@ const EditCustomer = () => {
             label: customerData.customerCategory.name
           });
         }
-        reset(customerData);
+        reset({...customerData, country_code: customerData.country_code || '+91'});
         if (customerData.industry_type === "other") {
           setShowOtherInput(true);
         }

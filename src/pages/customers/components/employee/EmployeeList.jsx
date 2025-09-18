@@ -130,6 +130,7 @@ const EmployeeList = (props) => {
                                     <FaRegEdit size={18} />
                                   </button > 
                                   {' | '}
+                                  { props.superAdmin &&
                                   <button 
                                       className="border border-secondary-subtle rounded text-white bg-danger" 
                                       onClick={(e) => {
@@ -137,7 +138,7 @@ const EmployeeList = (props) => {
                                           handleDelete(row.id)
                                       }
                                   }><FaTrashAlt size={14} /></button >
-
+                                }
                                 </span>
                             </td>
                           </tr>

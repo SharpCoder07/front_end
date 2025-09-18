@@ -544,6 +544,7 @@ const ViewCustomer = () => {
                 customerId={customer.id}
                 employees={employees}
                 type={tab}
+                superAdmin={superAdmin}
                 toggleView={toggleView}
                 onDelete={onDelete}
             />
