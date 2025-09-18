@@ -532,11 +532,13 @@ const CreateCustomer = () => {
                             <div className="col-md-6">
                               <div className="form-group">
                                 <label className="form-label">Phone</label>
-                                <MobileNumberInput
+                                <CustomMobileNumberInput
                                   name="contact_person.phone"
+                                  placeholder={"Enter phone number"}
                                   control={control}
                                   isRequired={true}
                                   error={errors.contact_person?.phone}
+                                  register={register}
                                 />
                                 {errors.contact_person?.phone && <div className="text-danger">{errors.contact_person.phone.message}</div>}
                               </div>
