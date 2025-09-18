@@ -38,7 +38,7 @@ import { AiOutlineCustomerService } from "react-icons/ai";
 import { IoMdArrowBack } from "react-icons/io";
 
 const ViewCustomer = () => {
-    const { register, handleSubmit, formState: { errors }, reset } = useForm();
+    const { register, handleSubmit, formState: { errors }, reset, setError } = useForm();
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState('Customer');
     const [customer, setCustomer] = useState({ billingaddresses: [], shippingaddresses: [], employees: [], subscriptions: [], subscriptionTickets: [], products: [] });
@@ -346,7 +346,7 @@ const ViewCustomer = () => {
                 toast.error(response?.data?.message || 'Failed to save call log');
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'An error occured while saving the call log data');
+            handleApiError(error , setError);
             console.error('Error occured saving call log data', error);
         }
     };
