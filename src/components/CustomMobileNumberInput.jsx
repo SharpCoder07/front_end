@@ -63,7 +63,7 @@ const CustomMobileNumberInput = ({
   );
 
   return (
-    <div className="form-group col-12 mx-auto">
+    <div className="form-group col-12 mx-auto mb-0">
       <div style={{ display: "flex", alignItems: "stretch" }}>
         {/* Country selector */}
         <Controller
@@ -96,7 +96,7 @@ const CustomMobileNumberInput = ({
         <input
           type="tel"
           {...register(name, {
-            required: isRequired ? "Mobile number is required" : false,
+            required: isRequired ? `The ${name} field is required` : false,
             pattern: { value: /^[0-9]{10}$/, message: "Please enter a valid 10-digit mobile number" },
           })}
           maxLength="12"
