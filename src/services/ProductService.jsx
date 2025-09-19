@@ -13,8 +13,12 @@ const ProductService = {
     try {
       return await api.post(`${BASE_URL}/products`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating product.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in creating product.", [error]);
+        throw error;
+      }
     }
   },
 
@@ -22,8 +26,12 @@ const ProductService = {
     try {
       return await api.put(`${BASE_URL}/products/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating product.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in updating product.", [error]);
+        throw error;
+      }
     }
   },
   delete: async (id) => {
@@ -76,12 +84,12 @@ const ProductService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  list: async ({query = "", type = ""}) => {
+  list: async ({ query = "", type = "" }) => {
     try {
       const queryParams = [];
 
-      if (query!== undefined) queryParams.push(`search=${encodeURIComponent(query)}`);
-      if (type!== undefined) queryParams.push(`type=${encodeURIComponent(type)}`);
+      if (query !== undefined) queryParams.push(`search=${encodeURIComponent(query)}`);
+      if (type !== undefined) queryParams.push(`type=${encodeURIComponent(type)}`);
 
       const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
       const url = `${BASE_URL}/products/list${queryString}`;
@@ -138,7 +146,7 @@ const ProductService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  
+
   changeCategory: async (data) => {
     try {
       return await api.post(`${BASE_URL}/products/bulk/update`, data, axiosConfig);
