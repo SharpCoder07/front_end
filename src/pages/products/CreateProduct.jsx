@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useForm, Controller } from 'react-hook-form';
 import ProductService from "../../services/ProductService";
 import { toast } from "react-toastify";
@@ -12,6 +12,7 @@ import SelectTag from "../../components/SelectTag";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import debounce from 'lodash.debounce';
 
 const CreateProduct = () => {
     const { register, handleSubmit, control, setValue, watch, formState: { errors, isSubmitting }, reset, setError } = useForm({
@@ -43,31 +44,50 @@ const CreateProduct = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
+    const nameValue = watch('name');
 
-    const validateSku = useCallback(
-        async (sku) => {
-            if (!sku) {
-                setSkuAvailable(false);
-                return false;
-            }
+    useEffect(() => {
+        if (!nameValue) {
+            setValue('sku', '');
+            setSkuAvailable(false);
+        }
+    }, [nameValue, setValue]);
+
+    const debouncedValidateSku = useRef(
+        debounce(async (sku, currentSku) => {
             setIsChecking(true);
             try {
                 const response = await ProductService.getSku(sku);
-                if (response?.data?.success) {
-                    setValue('sku', response?.data?.data);
+                if (response?.data?.success && currentSku === sku) {
+                    const generatedSku = generateSku(sku);
+                    setValue('sku', generatedSku);
                     setSkuAvailable(true);
                 } else {
                     setSkuAvailable(false);
                 }
             } catch (error) {
-                console.error("Error in checking SKU:", error);
+                console.error("SKU check error:", error);
                 setSkuAvailable(false);
             } finally {
                 setIsChecking(false);
             }
-        },
-        [setValue, setSkuAvailable, setIsChecking]
-    );
+        }, 500) // delay in ms
+    ).current;
+
+    const validateSku = useCallback((sku) => {
+        if (!sku) return;
+        const currentSku = watch('sku');
+        debouncedValidateSku(sku, currentSku);
+    }, [watch]);
+
+
+
+    function generateSku(productName) {
+        const trimmedName = productName.trim().replace(/\s+/g, '-').substring(0, 44);
+        const uniqueSuffix = Date.now().toString().slice(-5);
+        const sku = `${trimmedName}-${uniqueSuffix}`.toUpperCase();
+        return sku;
+    }
 
     useEffect(() => {
         if (name) {
@@ -147,7 +167,7 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-12 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="name">Name</label>
-                                                    <input type="text" {...register("name", { required: "The name field is required" })} className="form-control" placeholder="Enter product name" onBlur={e => validateSku(e.target.value)} />
+                                                    <input type="text" {...register("name", { required: "The name field is required" })} className="form-control" placeholder="Enter product name" onBlur={e => validateSku(e.target.value)} max={45} />
                                                     {errors.name && <span className="text-danger">{errors.name.message}</span>}
                                                 </div>
                                             </div>
@@ -164,7 +184,8 @@ const CreateProduct = () => {
                                             <div className="col-12 col-md-6 mb-3">
                                                 <div className="form-group">
                                                     <label htmlFor="sku">SKU</label>
-                                                    <input type="text" {...register("sku", { required: "The sku field is required" })} className="form-control" placeholder="Enter product SKU" onBlur={e => validateSku(e.target.value)} />
+                                                    <input type="text" {...register("sku", { required: "The sku field is required" })} className="form-control" placeholder="Enter product SKU" onBlur={e => validateSku(e.target.value)}
+                                                        min={45} />
                                                     {errors.sku && <span className="text-danger">{errors.sku.message}</span>}
                                                     {isChecking && <div className="text-info">Checking SKU...</div>}
                                                     {skuAvailable ? (
