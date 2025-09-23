@@ -34,7 +34,7 @@ const VendorTable = ({data, columns, onSort, onDelete }) => {
                                             {
                                                 col.actions.map((action, index) => {
                                                     if(action.path && action.type === 'edit'){
-                                                        return <button key={index} className="btn btn-sm btn-danger me-2" onClick={() => navigate(`${window?.location?.pathname}/${action.path}/${row.id}`)}>{action.type.charAt(0).toUpperCase() + action.type.slice(1)}</button>;
+                                                        return <button key={index} className="btn btn-sm btn-primary me-2" onClick={() => navigate(`${window?.location?.pathname}/${row.id}/${action.path}`)}>{action.type.charAt(0).toUpperCase() + action.type.slice(1)}</button>;
                                                     }else if(action.type === 'delete'){
                                                         return <button key={index} className="btn btn-sm btn-danger me-2" onClick={() => onDelete(row.id)}>{action.type.charAt(0).toUpperCase() + action.type.slice(1)}</button>;
                                                     }
