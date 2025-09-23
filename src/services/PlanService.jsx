@@ -13,8 +13,12 @@ const PlanService = {
     try {
       return await api.post(`${BASE_URL}/plans`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating group.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in creating plan.", [error]);
+        throw error;
+      }
     }
   },
 
@@ -22,15 +26,19 @@ const PlanService = {
     try {
       return await api.put(`${BASE_URL}/plans/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating group.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in updating plan.", [error]);
+        throw error;
+      }
     }
   },
   delete: async (id) => {
     try {
       return await api.delete(`${BASE_URL}/plans/${id}`, axiosConfig);
     } catch (error) {
-      console.log("Error in deleting group.", [error]);
+      console.log("Error in deleting plan.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
@@ -38,7 +46,7 @@ const PlanService = {
     try {
       return await api.get(`${BASE_URL}/plans/${id}`, axiosConfig);
     } catch (error) {
-      console.log("Error in getting group detail.", [error]);
+      console.log("Error in getting plan detail.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },

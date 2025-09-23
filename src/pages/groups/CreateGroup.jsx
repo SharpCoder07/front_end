@@ -6,18 +6,16 @@ import GroupService from "../../services/GroupService";
 import { toast } from "react-toastify";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateGroup = () => {
-    const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
-    const [loading, setLoading] = useState(false);
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, setError } = useForm();
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
         setUser(user);
     }
     const onSubmit = async (data) => {
-        setLoading(true);
-
         try {
             const response = await GroupService.create({ data });
             if (response.status === 201) {
@@ -28,10 +26,8 @@ const CreateGroup = () => {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
+            handleApiError(error, setError);
             console.error("Error in creating group", error);
-            toast.error(error?.message || "An error occurred");
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -85,7 +81,7 @@ const CreateGroup = () => {
                                                         className={`form-control ${errors.name ? "is-invalid" : ""
                                                             }`}
                                                         {...register("name", {
-                                                            required: "Group name is required",
+                                                            required: "The Group name field is required",
                                                             maxLength: {
                                                                 value: 100,
                                                                 message: "Group name cannot exceed 100 characters",
@@ -116,13 +112,6 @@ const CreateGroup = () => {
                                                     <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                                                         {isSubmitting ? 'Creating...' : 'Create'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </div>
                                             </form>
                                         </div>

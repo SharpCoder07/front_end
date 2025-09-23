@@ -9,15 +9,15 @@ import SelectTag from "../../components/SelectTag";
 import { categoryTypeOptions, statusOptionsForSelect } from "../../utils/OptionUtils";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateCategory = () => {
-    const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
+    const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError } = useForm({
         defaultValues: {
             type: categoryTypeOptions.find(option => option.is_default)?.value || "",
             status: statusOptionsForSelect.find(option => option.is_default)?.value || ""
         }
     });
-    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
@@ -25,8 +25,6 @@ const CreateCategory = () => {
         setUser(user);
     }
     const onSubmit = async (data) => {
-        setLoading(true);
-
         try {
             const response = await CategoryService.create({ data });
             if (response.status === 201) {
@@ -40,10 +38,8 @@ const CreateCategory = () => {
                 toast.error(response?.data?.message || "Error in creating category");
             }
         } catch (error) {
-            toast.error(error?.response?.data.message || error?.message || "Error in creating category");
+            handleApiError(error, setError);
             console.error("Error in creating category", error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -79,7 +75,7 @@ const CreateCategory = () => {
                                                         className={`form-control ${errors.name ? "is-invalid" : ""
                                                             }`}
                                                         {...register("name", {
-                                                            required: "Category name is required",
+                                                            required: "The Category name field is required",
                                                             maxLength: {
                                                                 value: 50,
                                                                 message: "Category name cannot exceed 50 characters",
@@ -139,16 +135,9 @@ const CreateCategory = () => {
                                                     {errors.status && <div className="text-danger">{errors.status.message}</div>}
                                                 </div>
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                        {loading ? 'Creating...' : 'Create'}
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Creating...' : 'Create'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </div>
                                             </form>
                                         </div>

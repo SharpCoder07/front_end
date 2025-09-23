@@ -9,10 +9,10 @@ import { useParams } from "react-router-dom";
 import GroupChecklist from "../../components/GroupChecklist";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditPlan = () => {
-    const { register, handleSubmit, reset, formState: { errors }, control } = useForm();
-    const [loading, setLoading] = useState(false);
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control, setError } = useForm();
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
     const { showFullSidebar } = useSidebar();
@@ -40,7 +40,6 @@ const EditPlan = () => {
         fetchGroupsWithChecklists();
     }, []);
     const onSubmit = async (data) => {
-        setLoading(true);
         const selectedChecklistIds = [];
         data.checklists.forEach(group => {
             group.checklists.forEach(checklist => {
@@ -72,10 +71,8 @@ const EditPlan = () => {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
+            handleApiError(error, setError);
             console.error("Error in updating plan", error);
-            toast.error(error?.message || "An error occurred");
-        } finally {
-            setLoading(false);
         }
     };
     const handleChecklistData = useCallback((checklists) => {
@@ -178,7 +175,7 @@ const EditPlan = () => {
                                                             type="text"
                                                             className={`form-control ${errors.name ? "is-invalid" : ""}`}
                                                             {...register("name", {
-                                                                required: "Plan name is required",
+                                                                required: "Plan name field is required",
                                                                 maxLength: {
                                                                     value: 60,
                                                                     message: "Plan name cannot exceed 60 characters",
@@ -311,16 +308,9 @@ const EditPlan = () => {
                                                     <GroupChecklist control={control} data={groupChecklist} register={register} />
                                                 </div>
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                        {loading ? 'Saving...' : 'Save'}
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Saving...' : 'Save'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </div>
                                             </form>
                                         </div>
