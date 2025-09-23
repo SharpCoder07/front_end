@@ -28,9 +28,10 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
 import { MdClose } from "react-icons/md";
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const ListRenewal = () => {
-  const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch, setError } = useForm();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const pageLimit = PageLimit;
@@ -198,9 +199,7 @@ const ListRenewal = () => {
 
       return true;
     } catch (error) {
-      toast.error(
-        error?.response?.data?.message || error?.message || 'Error in updating product'
-      );
+      handleApiError(error, setError);
       console.error("Error in updating product", error);
       return false;
     }
@@ -222,8 +221,6 @@ const ListRenewal = () => {
     { name: 'product_id', placeholder: 'Product', Dropdown: "yes" },
     { name: 'quantity', placeholder: 'Quantity', Dropdown: "no" },
     { name: 'status', placeholder: 'Status', Dropdown: "no" },
-    // { name: 'start_date', placeholder: 'Start Date', DateDropdown: "yes" },
-    // { name: 'expiry_date', placeholder: 'Expiry Date', DateDropdown: "yes" },
     { name: 'invoice_no', placeholder: 'Invoice No', Dropdown: "no" },
   ];
 
