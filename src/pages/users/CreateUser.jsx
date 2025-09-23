@@ -10,14 +10,13 @@ import { useNavigate } from 'react-router-dom/dist';
 import RolesService from '../../services/RolesService';
 import DepartmentService from '../../services/DepartmentService';
 import DesignationService from '../../services/DesignationService';
-// import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 
 const CreateUser = () => {
-  const { register, handleSubmit, control, formState: { errors }, setValue, trigger } = useForm({
+  const { register, handleSubmit, control, formState: { errors }, setValue, trigger , setError } = useForm({
     defaultValues: {
       password: 'Qwaszx@123',
       status: 'active',
@@ -93,7 +92,7 @@ const CreateUser = () => {
   useEffect(() => {
     if (user?.company_id) {
       setSelectedCompany({ value: user.company_id, label: user.company.name });
-      setValue("company_id", user.company_id); // ✅ Important
+      setValue("company_id", user.company_id);
     }
     fetchDepartmentOptions();
   }, [setValue, user]);
@@ -108,7 +107,7 @@ const CreateUser = () => {
         }, 1000);
       }
     } catch (error) {
-      handleApiError(error);
+      handleApiError(error , setError);
       console.log('Error in creating user:', [error]);
     }
   }
@@ -203,6 +202,7 @@ const CreateUser = () => {
                           isRequired={true}
                           register={register}
                         />
+                        {errors.phone && <div className="invalid-feedback d-block">{errors.phone.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">

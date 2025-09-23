@@ -13,11 +13,11 @@ const CustomersService = {
     try {
       return await api.post(`${API_BASE_URL}/customers`, data, axiosConfig);
     } catch (error) {
-      if (error.response.status === 422) {
-        throw error.response.data;
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
       } else {
-        console.log("Error in creating customers.", [error]);
-        throw new Error(error?.response?.data?.message || error?.message);
+        console.log("Error in creating customer.", [error]);
+        throw error;
       }
     }
   },
@@ -26,11 +26,11 @@ const CustomersService = {
     try {
       return await api.put(`${API_BASE_URL}/customers/${id}`, data, axiosConfig);
     } catch (error) {
-      if (error.response.status === 422) {
-        throw error.response.data;
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
       } else {
-        console.log("Error in updatig customers.", [error]);
-        throw new Error(error?.response?.data?.message || error?.message);
+        console.log("Error in updating customer.", [error]);
+        throw error;
       }
     }
   },
