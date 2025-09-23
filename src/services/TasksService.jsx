@@ -10,52 +10,50 @@ const BASE_URL = process.env.REACT_APP_API_URL.replace(/\/$/, '');
 
 const TasksService = {
   createTask: async (data) => {
-    try{
+    try {
       return await api.post(`${BASE_URL}/tasks`, data, axiosConfig);
-    }catch(error){
-      console.log("Error in creating task.", [error]);
-      if(error.response.status === 422){
-        throw error.response.data;
-      }else{
+    } catch (error) {
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
         console.log("Error in creating task.", [error]);
-        throw new Error(error?.response?.data?.message || error?.message);
+        throw error;
       }
     }
   },
-  
+
   updateTask: async (id, data) => {
-    try{
+    try {
       return await api.put(`${BASE_URL}/tasks/${id}`, data, axiosConfig);
-    }catch(error){
-      console.log("Error in updating task.", [error]);
-      if(error.response.status === 422){
-        throw error.response.data;
-      }else{
+    } catch (error) {
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
         console.log("Error in updating task.", [error]);
-        throw new Error(error?.response?.data?.message || error?.message);
-      };
+        throw error;
+      }
     }
   },
-  
+
   deleteTask: async (id) => {
-    try{
+    try {
       return await api.delete(`${BASE_URL}/tasks/${id}`, axiosConfig);
-    }catch(error){
+    } catch (error) {
       console.log("Error in deleting task.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  
+
   getTask: async (id) => {
-    try{
+    try {
       return await api.get(`${BASE_URL}/tasks/${id}`, axiosConfig);
-    }catch(error){
+    } catch (error) {
       console.log("Error in getting task detail.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
 
-  getAllTasks: async ({page, limit, search, offset, filters} = {}) => {
+  getAllTasks: async ({ page, limit, search, offset, filters } = {}) => {
     try {
       let queryParams = [];
 
@@ -81,54 +79,62 @@ const TasksService = {
   },
 
   taskAssignToUser: async (id, assignees) => {
-    try{
-      return await api.post(`${BASE_URL}/tasks/assign/${id}`, assignees , axiosConfig);
-    }catch(error){
+    try {
+      return await api.post(`${BASE_URL}/tasks/assign/${id}`, assignees, axiosConfig);
+    } catch (error) {
       console.log("Error in assigning tasks.", [error]);
       throw new Error(error.response?.data?.message || error.message);
     }
   },
 
   changeTaskStatus: async (id, data) => {
-    try{
+    try {
       return await api.post(`${BASE_URL}/tasks/change-status/${id}`, data, axiosConfig);
-    }catch(error){
-      console.log("Error in changing task status.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+    } catch (error) {
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in changing task status.", [error]);
+        throw error;
+      }
     }
   },
 
   changeTaskPriority: async (id, data) => {
-    try{
+    try {
       return await api.post(`${BASE_URL}/tasks/change-priority/${id}`, data, axiosConfig);
-    }catch(error){
-      console.log("Error in changing task priority.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+    } catch (error) {
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in changing task priority.", [error]);
+        throw error;
+      }
     }
   },
 
-   getTasksFilter: async ({field, search, filters} = {}) => {
-      try {
-        let queryParams = [];
-  
-        if (field !== undefined) queryParams.push(`field=${field}`);
-        if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
-  
-        if (filters && typeof filters === 'object') {
-          Object.entries(filters).forEach(([key, value]) => {
-            queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
-          });
-        }
-  
-        const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
-        const url = `${BASE_URL}/tasks/dynamic/list${queryString}`;
-  
-        return await api.get(url, axiosConfig);
-      } catch (error) {
-        console.log("Error in getting tasks filters", [error])
-        throw new Error(error.response?.data?.message || error.message);
+  getTasksFilter: async ({ field, search, filters } = {}) => {
+    try {
+      let queryParams = [];
+
+      if (field !== undefined) queryParams.push(`field=${field}`);
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+      if (filters && typeof filters === 'object') {
+        Object.entries(filters).forEach(([key, value]) => {
+          queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+        });
       }
-    },
+
+      const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+      const url = `${BASE_URL}/tasks/dynamic/list${queryString}`;
+
+      return await api.get(url, axiosConfig);
+    } catch (error) {
+      console.log("Error in getting tasks filters", [error])
+      throw new Error(error.response?.data?.message || error.message);
+    }
+  },
 };
 
 export default TasksService;

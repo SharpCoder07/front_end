@@ -12,12 +12,12 @@ import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateTask = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors, isSubmitting }, control, getValues, watch, setValue } = useForm();
+  const { register, handleSubmit, formState: { errors, isSubmitting }, control, getValues, watch, setValue, setError } = useForm();
   const [AssigneeList, setAssigneeList] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [tags, setTags] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const { showFullSidebar } = useSidebar();
@@ -73,8 +73,6 @@ const CreateTask = () => {
   }, []);
 
   const onSubmit = async (data) => {
-    setLoading(true);
-
     const requestBody = {
       data: {
         ...data,
@@ -98,10 +96,8 @@ const CreateTask = () => {
         toast.error(response?.data?.message || "An error occurred creating task");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to create task.');
+      handleApiError(error, setError);
       console.error('Error creating task', error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -172,7 +168,7 @@ const CreateTask = () => {
                         <input
                           type="date"
                           {...register('start_date', {
-                            required: "Start date is required",
+                            required: "The Start date is required",
                             validate: (value) => {
                               const dueDate = getValues('due_date');
                               if (new Date(value) > new Date(dueDate)) {
@@ -191,7 +187,7 @@ const CreateTask = () => {
                         <label className="mb-1 form-label">Due Date</label>
                         <input
                           type="date"
-                          {...register('due_date', { required: "Due date is required" })}
+                          {...register('due_date', { required: "The Start date is required" })}
                           className={`form-control ${errors.due_date ? 'is-invalid' : ''}`}
                           min={startDate}
                         />
@@ -204,10 +200,10 @@ const CreateTask = () => {
                         <Controller
                           name="priority"
                           control={control}
-                          rules={{ required: "Priority is required" }}
+                          rules={{ required: " The Priority field is required" }}
                           render={({ field }) => <Select {...field} options={options} />}
                         />
-                        {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
+                        {errors?.priority && <div className="invalid-feedback d-block">{errors?.priority?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -269,13 +265,6 @@ const CreateTask = () => {
                     <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                       {isSubmitting ? 'Saving...' : 'Create'}
                     </button>
-                    {loading && (
-                      <div className="mt-3">
-                        <div className="spinner-border text-primary" role="status">
-                          <span className="sr-only">Loading...</span>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </form>
               </div>
