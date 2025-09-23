@@ -52,8 +52,8 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
         }
     }
 
-    const handleEdit = async (customerId) => {
-        handleEditOrder(customerId)
+    const handleEdit = async (id = '', customerId) => {
+        handleEditOrder(id, customerId)
     }
 
     const showCompanyDetils = async (id) => {
