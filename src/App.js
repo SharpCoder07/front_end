@@ -100,6 +100,8 @@ import ListCustomCategory from './pages/customers/category/ListCustomCategory';
 import CreateCustomCategory from './pages/customers/category/CreateCustomCategory';
 import EditCustomCategory from './pages/customers/category/EditCustomCategory';
 import ViewCustomCategory from './pages/customers/category/ViewCustomCategory';
+import CreateVendor from './pages/purchase/vendor/CreateVendor';
+import ViewVendor from './pages/purchase/vendor/ViewVendor';
 
 function App() {
   const navigate = useNavigate();
@@ -241,7 +243,7 @@ function App() {
             <Route path="proposals" element={<ListProposal />} />
             <Route path="proposals/create" element={<CreateProposal />} />
             <Route path="proposals/:id/edit" element={<EditProposal />} />
-            <Route path="proposals/:id/view" element={<ViewProposal />} />
+            <Route path="proposals/:id" element={<ViewProposal />} />
 
             {/* Invoice Routes */}
             <Route path="invoices" element={<ListInvoice />} />
@@ -256,7 +258,7 @@ function App() {
             <Route path="payments/create" element={<CreateInvoice />} />
 
             {/* Company Routes */}
-            <Route path="company/:id/view" element={<ViewCompany />} />
+            <Route path="company/:id/" element={<ViewCompany />} />
 
             {/* Profile Routes */}
             <Route path="profile" element={<Profile />} />
@@ -271,6 +273,9 @@ function App() {
             <Route path="purchase-orders" element={<Orders />} />
             <Route path="purchase-payments" element={<Payments />} />
             <Route path="purchase/vendor" element={<ListVendor />} />
+            <Route path="purchase/vendor/create" element={<CreateVendor />} />
+            <Route path="purchase/vendor/:id" element={<ViewVendor />} />  
+            <Route path="purchase/vendor/:id/edit" element={<ListVendor />} />
 
             {/* Field Visit Routes */}
             <Route path="field-visits" element={<ListFieldVisit />} />

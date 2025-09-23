@@ -153,6 +153,7 @@ const Lead = () => {
         toast.error(response?.data?.message || "Error in fetching leads data:");
       }
     } catch (error) {
+      console.log("Error:", error);
       if (error?.response?.status === 403) {
         setTableError(error?.response?.data?.message || 'You do not have permission to view this module.');
       } else {
