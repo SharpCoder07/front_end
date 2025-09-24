@@ -19,10 +19,11 @@ import CallLog from '../../../../modals/CallLog';
 import CallLogService from '../../../../services/CallLogService';
 import ViewCallLog from '../../../renewals/modals/ViewCallLog';
 import ListIncomingOrder from './ListIncomingOrder';
+import { handleApiError } from '../../../../handlers/ValidationErrorHandler';
 
 
 const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
-  const { formState: { errors }, control, handleSubmit, reset, register, setValue, watch } = useForm();
+  const { formState: { errors }, control, handleSubmit, reset, register, setValue, watch, setError } = useForm();
   const [showProductModal, setShowProductModal] = useState(false);
   const [products, setProducts] = useState(initialProducts || []);
   const [productList, setProductList] = useState([]);
@@ -187,7 +188,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
         return true;
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error while updating or creating product');
+      handleApiError(error, setError);
       console.error('Error creating or updating product', error);
     } finally {
       setLoading(false);
