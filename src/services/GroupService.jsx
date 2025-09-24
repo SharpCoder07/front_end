@@ -13,8 +13,12 @@ const GroupService = {
     try {
       return await api.post(`${BASE_URL}/groups`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating group.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in creating group.", [error]);
+        throw error;
+      }
     }
   },
 
@@ -22,8 +26,12 @@ const GroupService = {
     try {
       return await api.put(`${BASE_URL}/groups/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating group.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in updating group.", [error]);
+        throw error;
+      }
     }
   },
   delete: async (id) => {
@@ -42,7 +50,7 @@ const GroupService = {
       throw new Error(error.response?.data?.message || error.message);
     }
   },
-  getAll: async ({page, limit, search, offset, filters}) => {
+  getAll: async ({ page, limit, search, offset, filters }) => {
     try {
       let queryParams = [];
 
@@ -83,7 +91,7 @@ const GroupService = {
     }
   },
 
-  getGroupFilter: async ({field, search, filters} = {}) => {
+  getGroupFilter: async ({ field, search, filters } = {}) => {
     try {
       let queryParams = [];
 

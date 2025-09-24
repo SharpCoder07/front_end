@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import AppHeader from '../../components/AppHeader'
 import PageHeader from '../../components/PageHeader'
-// import FieldVisitService from '../../services/FieldVisitService'
 import CustomersService from '../../services/CustomersService'
 import { toast } from 'react-toastify'
 import { Controller, useForm } from 'react-hook-form'
@@ -17,10 +16,10 @@ import LeadsService from '../../services/LeadsService';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput'
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateFieldVisit = () => {
 
-    const [loading, setLoading] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState(null)
     const [showCustomerModal, setShowCustomerModal] = useState(false)
     const location = useLocation();
@@ -30,13 +29,11 @@ const CreateFieldVisit = () => {
     const [preFilledData, setPreFilledData] = useState(null);
     const { showFullSidebar } = useSidebar();
     const today = new Date().toISOString().split('T')[0];
-    const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset } = useForm();
+    const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset , setError } = useForm();
 
     useEffect(() => {
         const fetchData = async () => {
             if (!sourceType || !sourceId) return;
-
-            setLoading(true);
             try {
                 let response;
                 if (sourceType === 'profiling') {
@@ -53,8 +50,6 @@ const CreateFieldVisit = () => {
             } catch (error) {
                 toast.error(`Failed to fetch ${sourceType} data`);
                 console.error(`Error fetching ${sourceType} data:`, error);
-            } finally {
-                setLoading(false);
             }
         };
 
@@ -106,19 +101,16 @@ const CreateFieldVisit = () => {
     }
 
     const onFieldVisitSubmit = async (data) => {
-        setLoading(true);
         try {
             const response = await FieldVisitService.create({ data });
             if (response.status === 201) {
-                setLoading(false);
                 toast.success(response?.data?.message);
                 reset();
                 setValue('customer_id', '');
             }
         } catch (error) {
-            setLoading(false);
+            handleApiError(error, setError);
             console.error("Error creating field visit:", error);
-            toast.error(error?.response?.data?.message || error?.message || 'Error while creating field visit');
         }
     }
     const onCustomerSubmit = async (data) => {
@@ -221,18 +213,14 @@ const CreateFieldVisit = () => {
                                                         <CustomMobileNumberInput
                                                             name="contact_person_number"
                                                             control={control}
-                                                            isRequired={true}
                                                             register={register}
-                                                            error={errors.contact_person_number}
+                                                            isRequired={true}
+                                                            error={errors}
                                                         />
+                                                        {errors.contact_person_number && <p className="text-danger">{errors.contact_person_number.message}</p>}
                                                     </div>
                                                 </div>
                                                 <div className="row mb-3">
-                                                    {/* <div className="col-md-6">
-                                                        <label className="form-label">Contact Person Number II</label>
-                                                        <input type="text" className="form-control" {...register("contact_person_number2")} />
-                                                        {errors.contact_person_number2 && <p className="text-danger">{errors.contact_person_number2.message}</p>}
-                                                    </div> */}
                                                     <div className="col-md-6">
                                                         <label className="form-label">Contact Person Email</label>
                                                         <input type="text" className="form-control" {...register("contact_person_email",
@@ -270,16 +258,9 @@ const CreateFieldVisit = () => {
                                                     </div>
                                                 </div>
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary" disabled={loading || isSubmitting}>
-                                                        {loading ? 'Creating...' : 'Create'}
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Creating...' : 'Create'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </div>
                                             </form>
                                         </div>

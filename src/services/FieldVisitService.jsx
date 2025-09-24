@@ -13,8 +13,12 @@ const FieldVisitService = {
     try {
       return await api.post(`${BASE_URL}/field-visits`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating feedback.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in creating feedback.", [error]);
+        throw error;
+      }
     }
   },
 

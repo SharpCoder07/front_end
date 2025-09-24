@@ -7,10 +7,10 @@ import { toast } from "react-toastify";
 import { useParams } from "react-router-dom";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditGroup = () => {
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const [loading, setLoading] = useState(false);
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting } , setError } = useForm();
     const { id } = useParams();
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
@@ -37,8 +37,6 @@ const EditGroup = () => {
     }, [id, reset]);
 
     const onSubmit = async (data) => {
-        setLoading(true);
-
         try {
             const response = await GroupService.update(id, { data });
             if (response.status === 200) {
@@ -49,10 +47,8 @@ const EditGroup = () => {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
+            handleApiError(error, setError);
             console.error("Error in creating group", error);
-            toast.error(error?.message || "An error occurred");
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -106,7 +102,7 @@ const EditGroup = () => {
                                                         className={`form-control ${errors.name ? "is-invalid" : ""
                                                             }`}
                                                         {...register("name", {
-                                                            required: "Group name is required",
+                                                            required: "The Group name field is required",
                                                             maxLength: {
                                                                 value: 50,
                                                                 message: "Group name cannot exceed 50 characters",
@@ -143,16 +139,10 @@ const EditGroup = () => {
                                                     )}
                                                 </div>
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                        {loading ? 'Saving...' : 'Save'}
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Saving...' : 'Save'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
+                                                    
                                                 </div>
                                             </form>
                                         </div>

@@ -23,7 +23,7 @@ const ChangePriorityModal = ({ show, handleClose, handleSubmit, control, priorit
                   />
                 )}
               />
-              {errors.priority && <div className="invalid-feedback">{errors.priority.message}</div>}
+              {errors.priority && <div className="invalid-feedback d-block">{errors.priority.message}</div>}
             </div>
           </div>
           <div className="modal-footer">

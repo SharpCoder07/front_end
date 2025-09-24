@@ -9,7 +9,6 @@ import ProductService from '../../services/ProductService';
 import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
-import CustomersService from '../../services/CustomersService';
 import AsyncSelect from 'react-select/async';
 import DesignationService from '../../services/DesignationService';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';

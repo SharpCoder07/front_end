@@ -23,6 +23,7 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
 import { MdClose } from "react-icons/md";
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const Tasks = () => {
   const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/tasks");
@@ -33,8 +34,8 @@ const Tasks = () => {
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100)
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showPriorityModal, setShowPriorityModal] = useState(false);
-  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } } = useForm();
-  const { control: priorityControl, handleSubmit: handlePrioritySubmit } = useForm();
+  const { control: statusControl, handleSubmit: handleStatusSubmit, register: statusRegister, formState: { errors: statusErrors } , setError : setStatusError } = useForm();
+  const { control: priorityControl, handleSubmit: handlePrioritySubmit , formState: { errors: priorityErrors } , setError : setPriorityError } = useForm();
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [user, setUser] = useState({});
   const [superAdmin, setSuperAdmin] = useState(false);
@@ -45,7 +46,6 @@ const Tasks = () => {
     setUser(user);
     setSuperAdmin(user?.is_super_admin || false);
   }
-
   const columns = [
     { Header: '', accessor: '' },
     { Header: '#', accessor: 'id' },
@@ -182,7 +182,7 @@ const Tasks = () => {
         toast.error(response?.data?.message || 'Failed to update task status');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task status');
+      handleApiError(error, setStatusError)
       console.error('Error updating task', error);
     }
   };
@@ -206,7 +206,7 @@ const Tasks = () => {
         toast.error(response?.data?.message || 'Failed to update task priority');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'An error occurred while updating the task priority');
+      handleApiError(error, setPriorityError)
       console.error('Error updating the task priority', error);
     }
   };
@@ -433,7 +433,7 @@ const Tasks = () => {
                       control={priorityControl}
                       priority={priorityOptions}
                       onSubmit={onSubmitPriority}
-                      errors={errors}
+                      errors={priorityErrors}
                     />
 
                     {/* Confirmation Modal for Delete */}
