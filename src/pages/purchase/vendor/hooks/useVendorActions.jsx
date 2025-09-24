@@ -30,7 +30,6 @@ const useVendorActions = (initialFilters = {}) => {
     const fetchVendors = useCallback(async(variables = {limit: PageLimit, offset: Offset, filter: {}, search: '', orderBy: sort.by, sortOrder: sort.order}) => {
         try {
             return await getVendors({variables});
-
         } catch (err) {
             console.error("Error fetching vendors:", err);
             if (err.name === "AbortError" || err.message?.includes("aborted")) {
@@ -40,11 +39,16 @@ const useVendorActions = (initialFilters = {}) => {
             throw err;
         }
     }, [getVendors, sort]);
+
     const fetchVendorById = async(id) => {
         try {
             return await getVendor({variables: {id}});
         } catch (err) {
-            console.error("Error fetching vendor by ID:", err);
+            console.error("Error fetching vendor by id:", err);
+            if (err.name === "AbortError" || err.message?.includes("aborted")) {
+                // harmless cancellation → ignore
+                return;
+            }
             throw err;
         }
     }
