@@ -57,6 +57,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('renewal_id', initialValues.renewal_id || null);
             setValue('quantity', initialValues.quantity || '');
             setValue('vendor', initialValues.vendor || '');
+            setValue('payment_terms', initialValues.payment_terms || '');
             if (initialValues.vendor) {
                 // set selectedVendor to { value, label } for AsyncSelect
                 setSelectedvendor({
@@ -81,6 +82,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('parent_id', product.parent_id || '');
             setValue('renewal_id', product.renewal_id || '');
             setValue('vendor', product.vendor || '');
+            setValue('payment_terms', product.payment_terms || '');
             if (product.vendor) {
                 setSelectedvendor({
                     value: product.vendor,
