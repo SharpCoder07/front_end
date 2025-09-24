@@ -12,14 +12,14 @@ import TagsInput from "../../components/TagsInput";
 import { BsTagsFill } from "react-icons/bs";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditTask = () => {
   const { id } = useParams();
-  const { register, handleSubmit, formState: { errors }, control, getValues, watch, setValue, reset } = useForm();
+  const { register, handleSubmit, formState: { errors, isSubmitting }, control, getValues, watch, setValue, reset, setError } = useForm();
   const [assigneeList, setAssigneeList] = useState([]);
   const [typeOptions, setTypeOptions] = useState([]);
   const [tags, setTags] = useState([]);
-  const [loading, setLoading] = useState(false);
   const { showFullSidebar } = useSidebar();
   const startDate = watch('start_date')
   const options = useMemo(() => [
@@ -101,7 +101,6 @@ const EditTask = () => {
   };
 
   const onSubmit = async (data) => {
-    setLoading(true);
     const requestBody = {
       data: {
         customer_id: user?.id,
@@ -124,10 +123,8 @@ const EditTask = () => {
         toast.success(response?.data?.message || 'Task updated successfully');
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || "An error occurred while updating task");
+      handleApiError(error, setError);
       console.error('Error updating task', error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -235,7 +232,7 @@ const EditTask = () => {
                           control={control}
                           render={({ field }) => <Select {...field} options={options} />}
                         />
-                        {errors?.priority && <div className="invalid-feedback">{errors?.priority?.message}</div>}
+                        {errors?.priority && <div className="invalid-feedback d-block">{errors?.priority?.message}</div>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -287,8 +284,8 @@ const EditTask = () => {
 
                   </div>
                   <div className="modal-footer">
-                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                      {loading ? 'Saving...' : 'Save'}
+                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                      {isSubmitting ? 'Saving...' : 'Save'}
                     </button>
                   </div>
                 </form>

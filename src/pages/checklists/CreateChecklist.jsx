@@ -7,11 +7,11 @@ import CheckListService from "../../services/CheckListService";
 import { toast } from "react-toastify";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreateChecklist = () => {
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, setError } = useForm();
     const [groups, setGroups] = useState([]);
-    const [loading, setLoading] = useState(false);
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const handleUserData = (user) => {
@@ -19,7 +19,6 @@ const CreateChecklist = () => {
     }
 
     const fetchGroups = async () => {
-        setLoading(true);
         try {
             const response = await GroupService.list();
             if (response.status === 200) {
@@ -31,13 +30,10 @@ const CreateChecklist = () => {
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error in fetching checklists');
             console.error('Error in fetching checklists', error);
-        } finally {
-            setLoading(false);
         }
     };
 
     const onSubmit = async (data) => {
-        setLoading(true);
         try {
             const response = await CheckListService.create({ data });
             if (response.status === 201) {
@@ -48,10 +44,8 @@ const CreateChecklist = () => {
                 console.error("Error in creating checklist", response);
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while creating checklist');
+            handleApiError(error, setError);
             console.error('Error in creating checklist', error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -87,7 +81,7 @@ const CreateChecklist = () => {
                                                     <label className="form-label">Group</label>
                                                     <select
                                                         className={`form-select ${errors.group_id ? "is-invalid" : ""}`}
-                                                        {...register("group_id", { required: "Group is required" })}
+                                                        {...register("group_id", { required: "The Group field is required" })}
                                                     >
                                                         <option value="">Select Group</option>
                                                         {groups.map((group) => (
@@ -96,7 +90,7 @@ const CreateChecklist = () => {
                                                             </option>
                                                         ))}
                                                     </select>
-                                                    {errors.label && (
+                                                    {errors.group_id && (
                                                         <p className="text-danger">{errors?.group_id.message}</p>
                                                     )}
                                                 </div>
@@ -125,7 +119,7 @@ const CreateChecklist = () => {
                                                         className={`form-control ${errors.name ? "is-invalid" : ""
                                                             }`}
                                                         {...register("name", {
-                                                            required: "Checklist is required",
+                                                            required: "The Checklist name field is required",
                                                             maxLength: {
                                                                 value: 100,
                                                                 message: "Checklist cannot exceed 100 characters",
@@ -137,7 +131,6 @@ const CreateChecklist = () => {
                                                         <p className="text-danger">{errors?.name.message}</p>
                                                     )}
                                                 </div>
-
                                                 <div className="mb-3">
                                                     <label className="form-label">Description</label>
                                                     <textarea
@@ -153,16 +146,9 @@ const CreateChecklist = () => {
                                                     ></textarea>
                                                 </div>
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                        {loading ? 'Saving...' : 'Save'}
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Saving...' : 'Save'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </div>
                                             </form>
                                         </div>

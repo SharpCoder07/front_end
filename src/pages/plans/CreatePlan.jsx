@@ -8,15 +8,15 @@ import { toast } from "react-toastify";
 import GroupChecklist from "../../components/GroupChecklist";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const CreatePlan = () => {
-    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control } = useForm({
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control , setError } = useForm({
         defaultValues: {
             checklists: [],
             is_billing_cycle: false
         },
     });
-    const [loading, setLoading] = useState(false);
     const [groupChecklist, setGroupChecklist] = useState([]);
     const [isBillingCycle, setIsBillingCycle] = useState(false);
     const { showFullSidebar } = useSidebar();
@@ -39,7 +39,6 @@ const CreatePlan = () => {
         }
     }
     const onSubmit = async (data) => {
-        setLoading(true);
         const selectedChecklistIds = [];
         data.checklists.forEach(group => {
             group.checklists.forEach(checklist => {
@@ -71,10 +70,8 @@ const CreatePlan = () => {
                 toast.error(response?.data?.message);
             }
         } catch (error) {
+            handleApiError(error, setError);
             console.error("Error in creating group", error);
-            toast.error(error?.message || "An error occurred");
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -133,7 +130,7 @@ const CreatePlan = () => {
                                                             type="text"
                                                             className={`form-control ${errors.name ? "is-invalid" : ""}`}
                                                             {...register("name", {
-                                                                required: "Plan name is required",
+                                                                required: "Plan name field is required",
                                                                 maxLength: {
                                                                     value: 100,
                                                                     message: "Plan name cannot exceed 100 characters",
@@ -263,13 +260,6 @@ const CreatePlan = () => {
                                                     <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                                                         {isSubmitting ? 'Creating...' : 'Create'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </div>
                                             </form>
                                         </div>

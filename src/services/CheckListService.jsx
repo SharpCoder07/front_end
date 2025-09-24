@@ -13,8 +13,12 @@ const CheckListService = {
     try {
       return await api.post(`${BASE_URL}/checklists`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in creating checklist.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in creating checklist.", [error]);
+        throw error;
+      }
     }
   },
 
@@ -22,8 +26,12 @@ const CheckListService = {
     try {
       return await api.put(`${BASE_URL}/checklists/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating checklist.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in updating checklist.", [error]);
+        throw error;
+      }
     }
   },
   delete: async (id) => {

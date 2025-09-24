@@ -8,10 +8,10 @@ import { toast } from "react-toastify";
 import { useParams } from "react-router-dom";
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const EditCheckList = () => {
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const [loading, setLoading] = useState(false);
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, setError } = useForm();
     const { id } = useParams();
     const [groups, setGroups] = useState([]);
     const { showFullSidebar } = useSidebar();
@@ -20,7 +20,6 @@ const EditCheckList = () => {
         setUser(user);
     }
     const fetchGroups = async () => {
-        setLoading(true);
         try {
             const response = await GroupService.list();
             if (response.status === 200) {
@@ -31,8 +30,6 @@ const EditCheckList = () => {
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching groups');
             console.error('Error fetching groups', error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -56,8 +53,6 @@ const EditCheckList = () => {
     }, [id, reset]);
 
     const onSubmit = async (data) => {
-        setLoading(true);
-
         try {
             const response = await CheckListService.update(id, { data });
             if (response.status === 200) {
@@ -67,10 +62,8 @@ const EditCheckList = () => {
                 toast.error(response?.data?.message || "An error occurred updating checklists");
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while updating checklists');
+            handleApiError(error, setError);
             console.error('Error updating checklists', error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -103,7 +96,7 @@ const EditCheckList = () => {
                                                     <label className="form-label">Group</label>
                                                     <select
                                                         className={`form-select ${errors.group_id ? "is-invalid" : ""}`}
-                                                        {...register("group_id", { required: "Group is required" })}
+                                                        {...register("group_id", { required: "The Group field is required" })}
                                                     >
                                                         <option value="" disabled>
                                                             Select Group
@@ -141,7 +134,7 @@ const EditCheckList = () => {
                                                         type="text"
                                                         className={`form-control ${errors.name ? "is-invalid" : ""}`}
                                                         {...register("name", {
-                                                            required: "CheckList name is required",
+                                                            required: "The CheckList name field is required",
                                                             maxLength: {
                                                                 value: 100,
                                                                 message: "CheckList name cannot exceed 100 characters",
@@ -183,8 +176,8 @@ const EditCheckList = () => {
                                                     )}
                                                 </div>
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                        {loading ? 'Saving...' : 'Save'}
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Saving...' : 'Save'}
                                                     </button>
                                                 </div>
                                             </form>
