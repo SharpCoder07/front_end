@@ -14,31 +14,28 @@ import FieldVisitService from '../../services/FieldVisitService';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const UpdateFieldVisit = () => {
-    const { register, handleSubmit, control, formState: { errors }, reset } = useForm();
+    const { register, handleSubmit, control, formState: { errors , isSubmitting }, reset , setError } = useForm();
     const [user, setUser] = useState({});
     const [selectedCustomer, setSelectedCustomer] = useState(null);
-    const [loading, setLoading] = useState(false);
     const { id } = useParams();
     const { showFullSidebar } = useSidebar();
     const handleUserData = (user) => {
         setUser(user);
     }
     const fetchCustomerOptions = async (inputValue) => {
-        setLoading(true);
         try {
             if (!inputValue) return [];
             const response = await CustomersService.listAll(inputValue);
             if (response.status === 200 && response.data.success) {
-                setLoading(false);
                 return response.data.data.map(customer => ({
                     value: customer.id,
                     label: customer.company
                 }));
             }
         } catch (error) {
-            setLoading(false);
             toast.error(error?.response?.data?.message || error?.message);
             console.error("Error fetching customer options:", error);
         }
@@ -88,7 +85,7 @@ const UpdateFieldVisit = () => {
                 });
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message);
+            handleApiError(error, setError);
             console.error("Error updating field visit:", error);
         }
     }
@@ -248,16 +245,9 @@ const UpdateFieldVisit = () => {
                                                 </div>
 
                                                 <div className="text-end">
-                                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                                        {loading ? 'Saving...' : 'Save'}
+                                                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? 'Saving...' : 'Save'}
                                                     </button>
-                                                    {loading && (
-                                                        <div className="mt-3">
-                                                            <div className="spinner-border text-primary" role="status">
-                                                                <span className="sr-only">Loading...</span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </div>
 
                                             </form>

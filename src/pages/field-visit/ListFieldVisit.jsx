@@ -26,11 +26,12 @@ import { DateFormat } from '../../utils/DateFormat';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
 
 const ListFieldVisit = () => {
     const { appliedFilters, currentPage, setCurrentPage, searchTerm, setSearchTerm, handleFilterSubmit } = usePreservedFilters("/field-visits");
-    const { handleSubmit, formState: { errors }, control } = useForm();
-    const { control: statusControl, handleSubmit: handleStatusSubmit } = useForm();
+    const { handleSubmit, formState: { errors }, control , setError } = useForm();
+    const { control: statusControl, handleSubmit: handleStatusSubmit , formState: { errors : statusErrors }, setError: setStatusError } = useForm();
     const [loading, setLoading] = useState(false)
     const [rows, setRows] = useState([])
     const pageLimit = PageLimit;
@@ -283,8 +284,8 @@ const ListFieldVisit = () => {
                 setShowStatusModal(false);
             }
         } catch (error) {
-            console.error('Error updating status:', error);
-            toast.error(error?.response?.data?.message || error?.message || 'Failed to update status. Please try again later.');
+            handleApiError(error, setStatusError)
+            console.error('Error updating status:', error);  
         }
     }
     const onAssigneeSubmit = async (data) => {
@@ -300,8 +301,8 @@ const ListFieldVisit = () => {
                 setSelectedRows([]);
             }
         } catch (error) {
+             handleApiError(error, setStatusError)
             console.error('Error updating assignees:', error);
-            toast.error(error?.response?.data?.message || error?.message || 'Failed to update assignees. Please try again later.');
         }
     }
 
@@ -565,7 +566,7 @@ const ListFieldVisit = () => {
                     handleSubmit={handleStatusSubmit}
                     control={statusControl}
                     onSubmit={onStatusSubmit}
-                    errors={errors}
+                    errors={statusErrors}
                     status={fieldVisitStatusOptions}
                 />
             )}
