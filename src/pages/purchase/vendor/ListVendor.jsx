@@ -8,11 +8,10 @@ import AppHeader from "../../../components/AppHeader";
 import PageHeader from "../../../components/PageHeader";
 import Pagination from "../../../components/Pagination";
 import Filters from "../../../components/Filters";
-import { customerStatusOptions } from "../../../utils/OptionUtils";
 import DateRange from "../../../components/DateRange";
 import { MdClose } from "react-icons/md";
 import VendorTable from "./components/VendorTable";
-import { type } from "jquery";
+import { columns, filterFields } from "./utils/FieldsUtility";
 
 const VendorList = () => {
 
@@ -65,36 +64,6 @@ const VendorList = () => {
             delete params.filters["filters[end_date]"];
         }
     }, [debouncedSearch, search, filter, sortBy, limit, offset, fetchVendors, dateRange]);
-    const columns = [
-        { Header: 'Company Id', accessor: 'id', anchor: { type: 'link', basePath: `${window.location.pathname}` }, sortable: true },
-        { Header: 'Company', accessor: 'company', freeze: true, anchor: { type: 'link', basePath: `${window.location.pathname}` },  sortable: true },
-        { Header: 'Company Type', accessor: 'company_type' },
-        { Header: 'Business Type', accessor: 'business_type' },
-        { Header: 'Official Phone', accessor: 'official_phone' },
-        { Header: 'Official Email', accessor: 'official_email' },
-        { Header: 'City', accessor: 'city' },
-        { Header: 'State', accessor: 'state' },
-        { Header: 'Country', accessor: 'country' },
-        { Header: 'Status', accessor: 'status' },
-        { Header: 'Created By', accessor: 'createdBy' },
-        { Header: 'Created At', accessor: 'createdAt', sortBy: 'createdAt', sortable: true, },
-        { Header: 'Action', accessor: 'action', actions : [{ type: 'delete' }, { type: 'edit', path: 'edit' }] },
-
-    ];
-    const filterFields = [
-        { name: 'company', placeholder: 'Company Name', Dropdown: "yes" },
-        { name: 'company_type', placeholder: 'Company Type', Dropdown: "yes" },
-        { name: 'gst_no', placeholder: 'GST No', Dropdown: "yes" },
-        { name: 'official_phone', placeholder: 'Official Phone No', Dropdown: "yes" },
-        { name: 'official_email', placeholder: 'Official Email', Dropdown: "yes" },
-        { name: 'website', placeholder: 'Website', Dropdown: "no" },
-        { name: 'currency', placeholder: 'Currency', Dropdown: "yes" },
-        { name: 'city', placeholder: 'City', Dropdown: "yes" },
-        { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
-        { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
-        { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
-    ];
-
 
     return (
         <>
@@ -123,62 +92,62 @@ const VendorList = () => {
                             <div className="tab-pane fade show active" id="contactsListPane" role="tabpanel" aria-labelledby="contactsListTab">
                                 <div className="card">
                                     <div className="d-md-none mb-3 d-flex">
-                                    <DateRange value={dateRange} onDateChange={setDateRange} />
-                                    {dateRange?.startDate && dateRange?.endDate && (
-                                        <MdClose
-                                            size={30}
-                                            className="text-danger custom-cursor-pointer"
-                                            title="Reset Date Range"
-                                            onClick={handleResetDateRange}
-                                        />
-                                    )}
+                                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                                        {dateRange?.startDate && dateRange?.endDate && (
+                                            <MdClose
+                                                size={30}
+                                                className="text-danger custom-cursor-pointer"
+                                                title="Reset Date Range"
+                                                onClick={handleResetDateRange}
+                                            />
+                                        )}
                                     </div>
                                     <div className="card-header">
                                         <div className="row align-items-center">
                                             <div className="col-12 col-md-4 d-none d-md-block">
-                                            <div className="d-flex align-items-center">
-                                                <label className="me-2 mb-0 fw-bold text-secondary">Range </label>
-                                                <DateRange value={dateRange} onDateChange={setDateRange} />
-                                                {dateRange?.startDate && dateRange?.endDate && (
-                                                <MdClose
-                                                    size={30}
-                                                    className="text-danger custom-cursor-pointer"
-                                                    title="Reset Date Range"
-                                                    onClick={handleResetDateRange}
-                                                />
-                                                )}
-                                            </div>
+                                                <div className="d-flex align-items-center">
+                                                    <label className="me-2 mb-0 fw-bold text-secondary">Range </label>
+                                                    <DateRange value={dateRange} onDateChange={setDateRange} />
+                                                    {dateRange?.startDate && dateRange?.endDate && (
+                                                    <MdClose
+                                                        size={30}
+                                                        className="text-danger custom-cursor-pointer"
+                                                        title="Reset Date Range"
+                                                        onClick={handleResetDateRange}
+                                                    />
+                                                    )}
+                                                </div>
                                             </div>
                                             <div className="col">
-                                            <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                <input
-                                                className="form-control list-search border border-light ps-2"
-                                                type="search"
-                                                placeholder="Start typing to search"
-                                                value={search}
-                                                onChange={(e) => setSearch(e.target.value)}
-                                                />
-                                                <span className="input-group-text bg-light">
-                                                    <i className="fe fe-search ps-3" />
-                                                </span>
-                                            </div>
+                                                <div className="input-group input-group-flush input-group-merge input-group-reverse">
+                                                    <input
+                                                    className="form-control list-search border border-light ps-2"
+                                                    type="search"
+                                                    placeholder="Start typing to search"
+                                                    value={search}
+                                                    onChange={(e) => setSearch(e.target.value)}
+                                                    />
+                                                    <span className="input-group-text bg-light">
+                                                        <i className="fe fe-search ps-3" />
+                                                    </span>
+                                                </div>
                                             </div>
                                             <div className="col-auto me-n3">
-                                            <form>
-                                                <select
-                                                    className="form-select form-select-sm form-control-flush"
-                                                    value={limit}
-                                                    onChange={(e) => setLimit(Number(e.target.value))}
-                                                >
-                                                    <option value="20">20 per page</option>
-                                                    <option value="40">40 per page</option>
-                                                    <option value="60">60 per page</option>
-                                                    <option value="100">100 per page</option>
-                                                </select>
-                                            </form>
+                                                <form>
+                                                    <select
+                                                        className="form-select form-select-sm form-control-flush"
+                                                        value={limit}
+                                                        onChange={(e) => setLimit(Number(e.target.value))}
+                                                    >
+                                                        <option value="20">20 per page</option>
+                                                        <option value="40">40 per page</option>
+                                                        <option value="60">60 per page</option>
+                                                        <option value="100">100 per page</option>
+                                                    </select>
+                                                </form>
                                             </div>
                                             <div className="col-auto">
-                                            <Filters filterFields={filterFields} onApplyFilters={setFilter} getFilterService={vendors} />
+                                                <Filters filterFields={filterFields} onApplyFilters={setFilter} filterData={vendors} limit={limit} setLimit={setLimit} />
                                             </div>
                                             <div className="col-auto me-n3 position-relative">
                                             {/* <ColumnSelector
