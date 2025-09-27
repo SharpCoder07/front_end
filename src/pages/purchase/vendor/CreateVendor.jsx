@@ -1,97 +1,125 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import SidebarContainer from "../../../components/Sidebars/SidebarContainer";
+import { useSidebar } from "../../../contexts/SidebarContext";
+import AppHeader from "../../../components/AppHeader";
+import PageHeader from "../../../components/PageHeader";
+import { IoMdArrowBack } from "react-icons/io";
 import useVendorActions from "./hooks/useVendorActions";
 
 const CreateVendor = () => {
-  const { addVendor, loading, error } = useVendorActions();
-  const [form, setForm] = useState({
-    company: "",
-    official_email: "",
-    official_phone: "",
-    status: "ACTIVE",
-  });
-  const [successMsg, setSuccessMsg] = useState("");
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+  const navigate = useNavigate();
+  const { showFullSidebar } = useSidebar();
+  const { addVendor, vendorLoading } = useVendorActions();
+  const [user, setUser] = useState({});
+  const handleUserData = (user) => {
+    setUser(user);
+  }
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm();
+
+  const handleBack = () => {
+    navigate(-1);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSuccessMsg("");
+  const onSubmit = async (formData) => {
     try {
-      const created = await addVendor(form);
-      setSuccessMsg(`Vendor "${created.company}" created successfully!`);
-      setForm({ company: "", official_email: "", official_phone: "", status: "ACTIVE" });
+      const { __typename, id, createdAt, createdBy, ...createData } = formData;
+      await addVendor({data: createData});
+      reset()
+      navigate(-1); // go back after successful creation
     } catch (err) {
-      console.error("Submission error:", err);
+      console.error("Error creating vendor:", err);
     }
   };
 
+  if (vendorLoading) return <p>Creating vendor...</p>;
+
   return (
-    <div className="p-4 border rounded shadow-md w-[400px]">
-      <h2 className="text-lg font-semibold mb-4">Create Vendor</h2>
+    <>
+      <SidebarContainer />
+      <div className={`main-content ${showFullSidebar ? "" : "expanded"}`}>
+        <AppHeader userData={handleUserData} />
+        <div className="container-fluid">
+          <div className="row justify-content-center">
+            <div className="col-12 col-lg-10 col-xl-12">
+              <div className="custom-body-color">
+                <PageHeader
+                  user={user}
+                  title={"Create Vendor"}
+                  module="vendor"
+                  buttons={[
+                    {
+                      label: (
+                        <span className="d-flex align-items-center gap-2">
+                          <IoMdArrowBack size={15} />
+                          Back
+                        </span>
+                      ),
+                      className:
+                        "btn btn-sm ms-2 bg-recent-activity border border-dark me-2",
+                      attributes: { onClick: handleBack },
+                    },
+                  ]}
+                />
+                <div className="card p-4">
+                {/* ===== Vendor Create Form ===== */}
+                  <form onSubmit={handleSubmit(onSubmit)} className="p-4">
+                    <div className="mb-3">
+                      <label className="form-label">Company</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        {...register("company", { required: "Company is required" })}
+                      />
+                      {errors.company && (
+                        <span className="text-danger">{errors.company.message}</span>
+                      )}
+                    </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div>
-          <label className="block text-sm">Company Name</label>
-          <input
-            type="text"
-            name="company"
-            value={form.company}
-            onChange={handleChange}
-            className="border p-2 w-full rounded"
-            required
-          />
+                    <div className="mb-3">
+                      <label className="form-label">Official Email</label>
+                      <input
+                        type="email"
+                        className="form-control"
+                        {...register("official_email")}
+                      />
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label">Official Phone</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        {...register("official_phone")}
+                      />
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label">Status</label>
+                      <select className="form-select" {...register("status")}>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                      </select>
+                    </div>
+
+                    <button type="submit" className="btn btn-primary">
+                      Create Vendor
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-
-        <div>
-          <label className="block text-sm">Email</label>
-          <input
-            type="email"
-            name="official_email"
-            value={form.official_email}
-            onChange={handleChange}
-            className="border p-2 w-full rounded"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm">Phone</label>
-          <input
-            type="text"
-            name="official_phone"
-            value={form.official_phone}
-            onChange={handleChange}
-            className="border p-2 w-full rounded"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm">Status</label>
-          <select
-            name="status"
-            value={form.status}
-            onChange={handleChange}
-            className="border p-2 w-full rounded"
-          >
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-        >
-          {loading ? "Creating..." : "Create Vendor"}
-        </button>
-      </form>
-
-      {error && <p className="text-red-600 mt-2">Error: {error.message}</p>}
-      {successMsg && <p className="text-green-600 mt-2">{successMsg}</p>}
-    </div>
+      </div>
+    </>
   );
 };
 

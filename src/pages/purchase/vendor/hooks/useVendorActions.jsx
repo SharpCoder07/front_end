@@ -1,5 +1,5 @@
 import { useLazyQuery, useMutation } from '@apollo/client/react';
-import { GET_VENDOR, GET_VENDORS } from '../../../../graphql/queries/vendorQueries';
+import { GET_VENDOR, GET_VENDOR_FIELD_VALUES, GET_VENDORS } from '../../../../graphql/queries/vendorQueries';
 import { CREATE_VENDOR, UPDATE_VENDOR, DELETE_VENDOR } from '../../../../graphql/mutations/vendorMutations';
 import { Offset, PageLimit } from '../../../../utils/ConstantUtils';
 import { useCallback, useState } from 'react';
@@ -21,6 +21,10 @@ const useVendorActions = (initialFilters = {}) => {
         nextFetchPolicy: 'cache-first',
     });
 
+    const [getVendorFieldValues, { data: value, loading: vendorFieldValuesLoading, error: vendorFieldValuesError }] = useLazyQuery (GET_VENDOR_FIELD_VALUES, {
+        fetchPolicy: 'network-only',
+        nextFetchPolicy: 'cache-first',
+    });
     const [createVendor, {data: createData, loading: createLoading, error: createError}] = useMutation(CREATE_VENDOR);
 
     const [updateVendor, {data: updateData, loading: updateLoading, error: updateError}] = useMutation(UPDATE_VENDOR);
@@ -31,27 +35,37 @@ const useVendorActions = (initialFilters = {}) => {
         try {
             return await getVendors({variables});
         } catch (err) {
-            console.error("Error fetching vendors:", err);
             if (err.name === "AbortError" || err.message?.includes("aborted")) {
-                // harmless cancellation → ignore
                 return;
             }
+            console.error("Error fetching vendors:", err);
             throw err;
         }
     }, [getVendors, sort]);
 
-    const fetchVendorById = async(id) => {
+    const fetchVendorById = useCallback( async(id) => {
         try {
             return await getVendor({variables: {id}});
         } catch (err) {
-            console.error("Error fetching vendor by id:", err);
             if (err.name === "AbortError" || err.message?.includes("aborted")) {
-                // harmless cancellation → ignore
                 return;
             }
+            console.error("Error fetching vendor by id:", err);
             throw err;
         }
-    }
+    }, [getVendor])
+
+    const fetchVendorFieldValues = useCallback(async(variables = {field: '', search: ''}) => {
+        try{
+            return await getVendorFieldValues({variables});
+        }catch(err){
+            if (err.name === "AbortError" || err.message?.includes("aborted")) {
+                return;
+            }
+            console.error("Error fetching vendor fields value:", err);
+            throw err;
+        }
+    }, [getVendorFieldValues])
 
     const addVendor = async(variables) => {
         try {
@@ -83,6 +97,7 @@ const useVendorActions = (initialFilters = {}) => {
         setPagination((pagination) => ({ ...pagination, page: 1 }));
     }, []);
     const onFilter = useCallback((newFilters) => {
+        console.log("New Filters ", newFilters)
         setFilters(newFilters);
         setPagination((pagination) => ({ ...pagination, page: 1 }));
     }, []);
@@ -125,6 +140,9 @@ const useVendorActions = (initialFilters = {}) => {
         vendorLoading,
         vendorError,
         fetchVendorById,
+        //Get Vedno Field Values
+        value: value ?? null,
+        fetchVendorFieldValues,
         // Create Vendor
         createData,
         createLoading,

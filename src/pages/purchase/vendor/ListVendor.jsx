@@ -7,18 +7,18 @@ import { useSidebar } from "../../../contexts/SidebarContext";
 import AppHeader from "../../../components/AppHeader";
 import PageHeader from "../../../components/PageHeader";
 import Pagination from "../../../components/Pagination";
-import Filters from "../../../components/Filters";
 import DateRange from "../../../components/DateRange";
 import { MdClose } from "react-icons/md";
 import VendorTable from "./components/VendorTable";
 import { columns, filterFields } from "./utils/FieldsUtility";
+import VendorFilter from "./components/VendorFilter";
 
 const VendorList = () => {
 
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
     const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
-    const { vendors, currentPage, filtered, pages, vendorsLoading, fetchVendors } = useVendorActions();
+    const { vendors, currentPage, filtered, pages, vendorsLoading, fetchVendors, fetchVendorFieldValues } = useVendorActions();
     const {
         search,
         setSearch,
@@ -40,29 +40,25 @@ const VendorList = () => {
     }
     // 🔹 Fetch vendors when filters change
     useEffect(() => {
-        fetchVendors({
-            search,
-            filter,
-            sortBy: sortBy.field,
-            sortOrder: sortBy.order,
-            limit,
-            offset,
-        });
         const params = {
             limit: limit,
             search: debouncedSearch,
             offset: offset,
-            filters: { ...filter },
+            filter: { ...filter },
             sortBy: sortBy.field,
             sortOrder: sortBy.order,
-        }        
+        } 
+       
         if (dateRange.startDate && dateRange.endDate) {
-            params.filters["filters[start_date]"] = dateRange.startDate;
-            params.filters["filters[end_date]"] = dateRange.endDate;
+            params.filter["filters[start_date]"] = dateRange.startDate;
+            params.filter["filters[end_date]"] = dateRange.endDate;
         } else {
-            delete params.filters["filters[start_date]"];
-            delete params.filters["filters[end_date]"];
+            delete params.filter["filters[start_date]"];
+            delete params.filter["filters[end_date]"];
         }
+        fetchVendors(params);
+        console.log(filter);
+
     }, [debouncedSearch, search, filter, sortBy, limit, offset, fetchVendors, dateRange]);
 
     return (
@@ -147,7 +143,11 @@ const VendorList = () => {
                                                 </form>
                                             </div>
                                             <div className="col-auto">
-                                                <Filters filterFields={filterFields} onApplyFilters={setFilter} filterData={vendors} limit={limit} setLimit={setLimit} />
+                                                <VendorFilter
+                                                    setFilters={setFilter}
+                                                    fields={filterFields}
+                                                    fetchVendorFieldValues={fetchVendorFieldValues}
+                                                />
                                             </div>
                                             <div className="col-auto me-n3 position-relative">
                                             {/* <ColumnSelector

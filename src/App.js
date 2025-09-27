@@ -102,6 +102,7 @@ import EditCustomCategory from './pages/customers/category/EditCustomCategory';
 import ViewCustomCategory from './pages/customers/category/ViewCustomCategory';
 import CreateVendor from './pages/purchase/vendor/CreateVendor';
 import ViewVendor from './pages/purchase/vendor/ViewVendor';
+import EditVendor from './pages/purchase/vendor/EditVendor';
 
 function App() {
   const navigate = useNavigate();
@@ -275,7 +276,7 @@ function App() {
             <Route path="purchase/vendor" element={<ListVendor />} />
             <Route path="purchase/vendor/create" element={<CreateVendor />} />
             <Route path="purchase/vendor/:id" element={<ViewVendor />} />  
-            <Route path="purchase/vendor/:id/edit" element={<ListVendor />} />
+            <Route path="purchase/vendor/:id/edit" element={<EditVendor />} />
 
             {/* Field Visit Routes */}
             <Route path="field-visits" element={<ListFieldVisit />} />

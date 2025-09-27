@@ -5,7 +5,7 @@ import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
-import { IoCallOutline } from 'react-icons/io5';
+// import { IoCallOutline } from 'react-icons/io5';
 import { FiActivity, FiUser } from 'react-icons/fi';
 import { IoMdArrowBack } from 'react-icons/io';
 import RecentActivity from '../../../components/RecentActivity';
@@ -20,10 +20,10 @@ const ViewVendor = () => {
     const { showFullSidebar } = useSidebar();
     const { vendor, fetchVendorById, vendorError, vendorLoading } = useVendorActions();
     const [user, setUser] = useState({});
-    const [showCallLogModal, setShowCallLogModal] = useState(false);
+    // const [showCallLogModal, setShowCallLogModal] = useState(false);
     const [showRecentActivity, setShowRecentActivity] = useState(false);
-    const handleShowCallLogModal = () => { setShowCallLogModal(true); }
-    const handleCloseCallLogModal = () => setShowCallLogModal(false);
+    // const handleShowCallLogModal = () => { setShowCallLogModal(true); }
+    // const handleCloseCallLogModal = () => setShowCallLogModal(false);
     const handleShowRecentActivity = () => setShowRecentActivity(true);
     const handleClosRecentActivity = () => setShowRecentActivity(false);
 

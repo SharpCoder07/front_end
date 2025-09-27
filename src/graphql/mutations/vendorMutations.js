@@ -1,8 +1,8 @@
 import { gql } from "@apollo/client";
 
 export const CREATE_VENDOR = gql`
-    mutation CreateVendor($input: CreateVendorInput!) {
-        createVendor(input: $input) {
+    mutation CreateVendor($data: VendorInput!) {
+        create(data: $data) {
             id
             company
             company_type
@@ -14,7 +14,7 @@ export const CREATE_VENDOR = gql`
 `;
 
 export const UPDATE_VENDOR = gql`
-  mutation UpdateVendor($id: ID!, $data: VendorInput!) {
+  mutation UpdateVendor($id: ID!, $data: VendorUpdateInput) {
     update(id: $id, data: $data) {
       id
       company

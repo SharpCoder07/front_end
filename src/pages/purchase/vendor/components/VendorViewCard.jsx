@@ -41,7 +41,7 @@ const VendorViewCard = ({data, attributes}) => {
                             </div>
                         ))
                     )
-                    }
+                }
             </div>
         </>
     );
