@@ -1,6 +1,6 @@
 import 'bootstrap/dist/js/bootstrap.bundle.min';
 import { Routes, Route } from 'react-router-dom';
-import Dashboard from './pages/Dashboard';
+import Dashboard from './pages/dashboard/Dashboard';
 import NoMatch from './pages/NoMatch';
 import "./App.css"
 import Profiling from './pages/profiling/Profiling';
