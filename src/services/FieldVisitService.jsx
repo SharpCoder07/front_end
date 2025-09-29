@@ -26,8 +26,12 @@ const FieldVisitService = {
     try {
       return await api.put(`${BASE_URL}/field-visits/${id}`, data, axiosConfig);
     } catch (error) {
-      console.log("Error in updating feedback.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in updating feedback.", [error]);
+        throw error;
+      }
     }
   },
   delete: async (id) => {
@@ -76,8 +80,12 @@ const FieldVisitService = {
     try{
       return await api.post(`${BASE_URL}/field-visits/assign/${id}`, assignees , axiosConfig);
     }catch(error){
-      console.log("Error in assigning field-visits.", [error]);
-      throw new Error(error.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in assigning field-visits.", [error]);
+        throw error;
+      }
     }
   },
 
@@ -95,8 +103,12 @@ const FieldVisitService = {
       const response =  await api.post(`${BASE_URL}/field-visits/change/status/${id}`, data, axiosConfig);
       return response;
     }catch(error){
-      console.log("Error in changing field-visits status.", error);
-      throw new Error(error?.response?.data?.message || error.message);
+      if (error?.response?.status === 422) {
+        throw error?.response?.data;
+      } else {
+        console.log("Error in changing field-visits status.", error);
+        throw error;
+      }
     }
   },
 
