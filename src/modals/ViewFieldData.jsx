@@ -10,7 +10,7 @@ const ViewFieldData = ({ show, onCancel, fieldData, fieldName }) => {
             {fieldData.length === 0 && <p className="text-muted">No data available for this field.</p>}
 
             {fieldData.map((product, index) => (
-                <p key={index} className="badge bg-primary me-1">{product.name} <span className="badge bg-danger me-1">QTY: {product.quantity} </span></p>
+                <p key={index} className="badge bg-primary me-1">{product.name} <span className="badge bg-danger me-1">QTY: {product.LeadProduct?.quantity} </span></p>
             ))}
             </Modal.Body>
             <Modal.Footer>

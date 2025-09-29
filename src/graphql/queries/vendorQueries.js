@@ -61,3 +61,10 @@ export const GET_VENDOR = gql`
     }
 `;
 
+export const GET_VENDOR_FIELD_VALUES = gql`
+    query GetVedorFieldValues($field: String!, $search: String){
+        vendorFieldValues(field: $field, search: $search){
+            value
+        }
+    }
+`;
