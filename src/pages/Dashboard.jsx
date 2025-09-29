@@ -22,7 +22,7 @@ export default function Dashboard() {
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
-                                                Value
+                                                Verified Profilings
                                             </h6>
                                             <span className="h2 mb-0">
                                                 $24,500
@@ -44,7 +44,7 @@ export default function Dashboard() {
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
-                                                Total hours
+                                                Total Leads
                                             </h6>
                                             <span className="h2 mb-0">
                                                 763.5
@@ -63,7 +63,7 @@ export default function Dashboard() {
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
-                                                Exit %
+                                                Total Vendors
                                             </h6>
                                             <span className="h2 mb-0">
                                                 35.5%
@@ -84,7 +84,7 @@ export default function Dashboard() {
                                     <div className="row align-items-center gx-0">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
-                                                Avg. Time
+                                                Total Customers
                                             </h6>
                                             <span className="h2 mb-0">
                                                 2:37
