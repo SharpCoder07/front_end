@@ -102,6 +102,8 @@ import EditCustomCategory from './pages/customers/category/EditCustomCategory';
 import ViewCustomCategory from './pages/customers/category/ViewCustomCategory';
 import CreateVendor from './pages/purchase/vendor/CreateVendor';
 import ViewVendor from './pages/purchase/vendor/ViewVendor';
+import IndustryType from './pages/configurations/IndustryType';
+import CompanyType from './pages/configurations/CompanyType';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 
 function App() {
@@ -174,13 +176,6 @@ function App() {
             <Route path="tasks/create" element={<CreateTask />} />
             <Route path="tasks/:id/edit" element={<EditTask />} />
             <Route path="tasks/:id" element={<ViewTask />} />
-
-            <Route path="localization" element={<Localization />} />
-            <Route path="currency" element={<Currency />} />
-            <Route path="general-settings" element={<GeneralSettings />} />
-            <Route path="module-settings" element={<ModuleSettings />} />
-            <Route path="system-logs" element={<SystemLogs />} />
-            <Route path="tax" element={<Tax />} />
 
             {/* Department Routes */}
             <Route path="departments/" element={<Departments />} />
@@ -294,8 +289,17 @@ function App() {
             <Route path="renewals" element={<ListRenewal />} />
 
             {/* Configuration Routes */}
+            <Route path="localization" element={<Localization />} />
+            <Route path="currency" element={<Currency />} />
+            <Route path="general-settings" element={<GeneralSettings />} />
+            <Route path="module-settings" element={<ModuleSettings />} />
+            <Route path="system-logs" element={<SystemLogs />} />
+            <Route path="tax" element={<Tax />} />
             <Route path="configurations" element={<ListConfiguration />} />
             <Route path="renewal-settings" element={<RenewalReminder />} />
+            <Route path="industry-type" element={<IndustryType />} />
+            <Route path="company-type" element={<CompanyType />} />
+
           </Route>
 
           <Route path="*" element={<NoMatch />} />

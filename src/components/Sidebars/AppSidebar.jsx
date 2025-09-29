@@ -43,7 +43,9 @@ import {
   LuRefreshCw
 } from "react-icons/lu";
 import { PiMoneyWavy } from "react-icons/pi";
-
+import { LiaIndustrySolid } from "react-icons/lia";
+import { FaBuildingColumns } from "react-icons/fa6";
+import { VscSourceControl } from "react-icons/vsc";
 import { navigation } from '../../utils/Navigation';
 import { useSelector } from 'react-redux';
 import { hasModuleAccess } from '../../utils/UserAccess';
@@ -57,7 +59,7 @@ const iconMap = {
   VscFileSubmodule, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,
   MdSupportAgent, MdGroupWork, VscChecklist, IoPaperPlaneOutline, BsClipboard2,
   RiOrganizationChart, RiUserStarLine, MdHistory, MdOutlineFeedback, FaLink,
-  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy, TbUsersGroup, TbCategoryPlus
+  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy, TbUsersGroup, TbCategoryPlus , LiaIndustrySolid , FaBuildingColumns , VscSourceControl
 };
 
 export default function AppSidebar({ onToggle }) {

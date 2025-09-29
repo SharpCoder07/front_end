@@ -276,6 +276,24 @@ export const navigation = [
         "icon": "IoSettingsOutline"
       },
       {
+        "label": "Industry Type",
+        "link": "/industry-type",
+        "name": "configuration",
+        "icon": "LiaIndustrySolid"
+      },
+      {
+        "label": "Company Type",
+        "link": "/company-type",
+        "name": "configuration",
+        "icon": "FaBuildingColumns"
+      },
+      {
+        "label": "Source Type",
+        "link": "/source-type",
+        "name": "configuration",
+        "icon": "VscSourceControl"
+      },
+      {
         "label": "Tax",
         "link": "/tax",
         "name": "configuration",
