@@ -1,8 +1,8 @@
 import { gql } from "@apollo/client";
 
 export const GET_DASHBOARD_DATA = gql`
-    query GetDashboard {
-        dashboard {
+    query GetDashboard($filter: DashboardFilterInput) {
+        dashboard(filter: $filter) {
             totalLeads
             totalVendors
             totalCustomers

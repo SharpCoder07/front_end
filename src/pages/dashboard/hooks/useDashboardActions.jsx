@@ -8,9 +8,9 @@ const useDashboardActions = () => {
         nextFetchPolicy: 'cache-first',
     });
 
-    const fetchDashboardData = useCallback(async () => {
+    const fetchDashboardData = useCallback(async (variables = {filter: {}}) => {
         try {
-            return await GetDashboard();
+            return await GetDashboard({ variables });
         } catch (err) {
             if (err.name === "AbortError" || err.message?.includes("aborted")) {
                 return;
@@ -20,7 +20,11 @@ const useDashboardActions = () => {
         }
     }, [GetDashboard]);
 
-    return { data, loading, error, fetchDashboardData };
+    const onFilterSubmit = (filters) => {
+        fetchDashboardData({ filter: filters });
+    }
+
+    return { data, loading, error, fetchDashboardData, onFilterSubmit };
 }
 
 export default useDashboardActions

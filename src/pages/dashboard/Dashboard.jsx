@@ -6,12 +6,17 @@ import useDashboardActions from './hooks/useDashboardActions';
 import DateRange from '../../components/DateRange';
 import { MdClose } from 'react-icons/md';
 import { BsFunnel } from "react-icons/bs";
+import DashboardFilter from './components/DashboardFilters';
+import ModulesService from '../../services/ModuleService';
+import { toast } from 'react-toastify';
 
 export default function Dashboard() {
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
-    const { data, fetchDashboardData } = useDashboardActions();
+    const { data, fetchDashboardData, onFilterSubmit } = useDashboardActions();
     const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
+    const [showFilters, setShowFilters] = useState(false);
+    const [moduleOptions, setModuleOptions] = useState([]);
 
     useEffect(() => {
         fetchDashboardData();
@@ -23,6 +28,27 @@ export default function Dashboard() {
     const handleResetDateRange = () => {
         setDateRange({ startDate: null, endDate: null });
     }
+
+    const handleFilterChange = (filters) => {
+        onFilterSubmit(filters);
+    }
+
+    const fetchAllModuleData = async () => {
+       try {
+           const response = await ModulesService.list();
+           if (response.status === 200) {
+               const modules = response?.data?.data.map(mod => ({ value: mod.label, label: mod.label }));
+               setModuleOptions(modules);
+           }
+           // Handle the response data as needed
+       } catch (error) {
+           console.error("Error fetching module data:", error);
+           toast.error(error?.response?.data?.message || "Failed to fetch modules");
+       }
+    }
+    useEffect(() => {
+        fetchAllModuleData();
+    }, []);
     return (
         <>
             <SidebarContainer />
@@ -52,7 +78,7 @@ export default function Dashboard() {
 
                                     {/* More Filters Button */}
                                     <div className="col-12 col-md-2 mb-2 text-md-end">
-                                        <button className="btn btn-outline-primary w-100 w-md-auto btm-sm">
+                                        <button className="btn btn-outline-primary w-100 w-md-auto btm-sm" onClick={() => setShowFilters(!showFilters)}>
                                             <BsFunnel className="me-1" /> More Filters
                                         </button>
                                     </div>
@@ -795,6 +821,14 @@ export default function Dashboard() {
                     </div> */}
                 </div>
             </div>
+            {showFilters &&
+                <DashboardFilter
+                    onFilterChange={handleFilterChange}
+                    show={showFilters}
+                    handleClose={() => setShowFilters(false)}
+                    moduleOptions={moduleOptions}
+                />
+            }
         </>
     )
 }
