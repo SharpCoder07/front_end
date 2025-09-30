@@ -24,9 +24,9 @@ const CreateIndustryType = () => {
             const response = await IndustryTypeService.create({ data });
             if (response?.status === 201) {
                 toast.success(response?.data?.message);
-                // setTimeout(() => {
-                //     navigate('/industry-types');
-                // }, 2000);
+                setTimeout(() => {
+                    navigate('/industry-types');
+                }, 2000);
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while creating industry type');
@@ -59,15 +59,15 @@ const CreateIndustryType = () => {
                             <div className="card p-4">
                                 <form onSubmit={handleSubmit(onSubmit)}>
                                     <div className="row">
-                                        {/* Industry Name */}
+                                        {/* Industry Type */}
                                         <div className="col-12 col-md-12">
                                             <div className="form-group">
-                                                <label className="form-label">Industry Name</label>
+                                                <label className="form-label">Industry Type</label>
                                                 <input
                                                     type="text"
                                                     {...register('name', {
-                                                        required: 'Industry Name is required',
-                                                        minLength: { value: 2, message: 'Industry Name must be at least 2 characters' }
+                                                        required: 'Industry Type is required',
+                                                        minLength: { value: 2, message: 'Industry Type must be at least 2 characters' }
                                                     })}
                                                     className={`form-control ${errors?.name ? 'is-invalid' : ''}`}
                                                 />
@@ -75,22 +75,7 @@ const CreateIndustryType = () => {
                                                 <hr />
                                             </div>
                                         </div>
-                                        {/* Description Box */}
-                                        <div className="col-12 col-md-12">
-                                            <div className="form-group">
-                                                <label className="form-label">Type</label>
-                                                <input
-                                                    type="text"
-                                                    {...register('type', {
-                                                        required: 'Type is required',
-                                                    })}
-                                                    className={`form-control ${errors?.type ? 'is-invalid' : ''}`}
-                                                    rows="4"
-                                                />
-                                                {errors?.type && <div className="text-danger">{errors?.type?.message}</div>}
-                                                <hr />
-                                            </div>
-                                        </div>
+                                        
                                     </div>
                                     <div className='text-end'>
                                         <button type="submit" className="btn btn-primary" disabled={loading}>

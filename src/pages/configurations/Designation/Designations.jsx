@@ -6,7 +6,7 @@ import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import DesignationService from '../../../services/DesignationService';
-import { DepartmentDesignationStatusOptions } from '../../../utils/OptionUtils';
+import { activeInactiveStatusOptions } from '../../../utils/OptionUtils';
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 
@@ -201,7 +201,7 @@ const Designations = () => {
                       showLimitedOptions={true}
                       handleDelete={handleDeleteClick}
                       superAdmin={superAdmin}
-                      statusOptions={DepartmentDesignationStatusOptions}
+                      statusOptions={activeInactiveStatusOptions}
                     />
                     {/* Confirm Modal */}
                     {showConfirmModal && (
