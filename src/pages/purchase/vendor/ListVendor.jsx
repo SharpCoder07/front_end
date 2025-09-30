@@ -50,14 +50,13 @@ const VendorList = () => {
         } 
        
         if (dateRange.startDate && dateRange.endDate) {
-            params.filter["filters[start_date]"] = dateRange.startDate;
-            params.filter["filters[end_date]"] = dateRange.endDate;
+            params.filter["start_date"] = dateRange.startDate;
+            params.filter["end_date"] = dateRange.endDate;
         } else {
-            delete params.filter["filters[start_date]"];
-            delete params.filter["filters[end_date]"];
+            delete params.filter["filter[start_date]"];
+            delete params.filter["filter[end_date]"];
         }
         fetchVendors(params);
-        console.log(filter);
 
     }, [debouncedSearch, search, filter, sortBy, limit, offset, fetchVendors, dateRange]);
 
@@ -114,41 +113,18 @@ const VendorList = () => {
                                                     )}
                                                 </div>
                                             </div>
-                                            <div className="col">
-                                                <div className="input-group input-group-flush input-group-merge input-group-reverse">
-                                                    <input
-                                                    className="form-control list-search border border-light ps-2"
-                                                    type="search"
-                                                    placeholder="Start typing to search"
-                                                    value={search}
-                                                    onChange={(e) => setSearch(e.target.value)}
-                                                    />
-                                                    <span className="input-group-text bg-light">
-                                                        <i className="fe fe-search ps-3" />
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <div className="col-auto me-n3">
-                                                <form>
-                                                    <select
-                                                        className="form-select form-select-sm form-control-flush"
-                                                        value={limit}
-                                                        onChange={(e) => setLimit(Number(e.target.value))}
-                                                    >
-                                                        <option value="20">20 per page</option>
-                                                        <option value="40">40 per page</option>
-                                                        <option value="60">60 per page</option>
-                                                        <option value="100">100 per page</option>
-                                                    </select>
-                                                </form>
-                                            </div>
-                                            <div className="col-auto">
-                                                <VendorFilter
-                                                    setFilters={setFilter}
-                                                    fields={filterFields}
-                                                    fetchVendorFieldValues={fetchVendorFieldValues}
-                                                />
-                                            </div>
+                                            <VendorFilter
+                                                filter={filter}
+                                                setFilters={setFilter}
+                                                fields={filterFields}
+                                                dateRange={dateRange}
+                                                setDateRange={setDateRange}
+                                                search={search}
+                                                setSearch={setSearch}
+                                                limit={limit}
+                                                setLimit={setLimit}
+                                                fetchVendorFieldValues={fetchVendorFieldValues}
+                                            />
                                             <div className="col-auto me-n3 position-relative">
                                             {/* <ColumnSelector
                                                 visibleColumns={visibleColumns}

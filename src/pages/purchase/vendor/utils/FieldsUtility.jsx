@@ -12,7 +12,7 @@ export const columns = [
         { Header: 'Country', accessor: 'country' },
         { Header: 'Status', accessor: 'status' },
         { Header: 'Created By', accessor: 'createdBy' },
-        { Header: 'Created At', accessor: 'createdAt', sortBy: 'createdAt', sortable: true, },
+        { Header: 'Created At', accessor: 'createdAt', sortBy: 'createdAt', sortable: true, isDate: true},
         { Header: 'Action', accessor: 'action', actions : [{ type: 'delete' }, { type: 'edit', basePath: `/purchase/vendor`, path: 'edit' }] },
 
 ];
@@ -27,6 +27,7 @@ export const filterFields = [
         { name: 'city', placeholder: 'City', Dropdown: "yes" },
         { name: 'industry_type', placeholder: 'Industry Type', Dropdown: "yes" },
         { name: 'created_by', placeholder: 'Created By', Dropdown: "yes" },
+        { name: 'createdAt', placeholder: 'Created At', Dropdown: "no", isDate: true },
         { name: 'status', placeholder: 'Status', Dropdown: "yes", options: customerStatusOptions },
 ];
 

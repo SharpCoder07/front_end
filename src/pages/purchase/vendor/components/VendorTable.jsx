@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { TimeStampToDateTimeFormat } from "../../../../utils/DateFormat";
 
 const VendorTable = ({data, columns, onSort, onDelete }) => {
 
@@ -52,7 +53,7 @@ const VendorTable = ({data, columns, onSort, onDelete }) => {
                                             </td>
                                         ) : (
                                             <td key={col.accessor}>
-                                                {row[col.accessor]}
+                                                {col.isDate ? TimeStampToDateTimeFormat(row[col.accessor]) : row[col.accessor] ?? 'NA' }
                                             </td>
                                         )
                                     )
