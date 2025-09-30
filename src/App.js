@@ -102,7 +102,7 @@ import EditCustomCategory from './pages/customers/category/EditCustomCategory';
 import ViewCustomCategory from './pages/customers/category/ViewCustomCategory';
 import CreateVendor from './pages/purchase/vendor/CreateVendor';
 import ViewVendor from './pages/purchase/vendor/ViewVendor';
-import IndustryType from './pages/configurations/IndustryType';
+import CreateIndustryType from './pages/configurations/Industry Type/CreateIndustryType';
 import CompanyType from './pages/configurations/CompanyType';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 
@@ -297,7 +297,7 @@ function App() {
             <Route path="tax" element={<Tax />} />
             <Route path="configurations" element={<ListConfiguration />} />
             <Route path="renewal-settings" element={<RenewalReminder />} />
-            <Route path="industry-type" element={<IndustryType />} />
+            <Route path="industry-type" element={<CreateIndustryType />} />
             <Route path="company-type" element={<CompanyType />} />
 
           </Route>
