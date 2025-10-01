@@ -15,9 +15,9 @@ export const priorityClasses = {
 };
 
 export const priorityOptions = [
-    { value: 'low', label: 'Low' , badgeClass: 'badge bg-warning'  },
-    { value: 'medium', label: 'Medium' , badgeClass: 'badge bg-primary'  },
-    { value: 'high', label: 'High' , badgeClass: 'badge bg-danger'  },
+    { value: 'low', label: 'Low', badgeClass: 'badge bg-warning' },
+    { value: 'medium', label: 'Medium', badgeClass: 'badge bg-primary' },
+    { value: 'high', label: 'High', badgeClass: 'badge bg-danger' },
 ];
 
 export const statusOptions = [
@@ -29,6 +29,15 @@ export const statusOptions = [
     { value: 'archive', label: 'Archived' },
     { value: 'in-progress', label: 'In Progress' },
     { value: 'escalated-to-oem', label: 'Escalated To OEM' },
+];
+
+export const businessTypeOptions = [
+    { value: 'Distributor', label: 'Distributor' },
+    { value: 'Sub-distributer', label: 'Sub-distributer' },
+    { value: 'OEM', label: 'OEM' },
+    { value: 'Reseller', label: 'Reseller' },
+    { value: 'Aggregator', label: 'Aggregator' },
+    { value: 'Other', label: 'Other' }
 ];
 
 export const proposalStatusOptions = [
@@ -162,11 +171,11 @@ export const billingCycleOptions = [
 
 export const taskStatusOptions = [
     { value: 'not_started', label: 'Not Started', badgeClass: 'badge bg-primary' },
-    { value: 'in_progress', label: 'In Progress' , badgeClass: 'badge bg-warning' },
-    { value: 'completed', label: 'Completed' , badgeClass: 'badge bg-success' },
-    { value: 'on_hold', label: 'On Hold' , badgeClass: 'badge bg-danger' },
-    { value: 'awaiting_feedback', label: 'Awaiting Feedback' , badgeClass: 'badge bg-info' },
-    { value: 'testing', label: 'Testing' , badgeClass: 'badge bg-secondary' },
+    { value: 'in_progress', label: 'In Progress', badgeClass: 'badge bg-warning' },
+    { value: 'completed', label: 'Completed', badgeClass: 'badge bg-success' },
+    { value: 'on_hold', label: 'On Hold', badgeClass: 'badge bg-danger' },
+    { value: 'awaiting_feedback', label: 'Awaiting Feedback', badgeClass: 'badge bg-info' },
+    { value: 'testing', label: 'Testing', badgeClass: 'badge bg-secondary' },
 ];
 
 export const productTicketTypeOptions = [
@@ -179,11 +188,6 @@ export const customerStatusOptions = [
     { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
     { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
     { value: 'blacklisted', label: 'Blacklisted', badgeClass: 'badge bg-dark' }
-];
-
-export const userStatusOptions = [
-    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
-    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
 ];
 
 export const fieldVisitOptions = [
@@ -217,28 +221,18 @@ export const categoryTypeOptions = [
     { value: 'subscription', label: 'Subscription', is_default: false },
 ];
 
-export const categoryStatusOptions = [
-    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
-    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
-];
-
 export const productStatusOptions = [
     { value: 'published', label: 'Published', badgeClass: 'badge bg-success' },
     { value: 'drafted', label: 'Drafted', badgeClass: 'badge bg-danger' },
 ];
 
 export const fieldVisitStatusOptions = [
-    { value: 'in-progress', label: 'In Progress' , badgeClass: 'badge bg-info'  },
-    { value: 'cancelled', label: 'Cancelled' , badgeClass: 'badge bg-danger'  },
-    { value: 'not-available', label: 'Not Available' , badgeClass: 'badge bg-secondary'  },
-    { value: 'meeting-done', label: 'Meeting Done' , badgeClass: 'badge bg-primary'  },
-    { value: 'lead-generated', label: 'Lead Generated' , badgeClass: 'badge bg-success'  },
+    { value: 'in-progress', label: 'In Progress', badgeClass: 'badge bg-info' },
+    { value: 'cancelled', label: 'Cancelled', badgeClass: 'badge bg-danger' },
+    { value: 'not-available', label: 'Not Available', badgeClass: 'badge bg-secondary' },
+    { value: 'meeting-done', label: 'Meeting Done', badgeClass: 'badge bg-primary' },
+    { value: 'lead-generated', label: 'Lead Generated', badgeClass: 'badge bg-success' },
 ]
-
-export const DepartmentDesignationStatusOptions = [
-    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
-    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
-];
 
 export const customerOrderStageOptions = [
     { value: 'no-action', label: 'No Action' },
@@ -288,7 +282,12 @@ export const paymentTermsOptions = [
 export const assignUnAssignOptions = [
     { label: 'Assign', value: 'assigned' },
     { label: 'Unassign', value: 'unassigned' },
-  ];
+];
+
+export const activeInactiveStatusOptions = [
+    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
+    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
+];
 
 export const renderAssign = (row, handleFunctionAssign) => {
     const assignedUser = row.assignedTo?.name || 'Unassigned';

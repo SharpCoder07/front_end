@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 import RecentActivity from '../../components/RecentActivity';
 import ViewCard from '../../components/viewcard/ViewCard';
 import { maskEmail, maskPhone } from '../../utils/MaskUtils';
-import { userStatusOptions } from '../../utils/OptionUtils';
+import {activeInactiveStatusOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import { MdOutlineEdit } from "react-icons/md";
@@ -90,7 +90,7 @@ const ViewUser = () => {
             key: 'status',
             source: 'data',
             render: (val) => {
-                const opt = userStatusOptions.find(o => o.value === val);
+                const opt = activeInactiveStatusOptions.find(o => o.value === val);
                 const badgeClass = opt ? opt.badgeClass : 'badge bg-secondary';
                 return <span className={`badge ${badgeClass}`}>{opt?.label || 'Unknown'}</span>;
             }

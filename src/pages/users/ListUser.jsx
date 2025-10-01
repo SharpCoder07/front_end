@@ -11,7 +11,7 @@ import { PageLimit } from '../../utils/ConstantUtils';
 import { DebounceDelay } from '../../utils/ConstantUtils'
 import ChangePassword from '../../modals/ChangePassword';
 import { useForm } from 'react-hook-form';
-import { userStatusOptions } from '../../utils/OptionUtils';
+import {activeInactiveStatusOptions} from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 
@@ -204,7 +204,7 @@ const ListUser = () => {
                       offset={offset}
                       showCheckboxes={false}
                       handleShowResetPasswordModal={handleShowResetPasswordModal}
-                      statusOptions={userStatusOptions}
+                      statusOptions={activeInactiveStatusOptions}
                     />
                     {/* Change Password Modal */}
                     <ChangePassword

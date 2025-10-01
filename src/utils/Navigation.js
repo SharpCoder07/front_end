@@ -277,7 +277,7 @@ export const navigation = [
       },
       {
         "label": "Industry Type",
-        "link": "/industry-type",
+        "link": "/industry-types",
         "name": "configuration",
         "icon": "LiaIndustrySolid"
       },

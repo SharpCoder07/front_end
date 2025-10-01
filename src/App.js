@@ -102,7 +102,9 @@ import EditCustomCategory from './pages/customers/category/EditCustomCategory';
 import ViewCustomCategory from './pages/customers/category/ViewCustomCategory';
 import CreateVendor from './pages/purchase/vendor/CreateVendor';
 import ViewVendor from './pages/purchase/vendor/ViewVendor';
-import IndustryType from './pages/configurations/IndustryType';
+import CreateIndustryType from './pages/configurations/Industry Type/CreateIndustryType';
+import EditIndustryType from './pages/configurations/Industry Type/EditIndustryType';
+import IndustryTypes from './pages/configurations/Industry Type/IndustryTypes';
 import CompanyType from './pages/configurations/CompanyType';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 
@@ -186,6 +188,14 @@ function App() {
             <Route path="designations/" element={<Designations />} />
             <Route path="designations/create" element={<CreateDesignation />} />
             <Route path="designations/:id/edit" element={<EditDesignation />} />
+
+             {/* Industry Type Routes */}
+             <Route path="industry-types" element={<IndustryTypes />} />
+             <Route path="industry-types/create" element={<CreateIndustryType />} />
+             <Route path="industry-types/:id/edit" element={<EditIndustryType />} />
+    
+             {/* Company Type Routes */}
+             <Route path="company-type" element={<CompanyType />} />
 
             {/* Product Routes */}
             <Route path="products" element={<ListProduct />} />
@@ -297,8 +307,6 @@ function App() {
             <Route path="tax" element={<Tax />} />
             <Route path="configurations" element={<ListConfiguration />} />
             <Route path="renewal-settings" element={<RenewalReminder />} />
-            <Route path="industry-type" element={<IndustryType />} />
-            <Route path="company-type" element={<CompanyType />} />
 
           </Route>
 

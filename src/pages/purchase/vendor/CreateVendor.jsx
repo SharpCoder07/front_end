@@ -7,21 +7,23 @@ import AppHeader from "../../../components/AppHeader";
 import PageHeader from "../../../components/PageHeader";
 import { IoMdArrowBack } from "react-icons/io";
 import useVendorActions from "./hooks/useVendorActions";
+import SelectTag from '../../../components/SelectTag';
+import { companyTypeOptions, currencyOptions, businessTypeOptions, customerStatusOptions } from '../../../utils/OptionUtils';
 
 const CreateVendor = () => {
-
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
   const { addVendor, vendorLoading } = useVendorActions();
   const [user, setUser] = useState({});
-  const handleUserData = (user) => {
-    setUser(user);
-  }
+
+  const handleUserData = (user) => setUser(user);
+
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
+    control
   } = useForm();
 
   const handleBack = () => {
@@ -31,9 +33,9 @@ const CreateVendor = () => {
   const onSubmit = async (formData) => {
     try {
       const { __typename, id, createdAt, createdBy, ...createData } = formData;
-      await addVendor({data: createData});
-      reset()
-      navigate(-1); // go back after successful creation
+      await addVendor({ data: createData });
+      reset();
+      navigate(-1);
     } catch (err) {
       console.error("Error creating vendor:", err);
     }
@@ -69,49 +71,243 @@ const CreateVendor = () => {
                   ]}
                 />
                 <div className="card p-4">
-                {/* ===== Vendor Create Form ===== */}
                   <form onSubmit={handleSubmit(onSubmit)} className="p-4">
-                    <div className="mb-3">
-                      <label className="form-label">Company</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        {...register("company", { required: "Company is required" })}
-                      />
-                      {errors.company && (
-                        <span className="text-danger">{errors.company.message}</span>
-                      )}
-                    </div>
+                    <div className="row g-4">
 
-                    <div className="mb-3">
-                      <label className="form-label">Official Email</label>
-                      <input
-                        type="email"
-                        className="form-control"
-                        {...register("official_email")}
-                      />
-                    </div>
+                      {/* Company */}
+                      <div className="col-md-6">
+                        <label className="form-label">Company</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("company", { required: "Company is required" })}
+                        />
+                        {errors.company && <span className="text-danger">{errors.company.message}</span>}
+                      </div>
 
-                    <div className="mb-3">
-                      <label className="form-label">Official Phone</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        {...register("official_phone")}
-                      />
-                    </div>
+                      {/* Company Type */}
+                      <div className="col-md-6">
+                        <label className="form-label">Company Type</label>
+                        <SelectTag
+                          name="company_type"
+                          control={control}
+                          label="Company Type"
+                          options={companyTypeOptions}
+                        />
+                      </div>
 
-                    <div className="mb-3">
-                      <label className="form-label">Status</label>
-                      <select className="form-select" {...register("status")}>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                      </select>
-                    </div>
+                      {/* Business Type */}
+                      <div className="col-md-6">
+                        <label className="form-label">Business Type</label>
+                        <SelectTag
+                          name="business_type"
+                          control={control}
+                          label="Business Type"
+                          options={businessTypeOptions}
+                        />
+                      </div>
 
-                    <button type="submit" className="btn btn-primary">
-                      Create Vendor
-                    </button>
+                      {/* Associated OEM */}
+                      <div className="col-md-6">
+                        <label className="form-label">Associated OEM</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("associated_oem")}
+                        />
+                      </div>
+
+                      {/* PAN No */}
+                      <div className="col-md-6">
+                        <label className="form-label">PAN No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("pan_no")}
+                        />
+                      </div>
+
+                      {/* MSME */}
+                      <div className="col-md-6">
+                        <label className="form-label">MSME</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("msme")}
+                        />
+                      </div>
+
+                      {/* GST No */}
+                      <div className="col-md-6">
+                        <label className="form-label">GST No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("gst_no")}
+                        />
+                      </div>
+
+                      {/* CIN No */}
+                      <div className="col-md-6">
+                        <label className="form-label">CIN No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("cin_no")}
+                        />
+                      </div>
+
+                      {/* Official Email */}
+                      <div className="col-md-6">
+                        <label className="form-label">Official Email</label>
+                        <input
+                          type="email"
+                          className="form-control"
+                          {...register("official_email")}
+                        />
+                      </div>
+
+                      {/* Official Phone */}
+                      <div className="col-md-6">
+                        <label className="form-label">Official Phone</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("official_phone")}
+                        />
+                      </div>
+
+                      {/* Website */}
+                      <div className="col-md-6">
+                        <label className="form-label">Website</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("website")}
+                        />
+                      </div>
+
+                      {/* Employee Count */}
+                      <div className="col-md-6">
+                        <label className="form-label">Employee Count</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("employee_count")}
+                        />
+                      </div>
+
+                      {/* Currency */}
+                      <div className="col-md-6">
+                        <label className="form-label">Currency</label>
+                        <SelectTag
+                          name="currency"
+                          control={control}
+                          label="Currency"
+                          options={currencyOptions}
+                        />
+                      </div>
+
+                      {/* Address */}
+                      <div className="col-md-6">
+                        <label className="form-label">Address</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("address")}
+                        />
+                      </div>
+
+                      {/* City */}
+                      <div className="col-md-6">
+                        <label className="form-label">City</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("city")}
+                        />
+                      </div>
+
+                      {/* State */}
+                      <div className="col-md-6">
+                        <label className="form-label">State</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("state")}
+                        />
+                      </div>
+
+                      {/* Zipcode */}
+                      <div className="col-md-6">
+                        <label className="form-label">Zipcode</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("zipcode")}
+                        />
+                      </div>
+
+                      {/* Country */}
+                      <div className="col-md-6">
+                        <label className="form-label">Country</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("country")}
+                        />
+                      </div>
+
+                      {/* Credit Limit */}
+                      <div className="col-md-6">
+                        <label className="form-label">Credit Limit</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          className="form-control"
+                          {...register("credit_limit")}
+                        />
+                      </div>
+
+                      {/* Payment Terms */}
+                      <div className="col-md-6">
+                        <label className="form-label">Payment Terms</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          {...register("payment_terms")}
+                        />
+                      </div>
+
+                      {/* Status */}
+                      <div className="col-md-12">
+                        <label className="form-label">Status</label>
+                        <SelectTag
+                          name="status"
+                          control={control}
+                          label="Status"
+                          options={customerStatusOptions}
+                        />
+                      </div>
+
+                      {/* Submit Button */}
+
+                      <div className="text-end">
+                        <button
+                          type="submit"
+                          className="btn btn-primary btn-sm"
+                          disabled={isSubmitting}
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                              Creating...
+                            </>
+                          ) : 'Create'}
+                        </button>
+                      </div>
+
+                    </div>
                   </form>
                 </div>
               </div>
