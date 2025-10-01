@@ -4,7 +4,13 @@ export const GET_DASHBOARD_DATA = gql`
     query GetDashboard($filter: DashboardFilterInput) {
         dashboard(filter: $filter) {
             totalLeads
+            leadsWon
+            leadsLost
+            newCustomers
+            returningCustomers
             totalVendors
+            activeVendors
+            inactiveVendors
             totalCustomers
             totalVerifiedData
         }

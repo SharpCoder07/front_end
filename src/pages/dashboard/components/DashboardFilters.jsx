@@ -23,8 +23,8 @@ const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions }) =
         reset,
     } = useForm({
         defaultValues: {
-            module: "all",
-            status: "All",
+            module: "", // Default module is empty (no filter applied initially)
+            status: "", // Default status is empty (no filter applied initially)
         },
     });
 
@@ -38,8 +38,10 @@ const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions }) =
             statusOptionsByModule[selectedModule] || [{ value: "All", label: "All" }];
         setStatusOptions(newStatusOptions);
 
-        // Reset status to first option when module changes
-        setValue("status", newStatusOptions[0]?.value || "All");
+        // Reset status to first option when module changes, but if module is empty, don't set anything
+        if (selectedModule) {
+            setValue("status", newStatusOptions[0]?.value || ""); // Reset status to first option (if any)
+        }
     }, [selectedModule, setValue]);
 
     const onSubmit = (data) => {
@@ -48,8 +50,9 @@ const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions }) =
     };
 
     const handleReset = () => {
-        reset({ module: "all", status: "All" });
-        onFilterChange({ module: "all", status: "All" });
+        // Reset to empty values, meaning no filters selected
+        reset({ module: "", status: "" });
+        onFilterChange({ module: "", status: "" }); // Send empty filters to parent to reset data
     };
 
     return (
@@ -66,7 +69,7 @@ const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions }) =
                             <Form.Group controlId="filterModule">
                                 <Form.Label className="fw-semibold">Module</Form.Label>
                                 <Form.Select {...register("module")}>
-                                    <option value="all">All</option>
+                                    <option value="">Select Module</option> {/* Empty value for no module filter */}
                                     {moduleOptions?.map((mod) => (
                                         <option key={mod.value} value={mod.value}>
                                             {mod.label}
@@ -80,7 +83,8 @@ const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions }) =
                         <Col xs={12} md={6}>
                             <Form.Group controlId="filterStatus">
                                 <Form.Label className="fw-semibold">Status</Form.Label>
-                                <Form.Select {...register("status")}>
+                                <Form.Select {...register("status")} disabled={!selectedModule}>
+                                    <option value="">Select Status</option> {/* Empty value for no status filter */}
                                     {statusOptions.map((s) => (
                                         <option key={s.value} value={s.value}>
                                             {s.label}

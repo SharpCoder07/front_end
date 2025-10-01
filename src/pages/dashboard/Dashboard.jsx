@@ -27,6 +27,8 @@ export default function Dashboard() {
     }
     const handleResetDateRange = () => {
         setDateRange({ startDate: null, endDate: null });
+        onFilterSubmit({}); // Reset filters in the dashboard
+        fetchDashboardData(); // Refetch data without date filters
     }
 
     const handleFilterChange = (filters) => {
@@ -34,21 +36,29 @@ export default function Dashboard() {
     }
 
     const fetchAllModuleData = async () => {
-       try {
-           const response = await ModulesService.list();
-           if (response.status === 200) {
-               const modules = response?.data?.data.map(mod => ({ value: mod.label, label: mod.label }));
-               setModuleOptions(modules);
-           }
-           // Handle the response data as needed
-       } catch (error) {
-           console.error("Error fetching module data:", error);
-           toast.error(error?.response?.data?.message || "Failed to fetch modules");
-       }
+        try {
+            const response = await ModulesService.list();
+            if (response.status === 200) {
+                const modules = response?.data?.data.map(mod => ({ value: mod.label, label: mod.label }));
+                setModuleOptions(modules);
+            }
+            // Handle the response data as needed
+        } catch (error) {
+            console.error("Error fetching module data:", error);
+            toast.error(error?.response?.data?.message || "Failed to fetch modules");
+        }
     }
     useEffect(() => {
         fetchAllModuleData();
     }, []);
+
+    useEffect(() => {
+        // Call onFilterSubmit with the current dateRange (startDate and endDate)
+        if (dateRange.startDate && dateRange.endDate) {
+            onFilterSubmit({ startDate: dateRange.startDate, endDate: dateRange.endDate });
+        }
+    }, [dateRange, onFilterSubmit]);
+
     return (
         <>
             <SidebarContainer />
@@ -91,7 +101,8 @@ export default function Dashboard() {
                         <div className="col-12 col-lg-6 col-xl">
                             <div className="card">
                                 <div className="card-body">
-                                    <div className="row align-items-center gx-0">
+                                    {/* Total Verified Profilings */}
+                                    <div className="row align-items-center gx-0 mb-3">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
                                                 Verified Profilings
@@ -99,71 +110,157 @@ export default function Dashboard() {
                                             <span className="h2 mb-0">
                                                 {data?.dashboard?.totalVerifiedData || 0}
                                             </span>
-                                            {/* <span className="badge text-bg-success-subtle mt-n1">
-                                                +3.5%
-                                            </span> */}
                                         </div>
                                         <div className="col-auto">
                                             <span className="h2 fe fe-dollar-sign text-body-secondary mb-0"></span>
                                         </div>
                                     </div>
+
+                                    {/* Email and Phone Verified (or replace with your actual fields) */}
+                                    <div className="row text-center">
+                                        <div className="col">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                Email Verified
+                                            </h6>
+                                            <span className="h4 text-info">
+                                                {data?.dashboard?.emailVerified || 0}
+                                            </span>
+                                        </div>
+                                        <div className="col border-start">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                Phone Verified
+                                            </h6>
+                                            <span className="h4 text-warning">
+                                                {data?.dashboard?.phoneVerified || 0}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
                         <div className="col-12 col-lg-6 col-xl">
                             <div className="card">
                                 <div className="card-body">
-                                    <div className="row align-items-center gx-0">
+                                    {/* Total Leads */}
+                                    <div className="row align-items-center gx-0 mb-3">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
-                                                Leads
+                                                Total Leads
                                             </h6>
                                             <span className="h2 mb-0">
                                                 {data?.dashboard?.totalLeads || 0}
                                             </span>
                                         </div>
                                         <div className="col-auto">
-                                            <span className="h2 fe fe-briefcase text-body-secondary mb-0"></span>
+                                            <span className="h2 fe  fe-bar-chart text-body-secondary mb-0"></span>
+                                        </div>
+                                    </div>
+
+                                    {/* Won and Loss - Side by Side */}
+                                    <div className="row text-center">
+                                        <div className="col">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                Won
+                                            </h6>
+                                            <span className="h4 text-success">
+                                                {data?.dashboard?.leadsWon || 0}
+                                            </span>
+                                        </div>
+                                        <div className="col border-start">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                Loss
+                                            </h6>
+                                            <span className="h4 text-danger">
+                                                {data?.dashboard?.leadsLost || 0}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+
                         <div className="col-12 col-lg-6 col-xl">
                             <div className="card">
                                 <div className="card-body">
-                                    <div className="row align-items-center gx-0">
+                                    {/* Total Vendors */}
+                                    <div className="row align-items-center gx-0 mb-3">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
-                                                Vendors
+                                                Total Vendors
                                             </h6>
                                             <span className="h2 mb-0">
                                                 {data?.dashboard?.totalVendors || 0}
                                             </span>
                                         </div>
-                                        <div className="col-auto">
+                                        {/* <div className="col-auto">
                                             <div className="chart chart-sparkline">
                                                 <canvas className="chart-canvas" id="sparklineChart"></canvas>
                                             </div>
+                                        </div> */}
+                                        <div className="col-auto">
+                                            <span className="h2 fe fe-users text-body-secondary mb-0"></span>
+                                        </div>
+                                    </div>
+
+                                    {/* Active and Inactive Vendors */}
+                                    <div className="row text-center">
+                                        <div className="col">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                Active
+                                            </h6>
+                                            <span className="h4 text-success">
+                                                {data?.dashboard?.activeVendors || 0}
+                                            </span>
+                                        </div>
+                                        <div className="col border-start">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                Inactive
+                                            </h6>
+                                            <span className="h4 text-danger">
+                                                {data?.dashboard?.inactiveVendors || 0}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+
                         <div className="col-12 col-lg-6 col-xl">
                             <div className="card">
                                 <div className="card-body">
-                                    <div className="row align-items-center gx-0">
+                                    {/* Total Customers */}
+                                    <div className="row align-items-center gx-0 mb-3">
                                         <div className="col">
                                             <h6 className="text-uppercase text-body-secondary mb-2">
-                                                Customers
+                                                Total Customers
                                             </h6>
                                             <span className="h2 mb-0">
                                                 {data?.dashboard?.totalCustomers || 0}
                                             </span>
                                         </div>
                                         <div className="col-auto">
-                                            <span className="h2 fe fe-clock text-body-secondary mb-0"></span>
+                                            <span className="h2 fe fe-users text-body-secondary mb-0"></span>
+                                        </div>
+                                    </div>
+
+                                    {/* New and Returning Customers */}
+                                    <div className="row text-center">
+                                        <div className="col">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                New
+                                            </h6>
+                                            <span className="h4 text-primary">
+                                                {data?.dashboard?.newCustomers || 0}
+                                            </span>
+                                        </div>
+                                        <div className="col border-start">
+                                            <h6 className="text-uppercase text-body-secondary mb-1">
+                                                Returning
+                                            </h6>
+                                            <span className="h4 text-warning">
+                                                {data?.dashboard?.returningCustomers || 0}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
