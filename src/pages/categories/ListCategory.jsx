@@ -9,7 +9,7 @@ import Filters from '../../components/Filters';
 import UseDebounce from '../../hooks/UseDebounce';
 import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils';
 import ConfirmModal from "../../modals/ConfirmModal";
-import { categoryStatusOptions } from '../../utils/OptionUtils';
+import { activeInactiveStatusOptions } from '../../utils/OptionUtils';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import DateRange from '../../components/DateRange';
@@ -229,7 +229,7 @@ const ListCategory = () => {
                                             showCheckboxes={false}
                                             handleDelete={handleDelete}
                                             superAdmin={superAdmin}
-                                            statusOptions={categoryStatusOptions}
+                                            statusOptions={activeInactiveStatusOptions}
                                         />
                                         {/* Pagination Component */}
                                         <Pagination

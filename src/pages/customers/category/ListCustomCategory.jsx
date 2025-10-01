@@ -11,7 +11,7 @@ import { useSidebar } from '../../../contexts/SidebarContext';
 import CustomCategoryService from '../../../services/CustomCategoryService';
 import Pagination from '../../../components/Pagination';
 import CommonTable from '../../../components/CommonTable';
-import { categoryStatusOptions } from '../../../utils/OptionUtils';
+import { activeInactiveStatusOptions} from '../../../utils/OptionUtils';
 import { useNavigate } from 'react-router-dom';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import { toast } from 'react-toastify';
@@ -184,7 +184,7 @@ const ListCustomerCategory = () => {
                       handleDelete={handleDelete}
                       showLimitedOptions={true}
                       showCheckboxes={false}
-                      statusOptions={categoryStatusOptions}
+                      statusOptions={activeInactiveStatusOptions}
                       appliedFilters={appliedFilters}
                       searchTerm={searchTerm}
                     />

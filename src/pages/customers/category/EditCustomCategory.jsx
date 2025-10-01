@@ -3,7 +3,7 @@ import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import SelectTag from '../../../components/SelectTag';
-import { categoryStatusOptions } from '../../../utils/OptionUtils';
+import {activeInactiveStatusOptions} from '../../../utils/OptionUtils';
 import { useSidebar } from '../../../contexts/SidebarContext';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -258,7 +258,7 @@ const EditCustomerCategory = () => {
                                                     <SelectTag
                                                         name="status"
                                                         control={control}
-                                                        options={categoryStatusOptions}
+                                                        options={activeInactiveStatusOptions}
                                                         label="category"
                                                         onChange={(selectedOption) => {
                                                             console.log("Selected Status:", selectedOption);

@@ -190,11 +190,6 @@ export const customerStatusOptions = [
     { value: 'blacklisted', label: 'Blacklisted', badgeClass: 'badge bg-dark' }
 ];
 
-export const userStatusOptions = [
-    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
-    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
-];
-
 export const fieldVisitOptions = [
     { value: 'personal', label: 'Personal' },
     { value: 'business', label: 'Business' },
@@ -226,11 +221,6 @@ export const categoryTypeOptions = [
     { value: 'subscription', label: 'Subscription', is_default: false },
 ];
 
-export const categoryStatusOptions = [
-    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
-    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
-];
-
 export const productStatusOptions = [
     { value: 'published', label: 'Published', badgeClass: 'badge bg-success' },
     { value: 'drafted', label: 'Drafted', badgeClass: 'badge bg-danger' },
@@ -243,11 +233,6 @@ export const fieldVisitStatusOptions = [
     { value: 'meeting-done', label: 'Meeting Done', badgeClass: 'badge bg-primary' },
     { value: 'lead-generated', label: 'Lead Generated', badgeClass: 'badge bg-success' },
 ]
-
-export const DepartmentDesignationStatusOptions = [
-    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
-    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
-];
 
 export const customerOrderStageOptions = [
     { value: 'no-action', label: 'No Action' },
@@ -297,6 +282,11 @@ export const paymentTermsOptions = [
 export const assignUnAssignOptions = [
     { label: 'Assign', value: 'assigned' },
     { label: 'Unassign', value: 'unassigned' },
+];
+
+export const activeInactiveStatusOptions = [
+    { value: 'active', label: 'Active', badgeClass: 'badge bg-success' },
+    { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
 ];
 
 export const renderAssign = (row, handleFunctionAssign) => {
