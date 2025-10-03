@@ -105,7 +105,9 @@ import ViewVendor from './pages/purchase/vendor/ViewVendor';
 import CreateIndustryType from './pages/configurations/Industry Type/CreateIndustryType';
 import EditIndustryType from './pages/configurations/Industry Type/EditIndustryType';
 import IndustryTypes from './pages/configurations/Industry Type/IndustryTypes';
-import CompanyType from './pages/configurations/CompanyType';
+import CreateCompanyType from './pages/configurations/Company Type/CreateCompanyType';
+import EditCompanyType from './pages/configurations/Company Type/EditCompanyType';
+import CompanyTypes from './pages/configurations/Company Type/CompanyTypes';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 
 function App() {
@@ -195,7 +197,9 @@ function App() {
              <Route path="industry-types/:id/edit" element={<EditIndustryType />} />
     
              {/* Company Type Routes */}
-             <Route path="company-type" element={<CompanyType />} />
+             <Route path="company-types" element={<CompanyTypes />} />
+             <Route path="company-types/create" element={<CreateCompanyType />} />
+             <Route path="company-types/:id/edit" element={<EditCompanyType />} />
 
             {/* Product Routes */}
             <Route path="products" element={<ListProduct />} />
