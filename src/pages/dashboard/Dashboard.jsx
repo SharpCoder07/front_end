@@ -23,10 +23,10 @@ import {
     Tooltip,
     Legend,
 } from 'chart.js';
-import LeadVsSourceChart from './components/charts/LeadSourceStatusChart';
+import LeadStatusVsSourceChart from './components/charts/LeadSourceStatusChart';
 import LeadVsCustomer from './components/charts/LeadVsCustomer';
 import LeadLineChart from './components/charts/LeadLineChart';
-import CustomerPieChart from './components/charts/CustomerPieChart';
+import CustomerOrderPieChart from './components/charts/CustomerOrderPieChart';
 
 ChartJS.register(
     CategoryScale,
@@ -355,9 +355,9 @@ export default function Dashboard() {
                         {/* Pie Chart for Lead Sources */}
                         <div className="col-xl-6 mb-2">
                             <div className="card">
-                                <div className="card-header">Customers</div>
+                                <div className="card-header">Customer Orders</div>
                                 <div className="card-body">
-                                    <CustomerPieChart customerPieChartData={data?.dashboard?.customerPieChartData} />
+                                    <CustomerOrderPieChart data={data?.dashboard?.customerPieChartData} />
                                 </div>
                             </div>
                         </div>
@@ -394,7 +394,7 @@ export default function Dashboard() {
                             <div className="card shadow-sm">
                                 <div className="card-header">Leads Overview</div>
                                 <div className="card-body">
-                                    <LeadVsSourceChart
+                                    <LeadStatusVsSourceChart
                                         leadStatuses={data?.dashboard?.leadStatuses}
                                         leadCounts={data?.dashboard?.leadCounts}
                                     />

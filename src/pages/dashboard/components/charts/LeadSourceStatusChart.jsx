@@ -18,7 +18,7 @@ const generateColors = (count) => {
   return colors;
 };
 
-const LeadVsSourceChart = ({ leadStatuses, leadCounts, height = 400 }) => {
+const LeadStatusVsSourceChart = ({ leadStatuses, leadCounts, height = 400 }) => {
   if (!leadStatuses || !leadCounts) return <div>Loading chart...</div>;
 
   const statusColors = generateColors(leadStatuses.length);
@@ -47,7 +47,7 @@ const LeadVsSourceChart = ({ leadStatuses, leadCounts, height = 400 }) => {
         const meta = chart.getDatasetMeta(0); // first dataset
         const bar = meta.data[index];
         const x = scales.x.getPixelForValue(totalsPerSource[index]);
-        const y = bar.y;
+        const y = bar?.y || 0;
         ctx.save();
         ctx.font = "12px Arial";
         ctx.fillStyle = "#000";
@@ -61,6 +61,7 @@ const LeadVsSourceChart = ({ leadStatuses, leadCounts, height = 400 }) => {
   const chartOptions = {
     indexAxis: "y",
     responsive: true,
+    maintainAspectRatio: false, // allow custom height
     plugins: {
       title: { display: true, text: "Lead Sources vs Status" },
       tooltip: {
@@ -69,11 +70,26 @@ const LeadVsSourceChart = ({ leadStatuses, leadCounts, height = 400 }) => {
             `${tooltipItem.dataset.label}: ${tooltipItem.raw}`,
         },
       },
+      legend: { position: "bottom" },
     },
-    scales: { x: { stacked: true }, y: { stacked: true } },
+    scales: {
+      x: { stacked: true },
+      y: {
+        stacked: true,
+        ticks: { autoSkip: false }, // keep label visible
+      },
+    },
+    datasets: {
+      bar: {
+        barThickness: 20, // fixed bar thickness
+        maxBarThickness: 25,
+        minBarLength: 5,  // small bars still visible
+      }
+    }
   };
+
 
   return <Bar data={chartData} options={chartOptions} plugins={[totalPlugin]} height={height} />;
 };
 
-export default LeadVsSourceChart;
+export default LeadStatusVsSourceChart;

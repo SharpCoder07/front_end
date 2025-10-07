@@ -1,13 +1,13 @@
 import { Pie } from 'react-chartjs-2';
-import ChartLoader from '../../components/ChartLoader';
+import ChartLoader from '../ChartLoader';
 
-const CustomerPieChart = ({ customerPieChartData }) => {
-    if (!Array.isArray(customerPieChartData) || customerPieChartData.length === 0) {
+const CustomerOrderPieChart = ({ data }) => {
+    if (!Array.isArray(data) || data.length === 0) {
         return <ChartLoader />;
     }
 
-    const labels = customerPieChartData[0].label || [];
-    const values = customerPieChartData[0].value || [];
+    const labels = data[0].label || [];
+    const values = data[0].value || [];
 
     const pieData = {
         labels: labels,
@@ -47,4 +47,4 @@ const CustomerPieChart = ({ customerPieChartData }) => {
     );
 };
 
-export default CustomerPieChart;
+export default CustomerOrderPieChart;
