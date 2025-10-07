@@ -25,6 +25,10 @@ export const GET_DASHBOARD_DATA = gql`
             weeklyCustomerChartData {
                 label
                 value
+            },
+            customerPieChartData {
+                label
+                value
             }
         }
     }

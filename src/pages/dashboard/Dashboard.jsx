@@ -26,6 +26,7 @@ import {
 import LeadVsSourceChart from './components/charts/LeadSourceStatusChart';
 import LeadVsCustomer from './components/charts/LeadVsCustomer';
 import LeadLineChart from './components/charts/LeadLineChart';
+import CustomerPieChart from './components/charts/CustomerPieChart';
 
 ChartJS.register(
     CategoryScale,
@@ -354,9 +355,9 @@ export default function Dashboard() {
                         {/* Pie Chart for Lead Sources */}
                         <div className="col-xl-6 mb-2">
                             <div className="card">
-                                <div className="card-header">Lead Sources</div>
+                                <div className="card-header">Customers</div>
                                 <div className="card-body">
-                                    <Pie data={leadSourcesData} height={200} />
+                                    <CustomerPieChart customerPieChartData={data?.dashboard?.customerPieChartData} />
                                 </div>
                             </div>
                         </div>
