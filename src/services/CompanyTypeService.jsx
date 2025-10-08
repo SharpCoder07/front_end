@@ -14,11 +14,11 @@ const CompanyTypeService = {
         try {
             return await api.post(`${BASE_URL}/company-types`, data, axiosConfig);
         } catch (error) {
-            if (error.response.status === 422) {
-                throw error.response.data;
+            if (error?.response?.status === 422) {
+                throw error?.response?.data;
             } else {
                 console.log("Error in creating company type.", [error]);
-                throw new Error(error?.response?.data?.message || error?.message || "An error occurred");
+                throw error;
             }
         }
     },
@@ -27,8 +27,12 @@ const CompanyTypeService = {
         try {
             return await api.put(`${BASE_URL}/company-types/${id}`, data, axiosConfig);
         } catch (error) {
-            console.log("Error in updating company type.", [error]);
-            throw new Error(error.response?.data?.message || error.message);
+            if (error?.response?.status === 422) {
+                throw error?.response?.data;
+            } else {
+                console.log("Error in update company type.", [error]);
+                throw error;
+            }
         }
     },
 
@@ -36,8 +40,12 @@ const CompanyTypeService = {
         try {
             return await api.delete(`${BASE_URL}/company-types/${id}`, axiosConfig);
         } catch (error) {
-            console.log("Error in deleting company type.", [error]);
-            throw new Error(error.response?.data?.message || error.message);
+            if (error?.response?.status === 422) {
+                throw error?.response?.data;
+            } else {
+                console.log("Error in deleting company type.", [error]);
+                throw error;
+            }
         }
     },
 
@@ -45,8 +53,12 @@ const CompanyTypeService = {
         try {
             return await api.get(`${BASE_URL}/company-types/${id}`, axiosConfig);
         } catch (error) {
-            console.log("Error in getting company type.", [error]);
-            throw new Error(error.response?.data?.message || error.message);
+            if (error?.response?.status === 422) {
+                throw error?.response?.data;
+            } else {
+                console.log("Error in getting company type.", [error]);
+                throw error;
+            }
         }
     },
 
@@ -69,8 +81,12 @@ const CompanyTypeService = {
 
             return await api.get(url, axiosConfig);
         } catch (error) {
-            console.log("Error in getting company type.", [error])
-            throw new Error(error.response?.data?.message || error.message);
+            if (error?.response?.status === 422) {
+                throw error?.response?.data;
+            } else {
+                console.log("Error in getting company type.", [error]);
+                throw error;
+            }
         }
     },
 
@@ -78,8 +94,12 @@ const CompanyTypeService = {
         try {
             return await api.get(`${BASE_URL}/company-types/list`, axiosConfig);
         } catch (error) {
-            console.log("Error in getting company type.", [error]);
-            throw new Error(error.response?.data?.message || error.message);
+            if (error?.response?.status === 422) {
+                throw error?.response?.data;
+            } else {
+                console.log("Error in getting company type.", [error]);
+                throw error;
+            }
         }
     }
 };

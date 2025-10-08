@@ -7,11 +7,12 @@ import CompanyTypeService from '../../../services/CompanyTypeService';
 import { toast } from 'react-toastify';
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
+import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 
 const EditCompanyType = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, formState: { errors } , setError } = useForm();
     const [loading, setLoading] = useState(false);
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
@@ -52,7 +53,7 @@ const EditCompanyType = () => {
                 }, 2000);
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while updating company type');
+            handleApiError(error, setError);
             console.error('Error updating company type', error);
         } finally {
             setLoading(false);

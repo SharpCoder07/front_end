@@ -7,10 +7,11 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
+import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 
 const CreateCompanyType = () => {
     const navigate = useNavigate();
-    const { register, handleSubmit, formState: { errors } } = useForm();
+    const { register, handleSubmit, formState: { errors } , setError } = useForm();
     const [loading, setLoading] = useState(false);
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
@@ -29,7 +30,7 @@ const CreateCompanyType = () => {
                 }, 2000);
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while creating company type');
+            handleApiError(error, setError);
             console.error('Error creating company type', error);
         } finally {
             setLoading(false);

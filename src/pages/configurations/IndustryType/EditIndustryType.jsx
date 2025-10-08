@@ -7,11 +7,12 @@ import IndustryTypeService from '../../../services/IndustryTypeService';
 import { toast } from 'react-toastify';
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
+import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 
 const EditIndustryType = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { register, handleSubmit, reset, formState: { errors } } = useForm();
+    const { register, handleSubmit, reset, formState: { errors }, setError } = useForm();
     const [loading, setLoading] = useState(false);
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
@@ -21,15 +22,15 @@ const EditIndustryType = () => {
 
     const fetchData = useCallback(async () => {
         try {
-            const Response = await IndustryTypeService.get(id);
-            const responseData = Response.data.data;
+            const response = await IndustryTypeService.get(id);
+            const responseData = response.data.data;
 
             if (responseData) {
                 reset({
                     ...responseData,
                 });
             } else {
-                toast.error(Response?.data?.message || "Industry type data is empty or undefined");
+                toast.error(response?.data?.message || "Industry type data is empty or undefined");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || 'Error while fetching industry type data');
@@ -52,7 +53,7 @@ const EditIndustryType = () => {
                 }, 2000);
             }
         } catch (error) {
-            toast.error(error?.response?.data?.message || error?.message || 'Error while updating industry type');
+            handleApiError(error, setError);
             console.error('Error updating industry type', error);
         } finally {
             setLoading(false);
