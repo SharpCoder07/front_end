@@ -102,12 +102,12 @@ import EditCustomCategory from './pages/customers/category/EditCustomCategory';
 import ViewCustomCategory from './pages/customers/category/ViewCustomCategory';
 import CreateVendor from './pages/purchase/vendor/CreateVendor';
 import ViewVendor from './pages/purchase/vendor/ViewVendor';
-import CreateIndustryType from './pages/configurations/Industry Type/CreateIndustryType';
-import EditIndustryType from './pages/configurations/Industry Type/EditIndustryType';
-import IndustryTypes from './pages/configurations/Industry Type/IndustryTypes';
-import CreateCompanyType from './pages/configurations/Company Type/CreateCompanyType';
-import EditCompanyType from './pages/configurations/Company Type/EditCompanyType';
-import CompanyTypes from './pages/configurations/Company Type/CompanyTypes';
+import CreateIndustryType from './pages/configurations/IndustryType/CreateIndustryType';
+import EditIndustryType from './pages/configurations/IndustryType/EditIndustryType';
+import IndustryTypes from './pages/configurations/IndustryType/IndustryTypes';
+import CreateCompanyType from './pages/configurations/CompanyType/CreateCompanyType';
+import EditCompanyType from './pages/configurations/CompanyType/EditCompanyType';
+import CompanyTypes from './pages/configurations/CompanyType/CompanyTypes';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 
 function App() {

@@ -50,11 +50,26 @@ const CompanyTypeService = {
         }
     },
 
-    getAll: async () => {
+    getAll: async ({ page, limit, search, offset, filters } = {}) => {
         try {
-            return await api.get(`${BASE_URL}/company-types`, axiosConfig);
+            let queryParams = [];
+            if (page !== undefined) queryParams.push(`page=${page}`);
+            if (limit !== undefined) queryParams.push(`limit=${limit}`);
+            if (offset !== undefined) queryParams.push(`offset=${offset}`);
+            if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+
+            if (filters && typeof filters === 'object') {
+                Object.entries(filters).forEach(([key, value]) => {
+                    queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+                });
+            }
+
+            const queryString = queryParams.length ? `?${queryParams.join("&")}` : "";
+            const url = `${BASE_URL}/company-types${queryString}`;
+
+            return await api.get(url, axiosConfig);
         } catch (error) {
-            console.log("Error in getting company type.", [error]);
+            console.log("Error in getting company type.", [error])
             throw new Error(error.response?.data?.message || error.message);
         }
     },
