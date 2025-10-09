@@ -1,22 +1,21 @@
-import { useState } from 'react'
-import { toast } from 'react-toastify'
-import { DateFormat, DateTimeFormat } from '../../utils/DateFormat';
-import { Link } from 'react-router-dom'
-import { BsPencil } from 'react-icons/bs'
-import { MdOutlineMail } from "react-icons/md";
-import CustomersService from '../../services/CustomersService';
-import ViewCustomer from './modals/ViewCustomer';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { BsPencil } from 'react-icons/bs';
+import { MdAutorenew, MdCheckCircle, MdOutlineMail } from "react-icons/md";
+import { TbEye, TbPhoneCall, TbTrash } from "react-icons/tb";
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import ConfirmModal from '../../modals/ConfirmModal';
-import { TbTrash, TbPhoneCall, TbEye } from "react-icons/tb";
-import { MdAutorenew, MdCheckCircle } from "react-icons/md";
+import CustomersService from '../../services/CustomersService';
+import ProductService from '../../services/ProductService';
+import { DateFormat, DateTimeFormat } from '../../utils/DateFormat';
 import { customerOrderStageClasses } from '../../utils/OptionUtils';
 import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
-import { useForm } from 'react-hook-form';
-import ProductService from '../../services/ProductService';
+import ViewCustomer from './modals/ViewCustomer';
 
 
-const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays = 30, onDelete, superAdmin, handleView, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit }) => {
-    const { register, handleSubmit, formState: { errors }, reset, setValue, watch, control } = useForm();
+const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset, renewalDays = 30, onDelete, superAdmin, handleView, openCallLogModal, viewCallLogModal, openStageChangeModal, onSubmit, billingAddresses }) => {
+     const { register, handleSubmit, formState: { errors }, reset, setValue, watch, control } = useForm();
     const [emailLoadingId, setEmailLoadingId] = useState(null); // Track loading by product ID
     const [showCompanyDetilsModal, setShowCompanyDetilsModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -325,6 +324,7 @@ const ListActiveOrder = ({ products, loading, handleEditOrder, sendEmail, offset
                     productList={products}
                     vendorList={vendorList}
                     product={product}
+                    billingAddresses={billingAddresses ?? []}
                 />
             )}
         </>

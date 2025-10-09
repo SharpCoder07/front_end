@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import SidebarContainer from "../../../components/Sidebars/SidebarContainer";
-import { useSidebar } from "../../../contexts/SidebarContext";
+import { IoMdArrowBack } from "react-icons/io";
+import { useNavigate } from "react-router-dom";
 import AppHeader from "../../../components/AppHeader";
 import PageHeader from "../../../components/PageHeader";
-import { IoMdArrowBack } from "react-icons/io";
-import useVendorActions from "./hooks/useVendorActions";
 import SelectTag from '../../../components/SelectTag';
-import { companyTypeOptions, currencyOptions, businessTypeOptions, customerStatusOptions } from '../../../utils/OptionUtils';
+import SidebarContainer from "../../../components/Sidebars/SidebarContainer";
+import { useSidebar } from "../../../contexts/SidebarContext";
+import { businessTypeOptions, companyTypeOptions, currencyOptions, customerStatusOptions } from '../../../utils/OptionUtils';
+import useVendorActions from "./hooks/useVendorActions";
 
 const CreateVendor = () => {
   const navigate = useNavigate();
@@ -143,7 +143,17 @@ const CreateVendor = () => {
                         <input
                           type="text"
                           className="form-control"
-                          {...register("gst_no")}
+                          {
+                            ...register("gst_no",{
+                                pattern: {
+                                  value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}[Z]{1}[A-Z0-9]{1}$/,
+                                  message: "The GST number format is invalid."
+                                }
+                              }
+                            )
+                          
+                          }
+                          
                         />
                       </div>
 

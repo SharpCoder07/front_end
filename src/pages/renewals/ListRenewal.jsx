@@ -1,34 +1,33 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { MdClose } from "react-icons/md"
+import { toast } from 'react-toastify'
 import AppHeader from '../../components/AppHeader'
-import PageHeader from '../../components/PageHeader'
+import DateRange from '../../components/DateRange'
 import Filters from '../../components/Filters'
+import PageHeader from '../../components/PageHeader'
+import Pagination from '../../components/Pagination'
+import SidebarContainer from '../../components/Sidebars/SidebarContainer'
+import { useSidebar } from '../../contexts/SidebarContext'
+import { handleApiError } from '../../handlers/ValidationErrorHandler'
+import UseDebounce from '../../hooks/UseDebounce'
+import CallLog from '../../modals/CallLog'
+import ConfirmModal from '../../modals/ConfirmModal'
+import CallLogService from '../../services/CallLogService'
+import ConfigurationService from '../../services/ConfigurationsServices'
+import CustomerProductService from '../../services/CustomerProductService'
+import CustomersService from '../../services/CustomersService'
+import ProductService from '../../services/ProductService'
+import { DebounceDelay, PageLimit, RenewalSettings } from '../../utils/ConstantUtils'
+import { customerOrderStageOptions } from '../../utils/OptionUtils'
+import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
+import EditTicketModal from '../customers/components/modals/EditTicketModal'
+import ViewCustomerOrder from '../customers/components/modals/ViewCustomerOrder'
+import ViewAddonAndRenewalModal from '../customers/components/order/modal/ViewAddonAndRenewalModal'
 import ListActiveOrder from './ListActiveOrder'
 import ListExpiredOrder from './ListExpiredOrder'
-import CustomersService from '../../services/CustomersService'
-import { PageLimit, DebounceDelay } from '../../utils/ConstantUtils'
-import UseDebounce from '../../hooks/UseDebounce'
-import { toast } from 'react-toastify'
-import Pagination from '../../components/Pagination'
-import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal'
-import { useForm } from 'react-hook-form';
-import ProductService from '../../services/ProductService'
-import CustomerProductService from '../../services/CustomerProductService'
-import ConfigurationService from '../../services/ConfigurationsServices'
-import { RenewalSettings } from '../../utils/ConstantUtils'
-import ViewCustomerOrder from '../customers/components/modals/ViewCustomerOrder'
-import CallLog from '../../modals/CallLog'
-import CallLogService from '../../services/CallLogService'
-import ViewCallLog from './modals/ViewCallLog'
-import EditTicketModal from '../customers/components/modals/EditTicketModal'
-import { customerOrderStageOptions } from '../../utils/OptionUtils'
 import ListIncomingOrder from './ListIncomingOrder'
-import ConfirmModal from '../../modals/ConfirmModal'
-import ViewAddonAndRenewalModal from '../customers/components/order/modal/ViewAddonAndRenewalModal'
-import SidebarContainer from '../../components/Sidebars/SidebarContainer';
-import { useSidebar } from '../../contexts/SidebarContext';
-import DateRange from '../../components/DateRange';
-import { MdClose } from "react-icons/md";
-import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import ViewCallLog from './modals/ViewCallLog'
 
 const ListRenewal = () => {
   const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch, setError } = useForm();
@@ -38,6 +37,7 @@ const ListRenewal = () => {
   const [itemsPerPage, setPageLimit] = useState(pageLimit);
   const offset = (currentPage - 1) * itemsPerPage;
   const [appliedFilters, setAppliedFilters] = useState({});
+  const [billingAddresses, setBillingAddresses] = useState([]);
   const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [activeTab, setActiveTab] = useState('active');
   const [products, setProducts] = useState([]);
@@ -149,17 +149,20 @@ const ListRenewal = () => {
       console.error("Error in fetching all customers products", error);
     }
   }
-  const fetCustomerProductById = async (id) => {
+  const fetCustomerProductById = useCallback( async (id) => {
     try {
       const response = await CustomersService.getProducts(id);
       if (response.status === 200) {
         setCustomerProductData(response?.data?.data);
+        setBillingAddresses(response?.data?.data?.customer?.billingaddresses || []);
+
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Error while fetching all customers products');
       console.error('Error in fetching all customers products', error);
     }
-  }
+  }, []) 
+
   const sendEmail = async (id, type) => {
     try {
       const response = await CustomersService.sendEmail({ id, type: type });
@@ -512,6 +515,7 @@ const ListRenewal = () => {
                           setColumnType={setColumnType}
                           onSubmit={onSubmit}
                           openAddonRenewalModal={openAddonRenewalModal}
+                          billingAddresses={billingAddresses || []}
                         />
 
                       }
@@ -524,6 +528,7 @@ const ListRenewal = () => {
                           offset={offset}
                           superAdmin={superAdmin}
                           openStageChangeModal={openStageChangeModal}
+                          billingAddresses={billingAddresses || []}
                         />
 
                       }
@@ -566,6 +571,7 @@ const ListRenewal = () => {
           productList={productList}
           vendorList={vendorList}
           initialValues={customerProductData}
+          billingAddresses={billingAddresses || []}
         />
       )}
 
