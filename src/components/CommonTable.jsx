@@ -261,7 +261,7 @@ const CommonTable = ({ loading,
             </tr>
           </thead>
           <tbody className="list fs-base">
-            {rows.length === 0 ? (
+            {!Array.isArray(rows) || rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length + (showCheckboxes ? 1 : 0) + (showActions ? 1 : 0)} className="text-center py-4">
                     No records found

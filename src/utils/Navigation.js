@@ -283,7 +283,7 @@ export const navigation = [
       },
       {
         "label": "Company Type",
-        "link": "/company-type",
+        "link": "/company-types",
         "name": "configuration",
         "icon": "FaBuildingColumns"
       },
