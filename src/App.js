@@ -102,10 +102,12 @@ import EditCustomCategory from './pages/customers/category/EditCustomCategory';
 import ViewCustomCategory from './pages/customers/category/ViewCustomCategory';
 import CreateVendor from './pages/purchase/vendor/CreateVendor';
 import ViewVendor from './pages/purchase/vendor/ViewVendor';
-import CreateIndustryType from './pages/configurations/Industry Type/CreateIndustryType';
-import EditIndustryType from './pages/configurations/Industry Type/EditIndustryType';
-import IndustryTypes from './pages/configurations/Industry Type/IndustryTypes';
-import CompanyType from './pages/configurations/CompanyType';
+import CreateIndustryType from './pages/configurations/IndustryType/CreateIndustryType';
+import EditIndustryType from './pages/configurations/IndustryType/EditIndustryType';
+import IndustryTypes from './pages/configurations/IndustryType/IndustryTypes';
+import CreateCompanyType from './pages/configurations/CompanyType/CreateCompanyType';
+import EditCompanyType from './pages/configurations/CompanyType/EditCompanyType';
+import CompanyTypes from './pages/configurations/CompanyType/CompanyTypes';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 
 function App() {
@@ -195,7 +197,9 @@ function App() {
              <Route path="industry-types/:id/edit" element={<EditIndustryType />} />
     
              {/* Company Type Routes */}
-             <Route path="company-type" element={<CompanyType />} />
+             <Route path="company-types" element={<CompanyTypes />} />
+             <Route path="company-types/create" element={<CreateCompanyType />} />
+             <Route path="company-types/:id/edit" element={<EditCompanyType />} />
 
             {/* Product Routes */}
             <Route path="products" element={<ListProduct />} />
