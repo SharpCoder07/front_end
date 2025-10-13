@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import { toast } from 'react-toastify';
@@ -13,6 +13,7 @@ import { activeInactiveStatusOptions } from '../../../utils/OptionUtils';
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 import usePreservedFilters from '../../../hooks/usePreservedFilters';
+import { formatLabel } from '../../../utils/FormatLabel';
 
 const IndustryTypes = () => {
   const { currentPage, setCurrentPage, searchTerm, setSearchTerm } = usePreservedFilters("/industry-types");
@@ -49,9 +50,13 @@ const IndustryTypes = () => {
       };
 
       const response = await IndustryTypeService.getAll(params);
-      console.log('Industry Types response:', response.data);
       if (response?.status === 200 && response?.data?.success) {
-        setRows(response?.data?.data?.industrytypes || []);
+        const formattedRows = response?.data?.data?.industrytypes?.map((item) => ({
+          ...item,
+          name: formatLabel(item.name),
+        }));
+
+        setRows(formattedRows || []);
         setTotalPages(response?.data?.data?.totalPages);
       } else {
         toast.error(response?.data?.message || 'Failed to fetch industry types.');
@@ -80,7 +85,6 @@ const IndustryTypes = () => {
     setPageLimit(e.target.value);
   };
 
- 
   const handleDelete = async (ids) => {
     try {
       let response;
@@ -175,7 +179,7 @@ const IndustryTypes = () => {
                       handleDelete={handleDeleteClick}
                       superAdmin={superAdmin}
                       statusOptions={activeInactiveStatusOptions}
-                      showCheckboxes = {false}
+                      showCheckboxes={false}
                     />
                     {/* Confirm Modal */}
                     {showConfirmModal && (

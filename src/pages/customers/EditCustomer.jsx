@@ -6,7 +6,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import Select from 'react-select'
-import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
+import { currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
 import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
@@ -19,11 +19,12 @@ import CustomCategoryService from '../../services/CustomCategoryService';
 import AsyncSelect from 'react-select/async';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
+import IndustryTypeService from '../../services/IndustryTypeService';
+import { formatLabel } from '../../utils/FormatLabel';
 
 const EditCustomer = () => {
   const { id } = useParams();
-  const { register, handleSubmit, reset, control, formState: { errors }, setValue, watch, getValues } = useForm();
-  const [showOtherInput, setShowOtherInput] = useState(false);
+  const { register, handleSubmit, reset, control, formState: { errors }, setValue, watch, getValues, setError } = useForm();
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -32,10 +33,10 @@ const EditCustomer = () => {
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
   const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
-
   const handleUserData = (user) => {
     setUser(user);
   }
+  const [industryList, setIndustryList] = useState([]);
 
   const fetchCountries = useCallback(async () => {
     const countries = Country.getAllCountries().map((country) => ({
@@ -73,64 +74,6 @@ const EditCustomer = () => {
     }
   };
 
-  useEffect(() => {
-    const fetchCustomerData = async () => {
-      try {
-        const response = await CustomersService.get(id);
-        const customerData = response?.data?.data;
-        if (customerData.country && customerData.state) {
-          setSelectedCountry(customerData.country);
-          const states = State.getStatesOfCountry(customerData.country).map((state) => ({
-            value: state.isoCode,
-            label: state.name,
-          }));
-          setStateList(states);
-          const cities = City.getCitiesOfState(customerData.country, customerData.state).map((city) => ({
-            value: city.name,
-            label: city.name,
-          }));
-          setCityList(cities);
-        }
-        if (customerData?.customerCategory) {
-          setSelectedCustomerCategory({
-            value: customerData.customerCategory.id,
-            label: customerData.customerCategory.name
-          });
-        }
-        reset({...customerData, country_code: customerData.country_code || '+91'});
-        if (customerData.industry_type === "other") {
-          setShowOtherInput(true);
-        }
-
-      } catch (error) {
-        toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer data');
-        console.error('Failed to load customer data', error);
-      }
-    };
-
-    fetchCustomerData();
-    fetchCountries();
-  }, [id, reset, setValue, fetchCountries]);
-
-  const onSubmit = async (data) => {
-    try {
-      const response = await CustomersService.update(id, { data });
-      if (response.status === 200) {
-        toast.success(response?.data?.message || 'Customer data updated successfully');
-        reset(response.data.data);
-        navigate(-1); // Go back to the previous page
-      }
-    } catch (error) {
-      handleApiError(error);
-      console.error('Error while updating customer data', error);
-    }
-  };
-
-  // Function to only allow numbers
-  const handleInputChange = (e) => {
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-  };
-
   const fetchCustomerOptions = async (inputValue) => {
     try {
       if (!inputValue) return [];
@@ -165,6 +108,77 @@ const EditCustomer = () => {
       console.error("Error fetching customer category options:", error);
     }
     return [];
+  };
+
+  const fetchIndustryOptions = async () => {
+    try {
+      const response = await IndustryTypeService.listAll();
+      if (response.status === 200 && response.data.success) {
+        const options = response.data.data.map(industry => ({
+          value: industry.name || industry.value,
+          label: formatLabel(industry.name || industry.value)
+        }));
+        setIndustryList(options);
+      }
+    } catch (error) {
+      console.error("Error fetching industry options:", error);
+    }
+  };
+
+  // Function to only allow numbers
+  const handleInputChange = (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+  };
+
+  useEffect(() => {
+    const fetchCustomerData = async () => {
+      try {
+        const response = await CustomersService.get(id);
+        const customerData = response?.data?.data;
+        if (customerData.country && customerData.state) {
+          setSelectedCountry(customerData.country);
+          const states = State.getStatesOfCountry(customerData.country).map((state) => ({
+            value: state.isoCode,
+            label: state.name,
+          }));
+          setStateList(states);
+          const cities = City.getCitiesOfState(customerData.country, customerData.state).map((city) => ({
+            value: city.name,
+            label: city.name,
+          }));
+          setCityList(cities);
+        }
+        if (customerData?.customerCategory) {
+          setSelectedCustomerCategory({
+            value: customerData.customerCategory.id,
+            label: customerData.customerCategory.name
+          });
+        }
+        reset({ ...customerData, country_code: customerData.country_code || '+91' });
+
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error?.message || 'Error fetching customer data');
+        console.error('Failed to load customer data', error);
+      }
+    };
+
+    fetchCustomerData();
+    fetchCountries();
+    fetchIndustryOptions();
+  }, [id, reset, setValue, fetchCountries]);
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await CustomersService.update(id, { data });
+      if (response.status === 200) {
+        toast.success(response?.data?.message || 'Customer data updated successfully');
+        reset(response.data.data);
+        navigate(-1); // Go back to the previous page
+      }
+    } catch (error) {
+      handleApiError(error, setError);
+      console.error('Error while updating customer data', error);
+    }
   };
 
   return (
@@ -243,40 +257,17 @@ const EditCustomer = () => {
                     </div>
 
                     {/* Industry Type */}
-                    <div className="col-md-6">
-                      <label className="form-label">Industry Type</label>
-                      <Controller
-                        name="industry_type"
-                        control={control}
-                        rules={{ required: "The industry field is required" }}
-                        render={({ field }) => (
-                          <Select
-                            {...field}
-                            options={industryOptions}
-                            placeholder="Select an industry"
-                            isSearchable
-                            classNamePrefix="react-select"
-                            value={industryOptions.find(opt => opt.value === field.value) || null}
-                            onChange={(selected) => {
-                              field.onChange(selected?.value);
-                              setShowOtherInput(selected?.value === 'other');
-                              if (selected?.value !== 'other') {
-                                setValue("specify_other", "");
-                              }
-                            }}
-                          />
-                        )}
-                      />
-                      {errors.industry_type && <div className="text-danger">{errors.industry_type.message}</div>}
-
-                      {showOtherInput && (
-                        <input
-                          type="text"
-                          {...register('specify_other')}
-                          className="form-control mt-2"
-                          placeholder="Please specify the industry"
+                    <div className="col-12 col-md-6">
+                      <div className="form-group">
+                        <label className="form-label">Industry Type</label>
+                        <SelectTag
+                          name="industry_type"
+                          control={control}
+                          label="Industry Type"
+                          options={industryList}
                         />
-                      )}
+                        {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
+                      </div>
                     </div>
 
                     {/* Currency */}
@@ -464,12 +455,12 @@ const EditCustomer = () => {
                       <div className="form-group">
                         <label className="form-label">Tags</label>
                         <Tags
-                            name="tags"
-                            control={control}
-                            label="Tags"
-                            errors={errors}
-                            hasError={!!errors.tags}
-                          />
+                          name="tags"
+                          control={control}
+                          label="Tags"
+                          errors={errors}
+                          hasError={!!errors.tags}
+                        />
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -505,8 +496,6 @@ const EditCustomer = () => {
                       </div>
                     </div>
                   </div>
-
-
 
                   {/* Submit */}
                   <div className="text-end mt-4">
