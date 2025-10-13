@@ -107,6 +107,7 @@ import EditIndustryType from './pages/configurations/Industry Type/EditIndustryT
 import IndustryTypes from './pages/configurations/Industry Type/IndustryTypes';
 import CompanyType from './pages/configurations/CompanyType';
 import EditVendor from './pages/purchase/vendor/EditVendor';
+import UserDashboard from './pages/dashboard/UserDashboard';
 
 function App() {
   const navigate = useNavigate();
@@ -140,6 +141,7 @@ function App() {
           />
           <Route element={<PrivateRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/user-dashboard" element={<UserDashboard />} />
             <Route path="/profiling" element={<Profiling />} />
             <Route path="/verified-data" element={<VerifiedProfiling />} />
             <Route path="/verified-data/create" element={<CreateProfiling />} />

@@ -4,6 +4,21 @@ export const navigation = [
     "name": "dashboard",
     "link": "/dashboard",
     "icon": "MdDashboard",
+    "subItems": [
+      {
+        "label": "Company",
+        "link": "/dashboard",
+        "name": "dashboard",
+        "icon": "TfiDashboard"
+      },
+      {
+        "label": "User",
+        "link": "/user-dashboard",
+        "name": "user-dashboard",
+        "icon": "AiOutlineDashboard",
+        "isDefault": true
+      },
+    ],
     "isDefault": true
   },
   {

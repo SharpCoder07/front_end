@@ -27,6 +27,7 @@ import LeadStatusVsSourceChart from './components/charts/LeadSourceStatusChart';
 import LeadVsCustomer from './components/charts/LeadVsCustomer';
 import LeadLineChart from './components/charts/LeadLineChart';
 import CustomerOrderPieChart from './components/charts/CustomerOrderPieChart';
+import Loader from '../../components/Loader';
 
 ChartJS.register(
     CategoryScale,
@@ -43,7 +44,7 @@ ChartJS.register(
 export default function Dashboard() {
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
-    const { data, fetchDashboardData, onFilterSubmit } = useDashboardActions();
+    const { data, fetchDashboardData, onFilterSubmit, loading } = useDashboardActions();
     const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [showFilters, setShowFilters] = useState(false);
     const [moduleOptions, setModuleOptions] = useState([]);
@@ -1055,6 +1056,9 @@ export default function Dashboard() {
                     </div> */}
                 </div>
             </div>
+            {loading && (
+                <Loader />
+            )}
             {showFilters &&
                 <DashboardFilter
                     onFilterChange={handleFilterChange}
