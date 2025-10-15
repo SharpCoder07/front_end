@@ -16,6 +16,9 @@ import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import IndustryTypeService from '../../services/IndustryTypeService';
+import { formatLabel } from '../../utils/FormatLabel';
+
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -25,6 +28,7 @@ const EditProfiling = () => {
     }
   });
   const [assigneeList, setAssigneeList] = useState([]);
+  const [industryList, setIndustryList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -39,13 +43,20 @@ const EditProfiling = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [assigneeRes, profileRes] = await Promise.all([
+        const [assigneeRes, profileRes, industriesRes] = await Promise.all([
           UsersService.list(),
-          ProfilingService.getProfiling(id)
+          ProfilingService.getProfiling(id),
+          IndustryTypeService.listAll()
         ]);
 
         const assignees = assigneeRes.data.data;
         const profiling = profileRes.data.data;
+        const industryType = industriesRes.data.data;
+
+        setIndustryList(industryType.map(industry => ({
+          value: industry.name || industry.value,
+          label: formatLabel(industry.name || industry.value)
+        })));
 
         setAssigneeList(assignees.map(assignee => ({
           value: assignee.id,
@@ -127,7 +138,7 @@ const EditProfiling = () => {
         toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
     } catch (error) {
-      handleApiError(error , setError);
+      handleApiError(error, setError);
       console.error('Error updating profiling data:', error);
     }
   };
@@ -307,15 +318,16 @@ const EditProfiling = () => {
                           />
                         </div>
                       </div>
+                      {/* Industry Type */}
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <input
-                            type="text"
-                            {...register('industry_type')}
-                            className="form-control"
-                            placeholder='Industry type'
+                          <SelectTag
+                            name="industry_type"
+                            control={control}
+                            label="Industry Type"
+                            options={industryList}
                           />
-                          {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
+                          {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                         </div>
                       </div>
                       <div className="col-12 col-md-6">

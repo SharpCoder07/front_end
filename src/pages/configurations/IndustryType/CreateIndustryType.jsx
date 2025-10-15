@@ -11,7 +11,7 @@ import { handleApiError } from '../../../handlers/ValidationErrorHandler';
 
 const CreateIndustryType = () => {
     const navigate = useNavigate();
-    const { register, handleSubmit, formState: { errors } , setError } = useForm();
+    const { register, handleSubmit, formState: { errors }, setError } = useForm();
     const [loading, setLoading] = useState(false);
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
@@ -19,10 +19,19 @@ const CreateIndustryType = () => {
         setUser(user);
     }
 
+    const convertToStandardFormat = (text) => {
+        return text.toLowerCase().replace(/\s+/g, '-');
+    };
+
     const onSubmit = async (data) => {
         setLoading(true);
+        const formattedName = convertToStandardFormat(data.name);
+        const payload = {
+            ...data,
+            name: formattedName,
+        };
         try {
-            const response = await IndustryTypeService.create({ data });
+            const response = await IndustryTypeService.create({ data: payload });
             if (response?.status === 201) {
                 toast.success(response?.data?.message);
                 setTimeout(() => {
@@ -76,7 +85,7 @@ const CreateIndustryType = () => {
                                                 <hr />
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                     <div className='text-end'>
                                         <button type="submit" className="btn btn-primary" disabled={loading}>

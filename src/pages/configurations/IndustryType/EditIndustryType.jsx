@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams , useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
@@ -19,6 +19,10 @@ const EditIndustryType = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
+
+    const convertToStandardFormat = (text) => {
+        return text.toLowerCase().replace(/\s+/g, '-');
+    };
 
     const fetchData = useCallback(async () => {
         try {
@@ -44,8 +48,13 @@ const EditIndustryType = () => {
 
     const onSubmit = async (data) => {
         setLoading(true);
+        const formattedName = convertToStandardFormat(data.name);
+        const payload = {
+            ...data,
+            name: formattedName,
+        };
         try {
-            const response = await IndustryTypeService.update(id, { data });
+            const response = await IndustryTypeService.update(id, { data: payload });
             if (response?.status === 200) {
                 toast.success(response?.data?.message || 'Industry type updated successfully.');
                 setTimeout(() => {

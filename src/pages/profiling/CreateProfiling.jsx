@@ -17,19 +17,21 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
+import IndustryTypeService from '../../services/IndustryTypeService';
+import { formatLabel } from '../../utils/FormatLabel';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset , setError } = useForm({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset, setError } = useForm({
     defaultValues: {
       source: 'Profiling',
       status: 'pending'
     }
 
   });
-
   const [assigneeList, setAssigneeList] = useState();
   const [companyList, setCompanyList] = useState([]);
+  const [industryList, setIndustryList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -47,11 +49,12 @@ const CreateProfiling = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [usersRes, customersRes] = await Promise.all([
+        const [usersRes, customersRes, industriesRes] = await Promise.all([
           UsersService.list(),
-          ProfilingService.getCompanies()
+          ProfilingService.getCompanies(),
+          IndustryTypeService.listAll()
         ]);
-
+        console.log('Industry response:', industriesRes);
         setAssigneeList(usersRes.data.data.map(assignee => ({
           value: assignee.id,
           label: `${assignee.name} - ${assignee.email}`,
@@ -60,6 +63,11 @@ const CreateProfiling = () => {
         setCompanyList(customersRes.data.data.map(company => ({
           value: company.company,
           label: company.company,
+        })));
+
+        setIndustryList(industriesRes.data.data.map(industry => ({
+          value: industry.name || industry.value,
+          label: formatLabel(industry.name || industry.value)
         })));
 
         const countries = Country.getAllCountries().map(country => ({
@@ -367,28 +375,6 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        {/* <input
-                          type="tel"
-                          maxLength={10}
-                          {...register('phone', {
-                            minLength: {
-                              value: 10,
-                              message: "The phone number must be 10 digits number"
-                            },
-                            maxLength: {
-                              value: 10,
-                              message: "The phone number must be 10 digits number"
-                            },
-                            pattern: {
-                              value: /^[0-9]+$/,
-                              message: "Phone number must contain only digits"
-                            }
-                          })}
-                          onInput={(e) => handleInputChange(e, 10)}
-                          placeholder='Phone no'
-                          className={`form-control ${errors?.phone ? 'is-invalid' : ''}`}
-                        />
-                        {errors?.phone && <div className="invalid-feedback">{errors?.phone?.message}</div>} */}
                         <CustomMobileNumberInput
                           name="phone"
                           control={control}
@@ -399,13 +385,13 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                        <input
-                          type="text"
-                          {...register('industry_type')}
-                          placeholder='Industry type'
-                          className="form-control"
+                        <SelectTag
+                          name="industry_type"
+                          control={control}
+                          label="Industry Type"
+                          options={industryList}
                         />
-                        {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
+                        {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -464,7 +450,6 @@ const CreateProfiling = () => {
                             setValue("city", null);
                           }}
                         />
-
                       </div>
                     </div>
                     <div className="col-12 col-md-6">
@@ -520,7 +505,6 @@ const CreateProfiling = () => {
                         {errors?.name && <div className="invalid-feedback">{errors?.name?.message}</div>}
                       </div>
                     </div>
-
                     <div className="col-12 col-md-6">
                       <div className="form-group">
                         <input
@@ -546,7 +530,7 @@ const CreateProfiling = () => {
                     </div>
                     <div className="col-12 col-md-6">
                       <div className="form-group">
-                       <Tags
+                        <Tags
                           name="tags"
                           control={control}
                           label="Tags"

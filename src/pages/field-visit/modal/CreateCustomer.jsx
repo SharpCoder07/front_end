@@ -1,19 +1,21 @@
 import { useState, useEffect } from 'react'
 import { Modal, Button } from 'react-bootstrap'
 import { Controller } from 'react-hook-form'
-import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../../utils/OptionUtils';
+import { currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../../utils/OptionUtils';
 import SelectTag from '../../../components/SelectTag';
 import Select from 'react-select'
 import { Country, State, City } from 'country-state-city';
 import AsyncSearchOrCreateField from '../../../components/AsyncSearchOrCreateField';
 import CustomersService from '../../../services/CustomersService';
+import IndustryTypeService from '../../../services/IndustryTypeService';
+import { formatLabel } from '../../../utils/FormatLabel';
 
 const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmit, control, setValue }) => {
-  const [showOtherInput, setShowOtherInput] = useState(false);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
+  const [industryList, setIndustryList] = useState([]);
 
   const fetchCountries = () => {
     const countries = Country.getAllCountries().map((country) => ({
@@ -50,15 +52,28 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
     }
   };
 
+  const fetchIndustryOptions = async () => {
+    try {
+      const response = await IndustryTypeService.listAll();
+      if (response.status === 200 && response.data.success) {
+        const options = response.data.data.map(industry => ({
+          value: industry.name || industry.value,
+          label: formatLabel(industry.name || industry.value)
+        }));
+        setIndustryList(options);
+      }
+    } catch (error) {
+      console.error("Error fetching industry options:", error);
+    }
+  };
+
   useEffect(() => {
     fetchCountries();
+    fetchIndustryOptions();
   }, []);
 
-  const handleInputChange = (e) => {
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-  }
 
-const fetchCustomerOptions = async (inputValue) => {
+  const fetchCustomerOptions = async (inputValue) => {
     try {
       if (!inputValue) return [];
       const response = await CustomersService.listAll(inputValue);
@@ -73,7 +88,12 @@ const fetchCustomerOptions = async (inputValue) => {
     }
     return [];
   };
-  
+
+
+  const handleInputChange = (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+  }
+
   return (
     <Modal show={show} onHide={onClose} backdrop="static" keyboard={false} size="lg" centered>
       <Modal.Header closeButton>
@@ -98,18 +118,18 @@ const fetchCustomerOptions = async (inputValue) => {
                 {errors.company && <div className="text-danger">{errors.company.message}</div>}
               </div>
             </div>
-             <div className="col-12 col-md-6">
-                <div className="form-group">
-                  <label className="form-label">Company Type</label>
-                  <SelectTag
-                    name="company_type"
-                    control={control}
-                    isRequired={true}
-                    options={companyTypeOptions}
-                  />
-                  {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
-                </div>
+            <div className="col-12 col-md-6">
+              <div className="form-group">
+                <label className="form-label">Company Type</label>
+                <SelectTag
+                  name="company_type"
+                  control={control}
+                  isRequired={true}
+                  options={companyTypeOptions}
+                />
+                {errors.company_type && <div className="text-danger">{errors.company_type.message}</div>}
               </div>
+            </div>
             <div className="col-12 col-md-6">
               <div className="form-group">
                 <label className="form-label">GST Number</label>
@@ -171,37 +191,14 @@ const fetchCustomerOptions = async (inputValue) => {
             <div className="col-12 col-md-6">
               <div className="form-group">
                 <label className="form-label">Industry Type</label>
-                <Controller
+                <SelectTag
                   name="industry_type"
                   control={control}
-                  rules={{ required: "The industry field is required" }}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      options={industryOptions}
-                      placeholder="Select an industry"
-                      isSearchable
-                      classNamePrefix="react-select"
-                      value={industryOptions.find(option => option.value === field.value) || null}
-                      onChange={(selectedOption) => {
-                        field.onChange(selectedOption?.value);
-                        setShowOtherInput(selectedOption?.value === 'other');
-                      }}
-                    />
-                  )}
+                  label="Industry Type"
+                  options={industryList}
                 />
                 {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
               </div>
-              {showOtherInput && (
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register('specify_other')}
-                    className="form-control"
-                    placeholder="Please specify the industry"
-                  />
-                </div>
-              )}
             </div>
             <div className="col-12 col-md-6">
               <div className="form-group">
@@ -341,7 +338,7 @@ const fetchCustomerOptions = async (inputValue) => {
             </div>
           </div>
           <div className="text-end">
-          <Button variant="danger" size="sm" onClick={onClose} className="me-2">Cancel</Button> 
+            <Button variant="danger" size="sm" onClick={onClose} className="me-2">Cancel</Button>
             <Button variant="primary" size="sm" type="submit">Save</Button>
           </div>
         </form>
