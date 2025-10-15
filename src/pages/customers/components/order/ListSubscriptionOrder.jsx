@@ -1,23 +1,22 @@
-import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { BsPencil } from 'react-icons/bs'
+import { useCallback, useState } from 'react';
+import { Badge } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BsPencil } from 'react-icons/bs';
+import { MdOutlineAddBox, MdOutlineMail } from "react-icons/md";
 import { TbEye, TbPhoneCall, TbTrash } from "react-icons/tb";
-import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat'
-import { MdOutlineMail } from "react-icons/md";
-import CustomersService from '../../../../services/CustomersService';
-import CustomerProductService from '../../../../services/CustomerProductService';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import ConfirmModal from '../../../../modals/ConfirmModal';
-import { MdOutlineAddBox } from "react-icons/md";
-import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
-import { useForm } from 'react-hook-form';
-import { Badge } from 'react-bootstrap';
-import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
+import CustomerProductService from '../../../../services/CustomerProductService';
+import CustomersService from '../../../../services/CustomersService';
 import ProductService from '../../../../services/ProductService';
+import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat';
+import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
+import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
 
 
 
-const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView, openAddonRenewalModal, openStageModal, viewCallLogModal, openCallLogModal }) => {
+const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onSubmit, superAdmin, handleView, openAddonRenewalModal, openStageModal, viewCallLogModal, openCallLogModal, billingAddresses }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch } = useForm();
     const today = new Date().toISOString().split('T')[0];
     const activeSubscriptionProducts = products?.filter(p => {
@@ -355,6 +354,7 @@ const ListSubscriptionOrder = ({ products, loading, handleEdit, setProducts, onS
                     productList={products}
                     vendorList={vendorList}
                     reset={reset}
+                    billingAddresses={billingAddresses || []}
                 />
             )}
         </>
