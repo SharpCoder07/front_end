@@ -41,6 +41,7 @@ const IndustryTypes = () => {
   }
 
   const fetchData = useCallback(async () => {
+    console.log("📡 Fetching API...");
     setLoading(true);
     try {
       const params = {
@@ -69,9 +70,10 @@ const IndustryTypes = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, debouncedSearchTerm, offset, setCurrentPage,]);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm]);
 
   useEffect(() => {
+    console.log("🔁 useEffect running");
     fetchData();
   }, [fetchData]);
 
