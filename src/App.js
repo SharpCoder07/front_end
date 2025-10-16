@@ -109,6 +109,7 @@ import CreateCompanyType from './pages/configurations/CompanyType/CreateCompanyT
 import EditCompanyType from './pages/configurations/CompanyType/EditCompanyType';
 import CompanyTypes from './pages/configurations/CompanyType/CompanyTypes';
 import EditVendor from './pages/purchase/vendor/EditVendor';
+import PaymentTerms from './pages/configurations/PaymentTerms';
 
 function App() {
   const navigate = useNavigate();
@@ -311,7 +312,7 @@ function App() {
             <Route path="tax" element={<Tax />} />
             <Route path="configurations" element={<ListConfiguration />} />
             <Route path="renewal-settings" element={<RenewalReminder />} />
-
+            <Route path="payment-terms" element={<PaymentTerms />} />
           </Route>
 
           <Route path="*" element={<NoMatch />} />
