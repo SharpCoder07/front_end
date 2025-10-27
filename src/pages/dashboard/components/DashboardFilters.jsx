@@ -11,21 +11,9 @@ const statusOptionsByModule = {
 };
 
 const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions, setActionRole, handleResetDateRange }) => {
-    const {
-        register,
-        handleSubmit,
-        watch,
-        setValue,
-        reset,
-    } = useForm({
-        defaultValues: {
-            module: "",
-            status: "",
-        },
-    });
+    const { register, handleSubmit, watch, setValue, reset,} = useForm({ defaultValues: { module: "", status: "" }});
 
     const [statusOptions, setStatusOptions] = useState(statusOptionsByModule["all"]);
-
     const selectedModule = watch("module"); // watch module changes
 
     // Update status options whenever module changes

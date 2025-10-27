@@ -1,7 +1,7 @@
 import AsyncSelect from 'react-select/async';
 import { BsFunnel } from 'react-icons/bs';
 import { MdClose } from 'react-icons/md';
-import DateRange from '../../../components/DateRange'; // adjust path as needed
+import DateRange from '../../../components/DateRange';
 
 const DashboardFilterBar = ({
     isSuperAdmin,
@@ -9,53 +9,99 @@ const DashboardFilterBar = ({
     setDateRange,
     fetchUsersList,
     handleUserChange,
+    handleModuleChange,
     showFilters,
     setShowFilters,
     handleResetDateRange,
+    loggedInUser,
+    fetchModuleOptions,
 }) => {
-    return (
-        <div className="row align-items-center justify-content-between">
-            {/* Date Range Picker */}
-            <div className="col-12 col-md-4 mb-2">
-                <div className="d-flex align-items-center">
-                    <label className="me-2 mb-0 fw-bold text-secondary">Duration</label>
-                    <DateRange value={dateRange} onDateChange={setDateRange} />
-                    {dateRange?.startDate && dateRange?.endDate && (
-                        <MdClose
-                            size={22}
-                            className="text-danger ms-2 custom-cursor-pointer"
-                            title="Reset Date Range"
-                            onClick={handleResetDateRange}
-                        />
-                    )}
-                </div>
-            </div>
+    const userInitial = loggedInUser?.name?.charAt(0)?.toUpperCase() || 'U';
+    const userFirstName = loggedInUser?.name?.split(' ')[0] || 'User';
 
-            {/* User Select - show only if SuperAdmin */}
-            {isSuperAdmin && (
-                <div className="col-12 col-md-3 mb-2">
-                    <AsyncSelect
-                        cacheOptions
-                        loadOptions={fetchUsersList}
-                        defaultOptions
-                        onChange={handleUserChange}
-                        placeholder="Select a user"
-                    />
+    return (
+        <div className="py-2">
+            {!isSuperAdmin && (
+                <div className="d-flex align-items-center mb-4">
+                    <div
+                        className="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center me-3 shadow-sm"
+                        style={{ width: 45, height: 45 }}
+                    >
+                        {userInitial}
+                    </div>
+                    <div>
+                        <h2 className="mb-0 fw-semibold text-dark">Hi, {userFirstName}</h2>
+                        <small className="text-muted">Welcome back to your dashboard 👋</small>
+                    </div>
                 </div>
             )}
 
-            {/* Empty space or other filters */}
-            <div className="col-12 col-md-3 mb-2"></div>
+            <div className="row align-items-center g-3">
+                {/* Date Range */}
+                <div className="col-12 col-md-3">
+                    <div className="d-flex align-items-center">
+                        <label className="me-2 mb-0 fw-bold text-secondary">Duration</label>
+                        <DateRange value={dateRange} onDateChange={setDateRange} />
+                        {dateRange?.startDate && dateRange?.endDate && (
+                            <MdClose
+                                size={22}
+                                className="text-danger ms-2 custom-cursor-pointer"
+                                title="Reset Date Range"
+                                onClick={handleResetDateRange}
+                            />
+                        )}
+                    </div>
+                </div>
 
-            {/* More Filters Button */}
-            <div className="col-12 col-md-2 mb-2 text-md-end">
-                <button
-                    type="button"
-                    className="btn btn-outline-primary w-100 w-md-auto btm-sm"
-                    onClick={() => setShowFilters(!showFilters)}
-                >
-                    <BsFunnel className="me-1" /> More Filters
-                </button>
+                {isSuperAdmin && (
+                    <div className="col-12 col-md-3">
+                        <AsyncSelect
+                            cacheOptions
+                            loadOptions={fetchUsersList}
+                            defaultOptions
+                            onChange={handleUserChange}
+                            placeholder="Select User"
+                            isClearable
+                            isSearchable
+                            styles={{
+                                control: (base) => ({
+                                    ...base,
+                                    borderRadius: '8px',
+                                    minHeight: '40px',
+                                }),
+                            }}
+                        />
+                    </div>
+                )}
+
+                <div className="col-12 col-md-3">
+                    <AsyncSelect
+                        cacheOptions
+                        loadOptions={fetchModuleOptions}
+                        defaultOptions
+                        onChange={handleModuleChange}
+                        placeholder="Select Module"
+                        isClearable
+                        isSearchable
+                        styles={{
+                            control: (base) => ({
+                                ...base,
+                                borderRadius: '8px',
+                                minHeight: '40px',
+                            }),
+                        }}
+                    />
+                </div>
+
+                <div className="col-12 col-md-3 text-md-end">
+                    <button
+                        type="button"
+                        className="btn btn-outline-primary w-100 w-md-auto"
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <BsFunnel className="me-1" /> More Filters
+                    </button>
+                </div>
             </div>
         </div>
     );
