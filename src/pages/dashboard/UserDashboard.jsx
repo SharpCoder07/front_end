@@ -8,6 +8,7 @@ import useUserDashboardActions from './hooks/useUserDashboardActions';
 import { useSidebar } from '../../contexts/SidebarContext';
 import { hasModuleAccess } from '../../utils/UserAccess';
 import DashboardFilterBar from './components/DashboardFilterBar';
+import DashboardFilter from './components/DashboardFilters';
 
 const UserDashboard = () => {
     const { data, loading, fetchUserDashboardData } = useUserDashboardActions();
@@ -17,7 +18,7 @@ const UserDashboard = () => {
     const [user, setUser] = useState(null);
     const [showFilters, setShowFilters] = useState(false);
     const [selectedUserId, setSelectedUserId] = useState('');
-
+    const [actionRole, setActionRole] = useState('');
 
     const isSuperAdmin = user?.is_super_admin;
 
@@ -36,17 +37,22 @@ const UserDashboard = () => {
             return [];
         }
     };
-
     useEffect(() => {
         const params = {
             id: selectedUserId ?? '',
             filter: {
-                startDate: dateRange.startDate || '',
-                endDate: dateRange.endDate || '',
+                startDate: dateRange?.startDate || '',
+                endDate: dateRange?.endDate || '',
+                assignedTo: actionRole === "assignedTo" ? "assignedTo" : "",
+                assignedBy: actionRole === "assignedBy" ? "assignedBy" : "",
             },
         };
-        fetchUserDashboardData(params);
-    }, [dateRange, fetchUserDashboardData, selectedUserId]);
+        const timer = setTimeout(() => {
+            fetchUserDashboardData(params);
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [fetchUserDashboardData, selectedUserId, dateRange, actionRole]);
 
     const handleUserData = (user) => {
         setUser(user);
@@ -54,6 +60,8 @@ const UserDashboard = () => {
 
     const handleResetDateRange = () => {
         setDateRange({ startDate: null, endDate: null });
+        setSelectedUserId('');
+        setActionRole('');
     };
 
     const handleOnChange = (selectedOption) => {
@@ -64,6 +72,10 @@ const UserDashboard = () => {
         }
     };
 
+    const handleFilterChange = (filters) => {
+        setDateRange(filters.dateRange);
+        setActionRole(filters.actionRole);
+    };
     const labelOptions = useMemo(() => [
         { label: 'won', value: 'text-success', badgeClass: 'badge bg-success' },
         { label: 'loss', value: 'text-danger', badgeClass: 'badge bg-danger' },
@@ -71,76 +83,79 @@ const UserDashboard = () => {
 
     const dashboardData = useMemo(() => [
         {
-            title: 'Leads Created By You',
-            value: data?.userDashboard?.leadsCreatedByYou || 0,
+            title: 'Leads',
+            value: data?.userDashboard?.leads?.total ?? 0,
             icon: 'bi-briefcase',
             color: 'success',
             module: 'lead',
             status: {
-                won: data?.userDashboard?.wonLeadsCreatedByUser,
-                loss: data?.userDashboard?.lostLeadsCreatedByUser,
+                won: data?.userDashboard?.leads?.won ?? 0,
+                loss: data?.userDashboard?.leads?.loss ?? 0,
             },
         },
         {
-            title: 'Leads Assigned To You',
-            value: data?.userDashboard?.leadsAssignedToYou || 0,
+            title: 'Profilings',
+            value: data?.userDashboard?.profilings?.total ?? 0,
             icon: 'bi-briefcase',
             color: 'success',
-            module: 'lead',
+            module: 'profiling',
             status: {
-                won: data?.userDashboard?.wonLeadsAssignedToUser,
-                loss: data?.userDashboard?.lostLeadsAssignedToUser,
+                verified: data?.userDashboard?.profilings?.verified ?? 0,
+                unverified: data?.userDashboard?.profilings?.unverified ?? 0,
             },
         },
         {
-            title: 'Leads Assigned By You',
-            value: data?.userDashboard?.leadsAssignedByYou || 0,
+            title: 'Customers',
+            value: data?.userDashboard?.customers?.total ?? 0,
             icon: 'bi-graph-up',
             color: 'info',
-            module: 'lead',
-            status: {
-                won: data?.userDashboard?.wonLeadsAssignedByUser,
-                loss: data?.userDashboard?.lostLeadsAssignedByUser,
-            },
-        },
-        {
-            title: 'Leads FV Assigned To You',
-            value: data?.userDashboard?.leadFVAssignedToYou || 0,
-            icon: 'bi-graph-up',
-            color: 'info',
-            module: 'lead',
-            status: {
-                won: data?.userDashboard?.wonLeadsAssignedByUser,
-                loss: data?.userDashboard?.lostLeadsAssignedByUser,
-            },
-        },
-        {
-            title: 'Leads FV Assigned By You',
-            value: data?.userDashboard?.leadFVAssignedByYou || 0,
-            icon: 'bi-graph-up',
-            color: 'info',
-            module: 'lead',
-            status: {
-                won: data?.userDashboard?.wonLeadsAssignedByUser,
-                loss: data?.userDashboard?.lostLeadsAssignedByUser,
-            },
-        },
-        {
-            title: 'Total Customers',
-            value: data?.userDashboard?.customersCreatedByYou || 0,
-            icon: 'bi-clock',
-            color: 'warning',
             module: 'customer',
+            status: {
+                total: data?.userDashboard?.customers?.total ?? 0,
+                active: data?.userDashboard?.customers?.active ?? 0,
+            },
+        },
+        {
+            title: 'Anonymous Tickets',
+            value: data?.userDashboard?.anonTickets?.total ?? 0,
+            icon: 'bi-graph-up',
+            color: 'info',
+            module: 'anonymous_ticket',
+            status: {
+                open: data?.userDashboard?.anonTickets?.open ?? 0,
+                loss: data?.userDashboard?.lostLeadsAssignedByUser,
+            },
+        },
+        {
+            title: 'Product Tickets',
+            value: data?.userDashboard?.prodTickets?.total ?? 0,
+            icon: 'bi-graph-up',
+            color: 'info',
+            module: 'product_ticket',
+            status: {
+                open: data?.userDashboard?.prodTickets?.open ?? 0,
+                closed: data?.userDashboard?.prodTickets?.closed,
+            },
+        },
+        {
+            title: 'Subscription Tickets',
+            value: data?.userDashboard?.subTickets?.total ?? 0,
+            icon: 'bi-briefcase',
+            color: 'success',
+            module: 'subscription_ticket',
+            status: {
+                open: data?.userDashboard?.subTickets?.open ?? 0,
+                closed: data?.userDashboard?.subTickets?.closed,
+            },
         },
         {
             title: 'Total Orders',
-            value: data?.userDashboard?.customerOrdersCreatedByYou || 0,
+            value: data?.userDashboard?.customers?.total ?? 0,
             icon: 'bi-clock',
             color: 'warning',
             module: 'customer',
         },
     ], [data]);
-
 
 
     return (
@@ -198,6 +213,15 @@ const UserDashboard = () => {
                                 </div>
                             ))}
                     </div>
+                    {showFilters &&
+                        <DashboardFilter
+                            onFilterChange={handleFilterChange}
+                            show={showFilters}
+                            handleResetDateRange={handleResetDateRange}
+                            setActionRole={setActionRole}
+                            handleClose={() => setShowFilters(false)}
+                        />
+                    }
                     {loading && (
                         <Loader />
                     )}

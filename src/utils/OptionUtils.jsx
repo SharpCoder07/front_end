@@ -289,6 +289,11 @@ export const activeInactiveStatusOptions = [
     { value: 'inactive', label: 'Inactive', badgeClass: 'badge bg-danger' },
 ];
 
+export const actionRoleOptions = [
+    { value: 'assignedTo', label: 'Assigned To' },
+    { value: 'assignedBy', label: 'Assigned By' },
+];
+
 export const renderAssign = (row, handleFunctionAssign) => {
     const assignedUser = row.assignedTo?.name || 'Unassigned';
     return (
