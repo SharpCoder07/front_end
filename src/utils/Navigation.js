@@ -294,6 +294,12 @@ export const navigation = [
         "icon": "VscSourceControl"
       },
       {
+        "label": "Payment Terms",
+        "link": "/payment-terms",
+        "name": "configuration",
+        "icon": "MdOutlinePayment"
+      },
+      {
         "label": "Tax",
         "link": "/tax",
         "name": "configuration",
