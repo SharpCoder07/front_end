@@ -13,6 +13,7 @@ import { activeInactiveStatusOptions } from '../../../utils/OptionUtils';
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
 import usePreservedFilters from '../../../hooks/usePreservedFilters';
+import { formatLabel } from '../../../utils/FormatLabel';
 
 const CompanyTypes = () => {
   const { currentPage, setCurrentPage, searchTerm, setSearchTerm } = usePreservedFilters("/industry-types");
@@ -48,9 +49,12 @@ const CompanyTypes = () => {
         offset: offset,
       };
       const response = await CompanyTypeService.getAll(params);
-      console.log('Company types response:', response);
       if (response?.status === 200 && response?.data?.success) {
-        setRows(response?.data?.data?.companytypes);
+        const formattedRows = response?.data?.data?.companytypes?.map((item) => ({
+          ...item,
+          name: formatLabel(item.name),
+        }));
+        setRows(formattedRows || []);
         setTotalPages(response?.data?.data?.totalPages);
       } else {
         toast.error(response?.data?.message || 'Failed to fetch company types.');
