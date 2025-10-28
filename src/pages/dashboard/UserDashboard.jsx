@@ -11,21 +11,21 @@ import { hasModuleAccess } from '../../utils/UserAccess';
 import DashboardFilterBar from './components/DashboardFilterBar';
 import DashboardFilter from './components/DashboardFilters';
 import ModulesService from '../../services/ModuleService';
+import { DASHBOARD_CARDS } from './constant/DashboardCardsConstant';
+import { useUserFilters } from './hooks/useUserFilters';
 
 const UserDashboard = () => {
     const { data, loading, fetchUserDashboardData } = useUserDashboardActions();
     const { showFullSidebar } = useSidebar();
-
+    const { filters, setFilters, setShowFilters, showFilters, updateFilter, applyDateRange, resetFilters } = useUserFilters();
     const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [user, setUser] = useState(null);
-    const [showFilters, setShowFilters] = useState(false);
     const [selectedUserId, setSelectedUserId] = useState('');
     const [actionRole, setActionRole] = useState('');
-    const [moduleOptions, setModuleOptions] = useState([]);
     const [selectedModule, setSelectedModule] = useState('');
 
-
     const isSuperAdmin = user?.is_super_admin;
+    const dashboardData = useMemo(() => DASHBOARD_CARDS(data, filters.selectedUserId), [data, filters.selectedUserId]);
 
     const fetchUsersList = async (inputValue) => {
         if (!isSuperAdmin) return [];
@@ -69,6 +69,12 @@ const UserDashboard = () => {
         setActionRole('');
     };
 
+    const handleApplyFilters = (data) => {
+    updateFilter("selectedUserId", data.userId);
+    updateFilter("actionRole", data.actionRole);
+    applyDateRange(data.startDate, data.endDate);
+  };
+
     const handleOnChange = (selectedOption) => {
         if (selectedOption) {
             setSelectedUserId(selectedOption.value);
@@ -77,10 +83,10 @@ const UserDashboard = () => {
         }
     };
 
-    const handleFilterChange = (filters) => {
-        setDateRange(filters.dateRange);
-        setActionRole(filters.actionRole);
-    };
+    // const handleFilterChange = (filters) => {
+    //     setDateRange(filters.dateRange);
+    //     setActionRole(filters.actionRole);
+    // };
     const labelOptions = useMemo(() => [
         { label: 'won', value: 'text-success', badgeClass: 'badge bg-success' },
         { label: 'loss', value: 'text-danger', badgeClass: 'badge bg-danger' },
@@ -88,89 +94,6 @@ const UserDashboard = () => {
         { label: 'open', value: 'text-danger', badgeClass: 'badge bg-danger' },
         { label: 'closed', value: 'text-success', badgeClass: 'badge bg-success' },
     ], []);
-
-    const dashboardData = useMemo(() => [
-        {
-            title: 'Leads',
-            value: data?.userDashboard?.leads?.total ?? 0,
-            icon: 'bi-briefcase',
-            color: 'success',
-            module: 'lead',
-            link: '/leads',
-            status: {
-                won: data?.userDashboard?.leads?.won ?? 0,
-                loss: data?.userDashboard?.leads?.loss ?? 0,
-            },
-        },
-        {
-            title: 'Profilings',
-            value: data?.userDashboard?.profilings?.total ?? 0,
-            icon: 'bi-briefcase',
-            color: 'success',
-            module: 'profiling',
-            link: '/profilings',
-            status: {
-                verified: data?.userDashboard?.profilings?.verified ?? 0,
-                unverified: data?.userDashboard?.profilings?.unverified ?? 0,
-            },
-        },
-        {
-            title: 'Customers',
-            value: data?.userDashboard?.customers?.total ?? 0,
-            icon: 'bi-graph-up',
-            color: 'info',
-            module: 'customer',
-            link: '/customer',
-            status: {
-                total: data?.userDashboard?.customers?.total ?? 0,
-                active: data?.userDashboard?.customers?.active ?? 0,
-            },
-        },
-        {
-            title: 'Anonymous Tickets',
-            value: data?.userDashboard?.anonTickets?.total ?? 0,
-            icon: 'bi-graph-up',
-            color: 'info',
-            module: 'anonymous_ticket',
-            link: '/tickets',
-            status: {
-                open: data?.userDashboard?.anonTickets?.open ?? 0,
-                loss: data?.userDashboard?.lostLeadsAssignedByUser,
-            },
-        },
-        {
-            title: 'Product Tickets',
-            value: data?.userDashboard?.prodTickets?.total ?? 0,
-            icon: 'bi-graph-up',
-            color: 'info',
-            module: 'product_ticket',
-            link: '/tickets',
-            status: {
-                open: data?.userDashboard?.prodTickets?.open ?? 0,
-                closed: data?.userDashboard?.prodTickets?.closed,
-            },
-        },
-        {
-            title: 'Subscription Tickets',
-            value: data?.userDashboard?.subTickets?.total ?? 0,
-            icon: 'bi-briefcase',
-            color: 'success',
-            module: 'subscription_ticket',
-            link: '/tickets',
-            status: {
-                open: data?.userDashboard?.subTickets?.open ?? 0,
-                closed: data?.userDashboard?.subTickets?.closed,
-            },
-        },
-        {
-            title: 'Total Orders',
-            value: data?.userDashboard?.customers?.total ?? 0,
-            icon: 'bi-clock',
-            color: 'warning',
-            module: 'customer',
-            link: '/customer',
-        },
-    ], [data]);
 
     const fetchAllModuleData = useCallback(async (inputValue) => {
         try {
@@ -215,6 +138,8 @@ const UserDashboard = () => {
                                     showFilters={showFilters}
                                     setShowFilters={setShowFilters}
                                     handleResetDateRange={handleResetDateRange}
+                                    setFilters={setFilters}
+                                    resetFilters={resetFilters}
                                     loggedInUser={user}
                                     fetchModuleOptions={fetchAllModuleData}
                                 />
@@ -255,14 +180,15 @@ const UserDashboard = () => {
                                 </div>
                             ))}
                     </div>
+                    
+
                     {showFilters &&
                         <DashboardFilter
-                            onFilterChange={handleFilterChange}
+                            onFilterChange={handleApplyFilters}
                             show={showFilters}
-                            handleResetDateRange={handleResetDateRange}
+                            resetFilters={resetFilters}
                             setActionRole={setActionRole}
                             handleClose={() => setShowFilters(false)}
-                            moduleOptions={moduleOptions}
                         />
                     }
                     {loading && (

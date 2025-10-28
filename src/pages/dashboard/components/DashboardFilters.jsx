@@ -10,7 +10,7 @@ const statusOptionsByModule = {
     Profiling: profilingStatusOptions,
 };
 
-const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions, setActionRole, handleResetDateRange }) => {
+const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions, setActionRole, resetFilters }) => {
     const { register, handleSubmit, watch, setValue, reset,} = useForm({ defaultValues: { module: "", status: "" }});
 
     const [statusOptions, setStatusOptions] = useState(statusOptionsByModule["all"]);
@@ -35,9 +35,8 @@ const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions, set
     };
 
     const handleReset = () => {
-        // // Reset to empty values, meaning no filters selected
         reset({ module: "", status: "" });
-        handleResetDateRange();
+        resetFilters();
     };
 
     return (

@@ -80,7 +80,7 @@ const DashboardFilterBar = ({
                         loadOptions={fetchModuleOptions}
                         defaultOptions
                         onChange={handleModuleChange}
-                        placeholder="Select Module"
+                        placeholder="Start Typing for Module"
                         isClearable
                         isSearchable
                         styles={{
