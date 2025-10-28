@@ -20,6 +20,10 @@ const EditCompanyType = () => {
         setUser(user);
     }
 
+    const convertToStandardFormat = (text) => {
+        return text.toLowerCase().replace(/\s+/g, '-');
+    };
+
     const fetchData = useCallback(async () => {
         try {
             const Response = await CompanyTypeService.get(id);
@@ -44,8 +48,13 @@ const EditCompanyType = () => {
 
     const onSubmit = async (data) => {
         setLoading(true);
+        const formattedName = convertToStandardFormat(data.name);
+        const payload = {
+            ...data,
+            name: formattedName,
+        };
         try {
-            const response = await CompanyTypeService.update(id, { data });
+            const response = await CompanyTypeService.update(id, { data: payload });
             if (response?.status === 200) {
                 toast.success(response?.data?.message || 'Company type updated successfully.');
                 setTimeout(() => {
