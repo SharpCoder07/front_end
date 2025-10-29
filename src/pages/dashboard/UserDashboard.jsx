@@ -13,6 +13,7 @@ import DashboardFilter from './components/DashboardFilters';
 import ModulesService from '../../services/ModuleService';
 import { DASHBOARD_CARDS } from './constant/DashboardCardsConstant';
 import { useUserFilters } from './hooks/useUserFilters';
+import CommonChart from './components/charts/CommonChart';
 
 const UserDashboard = () => {
     const { data, loading, fetchUserDashboardData } = useUserDashboardActions();
@@ -162,6 +163,25 @@ const UserDashboard = () => {
                                 </div>
                             ))}
                     </div>
+
+                     <div className="row mt-1">
+                        {dashboardData
+                            .filter(item => hasModuleAccess(user, item.module))
+                            .filter(item => !selectedModule || item.module === selectedModule)
+                            .map((item, index) => (
+                                <div key={index} className="col-12 col-lg-6 col-xl-4 mb-4">
+                                    <div className="p-3 rounded bg-white shadow-sm">
+                                        {item.chart && <item.chart.dataComponent data={data} filters={filters} />}
+                                         <CommonChart chartType={item.chartType} chartData={item.chartData} title={item.title} />
+                                    </div>
+                                </div>
+                            ))}
+                        {/* <div className="col-12">
+                            <div className="p-3 rounded bg-white shadow-sm">
+                               <CommonChart data={data} filters={filters} />
+                            </div>
+                        </div> */}
+                     </div>
 
 
                     {showFilters &&
