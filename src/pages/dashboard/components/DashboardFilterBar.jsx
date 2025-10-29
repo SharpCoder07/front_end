@@ -53,10 +53,10 @@ const DashboardFilterBar = ({
                     <div className="d-flex align-items-center">
                         <label className="me-2 mb-0 fw-bold text-secondary">Duration</label>
                         <DateRange value={{
-                            startDate: filters.startDate,
-                            endDate: filters.endDate
+                            startDate: filters.dateRange?.startDate,
+                            endDate: filters.dateRange?.endDate
                         }} onDateChange={handleDateChange} />
-                        {filters.startDate && filters.endDate && (
+                        {filters.dateRange?.startDate && filters.dateRange?.endDate && (
                             <MdClose
                                 size={22}
                                 className="text-danger ms-2 custom-cursor-pointer"
