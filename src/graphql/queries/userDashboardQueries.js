@@ -25,6 +25,15 @@ export const GET_USER_DASHBOARD_DATA = gql`
         total
         won
         loss
+        chart {
+          type
+          labels
+          data {
+            total
+            won
+            loss
+          }
+        }
       }
       fieldVisits {
         total

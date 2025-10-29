@@ -14,12 +14,13 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         },
         chartType: 'bar',
         chartData: {
-            labels: ['Won', 'Loss'],
-            data: [
-                data?.userDashboard?.leads?.won ?? 0,
-                data?.userDashboard?.leads?.loss ?? 0,
-            ],
-        }
+            labels: data?.userDashboard?.leads?.chart?.labels || [], // e.g. ['Week 1', 'Week 2', ...]
+            data: {
+                total: data?.userDashboard?.leads?.chart?.data?.total || [],
+                won: data?.userDashboard?.leads?.chart?.data?.won || [],
+                loss: data?.userDashboard?.leads?.chart?.data?.loss || [],
+            },
+        },
     },
     {
         title: 'Profilings',
