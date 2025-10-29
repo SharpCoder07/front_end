@@ -6,7 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { Modal, Button, Form } from 'react-bootstrap';
 import ProductService from '../../services/ProductService';
-import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions} from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import AsyncSelect from 'react-select/async';
@@ -14,10 +14,11 @@ import DesignationService from '../../services/DesignationService';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
 import { DynamicFields } from '../../components/DynamicFields';
 import { toProperCase } from '../../utils/ProperCase';
-// import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
+import { formatLabel } from '../../utils/FormatLabel';
+import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch, clearErrors } = useForm({
@@ -39,6 +40,11 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const [typedValue, setTypedValue] = useState('');
   const [loading, setLoading] = useState(false);
   const [customerData, setCustomerData] = useState([]);
+  const { companyTypes } = useCompanyTypes();
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
 
   useEffect(() => {
     const fetchAssignees = async () => {

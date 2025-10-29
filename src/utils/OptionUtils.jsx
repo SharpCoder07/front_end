@@ -174,13 +174,13 @@ export const fieldVisitOptions = [
     { value: 'other', label: 'Other' },
 ];
 
-export const companyTypeOptions = [
-    { value: 'llp', label: 'LLP' },
-    { value: 'limited', label: 'Limited' },
-    { value: 'private-limited', label: 'Private Limited' },
-    { value: 'sole-proprietorship', label: 'Sole Proprietorship' },
-    { value: 'other', label: 'Other' },
-]
+// export const companyTypeOptions = [
+//     { value: 'llp', label: 'LLP' },
+//     { value: 'limited', label: 'Limited' },
+//     { value: 'private-limited', label: 'Private Limited' },
+//     { value: 'sole-proprietorship', label: 'Sole Proprietorship' },
+//     { value: 'other', label: 'Other' },
+// ]
 
 export const genderOptions = [
     { value: 'male', label: 'Male' },

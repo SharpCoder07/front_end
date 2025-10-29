@@ -6,7 +6,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
-import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
@@ -18,7 +18,7 @@ import Tags from '../../components/Tags';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
-
+import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -35,10 +35,14 @@ const EditProfiling = () => {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
-
   const handleUserData = (user) => {
     setUser(user);
   }
+  const { companyTypes } = useCompanyTypes();
+  const companyTypeOptions = companyTypes.map(companyType => ({
+  value: companyType.name || companyType.value,
+  label: formatLabel(companyType.name || companyType.value)
+  }));
 
   useEffect(() => {
     const fetchData = async () => {

@@ -8,7 +8,7 @@ import LeadsService from '../../services/LeadsService';
 import UsersService from '../../services/UsersService';
 import Select from 'react-select';
 import ProductService from '../../services/ProductService';
-import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
+import { leadStatusOptions, leadSourceOptions, empoyeeCountOptions} from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
@@ -20,6 +20,8 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
+import { formatLabel } from '../../utils/FormatLabel';
+import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
 
 const EditLead = () => {
     const { id } = useParams();
@@ -39,6 +41,11 @@ const EditLead = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
+    const { companyTypes } = useCompanyTypes();
+    const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+    }));
 
     /** Fetches the lead data and assignee list based on the lead ID from the URL parameters.
      * It sets the form values with the fetched data and populates the country, state, and city lists.

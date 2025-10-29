@@ -6,7 +6,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import Select from 'react-select'
-import { currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../utils/OptionUtils';
+import { currencyOptions, empoyeeCountOptions} from '../../utils/OptionUtils';
 import SelectTag from '../../components/SelectTag';
 import { Country, State, City } from 'country-state-city';
 import { customerStatusOptions } from '../../utils/OptionUtils';
@@ -21,6 +21,7 @@ import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
 import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
+import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -37,6 +38,12 @@ const EditCustomer = () => {
     setUser(user);
   }
   const [industryList, setIndustryList] = useState([]);
+  const { companyTypes } = useCompanyTypes();
+  
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
 
   const fetchCountries = useCallback(async () => {
     const countries = Country.getAllCountries().map((country) => ({

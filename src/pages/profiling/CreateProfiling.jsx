@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import { Form } from 'react-bootstrap';
@@ -19,6 +19,7 @@ import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
 import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
+import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -45,6 +46,11 @@ const CreateProfiling = () => {
   const handleUserData = (user) => {
     setUser(user);
   }
+  const { companyTypes } = useCompanyTypes();
+  const companyTypeOptions = companyTypes.map(companyType => ({
+  value: companyType.name || companyType.value,
+  label: formatLabel(companyType.name || companyType.value)
+  }));
 
   useEffect(() => {
     const fetchData = async () => {

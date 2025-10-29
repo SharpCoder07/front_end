@@ -9,6 +9,7 @@ import AsyncSearchOrCreateField from '../../../components/AsyncSearchOrCreateFie
 import CustomersService from '../../../services/CustomersService';
 import IndustryTypeService from '../../../services/IndustryTypeService';
 import { formatLabel } from '../../../utils/FormatLabel';
+import { useCompanyTypes } from "../../../contexts/CompanyTypeContext";
 
 const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmit, control, setValue }) => {
   const [countryList, setCountryList] = useState([]);
@@ -16,6 +17,12 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [industryList, setIndustryList] = useState([]);
+  const { companyTypes } = useCompanyTypes();
+
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
 
   const fetchCountries = () => {
     const countries = Country.getAllCountries().map((country) => ({
