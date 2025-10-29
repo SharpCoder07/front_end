@@ -13,6 +13,7 @@ const DashboardFilterBar = ({
     setShowFilters,
     showFilters,
     loggedInUser,
+    handleModuleChange
 }) => {
     const userInitial = loggedInUser?.name?.charAt(0)?.toUpperCase() || 'U';
     const userFirstName = loggedInUser?.name?.split(' ')[0] || 'User';
@@ -27,10 +28,6 @@ const DashboardFilterBar = ({
 
     const handleUserChange = (selectedOption) => {
         updateFilter("selectedUserId", selectedOption ? selectedOption.value : "");
-    };
-
-    const handleModuleChange = (selectedOption) => {
-        updateFilter("selectedModule", selectedOption ? selectedOption.value : "");
     };
 
     return (
@@ -102,11 +99,6 @@ const DashboardFilterBar = ({
                         placeholder="Start Typing for Module"
                         isClearable
                         isSearchable
-                        value={
-                            filters.selectedModule
-                                ? { value: filters.selectedModule, label: filters.selectedModule }
-                                : null
-                        }
                         styles={{
                             control: (base) => ({
                                 ...base,
