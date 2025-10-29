@@ -10,8 +10,8 @@ const statusOptionsByModule = {
     Profiling: profilingStatusOptions,
 };
 
-const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions, setActionRole, resetFilters }) => {
-    const { register, handleSubmit, watch, setValue, reset,} = useForm({ defaultValues: { module: "", status: "" }});
+const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions, setActionRole, handleReset, setFilters }) => {
+    const { register, handleSubmit, watch, setValue } = useForm({ defaultValues: { module: "", status: "" }});
 
     const [statusOptions, setStatusOptions] = useState(statusOptionsByModule["all"]);
     const selectedModule = watch("module"); // watch module changes
@@ -29,14 +29,9 @@ const DashboardFilter = ({ onFilterChange, show, handleClose, moduleOptions, set
     }, [selectedModule, setValue]);
 
     const onSubmit = (data) => {
-        setActionRole(data?.actionRole || "");
+        setFilters(prev => ({ ...prev, actionRole: data?.actionRole }));
         onFilterChange(data);
         handleClose();
-    };
-
-    const handleReset = () => {
-        reset({ module: "", status: "" });
-        resetFilters();
     };
 
     return (

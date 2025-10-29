@@ -18,10 +18,7 @@ const UserDashboard = () => {
     const { data, loading, fetchUserDashboardData } = useUserDashboardActions();
     const { showFullSidebar } = useSidebar();
     const { filters, setFilters, setShowFilters, showFilters, updateFilter, applyDateRange, resetFilters } = useUserFilters();
-    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [user, setUser] = useState(null);
-    const [selectedUserId, setSelectedUserId] = useState('');
-    const [actionRole, setActionRole] = useState('');
     const [selectedModule, setSelectedModule] = useState('');
 
     const isSuperAdmin = user?.is_super_admin;
@@ -44,12 +41,12 @@ const UserDashboard = () => {
     };
     useEffect(() => {
         const params = {
-            id: selectedUserId ?? '',
+            id: filters?.selectedUserId ?? '',
             filter: {
-                startDate: dateRange?.startDate || '',
-                endDate: dateRange?.endDate || '',
-                assignedTo: actionRole === "assignedTo" ? "assignedTo" : "",
-                assignedBy: actionRole === "assignedBy" ? "assignedBy" : "",
+                startDate: filters?.dateRange?.startDate || '',
+                endDate: filters?.dateRange?.endDate || '',
+                assignedTo: filters?.actionRole === "assignedTo" ? "assignedTo" : "",
+                assignedBy: filters?.actionRole === "assignedBy" ? "assignedBy" : "",
             },
         };
         const timer = setTimeout(() => {
@@ -57,36 +54,21 @@ const UserDashboard = () => {
         }, 300);
 
         return () => clearTimeout(timer);
-    }, [fetchUserDashboardData, selectedUserId, dateRange, actionRole]);
+    }, [fetchUserDashboardData, filters]);
 
     const handleUserData = (user) => {
         setUser(user);
     };
 
-    const handleResetDateRange = () => {
-        setDateRange({ startDate: null, endDate: null });
-        setSelectedUserId('');
-        setActionRole('');
+    const handleReset = () => {
+        resetFilters();
     };
 
     const handleApplyFilters = (data) => {
-    updateFilter("selectedUserId", data.userId);
-    updateFilter("actionRole", data.actionRole);
-    applyDateRange(data.startDate, data.endDate);
-  };
-
-    const handleOnChange = (selectedOption) => {
-        if (selectedOption) {
-            setSelectedUserId(selectedOption.value);
-        } else {
-            setSelectedUserId('');
-        }
+        updateFilter("selectedUserId", data?.userId);
+        updateFilter("actionRole", data?.actionRole);
     };
 
-    // const handleFilterChange = (filters) => {
-    //     setDateRange(filters.dateRange);
-    //     setActionRole(filters.actionRole);
-    // };
     const labelOptions = useMemo(() => [
         { label: 'won', value: 'text-success', badgeClass: 'badge bg-success' },
         { label: 'loss', value: 'text-danger', badgeClass: 'badge bg-danger' },
@@ -130,14 +112,14 @@ const UserDashboard = () => {
                             <div className="p-3 rounded bg-white shadow-sm">
                                 <DashboardFilterBar
                                     isSuperAdmin={isSuperAdmin}
-                                    dateRange={dateRange}
-                                    setDateRange={setDateRange}
+                                    applyDateRange={applyDateRange}
+                                    updateFilter={updateFilter}
+                                    filters={filters}
                                     fetchUsersList={fetchUsersList}
-                                    handleUserChange={handleOnChange}
                                     handleModuleChange={handleModuleChange}
                                     showFilters={showFilters}
                                     setShowFilters={setShowFilters}
-                                    handleResetDateRange={handleResetDateRange}
+                                    handleResetDateRange={handleReset}
                                     setFilters={setFilters}
                                     resetFilters={resetFilters}
                                     loggedInUser={user}
@@ -180,14 +162,14 @@ const UserDashboard = () => {
                                 </div>
                             ))}
                     </div>
-                    
+
 
                     {showFilters &&
                         <DashboardFilter
                             onFilterChange={handleApplyFilters}
+                            handleReset={handleReset}
                             show={showFilters}
-                            resetFilters={resetFilters}
-                            setActionRole={setActionRole}
+                            setFilters={setFilters}
                             handleClose={() => setShowFilters(false)}
                         />
                     }

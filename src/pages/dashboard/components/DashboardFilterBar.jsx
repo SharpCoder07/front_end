@@ -5,19 +5,33 @@ import DateRange from '../../../components/DateRange';
 
 const DashboardFilterBar = ({
     isSuperAdmin,
-    dateRange,
-    setDateRange,
+    filters,
+    updateFilter,
+    applyDateRange,
     fetchUsersList,
-    handleUserChange,
-    handleModuleChange,
-    showFilters,
-    setShowFilters,
-    handleResetDateRange,
-    loggedInUser,
     fetchModuleOptions,
+    setShowFilters,
+    showFilters,
+    loggedInUser,
 }) => {
     const userInitial = loggedInUser?.name?.charAt(0)?.toUpperCase() || 'U';
     const userFirstName = loggedInUser?.name?.split(' ')[0] || 'User';
+
+    const handleDateChange = (range) => {
+        applyDateRange(range.startDate, range.endDate);
+    };
+
+    const handleResetDateRange = () => {
+        applyDateRange(filters.dateRange.startDate = null, filters.dateRange.endDate = null);
+    };
+
+    const handleUserChange = (selectedOption) => {
+        updateFilter("selectedUserId", selectedOption ? selectedOption.value : "");
+    };
+
+    const handleModuleChange = (selectedOption) => {
+        updateFilter("selectedModule", selectedOption ? selectedOption.value : "");
+    };
 
     return (
         <div className="py-2">
@@ -41,8 +55,11 @@ const DashboardFilterBar = ({
                 <div className="col-12 col-md-3">
                     <div className="d-flex align-items-center">
                         <label className="me-2 mb-0 fw-bold text-secondary">Duration</label>
-                        <DateRange value={dateRange} onDateChange={setDateRange} />
-                        {dateRange?.startDate && dateRange?.endDate && (
+                        <DateRange value={{
+                            startDate: filters.startDate,
+                            endDate: filters.endDate
+                        }} onDateChange={handleDateChange} />
+                        {filters.startDate && filters.endDate && (
                             <MdClose
                                 size={22}
                                 className="text-danger ms-2 custom-cursor-pointer"
@@ -53,6 +70,7 @@ const DashboardFilterBar = ({
                     </div>
                 </div>
 
+                {/* User Select (only for Super Admin) */}
                 {isSuperAdmin && (
                     <div className="col-12 col-md-3">
                         <AsyncSelect
@@ -74,6 +92,7 @@ const DashboardFilterBar = ({
                     </div>
                 )}
 
+                {/* Module Select */}
                 <div className="col-12 col-md-3">
                     <AsyncSelect
                         cacheOptions
@@ -83,6 +102,11 @@ const DashboardFilterBar = ({
                         placeholder="Start Typing for Module"
                         isClearable
                         isSearchable
+                        value={
+                            filters.selectedModule
+                                ? { value: filters.selectedModule, label: filters.selectedModule }
+                                : null
+                        }
                         styles={{
                             control: (base) => ({
                                 ...base,
@@ -93,6 +117,7 @@ const DashboardFilterBar = ({
                     />
                 </div>
 
+                {/* More Filters Button */}
                 <div className="col-12 col-md-3 text-md-end">
                     <button
                         type="button"
