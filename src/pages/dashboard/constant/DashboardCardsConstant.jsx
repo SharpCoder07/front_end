@@ -35,13 +35,14 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
             verified: data?.userDashboard?.profilings?.verified ?? 0,
             unverified: data?.userDashboard?.profilings?.unverified ?? 0,
         },
-        chartType: 'pie',
+        chartType: 'bar',
         chartData: {
-            labels: ['Verified', 'Unverified'],
-            data: [
-                data?.userDashboard?.profilings?.verified ?? 0,
-                data?.userDashboard?.profilings?.unverified ?? 0,
-            ]
+            labels: data?.userDashboard?.profilings?.chart?.labels || [],
+            data: {
+                total:data?.userDashboard?.profilings?.chart?.data?.total ?? 0,
+                verified: data?.userDashboard?.profilings?.chart?.data?.verified ?? 0,
+                unverified:data?.userDashboard?.profilings?.chart?.data?.unverified ?? 0,
+            }
         }
     },
     {
@@ -55,13 +56,15 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
             total: data?.userDashboard?.customers?.total ?? 0,
             active: data?.userDashboard?.customers?.active ?? 0,
         },
-        chartType: 'line',
+        chartType: 'bar',
         chartData: {
-            labels: ['Total', 'Active'],
-            data: [
-                data?.userDashboard?.customers?.total ?? 0,
-                data?.userDashboard?.customers?.active ?? 0,
-            ]
+            labels: data?.userDashboard?.customers?.chart?.labels || [],
+            data: {
+                total: data?.userDashboard?.customers?.chart?.data?.total ?? 0,
+                active: data?.userDashboard?.customers?.chart?.data?.active ?? 0,
+                inactive: data?.userDashboard?.customers?.chart?.data?.inactive ?? 0,
+                blacklisted: data?.userDashboard?.customers?.chart?.data?.blacklisted ?? 0,
+            }
         }
     },
     {

@@ -70,11 +70,11 @@ const CommonChart = ({ chartType, chartData, title }) => {
 
     switch (chartType) {
         case 'bar':
-            return <Bar data={data} options={options} />;
+            return <Bar data={data} options={options} height={200}/>;
         case 'pie':
-            return <Pie data={data} options={options} />;
+            return <Pie data={data} options={options} height={200}/>;
         case 'line':
-            return <Line data={data} options={options} />;
+            return <Line data={data} options={options} height={200}/>;
         default:
             return null;
     }

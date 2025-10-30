@@ -169,7 +169,7 @@ const UserDashboard = () => {
                             .filter(item => hasModuleAccess(user, item.module))
                             .filter(item => !selectedModule || item.module === selectedModule)
                             .map((item, index) => (
-                                <div key={index} className="col-12 col-lg-6 col-xl-4 mb-4">
+                                <div key={index} className="col-12 col-lg-6 col-xl-6 mb-4">
                                     <div className="p-3 rounded bg-white shadow-sm">
                                         {item.chart && <item.chart.dataComponent data={data} filters={filters} />}
                                          <CommonChart chartType={item.chartType} chartData={item.chartData} title={item.title} />

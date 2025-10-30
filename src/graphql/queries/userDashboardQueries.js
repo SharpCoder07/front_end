@@ -8,6 +8,15 @@ export const GET_USER_DASHBOARD_DATA = gql`
         verified
         convert
         unverified
+        chart {
+        type
+        labels
+        data {
+            total
+            verified
+            unverified
+        }
+      }
       }
       fieldVisits {
         total
@@ -20,6 +29,16 @@ export const GET_USER_DASHBOARD_DATA = gql`
         active
         inactive
         blacklisted
+        chart {
+          type
+          labels
+          data {
+            total
+            active
+            inactive
+            blacklisted
+          }
+        }
       }
       leads {
         total
