@@ -110,7 +110,6 @@ import EditCompanyType from './pages/configurations/CompanyType/EditCompanyType'
 import CompanyTypes from './pages/configurations/CompanyType/CompanyTypes';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 import PaymentTerms from './pages/configurations/PaymentTerms';
-import { CompanyTypeProvider } from './contexts/CompanyTypeContext';
 
 function App() {
   const navigate = useNavigate();
@@ -123,7 +122,6 @@ function App() {
     <>
       <ToastContainer position="bottom-right" />
       <SidebarProvider>
-        <CompanyTypeProvider>
         <Routes>
           <Route index path="/" name="Login" element={<Login />} />
           <Route
@@ -319,7 +317,6 @@ function App() {
 
           <Route path="*" element={<NoMatch />} />
         </Routes>
-        </CompanyTypeProvider>
       </SidebarProvider>
     </>
   );

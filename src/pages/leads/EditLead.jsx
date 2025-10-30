@@ -21,7 +21,7 @@ import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
 import { formatLabel } from '../../utils/FormatLabel';
-import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
+import useCompanyTypes from "../../hooks/useCompanyTypes";
 
 const EditLead = () => {
     const { id } = useParams();

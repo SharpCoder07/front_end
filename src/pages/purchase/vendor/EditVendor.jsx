@@ -10,7 +10,7 @@ import useVendorActions from "./hooks/useVendorActions";
 import SelectTag from "../../../components/SelectTag";
 import { currencyOptions, businessTypeOptions, customerStatusOptions, } from "../../../utils/OptionUtils";
 import { formatLabel } from '../../../utils/FormatLabel';
-import { useCompanyTypes } from "../../../contexts/CompanyTypeContext";
+import useCompanyTypes from "../../../hooks/useCompanyTypes";
 
 const EditVendor = () => {
   const [user, setUser] = useState({});

@@ -18,7 +18,7 @@ import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
 import { formatLabel } from '../../utils/FormatLabel';
-import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
+import useCompanyTypes from "../../hooks/useCompanyTypes";
 
 const CreateLead = ({ show, handleClose, refreshData }) => {
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, setError, setValue, watch, clearErrors } = useForm({

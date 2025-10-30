@@ -9,7 +9,7 @@ import AsyncSearchOrCreateField from '../../../components/AsyncSearchOrCreateFie
 import CustomersService from '../../../services/CustomersService';
 import IndustryTypeService from '../../../services/IndustryTypeService';
 import { formatLabel } from '../../../utils/FormatLabel';
-import { useCompanyTypes } from "../../../contexts/CompanyTypeContext";
+import useCompanyTypes from "../../../hooks/useCompanyTypes";
 
 const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmit, control, setValue }) => {
   const [countryList, setCountryList] = useState([]);

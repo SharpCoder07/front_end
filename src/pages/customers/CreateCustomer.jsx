@@ -19,7 +19,7 @@ import Tags from '../../components/Tags';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
-import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
+import useCompanyTypes  from "../../hooks/useCompanyTypes";
 
 const CreateCustomer = () => {
   const navigate = useNavigate();

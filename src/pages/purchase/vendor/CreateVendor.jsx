@@ -10,7 +10,7 @@ import { useSidebar } from "../../../contexts/SidebarContext";
 import { businessTypeOptions, currencyOptions, customerStatusOptions } from '../../../utils/OptionUtils';
 import useVendorActions from "./hooks/useVendorActions";
 import { formatLabel } from '../../../utils/FormatLabel';
-import { useCompanyTypes } from "../../../contexts/CompanyTypeContext";
+import useCompanyTypes from "../../../hooks/useCompanyTypes";
 
 const CreateVendor = () => {
   const navigate = useNavigate();

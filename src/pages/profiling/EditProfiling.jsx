@@ -18,7 +18,7 @@ import Tags from '../../components/Tags';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
-import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
+import useCompanyTypes from "../../hooks/useCompanyTypes";
 
 const EditProfiling = () => {
   const { id } = useParams();

@@ -19,7 +19,7 @@ import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
 import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
-import { useCompanyTypes } from "../../contexts/CompanyTypeContext";
+import useCompanyTypes from "../../hooks/useCompanyTypes";
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
