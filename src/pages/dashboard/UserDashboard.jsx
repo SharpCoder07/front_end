@@ -23,7 +23,7 @@ const UserDashboard = () => {
     const [selectedModule, setSelectedModule] = useState('');
 
     const isSuperAdmin = user?.is_super_admin;
-    const dashboardData = useMemo(() => DASHBOARD_CARDS(data, filters.selectedUserId), [data, filters.selectedUserId]);
+    const dashboardData = useMemo(() => DASHBOARD_CARDS(data?.userDashboard, filters.selectedUserId), [data?.userDashboard, filters.selectedUserId]);
 
     const fetchUsersList = async (inputValue) => {
         if (!isSuperAdmin) return [];
@@ -171,16 +171,23 @@ const UserDashboard = () => {
                             .map((item, index) => (
                                 <div key={index} className="col-12 col-lg-6 col-xl-6 mb-4">
                                     <div className="p-3 rounded bg-white shadow-sm">
-                                        {item.chart && <item.chart.dataComponent data={data} filters={filters} />}
-                                         <CommonChart chartType={item.chartType} chartData={item.chartData} title={item.title} />
+                                         <CommonChart chartType={item.charts?.weekWise?.type} chartData={item.charts?.weekWise} title={item.title} />
                                     </div>
                                 </div>
                             ))}
-                        {/* <div className="col-12">
-                            <div className="p-3 rounded bg-white shadow-sm">
-                               <CommonChart data={data} filters={filters} />
-                            </div>
-                        </div> */}
+                     </div>
+
+                     <div className="row mt-1">
+                        {dashboardData
+                            .filter(item => hasModuleAccess(user, item.module))
+                            .filter(item => !selectedModule || item.module === selectedModule)
+                            .map((item, index) => (
+                                <div key={index} className="col-12 col-lg-6 col-xl-6 mb-4">
+                                    <div className="p-3 rounded bg-white shadow-sm">
+                                         <CommonChart chartType={item.charts?.monthWise?.type} chartData={item.charts?.monthWise} title={item.title} />
+                                    </div>
+                                </div>
+                            ))}
                      </div>
 
 

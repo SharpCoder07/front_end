@@ -1,7 +1,7 @@
 export const DASHBOARD_CARDS = (data, selectedUserId) => ([
     {
         title: 'Leads',
-        value: data?.userDashboard?.leads?.total ?? 0,
+        value: data?.leads?.total ?? 0,
         icon: 'bi-briefcase',
         color: 'success',
         module: 'lead',
@@ -9,22 +9,33 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
             ? `/leads?filters[created_by]=${selectedUserId}`
             : '/leads',
         status: {
-            won: data?.userDashboard?.leads?.won ?? 0,
-            loss: data?.userDashboard?.leads?.loss ?? 0,
+            won: data?.leads?.won ?? 0,
+            loss: data?.leads?.loss ?? 0,
         },
-        chartType: 'bar',
-        chartData: {
-            labels: data?.userDashboard?.leads?.chart?.labels || [], // e.g. ['Week 1', 'Week 2', ...]
-            data: {
-                total: data?.userDashboard?.leads?.chart?.data?.total || [],
-                won: data?.userDashboard?.leads?.chart?.data?.won || [],
-                loss: data?.userDashboard?.leads?.chart?.data?.loss || [],
+        charts: {
+            weekWise: {
+                type: 'bar',
+                labels: data?.leads?.weekChart?.labels || [],
+                data: {
+                    total: data?.leads?.weekChart?.data?.total || [],
+                    won: data?.leads?.weekChart?.data?.won || [],
+                    loss: data?.leads?.weekChart?.data?.loss || [],
+                },
             },
-        },
+            monthWise: {
+                type: 'bar',
+                labels: data?.leads?.monthChart?.labels || [],
+                data: {
+                    total: data?.leads?.monthChart?.data?.total || [],
+                    won: data?.leads?.monthChart?.data?.won || [],
+                    loss: data?.leads?.monthChart?.data?.loss || [],
+                },
+            }
+        }
     },
     {
         title: 'Profilings',
-        value: data?.userDashboard?.profilings?.total ?? 0,
+        value: data?.profilings?.total ?? 0,
         icon: 'bi-briefcase',
         color: 'success',
         module: 'profiling',
@@ -32,104 +43,163 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
             ? `/profiling?filters[created_by]=${selectedUserId}`
             : '/profiling',
         status: {
-            verified: data?.userDashboard?.profilings?.verified ?? 0,
-            unverified: data?.userDashboard?.profilings?.unverified ?? 0,
+            verified: data?.profilings?.verified ?? 0,
+            unverified: data?.profilings?.unverified ?? 0,
         },
-        chartType: 'bar',
-        chartData: {
-            labels: data?.userDashboard?.profilings?.chart?.labels || [],
-            data: {
-                total:data?.userDashboard?.profilings?.chart?.data?.total ?? 0,
-                verified: data?.userDashboard?.profilings?.chart?.data?.verified ?? 0,
-                unverified:data?.userDashboard?.profilings?.chart?.data?.unverified ?? 0,
+        charts: {
+            weekWise: {
+                type: 'bar',
+                labels: data?.profilings?.weekChart?.labels || [],
+                data: {
+                    total: data?.profilings?.weekChart?.data?.total || [],
+                    verified: data?.profilings?.weekChart?.data?.verified || [],
+                    unverified: data?.profilings?.weekChart?.data?.unverified || [],
+                },
+            },
+            monthWise: {
+                type: 'bar',
+                labels: data?.profilings?.monthChart?.labels || [],
+                data: {
+                    total: data?.profilings?.monthChart?.data?.total || [],
+                    verified: data?.profilings?.monthChart?.data?.verified || [],
+                    unverified: data?.profilings?.monthChart?.data?.unverified || [],
+                },
             }
         }
     },
     {
         title: 'Customers',
-        value: data?.userDashboard?.customers?.total ?? 0,
+        value: data?.customers?.total ?? 0,
         icon: 'bi-graph-up',
         color: 'info',
         module: 'customer',
         link: '/customer',
         status: {
-            total: data?.userDashboard?.customers?.total ?? 0,
-            active: data?.userDashboard?.customers?.active ?? 0,
+            total: data?.customers?.total ?? 0,
+            active: data?.customers?.active ?? 0,
         },
-        chartType: 'bar',
-        chartData: {
-            labels: data?.userDashboard?.customers?.chart?.labels || [],
-            data: {
-                total: data?.userDashboard?.customers?.chart?.data?.total ?? 0,
-                active: data?.userDashboard?.customers?.chart?.data?.active ?? 0,
-                inactive: data?.userDashboard?.customers?.chart?.data?.inactive ?? 0,
-                blacklisted: data?.userDashboard?.customers?.chart?.data?.blacklisted ?? 0,
+        charts: {
+            weekWise: {
+                type: 'bar',
+                labels: data?.customers?.weekChart?.labels || [],
+                data: {
+                    total: data?.customers?.weekChart?.data?.total || [],
+                    active: data?.customers?.weekChart?.data?.active || [],
+                    inactive: data?.customers?.weekChart?.data?.inactive || [],
+                    blacklisted: data?.customers?.weekChart?.data?.blacklisted || [],
+                },
+            },
+            monthWise: {
+                type: 'bar',
+                labels: data?.customers?.monthChart?.labels || [],
+                data: {
+                    total: data?.customers?.monthChart?.data?.total || [],
+                    active: data?.customers?.monthChart?.data?.active || [],
+                    inactive: data?.customers?.monthChart?.data?.inactive || [],
+                    blacklisted: data?.customers?.monthChart?.data?.blacklisted || [],
+                },
             }
         }
     },
     {
         title: 'Anonymous Tickets',
-        value: data?.userDashboard?.anonTickets?.total ?? 0,
+        value: data?.anonTickets?.total ?? 0,
         icon: 'bi-graph-up',
         color: 'info',
         module: 'anonymous_ticket',
         link: '/tickets',
         status: {
-            open: data?.userDashboard?.anonTickets?.open ?? 0,
-            loss: data?.userDashboard?.lostLeadsAssignedByUser,
+            open: data?.anonTickets?.open ?? 0,
+            loss: data?.lostLeadsAssignedByUser,
         },
-        chartType: 'bar',
-        chartData: {
-            labels: ['Open', 'Closed'],
-            data: [
-                data?.userDashboard?.anonTickets?.open ?? 0,
-                data?.userDashboard?.anonTickets?.closed ?? 0,
-            ]
+        charts: {
+            weekWise: {
+                type: 'bar',
+                labels: data?.anonTickets?.weekChart?.labels || [],
+                data: {
+                    total: data?.anonTickets?.weekChart?.data?.total || [],
+                    open: data?.anonTickets?.weekChart?.data?.open || [],
+                    closed: data?.anonTickets?.weekChart?.data?.closed || [],
+                },
+            },
+            monthWise: {
+                type: 'bar',
+                labels: data?.anonTickets?.monthChart?.labels || [],
+                data: {
+                    total: data?.anonTickets?.monthChart?.data?.total || [],
+                    open: data?.anonTickets?.monthChart?.data?.open || [],
+                    closed: data?.anonTickets?.monthChart?.data?.closed || [],
+                },
+            }
         }
     },
     {
         title: 'Product Tickets',
-        value: data?.userDashboard?.prodTickets?.total ?? 0,
+        value: data?.prodTickets?.total ?? 0,
         icon: 'bi-graph-up',
         color: 'info',
         module: 'product_ticket',
         link: '/tickets',
         status: {
-            open: data?.userDashboard?.prodTickets?.open ?? 0,
-            closed: data?.userDashboard?.prodTickets?.closed,
+            open: data?.prodTickets?.open ?? 0,
+            closed: data?.prodTickets?.closed,
         },
-        chartType: 'bar',
-        chartData: {
-            labels: ['Open', 'Closed'],
-            data: [
-                data?.userDashboard?.prodTickets?.open ?? 0,
-                data?.userDashboard?.prodTickets?.closed ?? 0,
-            ]
+        charts: {
+            weekWise: {
+                type: 'bar',
+                labels: data?.prodTickets?.weekChart?.labels || [],
+                data: {
+                    total: data?.prodTickets?.weekChart?.data?.total || [],
+                    open: data?.prodTickets?.weekChart?.data?.open || [],
+                    closed: data?.prodTickets?.weekChart?.data?.closed || [],
+                },
+            },
+            monthWise: {
+                type: 'bar',
+                labels: data?.prodTickets?.monthChart?.labels || [],
+                data: {
+                    total: data?.prodTickets?.monthChart?.data?.total || [],
+                    open: data?.prodTickets?.monthChart?.data?.open || [],
+                    closed: data?.prodTickets?.monthChart?.data?.closed || [],
+                },
+            }
         }
     },
     {
         title: 'Subscription Tickets',
-        value: data?.userDashboard?.subTickets?.total ?? 0,
+        value: data?.subTickets?.total ?? 0,
         icon: 'bi-briefcase',
         color: 'success',
         module: 'subscription_ticket',
         link: '/tickets',
         status: {
-            open: data?.userDashboard?.subTickets?.open ?? 0,
-            closed: data?.userDashboard?.subTickets?.closed,
+            open: data?.subTickets?.open ?? 0,
+            closed: data?.subTickets?.closed,
         },
-        chartType: 'bar',
-        chartData: {
-            labels: ['Open', 'Closed'],
-            data: [
-                data?.userDashboard?.subTickets?.open ?? 0,
-                data?.userDashboard?.subTickets?.closed ?? 0,
-            ]
+        charts: {
+            weekWise: {
+                type: 'bar',
+                labels: data?.subTickets?.weekChart?.labels || [],
+                data: {
+                    total: data?.subTickets?.weekChart?.data?.total || [],
+                    open: data?.subTickets?.weekChart?.data?.open || [],
+                    closed: data?.subTickets?.weekChart?.data?.closed || [],
+                },
+            },
+            monthWise: {
+                type: 'bar',
+                labels: data?.subTickets?.monthChart?.labels || [],
+                data: {
+                    total: data?.subTickets?.monthChart?.data?.total || [],
+                    open: data?.subTickets?.monthChart?.data?.open || [],
+                    closed: data?.subTickets?.monthChart?.data?.closed || [],
+                },
+            }
         }
     },
     {
         title: 'Total Orders',
-        value: data?.userDashboard?.customers?.total ?? 0,
+        value: data?.customers?.total ?? 0,
         icon: 'bi-clock',
         color: 'warning',
         module: 'customer',

@@ -8,7 +8,7 @@ export const GET_USER_DASHBOARD_DATA = gql`
         verified
         convert
         unverified
-        chart {
+        weekChart {
         type
         labels
         data {
@@ -17,6 +17,15 @@ export const GET_USER_DASHBOARD_DATA = gql`
             unverified
         }
       }
+      monthChart {
+          type
+          labels
+          data {
+             total
+            verified
+            unverified
+          }
+        }
       }
       fieldVisits {
         total
@@ -29,7 +38,17 @@ export const GET_USER_DASHBOARD_DATA = gql`
         active
         inactive
         blacklisted
-        chart {
+        weekChart {
+          type
+          labels
+          data {
+            total
+            active
+            inactive
+            blacklisted
+          }
+        }
+        monthChart {
           type
           labels
           data {
@@ -44,7 +63,16 @@ export const GET_USER_DASHBOARD_DATA = gql`
         total
         won
         loss
-        chart {
+        weekChart {
+          type
+          labels
+          data {
+            total
+            won
+            loss
+          }
+        }
+        monthChart {
           type
           labels
           data {
