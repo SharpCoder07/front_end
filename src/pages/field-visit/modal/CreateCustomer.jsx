@@ -1,27 +1,32 @@
 import { useState, useEffect } from 'react'
 import { Modal, Button } from 'react-bootstrap'
 import { Controller } from 'react-hook-form'
-import { currencyOptions, empoyeeCountOptions, companyTypeOptions } from '../../../utils/OptionUtils';
+import { currencyOptions, empoyeeCountOptions} from '../../../utils/OptionUtils';
 import SelectTag from '../../../components/SelectTag';
 import Select from 'react-select'
 import { Country, State, City } from 'country-state-city';
 import AsyncSearchOrCreateField from '../../../components/AsyncSearchOrCreateField';
 import CustomersService from '../../../services/CustomersService';
-import IndustryTypeService from '../../../services/IndustryTypeService';
 import { formatLabel } from '../../../utils/FormatLabel';
 import useCompanyTypes from "../../../hooks/useCompanyTypes";
+import useIndustryTypes from '../../../hooks/useIndustryTypes';
 
 const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmit, control, setValue }) => {
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
-  const [industryList, setIndustryList] = useState([]);
   const { companyTypes } = useCompanyTypes();
+  const { industryTypes } = useIndustryTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
     label: formatLabel(companyType.name || companyType.value)
+  }));
+
+   const industryTypeOptions = industryTypes.map(industryType => ({
+    value: industryType.name || industryType.value,
+    label: formatLabel(industryType.name || industryType.value)
   }));
 
   const fetchCountries = () => {
@@ -59,24 +64,8 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
     }
   };
 
-  const fetchIndustryOptions = async () => {
-    try {
-      const response = await IndustryTypeService.listAll();
-      if (response.status === 200 && response.data.success) {
-        const options = response.data.data.map(industry => ({
-          value: industry.name || industry.value,
-          label: formatLabel(industry.name || industry.value)
-        }));
-        setIndustryList(options);
-      }
-    } catch (error) {
-      console.error("Error fetching industry options:", error);
-    }
-  };
-
   useEffect(() => {
     fetchCountries();
-    fetchIndustryOptions();
   }, []);
 
 
@@ -202,7 +191,7 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
                   name="industry_type"
                   control={control}
                   label="Industry Type"
-                  options={industryList}
+                  options={industryTypeOptions}
                 />
                 {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
               </div>

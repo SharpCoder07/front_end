@@ -17,9 +17,9 @@ import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
-import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
 import useCompanyTypes from "../../hooks/useCompanyTypes";
+import useIndustryTypes from '../../hooks/useIndustryTypes';
 
 const CreateProfiling = () => {
   const navigate = useNavigate();
@@ -32,7 +32,6 @@ const CreateProfiling = () => {
   });
   const [assigneeList, setAssigneeList] = useState();
   const [companyList, setCompanyList] = useState([]);
-  const [industryList, setIndustryList] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
@@ -47,20 +46,25 @@ const CreateProfiling = () => {
     setUser(user);
   }
   const { companyTypes } = useCompanyTypes();
+  const { industryTypes } = useIndustryTypes();
+
   const companyTypeOptions = companyTypes.map(companyType => ({
-  value: companyType.name || companyType.value,
-  label: formatLabel(companyType.name || companyType.value)
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
+
+  const industryTypeOptions = industryTypes.map(industryType => ({
+    value: industryType.name || industryType.value,
+    label: formatLabel(industryType.name || industryType.value)
   }));
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [usersRes, customersRes, industriesRes] = await Promise.all([
+        const [usersRes, customersRes] = await Promise.all([
           UsersService.list(),
           ProfilingService.getCompanies(),
-          IndustryTypeService.listAll()
         ]);
-        console.log('Industry response:', industriesRes);
         setAssigneeList(usersRes.data.data.map(assignee => ({
           value: assignee.id,
           label: `${assignee.name} - ${assignee.email}`,
@@ -69,11 +73,6 @@ const CreateProfiling = () => {
         setCompanyList(customersRes.data.data.map(company => ({
           value: company.company,
           label: company.company,
-        })));
-
-        setIndustryList(industriesRes.data.data.map(industry => ({
-          value: industry.name || industry.value,
-          label: formatLabel(industry.name || industry.value)
         })));
 
         const countries = Country.getAllCountries().map(country => ({
@@ -395,7 +394,7 @@ const CreateProfiling = () => {
                           name="industry_type"
                           control={control}
                           label="Industry Type"
-                          options={industryList}
+                          options={industryTypeOptions}
                         />
                         {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                       </div>

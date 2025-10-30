@@ -19,9 +19,9 @@ import CustomCategoryService from '../../services/CustomCategoryService';
 import AsyncSelect from 'react-select/async';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
-import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
 import useCompanyTypes from "../../hooks/useCompanyTypes";
+import useIndustryTypes from '../../hooks/useIndustryTypes';
 
 const EditCustomer = () => {
   const { id } = useParams();
@@ -37,12 +37,17 @@ const EditCustomer = () => {
   const handleUserData = (user) => {
     setUser(user);
   }
-  const [industryList, setIndustryList] = useState([]);
   const { companyTypes } = useCompanyTypes();
-  
+  const { industryTypes } = useIndustryTypes();
+
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
     label: formatLabel(companyType.name || companyType.value)
+  }));
+
+  const industryTypeOptions = industryTypes.map(industryType => ({
+    value: industryType.name || industryType.value,
+    label: formatLabel(industryType.name || industryType.value)
   }));
 
   const fetchCountries = useCallback(async () => {
@@ -117,21 +122,6 @@ const EditCustomer = () => {
     return [];
   };
 
-  const fetchIndustryOptions = async () => {
-    try {
-      const response = await IndustryTypeService.listAll();
-      if (response.status === 200 && response.data.success) {
-        const options = response.data.data.map(industry => ({
-          value: industry.name || industry.value,
-          label: formatLabel(industry.name || industry.value)
-        }));
-        setIndustryList(options);
-      }
-    } catch (error) {
-      console.error("Error fetching industry options:", error);
-    }
-  };
-
   // Function to only allow numbers
   const handleInputChange = (e) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
@@ -171,7 +161,6 @@ const EditCustomer = () => {
 
     fetchCustomerData();
     fetchCountries();
-    fetchIndustryOptions();
   }, [id, reset, setValue, fetchCountries]);
 
   const onSubmit = async (data) => {
@@ -271,7 +260,7 @@ const EditCustomer = () => {
                           name="industry_type"
                           control={control}
                           label="Industry Type"
-                          options={industryList}
+                          options={industryTypeOptions}
                         />
                         {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                       </div>
