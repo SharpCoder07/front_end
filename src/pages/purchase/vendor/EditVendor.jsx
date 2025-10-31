@@ -20,7 +20,7 @@ const EditVendor = () => {
   const { vendor, fetchVendorById, vendorLoading, editVendor } = useVendorActions();
   const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control, } = useForm();
   const handleUserData = (user) => setUser(user);
-  const { companyTypes } = useCompanyTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
@@ -61,6 +61,10 @@ const EditVendor = () => {
   const handleBack = () => {
     navigate(-1);
   };
+
+  useEffect(() => {
+    fetchCompanyTypes();
+  }, [fetchCompanyTypes]);
 
   if (vendorLoading) return <p>Loading vendor...</p>;
 

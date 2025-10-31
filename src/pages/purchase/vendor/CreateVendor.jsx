@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState , useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { IoMdArrowBack } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
@@ -18,7 +18,7 @@ const CreateVendor = () => {
   const { addVendor, vendorLoading } = useVendorActions();
   const [user, setUser] = useState({});
   const handleUserData = (user) => setUser(user);
-  const { companyTypes } = useCompanyTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
@@ -29,6 +29,10 @@ const CreateVendor = () => {
   const handleBack = () => {
     navigate(-1);
   };
+
+  useEffect(() => {
+      fetchCompanyTypes();
+    }, [fetchCompanyTypes]);
 
   const onSubmit = async (formData) => {
     try {

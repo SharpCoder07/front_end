@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Modal, Button } from 'react-bootstrap'
 import { Controller } from 'react-hook-form'
-import { currencyOptions, empoyeeCountOptions} from '../../../utils/OptionUtils';
+import { currencyOptions, empoyeeCountOptions } from '../../../utils/OptionUtils';
 import SelectTag from '../../../components/SelectTag';
 import Select from 'react-select'
 import { Country, State, City } from 'country-state-city';
@@ -16,26 +16,29 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
-  const { companyTypes } = useCompanyTypes();
-  const { industryTypes } = useIndustryTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes , fetchIndustryTypes} = useIndustryTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
     label: formatLabel(companyType.name || companyType.value)
   }));
 
-   const industryTypeOptions = industryTypes.map(industryType => ({
+  const industryTypeOptions = industryTypes.map(industryType => ({
     value: industryType.name || industryType.value,
     label: formatLabel(industryType.name || industryType.value)
   }));
 
-  const fetchCountries = () => {
+  useEffect(() => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
       label: country.name,
     }));
     setCountryList(countries);
-  };
+    fetchCompanyTypes();
+    fetchIndustryTypes();
+  }, [fetchCompanyTypes , fetchIndustryTypes]);
+
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -63,11 +66,6 @@ const CreateCustomer = ({ show, onClose, handleSubmit, register, errors, onSubmi
       setValue("city", null);
     }
   };
-
-  useEffect(() => {
-    fetchCountries();
-  }, []);
-
 
   const fetchCustomerOptions = async (inputValue) => {
     try {

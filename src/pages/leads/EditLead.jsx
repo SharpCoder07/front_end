@@ -41,7 +41,7 @@ const EditLead = () => {
     const handleUserData = (user) => {
         setUser(user);
     }
-    const { companyTypes } = useCompanyTypes();
+    const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
     const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
     label: formatLabel(companyType.name || companyType.value)
@@ -127,6 +127,10 @@ const EditLead = () => {
     useEffect(() => {
         fetchData();
     }, [fetchData]);
+
+     useEffect(() => {
+      fetchCompanyTypes();
+    }, [fetchCompanyTypes]);
 
     const onSubmit = async (data) => {
         const { assigned_by, assignedBy, fv_assigned_by, fvAssignedBy, ...formData } = data;

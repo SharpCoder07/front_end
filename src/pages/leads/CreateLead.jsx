@@ -40,7 +40,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
   const [typedValue, setTypedValue] = useState('');
   const [loading, setLoading] = useState(false);
   const [customerData, setCustomerData] = useState([]);
-  const { companyTypes } = useCompanyTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
     label: formatLabel(companyType.name || companyType.value)
@@ -65,6 +65,10 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
     fetchAssignees();
     fetchProducts();
   }, []);
+
+    useEffect(() => {
+      fetchCompanyTypes();
+    }, [fetchCompanyTypes]);
 
   const fetchProducts = async () => {
     try {

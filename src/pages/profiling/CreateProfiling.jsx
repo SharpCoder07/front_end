@@ -45,8 +45,8 @@ const CreateProfiling = () => {
   const handleUserData = (user) => {
     setUser(user);
   }
-  const { companyTypes } = useCompanyTypes();
-  const { industryTypes } = useIndustryTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes , fetchIndustryTypes } = useIndustryTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
@@ -103,6 +103,10 @@ const CreateProfiling = () => {
     fetchData();
   }, [setValue]);
 
+  useEffect(() => {
+    fetchCompanyTypes();
+    fetchIndustryTypes();
+  }, [fetchCompanyTypes , fetchIndustryTypes]);
 
   useEffect(() => {
     if (companySearch.length >= 2) {

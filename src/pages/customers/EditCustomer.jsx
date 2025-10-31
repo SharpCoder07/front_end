@@ -37,8 +37,8 @@ const EditCustomer = () => {
   const handleUserData = (user) => {
     setUser(user);
   }
-  const { companyTypes } = useCompanyTypes();
-  const { industryTypes } = useIndustryTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes, fetchIndustryTypes } = useIndustryTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
@@ -126,6 +126,11 @@ const EditCustomer = () => {
   const handleInputChange = (e) => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
+  
+  useEffect(() => {
+      fetchCompanyTypes();
+      fetchIndustryTypes();
+  }, [fetchCompanyTypes, fetchIndustryTypes]);
 
   useEffect(() => {
     const fetchCustomerData = async () => {

@@ -36,8 +36,8 @@ const CreateCustomer = () => {
   const handleUserData = (user) => {
     setUser(user);
   }
-  const { companyTypes } = useCompanyTypes();
-  const { industryTypes } = useIndustryTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes , fetchIndustryTypes } = useIndustryTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
@@ -49,13 +49,16 @@ const CreateCustomer = () => {
     label: formatLabel(industryType.name || industryType.value)
   }));
 
-  const fetchCountries = () => {
+  useEffect(() => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
       label: country.name,
     }));
     setCountryList(countries);
-  };
+    fetchCompanyTypes();
+    fetchIndustryTypes();
+  }, [fetchCompanyTypes , fetchIndustryTypes]);
+
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -157,9 +160,6 @@ const CreateCustomer = () => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
 
-  useEffect(() => {
-    fetchCountries();
-  }, []);
 
   return (
     <>

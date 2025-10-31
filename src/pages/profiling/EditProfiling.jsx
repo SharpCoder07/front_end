@@ -37,8 +37,8 @@ const EditProfiling = () => {
   const handleUserData = (user) => {
     setUser(user);
   }
-  const { companyTypes } = useCompanyTypes();
-  const { industryTypes } = useIndustryTypes();
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes, fetchIndustryTypes } = useIndustryTypes();
 
   const companyTypeOptions = companyTypes.map(companyType => ({
     value: companyType.name || companyType.value,
@@ -106,6 +106,11 @@ const EditProfiling = () => {
 
     fetchData();
   }, [id, reset, setValue]);
+
+  useEffect(() => {
+    fetchCompanyTypes();
+    fetchIndustryTypes();
+  }, [fetchCompanyTypes , fetchIndustryTypes]);
 
   const fetchCompanies = async (inputValue = '') => {
     try {
