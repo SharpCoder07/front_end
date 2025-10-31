@@ -1,12 +1,12 @@
-export const DASHBOARD_CARDS = (data, selectedUserId) => ([
+export const DASHBOARD_CARDS = (data, filters) => ([
     {
         title: 'Leads',
         value: data?.leads?.total ?? 0,
         icon: 'bi-briefcase',
         color: 'success',
         module: 'lead',
-        link: selectedUserId
-            ? `/leads?filters[created_by]=${selectedUserId}`
+        link: filters?.selectedUserId
+            ? `/leads?filters[created_by]=${filters?.selectedUserId}`
             : '/leads',
         status: {
             won: data?.leads?.won ?? 0,
@@ -14,7 +14,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         },
         charts: {
             weekWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.leads?.weekChart?.labels || [],
                 data: {
                     total: data?.leads?.weekChart?.data?.total || [],
@@ -23,7 +23,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
                 },
             },
             monthWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.leads?.monthChart?.labels || [],
                 data: {
                     total: data?.leads?.monthChart?.data?.total || [],
@@ -39,8 +39,8 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         icon: 'bi-briefcase',
         color: 'success',
         module: 'profiling',
-        link: selectedUserId
-            ? `/profiling?filters[created_by]=${selectedUserId}`
+        link: filters?.selectedUserId
+            ? `/profiling?filters[created_by]=${filters?.selectedUserId}`
             : '/profiling',
         status: {
             verified: data?.profilings?.verified ?? 0,
@@ -48,7 +48,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         },
         charts: {
             weekWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.profilings?.weekChart?.labels || [],
                 data: {
                     total: data?.profilings?.weekChart?.data?.total || [],
@@ -57,7 +57,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
                 },
             },
             monthWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.profilings?.monthChart?.labels || [],
                 data: {
                     total: data?.profilings?.monthChart?.data?.total || [],
@@ -80,7 +80,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         },
         charts: {
             weekWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.customers?.weekChart?.labels || [],
                 data: {
                     total: data?.customers?.weekChart?.data?.total || [],
@@ -90,7 +90,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
                 },
             },
             monthWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.customers?.monthChart?.labels || [],
                 data: {
                     total: data?.customers?.monthChart?.data?.total || [],
@@ -114,7 +114,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         },
         charts: {
             weekWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.anonTickets?.weekChart?.labels || [],
                 data: {
                     total: data?.anonTickets?.weekChart?.data?.total || [],
@@ -123,7 +123,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
                 },
             },
             monthWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.anonTickets?.monthChart?.labels || [],
                 data: {
                     total: data?.anonTickets?.monthChart?.data?.total || [],
@@ -146,7 +146,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         },
         charts: {
             weekWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.prodTickets?.weekChart?.labels || [],
                 data: {
                     total: data?.prodTickets?.weekChart?.data?.total || [],
@@ -155,7 +155,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
                 },
             },
             monthWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.prodTickets?.monthChart?.labels || [],
                 data: {
                     total: data?.prodTickets?.monthChart?.data?.total || [],
@@ -178,7 +178,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         },
         charts: {
             weekWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.subTickets?.weekChart?.labels || [],
                 data: {
                     total: data?.subTickets?.weekChart?.data?.total || [],
@@ -187,7 +187,7 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
                 },
             },
             monthWise: {
-                type: 'bar',
+                type: filters?.chartType || 'bar',
                 labels: data?.subTickets?.monthChart?.labels || [],
                 data: {
                     total: data?.subTickets?.monthChart?.data?.total || [],
@@ -202,7 +202,23 @@ export const DASHBOARD_CARDS = (data, selectedUserId) => ([
         value: data?.customers?.total ?? 0,
         icon: 'bi-clock',
         color: 'warning',
-        module: 'customer',
+        module: 'customer_product',
         link: '/customer',
+        charts: {
+            weekWise: {
+                type: filters?.chartType || 'bar',
+                labels: data?.orders?.weekChart?.labels || [],
+                data: {
+                    total: data?.orders?.weekChart?.data?.total || [],
+                },
+            },
+            monthWise: {
+                type: filters?.chartType || 'bar',
+                labels: data?.orders?.monthChart?.labels || [],
+                data: {
+                    total: data?.orders?.monthChart?.data?.total || [],
+                }
+            }
+        }
     },
 ])

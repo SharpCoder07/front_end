@@ -49,7 +49,7 @@ const DashboardFilterBar = ({
 
             <div className="row align-items-center g-3">
                 {/* Date Range */}
-                <div className="col-12 col-md-3">
+                <div className="col-12 col-md-4">
                     <div className="d-flex align-items-center">
                         <label className="me-2 mb-0 fw-bold text-secondary">Duration</label>
                         <DateRange value={{
@@ -110,7 +110,7 @@ const DashboardFilterBar = ({
                 </div>
 
                 {/* More Filters Button */}
-                <div className="col-12 col-md-3 text-md-end">
+                <div className="col-12 col-md-2 text-md-end">
                     <button
                         type="button"
                         className="btn btn-outline-primary w-100 w-md-auto"

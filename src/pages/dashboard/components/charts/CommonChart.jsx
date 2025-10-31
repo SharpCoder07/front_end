@@ -14,12 +14,12 @@ const CommonChart = ({ chartType, chartData, title }) => {
     if (chartType === "pie") {
         // 🥧 Pie chart → one dataset with multiple slice colors
         data = {
-            labels: chartData.labels,
+            labels: chartData?.labels,
             datasets: [
                 {
                     label: title,
-                    data: chartData.data,
-                    backgroundColor: colors.slice(0, chartData.labels.length),
+                    data: chartData?.data,
+                    backgroundColor: colors.slice(0, chartData?.labels?.length),
                     borderColor: '#fff',
                     borderWidth: 1,
                 },
@@ -27,9 +27,9 @@ const CommonChart = ({ chartType, chartData, title }) => {
         };
     } else {
         // 📊 Bar / Line → multiple datasets (e.g. total, won, loss)
-        const dataSets = Object.keys(chartData.data || {}).map((key, index) => ({
+        const dataSets = Object.keys(chartData?.data || {}).map((key, index) => ({
             label: key,
-            data: chartData.data[key],
+            data: chartData?.data[key],
             backgroundColor: colors[index % colors.length],
             borderColor: colors[index % colors.length],
             borderWidth: 1,
@@ -37,7 +37,7 @@ const CommonChart = ({ chartType, chartData, title }) => {
         }));
 
         data = {
-            labels: chartData.labels,
+            labels: chartData?.labels,
             datasets: dataSets,
         };
     }
@@ -62,7 +62,7 @@ const CommonChart = ({ chartType, chartData, title }) => {
         scales:
             chartType !== "pie"
                 ? {
-                    x: { grid: { display: true } },
+                    x: { grid: { display: false } },
                     y: { beginAtZero: true },
                 }
                 : {},
@@ -70,11 +70,11 @@ const CommonChart = ({ chartType, chartData, title }) => {
 
     switch (chartType) {
         case 'bar':
-            return <Bar data={data} options={options} height={200}/>;
+            return <Bar data={data} options={options} height={100}/>;
         case 'pie':
-            return <Pie data={data} options={options} height={200}/>;
+            return <Pie data={data} options={options} height={100}/>;
         case 'line':
-            return <Line data={data} options={options} height={200}/>;
+            return <Line data={data} options={options} height={100}/>;
         default:
             return null;
     }
