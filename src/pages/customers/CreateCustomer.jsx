@@ -5,7 +5,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
-import { currencyOptions, empoyeeCountOptions, companyTypeOptions, genderOptions } from '../../utils/OptionUtils';
+import { currencyOptions, empoyeeCountOptions, genderOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import DesignationService from '../../services/DesignationService';
@@ -17,8 +17,9 @@ import { useSidebar } from '../../contexts/SidebarContext';
 import CustomCategoryService from '../../services/CustomCategoryService';
 import Tags from '../../components/Tags';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
-import IndustryTypeService from '../../services/IndustryTypeService';
 import { formatLabel } from '../../utils/FormatLabel';
+import useCompanyTypes from "../../hooks/useCompanyTypes";
+import useIndustryTypes from '../../hooks/useIndustryTypes';
 
 const CreateCustomer = () => {
   const navigate = useNavigate();
@@ -35,16 +36,29 @@ const CreateCustomer = () => {
   const handleUserData = (user) => {
     setUser(user);
   }
-  const [industryList, setIndustryList] = useState([]);
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes , fetchIndustryTypes } = useIndustryTypes();
 
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
 
-  const fetchCountries = () => {
+  const industryTypeOptions = industryTypes.map(industryType => ({
+    value: industryType.name || industryType.value,
+    label: formatLabel(industryType.name || industryType.value)
+  }));
+
+  useEffect(() => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
       label: country.name,
     }));
     setCountryList(countries);
-  };
+    fetchCompanyTypes();
+    fetchIndustryTypes();
+  }, [fetchCompanyTypes , fetchIndustryTypes]);
+
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -71,21 +85,6 @@ const CreateCustomer = () => {
     } else {
       setCityList([]);
       setValue("city", null);
-    }
-  };
-
-  const fetchIndustryOptions = async () => {
-    try {
-      const response = await IndustryTypeService.listAll();
-      if (response.status === 200 && response.data.success) {
-        const options = response.data.data.map(industry => ({
-          value: industry.name || industry.value,
-          label: formatLabel(industry.name || industry.value)
-        }));
-        setIndustryList(options);
-      }
-    } catch (error) {
-      console.error("Error fetching industry options:", error);
     }
   };
 
@@ -161,10 +160,6 @@ const CreateCustomer = () => {
     e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
   };
 
-  useEffect(() => {
-    fetchCountries();
-    fetchIndustryOptions();
-  }, []);
 
   return (
     <>
@@ -267,7 +262,7 @@ const CreateCustomer = () => {
                             name="industry_type"
                             control={control}
                             label="Industry Type"
-                            options={industryList}
+                            options={industryTypeOptions}
                           />
                           {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                         </div>

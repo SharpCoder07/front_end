@@ -16,7 +16,7 @@ import usePreservedFilters from '../../../hooks/usePreservedFilters';
 import { formatLabel } from '../../../utils/FormatLabel';
 
 const CompanyTypes = () => {
-  const { currentPage, setCurrentPage, searchTerm, setSearchTerm } = usePreservedFilters("/industry-types");
+  const { currentPage, setCurrentPage, searchTerm, setSearchTerm } = usePreservedFilters("/company-types");
   const [totalPages, setTotalPages] = useState(1);
   const pageLimit = PageLimit;
   const [itemsPerPage, setPageLimit] = useState(pageLimit);

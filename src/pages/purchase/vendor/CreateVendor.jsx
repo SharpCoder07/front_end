@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState , useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { IoMdArrowBack } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
@@ -7,28 +7,32 @@ import PageHeader from "../../../components/PageHeader";
 import SelectTag from '../../../components/SelectTag';
 import SidebarContainer from "../../../components/Sidebars/SidebarContainer";
 import { useSidebar } from "../../../contexts/SidebarContext";
-import { businessTypeOptions, companyTypeOptions, currencyOptions, customerStatusOptions } from '../../../utils/OptionUtils';
+import { businessTypeOptions, currencyOptions, customerStatusOptions } from '../../../utils/OptionUtils';
 import useVendorActions from "./hooks/useVendorActions";
+import { formatLabel } from '../../../utils/FormatLabel';
+import useCompanyTypes from "../../../hooks/useCompanyTypes";
 
 const CreateVendor = () => {
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
   const { addVendor, vendorLoading } = useVendorActions();
   const [user, setUser] = useState({});
-
   const handleUserData = (user) => setUser(user);
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-    control
-  } = useForm();
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control } = useForm();
 
   const handleBack = () => {
     navigate(-1);
   };
+
+  useEffect(() => {
+      fetchCompanyTypes();
+    }, [fetchCompanyTypes]);
 
   const onSubmit = async (formData) => {
     try {
@@ -144,16 +148,16 @@ const CreateVendor = () => {
                           type="text"
                           className="form-control"
                           {
-                            ...register("gst_no",{
-                                pattern: {
-                                  value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}[Z]{1}[A-Z0-9]{1}$/,
-                                  message: "The GST number format is invalid."
-                                }
-                              }
-                            )
-                          
+                          ...register("gst_no", {
+                            pattern: {
+                              value: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}[Z]{1}[A-Z0-9]{1}$/,
+                              message: "The GST number format is invalid."
+                            }
                           }
-                          
+                          )
+
+                          }
+
                         />
                       </div>
 
