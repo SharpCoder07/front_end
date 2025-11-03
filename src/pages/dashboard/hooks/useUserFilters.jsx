@@ -9,7 +9,7 @@ export const useUserFilters = () => {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
     chartType: 'bar',
-    chartFrame: 'weekly',
+    chartFrame: 'daily',
     selectedModule: '',
   });
 

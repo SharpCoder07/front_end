@@ -15,6 +15,7 @@ import ModulesService from '../../services/ModuleService';
 import { DASHBOARD_CARDS } from './constant/DashboardCardsConstant';
 import { useUserFilters } from './hooks/useUserFilters';
 import CommonChart from './components/charts/CommonChart';
+import Dropdown from '../../components/Dropdown';
 
 const UserDashboard = () => {
     const { data, loading, fetchUserDashboardData } = useUserDashboardActions();
@@ -22,6 +23,7 @@ const UserDashboard = () => {
     const { filters, setFilters, setShowFilters, showFilters, updateFilter, applyDateRange, resetFilters } = useUserFilters();
     const [user, setUser] = useState(null);
     const [selectedModule, setSelectedModule] = useState('');
+    const [moduleOptions, setModuleOptions] = useState([]);
 
     const isSuperAdmin = user?.is_super_admin;
 
@@ -35,7 +37,7 @@ const UserDashboard = () => {
 
     const dashboardData = useMemo(() => DASHBOARD_CARDS(data?.userDashboard, filters), [data?.userDashboard, filters]);
 
-    const fetchUsersList = async (inputValue) => {
+    const fetchUsersList = useCallback(async (inputValue) => {
         if (!isSuperAdmin) return [];
         try {
             const response = await UsersService.list(inputValue);
@@ -49,7 +51,7 @@ const UserDashboard = () => {
             console.error('Error fetching user list:', error);
             return [];
         }
-    };
+    }, [isSuperAdmin]);
 
     const fetchModuleOptions = useCallback(async (inputValue) => {
         try {
@@ -59,9 +61,21 @@ const UserDashboard = () => {
                     value: res.name,
                     label: res.label,
                 }));
-
                 if (modules.length > 0) {
-                    setSelectedModule(modules[0].value);
+                    setModuleOptions(modules);
+
+                    setSelectedModule((prev) => {
+                        // ✅ Super Admin → Prefer 'lead', fallback to first available
+                        if (isSuperAdmin) {
+                            const leadExists = modules.some((m) => m.value === 'lead');
+                            return 'lead' && leadExists ? 'lead' : modules[0].value;
+                        }
+                        // ✅ Normal user → pick first module if not already selected
+                        return prev || modules[0].value;
+                    });
+                } else {
+                    setModuleOptions([]);
+                    setSelectedModule('');
                 }
                 return modules;
             }
@@ -69,7 +83,11 @@ const UserDashboard = () => {
             console.error('Error fetching module list:', error);
             return [];
         }
-    }, [user]);
+    }, [isSuperAdmin, user]);
+
+    useEffect(() => {
+        fetchModuleOptions('');
+    }, [fetchModuleOptions]);
 
     useEffect(() => {
         const params = {
@@ -115,25 +133,19 @@ const UserDashboard = () => {
 
 
     const handleModuleChange = (value) => {
-        const selectedValue = value?.value || '';
-        setSelectedModule(selectedValue);
+        const selectedValue = value?.value || value || '';
+        if (!selectedValue) {
+            if (isSuperAdmin) {
+                const leadExists = moduleOptions.some((m) => m.value === 'lead');
+                setSelectedModule(leadExists ? 'lead' : moduleOptions[0]?.value || '');
+            } else {
+                setSelectedModule(moduleOptions[0]?.value || '');
+            }
+        } else {
+            setSelectedModule(selectedValue);
+        }
     };
 
-    const Dropdown = ({ value, options, onChange, width = "120px", name }) => (
-        <select
-            className="form-select form-select-sm stylish-select"
-            style={{ width, borderRadius: "8px", fontWeight: "500" }}
-            value={value}
-            name={name}
-            onChange={(e) => onChange(e.target.value)}
-        >
-            {options.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                </option>
-            ))}
-        </select>
-    );
 
     return (
         <>
@@ -151,6 +163,7 @@ const UserDashboard = () => {
                                     filters={filters}
                                     fetchUsersList={fetchUsersList}
                                     fetchModuleOptions={fetchModuleOptions}
+                                    moduleOptions={moduleOptions}
                                     handleModuleChange={handleModuleChange}
                                     showFilters={showFilters}
                                     setShowFilters={setShowFilters}
@@ -169,7 +182,7 @@ const UserDashboard = () => {
                             <div className="row mt-4">
                                 {dashboardData
                                     .filter(item => hasModuleAccess(user, item.module))
-                                    .filter(item => !selectedModule || item.module === selectedModule)
+                                    // .filter(item => !selectedModule || item.module === selectedModule)
                                     .map((item, index) => (
                                         <div key={index} className="col-12 col-lg-6 col-xl-3">
                                             <div className="card">

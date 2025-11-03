@@ -315,6 +315,7 @@ export const CHART_TYPES_OPTIONS = [
 ]
 
 export const CHART_TIMEFRAME_OPTIONS = [
+    { value: "daily", label: "📊 Daily" },
     { value: "weekly", label: "📊 Weekly" },
     { value: "monthly", label: "📅 Monthly" },
 ];

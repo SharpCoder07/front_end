@@ -2,6 +2,7 @@ import AsyncSelect from 'react-select/async';
 import { BsFunnel } from 'react-icons/bs';
 import { MdClose } from 'react-icons/md';
 import DateRange from '../../../components/DateRange';
+import Select from 'react-select';
 
 const DashboardFilterBar = ({
     isSuperAdmin,
@@ -9,11 +10,11 @@ const DashboardFilterBar = ({
     updateFilter,
     applyDateRange,
     fetchUsersList,
-    fetchModuleOptions,
     setShowFilters,
     showFilters,
     loggedInUser,
-    handleModuleChange
+    handleModuleChange,
+    moduleOptions
 }) => {
     const userInitial = loggedInUser?.name?.charAt(0)?.toUpperCase() || 'U';
     const userFirstName = loggedInUser?.name?.split(' ')[0] || 'User';
@@ -91,12 +92,10 @@ const DashboardFilterBar = ({
 
                 {/* Module Select */}
                 <div className="col-12 col-md-3">
-                    <AsyncSelect
-                        cacheOptions
-                        loadOptions={fetchModuleOptions}
-                        defaultOptions
+                    <Select
+                        options={moduleOptions}
                         onChange={handleModuleChange}
-                        placeholder="Start Typing for Module"
+                        placeholder="Select Module"
                         isClearable
                         isSearchable
                         styles={{
