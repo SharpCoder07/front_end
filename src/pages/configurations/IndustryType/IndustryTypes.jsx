@@ -1,30 +1,38 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AppHeader from '../../../components/AppHeader';
 import PageHeader from '../../../components/PageHeader';
 import { toast } from 'react-toastify';
 import Pagination from '../../../components/Pagination';
+import UseDebounce from '../../../hooks/UseDebounce';
+import { PageLimit } from '../../../utils/ConstantUtils';
+import { DebounceDelay } from '../../../utils/ConstantUtils';
 import CommonTable from '../../../components/CommonTable';
 import ConfirmModal from '../../../modals/ConfirmModal';
 import IndustryTypeService from '../../../services/IndustryTypeService';
 import { activeInactiveStatusOptions } from '../../../utils/OptionUtils';
 import SidebarContainer from '../../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../../contexts/SidebarContext';
+import usePreservedFilters from '../../../hooks/usePreservedFilters';
+import { formatLabel } from '../../../utils/FormatLabel';
 
 const IndustryTypes = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [itemsPerPage, setItemsPerPage] = useState('10');
-  const [currentPage, setCurrentPage] = useState(1);
+  const { currentPage, setCurrentPage, searchTerm, setSearchTerm } = usePreservedFilters("/industry-types");
+  const [totalPages, setTotalPages] = useState(1);
+  const pageLimit = PageLimit;
+  const [itemsPerPage, setPageLimit] = useState(pageLimit);
+  const offset = (currentPage - 1) * itemsPerPage;
+  const debouncedSearchTerm = UseDebounce(searchTerm, DebounceDelay || 100);
   const [loading, setLoading] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [rows, setRows] = useState([]);
   const [superAdmin, setSuperAdmin] = useState(false);
-   const columns = [
-        { Header: '', accessor: '' },
-        { Header: 'Industry Type', accessor: 'name' , redirect: 'toEdit'},
-        { Header: 'Status', accessor: 'status' },
-        { Header: 'Action', accessor: 'action', buttons: ['delete'] },
-    ];
+  const columns = [
+    { Header: '', accessor: '' },
+    { Header: 'Industry Type', accessor: 'name', redirect: 'toEdit' },
+    { Header: 'Status', accessor: 'status' },
+    { Header: 'Action', accessor: 'action', buttons: ['delete'] },
+  ];
   const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
   const handleUserData = (user) => {
@@ -33,11 +41,24 @@ const IndustryTypes = () => {
   }
 
   const fetchData = useCallback(async () => {
+    console.log("📡 Fetching API...");
+    setLoading(true);
     try {
-      setLoading(true);
-      const response = await IndustryTypeService.getAll();
+      const params = {
+        limit: itemsPerPage,
+        search: debouncedSearchTerm,
+        offset: offset,
+      };
+
+      const response = await IndustryTypeService.getAll(params);
       if (response?.status === 200 && response?.data?.success) {
-        setRows(response?.data?.data);
+        const formattedRows = response?.data?.data?.industrytypes?.map((item) => ({
+          ...item,
+          name: formatLabel(item.name),
+        }));
+
+        setRows(formattedRows || []);
+        setTotalPages(response?.data?.data?.totalPages);
       } else {
         toast.error(response?.data?.message || 'Failed to fetch industry types.');
         console.error('Error in fetching industry types data:', response);
@@ -49,59 +70,21 @@ const IndustryTypes = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, itemsPerPage, debouncedSearchTerm]);
 
   useEffect(() => {
+    console.log("🔁 useEffect running");
     fetchData();
   }, [fetchData]);
 
-  const filteredRows = useMemo(() => {
-    return rows.filter(row => {
-      const matchesSearch = searchTerm === '' ||
-        row?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-        row?.description?.toLowerCase()?.includes(searchTerm?.toLowerCase());
-      return matchesSearch;
-    });
-  }, [searchTerm, rows]);
-
-  const paginatedRows = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = itemsPerPage === 'All' ? filteredRows?.length : startIndex + parseInt(itemsPerPage, 10);
-    return filteredRows.slice(startIndex, endIndex);
-  }, [filteredRows, currentPage, itemsPerPage]);
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(e.target.value);
     setCurrentPage(1);
   };
 
-  const handleSelectAllChange = (e) => {
-    const isChecked = e.target.checked;
-    if (isChecked && filteredRows?.length > 0) {
-      setSelectedRows(filteredRows?.map(row => row?.id));
-      setShowConfirmModal(true);
-    } else {
-      setSelectedRows([]);
-      setShowConfirmModal(false);
-    }
-  };
-
-  const handleCheckboxChange = (rowId) => {
-    setSelectedRows(prevSelectedRows =>
-      prevSelectedRows?.includes(rowId)
-        ? prevSelectedRows?.filter(id => id !== rowId)
-        : [...prevSelectedRows, rowId]
-    );
-
-    if (!selectedRows?.includes(rowId)) {
-      setShowConfirmModal(true);
-    } else if (selectedRows?.length === 1) {
-      setShowConfirmModal(false);
-    }
+  const handleItemsPerPageChange = (e) => {
+    setCurrentPage(1);
+    setPageLimit(e.target.value);
   };
 
   const handleDelete = async (ids) => {
@@ -124,8 +107,6 @@ const IndustryTypes = () => {
     setSelectedRows([industryType?.id]);
     setShowConfirmModal(true);
   }
-
-  const totalPages = Math.ceil(filteredRows?.length / (itemsPerPage === 'All' ? filteredRows?.length : parseInt(itemsPerPage, 10)));
 
   return (
     <>
@@ -175,9 +156,10 @@ const IndustryTypes = () => {
                               value={itemsPerPage}
                               onChange={handleItemsPerPageChange}
                             >
-                              <option value="5">5 per page</option>
-                              <option value="10">10 per page</option>
-                              <option value="All">All Records</option>
+                              <option value="20">20 per page</option>
+                              <option value="40">40 per page</option>
+                              <option value="60">60 per page</option>
+                              <option value="100">100 per page</option>
                             </select>
                           </form>
                         </div>
@@ -186,19 +168,20 @@ const IndustryTypes = () => {
                     {/* Common Table component*/}
                     <CommonTable
                       loading={loading}
-                      paginatedRows={paginatedRows}
                       rows={rows}
                       columns={columns}
-                      onSelectAllChange={handleSelectAllChange}
                       selectedRows={selectedRows}
-                      onCheckboxChange={handleCheckboxChange}
                       setSelectedRows={setSelectedRows}
                       setShowConfirmModal={setShowConfirmModal}
+                      offset={offset}
+                      currentPage={currentPage}
+                      searchTerm={debouncedSearchTerm}
                       basePath="industry-types"
                       showLimitedOptions={true}
                       handleDelete={handleDeleteClick}
                       superAdmin={superAdmin}
-                      statusOptions={activeInactiveStatusOptions }
+                      statusOptions={activeInactiveStatusOptions}
+                      showCheckboxes={false}
                     />
                     {/* Confirm Modal */}
                     {showConfirmModal && (

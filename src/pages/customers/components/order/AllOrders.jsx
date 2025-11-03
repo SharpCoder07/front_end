@@ -1,17 +1,17 @@
-import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat';
+import { useState } from 'react';
+import { Badge } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BsPencil } from 'react-icons/bs';
+import { MdAutorenew, MdCheckCircle } from 'react-icons/md';
 import { TbEye, TbPhoneCall, TbTrash } from "react-icons/tb";
 import { Link } from 'react-router-dom';
-import { BsPencil } from 'react-icons/bs'
-import { Badge } from 'react-bootstrap';
-import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
-import { MdAutorenew, MdCheckCircle } from 'react-icons/md';
-import { DaysInRenewed } from '../../../../utils/ConstantUtils';
-import { useState } from 'react';
 import ProductService from '../../../../services/ProductService';
+import { DaysInRenewed } from '../../../../utils/ConstantUtils';
+import { DateFormat, DateTimeFormat } from '../../../../utils/DateFormat';
+import { customerOrderStageClasses } from '../../../../utils/OptionUtils';
 import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
-import { useForm } from 'react-hook-form';
 
-const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal, openCallLogModal, viewCallLogModal, onSubmit }) => {
+const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmin, handleView, openAddonRenewalModal, openStageModal, openCallLogModal, viewCallLogModal, onSubmit, billingAddresses }) => {
   const { register, handleSubmit, setValue, formState: { errors }, control, watch, reset } = useForm();
   const today = new Date().toISOString().split('T')[0];
   const [product, setProduct] = useState({});
@@ -259,6 +259,7 @@ const AllOrders = ({ loading, products, handleEdit, handleDeleteClick, superAdmi
           productList={products}
           vendorList={vendorList}
           product={product}
+          billingAddresses={billingAddresses || []}
         />
       )}
     </>

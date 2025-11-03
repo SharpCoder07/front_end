@@ -1,17 +1,16 @@
-import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { MdCheckCircle, MdOutlineMail } from "react-icons/md";
-import { DateFormat } from '../../utils/DateFormat';
-import { MdAutorenew } from "react-icons/md";
-import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
+import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { MdAutorenew, MdCheckCircle, MdOutlineMail } from "react-icons/md";
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import ConfirmModal from '../../modals/ConfirmModal';
 import ProductService from '../../services/ProductService';
-import { toast } from 'react-toastify';
-import { customerOrderStageClasses } from '../../utils/OptionUtils';
 import { DaysInRenewed } from '../../utils/ConstantUtils';
+import { DateFormat } from '../../utils/DateFormat';
+import { customerOrderStageClasses } from '../../utils/OptionUtils';
+import CreateUpdateProductModal from '../customers/components/modals/CreateUpdateProductModal';
 
-const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, openStageChangeModal }) => {
+const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, openStageChangeModal, billingAddresses }) => {
     const { register, handleSubmit, setValue, formState: { errors }, control, reset, watch} = useForm();
     const today = new Date().toISOString().split('T')[0];
     const [emailLoadingId, setEmailLoadingId] = useState(null);
@@ -199,6 +198,7 @@ const ListExpiredOrder = ({ products, sendEmail, loading, onSubmit, offset, open
                     productList={products}
                     vendorList={vendorList}
                     product={product}
+                    billingAddresses={billingAddresses || []}
                 />
             )}
         </>

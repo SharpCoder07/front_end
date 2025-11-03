@@ -6,7 +6,7 @@ import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import ProfilingService from '../../services/ProfilingService';
 import UsersService from '../../services/UsersService';
-import { companyTypeOptions, empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
+import { empoyeeCountOptions, profilingStatusOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
@@ -16,6 +16,9 @@ import { useSidebar } from '../../contexts/SidebarContext';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
 import Tags from '../../components/Tags';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import { formatLabel } from '../../utils/FormatLabel';
+import useCompanyTypes from "../../hooks/useCompanyTypes";
+import useIndustryTypes from '../../hooks/useIndustryTypes';
 
 const EditProfiling = () => {
   const { id } = useParams();
@@ -31,17 +34,28 @@ const EditProfiling = () => {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const { showFullSidebar } = useSidebar();
   const [user, setUser] = useState({});
-
   const handleUserData = (user) => {
     setUser(user);
   }
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes, fetchIndustryTypes } = useIndustryTypes();
+
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
+
+  const industryTypeOptions = industryTypes.map(industryType => ({
+    value: industryType.name || industryType.value,
+    label: formatLabel(industryType.name || industryType.value)
+  }));
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [assigneeRes, profileRes] = await Promise.all([
           UsersService.list(),
-          ProfilingService.getProfiling(id)
+          ProfilingService.getProfiling(id),
         ]);
 
         const assignees = assigneeRes.data.data;
@@ -93,6 +107,11 @@ const EditProfiling = () => {
     fetchData();
   }, [id, reset, setValue]);
 
+  useEffect(() => {
+    fetchCompanyTypes();
+    fetchIndustryTypes();
+  }, [fetchCompanyTypes , fetchIndustryTypes]);
+
   const fetchCompanies = async (inputValue = '') => {
     try {
       const response = await ProfilingService.getCompanies({
@@ -127,7 +146,7 @@ const EditProfiling = () => {
         toast.success(response?.data?.message || 'Profiling data updated successfully');
       }
     } catch (error) {
-      handleApiError(error , setError);
+      handleApiError(error, setError);
       console.error('Error updating profiling data:', error);
     }
   };
@@ -307,15 +326,16 @@ const EditProfiling = () => {
                           />
                         </div>
                       </div>
+                      {/* Industry Type */}
                       <div className="col-12 col-md-6">
                         <div className="form-group">
-                          <input
-                            type="text"
-                            {...register('industry_type')}
-                            className="form-control"
-                            placeholder='Industry type'
+                          <SelectTag
+                            name="industry_type"
+                            control={control}
+                            label="Industry Type"
+                            options={industryTypeOptions}
                           />
-                          {errors.industry_type && <span className="text-danger">{errors?.industry_type?.message}</span>}
+                          {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                         </div>
                       </div>
                       <div className="col-12 col-md-6">
