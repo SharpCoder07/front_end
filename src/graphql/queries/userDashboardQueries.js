@@ -98,6 +98,26 @@ export const GET_USER_DASHBOARD_DATA = gql`
           low
           medium
         }
+        weekChart {
+          type
+          labels
+          data {
+            total
+            open
+            closed
+            inProgress
+          }
+        }
+        monthChart {
+          type
+          labels
+          data {
+            total
+            open
+            closed
+            inProgress
+          }
+        }
       }
       subTickets {
         total
