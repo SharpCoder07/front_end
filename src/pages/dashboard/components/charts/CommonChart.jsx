@@ -33,7 +33,10 @@ const CommonChart = ({ chartType, chartData, title }) => {
             backgroundColor: colors[index % colors.length],
             borderColor: colors[index % colors.length],
             borderWidth: 1,
-            fill: chartType === "line",
+            fill: false,
+            tension: 0.4,   // smooth line
+            pointHoverRadius: 6,
+            pointRadius: 4,
         }));
 
         data = {
