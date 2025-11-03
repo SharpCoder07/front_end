@@ -1,41 +1,40 @@
-import { useState, useEffect } from 'react';
-import AppHeader from '../../components/AppHeader';
-import CustomersService from "../../services/CustomersService";
-import BillingShippingService from "../../services/BillingShippingService";
-import { useParams, NavLink } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import AddressFormComponent from './components/address/AddressFormComponent';
-import AddressCardComponent from './components/address/AddressCardComponent';
-import EmployeeForm from './components/employee/EmployeeForm';
-import EmployeeList from './components/employee/EmployeeList';
-import EmployeeService from '../../services/EmployeeService';
-import Subscription from './components/premium-support/Subscription';
-import SubscriptionTicketService from '../../services/SubscriptionTicketService';
-import RecentActivity from '../../components/RecentActivity';
-import ListOrder from './components/order/ListOrder';
-import CustomerViewCard from './CustomerViewCard';
-import PageHeader from '../../components/PageHeader';
-import LogsTable from '../../components/LogsTable'
-import CallLog from '../../modals/CallLog';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import CallLogService from '../../services/CallLogService';
-import { maskEmail, maskPhone } from '../../utils/MaskUtils';
-import Ticket from './components/tickets/Ticket';
-import { useNavigate, useLocation } from "react-router-dom";
-import Visit from './components/visit/Visit';
-import { handleApiError } from '../../handlers/ValidationErrorHandler';
-import { customerStatusOptions } from '../../utils/OptionUtils';
-import CustomerLeads from './components/leads/CustomerLeads';
+import { AiOutlineCustomerService } from "react-icons/ai";
+import { BsBox } from "react-icons/bs";
+import { FaRegEdit } from "react-icons/fa";
+import { FiActivity, FiUser } from "react-icons/fi";
+import { IoMdArrowBack } from "react-icons/io";
+import { IoCallOutline, IoEyeOutline, IoLocationOutline } from "react-icons/io5";
+import { LuTicket, LuUsers } from "react-icons/lu";
+import { MdOutlineLeaderboard, MdOutlineLocalShipping } from "react-icons/md";
+import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import AppHeader from '../../components/AppHeader';
+import LogsTable from '../../components/LogsTable';
+import PageHeader from '../../components/PageHeader';
+import RecentActivity from '../../components/RecentActivity';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
-import { FaRegEdit } from "react-icons/fa";
-import { FiUser, FiActivity } from "react-icons/fi";
-import { BsBox } from "react-icons/bs";
-import { IoLocationOutline, IoEyeOutline, IoCallOutline } from "react-icons/io5";
-import { MdOutlineLocalShipping, MdOutlineLeaderboard } from "react-icons/md";
-import { LuUsers, LuTicket } from "react-icons/lu";
-import { AiOutlineCustomerService } from "react-icons/ai";
-import { IoMdArrowBack } from "react-icons/io";
+import { handleApiError } from '../../handlers/ValidationErrorHandler';
+import CallLog from '../../modals/CallLog';
+import BillingShippingService from "../../services/BillingShippingService";
+import CallLogService from '../../services/CallLogService';
+import CustomersService from "../../services/CustomersService";
+import EmployeeService from '../../services/EmployeeService';
+import SubscriptionTicketService from '../../services/SubscriptionTicketService';
+import { maskEmail, maskPhone } from '../../utils/MaskUtils';
+import { customerStatusOptions } from '../../utils/OptionUtils';
+import AddressCardComponent from './components/address/AddressCardComponent';
+import AddressFormComponent from './components/address/AddressFormComponent';
+import EmployeeForm from './components/employee/EmployeeForm';
+import EmployeeList from './components/employee/EmployeeList';
+import CustomerLeads from './components/leads/CustomerLeads';
+import ListOrder from './components/order/ListOrder';
+import Subscription from './components/premium-support/Subscription';
+import Ticket from './components/tickets/Ticket';
+import Visit from './components/visit/Visit';
+import CustomerViewCard from './CustomerViewCard';
 
 const ViewCustomer = () => {
     const { register, handleSubmit, formState: { errors }, reset, setError } = useForm();
@@ -605,6 +604,7 @@ const ViewCustomer = () => {
         return tabCurrentState.isListVisible && customer[`products`]?.length ? (
             <ListOrder
                 company={customer.company}
+                billingAddresses={customer.billingaddresses ?? []}
                 customerId={customer.id}
                 planId={planId}
                 products={products}
@@ -617,6 +617,7 @@ const ViewCustomer = () => {
             tabCurrentState.isFormVisible && (
                 <ListOrder
                     company={customer.company}
+                    billingAddresses={customer.billingaddresses ?? []}
                     customerId={customer.id}
                     planId={planId}
                     products={products}

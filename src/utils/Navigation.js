@@ -298,7 +298,7 @@ export const navigation = [
       },
       {
         "label": "Company Type",
-        "link": "/company-type",
+        "link": "/company-types",
         "name": "configuration",
         "icon": "FaBuildingColumns"
       },
@@ -307,6 +307,12 @@ export const navigation = [
         "link": "/source-type",
         "name": "configuration",
         "icon": "VscSourceControl"
+      },
+      {
+        "label": "Payment Terms",
+        "link": "/payment-terms",
+        "name": "configuration",
+        "icon": "MdOutlinePayment"
       },
       {
         "label": "Tax",

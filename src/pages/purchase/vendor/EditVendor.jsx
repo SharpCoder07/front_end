@@ -8,30 +8,24 @@ import PageHeader from "../../../components/PageHeader";
 import { IoMdArrowBack } from "react-icons/io";
 import useVendorActions from "./hooks/useVendorActions";
 import SelectTag from "../../../components/SelectTag";
-import {
-  companyTypeOptions,
-  currencyOptions,
-  businessTypeOptions,
-  customerStatusOptions,
-} from "../../../utils/OptionUtils";
+import { currencyOptions, businessTypeOptions, customerStatusOptions, } from "../../../utils/OptionUtils";
+import { formatLabel } from '../../../utils/FormatLabel';
+import useCompanyTypes from "../../../hooks/useCompanyTypes";
 
 const EditVendor = () => {
   const [user, setUser] = useState({});
   const { id } = useParams();
   const navigate = useNavigate();
   const { showFullSidebar } = useSidebar();
-
   const { vendor, fetchVendorById, vendorLoading, editVendor } = useVendorActions();
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-    control,
-  } = useForm();
-
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting }, control, } = useForm();
   const handleUserData = (user) => setUser(user);
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
 
   useEffect(() => {
     let isMounted = true;
@@ -67,6 +61,10 @@ const EditVendor = () => {
   const handleBack = () => {
     navigate(-1);
   };
+
+  useEffect(() => {
+    fetchCompanyTypes();
+  }, [fetchCompanyTypes]);
 
   if (vendorLoading) return <p>Loading vendor...</p>;
 

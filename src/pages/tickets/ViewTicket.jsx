@@ -962,10 +962,9 @@ const ViewTicket = () => {
                                                                     <textarea
                                                                         {...register("reply", {
                                                                             required: true,
-                                                                            maxLength: 255,
+                                                                            maxLength: 1000,
                                                                         })}
                                                                         className="form-control"
-                                                                        name="reply"
                                                                         data-autosize
                                                                         rows="1"
                                                                         placeholder="Add a reply"

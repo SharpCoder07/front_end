@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Button } from 'react-bootstrap';
+import { Button, Modal } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import AsyncSelect from 'react-select/async';
-import { ConvertToInputDate } from '../../../../utils/DateFormat';
 import SelectTag from '../../../../components/SelectTag';
+import { ConvertToInputDate } from '../../../../utils/DateFormat';
 import { paymentTermsOptions } from '../../../../utils/OptionUtils';
 
-const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, vendorList, control, register, setValue, reset, initialValues = {}, watch, flag, product = {} }) => {
+const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, vendorList, control, register, setValue, reset, billingAddresses, initialValues = {}, watch, flag, product = {} }) => {
     const initialized = useRef(false);
     const startDate = watch('start_date');
     const [selectedVendor, setSelectedvendor] = useState([]);
@@ -27,6 +27,9 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         ? product ? [{ value: product.value, label: product.label }] : []
         : productList.map(product => ({ value: product.id, label: product.name, category: product.category }));
 
+    const billingAddressOptions =  billingAddresses?.map(address => ({ value: address.id, label: address.address + ', ' + address.city + ', ' + address.zipcode + ' (' + address.gst_no + ')' }));
+
+
     const fetchVendorOptions = async (inputValue) => {
         if (!Array.isArray(vendorList)) return [];
 
@@ -45,16 +48,17 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('parent_id', null);
             setValue('renewal_id', null);
             setValue('product_type', '');
+            setValue('billing_address_id', null);
             setValue('vendor', '');
             setValue('domain_tenant', '');
             return;
         }
-        console.log('Initial values:', initialValues);
         if (initialValues?.id) {
             reset();
             setValue('product_id', initialValues.product_id ? [initialValues.product_id] : []);
             setValue('parent_id', initialValues.parent_id || null);
             setValue('renewal_id', initialValues.renewal_id || null);
+            setValue('billing_address_id', initialValues.billing_address_id || null);
             setValue('quantity', initialValues.quantity || '');
             setValue('vendor', initialValues.vendor || '');
             setValue('payment_terms', initialValues.payment_terms || '');
@@ -81,6 +85,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             setValue('product_id', [product.value]);
             setValue('parent_id', product.parent_id || '');
             setValue('renewal_id', product.renewal_id || '');
+            setValue('billing_address_id', product.billing_address_id || '');
             setValue('vendor', product.vendor || '');
             setValue('payment_terms', product.payment_terms || '');
             if (product.vendor) {
@@ -104,11 +109,11 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
     };
 
     const getExpiryDate = (dateStr) => {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    date.setDate(date.getDate() + 1);
-    return date.toISOString().split('T')[0]; // format to YYYY-MM-DD
-};
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        date.setDate(date.getDate() + 1);
+        return date.toISOString().split('T')[0]; // format to YYYY-MM-DD
+    };
 
 
     const modalTitle =
@@ -303,7 +308,29 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                          {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
                         </div>
                     </div>
-                     <div className="row mt-3">
+                    <div className="row mt-3">
+                        <div className="col">
+                            <Controller
+                                name="billing_address_id"
+                                control={control}
+                                rules={{ required: 'Billing address is required' }}
+                                render={({ field }) => (
+                                    <Select
+                                        {...field}
+                                        options={billingAddressOptions}
+                                        placeholder="Select address"
+                                        onChange={(selectedOptions) => {
+                                            field.onChange(selectedOptions ? selectedOptions.value : null);
+                                            handleProductChange(selectedOptions);
+                                        }}
+                                        value={billingAddressOptions?.find(option => option.value === field.value) || null}
+                                    />
+                                )}
+                            />
+                            {errors.billing_address_id && <span className="text-danger mt-2">{errors.billing_address_id.message}</span>}
+                        </div>
+                    </div>
+                    <div className="row mt-3">
                         <div className="col-12 col-md-12">
                             <SelectTag
                                 name="payment_terms"

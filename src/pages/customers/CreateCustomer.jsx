@@ -1,27 +1,27 @@
 import { useEffect, useState } from 'react';
-import { useForm, Controller, set } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import AppHeader from '../../components/AppHeader';
 import PageHeader from '../../components/PageHeader';
 import CustomersService from "../../services/CustomersService";
 import { useNavigate } from 'react-router-dom';
-import Select from 'react-select'
-import { industryOptions, currencyOptions, empoyeeCountOptions, companyTypeOptions, genderOptions } from '../../utils/OptionUtils';
+import { currencyOptions, empoyeeCountOptions, genderOptions } from '../../utils/OptionUtils';
 import { Country, State, City } from 'country-state-city';
 import SelectTag from '../../components/SelectTag';
 import DesignationService from '../../services/DesignationService';
 import AsyncSelect from 'react-select/async';
 import AsyncSearchOrCreateField from '../../components/AsyncSearchOrCreateField';
-import MobileNumberInput from '../../components/MobileNumberInput';
 import { handleApiError } from '../../handlers/ValidationErrorHandler';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import { useSidebar } from '../../contexts/SidebarContext';
 import CustomCategoryService from '../../services/CustomCategoryService';
 import Tags from '../../components/Tags';
 import CustomMobileNumberInput from '../../components/CustomMobileNumberInput';
+import { formatLabel } from '../../utils/FormatLabel';
+import useCompanyTypes from "../../hooks/useCompanyTypes";
+import useIndustryTypes from '../../hooks/useIndustryTypes';
 
 const CreateCustomer = () => {
-  const [showOtherInput, setShowOtherInput] = useState(false);
   const navigate = useNavigate();
   const { register, handleSubmit, control, formState: { errors, isSubmitting }, setValue, reset, getValues, setError } = useForm();
   const [countryList, setCountryList] = useState([]);
@@ -33,39 +33,32 @@ const CreateCustomer = () => {
   const [selectedDesignation, setSelectedDesignation] = useState(null);
   const [selectedCustomerCategory, setSelectedCustomerCategory] = useState(null);
   const { showFullSidebar } = useSidebar();
-
   const handleUserData = (user) => {
     setUser(user);
   }
+  const { companyTypes, fetchCompanyTypes } = useCompanyTypes();
+  const { industryTypes , fetchIndustryTypes } = useIndustryTypes();
 
-  const onSubmit = async (data) => {
-    try {
-      const response = await CustomersService.create({ data });
-      if (response.status === 201) {
-        toast.success(response?.data?.message || 'Customer created successfully');
-        reset();
-        setTimeout(() => {
-          navigate('/customer');
-        }, 1000);
-      }
-    } catch (error) {
-      handleApiError(error, setError);
-      console.error('Error creating customer', error);
-    }
-  };
+  const companyTypeOptions = companyTypes.map(companyType => ({
+    value: companyType.name || companyType.value,
+    label: formatLabel(companyType.name || companyType.value)
+  }));
 
-  // Function to only allow numbers
-  const handleInputChange = (e) => {
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-  };
+  const industryTypeOptions = industryTypes.map(industryType => ({
+    value: industryType.name || industryType.value,
+    label: formatLabel(industryType.name || industryType.value)
+  }));
 
-  const fetchCountries = () => {
+  useEffect(() => {
     const countries = Country.getAllCountries().map((country) => ({
       value: country.isoCode,
       label: country.name,
     }));
     setCountryList(countries);
-  };
+    fetchCompanyTypes();
+    fetchIndustryTypes();
+  }, [fetchCompanyTypes , fetchIndustryTypes]);
+
   const handleCountryChange = (selectedCountry) => {
     if (selectedCountry) {
       setSelectedCountry(selectedCountry);
@@ -94,9 +87,6 @@ const CreateCustomer = () => {
       setValue("city", null);
     }
   };
-  useEffect(() => {
-    fetchCountries();
-  }, []);
 
   const fetchDesignationOptions = async () => {
     try {
@@ -148,6 +138,28 @@ const CreateCustomer = () => {
     }
     return [];
   };
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await CustomersService.create({ data });
+      if (response.status === 201) {
+        toast.success(response?.data?.message || 'Customer created successfully');
+        reset();
+        setTimeout(() => {
+          navigate('/customer');
+        }, 1000);
+      }
+    } catch (error) {
+      handleApiError(error, setError);
+      console.error('Error creating customer', error);
+    }
+  };
+
+  // Function to only allow numbers
+  const handleInputChange = (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+  };
+
 
   return (
     <>
@@ -246,56 +258,24 @@ const CreateCustomer = () => {
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Industry Type</label>
-                          <Controller
+                          <SelectTag
                             name="industry_type"
                             control={control}
-                            rules={{ required: "The industry type field is required" }}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                options={industryOptions}
-                                placeholder="Select"
-                                isSearchable
-                                classNamePrefix="react-select"
-                                value={industryOptions.find(option => option.value === field.value) || null}
-                                onChange={(selectedOption) => {
-                                  field.onChange(selectedOption?.value);
-                                  setShowOtherInput(selectedOption?.value === 'other');
-                                }}
-                              />
-                            )}
+                            label="Industry Type"
+                            options={industryTypeOptions}
                           />
                           {errors.industry_type && <span className="text-danger">{errors.industry_type.message}</span>}
                         </div>
-                        {showOtherInput && (
-                          <div className="form-group mt-2">
-                            <input
-                              type="text"
-                              {...register('specify_other')}
-                              className="form-control"
-                              placeholder="Please specify the industry"
-                            />
-                          </div>
-                        )}
                       </div>
                       <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Currency</label>
-                          <Controller
+                          <SelectTag
                             name="currency"
                             control={control}
-                            rules={{ required: "The currency field is required" }}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                options={currencyOptions}
-                                placeholder="Select"
-                                isSearchable
-                                classNamePrefix="react-select"
-                                value={currencyOptions.find(option => option.value === field.value) || null}
-                                onChange={(selectedOption) => field.onChange(selectedOption?.value)}
-                              />
-                            )}
+                            isRequired={true}
+                            options={currencyOptions}
+                            label="Select Currency"
                           />
                           {errors.currency && <div className="text-danger">{errors.currency.message}</div>}
                         </div>
@@ -390,7 +370,6 @@ const CreateCustomer = () => {
                             className={`form-control ${errors.official_email ? 'is-invalid' : ''}`}
                           />
                           {errors.official_email && <span className="text-danger">{errors.official_email.message}</span>}
-
                         </div>
                       </div>
                       <div className="col-12 col-md-6">
@@ -403,7 +382,6 @@ const CreateCustomer = () => {
                             className={`form-control ${errors.anniversary ? 'is-invalid' : ''}`}
                           />
                           {errors.anniversary && <span className="text-danger">{errors.anniversary.message}</span>}
-
                         </div>
                       </div>
                       <div className="col-12 col-md-6">
@@ -418,7 +396,7 @@ const CreateCustomer = () => {
                           {errors.linkedin_url && <span className="text-danger">{errors.linkedin_url.message}</span>}
                         </div>
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-12 col-md-6">
                         <div className="form-group">
                           <label className="form-label">Category</label>
                           <Controller
@@ -437,7 +415,6 @@ const CreateCustomer = () => {
                                   field.onChange(selectedOption ? selectedOption.value : null);
                                 }}
                                 value={selectedCustomerCategory}
-
                               />
                             )}
                           />
@@ -481,11 +458,9 @@ const CreateCustomer = () => {
                                   .toUpperCase()
                                   .replace(/[^A-Z0-9]/g, '')
                                   .slice(0, 21);
-
                                 setValue('cin_number', formattedCIN, { shouldValidate: true, shouldDirty: true });
                               }
                             }}
-
                           />
                           {errors.cin_number && <span className="text-danger">{errors.cin_number.message}</span>}
                         </div>
@@ -562,25 +537,18 @@ const CreateCustomer = () => {
                               </div>
                             </div>
 
-                            <div className="col-md-6">
+                            <div className="col-12 col-md-6">
                               <div className="form-group">
                                 <label className="form-label">Gender</label>
-                                <Controller
+                                <SelectTag
                                   name="contact_person.gender"
                                   control={control}
-                                  rules={{ required: "Gender is required" }}
-                                  render={({ field }) => (
-                                    <Select
-                                      {...field}
-                                      options={genderOptions}
-                                      placeholder="Select gender"
-                                      classNamePrefix="react-select"
-                                      value={field.value ? { label: field.value, value: field.value } : null}
-                                      onChange={(val) => field.onChange(val.value)}
-                                    />
-                                  )}
+                                  label="Select Gender"
+                                  options={genderOptions}
                                 />
-                                {errors.contact_person?.gender && <div className="text-danger">{errors.contact_person.gender.message}</div>}
+                                {errors.contact_person?.gender?.message && (
+                                  <span className="text-danger">{errors.contact_person.gender.message}</span>
+                                )}
                               </div>
                             </div>
 
@@ -602,7 +570,6 @@ const CreateCustomer = () => {
                                         field.onChange(selectedOption ? selectedOption.value : null);
                                       }}
                                       value={selectedDesignation}
-
                                     />
                                   )}
                                 />
@@ -615,7 +582,6 @@ const CreateCustomer = () => {
                           </div>
                         </fieldset>
                       )}
-
                     </div>
                     <div className="text-end">
                       <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>

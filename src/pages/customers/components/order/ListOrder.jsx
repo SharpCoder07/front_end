@@ -1,28 +1,29 @@
-import { useEffect, useState, useCallback } from 'react';
-import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
+import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import ProductService from '../../../../services/ProductService';
-import CustomerService from '../../../../services/CustomersService';
-import { toast } from 'react-toastify';
-import SupportTickets from './SupportTickets';
-import { customerOrderStageOptions, priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
-import ListExpiredOrder from './ListExpiredOrder';
-import ListSubscriptionOrder from './ListSubscriptionOrder';
-import AllOrders from './AllOrders';
 import { useSelector } from 'react-redux';
-import ConfirmModal from '../../../../modals/ConfirmModal';
-import CustomerProductService from '../../../../services/CustomerProductService';
-import ViewCustomerOrder from '../modals/ViewCustomerOrder';
-import ViewAddonAndRenewalModal from './modal/ViewAddonAndRenewalModal';
-import EditTicketModal from '../modals/EditTicketModal';
-import CallLog from '../../../../modals/CallLog';
-import CallLogService from '../../../../services/CallLogService';
-import ViewCallLog from '../../../renewals/modals/ViewCallLog';
-import ListIncomingOrder from './ListIncomingOrder';
+import { toast } from 'react-toastify';
 import { handleApiError } from '../../../../handlers/ValidationErrorHandler';
+import CallLog from '../../../../modals/CallLog';
+import ConfirmModal from '../../../../modals/ConfirmModal';
+import CallLogService from '../../../../services/CallLogService';
+import CustomerProductService from '../../../../services/CustomerProductService';
+import CustomerService from '../../../../services/CustomersService';
+import ProductService from '../../../../services/ProductService';
+import { customerOrderStageOptions, priorityOptions, statusOptions } from '../../../../utils/OptionUtils';
+import ViewCallLog from '../../../renewals/modals/ViewCallLog';
+import CreateUpdateProductModal from '../modals/CreateUpdateProductModal';
+import EditTicketModal from '../modals/EditTicketModal';
+import ViewCustomerOrder from '../modals/ViewCustomerOrder';
+import AllOrders from './AllOrders';
+import ListExpiredOrder from './ListExpiredOrder';
+import ListIncomingOrder from './ListIncomingOrder';
+import ListSubscriptionOrder from './ListSubscriptionOrder';
+import ViewAddonAndRenewalModal from './modal/ViewAddonAndRenewalModal';
+import SupportTickets from './SupportTickets';
 
 
-const ListOrder = ({ products: initialProducts = [], company, customerId, setCustomer }) => {
+const ListOrder = ({ products: initialProducts = [], company, billingAddresses, customerId, setCustomer }) => {
+  console.log("Billing Addresses in ListOrder:", billingAddresses);
   const { formState: { errors }, control, handleSubmit, reset, register, setValue, watch, setError } = useForm();
   const [showProductModal, setShowProductModal] = useState(false);
   const [products, setProducts] = useState(initialProducts || []);
@@ -422,6 +423,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 openStageModal={openStageModal}
                 openCallLogModal={openCallLogModal}
                 viewCallLogModal={viewCallLogModal}
+                billingAddresses={billingAddresses || []}
               />
             ) : activeTab === 'expired' && view === 'products' ? (
               <ListExpiredOrder
@@ -434,6 +436,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 handleDeleteClick={handleDeleteClick}
                 handleView={handleView}
                 openStageModal={openStageModal}
+                billingAddresses={billingAddresses || []}
               />
             ) : activeTab === 'all' && view === 'products' ? (
               <AllOrders
@@ -451,6 +454,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 openCallLogModal={openCallLogModal}
                 viewCallLogModal={viewCallLogModal}
                 selectedStatus={selectedStatus}
+                billingAddresses={billingAddresses || []}
               />
             ) : activeTab === 'incoming' && view === 'products' ? (
               <ListIncomingOrder
@@ -468,6 +472,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
                 openCallLogModal={openCallLogModal}
                 viewCallLogModal={viewCallLogModal}
                 selectedStatus={selectedStatus}
+                billingAddresses={billingAddresses || []}
               />
             ) : view === 'supports' ? (
               <SupportTickets
@@ -496,6 +501,7 @@ const ListOrder = ({ products: initialProducts = [], company, customerId, setCus
           setValue={setValue}
           reset={reset}
           productList={productList}
+          billingAddresses={billingAddresses || []}
           vendorList={vendorList}
           initialValues={editingProduct}
           watch={watch}
