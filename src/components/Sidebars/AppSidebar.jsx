@@ -61,8 +61,7 @@ const iconMap = {
   VscFileSubmodule, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,
   MdSupportAgent, MdGroupWork, VscChecklist, IoPaperPlaneOutline, BsClipboard2,
   RiOrganizationChart, RiUserStarLine, MdHistory, MdOutlineFeedback, FaLink,
-  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy, TbUsersGroup, TbCategoryPlus , LiaIndustrySolid , FaBuildingColumns , VscSourceControl, TfiDashboard, AiOutlineDashboard
-  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy, TbUsersGroup, TbCategoryPlus , LiaIndustrySolid , FaBuildingColumns , VscSourceControl, MdOutlinePayment
+  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy, TbUsersGroup, TbCategoryPlus , LiaIndustrySolid , FaBuildingColumns , VscSourceControl, TfiDashboard, AiOutlineDashboard, MdOutlinePayment
 };
 
 export default function AppSidebar({ onToggle }) {

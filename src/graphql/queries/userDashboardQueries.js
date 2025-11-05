@@ -59,35 +59,33 @@ export const GET_USER_DASHBOARD_DATA = gql`
           }
         }
       }
-      leads {
-        total
-        won
-        loss
-        weekChart {
-          type
-          labels
-          data {
-            total
-            won
-            loss
+        leads {
+          total
+          won
+          loss
+          weekChart {
+            type
+            labels
+            data {
+              total
+              won
+              loss
+            }
+          }
+          monthChart {
+            type
+            labels
+            data {
+              total
+              won
+              loss
+            }
+          }
+          pieChart {
+            labels
+            data
           }
         }
-        monthChart {
-          type
-          labels
-          data {
-            total
-            won
-            loss
-          }
-        }
-      }
-      fieldVisits {
-        total
-        inProgress
-        cancelled
-        leadGenerated
-      }
       anonTickets {
         total
         open

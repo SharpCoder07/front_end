@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import SidebarContainer from '../../components/Sidebars/SidebarContainer';
 import AppHeader from '../../components/AppHeader';
 import Loader from '../../components/Loader';
 import { Link } from 'react-router-dom';
 import { CHART_TIMEFRAME_OPTIONS, CHART_TYPES_OPTIONS, MONTHS } from '../../utils/OptionUtils';
+import { FaCloudDownloadAlt } from "react-icons/fa";
 
 import UsersService from '../../services/UsersService';
 import useUserDashboardActions from './hooks/useUserDashboardActions';
@@ -19,6 +20,7 @@ import Dropdown from '../../components/Dropdown';
 
 const UserDashboard = () => {
     const { data, loading, fetchUserDashboardData } = useUserDashboardActions();
+    const chartRef = useRef(null);
     const { showFullSidebar } = useSidebar();
     const { filters, setFilters, setShowFilters, showFilters, updateFilter, applyDateRange, resetFilters } = useUserFilters();
     const [user, setUser] = useState(null);
@@ -138,12 +140,26 @@ const UserDashboard = () => {
             if (isSuperAdmin) {
                 const leadExists = moduleOptions.some((m) => m.value === 'lead');
                 setSelectedModule(leadExists ? 'lead' : moduleOptions[0]?.value || '');
+                // setFilters((prev) => ({ ...prev, selectedModule: leadExists ? 'lead' : moduleOptions[0]?.value || '' }));
             } else {
                 setSelectedModule(moduleOptions[0]?.value || '');
+                // setFilters((prev) => ({ ...prev, selectedModule: moduleOptions[0]?.value || '' }) );
             }
         } else {
             setSelectedModule(selectedValue);
+            // setFilters((prev) => ({ ...prev, selectedModule: selectedValue }) );
         }
+    };
+
+    const handleDownload = () => {
+        const chart = chartRef.current;
+        const timestamp = new Date().toISOString().replace(/[-:.]/g, ''); // Creates a timestamp without dashes, colons, or periods
+        if (!chart) return;
+        const base64Image = chart.toBase64Image();
+        const link = document.createElement('a');
+        link.href = base64Image;
+        link.download = `${dashboardData?.title || 'chart'}_${timestamp}.png`;
+        link.click();
     };
 
 
@@ -236,6 +252,11 @@ const UserDashboard = () => {
 
                                                     {/* Dropdowns Row */}
                                                     <div className="d-flex flex-wrap justify-content-end align-items-center gap-2">
+                                                        <div>
+                                                            <button className="btn btn-sm btn-outline-secondary me-2 rounded" onClick={handleDownload} title="Download Chart">
+                                                                <FaCloudDownloadAlt size={20} />
+                                                            </button>
+                                                        </div>
                                                         <Dropdown
                                                             name="year"
                                                             value={filters.year}
@@ -275,8 +296,49 @@ const UserDashboard = () => {
                                                     <CommonChart
                                                         chartType={item.charts?.monthWise?.type}
                                                         chartData={item.charts?.monthWise}
-                                                        title={item.title}
+                                                        title={`${item.title} - ${filters.year} ${filters.chartFrame === "weekly" && filters.month
+                                                            ? `(${MONTHS.find(m => m.value === Number(filters.month))?.label || ""})`
+                                                            : ""
+                                                            }`}
+
+                                                        chartRef={chartRef}
                                                     />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                            </div>
+
+                            <div className="row mt-1">
+                                {dashboardData
+                                    .filter(item => hasModuleAccess(user, item.module))
+                                    .filter(item => !selectedModule || item.module === selectedModule)
+                                    .map((item, index) => (
+                                        <div key={index} className="col-12 col-lg-12 col-xl-12 mb-4">
+                                            <div
+                                                className="p-4 rounded-4 bg-white shadow-lg border-0 position-relative hover-card"
+                                                style={{
+                                                    transition: "all 0.3s ease",
+                                                    minHeight: "420px",
+                                                }}
+                                            >
+                                                <div className="mb-3">
+                                                    {/* Title Row */}
+                                                    <div className="mb-2">
+                                                        <h5 className="fw-bold text-secondary m-0">{item.title}</h5>
+                                                    </div>
+                                                    <div className="d-flex justify-content-center align-items-center flex-grow-1 p-2">
+                                                         <div className="w-100" style={{ maxWidth: "500px", aspectRatio: "1 / 1" }}>
+                                                            <CommonChart
+                                                                chartType={item.charts?.pieChart?.type}
+                                                                chartData={item.charts?.pieChart}
+                                                                title={`${item.title} - ${filters.year} ${filters.chartFrame === "weekly" && filters.month
+                                                                    ? `(${MONTHS.find(m => m.value === Number(filters.month))?.label || ""})`
+                                                                    : ""
+                                                                    }`}
+                                                            />
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

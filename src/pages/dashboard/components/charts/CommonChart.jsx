@@ -3,30 +3,42 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Toolti
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, Filler);
 
-const CommonChart = ({ chartType, chartData, title }) => {
-    if (!chartData) {
-        return <div>Loading chart...</div>;
+const CommonChart = ({ chartType, chartData, title, chartRef }) => {
+    if (!chartData || chartData.length === 0) {
+        return <p>No data to display for the pie chart.</p>;
     }
+    const colors = ['#3366CC', '#DC3912', '#FF9900', '#109618', '#990099', '#0099C6', '#DD4477', '#66AA00', '#B82E2E', '#316395', '#994499', '#22AA99', '#AAAA11', '#6633CC'];
 
-    const colors = ['#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+
 
     let data;
     if (chartType === "pie") {
-        // 🥧 Pie chart → one dataset with multiple slice colors
+        const hasData = chartData?.data?.length > 0 && chartData?.data?.some(v => v > 0);
+        const labels = hasData ? chartData.labels : ["No Data"];
+        const dataValues = hasData ? chartData.data : [1];
+        const bgColors = hasData
+            ? colors.slice(0, chartData?.labels?.length)
+            : ["#f5f5f5"];
         data = {
-            labels: chartData?.labels,
+            labels: labels,
             datasets: [
                 {
                     label: title,
-                    data: chartData?.data,
-                    backgroundColor: colors.slice(0, chartData?.labels?.length),
-                    borderColor: '#fff',
+                    data: dataValues,
+                    backgroundColor: bgColors,
+                    borderColor: hasData ? "#fff" : "#ccc",
                     borderWidth: 1,
+                    fill: true,
+                    tension: 0.4,
+                    pointHoverRadius: 6,
+                    pointRadius: 4,
+                    pointBackgroundColor: hasData ? "#fff" : "#ccc",
+                    pointBorderColor: hasData ? "#fff" : "#ccc",
+                    pointBorderWidth: 1
                 },
             ],
         };
     } else {
-        // 📊 Bar / Line → multiple datasets (e.g. total, won, loss)
         const dataSets = Object.keys(chartData?.data || {}).map((key, index) => ({
             label: key,
             data: chartData?.data[key],
@@ -73,11 +85,11 @@ const CommonChart = ({ chartType, chartData, title }) => {
 
     switch (chartType) {
         case 'bar':
-            return <Bar data={data} options={options} height={100}/>;
+            return <Bar ref={chartRef} data={data} options={options} height={100} />;
         case 'pie':
-            return <Pie data={data} options={options} height={100}/>;
+            return <Pie ref={chartRef} data={data} options={options} height={100} />;
         case 'line':
-            return <Line data={data} options={options} height={100}/>;
+            return <Line ref={chartRef} data={data} options={options} height={100} />;
         default:
             return null;
     }

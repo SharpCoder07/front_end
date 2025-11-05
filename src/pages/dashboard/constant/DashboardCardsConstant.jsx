@@ -13,15 +13,6 @@ export const DASHBOARD_CARDS = (data, filters) => ([
             loss: data?.leads?.loss ?? 0,
         },
         charts: {
-            weekWise: {
-                type: filters?.chartType || 'bar',
-                labels: data?.leads?.weekChart?.labels || [],
-                data: {
-                    total: data?.leads?.weekChart?.data?.total || [],
-                    won: data?.leads?.weekChart?.data?.won || [],
-                    loss: data?.leads?.weekChart?.data?.loss || [],
-                },
-            },
             monthWise: {
                 type: filters?.chartType || 'bar',
                 labels: data?.leads?.monthChart?.labels || [],
@@ -30,6 +21,11 @@ export const DASHBOARD_CARDS = (data, filters) => ([
                     won: data?.leads?.monthChart?.data?.won || [],
                     loss: data?.leads?.monthChart?.data?.loss || [],
                 },
+            },
+            pieChart: {
+                type:  'pie',
+                labels: data?.leads?.pieChart?.labels || [],
+                data: data?.leads?.pieChart?.data || [],
             }
         }
     },
@@ -47,15 +43,6 @@ export const DASHBOARD_CARDS = (data, filters) => ([
             unverified: data?.profilings?.unverified ?? 0,
         },
         charts: {
-            weekWise: {
-                type: filters?.chartType || 'bar',
-                labels: data?.profilings?.weekChart?.labels || [],
-                data: {
-                    total: data?.profilings?.weekChart?.data?.total || [],
-                    verified: data?.profilings?.weekChart?.data?.verified || [],
-                    unverified: data?.profilings?.weekChart?.data?.unverified || [],
-                },
-            },
             monthWise: {
                 type: filters?.chartType || 'bar',
                 labels: data?.profilings?.monthChart?.labels || [],
@@ -79,16 +66,6 @@ export const DASHBOARD_CARDS = (data, filters) => ([
             active: data?.customers?.active ?? 0,
         },
         charts: {
-            weekWise: {
-                type: filters?.chartType || 'bar',
-                labels: data?.customers?.weekChart?.labels || [],
-                data: {
-                    total: data?.customers?.weekChart?.data?.total || [],
-                    active: data?.customers?.weekChart?.data?.active || [],
-                    inactive: data?.customers?.weekChart?.data?.inactive || [],
-                    blacklisted: data?.customers?.weekChart?.data?.blacklisted || [],
-                },
-            },
             monthWise: {
                 type: filters?.chartType || 'bar',
                 labels: data?.customers?.monthChart?.labels || [],
@@ -98,6 +75,11 @@ export const DASHBOARD_CARDS = (data, filters) => ([
                     inactive: data?.customers?.monthChart?.data?.inactive || [],
                     blacklisted: data?.customers?.monthChart?.data?.blacklisted || [],
                 },
+            },
+            pieChart: {
+                type: 'pie',
+                labels: data?.customers?.pieChart?.labels || [],
+                data: [data?.customers?.pieChart?.data?.active || 0, data?.customers?.pieChart?.data?.inactive || 0, data?.customers?.pieChart?.data?.blacklisted || 0],
             }
         }
     },

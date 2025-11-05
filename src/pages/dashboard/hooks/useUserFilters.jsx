@@ -25,6 +25,7 @@ export const useUserFilters = () => {
       chartType: 'bar',
       chartFrame: 'weekly',
       selectedModule: '',
+      module: '',
     });
     setShowFilters(false);
   }, [now]);
