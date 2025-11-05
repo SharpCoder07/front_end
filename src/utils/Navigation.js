@@ -6,16 +6,16 @@ export const navigation = [
     "icon": "MdDashboard",
     "subItems": [
       {
-        "label": "Company",
+        "label": "Main Dashboard",
         "link": "/dashboard",
         "name": "dashboard",
-        "icon": "TfiDashboard"
+        "icon": "RxDashboard"
       },
       {
-        "label": "User",
+        "label": "User Dashboard",
         "link": "/user-dashboard",
         "name": "user-dashboard",
-        "icon": "AiOutlineDashboard",
+        "icon": "RxDashboard",
         "isDefault": true
       },
     ],
