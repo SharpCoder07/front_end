@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import IndustryTypeService from '../services/CompanyTypeService';
+import IndustryTypeService from '../services/IndustryTypeService';
 import { handleApiError } from '../handlers/ValidationErrorHandler';
 import { useForm } from 'react-hook-form';
 

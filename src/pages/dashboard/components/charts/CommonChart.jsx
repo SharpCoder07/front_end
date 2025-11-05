@@ -4,12 +4,10 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Toolti
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, Filler);
 
 const CommonChart = ({ chartType, chartData, title, chartRef }) => {
-    if (!chartData || chartData.length === 0) {
+    if (!chartData) {
         return <p>No data to display for the pie chart.</p>;
     }
     const colors = ['#3366CC', '#DC3912', '#FF9900', '#109618', '#990099', '#0099C6', '#DD4477', '#66AA00', '#B82E2E', '#316395', '#994499', '#22AA99', '#AAAA11', '#6633CC'];
-
-
 
     let data;
     if (chartType === "pie") {

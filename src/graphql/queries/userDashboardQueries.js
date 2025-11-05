@@ -8,23 +8,18 @@ export const GET_USER_DASHBOARD_DATA = gql`
         verified
         convert
         unverified
-        weekChart {
-        type
-        labels
-        data {
-            total
-            verified
-            unverified
-        }
-      }
-      monthChart {
+        monthChart {
           type
           labels
           data {
-             total
+            total
             verified
             unverified
           }
+        }
+        pieChart {
+          labels
+          data
         }
       }
       fieldVisits {
@@ -59,33 +54,33 @@ export const GET_USER_DASHBOARD_DATA = gql`
           }
         }
       }
-        leads {
-          total
-          won
-          loss
-          weekChart {
-            type
-            labels
-            data {
-              total
-              won
-              loss
-            }
-          }
-          monthChart {
-            type
-            labels
-            data {
-              total
-              won
-              loss
-            }
-          }
-          pieChart {
-            labels
-            data
+      leads {
+        total
+        won
+        loss
+        weekChart {
+          type
+          labels
+          data {
+            total
+            won
+            loss
           }
         }
+        monthChart {
+          type
+          labels
+          data {
+            total
+            won
+            loss
+          }
+        }
+        pieChart {
+          labels
+          data
+        }
+      }
       anonTickets {
         total
         open

@@ -51,6 +51,11 @@ export const DASHBOARD_CARDS = (data, filters) => ([
                     verified: data?.profilings?.monthChart?.data?.verified || [],
                     unverified: data?.profilings?.monthChart?.data?.unverified || [],
                 },
+            },
+            pieChart: {
+                type:  'pie',
+                labels: data?.profilings?.pieChart?.labels || [],
+                data: data?.profilings?.pieChart?.data || [],
             }
         }
     },
