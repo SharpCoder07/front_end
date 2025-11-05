@@ -33,16 +33,6 @@ export const GET_USER_DASHBOARD_DATA = gql`
         active
         inactive
         blacklisted
-        weekChart {
-          type
-          labels
-          data {
-            total
-            active
-            inactive
-            blacklisted
-          }
-        }
         monthChart {
           type
           labels
@@ -53,20 +43,15 @@ export const GET_USER_DASHBOARD_DATA = gql`
             blacklisted
           }
         }
+        pieChart {
+          labels
+          data
+        }
       }
       leads {
         total
         won
         loss
-        weekChart {
-          type
-          labels
-          data {
-            total
-            won
-            loss
-          }
-        }
         monthChart {
           type
           labels
