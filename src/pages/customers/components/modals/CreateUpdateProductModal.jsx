@@ -5,7 +5,8 @@ import Select from 'react-select';
 import AsyncSelect from 'react-select/async';
 import SelectTag from '../../../../components/SelectTag';
 import { ConvertToInputDate } from '../../../../utils/DateFormat';
-import { paymentTermsOptions } from '../../../../utils/OptionUtils';
+import usePaymentTerms from '../../../../hooks/usePaymentTerms';
+import { formatLabel } from '../../../../utils/FormatLabel';
 
 const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, errors, productList, vendorList, control, register, setValue, reset, billingAddresses, initialValues = {}, watch, flag, product = {} }) => {
     const initialized = useRef(false);
@@ -27,7 +28,7 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
         ? product ? [{ value: product.value, label: product.label }] : []
         : productList.map(product => ({ value: product.id, label: product.name, category: product.category }));
 
-    const billingAddressOptions =  billingAddresses?.map(address => ({ value: address.id, label: address.address + ', ' + address.city + ', ' + address.zipcode + ' (' + address.gst_no + ')' }));
+    const billingAddressOptions = billingAddresses?.map(address => ({ value: address.id, label: address.address + ', ' + address.city + ', ' + address.zipcode + ' (' + address.gst_no + ')' }));
 
 
     const fetchVendorOptions = async (inputValue) => {
@@ -41,6 +42,20 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
             label: vendor.company
         }));
     };
+
+    const { paymentTerms, fetchPaymentTerms } = usePaymentTerms();
+
+    const paymentTermsOptions = paymentTerms
+        ?.flatMap(config => config.value || [])
+        .map(term => ({
+            value: term.value,
+            label: formatLabel(term.name)
+        })) || [];
+
+    useEffect(() => {
+        fetchPaymentTerms();
+    }, [fetchPaymentTerms]);
+
     useEffect(() => {
         if (!initialValues) {
             reset();
@@ -285,27 +300,27 @@ const CreateUpdateProductModal = ({ show, handleClose, handleSubmit, onSubmit, e
                             {errors.domain_tenant && <span className="text-danger mt-2">{errors.domain_tenant.message}</span>}
                         </div>
                         <div className="col-12 col-md-6">
-                          <Controller
-                            name="vendor"
-                            control={control}
-                            rules={{ required: "Vendor is required" }}
-                            render={({ field }) => (
-                                <AsyncSelect
-                                    {...field}
-                                    cacheOptions
-                                    defaultOptions
-                                    loadOptions={fetchVendorOptions}
-                                    onChange={(selectedOption) => {
-                                        setSelectedvendor(selectedOption);
-                                        field.onChange(selectedOption?.value || '');
-                                    }}
-                                    value={selectedVendor}
-                                    placeholder="Select vendor"
-                                    isMulti={false}
-                                />
-                            )}
+                            <Controller
+                                name="vendor"
+                                control={control}
+                                rules={{ required: "Vendor is required" }}
+                                render={({ field }) => (
+                                    <AsyncSelect
+                                        {...field}
+                                        cacheOptions
+                                        defaultOptions
+                                        loadOptions={fetchVendorOptions}
+                                        onChange={(selectedOption) => {
+                                            setSelectedvendor(selectedOption);
+                                            field.onChange(selectedOption?.value || '');
+                                        }}
+                                        value={selectedVendor}
+                                        placeholder="Select vendor"
+                                        isMulti={false}
+                                    />
+                                )}
                             />
-                         {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
+                            {errors.vendor && <span className="text-danger mt-2">{errors.vendor.message}</span>}
                         </div>
                     </div>
                     <div className="row mt-3">
