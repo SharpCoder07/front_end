@@ -110,6 +110,9 @@ import EditCompanyType from './pages/configurations/CompanyType/EditCompanyType'
 import CompanyTypes from './pages/configurations/CompanyType/CompanyTypes';
 import EditVendor from './pages/purchase/vendor/EditVendor';
 import PaymentTerms from './pages/configurations/PaymentTerms';
+import Sources from './pages/configurations/Source/Sources';
+import CreateSource from './pages/configurations/Source/CreateSource';
+import EditSource from './pages/configurations/Source/EditSource';
 
 function App() {
   const navigate = useNavigate();
@@ -201,6 +204,11 @@ function App() {
              <Route path="company-types" element={<CompanyTypes />} />
              <Route path="company-types/create" element={<CreateCompanyType />} />
              <Route path="company-types/:id/edit" element={<EditCompanyType />} />
+
+             {/* Source Routes */}
+             <Route path="sources" element={<Sources/>} />
+             <Route path="sources/create" element={<CreateSource />} />
+             <Route path="sources/:id/edit" element={<EditSource />} />
 
             {/* Product Routes */}
             <Route path="products" element={<ListProduct />} />

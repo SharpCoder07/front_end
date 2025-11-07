@@ -221,10 +221,11 @@ function ViewLead() {
     };
 
     const onSubmitAssignee = async (data) => {
-        const assigneeId = data.assignee.map((assignee) => assignee.value);
+        console.log('Assignee Data:', data.assignee.value);
+        const assigneeId = data?.assignee?.value
         const requestBody = {
             data: {
-                assigned_to: assigneeId
+                assigned_to: assigneeId ? [assigneeId] : []
             }
         };
         try {

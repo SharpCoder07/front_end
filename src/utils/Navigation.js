@@ -288,8 +288,8 @@ export const navigation = [
         "icon": "FaBuildingColumns"
       },
       {
-        "label": "Source Type",
-        "link": "/source-type",
+        "label": "Source",
+        "link": "/sources",
         "name": "configuration",
         "icon": "VscSourceControl"
       },
