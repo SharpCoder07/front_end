@@ -9,18 +9,58 @@ import { BsFunnel } from "react-icons/bs";
 import DashboardFilter from './components/DashboardFilters';
 import ModulesService from '../../services/ModuleService';
 import { toast } from 'react-toastify';
+import { Pie } from 'react-chartjs-2';
+
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    ArcElement,
+    PointElement,
+    LineElement,
+    Title,
+    Tooltip,
+    Legend,
+} from 'chart.js';
+import LeadStatusVsSourceChart from './components/charts/LeadSourceStatusChart';
+import LeadVsCustomer from './components/charts/LeadVsCustomer';
+import LeadLineChart from './components/charts/LeadLineChart';
+import CustomerOrderPieChart from './components/charts/CustomerOrderPieChart';
+import Loader from '../../components/Loader';
+
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    ArcElement,
+    PointElement,
+    LineElement,
+    Title,
+    Tooltip,
+    Legend
+);
 
 export default function Dashboard() {
     const { showFullSidebar } = useSidebar();
     const [user, setUser] = useState({});
-    const { data, fetchDashboardData, onFilterSubmit } = useDashboardActions();
+    const { data, fetchDashboardData, onFilterSubmit, loading } = useDashboardActions();
     const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [showFilters, setShowFilters] = useState(false);
     const [moduleOptions, setModuleOptions] = useState([]);
+    const [weeklyLeadChartData, setWeeklyLeadChartData] = useState(null);
+    const [weeklyCustomerChartData, setWeeklyCustomerChartData] = useState(null);
 
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
+
+     useEffect(() => {
+    if (data?.dashboard) {
+      setWeeklyLeadChartData(data.dashboard.weeklyLeadChartData || []);
+      setWeeklyCustomerChartData(data.dashboard.weeklyCustomerChartData || []);
+    }
+  }, [data?.dashboard]);
 
     const handleUserData = (user) => {
         setUser(user);
@@ -42,7 +82,6 @@ export default function Dashboard() {
                 const modules = response?.data?.data.map(mod => ({ value: mod.label, label: mod.label }));
                 setModuleOptions(modules);
             }
-            // Handle the response data as needed
         } catch (error) {
             console.error("Error fetching module data:", error);
             toast.error(error?.response?.data?.message || "Failed to fetch modules");
@@ -53,11 +92,33 @@ export default function Dashboard() {
     }, []);
 
     useEffect(() => {
-        // Call onFilterSubmit with the current dateRange (startDate and endDate)
         if (dateRange.startDate && dateRange.endDate) {
             onFilterSubmit({ startDate: dateRange.startDate, endDate: dateRange.endDate });
         }
     }, [dateRange, onFilterSubmit]);
+
+    const leadSourcesData = {
+        labels: ['Website', 'Referral', 'Social Media', 'Cold Call'],
+        datasets: [
+            {
+                label: 'Lead Sources',
+                data: [40, 25, 20, 15],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(255, 206, 86, 0.6)',
+                    'rgba(75, 192, 192, 0.6)',
+                    'rgba(153, 102, 255, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 1
+            }
+        ],
+    };
 
     return (
         <>
@@ -267,6 +328,83 @@ export default function Dashboard() {
                             </div>
                         </div>
                     </div>
+
+                    {/* Charts Row */}
+                    <div className="row mb-2">
+                        <div className="col-xl-6 mb-2">
+                            <div className="card shadow-sm">
+                                <div className="card-header">Leads Overview</div>
+                                <div className="card-body">
+                                    <LeadLineChart weeklyLeadChartData={weeklyLeadChartData} />
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div className="col-xl-6 mb-4">
+                            <div className="card shadow-sm">
+                                <div className="card-header">Lead v/s Customer</div>
+                                <div className="card-body">
+                                   <LeadVsCustomer
+                                        weeklyLeadChartData={weeklyLeadChartData}
+                                        weeklyCustomerChartData={weeklyCustomerChartData}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Pie Chart for Lead Sources */}
+                        <div className="col-xl-6 mb-2">
+                            <div className="card">
+                                <div className="card-header">Customer Orders</div>
+                                <div className="card-body">
+                                    <CustomerOrderPieChart data={data?.dashboard?.customerPieChartData} />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="col-xl-6 mb-2">
+                            <div className="card">
+                                <div className="card-header">Lead Status</div>
+                                <div className="card-body">
+                                    <Pie data={leadSourcesData} height={200} />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* <div className="col-xl-6 mb-2">
+                            <div className="card shadow-sm">
+                                <div className="card-header">Sales Overview</div>
+                                <div className="card-body">
+                                    <Bar data={salesData} height={200} />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="col-xl-12 mb-2">
+                            <div className="card shadow-sm">
+                                <div className="card-header">Sales vs Target</div>
+                                <div className="card-body">
+                                    <Line data={salesVsTargetData} height={150} />
+                                </div>
+                            </div>
+                        </div> */}
+                    </div>
+
+                    <div className="row mb-2">
+                        <div className="col-12 mb-2">
+                            <div className="card shadow-sm">
+                                <div className="card-header">Leads Overview</div>
+                                <div className="card-body">
+                                    <LeadStatusVsSourceChart
+                                        leadStatuses={data?.dashboard?.leadStatuses}
+                                        leadCounts={data?.dashboard?.leadCounts}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                   
 
                     {/* <div className="row">
                         <div className="col-12 col-xl-8">
@@ -918,6 +1056,9 @@ export default function Dashboard() {
                     </div> */}
                 </div>
             </div>
+            {loading && (
+                <Loader />
+            )}
             {showFilters &&
                 <DashboardFilter
                     onFilterChange={handleFilterChange}

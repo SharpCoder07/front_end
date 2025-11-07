@@ -109,6 +109,7 @@ import CreateCompanyType from './pages/configurations/CompanyType/CreateCompanyT
 import EditCompanyType from './pages/configurations/CompanyType/EditCompanyType';
 import CompanyTypes from './pages/configurations/CompanyType/CompanyTypes';
 import EditVendor from './pages/purchase/vendor/EditVendor';
+import UserDashboard from './pages/dashboard/UserDashboard';
 import PaymentTerms from './pages/configurations/PaymentTerms';
 
 function App() {
@@ -143,6 +144,7 @@ function App() {
           />
           <Route element={<PrivateRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/user-dashboard" element={<UserDashboard />} />
             <Route path="/profiling" element={<Profiling />} />
             <Route path="/verified-data" element={<VerifiedProfiling />} />
             <Route path="/verified-data/create" element={<CreateProfiling />} />
