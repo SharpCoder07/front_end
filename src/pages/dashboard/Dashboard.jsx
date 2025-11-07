@@ -149,7 +149,9 @@ export default function Dashboard() {
 
                                     {/* More Filters Button */}
                                     <div className="col-12 col-md-2 mb-2 text-md-end">
-                                        <button className="btn btn-outline-primary w-100 w-md-auto btm-sm" onClick={() => setShowFilters(!showFilters)}>
+                                        <button className="btn btn-outline-primary w-100 w-md-auto btm-sm"
+                                        // onClick={() => setShowFilters(!showFilters)}
+                                        >
                                             <BsFunnel className="me-1" /> More Filters
                                         </button>
                                     </div>
