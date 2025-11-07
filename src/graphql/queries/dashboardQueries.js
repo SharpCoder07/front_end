@@ -12,7 +12,24 @@ export const GET_DASHBOARD_DATA = gql`
             activeVendors
             inactiveVendors
             totalCustomers
-            totalVerifiedData
+            totalVerifiedData,
+            leadStatuses,
+            leadCounts {
+            source
+            counts
+            },
+            weeklyLeadChartData {
+                label
+                value
+            },
+            weeklyCustomerChartData {
+                label
+                value
+            },
+            customerPieChartData {
+                label
+                value
+            }
         }
     }
 `;

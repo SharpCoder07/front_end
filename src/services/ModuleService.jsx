@@ -56,9 +56,9 @@ const ModulesService = {
             throw new Error(error.response?.data?.message || error.message);
         }
     },
-    list: async () => {
+    list: async (query) => {
         try {
-            return await api.get(`${BASE_URL}/modules/list`, axiosConfig);
+            return await api.get(`${BASE_URL}/modules/list`, {params:{search: query}}, axiosConfig);
         } catch (error) {
             console.log("Error in list module.", [error]);
             throw new Error(error.response?.data?.message || error.message);

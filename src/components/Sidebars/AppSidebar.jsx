@@ -51,6 +51,7 @@ import { useSelector } from 'react-redux';
 import { hasModuleAccess } from '../../utils/UserAccess';
 import { GrConfigure } from "react-icons/gr";
 import { TbCategoryPlus, TbUsersGroup } from "react-icons/tb";
+import { RxDashboard } from "react-icons/rx";
 
 const iconMap = {
   MdDashboard, AiOutlineProfile, AiFillLock, MdOutlinePendingActions, MdOutlineVerifiedUser,
@@ -59,7 +60,7 @@ const iconMap = {
   VscFileSubmodule, MdTaskAlt, MdOutlineShoppingBag, MdCategory, MdOutlineInventory,
   MdSupportAgent, MdGroupWork, VscChecklist, IoPaperPlaneOutline, BsClipboard2,
   RiOrganizationChart, RiUserStarLine, MdHistory, MdOutlineFeedback, FaLink,
-  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy, TbUsersGroup, TbCategoryPlus , LiaIndustrySolid , FaBuildingColumns , VscSourceControl, MdOutlinePayment
+  PiNotebookLight, MdCardMembership, MdCabin, CiBadgeDollar, MdLocationPin, LuRefreshCw, GrConfigure, PiMoneyWavy, TbUsersGroup, TbCategoryPlus , LiaIndustrySolid , FaBuildingColumns , VscSourceControl, MdOutlinePayment, RxDashboard
 };
 
 export default function AppSidebar({ onToggle }) {
