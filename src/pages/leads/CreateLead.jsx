@@ -106,7 +106,7 @@ const CreateLead = ({ show, handleClose, refreshData }) => {
         reset();
         refreshData();
         handleClose();
-      }
+      }j
     } catch (error) {
       setLoading(false);
       handleApiError(error);
